@@ -228,7 +228,7 @@ function Bard() {
               You learn the performance of courage bardic performance.
             </p>
             <AbilityCard
-              name="Bardic Performance"
+              name="Performance of Courage"
               actType="Maneuver"
               descriptor="With an inspiring performance, your allies courageously push back against your enemies."
               frequency="At-will"
