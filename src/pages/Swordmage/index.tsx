@@ -201,25 +201,26 @@ function Swordmage() {
               <li>
                 <span>
                   <b>Spells at Higher Levels:</b> At levels 3, 6, and 9, you
-                  learn a battle spell or a magic tradition associated with your
-                  subclass.
+                  learn a battle spell or a magic tradition from swordmage
+                  magic.
                 </span>
               </li>
             </ul>
 
             <h3 className="header">Arcane Weapon</h3>
             <p>
-              You have attuned yourself to a specific weapon that typically
-              serves as your implement. Choose one weapon to be your arcane
-              weapon that you can change during 10 minutes. As a maneuver, you
-              can{" "}
+              You have attuned yourself to a weapon that typically serves as
+              your implement. Choose one weapon to become your arcane weapon.
+              You can change your arcane weapon to a different weapon with an
+              action. As a free action, you can{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#special-movement"
               >
                 teleport
               </Link>{" "}
-              your arcane weapon to your hand if it is within 1 mile of you.
+              your arcane weapon to your hand if it is within 1 mile of you, the
+              same realm as you at tier 2, or anywhere at tier 3.
             </p>
 
             <h3 className="header">Enspell Weapon</h3>
@@ -229,7 +230,7 @@ function Swordmage() {
               actType="Maneuver"
               descriptor="You channel a spell into your blade to unleash as you swing."
               requirement="You’re wielding your arcane weapon and your weapon isn't already enspelled."
-              duration="End of your next turn"
+              duration="Next turn ends"
               frequency="At-will"
               effect={
                 <span>
@@ -345,16 +346,18 @@ function Swordmage() {
             <h2>Chaos Knight</h2>
             <p>You manipulate chaotic magic from your weapon to wreak havoc.</p>
             <h3 className="header">Destructive Enspell (1st-Level Feature)</h3>
-            <p>
-              You channel destructive magic through your weapon. When you use
-              enspell weapon, your next{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              deals additional damage equal to your tier.
-            </p>
-
-            <h2>Aegis</h2>
+            <p>You gain the following ability:</p>
+            <AbilityCard
+              name="Destructive Enspell"
+              actType="Reaction"
+              descriptor="Chaotic magic lashes out from your weapon toward a foe."
+              trigger={<span>You use enspell weapon</span>}
+              keywords="Magical, Range"
+              frequency="At-will"
+              target="1 creature within 1 zone"
+              effect="Target takes arcane damage equal to your tier, or damage of the spell's damage type if the triggering spell deals damage."
+            />
+            s<h2>Aegis</h2>
             <p>
               You focus on protecting others from harm by channeling abjuration
               magic through your weapon.
@@ -381,7 +384,6 @@ function Swordmage() {
               frequency="At-will"
               effect="Triggering attack roll against only the ally takes +1 misfortune"
             />
-
             <h2>Mage Hunter</h2>
             <p>
               You specialize in using magical fighting skills to hunt down rogue
@@ -435,8 +437,8 @@ function Swordmage() {
               <Link className="internal-link" to="/battle-spells">
                 magic tradition
               </Link>{" "}
-              magic tradition from one listed in swordmage magic. You can take
-              this class talent multiple times.
+              from one listed in swordmage magic. You can take this class talent
+              multiple times.
             </p>
 
             <h3 className="header">Expanded Training</h3>
@@ -463,7 +465,7 @@ function Swordmage() {
             <AbilityCard
               name="Safe Enspell"
               actType="Reaction"
-              descriptor="You maintain concentration on your spell as you channel new magic into your weapon."
+              descriptor="You safeguard your allies while channeling destructive magic into your weapon."
               frequency="At-will"
               keywords="Spellshape"
               trigger="You enspell weapon with a spell that targets an entire zone or zone border"
@@ -535,7 +537,7 @@ function Swordmage() {
               <b>Requirement:</b> chaos knight subclass
             </p>
             <p>
-              When you get critical success on a{" "}
+              When you get a critical success on a{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
@@ -580,19 +582,33 @@ function Swordmage() {
             />
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Arcane Retaliation</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> chaos knight subclass
-            </p>
+
+            <h3 className="header">Dimensional Assault</h3>
             <p>You gain the following ability:</p>
             <AbilityCard
-              name="Arcane Retaliation"
-              actType="Reaction"
-              descriptor="You unleash arcane fury at an attacker."
-              frequency="At-will"
-              trigger="You take damage from a creature within 1 zone"
-              keywords="Magical, Range"
-              effect="Triggering creature takes arcane damage equal to your proficiency bonus, and you can teleport to become engaged to them"
+              name="Dimensional Assault"
+              actType="Action"
+              descriptor="You flourish your weapon then teleport around the battlefield, striking each foe within sight."
+              frequency="Encounter"
+              keywords="Escalation, Magical, Range"
+              requirement="Your weapon isn't empowered by enspell weapon"
+              target="All enemies within 1 zone"
+              effect={
+                <span>
+                  <Link className="internal-link" to="/combat-abilities#strike">
+                    Strike
+                  </Link>{" "}
+                  each target, and you can{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#special-movement"
+                  >
+                    teleport
+                  </Link>{" "}
+                  to each target before you strike. Make a single attack roll
+                  for all strikes.
+                </span>
+              }
             />
 
             <h3 className="header">Frequent Interrupt</h3>
@@ -602,13 +618,6 @@ function Swordmage() {
             <p>
               You gain a second reaction you can use only for dimensional
               interrupt.
-            </p>
-
-            <h3 className="header">Greater Dimensional Enspell</h3>
-            <p>
-              For dimensional enspell, the teleportation range changes to up to
-              1 zone per spell tier, or within your zone for a tier 0 battle
-              spell.
             </p>
 
             <h3 className="header">Rapid Aegis</h3>
@@ -621,6 +630,15 @@ function Swordmage() {
             <p>
               On your turn, you can enspell weapon as a free action, but only
               once per turn.
+            </p>
+
+            <h3 className="header">Unleash Chaos</h3>
+            <p style={{ marginBottom: 0 }}>
+              <b>Requirement:</b> chaos knight subclass
+            </p>
+            <p>
+              When you use destructive enspell, you can instead target a number
+              of creatures up to your proficiency bonus within 1 zone.
             </p>
           </div>
         )}

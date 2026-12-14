@@ -105,7 +105,7 @@ function Bard() {
                 <span>
                   <b>Theme:</b>{" "}
                   <Link className="internal-link" to="/theme-talents">
-                    Cunning
+                    Arcane and Cunning
                   </Link>
                 </span>
               </li>

@@ -223,7 +223,7 @@ function Druid() {
               descriptor="You briefly mold the land to your whims."
               frequency="At-will"
               target="1 zone within 2 zones"
-              duration="Focus for the scene"
+              duration="Focus until scene ends"
               effect={
                 <span>
                   Targeted zone becomes a{" "}
@@ -374,7 +374,7 @@ function Druid() {
               descriptor="You summon a primal spirit: the sturdy bear, wise owl, and hungry wolf."
               frequency="At-will"
               keywords="Magical, Range"
-              duration="Focus for the scene"
+              duration="Focus until scene ends"
               target="1 zone within 2 zones"
               // @ts-ignore
               effect={

@@ -144,7 +144,7 @@ function Warrior() {
             <AbilityCard
               name="Precision Attack"
               actType="Action"
-              descriptor="You attack with unerring accuracy from countless practice."
+              descriptor="You attack with unerring accuracy from countless hours of practice."
               frequency="At-will"
               effect={
                 <span>
@@ -226,7 +226,7 @@ function Warrior() {
             <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Indomitable</h3>
             <p>
-              You shrug off harmful effects easier than most. You make{" "}
+              You shrug off harmful effects more easily than most. You make{" "}
               <Link className="internal-link" to="/rules/combat#overcome">
                 overcome rolls
               </Link>{" "}
@@ -311,7 +311,7 @@ function Warrior() {
 
             <h3 className="header">Tough</h3>
             <p>
-              Your maximum hit points increases by your proficiency bonus and
+              Your maximum hit points increase by your proficiency bonus and
               your recoveries increase by +1.
             </p>
 
@@ -335,9 +335,9 @@ function Warrior() {
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
-              you can use comeback attack, precision attack, or another
-              technique from your fighting styles that takes an action, but
-              doesn’t include the charge action.
+              you can use comeback attack, precision attack, or a technique from
+              your fighting styles that takes an action, but doesn’t include the
+              charge action.
             </p>
 
             <h2>Tier 2 Class Talents</h2>
@@ -356,24 +356,11 @@ function Warrior() {
               <b>Requirement:</b> weapon master subclass
             </p>
             <p>
-              Learn a{" "}
+              Learn two{" "}
               <Link className="internal-link" to="/fighting-styles">
-                fighting style
+                fighting styles
               </Link>{" "}
-              or technique. Make this choice again.
-            </p>
-
-            <h3 className="header">Momentous Indomitable</h3>
-            <p>
-              You add the{" "}
-              <Link className="internal-link" to="/rules/combat#momentum">
-                momentum die
-              </Link>{" "}
-              value to{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome rolls
-              </Link>
-              .
+              or techniques, in any combination.
             </p>
 
             <h3 className="header">Undying</h3>
@@ -396,6 +383,16 @@ function Warrior() {
               </Link>{" "}
               with <Modifier type="f" />, increase the number of{" "}
               <Modifier type="f" /> by +1.{" "}
+            </p>
+
+            <h3 className="header">Unyielding</h3>
+            <p>
+              When you make an{" "}
+              <Link className="internal-link" to="/rules/combat#overcome">
+                overcome roll
+              </Link>{" "}
+              to end an effect on yourself, add your proficiency bonus to the
+              roll.
             </p>
 
             <h2>Tier 3 Class Talents</h2>

@@ -301,7 +301,7 @@ function Paladin() {
             <h3 className="header">Gaze of Judgement (1st-Level Feature)</h3>
             <p>You gain the following ability:</p>
             <AbilityCard
-              name="Gaze of Judgment"
+              name="Gaze of Judgement"
               actType="Reaction"
               descriptor="Your eyes radiate divine condemnation."
               frequency="At-will"
@@ -313,19 +313,6 @@ function Paladin() {
                 </span>
               }
             />
-            {/* <h3 className="header">Divine Judgement (1st-Level Feature)</h3>
-            <p>
-              Through your weapon, you mark foes for debilitating condemnation.
-              When you get a success or higher on a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              , the target is{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              (next turn ends).
-            </p> */}
           </div>
         )}
 
@@ -392,8 +379,8 @@ function Paladin() {
                     Strike
                   </Link>
                   , dealing holy or unholy damage (your choice) instead of your
-                  weapon's normal damage type, and the target is marked (turn
-                  ends). If the marked target makes an{" "}
+                  weapon's normal damage type, and the target is marked (next
+                  turn ends). If the marked target makes an{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
@@ -420,13 +407,13 @@ function Paladin() {
               (next turn ends), or blinded (scene ends) on a critical success.
             </p>
 
-            <h3 className="header">Divine Matyr</h3>
+            <h3 className="header">Divine Martyr</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> guardian subclass
             </p>
             <p>
               When you use divine shield, you can take all the remaining damage
-              instead of your ally. This damage can’t be reduced in anyway.
+              as direct damage instead of your ally.
             </p>
 
             <h3 className="header">Purifying Touch</h3>
@@ -456,7 +443,7 @@ function Paladin() {
             <AbilityCard
               name="Vengeful Reprisal"
               actType="Reaction"
-              descriptor="You punish your sworn enemy from escaping or attacking your friend."
+              descriptor="You punish your sworn enemy for escaping or attacking your friend."
               frequency="At-will"
               keywords="Magical"
               trigger={
@@ -522,8 +509,8 @@ function Paladin() {
             <p>
               When you use divine smite on a target not from this realm, you can
               choose to banish your foe. On a success, the target returns to
-              their home realm (next turn ends), or for the scene (scene ends)
-              on a critical success.
+              their home realm (next turn ends), or for the scene on a critical
+              success.
             </p>
 
             <h3 className="header">Omnipresent Shield</h3>

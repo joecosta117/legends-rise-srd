@@ -285,9 +285,9 @@ function Seeker() {
                   >
                     temporary hit points
                   </Link>{" "}
-                  equal to your tier at the start of their turns. If the target
-                  is an enemy, then once per turn when they take damage, they
-                  take additional damage equal to your tier.
+                  equal to your proficiency bonus at the start of their turns.
+                  If the target is an enemy, then once per turn when they take
+                  damage, they take additional damage equal to your tier.
                 </span>
               }
             />
@@ -306,7 +306,7 @@ function Seeker() {
               frequency="At-will"
               keywords="Magical, Range"
               // target="1 creature within 1 zone"
-              duration="Focus for the scene"
+              duration="Focus until scene ends"
               effect={
                 <span>
                   You create an echo with 1 hit point and defenses equal to
@@ -317,6 +317,45 @@ function Seeker() {
                   </Link>{" "}
                   to a creature and then make an attack roll against the
                   creature's Guard, dealing 2 psychic damage per your tier.
+                </span>
+              }
+            />
+            <AbilityCard
+              name="Spirit Echo"
+              actType="Action"
+              descriptor="You leave behind an afterimage of yourself that you lashes out at your enemies."
+              frequency="At-will"
+              keywords="Magical, Range"
+              target="1 creature within 1 zone"
+              duration="Focus until scene ends"
+              defense="Spirit"
+              damage="2 psychic damage per your tier"
+              effect={
+                <span>
+                  <span>
+                    When you focus on this ability, you can move your echo up to
+                    1 zone to become{" "}
+                    <Link className="internal-link" to="/rules/combat#engaged">
+                      engaged
+                    </Link>{" "}
+                    to a creature and then make this ability's{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#attack-roll"
+                    >
+                      attack roll
+                    </Link>{" "}
+                    against that creature. Your echo has defenses equal to
+                    yours, you instead take the damage as direct damage. If you
+                    and your echo take damage from the same effect, only you
+                    take the damage.
+                  </span>
+                  <span>
+                    Your echo has defenses equal to yours. When your echo takes
+                    damage, you instead take the damage as direct damage. If you
+                    and your echo take damage from the same effect, only you
+                    take the damage.
+                  </span>
                 </span>
               }
             />
@@ -343,7 +382,7 @@ function Seeker() {
               target="1 creature within 3 zones"
               defense="Spirit"
               keywords="Magical, Range"
-              damage="3 pyschic damage per your tier"
+              damage="3 psychic damage per your tier"
               critical={
                 <span>
                   <Link className="internal-link" to="/conditions#hindered">
@@ -386,8 +425,8 @@ function Seeker() {
 
             <h3 className="header">Greater Disruption</h3>
             <p>
-              When you get a success on your essence disruption ability, the
-              target is also{" "}
+              When you get a success on your disrupt essence ability, the target
+              is also{" "}
               <Link className="internal-link" to="/conditions#hindered">
                 hindered
               </Link>{" "}
@@ -399,7 +438,7 @@ function Seeker() {
             <AbilityCard
               name="Phase Rush"
               actType="Maneuver"
-              descriptor="You step into the spirit realm as you dart across the battefield."
+              descriptor="You step into the spirit realm as you dart across the battlefield."
               frequency="At-will"
               keywords="Magical"
               effect={
@@ -451,8 +490,8 @@ function Seeker() {
               <Link className="internal-link" to="/combat-abilities#overpower">
                 overpower
               </Link>{" "}
-              with a range of 1 zone, and gains the magical and range keyword
-              for you.
+              with a range of 1 zone, and it gains the magical and range
+              keywords for you.
             </p>
 
             <h3 className="header">Purge Essence</h3>
@@ -508,14 +547,20 @@ function Seeker() {
               creatures.
             </p>
 
-            <h3 className="header">Revitalize Echo</h3>
+            <h3 className="header">Sacrifice Echo</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> echo warrior subclass
             </p>
-            <p>
-              When your echo is reduced to 0 hit points, you can use your
-              reaction to use spirit echo.
-            </p>
+            <p>You gain the following ability:</p>
+            <AbilityCard
+              name="Sacrifice Echo"
+              actType="Reaction"
+              descriptor="You sacrifice your spirit echo to absorb the harm dealt to you."
+              frequency="At-will"
+              trigger="You take damage while your spirit echo is active"
+              keywords="Magical"
+              effect="Your spirit echo disappears, and you negate the triggering damage."
+            />
 
             <h3 className="header">Spirit Sight</h3>
             <p>
@@ -536,7 +581,7 @@ function Seeker() {
               .
             </p>
 
-            <h3 className="header">Vigiliant Sentinel</h3>
+            <h3 className="header">Vigilant Sentinel</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> sentinel subclass
             </p>
