@@ -325,13 +325,10 @@ function Seeker() {
                     >
                       attack roll
                     </Link>{" "}
-                    against that creature.
-                  </span>
-                  <span>
-                    Your echo has defenses equal to yours. When your echo takes
-                    damage, you instead take the damage as direct damage. If you
-                    and your echo take damage from the same effect, only you
-                    take the damage.
+                    against that creature. Your echo has defenses equal to
+                    yours. When your echo takes damage, you instead take the
+                    damage as direct damage. If you and your echo take damage
+                    from the same effect, only you take the damage.
                   </span>
                 </span>
               }

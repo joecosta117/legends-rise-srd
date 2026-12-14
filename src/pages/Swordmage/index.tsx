@@ -357,7 +357,7 @@ function Swordmage() {
               target="1 creature within 1 zone"
               effect="Target takes arcane damage equal to your tier, or damage of the spell's damage type if the triggering spell deals damage."
             />
-            s<h2>Aegis</h2>
+            <h2>Aegis</h2>
             <p>
               You focus on protecting others from harm by channeling abjuration
               magic through your weapon.
