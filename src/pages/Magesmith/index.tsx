@@ -4,7 +4,6 @@ import { useState } from "react";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
-import Modifier from "../../components/Modifier";
 
 function Magesmith() {
   const [isDetails, setDetails] = useState(true);
