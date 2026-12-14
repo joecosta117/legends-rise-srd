@@ -397,7 +397,7 @@ export const arcaneSpells = [
           />
           <Monster
             name="Arcane Hand"
-            type="Large export Construct"
+            type="Large Construct"
             hp="8 per spell tier (ST)"
             evn="10 + PB"
             mgt="12 + PB"
@@ -641,7 +641,7 @@ export const deathSpells = [
           keywords="Escalation, Magical, Range"
           target="All creatures in 1 zone within 3 zones"
           defense="Spirit"
-          damage="2 necroitc damage per spell tier"
+          damage="2 necrotic damage per spell tier"
           effect={
             <span>
               Targeted zone becomes a{" "}
@@ -1316,7 +1316,7 @@ export const eldritchSpells = [
             accordion
             descriptor="You conjure a tentacled, psychic nightmare from the void realm."
             frequency="Spell 2 (Eldritch)"
-            duration="Focus until scene end"
+            duration="Focus until scene ends"
             keywords="Magical, Summon, Range"
             effect="You summon an aberration within 1 zone."
           />
@@ -1397,11 +1397,8 @@ export const eldritchSpells = [
             effect={
               <span>
                 <span>
-                  When you focus on this spell, you can move the{" "}
-                  <Link className="internal-link" to="/conditions#seized">
-                    seized
-                  </Link>{" "}
-                  target up to 1 zone or let them go to repeat this spell’s{" "}
+                  When you focus on this spell, you can move your seized target
+                  up to 1 zone or repeat this spell's{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
@@ -1509,11 +1506,14 @@ export const enchantmentSpells = [
           keywords="Escalation, Magical, Range"
           defense="Spirit"
           critical={
-            <span>Same as a success, but the effect lasts for the scene.</span>
+            <span>
+              Same as a success, but the target also cannot use hostile
+              abilities against your allies.
+            </span>
           }
           success={
             <span>
-              Target can't use hostile abilities against you (next turn ends) or
+              Target can't use hostile abilities against you (scene ends) or
               until you or your allies use a hostile ability against them
             </span>
           }
@@ -1681,40 +1681,6 @@ export const enchantmentSpells = [
     },
   ],
   [
-    // {
-    //   title: "Majestic Presence (Action)",
-    //   actType: "Action",
-    //   spell: (
-    //     <div>
-    //       <AbilityCard
-    //         accordion
-    //         descriptor="You take on the visage of a deific entity that overwhelms your foes."
-    //         frequency="Spell 3 (Enchantment)"
-    //         target="All enemies within 1 zone"
-    //         keywords="Escalation, Magical, Range"
-    //         defense="Spirit"
-    //         critical={
-    //           <span>
-    //             Same as a success, but also{" "}
-    //             <Link className="internal-link" to="/conditions#hindered">
-    //               hindered
-    //             </Link>{" "}
-    //             while dazed
-    //           </span>
-    //         }
-    //         success={<span>dazed (scene ends)</span>}
-    //         partial={
-    //           <span>
-    //             <Link className="internal-link" to="/conditions#dazed">
-    //               dazed
-    //             </Link>{" "}
-    //             (next turn ends)
-    //           </span>
-    //         }
-    //       />
-    //     </div>
-    //   ),
-    // },
     {
       title: "Majestic Presence (Action)",
       actType: "Action",
@@ -1724,7 +1690,7 @@ export const enchantmentSpells = [
             accordion
             descriptor="A creature briefly gains the authority of a deific entity that overwhelms your foes into obedience."
             frequency="Spell 3 (Enchantment)"
-            keywords="Escalation, Magical"
+            keywords="Escalation, Magical, Range"
             target="1 creature within 2 zones"
             duration="Scene ends"
             effect={
@@ -2238,6 +2204,11 @@ export const gravitySpells = [
                   (next turn ends). If a creature is killed while within the
                   targeted zone, then their body is disintegrated.
                 </span>
+                <span>
+                  When a creature starts their turn in a zone adjacent to the
+                  targeted zone, make an attack roll against their Guard. On a
+                  success or higher, pull them into the targeted zone.
+                </span>
               </span>
             }
           />
@@ -2504,7 +2475,7 @@ export const holySpells = [
             keywords="Escalation, Magical, Range"
             defense="Spirit"
             damage="2 holy damage per spell tier"
-            critical="Same as a success, but the target is banished (overcome ends)"
+            critical="Same as a success, but the banishment's duration is (overcome ends)"
             success="If the target isn’t from this realm, then they’re banished to their home realm (next turn ends)"
             effect={
               <span>
@@ -2653,7 +2624,7 @@ export const iceSpells = [
       ),
     },
     {
-      title: "Wintery Blast (Action)",
+      title: "Wintry Blast (Action)",
       actType: "Action",
       spell: (
         <AbilityCard
@@ -2754,8 +2725,8 @@ export const iceSpells = [
                 damage: "triple ST cold damage",
                 success: (
                   <span>
-                    <Link className="internal-link" to="/conditions#dazed">
-                      dazed
+                    <Link className="internal-link" to="/conditions#seized">
+                      seized
                     </Link>{" "}
                     (next turn ends)
                   </span>
@@ -2869,19 +2840,19 @@ export const illusionSpells = [
           accordion
           descriptor="You create magical duplicates that swirl around the target, potentially causing attacks to miss."
           frequency="Spell 1 (Illusion)"
-          target="1 creature per spell tier you can touch"
-          keywords="Magical, Melee"
+          target="1 creature per spell tier within your zone"
+          keywords="Magical"
           duration="Scene ends"
           effect={
             <span>
-              You create 3 duplicates that mirror the target. To use a harmful
-              ability against the target, a creature must succeed on an{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome roll
-              </Link>
-              . On a failed overcome roll, a duplicate is destroyed, and the
-              ability has no effect. Abilities that affect multiple targets
-              ignore this spell.
+              You create three duplicates that mirror the target. When a
+              creature succeeds or critically succeeds on a single-target{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack roll
+              </Link>{" "}
+              against the target, destroy a duplicate and treat the attack roll
+              as one roll result lower. The spell ends when all three duplicates
+              are destroyed.
             </span>
           }
         />
@@ -3135,7 +3106,7 @@ export const lifeSpells = [
           accordion
           descriptor="You link your lifeforce with another."
           frequency="Spell 1 (Life)"
-          target="1 creature per spell tier within your zone"
+          target="1 creature per spell tier within your zone other than yourself"
           keywords="Magical"
           duration="Scene ends"
           effect="Each time a target takes damage, they take half the damage and you take the same amount before resistances are applied."
@@ -3229,9 +3200,10 @@ export const lifeSpells = [
         <div>
           <AbilityCard
             accordion
-            descriptor="You fill a creature with energy that export constantly heals dire wounds."
+            descriptor="You fill a creature with energy that constantly heals dire wounds."
             frequency="Spell 2 (Life)"
             target="1 creature (+1 creatures for each higher spell tier) within your zone"
+            duration="Scene ends"
             keywords="Magical"
             effect={
               <span>
@@ -3259,6 +3231,7 @@ export const lifeSpells = [
             frequency="Spell 3 (Life)"
             target="1 creature within 2 zones"
             keywords="Aura, Magical, Range"
+            duration="Scene ends"
             effect={
               <span>
                 Target ends all negative conditions affecting them, and gains{" "}
@@ -3347,7 +3320,7 @@ export const lightSpells = [
               <Link className="internal-link" to="/rules/combat#hidden">
                 hidden
               </Link>{" "}
-              creatures become visibile while within the targeted zones
+              creatures become visible while within the targeted zones
             </span>
           }
         />
@@ -3387,8 +3360,8 @@ export const lightSpells = [
             frequency="Spell 1 (Light)"
             keywords="Magical, Range"
             duration="Scene ends"
-            target="1 zone within 2 zones"
-            effect="Targeted zones' lighting becomes normal"
+            target="1 zone per spell tier within 2 zones"
+            effect="Targeted zones' lighting becomes normal and acts as natural sunlight for creatures sensitive to sunlight."
           />
         </div>
       ),
@@ -3635,7 +3608,7 @@ export const natureSpells = [
           frequency="Spell 1 (Nature)"
           duration="Scene ends"
           keywords="Magical, Range"
-          effect="You create a tree within 1 zone that has 6 hit points per spell tier and defenses of 8 + double the spell tier. If a friendly creature takes damages within the tree's zone, the tree instead takes the damage. If the damage reduces the tree to 0 hit points, the tree withers away and any remaining damage is dealt to the original target."
+          effect="You create a tree within 1 zone that has 6 hit points per spell tier and defenses of 8 + double the spell tier. If a friendly creature takes damage within the tree's zone, the tree instead takes the damage. If the damage reduces the tree to 0 hit points, the tree withers away and any remaining damage is dealt to the original target."
         />
       ),
     },
@@ -3667,7 +3640,7 @@ export const natureSpells = [
             traits={[
               {
                 name: "Aquatic (water only)",
-                description: "Spirit can breath underwater.",
+                description: "Spirit can breathe underwater.",
               },
               {
                 name: "Reach (plant only)",
@@ -3729,6 +3702,9 @@ export const natureSpells = [
                 <li>
                   <span>Climb speed 1</span>
                 </li>
+                <li>
+                  <span>Increase land speed by +1</span>
+                </li>
               </ul>
             </span>
           }
@@ -3746,14 +3722,14 @@ export const natureSpells = [
           descriptor="You transform a creature into an animal."
           frequency="Spell 2 (Nature)"
           keywords="Magical, Range, Shapeshift"
-          duration="Scene ends"
           target="1 creature within 2 zones"
           effect={
             <span>
               <span>
                 You transform the target into a large or smaller creature of
-                your choice. If the target is unwilling, then the spell only
-                transforms them for the scene (overcome ends) on a successful{" "}
+                your choice (scene ends) or (overcome ends) for unwilling
+                targets. If the target is unwilling, then the spell only
+                transforms them on a successful{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
                 </Link>{" "}
@@ -4055,13 +4031,12 @@ export const protectionSpells = [
           duration="Scene ends"
           effect={
             <span>
-              When a creature uses a harmful ability against the target, except
-              for abilities that affect a zone or multiple targets, they must
-              succeed on an{" "}
+              When a creature uses a singlet-target hostile ability against the
+              target, they must succeed on an{" "}
               <Link className="internal-link" to="/rules/combat#overcome">
                 overcome roll
               </Link>{" "}
-              or waste their ability. If the target uses a harmful ability, then
+              or waste their ability. If the target uses a hostile ability, then
               this spell ends.
             </span>
           }
@@ -4490,7 +4465,7 @@ export const teleportationSpells = [
               >
                 teleport
               </Link>{" "}
-              up to anywhere within the targeted zone
+              anywhere within the targeted zone
             </span>
           }
         />
@@ -4601,8 +4576,8 @@ export const teleportationSpells = [
                 >
                   teleport
                 </Link>{" "}
-                anywhere within the target zones and can bring a willing
-                creature with you.
+                anywhere within the targeted zones and can bring a number of
+                willing creatures equal to the spell tier with you.
               </span>
             }
           />
@@ -4656,7 +4631,7 @@ export const timeSpells = [
           effect={
             <span>
               <span>
-                Choose to speed up to slow down the target. If the target is
+                Choose to speed up or slow down the target. If the target is
                 unwilling, you must succeed on an{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
@@ -4806,45 +4781,24 @@ export const timeSpells = [
   ],
   [
     {
-      title: "Chronal Field (Action)",
+      title: "Greater Haste (Action)",
       actType: "Action",
       spell: (
         <AbilityCard
           accordion
-          descriptor="You either spped up or slow down time in an area"
+          descriptor="You speed up time around a creature to an impossible speed."
           frequency="Spell 2 (Time)"
-          target="1 zone per spell tier within 2 zones"
+          target="1 creature within your zone"
           duration="Scene ends"
-          keywords="Magical, Range"
+          keywords="Magical"
           effect={
             <span>
-              <span>Choose how to affect time in the targeted zones:</span>
-              <ul>
-                <li>
-                  <span>
-                    <i>Hasten:</i> Creatures that start their turn in the
-                    targeted zones gain an extra maneuver that turn.
-                  </span>
-                </li>
-
-                <li>
-                  <span>
-                    <i>Slow:</i> When a creature enters or starts their turn in
-                    the targeted zones, make an{" "}
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#attack-roll"
-                    >
-                      attack roll
-                    </Link>{" "}
-                    against their Spirit. On a success, they are{" "}
-                    <Link className="internal-link" to="/conditions#dazed">
-                      dazed
-                    </Link>{" "}
-                    (next turn ends).
-                  </span>
-                </li>
-              </ul>
+              The target gains an extra maneuver or action each turn. If they
+              use the extra action, they must succeed on an{" "}
+              <Link className="internal-link" to="/rules/combat#overcome">
+                overcome roll
+              </Link>{" "}
+              at the end of their turn or this spell ends.
             </span>
           }
         />
@@ -4862,7 +4816,7 @@ export const timeSpells = [
             target="1 creature (+1 creatures per higher tier) within 2 zones"
             keywords="Escalation, Magical, Range"
             defense="Spirit"
-            critical="The success's effect lasts for the scene"
+            critical="Same as a success, but the duration is (scene ends)."
             success="Time pauses around the target (next turn ends), but ends early if they take damage. Any current effects already on the target are paused until the spell ends."
             partial={
               <span>
@@ -4892,7 +4846,7 @@ export const timeSpells = [
             descriptor="You briefly stop time for everyone except yourself."
             frequency="Spell 3 (Time)"
             keywords="Magical"
-            effect="Time stops for everyone except you for two more turns. Current conditions on you persist, and you can use abilities that only affect yourself. Abilities affecting others take effect only after time resumes, such as a fireball exploding only after this spell ends."
+            effect="Time stops for everyone except you for two more turns. Current conditions on you persist, and you can use abilities that only affect yourself, but you can't cast this spell again while time is stopped. Abilities affecting others take effect only after time resumes, such as a fireball exploding only after this spell ends."
           />
         </div>
       ),
@@ -4911,7 +4865,7 @@ export const toxicSpells = [
           frequency="Spell 0 (Toxic)"
           target="1d4+1 enemies in your zone"
           defense="Guard"
-          damage="1 acid damage per your tier"
+          damage="1 toxic damage per your tier"
           keywords="Magical"
         />
       ),
@@ -5134,13 +5088,10 @@ export const toxicSpells = [
             damage="4 toxic damage per spell tier"
             effect={
               <span>
-                If this spell kills the target, then you can infect another
-                creature within the same zone as the previous target. Repeat
-                this spell’s{" "}
-                <Link className="internal-link" to="/rules/combat#attack-roll">
-                  attack roll
-                </Link>{" "}
-                against the new target.
+                When a creature dies while taking ongoing damage from this spell
+                or is killed by this spell's initial damage, you can repeat this
+                spell's attack against another creature within the deceased
+                creature's zone.
               </span>
             }
             keywords="Escalation, Magical, Range"
@@ -5234,7 +5185,8 @@ export const unholySpells = [
               </span>
             }
             success="Marked (scene ends)"
-            partial="Marked (next turn ends). While the marked target takes damage, they take additional damage equal to the spell tier once per turn"
+            partial="Marked (next turn ends)"
+            effect="When a marked target takes damage, they take additional damage equal to the spell tier once per turn."
           />
         </div>
       ),
@@ -5397,22 +5349,18 @@ export const unholySpells = [
             effect={
               <span>
                 <span>
-                  None can can pass through the wall. Each zone border of the
-                  wall has defenses equal to 10 + double spell tier and 5 hit
-                  points per spell tier. When a creature enters or starts their
-                  turn in a zone touching the wall, make an{" "}
+                  None can pass through the wall. Each zone border of the wall
+                  has defenses equal to 10 + double spell tier and 5 hit points
+                  per spell tier. When a creature enters or starts their turn in
+                  a zone touching the wall, make an{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
                   >
                     attack roll
                   </Link>{" "}
-                  against their Spirit. On a success, the target must use a
-                  maneuver to{" "}
-                  <Link className="internal-link" to="/combat-abilities#move">
-                    move
-                  </Link>{" "}
-                  up to the wall, and then take 2 unholy damage per spell tier.
+                  against their Spirit. On a success, the target is pulled to
+                  the wall, and then takes 2 unholy damage per spell tier.
                 </span>
               </span>
             }
@@ -5478,53 +5426,79 @@ export const warSpells = [
       ),
     },
     {
-      title: "Empowered Strike (Action)",
+      title: "Spectral Weapon (Action)",
       actType: "Action",
       spell: (
         <AbilityCard
           accordion
-          descriptor="You attack with a magically empowered weapon."
+          descriptor="You summon a floating weapon of pure energy that flies towards your foe."
           frequency="Spell 0 (War)"
-          effect={
-            <span>
-              <Link className="internal-link" to="/combat-abilities#strike">
-                Strike
-              </Link>{" "}
-              and you deal additional damage equal to your tier
-            </span>
-          }
-          keywords="Magical"
+          target="1 creature within 3 zones"
+          defense="Guard"
+          damage="2 arcane damage per your tier"
+          critical={<span>Choose an item for the target to drop</span>}
+          keywords="Magical, Range"
         />
       ),
     },
   ],
   [
     {
-      title: "Elemental Attack (Action)",
+      title: "Battle Banner (Action)",
+      actType: "Action",
+      spell: (
+        <AbilityCard
+          accordion
+          descriptor="You conjure a magical banner that empowers your allies."
+          frequency="Spell 1 (War)"
+          keywords="Magical, Range"
+          target="1 zone per spell tier within 2 zones"
+          duration="Focus until scene ends"
+          effect={
+            <span>
+              You and allies within the targeted zones gain{" "}
+              <Modifier type="f" count="1" /> to{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack rolls
+              </Link>
+              .
+            </span>
+          }
+        />
+      ),
+    },
+    {
+      title: "Elemental Weapon (Action)",
       actType: "Action",
       spell: (
         <div>
           <AbilityCard
             accordion
-            descriptor="As you attack, your weapon radiates elemental energy."
+            descriptor="You conjure a floating weapon of elemental energy that attacks your foes."
+            keywords="Magical, Range"
             frequency="Spell 1 (War)"
-            keywords="Escalation, Magical"
+            target="1 creature within 1 zone"
+            duration="Focus until scene ends"
+            defense="Guard"
+            damage="2 damage per spell tier of the chosen damage type"
             effect={
               <span>
-                Choose cold, fire, lightning, physical, or toxic.{" "}
-                <Link className="internal-link" to="/combat-abilities#strike">
-                  Strike
-                </Link>
-                , dealing the chosen damage type instead of your weapon's normal
-                damage type, and you deal an additional 2 damage per spell tier.
-                On a success or higher, the target also takes 1{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#ongoing-damage"
-                >
-                  ongoing
-                </Link>{" "}
-                damage per spell tier of the chosen damage type.
+                <span>
+                  Choose cold, fire, lightning, or toxic for this spell's damage
+                  type. When you focus on this ability, you can move your
+                  elemental weapon up to 1 zone to become{" "}
+                  <Link className="internal-link" to="/rules/combat#engaged">
+                    engaged
+                  </Link>{" "}
+                  to a creature and then make this ability's{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#attack-roll"
+                  >
+                    attack roll
+                  </Link>{" "}
+                  against that creature.
+                </span>
               </span>
             }
           />
@@ -5558,36 +5532,12 @@ export const warSpells = [
       ),
     },
     {
-      title: "Predictive Strike (Action)",
-      actType: "Action",
-      spell: (
-        <AbilityCard
-          accordion
-          descriptor="You briefly glimpse into the future to better strike your foe."
-          frequency="Spell 1 (War)"
-          keywords="Magical"
-          effect={
-            <span>
-              <Link className="internal-link" to="/combat-abilities#strike">
-                Strike
-              </Link>{" "}
-              with <Modifier type="f" count="1" /> per spell tier. Your{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              ignores any <Modifier type="mf" /> on the roll.
-            </span>
-          }
-        />
-      ),
-    },
-    {
       title: "Steel Arc (Action)",
       actType: "Action",
       spell: (
         <AbilityCard
           accordion
-          descriptor="You create spectral copies of your weapon that strike all foes around you."
+          descriptor="You conjure an arc of spectral weapons that strike all foes around you."
           frequency="Spell 1 (War)"
           target="All enemies in your zone"
           keywords="Escalation, Magical"
@@ -5665,30 +5615,48 @@ export const warSpells = [
   ],
   [
     {
-      title: "Dimensional Assault (Action)",
+      title: "Blade of Annihilation (Action)",
       actType: "Action",
       spell: (
         <div>
           <AbilityCard
             accordion
-            descriptor="You flourish your weapon then teleport around the battlefield, striking each foe within sight."
+            descriptor="You conjure a spectral blade of destructive energy capable of cleaving through the mightiest foes."
+            keywords="Magical, Range"
             frequency="Spell 3 (War)"
-            keywords="Escalation, Magical, Range"
-            target="All enemies within 1 zone"
+            target="1 creature within 3 zones"
+            duration="Focus until scene ends"
+            defense="Guard"
+            damage="3 arcane damage per spell tier"
+            critical={
+              <span>
+                The target must succeed on an{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome roll
+                </Link>{" "}
+                or instead take direct damage equal to their{" "}
+                <ToolTip preset="shaken" /> value if it exceeds this attack's
+                normal critical damage. Major and boss enemies make this roll
+                twice, and take the highest result.
+              </span>
+            }
             effect={
               <span>
-                <Link className="internal-link" to="/combat-abilities#strike">
-                  Strike
-                </Link>{" "}
-                each target, and you can{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#special-movement"
-                >
-                  teleport
-                </Link>{" "}
-                to each target before you strike. Make a single attack roll for
-                all strikes.
+                <span>
+                  When you focus on this ability, you can move the blade of
+                  annihilation up to 1 zone to become{" "}
+                  <Link className="internal-link" to="/rules/combat#engaged">
+                    engaged
+                  </Link>{" "}
+                  to a creature and then make this ability's{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#attack-roll"
+                  >
+                    attack roll
+                  </Link>{" "}
+                  against that creature.
+                </span>
               </span>
             }
           />
@@ -5754,7 +5722,7 @@ export const waterSpells = [
           target="Triggering creature"
           defense="Guard"
           critical="Pushed up to 1 zone away"
-          success="Pushed within their zone"
+          success="Pushed within their zone and the creature's triggering ability fails"
         />
       ),
     },
@@ -5873,7 +5841,7 @@ export const waterSpells = [
             traits={[
               {
                 name: "Aquatic",
-                description: "elemental can breath underwater",
+                description: "elemental can breathe underwater",
               },
             ]}
             actions={[
@@ -5919,7 +5887,7 @@ export const waterSpells = [
             defense="Guard"
             critical={
               <span>
-                1{" "}
+                Same as a success, and 1{" "}
                 <Link
                   className="internal-link"
                   to="/rules/combat#ongoing-damage"

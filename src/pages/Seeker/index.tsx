@@ -299,27 +299,7 @@ function Seeker() {
             </p>
             <h3 className="header">Spirit Echo (1st-Level Feature)</h3>
             <p>You gain the following ability:</p>
-            <AbilityCard
-              name="Spirit Echo"
-              actType="Maneuver"
-              descriptor="You leave behind an afterimage of yourself that you can control."
-              frequency="At-will"
-              keywords="Magical, Range"
-              // target="1 creature within 1 zone"
-              duration="Focus until scene ends"
-              effect={
-                <span>
-                  You create an echo with 1 hit point and defenses equal to
-                  yours that appears next to you. When you use this ability or
-                  focus on it, you can move the echo up to 1 zone to become{" "}
-                  <Link className="internal-link" to="/rules/combat#engaged">
-                    engaged
-                  </Link>{" "}
-                  to a creature and then make an attack roll against the
-                  creature's Guard, dealing 2 psychic damage per your tier.
-                </span>
-              }
-            />
+
             <AbilityCard
               name="Spirit Echo"
               actType="Action"
@@ -345,10 +325,7 @@ function Seeker() {
                     >
                       attack roll
                     </Link>{" "}
-                    against that creature. Your echo has defenses equal to
-                    yours, you instead take the damage as direct damage. If you
-                    and your echo take damage from the same effect, only you
-                    take the damage.
+                    against that creature.
                   </span>
                   <span>
                     Your echo has defenses equal to yours. When your echo takes
