@@ -86,7 +86,7 @@ function Druid() {
               <li>
                 <span>
                   <b>Pact:</b> You made a pact with a powerful entity for your
-                  nature magic, such a fairy ruler or elemental royalty.
+                  nature magic, such as a fairy ruler or elemental royalty.
                 </span>
               </li>
               <li>
@@ -292,7 +292,7 @@ function Druid() {
               </Link>
               .
             </p>
-            <h4>Elemenalist Table</h4>
+            <h4>Elementalist Table</h4>
             <table>
               <thead>
                 <tr>
@@ -357,7 +357,7 @@ function Druid() {
                 <tr>
                   <td>Water</td>
                   <td>
-                    breath underwater and swim speed equal to your land speed
+                    breathe underwater and swim speed equal to your land speed
                   </td>
                   <td>physical</td>
                 </tr>
@@ -370,7 +370,7 @@ function Druid() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Call Spirit Animal"
-              actType="Maneuver"
+              actType="Action"
               descriptor="You summon a primal spirit: the sturdy bear, wise owl, and hungry wolf."
               frequency="At-will"
               keywords="Magical, Range"
@@ -380,8 +380,8 @@ function Druid() {
               effect={
                 <span>
                   <span>
-                    Spend mana equal to your tier to summon a spirit that gives
-                    you and allies in the targeted zone one of the following:
+                    Summon a spirit that gives you and allies in the targeted
+                    zone one of the following:
                   </span>
                   <ul>
                     <li>
@@ -467,7 +467,7 @@ function Druid() {
                       </span>
                     </li>
                     <li>
-                      <span>Guard increase by +2</span>
+                      <span>Your Guard increases by +2</span>
                     </li>
                     <li>
                       <span>Natural melee weapons deal 3 physical damage.</span>
@@ -543,7 +543,7 @@ function Druid() {
               }
               effect={
                 <span>
-                  Choose one of triggering spell’s targets. On a success or
+                  Choose one of the triggering spell’s targets. On a success or
                   higher, the chosen target is{" "}
                   <Link className="internal-link" to="/conditions#seized">
                     seized
@@ -554,15 +554,21 @@ function Druid() {
             />
 
             <h3 className="header">Safe Terrain</h3>
-            <p>You gain the following ability:</p>
-            <AbilityCard
-              name="Safe Terrain"
-              actType="Reaction"
-              descriptor="You shield your allies from nature’s wrath."
-              frequency="At-will"
-              trigger="You use shape terrain"
-              effect="You and allies are unaffected by the targeted zone of your shape terrain."
-            />
+            <p>
+              Your magic rarely harms your friends. You and your allies are
+              unaffected by difficult zones and have{" "}
+              <Link
+                className="internal-link"
+                to="/rules/combat#resistances-and-weaknesses"
+              >
+                resistance
+              </Link>{" "}
+              to{" "}
+              <Link className="internal-link" to="/rules/combat#zone-types">
+                dangerous zones
+              </Link>{" "}
+              created by your abilities.
+            </p>
 
             <h2>Tier 2 Class Talents</h2>
             <h3 className="header">Behemoth Form</h3>
@@ -570,8 +576,8 @@ function Druid() {
               <b>Requirement:</b> shifter subclass
             </p>
             <p>
-              When you use primal transformation, your size can become large, or
-              huge starting at 8th level. While large, you can melee{" "}
+              When you use primal form, your size can become large, or huge
+              starting at 8th level. While large, you can melee{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
@@ -677,7 +683,7 @@ function Druid() {
             <h3 className="header">Wider Terrain</h3>
             <p>
               When you use shape terrain, you can choose to target a number of
-              zones equal to your tier.
+              zones up to your tier.
             </p>
 
             <h2>Tier 3 Class Talents</h2>
@@ -697,22 +703,8 @@ function Druid() {
 
             <h3 className="header">Nature's Respite</h3>
             <p>
-              You and allies both ignore{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                difficult zones
-              </Link>{" "}
-              and have{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#resistances-and-weaknesses"
-              >
-                resistance
-              </Link>{" "}
-              to{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                dangerous zones
-              </Link>{" "}
-              created by you.
+              Allies benefit from your nature’s ally feature regardless of which
+              zone they occupy.
             </p>
 
             <h3 className="header">Perfect Transformation</h3>
@@ -720,8 +712,8 @@ function Druid() {
               <b>Requirement:</b> shifter subclass
             </p>
             <p>
-              While you are in primal transformation, you can cast spells, and
-              as a maneuver, you can spend mana equal to your tier to gain{" "}
+              While you are in primal form, you can cast spells, and as a
+              maneuver, you can spend mana equal to your tier to gain{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#temporary-hit-points"

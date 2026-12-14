@@ -154,7 +154,7 @@ function Commander() {
                   <Link className="internal-link" to="/combat-abilities#strike">
                     Strike
                   </Link>
-                  , and choose an an ally within 1 zone. The chosen ally can{" "}
+                  , and choose an ally within 1 zone. The chosen ally can{" "}
                   <Link className="internal-link" to="/combat-abilities#move">
                     move
                   </Link>
@@ -248,17 +248,13 @@ function Commander() {
 
             <h2>3rd Level Features</h2>
             <p>You gain the following features at 3rd level.</p>
-            <h3 className="header">Momentous Start</h3>
+            <h3 className="header">Strategic Start</h3>
             <p>
-              You and your allies start with the{" "}
-              <Link className="internal-link" to="/rules/combat#momentum">
-                momentum die
+              At the start of a combat encounter, you and all allies can{" "}
+              <Link className="internal-link" to="/combat-abilities#move">
+                move
               </Link>{" "}
-              set to 1 after a{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              .
+              as a free action.
             </p>
           </div>
         )}
@@ -343,27 +339,17 @@ function Commander() {
               }
             />
 
-            <h3 className="header">Defend Command</h3>
-            <p>You gain the following ability:</p>
-            <AbilityCard
-              name="Defend Command"
-              actType="Action"
-              descriptor="As you attack, you push your ally to guard themselves."
-              frequency="At-will"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    Strike
-                  </Link>
-                  , and choose an ally within 1 zone. The chosen ally can{" "}
-                  <Link className="internal-link" to="/combat-abilities#defend">
-                    defend
-                  </Link>{" "}
-                  as a reaction.
-                </span>
-              }
-            />
-
+            <h3 className="header">Inspiring Command</h3>
+            <p>
+              When you target an ally with an ability, they gain{" "}
+              <Link
+                className="internal-link"
+                to="/rules/combat#temporary-hit-points"
+              >
+                temporary hit points
+              </Link>{" "}
+              equal to your tier (scene ends).
+            </p>
             <h3 className="header">Expanded Training</h3>
             <p>
               You learn a technique or{" "}
@@ -406,7 +392,8 @@ function Commander() {
             </p>
             <p>
               At the start of a combat encounter, choose a number of enemies
-              that you can see equal to your tier. Targeted enemies become{" "}
+              that you can see up to your proficiency bonus. Targeted enemies
+              become{" "}
               <Link className="internal-link" to="/conditions#hindered">
                 hindered
               </Link>{" "}
@@ -421,7 +408,6 @@ function Commander() {
               descriptor="With a rallying cry, you urge your allies to take a heroic stand."
               frequency="Encounter"
               target="You and allies within 1 zone"
-              // keywords="Escalation"
               effect={
                 <span>
                   Targets can spend a recovery and use their reaction to
@@ -442,8 +428,14 @@ function Commander() {
               <b>Requirement:</b> inspirer subclass
             </p>
             <p>
-              At the start of a combat encounter, you all gain temporary hit
-              points equal to your tier (scene ends).
+              At the start of a combat encounter, you and all allies gain{" "}
+              <Link
+                className="internal-link"
+                to="/rules/combat#temporary-hit-points"
+              >
+                temporary hit points
+              </Link>{" "}
+              equal to your proficiency bonus (scene ends).
             </p>
 
             <h3 className="header">Tactical Presence</h3>
@@ -452,10 +444,14 @@ function Commander() {
             </p>
             <p>
               At the start of a combat encounter, choose an ally to{" "}
+              <Link className="internal-link" to="/combat-abilities#charge">
+                charge
+              </Link>
+              ,{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
-              </Link>{" "}
-              or cast a tier 0 Battle spell as a free action.
+              </Link>
+              , or cast a tier 0 Battle spell as a free action.
             </p>
 
             <h3 className="header">Uplifting Aid</h3>
@@ -464,19 +460,19 @@ function Commander() {
               <Link className="internal-link" to="/combat-abilities#help">
                 help
               </Link>{" "}
-              an ally, they gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
+              an ally, they can make an{" "}
+              <Link className="internal-link" to="/rules/combat#overcome">
+                overcome roll
               </Link>{" "}
-              equal to your tier (scene ends).
+              against an effect or end an effect with a duration of (next turn
+              ends).
             </p>
 
             <h2>Tier 3 Class Talents</h2>
             <h3 className="header">Constant Helper</h3>
-            <p>You get a second reaction that you can only use to quick aid.</p>
+            <p>
+              You get a second reaction that you can only use for quick aid.
+            </p>
 
             <h3 className="header">Tactical Stratagem</h3>
             <p style={{ marginBottom: 0 }}>
@@ -512,8 +508,8 @@ function Commander() {
             <h3 className="header">Twin Command</h3>
             <p>
               When you use an action ability from this class that lets you
-              target an ally, such as command attack, you can choose a second
-              ally.
+              target a single ally, such as commanding attack, you can choose a
+              second ally to gain the same benefits.
             </p>
 
             <h3 className="header">Uplifting Attack</h3>

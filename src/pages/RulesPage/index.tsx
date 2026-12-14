@@ -25,9 +25,10 @@ function RulesPage() {
         <p>
           You can’t benefit or suffer from the same effect multiple times at
           once. For example, you can’t wear two rings of heroism to raise your
-          proficiency bonus twice, nor can heroes benefit from multiple
-          commanders’ momentous start features, and if you're hindered from two
-          different sources, you only apply the penalty once.
+          proficiency bonus twice, nor can heroes benefit from multiple clerics'
+          opening prayer features, and if you're hindered from two different
+          sources, you only apply the penalty once. Use the higher bonus or
+          penalty if you have multiple sources of the same effect.
         </p>
         <h2>Game Master's (GM) Word is Law</h2>
         <p>The GM always has the final call on a ruling dispute.</p>

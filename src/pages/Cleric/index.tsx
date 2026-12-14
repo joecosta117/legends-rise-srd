@@ -84,7 +84,7 @@ function Cleric() {
               <li>
                 <span>
                   <b>Pact:</b> You made a pact with a powerful entity for your
-                  divine magic, such an angel or fiend.
+                  divine magic, such as an angel or fiend.
                 </span>
               </li>
               <li>
@@ -182,7 +182,7 @@ function Cleric() {
                 <tr>
                   <td>Chronopia, the Time Dragon</td>
                   <td>Fate, Knowledge, Magic, Water</td>
-                  <td>Eye with a hourglass as an iris</td>
+                  <td>Eye with an hourglass as an iris</td>
                   <td>arcane, time, water</td>
                 </tr>
                 <tr>
@@ -303,11 +303,11 @@ function Cleric() {
             <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Opening Prayer</h3>
             <p>
-              At the start of an encounter, choose one creature to gain{" "}
+              At the start of an encounter, you and all allies gain{" "}
               <b>
                 +1 <img className="icon" src={fortune} alt="fortune icon" />
               </b>{" "}
-              to all rolls until the end of their first turn.
+              to all rolls until the end of their first turns.
             </p>
           </div>
         )}
@@ -315,7 +315,7 @@ function Cleric() {
         {isSubclasses && (
           <div>
             <h1>Cleric Subclasses</h1>
-            <p>These are the subclass choices for the arcanist.</p>
+            <p>These are the subclass choices for the cleric.</p>
             <h2>Shepherd</h2>
             <p>
               You focus your divine powers to nourish and support the faithful.
@@ -335,7 +335,7 @@ function Cleric() {
             <h2>Champion</h2>
             <p>You emphasize martial prowess to serve a higher purpose.</p>
             <h3 className="header">Sacred Armaments (1st-Level Feature)</h3>
-            <p>You are trained for battle. You gain the following ability:</p>
+            <p>You are trained for battle. You gain the following benefits:</p>
             <ul>
               <li>
                 <span>
@@ -453,8 +453,8 @@ function Cleric() {
             <h2>Tier 2 Class Talents</h2>
             <h3 className="header">Invigorating Prayer</h3>
             <p>
-              When you choose a target for your opening prayer feature, they
-              gain{" "}
+              When you use opening prayer, choose one creature benefiting from
+              it to gain{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#temporary-hit-points"
@@ -500,7 +500,7 @@ function Cleric() {
               <b>Requirement:</b> champion subclass
             </p>
             <p>
-              When you use cast{" "}
+              When you use{" "}
               <Link
                 className="internal-link"
                 to="/battle-spells#life-quick-heal"
@@ -558,8 +558,14 @@ function Cleric() {
               gained equals 3 per spell tier.
             </p>
 
-            <h3 className="header">Mass Prayer</h3>
-            <p>For opening prayer, you can target yourself and all allies.</p>
+            <h3 className="header">Greater Opening Prayer</h3>
+            <p>
+              For opening prayer, the bonus increases to{" "}
+              <b>
+                +2 <img className="icon" src={fortune} alt="fortune icon" />
+              </b>
+              .
+            </p>
 
             <h3 className="header">Opening Condemnation</h3>
             <p style={{ marginBottom: 0 }}>
@@ -571,8 +577,8 @@ function Cleric() {
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
-              against the target, dealing holy or unholy damage (your choice)
-              equal to double your proficiency bonus.
+              against the target's Spirit, dealing holy or unholy damage (your
+              choice) equal to double your proficiency bonus.
             </p>
 
             <h3 className="header">Plentiful Prayers</h3>
