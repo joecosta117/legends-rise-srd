@@ -196,11 +196,11 @@ function Summoner() {
             <AbilityCard
               name="Conjure Minions"
               actType="Action"
-              descriptor="You summon a minor creature from the outer realms to aid you."
+              descriptor="You summon minor creatures from the outer realms to aid you."
               frequency="At-will"
               duration="Until you dismiss the minor summons as a free action or until the minor summons dies"
               keywords="Magical, Range, Summon"
-              effect="You conjure a number of creatures equal to your tier within 1 zone of you, which uses the minor summons stat block. When you command one minor summons, you command all of your minor summons. You can’t have more minor summons than your proficiency bonus. All of your minor summons are treated as one minion group."
+              effect="You conjure a number of minor summons equal to your proficiency bonus within 1 zone of you, which uses the minor summons stat block. When you command a minor summons, you command all of your minor summons. Your maximum number of minor summons is 4, increasing to 5 at tier 2 and 6 at tier 3. All of your minor summons are treated as one minion group."
             />
             <Monster
               name="Minor Summons"
@@ -244,8 +244,15 @@ function Summoner() {
             />
 
             <h3 className="header" style={{ marginTop: "25px" }}>
-              Summon's Adaptation
+              Master Conjurer
             </h3>
+            <p>
+              At the start of each combat encounter, if you have fewer than your
+              maximum number of minor summons, you automatically conjure enough
+              minor summons to reach your maximum.
+            </p>
+
+            <h3 className="header">Summon's Adaptation</h3>
             <p>You gain a tier 1 class talent.</p>
 
             <h3 className="header">Subclass</h3>
@@ -315,7 +322,8 @@ function Summoner() {
               <li>
                 <span>
                   <b>Summons:</b> Your minor and major summons are elemental
-                  creatures and gain the following modifications:
+                  creatures and gain the following modifications depending on
+                  the type of elemental you choose to summon:
                 </span>
                 <ul style={{ marginLeft: "10px", marginTop: "0" }}>
                   <li>
@@ -465,7 +473,7 @@ function Summoner() {
               </li>
               <li>
                 <span>
-                  <b>Summons:</b> Your minor and major summons gains the
+                  <b>Summons:</b> Your minor and major summons gain the
                   following modifications:
                 </span>
                 <ul style={{ marginLeft: "10px", marginTop: "0" }}>
@@ -571,7 +579,7 @@ function Summoner() {
               </li>
               <li>
                 <span>
-                  <b>Summons:</b> Your minor and major summons gains the
+                  <b>Summons:</b> Your minor and major summons gain the
                   following modifications:
                 </span>
 
@@ -611,7 +619,7 @@ function Summoner() {
               descriptor="As your construct attacks, it wards an ally from the chaos of battle."
               keywords="Magical"
               frequency="At-will"
-              effect="Your major summons can melee strike, and on a success or higher, choose an ally within the same zone to gain 1 temporary hit per your tier (scene ends)."
+              effect="Your major summons can melee strike, and on a success or higher, choose an ally within the same zone to gain temporary hit points equal to your tier (scene ends)."
             />
 
             <h2>Fiends</h2>
@@ -644,7 +652,7 @@ function Summoner() {
               </li>
               <li>
                 <span>
-                  <b>Summons:</b> Your minor and major summons gains the
+                  <b>Summons:</b> Your minor and major summons gain the
                   following modifications:
                 </span>
                 <ul style={{ marginLeft: "10px", marginTop: "0" }}>
@@ -735,7 +743,7 @@ function Summoner() {
               </li>
               <li>
                 <span>
-                  <b>Summons:</b> Your minor and major summons gains the
+                  <b>Summons:</b> Your minor and major summons gain the
                   following modifications:
                 </span>
                 <ul style={{ marginLeft: "10px", marginTop: "0" }}>
@@ -751,7 +759,7 @@ function Summoner() {
                     </span>
                   </li>
                   <li>
-                    <span>Strike damage deal necrotic damage</span>
+                    <span>Strike damage deals necrotic damage</span>
                   </li>
                   <li>
                     <span>
@@ -900,7 +908,7 @@ function Summoner() {
                 <span>Land speed increases to 2</span>
               </li>
               <li>
-                <span>Swim speed of 1, and can breath underwater</span>
+                <span>Swim speed of 1, and can breathe underwater</span>
               </li>
               <li>
                 <span>
@@ -925,7 +933,7 @@ function Summoner() {
             </p>
             <ul>
               <li>
-                <span>Staring hit points increase to 12</span>
+                <span>Starting hit points increase to 12</span>
               </li>
               <li>
                 <span>You have 7 recoveries</span>
@@ -993,8 +1001,8 @@ function Summoner() {
               <b>Requirement:</b> angels subclass
             </p>
             <p>
-              When you use conjure summons, you and all allies gain 1 temporary
-              hit points per your tier (scene ends).{" "}
+              When you use conjure summons, you and all allies gain temporary
+              hit points equal to your proficiency bonus (scene ends).{" "}
             </p>
 
             <h3 className="header">Sentinel's Sacrifice</h3>
@@ -1005,7 +1013,7 @@ function Summoner() {
             <AbilityCard
               name="Sentinel's Sacrifice"
               actType="Reaction"
-              trigger="You see a creature within 1 zone of your majors summons take damage"
+              trigger="You see a creature within 1 zone of your major summons take damage"
               descriptor="Your construct sentinel quickly shields an ally at a great cost"
               frequency="At-will"
               keywords="Magical, Range"
@@ -1031,17 +1039,21 @@ function Summoner() {
               can spend one maneuver to command both summons at once.
             </p>
 
-            <h3 className="header">Elemental Destruction</h3>
+            <h3 className="header">Elemental Throes</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> elementals subclass
             </p>
             <p>
-              The damage for elemental burst increases to equal your proficiency
-              bonus, and on a critical success, a target is knocked{" "}
-              <Link className="internal-link" to="/conditions#prone">
-                prone
-              </Link>
-              .
+              When one of your summons dies, it explodes in elemental energy,
+              dealing damage equal to your tier (minor summons) or proficiency
+              bonus (major summons) to all engaged enemies. The damage type is
+              physical (air, earth, or water), fire (fire), or cold (ice).
+            </p>
+
+            <h3 className="header">Endless Army</h3>
+            <p>
+              At the start of your turn, you conjure up to three minor summons,
+              without exceeding your maximum number of minor summons.
             </p>
 
             <h3 className="header">Greater Angels</h3>
@@ -1051,12 +1063,6 @@ function Summoner() {
             <p>
               All of your summons gain a fly speed equal to their land speed,
               and the Guard of your summons increases by +1.
-            </p>
-
-            <h3 className="header">Master Summoner</h3>
-            <p>
-              On your turn, you can command creatures from your summon abilities
-              as a free action, but only once per turn.
             </p>
 
             <h3 className="header">Rapid Reconstruction</h3>

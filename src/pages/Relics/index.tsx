@@ -165,7 +165,7 @@ function Relics() {
               actType="Maneuver"
               descriptor="You set free your shield from your hand to protect your allies."
               keywords="Magic"
-              duration="Focus for the scene"
+              duration="Focus until scene ends"
               frequency="Encounter"
               effect="The shield moves up to 1 zone to guard a creature, and the creature gains +1 to their Guard. Each time you focus on this ability, you can keep the shield on the same creature or move it up to 1 zone to guard another creature."
             />
@@ -639,7 +639,7 @@ function Relics() {
               actType="Maneuver"
               descriptor="You set free your weapon from your hand to attack your foes."
               keywords="Magic"
-              duration="Focus for the scene"
+              duration="Focus until scene ends"
               frequency="Encounter"
               effect={
                 <span>

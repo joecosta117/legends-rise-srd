@@ -163,7 +163,7 @@ function Rogue() {
 
             <h3 className="header">Cunning Strike</h3>
             <p>
-              You know how to best hurt an off guarded foe. When you{" "}
+              You know how to best hurt an off-guard foe. When you{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
@@ -291,7 +291,7 @@ function Rogue() {
             </p>
 
             <h2>Swashbuckler</h2>
-            <p>You fight with bravados and panache.</p>
+            <p>You fight with bravado and panache.</p>
             <h3 className="header">Panache (1st-Level Feature)</h3>
             <p>
               Your stylish moves build your confidence. When you{" "}
@@ -310,10 +310,14 @@ function Rogue() {
               <Link className="internal-link" to="/combat-abilities#taunt">
                 taunt
               </Link>
-              , or another ability of significant style (GM’s discretion), you
-              gain a panache token that lasts for the scene. When you make a
-              roll, you can spend any number of panache tokens to gain an equal
-              number of <Modifier type="f" /> to the roll.
+              , or use another ability of significant style (GM’s discretion),
+              you gain panache (next turn ends). When you have panache, you can
+              benefit from cunning strike even without <Modifier type="f" /> on
+              your{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack roll
+              </Link>
+              .
             </p>
           </div>
         )}
@@ -353,7 +357,7 @@ function Rogue() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Feint Attack"
-              actType="Ability"
+              actType="Action"
               descriptor="With a clever trick, you open your foe up for a deadly attack."
               frequency="At-will"
               effect={
@@ -383,7 +387,7 @@ function Rogue() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Poisonous Attack"
-              actType="Ability"
+              actType="Action"
               descriptor="You quickly coat your weapon in debilitating poison as you strike."
               frequency="At-will"
               effect={
@@ -400,30 +404,6 @@ function Rogue() {
                 </span>
               }
             />
-
-            {/* <h3 className="header">Slip the Knife</h3>
-            <p>You gain the following ability:</p>
-            <AbilityCard
-              name="Slip the Knife"
-              actType="Ability"
-              descriptor="You strike the gap between a foe's armor."
-              frequency="At-will"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    Strike
-                  </Link>
-                  , but make your{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#attack-roll"
-                  >
-                    attack roll
-                  </Link>{" "}
-                  against the target's Might
-                </span>
-              }
-            /> */}
 
             <h2>Tier 2 Class Talents</h2>
             <h3 className="header">Insightful Movement</h3>
@@ -476,12 +456,8 @@ function Rogue() {
               <b>Requirement:</b> swashbuckler subclass
             </p>
             <p>
-              You always start a combat encounter with a number of panache
-              tokens equal to 1 plus the{" "}
-              <Link className="internal-link" to="/rules/combat#momentum">
-                momentum die
-              </Link>{" "}
-              .
+              You gain panache at the start of each combat encounter (next turn
+              ends).
             </p>
 
             <h3 className="header">Vanish</h3>
@@ -534,8 +510,7 @@ function Rogue() {
               <b>Requirement:</b> swashbuckler subclass
             </p>
             <p>
-              When you spend a panache token on your turn, you gain an extra
-              maneuver. You can only gain one extra maneuver per turn this way.
+              While you have panache, you gain an extra maneuver on your turn.
             </p>
 
             <h3 className="header">Shadow Afterimage</h3>
@@ -544,14 +519,18 @@ function Rogue() {
             </p>
             <p>
               When you shadow leap, you leave behind a shadowy duplicate of
-              yourself that lasts until the end of your next turn. The duplicate
-              has the same defenses as you, but disappears if it takes any
-              damage.
+              yourself (next turn ends). The duplicate has the same defenses as
+              you, but disappears if it takes any damage. While the duplicate
+              exists, creatures take <Modifier type="mf" count="1" /> to{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack rolls
+              </Link>{" "}
+              against you.
             </p>
 
             <h3 className="header">Vicious Rhythm</h3>
             <p>
-              You gain a second reaction that you can only use on cheap shot.
+              You gain a second reaction that you can only use for cheap shot.
             </p>
           </div>
         )}

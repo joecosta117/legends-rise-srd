@@ -471,7 +471,7 @@ function HeroicArchetypes() {
             <p>You gain the following features from the bard at 5th level:</p>
             <ul>
               <li>
-                <span>Your hit points increase by +10</span>
+                <span>Your hit points increase by +12</span>
               </li>
               <li>
                 <span>
@@ -485,7 +485,13 @@ function HeroicArchetypes() {
                 </span>
               </li>
               <li>
-                <span>You gain the bard’s bardic performance feature.</span>
+                <span>Training in light armor and all weapons</span>
+              </li>
+              <li>
+                <span>
+                  You gain the bard’s bardic performance feature, but only learn
+                  the performance of courage.
+                </span>
               </li>
             </ul>
             <h3 className="header">7th-Level Features</h3>
@@ -771,7 +777,7 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h3 className="header">7th-Level Features</h3>
-            <p>You gain the commander’s momentous start feature.</p>
+            <p>You gain the commander’s strategic start feature.</p>
           </div>
         )}
         {selectedArchetype === "Cryomancer" && (

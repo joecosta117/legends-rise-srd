@@ -145,16 +145,16 @@ function Ranger() {
             <AbilityCard
               name="Studied Attack"
               actType="Action"
-              descriptor="As you attack your prey, you learn more about them."
+              descriptor="You observe your foe's weaknesses as you attack."
               frequency="At-will"
               effect={
                 <span>
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    Strike
+                  <Link className="internal-link" to="/combat-abilities#study">
+                    Study
                   </Link>{" "}
                   then{" "}
-                  <Link className="internal-link" to="/combat-abilities#study">
-                    study
+                  <Link className="internal-link" to="/combat-abilities#strike">
+                    strike
                   </Link>{" "}
                   the same target
                 </span>
@@ -199,7 +199,7 @@ function Ranger() {
             <ul className="no-spacing">
               <li>
                 <span>
-                  You can use mark prey as a free action against creatures types
+                  You can use mark prey as a free action against creature types
                   in your bestiary.
                 </span>
               </li>
@@ -209,7 +209,7 @@ function Ranger() {
                   <Link className="internal-link" to="/rules/skills">
                     skill rolls
                   </Link>{" "}
-                  about creatures types in your bestiary such as recalling
+                  about creature types in your bestiary such as recalling
                   knowledge, finding, or tracking.
                 </span>
               </li>
@@ -219,8 +219,8 @@ function Ranger() {
                   <Link className="internal-link" to="/combat-abilities#study">
                     study
                   </Link>{" "}
-                  creatures types in your bestiary, you learn another
-                  significant statistic of your choice.
+                  creature types in your bestiary, you learn another significant
+                  statistic of your choice.
                 </span>
               </li>
             </ul>
@@ -265,7 +265,7 @@ function Ranger() {
             <ul className="no-spacing">
               <li>
                 <span>
-                  <b>Artic:</b> You gain{" "}
+                  <b>Arctic:</b> You gain{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#resistances-and-weaknesses"
@@ -381,7 +381,7 @@ function Ranger() {
               traits={[
                 {
                   name: "Aquatic (Water only)",
-                  description: "The primal beast can breath only underwater.",
+                  description: "The primal beast can breathe only underwater.",
                 },
                 {
                   name: "Pounce (Land only)",
@@ -520,7 +520,7 @@ function Ranger() {
 
             <h3 className="header">Dual Predators</h3>
             <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> beast companion subclass
+              <b>Requirement:</b> beastheart subclass
             </p>
             <p>
               When you use mark prey, you can command your primal beast. Your
@@ -540,7 +540,12 @@ function Ranger() {
               <Link className="internal-link" to="/rules/combat#overcome">
                 overcome rolls
               </Link>{" "}
-              against effects caused by the target of your mark prey.
+              against effects caused by the target of your mark prey. Your
+              marked prey also takes <Modifier type="mf" count="1" /> to{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack rolls
+              </Link>{" "}
+              against you.
             </p>
 
             <h3 className="header">Studious Slayer</h3>
@@ -596,19 +601,19 @@ function Ranger() {
               You are supernaturally aware of the target of your mark prey. You
               always know their location, even if they’re{" "}
               <Link className="internal-link" to="/rules/combat#stealth">
-                hidden or have cover.
+                hidden, invisible, or have cover.
               </Link>
             </p>
 
             <h3 className="header">Undying Companion</h3>
             <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> beast companion subclass
+              <b>Requirement:</b> beastheart subclass
             </p>
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Undying Companion"
               actType="Free"
-              descriptor="You sacrifice some of your own vitality to keep your spirit ally in the fight."
+              descriptor="You call upon your spirit ally to stay in the fight."
               frequency="Encounter"
               keywords="Magical"
               trigger="Your primal beast is reduced to 0 hit points"

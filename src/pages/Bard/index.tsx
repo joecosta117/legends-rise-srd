@@ -90,11 +90,14 @@ function Bard() {
           <div>
             <h1>Bard</h1>
             <p>
-              Bards are performers that weave magic with words, rhythm, and art
-              to aid allies, bewitch foes, and create dazzling illusions. Bards
-              might be a traveling artist, a scoundrel that's picked up a few
-              magical tricks, or an adventuring scholar that’s unlocked the
-              magic of words. Play a bard if you create magical performances.
+              Bards are performers who weave magic through words, music, and art
+              to inspire allies, bewitch foes, and shape the battlefield. A bard
+              might be a traveling artist, a charismatic swashbuckler, or a
+              wandering scholar who has uncovered the ancient magic of song and
+              storytelling. Bards complement their magical performances with
+              spellcasting and martial prowess. Play a bard if you want to
+              empower your allies and confound your enemies through magical
+              performances.
             </p>
             <h2>Core Features</h2>
             <ul style={{ marginTop: "10px" }}>
@@ -102,7 +105,7 @@ function Bard() {
                 <span>
                   <b>Theme:</b>{" "}
                   <Link className="internal-link" to="/theme-talents">
-                    Cunning
+                    Arcane and Cunning
                   </Link>
                 </span>
               </li>
@@ -113,29 +116,30 @@ function Bard() {
               </li>
               <li>
                 <span>
-                  <b>Starting Hit Points:</b> 10
+                  <b>Starting Hit Points:</b> 12
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Recoveries:</b> 6
+                  <b>Recoveries:</b> 7
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Training:</b> Mystic robes
+                  <b>Training:</b> Mystic robes, light armor, shields, and all
+                  weapons
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Starting Equipment:</b> You gain mystic robes and an
-                  implement.
+                  <b>Starting Equipment:</b> You gain one armor, one weapon, and
+                  an implement.
                 </span>
                 <ul className="secondary-list">
                   <li>
                     <span>
-                      <i>Suggestion:</i> You gain mystic robes and a magical
-                      instrument as your implement.
+                      <i>Suggestion:</i> You gain light armor, a standard melee
+                      blade, and a musical instrument as your implement.
                     </span>
                   </li>
                 </ul>
@@ -149,14 +153,14 @@ function Bard() {
             <ul>
               <li>
                 <span>
-                  <b>Mana:</b> 2, increasing to 5 at 5th level, and 8 at 8th
+                  <b>Mana:</b> 1, increasing to 3 at 5th level, and 5 at 8th
                   level
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Magic Tradition:</b> You learn two magic traditions from
-                  the following list:{" "}
+                  <b>Magic Tradition:</b> You learn one magic tradition from the
+                  following list:{" "}
                   <Link className="internal-link" to="/battle-spells#arcane">
                     arcane
                   </Link>
@@ -176,45 +180,27 @@ function Bard() {
                     life
                   </Link>
                   ,{" "}
-                  <Link className="internal-link" to="/battle-spells#nature">
-                    nature
-                  </Link>
-                  ,{" "}
                   <Link
                     className="internal-link"
                     to="/battle-spells#protection"
                   >
                     protection
                   </Link>
-                  ,{" "}
-                  <Link
-                    className="internal-link"
-                    to="/battle-spells#teleportation"
-                  >
-                    teleportation
-                  </Link>
-                  , or{" "}
-                  <Link className="internal-link" to="/battle-spells#time">
-                    time
-                  </Link>
-                  . You learn a battle spell from each of your chosen
-                  traditions.
+                  . You learn a battle spell from your chosen tradition.
                 </span>
                 <ul className="secondary-list">
                   <li>
                     <span>
-                      <i>Suggestion:</i> You learn the enchantment and life
-                      magic traditions. From the enchantment tradition, you
-                      learn the disrupt thoughts and charm battle spells. From
-                      the life tradition, you learn the stabilize and mass heal
-                      battle spells.
+                      <i>Suggestion:</i> You learn the enchantment magic
+                      tradition. From the enchantment tradition, you learn the
+                      disrupt thoughts and charm battle spells.
                     </span>
                   </li>
                 </ul>
               </li>
               <li>
                 <span>
-                  <b>Spells at Higher Levels:</b> At levels 2, 4, 6, and 9, you
+                  <b>Spells at Higher Levels:</b> At levels 3, 6, and 9, you
                   learn a battle spell or a magic tradition from the previous
                   list.
                 </span>
@@ -225,25 +211,27 @@ function Bard() {
             <p>
               You weave music, art, or dance to magically inspire allies or
               disrupt your foes with demonstrations called bardic performances.
-              You learn the performance of courage bardic performance.
+              You learn the performance of courage bardic performance and one
+              other bardic performance.
             </p>
             <AbilityCard
               name="Performance of Courage"
-              actType="Maneuver"
+              actType="Action"
               descriptor="With an inspiring performance, your allies courageously push back against your enemies."
               frequency="At-will"
-              target="You and all allies within your zone"
-              duration="Start of your next turn"
+              keywords="Aura, Magical"
+              duration="Scene ends or until you use another bardic performance"
               effect={
                 <span>
                   <span>
-                    Targets gain <Modifier type="f" count="1" /> to{" "}
+                    You and allies within your zone gain{" "}
+                    <Modifier type="f" count="1" /> to{" "}
                     <Link
                       className="internal-link"
                       to="/rules/combat#attack-roll"
                     >
-                      attack rolls
-                    </Link>{" "}
+                      attack rolls.
+                    </Link>
                   </span>
                 </span>
               }
@@ -285,11 +273,14 @@ function Bard() {
             </p>
             <h3 className="header">Plot Twist (1st-Level Feature)</h3>
             <p>
-              You know how to raise the stakes and create a good story. You can{" "}
-              <Link className="internal-link" to="/rules/skills#tempt-fate">
-                tempt fate
-              </Link>{" "}
-              on any roll.
+              You know how to change the narrative when a good story is
+              demanded. You start off each game session with an additional{" "}
+              <Link className="internal-link" to="/rules/rolling#hero-point">
+                hero point
+              </Link>
+              . After you see a hostile creature make a roll, and see the
+              result, you can use a hero point for the GM to roll only the d20
+              again, and take the lower result.
             </p>
 
             <h2>Muse of Lore</h2>
@@ -305,7 +296,7 @@ function Bard() {
               actType="Reaction"
               descriptor="You weave together a tale of knowledge."
               frequency="At-will"
-              trigger="You use a bardic performance"
+              trigger="You use a bardic performance or start your turn with an active bardic performance"
               effect={
                 <span>
                   <Link className="internal-link" to="/combat-abilities#study">
@@ -322,26 +313,18 @@ function Bard() {
             </p>
             <h3 className="header">Bardic Warrior (1st-Level Feature)</h3>
             <p>
-              You wield a weapon as well as you weave magic. You gain the
-              following benefits:
+              You fight in the frontlines to support your allies and debilitate
+              your foes. You gain the following benefits:
             </p>
             <ul>
               <li>
                 <span>
-                  Your starting hit points increase to 12, and your recoveries
-                  increase to 7.
+                  Your starting hit points increase to 14, and your recoveries
+                  increase to 8.
                 </span>
               </li>
               <li>
-                <span>
-                  You gain training in light armor, shields, and all weapons.
-                </span>
-              </li>
-              <li>
-                <span>
-                  You gain one armor, one weapon, and either another weapon or
-                  shield from your starting equipment.{" "}
-                </span>
+                <span>You gain training in heavy armor.</span>
               </li>
             </ul>
           </div>
@@ -365,24 +348,12 @@ function Bard() {
               from one listed in bardic magic. You can take this class talent
               multiple times.
             </p>
-
-            <h3 className="header">Focused Performance</h3>
-            <p>You gain the following ability:</p>
-            <AbilityCard
-              name="Focused Performance"
-              actType="Reaction"
-              descriptor="You can maintain your mental focus as you perform."
-              frequency="At-will"
-              trigger="You use a bardic performance"
-              effect="Focus on an ability"
-            />
-
             <h3 className="header">Inspiring Spell</h3>
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Inspiring Spell"
               actType="Reaction"
-              descriptor="You weave together a tale of knowledge."
+              descriptor="Your spell inspires your ally with courage."
               frequency="At-will"
               keywords="Spellshape"
               trigger="You cast a battle spell"
@@ -399,13 +370,11 @@ function Bard() {
                 </span>
               }
             />
-
-            <h3 className="header">Many Peformances</h3>
+            <h3 className="header">Many Performances</h3>
             <p>
               Learn a new bardic performance. You can take this class talent
               multiple times.
             </p>
-
             <h3 className="header">Running Performance</h3>
             <p>You gain the following ability:</p>
             <AbilityCard
@@ -422,7 +391,17 @@ function Bard() {
                 </span>
               }
             />
-
+            <h3 className="header">Vicious Performance</h3>
+            <p>You gain the following ability:</p>
+            <AbilityCard
+              name="Vicious Performance"
+              actType="Reaction"
+              descriptor="As you begin your performance, you viciously taunt a foe."
+              frequency="At-will"
+              trigger="You use a bardic performance"
+              target="1 creature within 1 zone"
+              effect="Deal psychic damage equal to your tier"
+            />
             <h2>Tier 2 Class Talents</h2>
             <h3 className="header">Arcane Secrets</h3>
             <p style={{ marginBottom: 0 }}>
@@ -436,43 +415,60 @@ function Bard() {
               , even if you don’t know the tradition. You can take this class
               talent multiple times.
             </p>
-
-            <h3 className="header">Distant Performance</h3>
+            <h3 className="header">Aggressive Performance</h3>
             <p>You gain the following ability:</p>
             <AbilityCard
-              name="Distant Performance"
+              name="Aggressive Performance"
               actType="Reaction"
-              descriptor="You amplify your performance to catch further away crowds."
+              descriptor="You begin your performance with an explosive attack."
               frequency="Encounter"
               trigger="You use a bardic performance"
-              effect="Extend the range of targets to within 1 zone"
+              effect={
+                <span>
+                  You can{" "}
+                  <Link className="internal-link" to="/combat-abilities#strike">
+                    strike
+                  </Link>
+                  , or cast a tier 0 Battle spell.
+                </span>
+              }
             />
-
-            <h3 className="header">Extend Performance</h3>
-            <p>
-              When you use a bardic performance, you can spend mana equal to
-              your tier to increase the duration to last the scene.
-            </p>
-
+            <h3 className="header">Next Song</h3>
+            <p>You gain the following ability:</p>
+            <AbilityCard
+              name="Next Song"
+              actType="Reaction"
+              descriptor="Time to switch up the music."
+              frequency="At-will"
+              trigger="You start your turn with an active bardic performance"
+              effect={
+                <span>
+                  Change your active bardic performance to a different one you
+                  know. The effect of the new bardic performance starts
+                  immediately, and the old bardic performance ends before the
+                  effect happens.
+                </span>
+              }
+            />
             <h3 className="header">Inspiring Drama</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> muse of drama subclass
             </p>
             <p>
-              When you{" "}
-              <Link className="internal-link" to="/rules/skills#tempt-fate">
-                tempt fate
+              When you or an ally uses a{" "}
+              <Link className="internal-link" to="/rules/rolling#hero-point">
+                hero point
               </Link>
-              , choose an ally within 1 zone to gain{" "}
+              , the user gains{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#temporary-hit-points"
               >
                 temporary hit points
               </Link>{" "}
-              equal to your tier (scene ends).
+              equal to your proficiency bonus that last until the end of the
+              session.
             </p>
-
             <h3 className="header">Violent Rewards</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> muse of valor subclass
@@ -498,27 +494,28 @@ function Bard() {
                 </span>
               }
             />
-
             <h2>Tier 3 Class Talents</h2>
             <h3 className="header">Bloodlust Performance</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> muse of valor subclass
             </p>
             <p>
-              When you use a bardic performance, you and allies within the
-              target range can add your tier to initial damage from{" "}
+              When you use a bardic performance or your turn starts with an
+              active bardic performance, you and allies within your zone can add
+              your tier to initial damage from{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack rolls
               </Link>{" "}
               until the start of your next turn.
             </p>
-
-            <h3 className="header">Constant Performer</h3>
+            <h3 className="header">Favorite Performance</h3>
             <p>
-              On your turn, you can use a bardic performance as a free action,
-              but only once per turn.
+              Choose one bardic performance you know to be your favorite.
+              Starting another bardic performance doesn't end your favorite
+              performance, and starting your favorite performance doesn't end
+              another active bardic performance. You can have up to two bardic
+              performances active at once, one of which must be your favorite.
             </p>
-
             <h3 className="header">Greater Performance</h3>
             <p>
               Any bonus granted by a bardic performance increases to{" "}
@@ -541,24 +538,14 @@ function Bard() {
               bonus, and the speed boost gained by performance of alacrity
               increases to +2.
             </p>
-
-            <h3 className="header">Ignore Fate</h3>
+            <h3 className="header">Heroic Encore</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> muse of drama subclass
             </p>
             <p>
-              When you{" "}
-              <Link className="internal-link" to="/rules/skills#tempt-fate">
-                tempt fate
-              </Link>{" "}
-              in combat, make an{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome roll
-              </Link>
-              without another tempt fate. On a success, you ignore the extra
-              complication from tempt fate.
+              Once per session, when you or an ally spends a hero point, the
+              spender immediately regains the hero point.
             </p>
-
             <h3 className="header">Loremaster</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> muse of lore subclass
@@ -584,55 +571,62 @@ function Bard() {
             <div className="performances">
               <AbilityCard
                 name="Performance of Alacrity"
-                actType="Maneuver"
+                actType="Action"
                 descriptor="With a hurried performance, you urge your allies to double time it."
                 frequency="At-will"
-                keywords="Magical"
-                duration="Start of your next turn"
-                target="You and all allies within your zone"
-                effect="Targets’ speeds increase by +1"
+                keywords="Aura, Magical"
+                duration="Scene ends or until you use another bardic performance"
+                effect="You and allies within your zone increase their speed by +1"
               />
 
               <AbilityCard
                 name="Performance of Dread"
-                actType="Maneuver"
+                actType="Action"
                 descriptor="With an intimidating performance, you cause despair among your foes."
                 frequency="At-will"
-                keywords="Magical"
-                target="All enemies within your zone"
+                duration="Scene ends or until you use another bardic performance"
+                keywords="Aura, Magical"
                 effect={
                   <span>
+                    When you use this ability, all enemies within your zone are{" "}
                     <Link className="internal-link" to="/conditions#hindered">
                       hindered
                     </Link>{" "}
-                    (next turn ends)
+                    (next turn ends). An enemy that starts its turn within your
+                    zone while this ability is active also becomes hindered
+                    (next turn ends).
                   </span>
                 }
               />
 
               <AbilityCard
                 name="Performance of Discord"
-                actType="Maneuver"
+                actType="Action"
                 descriptor="With a chaotic performance, you cause foes' feet to move erratically and slow them down."
                 frequency="At-will"
-                keywords="Magical"
-                target="All enemies within your zone"
+                duration="Scene ends or until you use another bardic performance"
+                keywords="Aura, Magical"
                 effect={
-                  <span>Targets' speeds are halved (next turn ends)</span>
+                  <span>
+                    When you use this ability, all enemies within your zone have
+                    their speeds halved (next turn ends). An enemy that starts
+                    its turn within your zone while this ability is active also
+                    has its speed halved (next turn ends).
+                  </span>
                 }
               />
 
               <AbilityCard
                 name="Performance of Harmony"
-                actType="Maneuver"
+                actType="Action"
                 descriptor="With a harmonious performance, you call upon your allies to find clarity."
                 frequency="At-will"
-                keywords="Magical"
-                duration="Start of your next turn"
-                target="You and all allies within your zone"
+                keywords="Aura, Magical"
+                duration="Scene ends or until you use another bardic performance"
                 effect={
                   <span>
-                    Targets gain <Modifier type="f" count="1" /> to{" "}
+                    You and allies within your zone gain{" "}
+                    <Modifier type="f" count="1" /> to{" "}
                     <Link className="internal-link" to="/rules/combat#overcome">
                       overcome rolls
                     </Link>
@@ -643,35 +637,41 @@ function Bard() {
 
               <AbilityCard
                 name="Performance of Restoration"
-                actType="Maneuver"
+                actType="Action"
                 descriptor="With an uplifting performance, you soothe your allies."
                 frequency="At-will"
-                keywords="Magical"
-                duration="Start of your next turn"
-                target="You and all allies within your zone"
+                keywords="Aura, Magical"
+                duration="Scene ends or until you use another bardic performance"
                 effect={
                   <span>
-                    Targets gain{" "}
+                    When you use this ability and at the start of your
+                    subsequent turns while this ability is active, you and
+                    allies within your zone gain{" "}
                     <Link
                       className="internal-link"
                       to="/rules/combat#temporary-hit-points"
                     >
                       temporary hit points
                     </Link>{" "}
-                    equal to your tier
+                    equal to your tier (scene ends).
                   </span>
                 }
               />
 
               <AbilityCard
                 name="Performance of Rock"
-                actType="Maneuver"
+                actType="Action"
                 descriptor="With a loud song or echoing instrumental beat, you blast nearby foes with sonic force."
                 frequency="At-will"
-                keywords="Magical"
-                target="1d4+1 enemies within your zone"
-                defense="Guard"
-                damage="1 physical damage per your tier"
+                keywords="Aura, Magical"
+                duration="Scene ends or until you use another bardic performance"
+                effect={
+                  <span>
+                    When you use this ability and at the start of your
+                    subsequent turns while it is active, choose 1d4+1 enemies
+                    within your zone to take 1 physical damage per your tier.
+                  </span>
+                }
               />
             </div>
           </div>

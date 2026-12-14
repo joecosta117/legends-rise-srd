@@ -294,12 +294,12 @@ function Occultist() {
             </p>
             <h3 className="header">Dark Empowerment (1st-Level Feature)</h3>
             <p>
-              When you make a roll, you can take damage equal to your
+              When you make a roll, you can take direct damage equal to your
               proficiency bonus to gain{" "}
               <b>
                 +1 <img className="icon" src={fortune} alt="fortune icon" />
               </b>{" "}
-              to the roll. This damage can’t be reduced in any way.
+              to the roll.
             </p>
 
             <h2>Binder</h2>
@@ -318,8 +318,8 @@ function Occultist() {
               descriptor="You use dark magic to grow and strengthen your familiar to fight alongside you."
               frequency="At-will"
               keywords="Magical, Summon"
-              duration="Focus for the scene"
-              effect="You spend mana equal to your tier to transform your familiar, which then uses the empowered familiar stat block. When your empowered familiar is reduced to 0 hit points, it reduces back to its normal form."
+              duration="Focus until scene ends"
+              effect="You spend mana equal to your tier to transform your familiar, which then uses the empowered familiar stat block. When your empowered familiar is reduced to 0 hit points, it reverts to its normal form."
             />
             <Monster
               name="Empowered Familiar"
@@ -435,7 +435,6 @@ function Occultist() {
               actType="Reaction"
               descriptor="As your cursed foe falls, you curse another."
               frequency="At-will"
-              keywords="Spellshape"
               trigger="You see the target of your hex die"
               effect="Use hex against a new target"
             />
@@ -494,7 +493,7 @@ function Occultist() {
               actType="Reaction"
               descriptor="You transfer the incoming pain of an ally onto your familiar."
               frequency="Encounter"
-              keywords="Spellshape"
+              keywords="Magical"
               trigger="You see a creature take damage within your empowered familiar’s zone"
               effect="Your familiar instead takes the triggering damage. If the damage reduces your familiar to 0 hit points, remaining damage is dealt to the original target."
             />
@@ -543,8 +542,7 @@ function Occultist() {
             </p>
             <p>
               You create a bond between you and your hex target. When you take
-              damage, your hex target takes the same amount of damage. The
-              damage taken can’t be reduced in any way.
+              damage, your hex target takes the same amount of direct damage.
             </p>
 
             <h3 className="header">Greater Familiar</h3>
@@ -552,8 +550,8 @@ function Occultist() {
               <b>Requirement:</b> binder subclass
             </p>
             <p>
-              Your familiar when empowered through empower familiar is improved
-              depending on the creature type:
+              Your empowered familiar gains a benefit depending on its creature
+              type:
             </p>
             <ul>
               <li>
@@ -571,7 +569,9 @@ function Occultist() {
               </li>
               <li>
                 <span>
-                  <i>Fiend:</i> Your familiar gains a fly speed of 1.
+                  <i>Fiend:</i> Your familiar gains a fly speed of 1 and deals
+                  additional damage equal to your tier when it strikes the
+                  target of your hex.
                 </span>
               </li>
               <li>
@@ -604,7 +604,7 @@ function Occultist() {
               >
                 temporary hit points
               </Link>{" "}
-              equal to your tier (scene ends).
+              equal to your proficiency bonus (scene ends).
             </p>
 
             <h3 className="header">Twin Hex</h3>

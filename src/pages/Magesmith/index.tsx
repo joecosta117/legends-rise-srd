@@ -185,7 +185,7 @@ function Magesmith() {
                 <ul className="secondary-list">
                   <li>
                     <span>
-                      <i>Suggestion:</i> You learn the arcane magic traditions.
+                      <i>Suggestion:</i> You learn the arcane magic tradition.
                       From the arcane tradition, you learn the arcane dart and
                       chaos burst battle spells.
                     </span>
@@ -217,7 +217,8 @@ function Magesmith() {
               to infuse a single item in your possession with an upgrade. The
               maximum number of upgrades you can have equals 1 plus your tier.
               An item can have a number of upgrades up to your tier, but can’t
-              have the same upgrade multiple times.
+              have the same upgrade multiple times. You can end any upgrade
+              you've created when you infuse an item with a new upgrade.
             </p>
             <p>
               You start off knowing 4 upgrades and learn an additional upgrade
@@ -313,7 +314,7 @@ function Magesmith() {
                     </li>
                     <li>
                       <span>
-                        <i>Shield</i> All creatures of your choice within the
+                        <i>Shield:</i> All creatures of your choice within the
                         turret’s zone, except the turret, gain temporary hit
                         points equal to your tier (scene ends).
                       </span>
@@ -343,21 +344,17 @@ function Magesmith() {
               <AbilityCard
                 name="Stalker Mode"
                 actType="Maneuver"
-                descriptor="Your mech suit blurs your form, giving you advantage against your foes."
+                descriptor="Your mech suit blurs your form, cloaking you from your foes."
                 frequency="At-will"
                 keywords="Magical"
-                duration="Start of your next turn"
                 effect={
                   <span>
-                    Creatures take <Modifier type="mf" count="1" /> to{" "}
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#attack-roll"
-                    >
-                      attack rolls
+                    You become{" "}
+                    <Link className="internal-link" to="/rules/combat#stealth">
+                      invisible
                     </Link>{" "}
-                    against you, while you gain <Modifier type="f" count="1" />{" "}
-                    to attack rolls.
+                    (next turn ends). This invisibility ends early if you use a
+                    hostile ability.
                   </span>
                 }
               />
@@ -399,10 +396,10 @@ function Magesmith() {
             <p>You gain the following ability: </p>
             <AbilityCard
               name="Etch Rune"
-              actType="Maneuver"
+              actType="Action"
               descriptor="You trace the outline of a rune in the air, which then appears on an ally or foe."
               frequency="At-will"
-              duration="End of your next turn"
+              duration="Focus until scene ends"
               target="1 creature within 1 zone"
               keywords="Magical, Range"
               effect={
@@ -417,19 +414,20 @@ function Magesmith() {
                     </li>
                     <li>
                       <span>
-                        <i>Protection:</i> Target gains{" "}
+                        <i>Protection:</i> When you use this ability and when
+                        you focus, the target gains{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#temporary-hit-points"
                         >
                           temporary hit points
                         </Link>{" "}
-                        equal to your proficiency bonus.
+                        equal to your proficiency bonus (scene ends).
                       </span>
                     </li>
                     <li>
                       <span>
-                        <i>Strength</i> Target gains{" "}
+                        <i>Strength:</i> The target gains{" "}
                         <b>
                           +1{" "}
                           <img
@@ -466,8 +464,8 @@ function Magesmith() {
             <h2>Tier 1 Class Talents</h2>
             <h3 className="header">Additional Upgrades</h3>
             <p>
-              Learn another upgrade from arcane upgrades. You can take this
-              class talent multiple times.
+              Learn two upgrades from arcane upgrades. You can take this class
+              talent multiple times.
             </p>
 
             <h3 className="header">Expanded Magesmith Magic</h3>
@@ -511,7 +509,7 @@ function Magesmith() {
                   >
                     attack roll
                   </Link>
-                  , they deal additional damage equal to the triggering spell
+                  , they deal additional damage equal to the triggering spell's
                   tier (next turn ends).
                 </span>
               }
@@ -521,12 +519,12 @@ function Magesmith() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Rapid Upgrade"
-              actType="Action"
+              actType="Maneuver"
               descriptor="You have learned how to quickly upgrade items in the heat of battle."
               frequency="At-will"
               keywords="Magical, Range"
               target="1 creature within 1 zone"
-              effect="Infuse an item of the target’s with an upgrade from arcane upgrade."
+              effect="Infuse an item of the target’s with an upgrade from arcane upgrades."
             />
 
             <h2>Tier 2 Class Talents</h2>
@@ -552,7 +550,7 @@ function Magesmith() {
                 <span>
                   <i>Vanguard:</i> When you use vanguard challenge, you can
                   choose an ally within 1 zone to gain the same temporary hit
-                  points and the abilty gains the range keyword.
+                  points and the ability gains the range keyword.
                 </span>
               </li>
             </ul>
@@ -563,7 +561,8 @@ function Magesmith() {
             </p>
             <p>
               When you use etch rune, you can spend mana equal to your tier to
-              target 1d4+1 creatures within 1 zone.
+              target 1d4+1 creatures within 1 zone. You focus on the same rune
+              effect for all targets.
             </p>
 
             <h3 className="header">Recharge Magic Item</h3>
@@ -596,9 +595,10 @@ function Magesmith() {
               descriptor="You infuse an item with a magical spell to be released later with a command word."
               frequency="At-will"
               keywords="Magical"
-              duration="Until after your next rest"
+              duration="Until your next safe rest"
               trigger="You cast a battle spell"
-              effect="The spell’s effect doesn’t happen, but is instead stored in an item you hold. As a maneuver, anyone holding the item can activate the spell."
+              requirement="You have fewer stored spells than your tier."
+              effect="The spell’s effect doesn’t happen, but is instead stored in an item you hold. As a maneuver, anyone holding the item can expend the stored spell to activate it as if they had cast it."
             />
 
             <h2>Tier 3 Class Talents</h2>
@@ -630,9 +630,11 @@ function Magesmith() {
               <b>Requirement:</b> runesmith subclass
             </p>
             <p>
-              Choose one of the rune options from etch rune to become your
-              signature rune. When you use your signature rune, the ability
-              lasts for the scene.
+              Choose one type of rune. When you use etch rune with your chosen
+              rune, the ability doesn't require focus and lasts until the scene
+              ends. Any effects that occur when you focus instead occur at the
+              start of your turn. You can only have one instance of etch rune
+              without focus active at a time.
             </p>
 
             <h3 className="header">Superior Mech</h3>
@@ -658,7 +660,7 @@ function Magesmith() {
           <div>
             <h1>Magesmith Upgrades</h1>
             <p>
-              When you learn an arcane ugprade, you choose from the following
+              When you learn an arcane upgrade, you choose from the following
               options. Some upgrades require you to have a certain tier before
               you can learn them.
             </p>
@@ -774,7 +776,7 @@ function Magesmith() {
             </p>
             <p>
               While the upgraded item is equipped, the wielder’s maximum hit
-              points increase by your proficiency bonus.
+              points increase by double your proficiency bonus.
             </p>
 
             <h2>Gravity Upgrade</h2>
@@ -794,7 +796,7 @@ function Magesmith() {
               duration="Scene ends"
               effect={
                 <span>
-                  Yoru zone becomes a{" "}
+                  Your zone becomes a{" "}
                   <Link className="internal-link" to="/rules/combat#zone-types">
                     difficult zone
                   </Link>{" "}
@@ -853,8 +855,8 @@ function Magesmith() {
                 to="/rules/combat#temporary-hit-points"
               >
                 temporary hit points
-              </Link>
-              temporary hit points equal to your proficiency bonus (scene ends).
+              </Link>{" "}
+              equal to your proficiency bonus (scene ends).
             </p>
 
             <h2>Sight Upgrade</h2>
@@ -866,7 +868,7 @@ function Magesmith() {
             <h2>Water Upgrade</h2>
             <p>
               While the upgraded item is equipped, the wielder gains a swim
-              speed of 1 and can breath underwater.
+              speed of 1 and can breathe underwater.
             </p>
           </div>
         )}

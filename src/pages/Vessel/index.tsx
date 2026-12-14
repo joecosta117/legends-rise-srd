@@ -209,7 +209,7 @@ function Vessel() {
               Your power grows as combat continues. When you take damage or deal
               damage, you gain 1 fury point that lasts until the scene ends. You
               can only gain up to 1 fury point per turn. When your fury points
-              reaches certain levels, you grow stronger:
+              reach certain levels, you grow stronger:
             </p>
             <ul>
               <li>
@@ -220,8 +220,8 @@ function Vessel() {
               </li>
               <li>
                 <span>
-                  <b>Apex Fury (8 fury points):</b> You gain{" "}
-                  <Modifier type="f" count="2" /> to attack rolls
+                  <b>Apex Fury (8 fury points):</b> The bonus increases to{" "}
+                  <Modifier type="f" count="2" />
                 </span>
               </li>
             </ul>
@@ -285,7 +285,7 @@ function Vessel() {
               </li>
               <li>
                 <span>
-                  <b>Aquatic:</b> You can breath underwater and gain a swim
+                  <b>Aquatic:</b> You can breathe underwater and gain a swim
                   speed of 1.
                 </span>
               </li>
@@ -324,9 +324,12 @@ function Vessel() {
               <li>
                 <span>
                   <b>Inferno:</b> When you use monstrous form, flames erupt that
-                  deal fire damage equal to your tier to all enemies within your
-                  zone. On later turns while in your monstrous form, you can use
-                  a maneuver to deal this same damage again.
+                  deal fire damage equal to your tier to all{" "}
+                  <Link className="internal-link" to="/rules/combat#engaged">
+                    engaged
+                  </Link>{" "}
+                  enemies. On later turns while in your monstrous form, you can
+                  use a maneuver to deal this same damage again.
                 </span>
               </li>
               <li>
@@ -364,14 +367,14 @@ function Vessel() {
             <ul>
               <li>
                 <span>
-                  <b>Angel:</b> You gain a fury point whenever an ally within
-                  your zone takes damage.
+                  <b>Angel:</b> You gain a fury point whenever an ally within 1
+                  zone becomes <ToolTip preset="shaken" />.
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Demon:</b> You gain a fury point whenever an enemy within
-                  your zone is reduced to 0 hit points or takes damage from a
+                  <b>Demon:</b> You gain a fury point whenever an enemy within 1
+                  zone is reduced to 0 hit points or takes damage from a
                   critically successful attack roll.
                 </span>
               </li>
@@ -426,8 +429,7 @@ function Vessel() {
 
             <h3 className="header">Origin Magic</h3>
             <p>
-              You learn a magic tradition associated with your subclass, and a
-              tier 0 battle spell from that tradition:{" "}
+              You learn a magic tradition associated with your subclass:{" "}
               <Link className="internal-link" to="/battle-spells#nature">
                 nature
               </Link>{" "}
@@ -475,8 +477,8 @@ function Vessel() {
 
             <h3 className="header">Rapid Transformation</h3>
             <p>
-              At the start of an encounter, you can use monstrous transformation
-              as a free action.
+              At the start of an encounter, you can use monstrous form as a free
+              action.
             </p>
 
             <h2>Tier 2 Class Talents</h2>
@@ -500,26 +502,31 @@ function Vessel() {
               <b>Requirement:</b> calamity subclass
             </p>
             <p>
-              Choose a second type of calamity and the calamity type's effect
-              happens when you're in your monstrous form.
+              Choose a second type of calamity and you gain the benefits of both
+              chosen calamities. When you spend a maneuver on later turns to
+              repeat your chosen calamity's effect, you can get the benefits of
+              both calamity types.
             </p>
 
             <h3 className="header">Explosive Fury</h3>
             <p>
-              When you use reach greater fury or apex fury, magic explodes from
-              you to harm each enemy within your zone, dealing arcane damage
-              equal to your tier, or your proficiency bonus for apex fury.
+              When you reach greater fury or apex fury, magic explodes from you
+              to harm each enemy within your zone, dealing arcane damage equal
+              to your tier, or your proficiency bonus for apex fury.
             </p>
 
             <h3 className="header">Monstrous Titan</h3>
             <p>
               When you use monstrous form, you can become large, or huge
-              starting at 8th level. While large, you can{" "}
+              starting at 8th level. While large, you can melee{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
-              with <Modifier type="mf" count="1" /> to target any creature
-              within your zone.
+              with <Modifier type="mf" count="1" /> a creature not{" "}
+              <Link className="internal-link" to="/rules/combat#engaged">
+                engaged
+              </Link>{" "}
+              with you, but still in your zone.
             </p>
 
             <h3 className="header">Savage Rend</h3>
@@ -546,6 +553,9 @@ function Vessel() {
             </p>
 
             <h2>Tier 3 Class Talents</h2>
+            <h3 className="header">Always Angry</h3>
+            <p>When you enter an encounter, you gain 1d4 fury points.</p>
+
             <h3 className="header">Divine Transformation</h3>
             <p style={{ marginBottom: 0 }}>
               <b>Requirement:</b> divine subclass
@@ -566,7 +576,8 @@ function Vessel() {
                 <span>
                   <b>Demon:</b> When you take damage, hellfire explodes from
                   your body at all enemies within your zone, dealing unholy
-                  damage equal to your tier.
+                  damage equal to your tier. This damage can only happen once
+                  per turn.
                 </span>
               </li>
             </ul>
@@ -586,26 +597,28 @@ function Vessel() {
                   >
                     temporary hit points
                   </Link>{" "}
-                  from this feature, all allies within your zone also gain
-                  temporary hit points equal to your tier.
+                  from this chosen calamity, all allies within your zone also
+                  gain temporary hit points equal to your tier.
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Inferno:</b> When enemies take damage from this feature,
-                  they also take ongoing fire damage equal to your tier.
+                  <b>Inferno:</b> When enemies take damage from this chosen
+                  calamity, they also take ongoing fire damage equal to your
+                  tier.
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Plague:</b> The penalty from this feature's hindered
-                  condition increases to <Modifier type="mf" count="2" />.
+                  <b>Plague:</b> The penalty from this chosen calamity's
+                  hindered condition increases to{" "}
+                  <Modifier type="mf" count="2" />.
                 </span>
               </li>
               <li>
                 <span>
-                  <b>Storm:</b> Pulled or pushed enemies from this feature are
-                  also knocked prone.
+                  <b>Storm:</b> Pulled or pushed enemies from this chosen
+                  calamity are also knocked prone.
                 </span>
               </li>
             </ul>
@@ -663,33 +676,13 @@ function Vessel() {
               </li>
             </ul>
 
-            <h3 className="header">Momentous Fury</h3>
+            <h3 className="header">Unkillable Monster</h3>
             <p>
-              When you enter an encounter, your starting fury points equal to
-              your momentum die.
+              When you would be reduced to 0 hit points while in monstrous form
+              and have at least 4 fury points, you can instead lose all your
+              fury points and <ToolTip preset="heal" /> equal to your shaken
+              value without spending a recovery.
             </p>
-
-            <h3 className="header">Time To Die</h3>
-            <p>You gain the following ability:</p>
-            <AbilityCard
-              name="Time To Die"
-              actType="Action"
-              descriptor="You unleash a furious blow that could fell any foe."
-              frequency="Encounter"
-              keywords="Escalation"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    Strike
-                  </Link>{" "}
-                  with a melee weapon, and you deal additional damage equal to
-                  double your fury points. If the target is{" "}
-                  <ToolTip preset="shaken" /> after taking this damage, then
-                  they are instead reduced to 0 hit points except for boss
-                  monsters.
-                </span>
-              }
-            />
           </div>
         )}
       </div>

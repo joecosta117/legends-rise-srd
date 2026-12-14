@@ -248,7 +248,7 @@ function FightingStyles() {
               <AbilityCard
                 name="Juggernaut's Charge"
                 actType="Action"
-                descriptor="You rush forward with such force that you knock your foe to their feet."
+                descriptor="You rush forward with such force that you knock your foe off their feet."
                 requirement="You’re wearing heavy armor"
                 frequency="At-will"
                 effect={
@@ -385,7 +385,7 @@ function FightingStyles() {
                     <Link className="internal-link" to="/combat-abilities#move">
                       move
                     </Link>
-                    , or use a magical or ranged ability
+                    , or use a magical or range ability
                   </span>
                 }
                 frequency="At-will"
@@ -533,7 +533,7 @@ function FightingStyles() {
                     <Link className="internal-link" to="/rules/combat#engaged">
                       engaged
                     </Link>{" "}
-                    creature use a magical or ranged ability
+                    creature use a magical or range ability
                   </span>
                 }
                 keywords="Melee"
@@ -730,7 +730,7 @@ function FightingStyles() {
                     <Link className="internal-link" to="/combat-abilities#move">
                       move
                     </Link>
-                    , or use a magical or ranged ability
+                    , or use a magical or range ability
                   </span>
                 }
                 requirement="You're wielding a heavy melee weapon"
@@ -825,6 +825,24 @@ function FightingStyles() {
                 }
               />
               <AbilityCard
+                name="Backstab"
+                actType="Action"
+                descriptor="You land a devastating blow from the shadows."
+                frequency="At-will"
+                requirement="You are hidden"
+                effect={
+                  <span>
+                    <Link
+                      className="internal-link"
+                      to="/combat-abilities#strike"
+                    >
+                      Strike
+                    </Link>
+                    , and you deal additional damage equal to your tier.
+                  </span>
+                }
+              />
+              <AbilityCard
                 name="Blown Cover"
                 actType="Reaction"
                 descriptor="When your hiding spot is discovered, you flee."
@@ -845,21 +863,7 @@ function FightingStyles() {
                 }
                 frequency="At-will"
               />
-              <AbilityCard
-                name="Find Cover"
-                actType="Maneuver"
-                descriptor="You kick up a table or lean behind a creature to gain cover that your foes quickly catch onto."
-                frequency="At-will"
-                effect={
-                  <span>
-                    You use your environment to give yourself{" "}
-                    <Link className="internal-link" to="/rules/combat#stealth">
-                      cover
-                    </Link>{" "}
-                    (next turn ends)
-                  </span>
-                }
-              />
+
               <AbilityCard
                 name="Into the Shadows"
                 actType="Maneuver"
@@ -959,8 +963,8 @@ function FightingStyles() {
                 descriptor="As an ally pulls themself together, your medical advice improves the process."
                 trigger={
                   <span>
-                    You see an ally with your zone <ToolTip preset="heal" /> or
-                    makes an{" "}
+                    You see an ally within your zone <ToolTip preset="heal" />{" "}
+                    or makes an{" "}
                     <Link className="internal-link" to="/rules/combat#overcome">
                       overcome roll
                     </Link>
@@ -1191,7 +1195,7 @@ function FightingStyles() {
               <AbilityCard
                 name="Knife's Edge"
                 actType="Action"
-                descriptor="Your light weapon knicks a foe hard enough to make them bleed."
+                descriptor="Your light weapon nicks a foe hard enough to make them bleed."
                 frequency="At-will"
                 effect={
                   <span>
@@ -1275,6 +1279,7 @@ function FightingStyles() {
                 name="Deflecting Throw"
                 actType="Reaction"
                 descriptor="You throw a weapon to deflect a foe’s attack."
+                requirement="You’re wielding a thrown ranged weapon"
                 frequency="At-will"
                 trigger={
                   <span>
@@ -1472,6 +1477,7 @@ function FightingStyles() {
                   </span>
                 }
                 frequency="At-will"
+                requirement="You’re wielding a weapon in each hand"
                 descriptor="As your foe attacks you, you bring up your dual weapons to deflect."
                 effect="Triggering attack roll against only you takes +1 misfortune"
               />

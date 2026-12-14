@@ -41,15 +41,17 @@ function OptionalRules() {
           <ul>
             <li>
               <span>
-                You gain the bard’s bardic magic feature, but your mana starts
-                at 1, increasing to 3 at 5th level, and 5 at 8th level. You only
-                learn one magic tradition. At levels 3, 6, and 9, you learn a
-                learn a battle spell or a magic tradition from the bard
-                tradition list.
+                You gain the bard's bardic magic feature, but you don’t learn a
+                tier 1 battle spell and you don't gain mana. At higher levels,
+                you don’t learn magic traditions or battle spells from this
+                feature.
               </span>
             </li>
             <li>
-              <span>You gain the bard’s bardic performance feature.</span>
+              <span>
+                You gain the bard’s bardic performance feature but only learn
+                performance of courage.
+              </span>
             </li>
           </ul>
         </div>
@@ -261,7 +263,7 @@ function OptionalRules() {
               <span>You gain the rogue’s cunning strike feature.</span>
             </li>
             <li>
-              <span>You gain the rogue’s evasive attack feature.</span>
+              <span>You gain the rogue’s cloak and dagger feature.</span>
             </li>
           </ul>
         </div>
@@ -298,11 +300,13 @@ function OptionalRules() {
             <li>
               <span>
                 Choose a summoner subclass, but your choice only determines your
-                theme and any modifications to your summons.
+                theme and any modifications to your summons, and later your
+                summons enhancement feature if you choose that feature at 3rd
+                level.
               </span>
             </li>
             <li>
-              <span>You gain the summoner’s conjure minion feature.</span>
+              <span>You gain the summoner’s conjure minions feature.</span>
             </li>
             <li>
               <span>You gain the summoner’s conjure summons feature.</span>
@@ -490,21 +494,21 @@ function OptionalRules() {
           </li>
           <li>
             <span>
-              <b>Training:</b> If your two classes’ training in weapons and
-              armor is different, then choose the best of your two classes.
+              <b>Training:</b> Gain training from both classes.
             </span>
           </li>
           <li>
             <span>
-              <b>Themes:</b> You gain the themes from both of your two classes.
-              If you have two themes, then when you gain a theme talent, choose
-              a talent from only one of your themes.
+              <b>Themes:</b> You gain all themes from both of your classes.
+              Whenever you gain a theme talent, choose a talent from any of your
+              themes.
             </span>
           </li>
           <li>
             <span>
               <b>Class Talents:</b> When you gain a class talent, choose a
-              talent from only one of your two classes.
+              talent from only one of your two classes. You must possess any
+              class feature that the talent modifies or requires.
             </span>
           </li>
           <li>
