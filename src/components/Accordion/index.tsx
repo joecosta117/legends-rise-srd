@@ -50,8 +50,10 @@ const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
     };
 
     useEffect(() => {
-      open && setIsOpen(open);
-    }, []);
+      if (open) {
+        setIsOpen(true);
+      }
+    }, [open]);
 
     useEffect(() => {
       if (isOpen && contentRef.current) {

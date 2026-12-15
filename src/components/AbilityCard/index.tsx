@@ -94,24 +94,22 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
         <p className="ability__descriptor">{descriptor}</p>
         <p className="ability__top">
           <b>
-            {
+            {frequency && (
               <Link
                 className="internal-link"
                 to="/abilities-and-keywords#frequency"
               >
                 {frequency}
               </Link>
-            }{" "}
+            )}
+            {frequency && keywords && " | "}
             {keywords && (
-              <span>
-                |{" "}
-                <Link
-                  className="internal-link"
-                  to="/abilities-and-keywords#keywords"
-                >
-                  {keywords}
-                </Link>
-              </span>
+              <Link
+                className="internal-link"
+                to="/abilities-and-keywords#keywords"
+              >
+                {keywords}
+              </Link>
             )}
           </b>
         </p>

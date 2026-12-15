@@ -13,6 +13,10 @@ function Armor() {
           armor takes 1 minute to take on or off, except for shields. You can
           remove or equip a shield with the interact maneuver.
         </p>
+        <p>
+          You can only benefit from one type of armor at a time. Shields provide
+          an additional bonus to your Guard while wielded.
+        </p>
 
         <h2 className="header">Armor Types</h2>
         <p>

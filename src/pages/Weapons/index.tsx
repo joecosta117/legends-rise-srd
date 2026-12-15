@@ -39,7 +39,7 @@ function Weapons() {
         <h3 className="header">Weapon Types</h3>
         <p>
           Each weapon has a weapon type, which specifies more about the weapon.
-          There are five types of weapons divided into two categories.
+          There are six types of weapons divided into two categories.
         </p>
         <ul>
           <li>
@@ -122,7 +122,7 @@ function Weapons() {
                   engaged
                 </Link>
               </td>
-              <td>1</td>
+              <td>—</td>
               <td>Claw, Kick, Punch, Headbutt</td>
             </tr>
             <tr>
@@ -248,7 +248,7 @@ function Weapons() {
             <tr>
               <td>Hammers</td>
               <td>Hammer, Maul, Throwing Hammer</td>
-              <td>target is pushed within their zone</td>
+              <td>target is pushed up to 1 zone</td>
             </tr>
             {/* <tr>
               <td>Launcher</td>

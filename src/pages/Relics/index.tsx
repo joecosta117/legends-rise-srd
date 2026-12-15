@@ -119,8 +119,9 @@ function Relics() {
               name="Sacrifice Shield"
               actType="Reaction"
               descriptor="Your shield absorbs a mighty blow that breaks it into pieces."
-              keywords="Magic"
+              keywords="Magical"
               trigger="You take damage"
+              requirement="You're wielding the sacrificial shield"
               effect="Reduce the triggering damage to 0, but the shield shatters to pieces. At the end of the scene, the shield magically reforms itself."
               frequency="At-will"
             />
@@ -143,9 +144,9 @@ function Relics() {
               actType="Reaction"
               trigger="You take damage from a creature within 1 zone"
               descriptor="As you are hurt, your armor magically lashes out at your attacker."
-              keywords="Magic, Range"
+              keywords="Magical, Range"
               frequency="Encounter"
-              effect="Triggering creatures takes arcane damage equal to the damage dealt to you"
+              effect="The triggering creature takes arcane damage equal to the damage dealt to you."
             />
           </div>
         ),
@@ -164,7 +165,7 @@ function Relics() {
               name="Animate Shield"
               actType="Maneuver"
               descriptor="You set free your shield from your hand to protect your allies."
-              keywords="Magic"
+              keywords="Magical"
               duration="Focus until scene ends"
               frequency="Encounter"
               effect="The shield moves up to 1 zone to guard a creature, and the creature gains +1 to their Guard. Each time you focus on this ability, you can keep the shield on the same creature or move it up to 1 zone to guard another creature."
@@ -186,7 +187,7 @@ function Relics() {
               name="Ghost Walk"
               actType="Maneuver"
               descriptor="Your body becomes less substantial allowing you to walk through walls."
-              keywords="Magic"
+              keywords="Magical"
               duration="Scene ends"
               frequency="Encounter"
               effect={
@@ -224,7 +225,7 @@ function Relics() {
               name="Hydra Regeneration"
               actType="Maneuver"
               descriptor="As you are hurt, your armor heals your wounds."
-              keywords="Magic"
+              keywords="Magical"
               duration="Scene ends"
               frequency="Encounter"
               effect={
@@ -232,7 +233,7 @@ function Relics() {
                   If you’re <ToolTip preset="shaken" />, then you immediately{" "}
                   <ToolTip preset="heal" /> 1 per your tier. While shaken, you
                   gain <ToolTip preset="regen" /> equal to your tier. If you
-                  take acid or fire damage, then this regeneration is
+                  take toxic or fire damage, then this regeneration is
                   temporarily disabled on your next turn.
                 </span>
               }
@@ -296,8 +297,8 @@ function Relics() {
               </i>
             </p>
             <p>
-              You ignore additional damage taken from the critical success of an
-              attack roll.
+              Critical successes on attack rolls against you are downgraded to
+              successes.
             </p>
           </div>
         ),
@@ -314,7 +315,7 @@ function Relics() {
               name="Dimensional Jaunt"
               actType="Maneuver"
               descriptor="You use your armor to step farther than possible"
-              keywords="Magic, Range"
+              keywords="Magical, Range"
               target="Up to 1 zone"
               effect={
                 <span>
@@ -345,9 +346,9 @@ function Relics() {
               name="Warding Recall"
               actType="Reaction"
               descriptor="Your shield surrounds an ally with a magical ward before whisking them away to safety."
-              keywords="Magic, Range"
+              keywords="Magical, Range"
               trigger="You see a creature within 1 zone take damage"
-              effect="You reduce the trigering damage to 0, and you can teleport the creature anywhere within 1 zone."
+              effect="You reduce the triggering damage to 0, and you can teleport the creature anywhere within 1 zone."
               frequency="Encounter"
             />
           </div>
@@ -386,8 +387,8 @@ function Relics() {
             </p>
             <p>
               Each energy weapon is attuned to a damage type upon creation. All
-              damage deal by this weapon is the attuned damage type. On a
-              critical successful{" "}
+              damage dealt by this weapon is the attuned damage type. On a
+              critically successful{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>
@@ -481,7 +482,7 @@ function Relics() {
             </p>
             <p>
               This weapon deals necrotic damage instead of the weapon's normal
-              damage type. On a critical successful{" "}
+              damage type. On a critically successful{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
@@ -532,7 +533,7 @@ function Relics() {
             </p>
             <p>
               Each energy weapon is attuned to a damage type upon creation. All
-              damage deal by this weapon is the attuned damage type, and it
+              damage dealt by this weapon is the attuned damage type, and it
               deals additional damage equal to your tier. On a critical
               successful{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
@@ -560,7 +561,7 @@ function Relics() {
             <p>
               This weapon deals necrotic damage instead of the weapon's normal
               damage type, and deals additional damage equal to your tier. On a
-              critical successful{" "}
+              critically successful{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
@@ -606,20 +607,21 @@ function Relics() {
           <div className="item">
             <p className="item__description">
               <i>
-                This magical weapon possesses a magical rune attuned against a
-                specific type of creature.
+                This magical weapon possesses a rune that lets its ammunitation
+                pass through objects.
               </i>
             </p>
             <p>
-              This relic can only be a ranged weapon. When{" "}
+              This relic can only be a ranged weapon. When you{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
               using this weapon, ignore any penalty from{" "}
               <Link className="internal-link" to="/rules/combat#stealth">
                 cover
-              </Link>
-              .
+              </Link>{" "}
+              and you can attack creatures through physical obstacles, provided
+              you know their location.
             </p>
           </div>
         ),
@@ -638,18 +640,19 @@ function Relics() {
               name="Animate Weapon"
               actType="Maneuver"
               descriptor="You set free your weapon from your hand to attack your foes."
-              keywords="Magic"
+              keywords="Magical"
               duration="Focus until scene ends"
               frequency="Encounter"
               effect={
                 <span>
-                  The weapon can{" "}
+                  The weapon animates and can move up to 1 zone before making a{" "}
                   <Link className="internal-link" to="/combat-abilities#strike">
                     strike
                   </Link>{" "}
-                  a creature and move up to 1 zone before the strike. Each time
-                  you focus on this ability, the weapon can move up to 1 zone
-                  and strike
+                  using your proficiency bonus. Each time you focus on this
+                  ability, the weapon can move up to 1 zone and strikes again.
+                  While animated, you aren't wielding the weapon. When this
+                  ability ends, the weapon returns to your hand.
                 </span>
               }
             />
@@ -686,7 +689,7 @@ function Relics() {
             </p>
             <p>
               Each energy weapon is attuned to a damage type upon creation. All
-              damage deal by this weapon is the attuned damage type, and it
+              damage dealt by this weapon is the attuned damage type, and it
               deals additional damage equal to your tier. On a critical
               successful{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
@@ -728,7 +731,7 @@ function Relics() {
               actType="Reaction"
               frequency="At-will"
               descriptor="As you land a sure strike, your magically sharp blade slices off your foe’s head."
-              keywords="Magic"
+              keywords="Magical"
               trigger={
                 <span>
                   You critically succeed on a{" "}
@@ -772,17 +775,8 @@ function Relics() {
               <Link className="internal-link" to="/rules/adventuring#scene">
                 scene
               </Link>
-              , you can cast the wand’s spell of a spell tier equal to your tier
-              without spending mana.
-            </p>
-            <p>
-              If you don’t know the spell’s tradition of the wand, you can still
-              attempt to cast the spell, but you must make either a{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
-              </Link>
-              . The skill difficulty is easy or hard if the spell's tier is
-              lower or higher than your tier.
+              , you can cast the wand's battle spell at a spell tier up to your
+              tier without spending mana.
             </p>
           </div>
         ),
@@ -802,7 +796,7 @@ function Relics() {
               name="Pierce Resistances"
               actType="Reaction"
               descriptor="You weaken a foe's defenses."
-              keywords="Magic, Range"
+              keywords="Magical, Range"
               trigger={
                 <span>
                   You deal damage to a creature but they have{" "}
@@ -815,7 +809,7 @@ function Relics() {
                   to your damage
                 </span>
               }
-              effect="Ignore the triggering creature's resistances to your damage."
+              effect="Ignore the creature's resistances to the triggering damage."
               frequency="At-will"
             />
           </div>
@@ -834,12 +828,8 @@ function Relics() {
                 magic tradition
               </Link>{" "}
               and a tier 0 battle spell from that tradition that you can cast
-              using the staff. While holding the staff, you can cast spells from
-              the infused tradition without making a{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
-              </Link>
-              .
+              using the staff. While holding the staff, you are treated as
+              knowing the infused magic tradition and its infused battle spell.
             </p>
           </div>
         ),
@@ -854,16 +844,15 @@ function Relics() {
               </i>
             </p>
             <p>
-              When you conjure a creature using a summon ability, the summoned
-              creature gains{" "}
+              Whenever you conjure one or more summoned creatures, each gains{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#temporary-hit-points"
               >
                 temporary hit points
               </Link>{" "}
-              equal to your proficiency bonus (scene ends), or your tier if you
-              summoned multiple creatures with one ability.
+              equal to your proficiency bonus if you conjured only one creature,
+              or your tier if you conjured multiple creatures (scene ends).
             </p>
           </div>
         ),
@@ -886,17 +875,8 @@ function Relics() {
               <Link className="internal-link" to="/rules/adventuring#scene">
                 scene
               </Link>
-              , you can cast the wand’s spell of a spell tier equal to your tier
-              without spending mana.
-            </p>
-            <p>
-              If you don’t know the spell’s tradition of the wand, you can still
-              attempt to cast the spell, but you must make either a{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
-              </Link>
-              . The skill difficulty is easy or hard if the spell's tier is
-              lower or higher than your tier.
+              , you can cast the wand's battle spell at a spell tier up to your
+              tier without spending mana.
             </p>
           </div>
         ),
@@ -914,13 +894,8 @@ function Relics() {
                 magic tradition
               </Link>{" "}
               , and a tier 0 battle spell and tier 1 battle spell from that
-              tradition. You can cast these spells using the staff. While
-              holding the staff, you can cast spells from the infused tradition
-              without making a{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
-              </Link>
-              .
+              tradition. While holding the staff, you are treated as knowing the
+              infused magic tradition and its infused battle spells.
             </p>
           </div>
         ),
@@ -937,7 +912,7 @@ function Relics() {
             <p>You gain the following features while holding the staff:</p>
             <ul>
               <li>
-                <span>Your mana increses by +1</span>
+                <span>Your maximum mana increases by +1</span>
               </li>
               <li>
                 <span>
@@ -947,8 +922,8 @@ function Relics() {
               </li>
               <li>
                 <span>
-                  As an action, you can break the staff to unleash an arcane
-                  explosion. Make an{" "}
+                  As an action, you can permanently destroy the staff to unleash
+                  an arcane explosion. Make an{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
@@ -981,17 +956,8 @@ function Relics() {
               <Link className="internal-link" to="/rules/adventuring#scene">
                 scene
               </Link>
-              , you can cast the wand’s spell of a spell tier equal to your tier
-              without spending mana.
-            </p>
-            <p>
-              If you don’t know the spell’s tradition of the wand, you can still
-              attempt to cast the spell, but you must make either a{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
-              </Link>
-              . The skill difficulty is easy or hard if the spell's tier is
-              lower or higher than your tier.
+              , you can cast the wand's battle spell at a spell tier up to your
+              tier without spending mana.
             </p>
           </div>
         ),
@@ -1009,13 +975,9 @@ function Relics() {
                 magic tradition
               </Link>{" "}
               , and a tier 0 battle spell, tier 1 battle spell, and tier 2
-              battle spel from that tradition. You can cast these spells using
-              the staff. While holding the staff, you can cast spells from the
-              infused tradition without making a{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
-              </Link>
-              .
+              battle spell from that tradition. While holding the staff, you are
+              treated as knowing the infused magic tradition and its infused
+              battle spells.
             </p>
           </div>
         ),
@@ -1049,7 +1011,7 @@ function Relics() {
               <i>This belt strengthens your constitution.</i>
             </p>
             <p>
-              While wearing this belt, your hit points increase by your
+              While wearing this belt, your maximum hit points increase by your
               proficiency bonus. You lose these extra hit points if you take off
               the belt.
             </p>
@@ -1114,7 +1076,7 @@ function Relics() {
               <Link className="internal-link" to="/combat-abilities#overpower">
                 overpower
               </Link>{" "}
-              and skill rolls involving physical strength.
+              and skill rolls involving athleticism.
             </p>
           </div>
         ),
@@ -1147,7 +1109,7 @@ function Relics() {
               <Link className="internal-link" to="/rules/combat#overcome">
                 overcome rolls
               </Link>{" "}
-              against ending the{" "}
+              against effects that impose the{" "}
               <Link className="internal-link" to="/conditions#dazed">
                 dazed
               </Link>{" "}
@@ -1155,7 +1117,7 @@ function Relics() {
               <Link className="internal-link" to="/conditions#seized">
                 seized
               </Link>{" "}
-              conditions.
+              conditions. You also ignore difficult zones.
             </p>
           </div>
         ),
@@ -1250,9 +1212,10 @@ function Relics() {
               </i>
             </p>
             <p>
-              These stones come in pairs. While holding onto one stone, one can
-              have a telepathic conversation with the holder of the other stone
-              as long as both stones are in the same realm.
+              This relic come in a pair, but only one holder needs to be aligned
+              to use this relic. While holding onto one stone, one can have a
+              telepathic conversation with the holder of the other stone as long
+              as both stones are in the same realm.
             </p>
           </div>
         ),
@@ -1267,7 +1230,7 @@ function Relics() {
               </i>
             </p>
             <p>
-              As an action can apply these shackles to a{" "}
+              As an action, you can apply these shackles to an{" "}
               <Link className="internal-link" to="/rules/combat#engaged">
                 engaged
               </Link>{" "}
@@ -1279,22 +1242,23 @@ function Relics() {
               <Link className="internal-link" to="/conditions#seized">
                 seized
               </Link>{" "}
-              and can’t{" "}
+              (overcome ends) and can’t{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#special-movement"
               >
                 teleport
               </Link>{" "}
-              while seized. The target can’t make{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome rolls
-              </Link>{" "}
-              to break out, but instead can spend an action to succeed on a{" "}
+              while seized.
+            </p>
+            <p>
+              You can also apply these shackles to a willing or helpless
+              creature without making an attack roll. The creature can't
+              teleport or remove the shackles without succeeding on a{" "}
               <Link className="internal-link" to="/rules/skills">
                 skill roll
-              </Link>{" "}
-              to break free with the challenge’s tier matching your tier.
+              </Link>
+              .
             </p>
           </div>
         ),
@@ -1307,9 +1271,9 @@ function Relics() {
               <i>This belt strengthens your constitution.</i>
             </p>
             <p>
-              While wearing this belt, your hit points increase by your
-              proficiency bonus and your recoveries increase by 1. You lose
-              these extra hit points and recovery if you take off the belt.
+              While wearing this belt, your maximum hit points increase by your
+              proficiency bonus and your maximum recoveries increase by 1. You
+              lose these extra hit points and recovery if you take off the belt.
             </p>
           </div>
         ),
@@ -1319,7 +1283,7 @@ function Relics() {
         content: (
           <div className="item">
             <p className="item__description">
-              <i>This magical weapon possesses an elemental rune.</i>
+              <i>This cloak allows you to move in shadows.</i>
             </p>
             <p>
               While aligned to this item, you gain{" "}
@@ -1327,19 +1291,13 @@ function Relics() {
               <Link className="internal-link" to="/rules/skills">
                 skill rolls
               </Link>{" "}
-              on sneaky actions to avoid detection. You can cast the{" "}
-              <Link
-                className="internal-link"
-                to="/ritual-spells#tier1-invisibility"
-              >
-                invisibility
-              </Link>{" "}
-              ritual spell at spell tier 2 through the cloak, and can add your
-              proficiency bonus to the{" "}
-              <Link className="internal-link" to="/rules/skills">
-                skill roll
+              on sneaky actions to avoid detection. Once per scene, you can
+              become{" "}
+              <Link className="internal-link" to="/rules/combat#stealth">
+                invisible
               </Link>
-              skill roll even if you don't know magic.
+              . The invisibility ends when you use a hostile ability or the
+              scene ends.
             </p>
           </div>
         ),
@@ -1381,21 +1339,21 @@ function Relics() {
             <p className="item__description">
               <i>This headband protects the user’s mind.</i>
             </p>
-            <p>While wearing this headband, your Spirit by +1.</p>
+            <p>While wearing this headband, your Spirit increases by +1.</p>
           </div>
         ),
       },
       {
-        title: "Miniature Boat",
+        title: "Miniature Ship",
         content: (
           <div className="item">
             <p className="item__description">
-              <i>This miniature replica of a rowboat can grow in size.</i>
+              <i>This miniature replica of a sailing ship can grow in size.</i>
             </p>
             <p>
-              As an action, you can transform the miniature boat into a rowboat
-              large enough to fit half a dozen people. You can transform the
-              rowboat back to its smaller form as an action.
+              As an action, you can transform the miniature ship into a sailing
+              ship large enough to fit a sizeable crew. You can transform the
+              ship back to its smaller form as an action.
             </p>
           </div>
         ),
@@ -1405,15 +1363,16 @@ function Relics() {
         content: (
           <div className="item">
             <p className="item__description">
-              <i>
-                These two small stones are covered in runes of arcane magic.
-              </i>
+              <i>A silk cloth that creates a portal to a secret room.</i>
             </p>
             <p>
               As a maneuver, you can apply the silk cloth to a surface which
               instantly creates a medium sized entrance to an extra-dimensional
-              space 10 feet wide and 10 feet long. You can spend a maneuver to
-              pick up the cloth and close the portal to the miniature dimension.
+              space that is 10 feet wide and 10 feet long with breathing air.
+              You can spend a maneuver to pick up the cloth and close the portal
+              to the miniature dimension. Any item or creature placed inside the
+              extra-dimensional space remains inside once the entrance is
+              closed.
             </p>
           </div>
         ),
@@ -1477,11 +1436,14 @@ function Relics() {
               <i>These glasses let you see anyone hidden from you.</i>
             </p>
             <p>
-              While wearing these glasses, you can see anyone{" "}
+              While wearing these glasses, you can see in mundane and magical
+              darkness, see{" "}
               <Link className="internal-link" to="/rules/combat#stealth">
                 invisible
-              </Link>
-              .
+              </Link>{" "}
+              creatures and objects, and perceive the true appearance of
+              creatures and objects concealed by magical illusions or
+              transformations.
             </p>
           </div>
         ),
@@ -1509,7 +1471,7 @@ function Relics() {
               <i>This ring is made of almost translucent silver.</i>
             </p>
             <p>
-              While wearing this ring, you can use an action to become
+              While wearing this ring, you can use an action to become{" "}
               <Link className="internal-link" to="/rules/combat#stealth">
                 invisible
               </Link>
@@ -1524,7 +1486,7 @@ function Relics() {
         content: (
           <div className="item">
             <p className="item__description">
-              <i>This ring is carved with symbols of chains being broken.</i>
+              <i>This ring is carved with symbols of life and growth.</i>
             </p>
             <p>
               While wearing this ring, you gain <ToolTip preset="regen" /> equal
@@ -1587,7 +1549,7 @@ function Relics() {
                 naturally breaks if the person aligned to the relic dies or
                 voluntarily ends their connection.
               </p>
-              <h3 className="header">Equipping Relic</h3>
+              <h3 className="header">Equipping Relics</h3>
               <p>
                 Relics that require to be worn or wielded usually change size to
                 fit whoever aligns to them. A giant flaming sword used by a
@@ -1597,44 +1559,12 @@ function Relics() {
               </p>
               <h3 className="header">Transferring Magic</h3>
               <p>
-                You can transfer the magic of a relic to a mundane item. The
-                hero transferring the magic of a relic must be aligned to it.
-                The transferer must spend 10 minutes and succeed on a{" "}
-                <Link className="internal-link" to="/rules/skills">
-                  skill roll
-                </Link>{" "}
-                . The skill difficulty is easy or hard if the item tier is lower
-                or higher than your tier.
+                You can transfer the magic of a relic to a compatible mundane
+                item by spending 10 minutes with both items. You must be aligned
+                to the relic. The original item loses its magic, and you remain
+                aligned to the newly created relic. The GM determines whether an
+                item is compatible with the relic's magic.
               </p>
-              <ul>
-                <li>
-                  <span>
-                    <b>Success:</b>
-                  </span>{" "}
-                  You successfully transfer the magic from the original item to
-                  the new item.
-                </li>
-                <li>
-                  <span>
-                    <b>Partial Success:</b> You fail to transfer the magic, and
-                    you can’t try again until after a{" "}
-                    <Link
-                      className="internal-link"
-                      to="/rules/adventuring#resting"
-                    >
-                      safe rest
-                    </Link>
-                    .
-                  </span>
-                </li>
-                <li>
-                  <span>
-                    <b>Failure:</b> Same as a partial success, but the next time
-                    you attempt to transfer the relic's magic, you take{" "}
-                    <Modifier type="mf" count="1" /> to the skill roll.
-                  </span>
-                </li>
-              </ul>
             </div>
           }
         />
@@ -1645,8 +1575,9 @@ function Relics() {
               <p>
                 Most relics are found during adventuring, but depending on the
                 GM's setting, relics might also be for sale in larger
-                settlements. If so, you can use the following prices for relics
-                depending on their item tier:
+                settlements. Finding a buyer or seller for a relic is subject to
+                the GM's discretion. You can use the following prices for
+                purchasing relics depending on their item tier:
               </p>
               <ul>
                 <li>

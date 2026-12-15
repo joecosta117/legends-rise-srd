@@ -72,20 +72,33 @@ function ThemeTalents() {
       title: "Arcane Improviser",
       content: (
         <span>
-          Once per{" "}
-          <Link className="internal-link" to="/rules/adventuring#resting">
-            safe rest
-          </Link>
-          , you can cast a{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spell
+          You can attempt{" "}
+          <Link className="internal-link" to="/rules/magic#freeform">
+            freeform magic
           </Link>{" "}
-          you don’t know, but the spell’s tier must be equal to or lower than
-          your tier. You take <Modifier type="mf" count="1" /> to the ritual{" "}
+          with a{" "}
+          <Link className="internal-link" to="/battle-spells">
+            magic tradition
+          </Link>{" "}
+          you don't know, but you take <Modifier type="mf" count="1" /> to the{" "}
           <Link className="internal-link" to="/rules/skills">
             skill roll
           </Link>
           .
+        </span>
+      ),
+    },
+    {
+      title: "Arcane Message",
+      content: (
+        <span>
+          Once per{" "}
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
+          </Link>
+          , you can send a short message to another creature within the same
+          continent, increasing to within the same realm at tier 2 and later
+          anywhere at tier 3. The receiver can send a short message back to you.
         </span>
       ),
     },
@@ -97,8 +110,14 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/skills">
             skill rolls
           </Link>{" "}
-          to identify, craft, or upgrade relics, as well as transfer magic
-          between items.
+          related to recalling information on relics and the{" "}
+          <Link
+            className="internal-link"
+            to="/rules/skills#downtime-activities"
+          >
+            craft downtime activity
+          </Link>
+          .
         </span>
       ),
     },
@@ -108,11 +127,13 @@ function ThemeTalents() {
         <span>
           You gain the service of a minor spirit that takes the form of a tiny
           creature such as an animal or construct. Your familiar’s defenses
-          equal 8 + your proficiency bonus and has hit points equal to double
-          your proficiency bonus. You and your familiar can telepathically
-          communicate with one another within 1 mile. When the familiar is
-          reduced to 0 hit points, it dies, but you can resummon it at full hit
-          points by spending a recovery. After a{" "}
+          equal 8 + your proficiency bonus and it has hit points equal to double
+          your proficiency bonus, but the familiar isn't strong enough to fight.
+          You and your familiar can telepathically communicate with one another
+          within 1 mile, increasing to within the same continent at tier 2 and
+          later within the same realm at tier 3. When the familiar is reduced to
+          0 hit points, it dies, but you can resummon it at full hit points by
+          spending a recovery. After a{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
           </Link>
@@ -132,9 +153,12 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/skills">
             skill rolls
           </Link>{" "}
-          when you utilize magic from the chosen tradition outside of combat.
-          You can choose this theme talent more than once, but each time you
-          must pick a different magic tradition.
+          when you use{" "}
+          <Link className="internal-link" to="/rules/magic#freeform">
+            freeform magic
+          </Link>{" "}
+          with the chosen magic tradition. You can choose this theme talent more
+          than once, but each time you must pick a different magic tradition.
         </span>
       ),
     },
@@ -151,29 +175,10 @@ function ThemeTalents() {
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime
-          </Link>{" "}
-          activity, but you can't spend gold to attempt additional downtime
-          activities during this rest.
-        </span>
-      ),
-    },
-    {
-      title: "Ritual Caster",
-      content: (
-        <span>
-          You have begun the study of utility magic. You gain{" "}
-          <Modifier type="f" count="1" /> on{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill rolls
-          </Link>{" "}
-          to learn{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          . You also learn two ritual spells of a spell tier no higher than your
-          tier. You can take this theme talent multiple times to learn
-          additional ritual spells.
+            downtime activity
+          </Link>
+          , but you can't spend gold to attempt additional downtime activities
+          during this rest.
         </span>
       ),
     },
@@ -181,7 +186,7 @@ function ThemeTalents() {
       title: "Sense Magic",
       content: (
         <span>
-          You always can detect magic near you, such as in the same room, but
+          You can always detect magic near you, such as in the same room, but
           you don’t know the precise location or nature of the magic. Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
@@ -195,23 +200,6 @@ function ThemeTalents() {
   ];
   const arcaneT2Talents = [
     {
-      title: "Favorite Ritual",
-      content: (
-        <span>
-          Choose a{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spell
-          </Link>{" "}
-          that you know. You can get an automatic success on the chosen spell’s{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill roll
-          </Link>
-          , unless you decide to roll. You can take this theme talent multiple
-          times to choose additional favorite rituals.
-        </span>
-      ),
-    },
-    {
       title: "Rapid Construction",
       content: (
         <span>
@@ -219,14 +207,29 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
           </Link>
-          , you can use an action to do the craft{" "}
+          , you can use an action to do the{" "}
           <Link
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime activity
+            craft downtime activity
           </Link>
           .
+        </span>
+      ),
+    },
+    {
+      title: "Safe Haven",
+      content: (
+        <span>
+          Once per{" "}
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
+          </Link>
+          , you construct a small structure of arcane energy that lasts for 24
+          hours and qualifies as a safe location for a safe rest. You and
+          creatures you designate can freely enter and leave your arcane haven,
+          but no other creatures can enter.
         </span>
       ),
     },
@@ -244,24 +247,30 @@ function ThemeTalents() {
           , when you choose to train as your downtime activity, you can learn a{" "}
           <Link className="internal-link" to="/battle-spells">
             magic tradition
-          </Link>{" "}
+          </Link>
           .
         </span>
       ),
     },
     {
-      title: "Quick Ritual",
+      title: "Scry",
       content: (
         <span>
           Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
           </Link>
-          , you can cast a{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spell
-          </Link>{" "}
-          as an action, even if it normally takes a longer time.
+          , you can magically locate and spy on an object or creature within
+          your realm or anywhere at tier 3. If the object is familiar to you or
+          the creature is friendly, you discover the target's location and you
+          observe the target's immediate surroundings for a scene. If the object
+          isn't familiar to you or the creature isn't friendly, make a{" "}
+          <Link className="internal-link" to="/rules/skills">
+            skill roll
+          </Link>
+          . On a partial success or higher, the ability works as mentioned
+          before, but also on a partial success or lower, your spying is
+          detected.
         </span>
       ),
     },
@@ -302,20 +311,19 @@ function ThemeTalents() {
       ),
     },
     {
-      title: "Permament Ritual",
+      title: "Arcane Wonders",
       content: (
         <span>
-          You can extend a ritual’s magic to last forever. When you cast a{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spell
-          </Link>{" "}
-          with a duration, you can spend an additional 30 gold worth of precious
-          materials to enhance the spell’s duration. Make the ritual spell’s
+          When you make a{" "}
           <Link className="internal-link" to="/rules/skills">
             skill roll
-          </Link>
-          , and on a success or higher, the duration becomes permanent.
-          Otherwise, the spell works as normal.
+          </Link>{" "}
+          for{" "}
+          <Link className="internal-link" to="/rules/magic#freeform">
+            freeform magic
+          </Link>{" "}
+          with a magic tradition that you know, you treat your tier as one
+          higher.
         </span>
       ),
     },
@@ -326,7 +334,7 @@ function ThemeTalents() {
       content: (
         <span>
           You can spend 1 minute to disguise yourself as any creature of your
-          size. You also can mimic voices, gaining{" "}
+          size. You can also mimic voices, gaining{" "}
           <Modifier type="f" count="1" /> on{" "}
           <Link className="internal-link" to="/rules/skills">
             skill rolls
@@ -379,8 +387,8 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/adventuring#scene">
             scene
           </Link>
-          , you can declare to have any non-magical item of your tier on your
-          person.
+          , you can declare that you have any non-magical item of your tier on
+          your person. Items created this way can't be sold.
         </span>
       ),
     },
@@ -397,10 +405,10 @@ function ThemeTalents() {
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime
-          </Link>{" "}
-          activity, but you can't spend gold to attempt additional downtime
-          activities during this rest.
+            downtime activity
+          </Link>
+          , but you can't spend gold to attempt additional downtime activities
+          during this rest.
         </span>
       ),
     },
@@ -421,47 +429,37 @@ function ThemeTalents() {
   ];
   const cunningT2Talents = [
     {
-      title: "Always Hidden",
-      content: (
-        <span>
-          You can start any non-combat scene{" "}
-          <Link className="internal-link" to="/rules/combat#hidden">
-            hidden
-          </Link>{" "}
-          as long as it's narratively possible
-        </span>
-      ),
-    },
-    {
-      title: "Clever Edge",
-      content: (
-        <span>
-          When you make a skill roll with <Modifier type="f" />, reroll the{" "}
-          <Modifier type="f" /> die and take the higher result.
-        </span>
-      ),
-    },
-    {
-      title: "Gambler",
-      content: (
-        <span>
-          When you{" "}
-          <Link className="internal-link" to="/rules/skills#tempt-fate">
-            tempt fate
-          </Link>{" "}
-          on a{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill roll
-          </Link>
-          , you can choose to raise the stakes. Your skill roll's result is
-          upgraded twice, but the additional complication becomes more severe.
-        </span>
-      ),
-    },
-    {
       title: "Jack of All Trades",
       content:
         "Choose a theme talent from another theme that is lower than your tier. You can choose this theme talent multiple times.",
+    },
+    {
+      title: "Master of Lies",
+      content: (
+        <span>
+          Your lies can't be detected by creatures or effects of your tier or
+          lower.
+        </span>
+      ),
+    },
+    {
+      title: "Untraceable",
+      content: (
+        <span>
+          Creatures or effects of your tier or lower can't track you or
+          determine your whereabouts through mundane or magical means unless you
+          allow them to.
+        </span>
+      ),
+    },
+    {
+      title: "Walk in Shadows",
+      content: (
+        <span>
+          Outside of combat, you can freely enter a shadow and emerge from
+          another shadow within sight.
+        </span>
+      ),
     },
   ];
   const cunningT3Talents = [
@@ -490,7 +488,7 @@ function ThemeTalents() {
       title: "Legendary Trickster",
       content: (
         <span>
-          You have gained supernatural cunning, and are able to pull off
+          You have gained supernatural cunning and are able to pull off
           impossible stunts such as stealing one’s armor before their very eyes.
           Whenever you make a{" "}
           <Link className="internal-link" to="/rules/skills">
@@ -531,7 +529,7 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
           </Link>
-          , you can ask a higher power on the result of a proposed course of
+          , you can ask a higher power about the outcome of a proposed course of
           action. The entity replies in a one word answer (good, bad, or
           unknown) to the best of its knowledge.
         </span>
@@ -542,15 +540,14 @@ function ThemeTalents() {
       content: (
         <span>
           Once per{" "}
-          <Link className="internal-link" to="/rules/adventuring#scene">
-            scene
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
           </Link>
-          , you can quickly ask the higher powers for a creature to gain{" "}
-          <Modifier type="f" count="1" /> to a{" "}
+          , after seeing the result of a{" "}
           <Link className="internal-link" to="/rules/skills">
             skill roll
           </Link>
-          .
+          , you can ask a higher power to upgrade the roll result.
         </span>
       ),
     },
@@ -571,30 +568,17 @@ function ThemeTalents() {
       ),
     },
     {
-      title: "Downtime Guidance",
-      content: (
-        <span>
-          During{" "}
-          <Link
-            className="internal-link"
-            to="/rules/skills#downtime-activities"
-          >
-            downtime
-          </Link>
-          , you can help one ally without using a downtime activity.
-        </span>
-      ),
-    },
-    {
       title: "Faithful Servitor",
       content: (
         <span>
           You gain the service of a minor, tiny angelic or fiendish spirit
-          depending on your deity. Your deity’s servitor’s defenses equal 8 +
-          your proficiency bonus and has hit points equal to double your
-          proficiency bonus. You and the servitor can telepathically communicate
-          with one another within 1 mile. When the servitor is reduced to 0 hit
-          points, it dies, but you can resummon it at full hit points by
+          depending on your deity. Your servitor’s defenses equal 8 + your
+          proficiency bonus and it has hit points equal to double your
+          proficiency bonus, but the servitor isn't strong enough to fight. You
+          and the servitor can telepathically communicate with one another
+          within 1 mile, increasing to within the same continent at tier 2 and
+          later within the same realm at tier 3. When the servitor is reduced to
+          0 hit points, it dies, but you can resummon it at full hit points by
           spending a recovery. After a{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
@@ -616,40 +600,49 @@ function ThemeTalents() {
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime
-          </Link>{" "}
-          activity, but you can't spend gold to attempt additional downtime
-          activities during this rest.
+            downtime activity
+          </Link>
+          , but you can't spend gold to attempt additional downtime activities
+          during this rest.
+        </span>
+      ),
+    },
+    {
+      title: "Supernatural Counsel",
+      content: (
+        <span>
+          When you pray over a creature, you can discern whether it is suffering
+          from a curse, possession, disease or other supernatural affliction,
+          including the nature of that affliction.
         </span>
       ),
     },
   ];
   const divineT2Talents = [
     {
+      title: "Divine Sanctuary",
+      content: (
+        <span>
+          Once per{" "}
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
+          </Link>
+          , you can consecrate a location no larger than a small keep. Creatures
+          of your tier or lower cannot enter with the intention of harming those
+          within it, but creatures already within aren't expelled. The
+          consecration ends after 24 hours.
+        </span>
+      ),
+    },
+    {
       title: "Eyes of Truth",
       content:
         "You always know if someone of your tier or lower is lying to you.",
     },
     {
-      title: "Group Prayer",
-      content: (
-        <span>
-          Once per{" "}
-          <Link className="internal-link" to="/rules/adventuring#scene">
-            scene
-          </Link>
-          , when you or an ally does a{" "}
-          <Link className="internal-link" to="/rules/skills#group-rolls">
-            group roll
-          </Link>
-          , the leader upgrades their roll result.
-        </span>
-      ),
-    },
-    {
       title: "Purifying Touch",
       content:
-        "With a quick prayer and touch, you can cure people of minor afflictions such as non-magical illnesses or diseases, or magical illnesses or diseases at tier 3.",
+        "With a quick prayer and touch, you can cure creatures of both mundane and magical afflictions, such as curses or possessions, of your tier or lower.",
     },
     {
       title: "Spell Learner",
@@ -697,12 +690,13 @@ function ThemeTalents() {
       title: "Minor Miracle",
       content: (
         <span>
-          You can channel your faith to manifest a minor miracle. Once per
-          session, when you see a creature get a success or lower on a{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill roll
+          Once per{" "}
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
           </Link>
-          , you can turn the result into a critical success.
+          , you can call upon your deity to perform a miracle consistent with
+          their divine nature and domain. The GM determines how this manifests,
+          such as a god of the sea parting the ocean for safe travel.
         </span>
       ),
     },
@@ -744,9 +738,9 @@ function ThemeTalents() {
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime
-          </Link>{" "}
-          activity, you treat the result of your{" "}
+            downtime activity
+          </Link>
+          , you treat the result of your{" "}
           <Link className="internal-link" to="/rules/skills">
             skill roll
           </Link>{" "}
@@ -792,10 +786,10 @@ function ThemeTalents() {
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime
-          </Link>{" "}
-          activity, but you can't spend gold to attempt additional downtime
-          activities during this rest.
+            downtime activity
+          </Link>
+          , but you can't spend gold to attempt additional downtime activities
+          during this rest.
         </span>
       ),
     },
@@ -810,11 +804,7 @@ function ThemeTalents() {
           >
             resistance
           </Link>{" "}
-          to damage taken as a consequence from{" "}
-          <Link className="internal-link" to="/rules/skills#tempt-fate">
-            tempt fate
-          </Link>{" "}
-          or poor{" "}
+          to damage taken as a consequence of{" "}
           <Link className="internal-link" to="/rules/skills">
             skill rolls
           </Link>
@@ -823,19 +813,36 @@ function ThemeTalents() {
       ),
     },
     {
-      title: "Show Rank",
+      title: "Warrior Kinship",
       content: (
         <span>
-          You gain <Modifier type="f" count="1" /> to{" "}
+          In any significant settlement, you can find fellow warriors willing to
+          offer you basic hospitality, share information about local dangers and
+          discuss military affairs. You gain <Modifier type="f" count="1" /> to{" "}
           <Link className="internal-link" to="/rules/skills">
             skill rolls
           </Link>{" "}
-          on interacting with fellow warriors, such as guards or soldiers.
+          when interacting with fellow warriors, such as guards or soldiers.
         </span>
       ),
     },
   ];
   const martialT2Talents = [
+    {
+      title: "Heroic Reputation",
+      content: (
+        <span>
+          Your name and deeds are widely known. People are hesitant to cross
+          you, influential figures readily grant you audiences, and fellow
+          warriors recognize your accomplishments. You gain{" "}
+          <Modifier type="f" count="1" /> on{" "}
+          <Link className="internal-link" to="/rules/skills">
+            skill rolls
+          </Link>{" "}
+          where your reputation benefits you or your allies.
+        </span>
+      ),
+    },
     {
       title: "Mighty Deed",
       content: (
@@ -849,6 +856,23 @@ function ThemeTalents() {
             skill roll
           </Link>{" "}
           as one roll result higher.
+        </span>
+      ),
+    },
+    {
+      title: "Save the Day",
+      content: (
+        <span>
+          Once per{" "}
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
+          </Link>
+          , when an ally would suffer a consequence from a{" "}
+          <Link className="internal-link" to="/rules/skills">
+            skill roll
+          </Link>
+          , you can intervene and prevent that consequence by describing how you
+          rescue them.
         </span>
       ),
     },
@@ -868,36 +892,6 @@ function ThemeTalents() {
             fighting style
           </Link>{" "}
           .
-        </span>
-      ),
-    },
-    {
-      title: "Warrior's Presence",
-      content: (
-        <span>
-          Choose respected or feared as your presence. When you or an ally makes
-          a{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill roll
-          </Link>
-          , they gain <Modifier type="f" count="1" /> if your chosen presence
-          would help in the situation, such as respected helping persuade a lord
-          or feared helping scare off a gang.
-        </span>
-      ),
-    },
-    {
-      title: "We Stand Together",
-      content: (
-        <span>
-          When you enter a skill encounter, you and your allies each gain{" "}
-          <Link
-            className="internal-link"
-            to="/rules/combat#temporary-hit-points"
-          >
-            temporary hit points
-          </Link>{" "}
-          equal to your proficiency bonus (scene ends).
         </span>
       ),
     },
@@ -924,7 +918,7 @@ function ThemeTalents() {
       ),
     },
     {
-      title: "Heroic Champion",
+      title: "Living Legend",
       content: (
         <span>
           Your legendary heroism inspires others. You start off each game
@@ -936,12 +930,9 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/skills">
             skill roll
           </Link>
-          , all allies gain a stacking <Modifier type="f" count="1" /> to their
-          next skill roll that lasts until after a{" "}
-          <Link className="internal-link" to="/rules/adventuring#resting">
-            safe rest
-          </Link>
-          .
+          , you and all allies gain <Modifier type="f" count="1" /> to skill
+          rolls until the end of the session. This benefit can only be gained
+          once per session.
         </span>
       ),
     },
@@ -950,7 +941,7 @@ function ThemeTalents() {
       content: (
         <span>
           You possess supernatural physicality and can do stunts impossible for
-          mortals such as swimming up a waterfall or breaking a mundane castle
+          mortals, such as swimming up a waterfall or breaking a mundane castle
           wall with a punch. Whenever you make a{" "}
           <Link className="internal-link" to="/rules/skills">
             skill roll
@@ -971,25 +962,11 @@ function ThemeTalents() {
             safe rest
           </Link>
           , you can create a number of poultices equal to your proficiency
-          bonus, but their effects fade after the next safe rest. When a
-          creature uses one of your poultices, they gain one of the following
-          effects of your choice: swim speed 1 for a scene, climb speed 1 for a
-          scene, <ToolTip preset="night" /> for a scene, cure a non-magical
-          disease.
-        </span>
-      ),
-    },
-    {
-      title: "Capricious Deal",
-      content: (
-        <span>
-          You call upon the aid of fickle faeries in times of need. When you{" "}
-          <Link className="internal-link" to="/rules/skills#tempt-fate">
-            tempt fate
-          </Link>{" "}
-          , you ignore the additional complication. Instead, the GM banks the
-          complication and may invoke it in a later scene at increased severity,
-          when it would be most troublesome.
+          bonus, but unused poultices lose their potency after your next safe
+          rest. A creature can spend an action to use a poultice to gain one of
+          the following effects of your choice: swim speed 1 for a scene, climb
+          speed 1 for a scene, <ToolTip preset="night" /> for a scene, cure a
+          non-magical disease.
         </span>
       ),
     },
@@ -1032,16 +1009,27 @@ function ThemeTalents() {
       ),
     },
     {
+      title: "Faerie Hospitality",
+      content: (
+        <span>
+          You can find hidden faerie gatherings and settlements in the
+          wilderness. Their inhabitants are willing to offer hospitality,
+          information and unusual bargains, provided you respect their customs.
+        </span>
+      ),
+    },
+    {
       title: "Nature Companion",
       content: (
         <span>
           You befriend an animal, small elemental spirit, or small faerie. Your
-          nature companion’s defenses equal 8 + your proficiency bonus and has
-          hit points equal to double your proficiency bonus. You and your
-          companion can understand each other well enough that you can give it
-          basic commands, but the nature companion isn't strong enough to fight.
-          When the companion is reduced to 0 hit points, it dies, but you can
-          resummon it at full hit points by spending a recovery. After a{" "}
+          nature companion’s defenses equal 8 + your proficiency bonus and it
+          has hit points equal to double your proficiency bonus, but the nature
+          companion isn't strong enough to fight. You and your companion can
+          telepathically communicate with one another within 1 mile, increasing
+          to within the same continent at tier 2 and later within the same realm
+          at tier 3. When the companion is reduced to 0 hit points, it dies, but
+          you can resummon it at full hit points by spending a recovery. After a{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
           </Link>
@@ -1073,10 +1061,10 @@ function ThemeTalents() {
             className="internal-link"
             to="/rules/skills#downtime-activities"
           >
-            downtime
-          </Link>{" "}
-          activity, but you can't spend gold to attempt additional downtime
-          activities during this rest.
+            downtime activity
+          </Link>
+          , but you can't spend gold to attempt additional downtime activities
+          during this rest.
         </span>
       ),
     },
@@ -1098,7 +1086,8 @@ function ThemeTalents() {
     },
     {
       title: "Speak with Nature",
-      content: "You can have basic conversations with animals or plants.",
+      content:
+        "You can freely converse with animals and plants. Animals and plants of your tier or lower are generally friendly toward you and willing to provide information or reasonable assistance, provided doing so doesn't endanger them.",
     },
     {
       title: "Spell Learner",
@@ -1127,8 +1116,9 @@ function ThemeTalents() {
           <Link className="internal-link" to="/rules/adventuring#resting">
             safe rest
           </Link>
-          , you can teleport you and your allies through one tree to another
-          tree within 20 miles, or within the same realm at tier 3.
+          , you can teleport yourself and your allies through one tree to
+          another tree within the same continent, or within the same realm at
+          tier 3.
         </span>
       ),
     },
@@ -1138,7 +1128,7 @@ function ThemeTalents() {
       title: "Grove Leader",
       content: (
         <span>
-          You have gathered like minded followers of nature around you to form
+          You have gathered like-minded followers of nature around you to form
           your own grove much like a priest has a temple. During{" "}
           <Link
             className="internal-link"
@@ -1171,7 +1161,7 @@ function ThemeTalents() {
     {
       title: "Skies Answer to Me",
       content:
-        "You control the weather around you in a 1 mile radius, such as melting the snow in a tundra by warming the environment.",
+        "You control the weather around you in a 10-mile radius, such as melting the snow in a tundra by warming the environment.",
     },
   ];
 

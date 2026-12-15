@@ -117,7 +117,7 @@ function Mounts() {
           </li>
           <li>
             <span>
-              Swim speed equal to the land speed and can breath underwater
+              Swim speed equal to the land speed and can breathe underwater
             </span>
           </li>
           <li>
@@ -151,7 +151,7 @@ function Mounts() {
               <Link className="internal-link" to="/conditions#prone">
                 prone
               </Link>
-              , target shoved within their zone, target is{" "}
+              , target shoved up to 1 zone, target is{" "}
               <Link className="internal-link" to="/conditions#seized">
                 seized
               </Link>{" "}
@@ -231,7 +231,7 @@ function Mounts() {
               ),
               defense: "Guard",
               damage: "4 physical damage",
-              success: "seized (scene ends)",
+              success: "seized (overcome ends)",
             },
           ]}
         />

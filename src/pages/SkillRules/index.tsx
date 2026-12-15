@@ -810,45 +810,34 @@ function SkillRules() {
           </li>
         </ul>
         <p>
-          Only the listed activities are limited during downtime. Otherwise,
-          your heroes can do whatever they want such as going to places or
-          buying goods isn’t limited.
+          Only the listed downtime activities are limited. Heroes can otherwise
+          spend their downtime freely, such as visiting locations, socializing,
+          or purchasing goods.
         </p>
         <h3 className="header">Additional Downtime Activities</h3>
         <p>
           Normally, heroes can only attempt one downtime activity per downtime.
           However, you can attempt additional downtime activities at a cost.
-          Each additional downtime activity costs 1 gold at tier 1, then 3 gold
-          at tier 2, and 6 gold at tier 3. This cost represents the time and
+          Each additional downtime activity costs 2 gold at tier 1, then 4 gold
+          at tier 2, and 8 gold at tier 3. This cost represents the time and
           monetary resource drain of attempting multiple tasks when not
-          obtaining treasure from adventuring.{" "}
-        </p>
-        <h3 className="header">Aiding Downtime Rolls</h3>
-        <p>
-          If the downtime activity requires a skill roll, you can improve your
-          chances through an ally’s help or spending gold. A friend can spend
-          their downtime activity to give you <Modifier type="f" count="1" /> to
-          your skill roll. You can also spend gold to improve your skill roll by{" "}
-          <Modifier type="f" count="1" /> for each amount spent. At tier 1, it
-          costs 1 gold, then 3 gold at tier 2, and 6 gold at tier 3.
+          obtaining treasure from adventuring.
         </p>
         <h3 className="header">List of Downtime Activities</h3>
         <p>
-          Below are the list of all activities heroes can perform during
-          downtime.
+          Below is a list of all activities heroes can perform during downtime.
         </p>
         <Accordion
           title="Craft"
           content={
             <div>
               <p>
-                You spend your downtime forging an item by making a skill roll.
-                If you’re crafting a non-magical item with an item tier lower
-                than your wealth tier, then you don’t have to pay the cost in
-                raw materials. If you are crafting a magic item that uses a
-                spell such as a magic wand of fireball, then unless you know the
-                spell, you take <Modifier type="mf" count="1" /> to skill rolls
-                to craft this item.
+                You spend your downtime crafting an item by making a skill roll.
+                If you are crafting a magic item that uses a spell such as a
+                magic wand of fireball, then unless you know the spell, you take{" "}
+                <Modifier type="mf" count="1" /> to skill rolls to craft this
+                item. You cannot craft or upgrade a relic with an item tier
+                higher than your tier.
               </p>
 
               <ul className="degrees">
@@ -861,7 +850,9 @@ function SkillRules() {
                 <li>
                   <span>
                     <b>Partial Success:</b> You craft the item if you spend half
-                    the item’s cost (rounded down) in raw materials
+                    the item’s cost (rounded down) in raw materials. If the item
+                    is non-magical with an item tier below your tier, then you
+                    don't need raw materials.
                   </span>
                 </li>
                 <li>
@@ -880,11 +871,10 @@ function SkillRules() {
                 tier you’re upgrading to.
               </p>
               <p>
-                For example, if you have a tier 1 energy weapon, you can upgrade
-                it to tier 2 greater energy weapon. A tier 1 relic costs 5 gold,
-                and a tier 2 relic costs 15 gold, so half the difference is 5.
-                On a partial successful skill roll, you pay 5 gold in raw
-                materials then make a skill roll to upgrade the relic's magic.
+                For example, if you have a tier 1 energy weapon worth 5 gold,
+                you can upgrade it to a tier 2 greater energy weapon worth 15
+                gold. On a partial success, you must spend 5 gold in raw
+                materials to complete the upgrade.
               </p>
             </div>
           }
@@ -934,8 +924,8 @@ function SkillRules() {
                 >
                   temporary hit points
                 </Link>
-                equal to your proficiency bonus that last until you enter
-                downtime again.
+                equal to double your proficiency bonus that last until your next
+                safe rest.
               </p>
             </div>
           }
@@ -945,14 +935,13 @@ function SkillRules() {
           content={
             <div>
               <p>
-                You spend your downtime working on a long term project (either a
-                new one or continuing to work on an old project). If starting a
-                new project, start a positive countdown with a d4 or larger die
-                if the GM thinks is appropriate. When starting or continuing a
-                project, make a skill roll towards that project's countdown. A
-                long term project covers any activity such as researching a
-                magical ritual, constructing a tower, making an alliance with a
-                new ally, investigating a mystery, or more.
+                You spend your downtime starting or continuing a long-term
+                project. When starting a new project, the GM establishes a
+                positive countdown using a d4 or larger die, depending on the
+                scope of the project. Make a skill roll to progress the
+                project's countdown. Examples of long-term projects include
+                researching a magical ritual, constructing a tower, establishing
+                an alliance, or investigating a mystery.
               </p>
             </div>
           }
@@ -962,19 +951,22 @@ function SkillRules() {
           content={
             <div>
               <p>
-                You spend your downtime retraining your combat skills. Choose
-                one class talent, theme talent, fighting style technique, or
-                spell you hero knows and change it to another feature of the
-                same type and tier. For example, an arcanist that knows the tier
-                1 battle spell chaos burst could forget how to cast that battle
-                spell and instead learn the tier 1 battle spell arcane barrage.
+                You spend your downtime retraining your abilities. Choose one
+                class talent, theme talent, fighting style technique, or spell
+                your hero knows and change it to another feature of the same
+                type and tier. You must meet any prerequisites for the new
+                feature. For example, an arcanist that knows the tier 1 battle
+                spell chaos burst could forget how to cast that battle spell and
+                instead learn the tier 1 battle spell arcane barrage.
               </p>
               <p>
                 You can with your GM’s permission also change your class,
-                subclass, heroic archetype, or legendary archetype choice as
-                well although this is a larger narrative change. Work with your
-                GM to explain why or how your hero undergoes a large shift in
-                their capabilities.
+                subclass, fighting styles (including known techniques from that
+                style), magic traditions (including known battle spells from
+                that tradition), heroic archetype, or legendary archetype choice
+                as well although this is a larger narrative change. Work with
+                your GM to explain why or how your hero undergoes a large shift
+                in their capabilities.
               </p>
             </div>
           }
@@ -984,22 +976,20 @@ function SkillRules() {
           content={
             <div>
               <p>
-                You spend your downtime training your combat skills. You can
-                only use this downtime activity once per downtime. Make a skill
-                roll at normal difficulty.
+                You spend your downtime developing your skills and abilities.
+                You can only use this downtime activity once per downtime. Make
+                a skill roll at normal difficulty.
               </p>
               <ul className="degrees">
                 <li>
                   <span>
-                    <b>Success:</b> You gain an experience, learn a technique, a{" "}
+                    <b>Success:</b> You gain an experience, learn a technique
+                    from one of your known fighting styles, or learn a{" "}
                     <Link className="internal-link" to="/battle-spells">
                       battle spell
                     </Link>{" "}
-                    , or a{" "}
-                    <Link className="internal-link" to="/ritual-spells">
-                      ritual spell
-                    </Link>{" "}
-                    if you have a magically related experience.
+                    from one of your known magic traditions. The spell's tier
+                    cannot exceed your tier.
                   </span>
                 </li>
                 <li>

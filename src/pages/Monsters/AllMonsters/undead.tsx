@@ -1741,15 +1741,7 @@ const UndeadMonsters = [
               <span>
                 Gravewyrm consumes the creature's soul, regaining 6 hit points.
                 The creature can't be resurrected as long as the gravewyrm
-                exists except by{" "}
-                <Link className="internal-link" to="/ritual-spells#resurrect">
-                  resurrect
-                </Link>{" "}
-                or{" "}
-                <Link className="internal-link" to="/ritual-spells#wish">
-                  wish
-                </Link>{" "}
-                ritual spells cast at spell tier 4.
+                exists except.
               </span>
             ),
           },

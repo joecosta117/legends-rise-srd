@@ -203,26 +203,12 @@ function Classes() {
           }
         />
 
-        {/* <h3 className="header" style={{ marginTop: "25px" }}>
-          Dual Class
-        </h3>
-        <p>
-          Some heroes blend skills from two different professions, called a dual
-          class. A dual class is a combination of features from two different
-          classes.
-        </p>
-        <button
-          className="link-button"
-          onClick={() => handleLink("classes/dual-class")}
-        >
-          DUAL CLASS RULES
-        </button> */}
         <h3 className="header" style={{ marginTop: "25px" }}>
           Themes
         </h3>
         <p>
-          Each class is categorized into a theme, which determines what theme
-          talents you can choose at later levels.
+          Each class grants access to one or more themes, which determine what
+          theme talents you can choose at later levels.
         </p>
         <button
           className="link-button"
@@ -371,26 +357,8 @@ function Classes() {
               <td>3</td>
               <td>+6</td>
             </tr>
-            <tr>
-              <td>11+</td>
-              <td>mythical talent</td>
-              <td>3</td>
-              <td>+6</td>
-            </tr>
           </tbody>
         </table>
-
-        <h4 className="header" style={{ marginTop: "15px" }}>
-          Mythical Talents
-        </h4>
-        <p>
-          Starting at levels 11 and at each higher level, you gain a{" "}
-          <Link className="internal-link" to="/mythical-talents">
-            mythical talent
-          </Link>
-          . Level 11 and higher heroes are the most powerful heroes in the
-          multiverse.
-        </p>
 
         <h3 className="header">Class Basics</h3>
         <p>
@@ -428,6 +396,82 @@ function Classes() {
             </span>
           </li>
         </ul>
+
+        <h3 className="header">Optional Rule: Mythic Levels</h3>
+        <p>
+          Most adventures end at 10th level, but with GM's permission, heroes
+          can continue to grow in power beyond this point. Starting at 11th
+          level and at each higher level, instead of gaining new class features,
+          you gain a mythical talent. Your tier does not increase at these
+          levels, and your proficiency bonus does not automatically increase.
+        </p>
+        <Accordion
+          title="Mythical Talents"
+          content={
+            <div>
+              <p>
+                Starting at levels 11 and at each higher level, you gain a
+                mythical talent. You can choose from any of the below talents.
+                You can choose each mythical talent only once unless otherwise
+                specified.
+              </p>
+              <h3 className="header">Mythical Flight</h3>
+              <p>You gain a fly speed equal to your land speed.</p>
+
+              <h3 className="header">Mythical Fortitude</h3>
+              <p>Your hit points increase by +12 and recoveries by +1.</p>
+
+              <h3 className="header">Mythical Hero</h3>
+              <p>
+                You gain a class talent or theme talent. You can take this
+                mythical talent multiple times.
+              </p>
+
+              <h3 className="header">Mythical Luck</h3>
+              <p>
+                You start off each game session with two additional hero points.
+              </p>
+
+              <h3 className="header">Mythical Magic</h3>
+              <p>
+                You learn a battle spell from any magic tradition. Once per
+                scene, you can cast this spell at spell tier equal to your tier
+                without spending mana.
+              </p>
+
+              <h3 className="header">Mythical Mana</h3>
+              <p>Your mana increases by +1.</p>
+
+              <h3 className="header">Mythical Proficiency</h3>
+              <p>Your proficiency bonus increases by +1.</p>
+
+              <h3 className="header">Mythical Relic User</h3>
+              <p>
+                Your{" "}
+                <Link className="internal-link" to="/relics">
+                  align limit
+                </Link>{" "}
+                for relics increases by +1. You can take this mythical talent
+                multiple times.
+              </p>
+
+              <h3 className="header">Mythical Resistance</h3>
+              <p>
+                You gain resistance to two damage types of your choice (except
+                for physical). You can take this mythical talent multiple times.
+              </p>
+
+              <h3 className="header">Mythical Sight</h3>
+              <p>
+                You gain night vision and can see through magical darkness. You
+                can also see any invisible creatures or objects.
+              </p>
+
+              <h3 className="header">Mythical Speed</h3>
+              <p>Increase all of your speeds by +1.</p>
+            </div>
+          }
+        />
       </div>
     </div>
   );

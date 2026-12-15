@@ -27,10 +27,13 @@ function MythicalTalents() {
 
         <h3 className="header">Mythical Magic</h3>
         <p>
-          You learn a tier 1 battle spell from any magic tradition. You can use
-          this spell at spell tier 1 without spending mana. You can take this
-          mythical talent multiple times.
+          You learn a battle spell from any magic tradition. Once per scene, you
+          can cast this spell at spell tier equal to your tier without spending
+          mana.
         </p>
+
+        <h3 className="header">Mythical Mana</h3>
+        <p>Your mana increases by +1.</p>
 
         <h3 className="header">Mythical Proficiency</h3>
         <p>Your proficiency bonus increases by +1.</p>

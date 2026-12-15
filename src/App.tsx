@@ -94,7 +94,7 @@ function App() {
               path="/legendary-archetypes"
               element={<LegendaryArchetypes />}
             />
-            <Route path="/ritual-spells" element={<RitualSpells />} />
+            {/* <Route path="/ritual-spells" element={<RitualSpells />} /> */}
             <Route path="/consumables" element={<Consumables />} />
             <Route path="/relics" element={<Relics />} />
             <Route path="/combat-abilities" element={<CombatActs />} />
@@ -116,7 +116,7 @@ function App() {
             <Route path="/encounters" element={<EncounterDesign />} />
             <Route path="/building-threats" element={<BuildingMonsters />} />
             <Route path="/hazards" element={<Hazards />} />
-            <Route path="/mythical-talents" element={<MythicalTalents />} />
+            {/* <Route path="/mythical-talents" element={<MythicalTalents />} /> */}
             <Route path="/optional-rules" element={<OptionalRules />} />
             <Route path="/gm-advice" element={<GMGuidance />} />
           </Routes>

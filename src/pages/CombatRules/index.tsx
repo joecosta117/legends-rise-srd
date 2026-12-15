@@ -1001,7 +1001,7 @@ function CombatRules() {
             </span>
           </li>
           <li>
-            <span>Mounts must be one size larger than the rider.</span>
+            <span>Mounts must be at least one size larger than the rider.</span>
           </li>
           <li>
             <span>
