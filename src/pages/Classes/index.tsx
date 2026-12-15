@@ -202,7 +202,6 @@ function Classes() {
             </ul>
           }
         />
-
         <h3 className="header" style={{ marginTop: "25px" }}>
           Themes
         </h3>
@@ -254,7 +253,6 @@ function Classes() {
             </div>
           }
         /> */}
-
         <Accordion
           title="Leveling Up"
           content={
@@ -285,7 +283,6 @@ function Classes() {
             </div>
           }
         />
-
         <h4 id="progression-table">Level Progression Table</h4>
         <table>
           <thead>
@@ -359,7 +356,6 @@ function Classes() {
             </tr>
           </tbody>
         </table>
-
         <h3 className="header">Class Basics</h3>
         <p>
           Once you pick a class at 1st level, your class determines the
@@ -395,6 +391,19 @@ function Classes() {
               levels
             </span>
           </li>
+        </ul>
+        <h3 className="header">Advancing Tiers</h3>
+        <p>When your hero's tier increases, remember to:</p>
+        <ul>
+          <li>Update your proficiency bonus and defenses.</li>
+          <li>Update your maximum HP and other scaling class statistics.</li>
+          <li>
+            Update abilities that scale with your tier or PB, such as your
+            weapon damage.
+          </li>
+          <li>Increase your relic alignment limit.</li>
+          <li>Choose a new experience and archetype.</li>
+          <li>Update your available spell tiers and mana, if applicable.</li>
         </ul>
 
         <h3 className="header">Optional Rule: Mythic Levels</h3>

@@ -405,13 +405,13 @@ function OptionalRules() {
               </span>
             </a>
           </li>
-          <li>
+          {/* <li>
             <a href="#damage-rolls">
               <span>
                 <b>Roll for Damage</b>
               </span>
             </a>
-          </li>
+          </li> */}
           <li>
             <a href="#scars">
               <span>
@@ -551,7 +551,8 @@ function OptionalRules() {
 
         <h2 id="xp">Experience Points (XP) Leveling</h2>
         <p>
-          Instead of milestone leveling, the GM may award XP after encounters:
+          Instead of milestone leveling, the GM may award XP after combat and
+          skill encounters:
         </p>
         <ul>
           <li>
@@ -633,7 +634,7 @@ function OptionalRules() {
           and choose a second experience.
         </p>
 
-        <h2 id="damage-rolls">Rolling for Damage</h2>
+        {/* <h2 id="damage-rolls">Rolling for Damage</h2>
         <p>
           In Legends Rise, there are no damage rolls. However, some players love
           to roll dice, and this optional rule is for them. Keep in mind this
@@ -747,7 +748,7 @@ function OptionalRules() {
               4 to their hit points instead of only 2.
             </span>
           </li>
-        </ul>
+        </ul> */}
 
         <h2 id="scars">Scars</h2>
         <p>
@@ -759,10 +760,11 @@ function OptionalRules() {
           </Link>{" "}
           or is brought back to life, they gain a scar. Scars are permament
           representations of the hero's trauma, and they can be physical or
-          mental. When a hero gains scars equal to their recoveries, their
-          journey ends, and their fate is determined by their player. The hero
-          can still be played as an NPC, but the player must create a new hero
-          to play.
+          mental. When a hero gains five scars, their journey ends, and their
+          fate is determined by their player. The hero can still be played as an
+          NPC, but the player must create a new hero to play. The GM can
+          increase or decrease the scar limit depending on the desired tone of
+          the campaign.
         </p>
         <p>
           In certain campaign settings, scars can represent dark corruption that

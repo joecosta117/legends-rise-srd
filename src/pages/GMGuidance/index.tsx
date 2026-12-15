@@ -1,15 +1,13 @@
 import "./index.scss";
-// import { Link } from "react-router-dom";
-// import Modifier from "../../components/Modifier";
 import Accordion from "../../components/Accordion";
 
-function OptionalRules() {
+function GMGuidance() {
   return (
     <div className="gm-guidance">
       <div className="gm-guidance-content">
         <h1 className="gm-guidance__title">GM Advice</h1>
         <p>
-          This page lists geneneral advice on running the game for the GM from
+          This page lists general advice on running the game for the GM from
           when to level up heroes to what kind of adventures to run.
         </p>
         <h2>Table of Contents</h2>
@@ -73,7 +71,7 @@ function OptionalRules() {
           your players use their experiences in creative ways, say yes, unless
           the player's idea clashes too hard with the fiction and tone.
         </p>
-        <h4 className="header">Every Rolls Matters</h4>
+        <h4 className="header">Every Roll Matters</h4>
         <p>
           Only ask for a roll during meaningful or narratively important
           moments. Following the tracks of a ravaging monster should require a
@@ -91,7 +89,21 @@ function OptionalRules() {
           the high fantasy heroics. When in doubt, let the heroes try something,
           even if it involves comic book logic.
         </p>
-        <h4 className="header">Incorporate the Player's Ideas</h4>
+        <p>
+          Heroes are exceptional individuals, even at 1st level. Don't ask
+          players to roll for tasks their heroes could reasonably accomplish
+          without meaningful risk. When a hero fails a skill roll, consider
+          introducing complications arising from the circumstances rather than
+          portraying the hero as incompetent.
+        </p>
+        <h4 className="header">Respect the Heroes' Abilities</h4>
+        <p>
+          Let heroes benefit from the abilities they have chosen. If a hero has
+          an ability that allows them to bypass an obstacle, uncover a secret,
+          or solve a problem, let them do so. Don't invalidate their abilities
+          simply because they circumvent a challenge you prepared.
+        </p>
+        <h4 className="header">Incorporate the Players' Ideas</h4>
         <p>
           Ask for your players' ideas and weave them into the story. If their
           ideas conflict with the fiction or the narrative tone you want to
@@ -112,7 +124,7 @@ function OptionalRules() {
           Avoid the below pitfalls to create a fun game for you and your
           players.
         </p>
-        <h4 className="header">Be Antagonist to the Heroes</h4>
+        <h4 className="header">Being Adversarial</h4>
         <p>
           Don't undermine the heroes by highlighting their incompetence on a
           poor roll or constantly saying no to a player's story contributions.
@@ -145,6 +157,14 @@ function OptionalRules() {
           adventures. Use the guidelines below to craft challenges that feel
           appropriate to each tier, ensuring your players always feel like
           legends rising to meet their destiny.
+        </p>
+        <p>
+          These guidelines describe the typical scale of adventures at each
+          tier, not strict limitations. Legendary heroes can still become
+          involved in personal stories and local conflicts, while adventurers
+          might encounter threats far beyond their current power. The heroes'
+          tier determines what they are capable of, not what stories they can
+          participate in.
         </p>
         <h3 className="header">Tier 1 Adventures (Levels 1-4)</h3>
         <p>
@@ -341,15 +361,25 @@ function OptionalRules() {
 
         <h2 id="handing-out-treasure">Handing Out Treasure</h2>
         <p>
-          As heroes progress through the game, they will find treasure. The
-          Treasure By Hero Table lists how many relics, consumables, and gold a
-          hero should acquire over the course of adventuring in one tier. For
-          example, by the time a hero reaches 5th level (tier 2), they should
-          have all the treasure listed in the hero's tier 1 row. The total value
-          column shows how much gold worth of treasure a hero has by combining
-          the cost of the relics, consumables, and extra gold they acquire. The
-          amount of treasure is a guideline, and you can adjust it based on your
-          campaign's needs.
+          The following table provides guidelines for how much treasure each
+          hero should receive over the course of each tier. These rewards are
+          cumulative rather than the amount of wealth a hero is expected to
+          possess at the end of a tier.
+        </p>
+
+        <p>
+          The GM doesn't need to strictly adhere to these guidelines. Heroes
+          might receive more gold instead of relics, discover relics of a higher
+          tier, or receive treasure of greater value for accomplishing
+          particularly challenging objectives.
+        </p>
+
+        <p>
+          Treasure should be distributed throughout adventures rather than
+          awarded all at once. When handing out relics, consider the heroes'
+          abilities, interests, and playstyles, but don't feel obligated to
+          tailor every relic to a particular hero. Heroes can also purchase,
+          craft, sell, and upgrade relics during downtime.
         </p>
         <h3 className="header">Treasure By Hero Table</h3>
         <table>
@@ -415,4 +445,4 @@ function OptionalRules() {
   );
 }
 
-export default OptionalRules;
+export default GMGuidance;
