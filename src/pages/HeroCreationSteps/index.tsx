@@ -46,15 +46,10 @@ function HeroCreationSteps() {
       </p>
       <h4 className="header">Use Your Class</h4>
       <p>
-        Choose at least one experience that is tied to your class's training. An
-        arcanist with the experience <i>smith</i> and <i>bookworm</i> isn’t
-        informative if the hero knows about magic. A better experience would be{" "}
-        <i>magical smith</i> or <i>bookworm mage</i> so your hero can leverage
-        their class’s magical talents during{" "}
-        <Link className="internal-link" to="/rules/skills">
-          skill rolls
-        </Link>
-        .
+        Choose at least one experience that reflects your class's training or
+        expertise. If your hero practices magic, consider choosing an experience
+        that reflects their magical knowledge or abilities, as this can be used
+        when performing freeform magic and learning rituals.
       </p>
       <h4 className="header">World Build</h4>
       <p>
@@ -321,6 +316,13 @@ function HeroCreationSteps() {
           powers. You also choose a <b>subclass</b>, which represents a further
           specialization of your chosen class.
         </p>
+        <p>
+          Your class determines your starting hit points, recoveries, training,
+          and class features. Depending on your class, you might also choose
+          fighting styles, techniques, magic traditions, battle spells, and
+          talents. Follow the 1st-level instructions on your chosen class's
+          page.
+        </p>
         <button className="link-button" onClick={() => handleLink("classes")}>
           CLASSES LIST
         </button>
@@ -337,7 +339,7 @@ function HeroCreationSteps() {
           to the roll. You can't invoke more than one experience per skill roll.
           For example, a hero with the experience "dragon hunter" could invoke
           this experience to add their proficiency bonus on their skill roll to
-          track a monster in the forest.
+          track a dragon in the forest.
         </p>
         <Accordion title="Creating Your Experiences" content={backgroundInfo} />
         <button
@@ -408,6 +410,7 @@ function HeroCreationSteps() {
         <ol>
           <li>Your class gives you bonuses to one or both defenses.</li>
           <li>Your defenses can also be improved by wearing certain armor.</li>
+          <li>Any other bonuses from your ancestry or other features.</li>
         </ol>
         <p>
           For example, Darian’s proficiency bonus is +2 at 1st level, so both

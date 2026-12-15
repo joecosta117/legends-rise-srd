@@ -101,12 +101,12 @@ function Consumables() {
             <Accordion
               stacked
               title="Holy Water"
-              content="This vial of sacred water is deadly profane enemies. You can treat holy water as a ranged weapon with a range of 1 zone, and deals 2 holy damage."
+              content="This vial of sacred water is deadly to profane enemies. You can use holy water as a thrown ranged weapon that deals 2 holy damage. The holy water is consumed when you Strike with it."
             />
             <Accordion
               stacked
               title="Ointment of Energy"
-              content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the oinment's damage type instead of your weapon's normal damage type. A weapon can only have one of these ointments on it at a time."
+              content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the ointment's damage type instead of your weapon's normal damage type. A weapon can only have one of these ointments on it at a time."
             />
             <Accordion
               stacked
@@ -152,30 +152,12 @@ function Consumables() {
                 <div>
                   <p>
                     A scroll with careful arcane instructions for one specific
-                    tier 1 battle or{" "}
-                    <Link className="internal-link" to="/ritual-spells">
-                      ritual spell
-                    </Link>{" "}
-                    . A creature that knows the spell’s{" "}
+                    tier 1 battle spell. A creature that knows the spell’s{" "}
                     <Link className="internal-link" to="/battle-spells">
                       magic tradition
                     </Link>{" "}
                     can use this scroll to cast the item’s spell once and then
-                    the scroll’s magic fades. If you don’t know the spell’s
-                    tradition, you can still attempt to cast the spell, but you
-                    must succeed on a tier 1{" "}
-                    <Link className="internal-link" to="/rules/skills">
-                      skill roll
-                    </Link>
-                    .
-                  </p>
-                  <p>
-                    For a ritual spell scroll, a spellcaster can instead attempt
-                    to permanently learn the ritual spell.
-                  </p>
-                  <p>
-                    Once the magic is successfully used from a scroll, the
-                    scroll can’t be used again.
+                    the scroll’s magic fades.
                   </p>
                 </div>
               }
@@ -188,12 +170,12 @@ function Consumables() {
             <Accordion
               stacked
               title="Greater Holy Water"
-              content="This vial of sacred water is deadly profane enemies. You can treat holy water as a ranged weapon with a range of 1 zone, and deals 4 holy damage."
+              content="This vial of sacred water is deadly to profane enemies. You can use holy water as a thrown ranged weapon that deals 4 holy damage. The holy water is consumed when you Strike with it."
             />
             <Accordion
               stacked
               title="Greater Ointment of Energy"
-              content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the oinment's damage type instead of your weapon's normal damage type, and deals 2 additional damage. A weapon can only have one of these ointments on it at a time."
+              content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the ointment's damage type instead of your weapon's normal damage type, and deals 2 additional damage. A weapon can only have one of these ointments on it at a time."
             />
             <Accordion
               stacked
@@ -248,7 +230,7 @@ function Consumables() {
                     >
                       resistance
                     </Link>{" "}
-                    to the potion’s attuned element (scene ends).
+                    to the potion’s attuned damage type (scene ends).
                   </p>
                 </div>
               }
@@ -265,30 +247,12 @@ function Consumables() {
                 <div>
                   <p>
                     A scroll with careful arcane instructions for one specific
-                    tier 2 battle or{" "}
-                    <Link className="internal-link" to="/ritual-spells">
-                      ritual spell
-                    </Link>{" "}
-                    . A creature that knows the spell’s{" "}
+                    tier 2 battle spell. A creature that knows the spell’s{" "}
                     <Link className="internal-link" to="/battle-spells">
                       magic tradition
                     </Link>{" "}
                     can use this scroll to cast the item’s spell once and then
-                    the scroll’s magic fades. If you don’t know the spell’s
-                    tradition, you can still attempt to cast the spell, but you
-                    must succeed on a tier 2{" "}
-                    <Link className="internal-link" to="/rules/skills">
-                      skill roll
-                    </Link>
-                    .
-                  </p>
-                  <p>
-                    For a ritual spell scroll, a spellcaster can instead attempt
-                    to permanently learn the ritual spell.
-                  </p>
-                  <p>
-                    Once the magic is successfully used from a scroll, the
-                    scroll can’t be used again.
+                    the scroll’s magic fades.
                   </p>
                 </div>
               }
@@ -300,13 +264,30 @@ function Consumables() {
             <h2>Tier 3 Consumables</h2>
             <Accordion
               stacked
+              title="Ritual Scroll"
+              content={
+                <div>
+                  <p>
+                    A scroll with careful arcane instructions to perform a
+                    specific{" "}
+                    <Link className="internal-link" to="/rules/magic#ritual">
+                      ritual
+                    </Link>{" "}
+                    . A creature with a magically relevant experience can study
+                    the scroll to permanently learn the ritual.
+                  </p>
+                </div>
+              }
+            />
+            <Accordion
+              stacked
               title="Superior Holy Water"
-              content="This vial of sacred water is deadly profane enemies. You can treat holy water as a ranged weapon with a range of 1 zone, and deals 6 holy damage."
+              content="This vial of sacred water is deadly to profane enemies. You can use holy water as a thrown ranged weapon that deals 6 holy damage. The holy water is consumed when you Strike with it."
             />
             <Accordion
               stacked
               title="Superior Ointment of Energy"
-              content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the oinment's damage type instead of your weapon's normal damage type, and deals 3 additional damage. A weapon can only have one of these ointments on it at a time."
+              content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the ointment's damage type instead of your weapon's normal damage type, and deals 3 additional damage. A weapon can only have one of these ointments on it at a time."
             />
             <Accordion
               stacked
@@ -337,30 +318,12 @@ function Consumables() {
                 <div>
                   <p>
                     A scroll with careful arcane instructions for one specific
-                    tier 3 battle or{" "}
-                    <Link className="internal-link" to="/ritual-spells">
-                      ritual spell
-                    </Link>{" "}
-                    . A creature that knows the spell’s{" "}
+                    tier 3 battle. A creature that knows the battle spell’s{" "}
                     <Link className="internal-link" to="/battle-spells">
                       magic tradition
                     </Link>{" "}
                     can use this scroll to cast the item’s spell once and then
-                    the scroll’s magic fades. If you don’t know the spell’s
-                    tradition, you can still attempt to cast the spell, but you
-                    must succeed on a tier 3{" "}
-                    <Link className="internal-link" to="/rules/skills">
-                      skill roll
-                    </Link>
-                    skill roll.
-                  </p>
-                  <p>
-                    For a ritual spell scroll, a spellcaster can instead attempt
-                    to permanently learn the ritual spell.
-                  </p>
-                  <p>
-                    Once the magic is successfully used from a scroll, the
-                    scroll can’t be used again.
+                    the scroll’s magic fades.
                   </p>
                 </div>
               }

@@ -64,6 +64,15 @@ function LegendaryArchetypes() {
                 Each legendary archetype gives you features at both 8th and 10th
                 level. Archetypes also increase your hit points.
               </p>
+
+              <h3>Legendary Sacrifices</h3>
+              <p>
+                Legendary heroes don't die easily. Each legendary archetype
+                grants a feature at 10th level that enables the hero to return
+                from the dead. When a 10th-level hero chooses the sacrifice
+                death action, the player decides whether their hero returns
+                through this feature or is truly gone.
+              </p>
             </div>
           }
         />
@@ -129,7 +138,7 @@ function LegendaryArchetypes() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Grace of the Heavens"
-              actType="Maneuver"
+              actType="Action"
               descriptor="You bestow the powers of the celestial realms upon your allies."
               frequency="Encounter"
               keywords="Magical"
@@ -147,6 +156,7 @@ function LegendaryArchetypes() {
                   </Link>{" "}
                   equal to your proficiency bonus. If a creature already has
                   temporary hit points, instead increase them by this amount.
+                  You and each targeted ally can also move as a free action.
                 </span>
               }
             />
@@ -166,8 +176,8 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, your body disappears in a
-              flash of radiant light. Make an{" "}
+              , when you die, your body disappears in a flash of radiant light.
+              Make an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
@@ -219,7 +229,7 @@ function LegendaryArchetypes() {
             <h4 className="header">Master of Magic (10th-Level Feature)</h4>
             <p>
               You can tap into magical energies better than most. Your mana
-              increases by +2.
+              increases by +1.
             </p>
 
             <h4 className="header">Arcane Immortality (10th-Level Feature)</h4>
@@ -306,7 +316,7 @@ function LegendaryArchetypes() {
               land. Perhaps your renown has earned you the worship of others,
               granting you a sliver of divinity. Or a powerful deity has chosen
               you as their exarch, and graced you with some of their godly
-              power. Whatever the reason, you know hold a spark of divinity
+              power. Whatever the reason, you now hold a spark of divinity
               within yourself. What will you do with your burgeoning divine
               might?
             </p>
@@ -345,13 +355,12 @@ function LegendaryArchetypes() {
             <h4 className="header">Miracle (10th-Level Feature)</h4>
             <p>
               You can manifest divine miracles. You learn the{" "}
-              <Link className="internal-link" to="/ritual-spells#tier3-wish">
+              <Link className="internal-link" to="/rules/magic#ritual-wish">
                 wish
               </Link>{" "}
-              ritual spell. You can cast wish with{" "}
-              <Modifier type="f" count="1" />, without spending the material
-              cost, and you add your proficiency bonus to the ritual’s skill
-              roll even if you don’t know magic.
+              ritual. You can cast wish with <Modifier type="f" count="1" /> and
+              you add your proficiency bonus to the ritual’s skill roll even if
+              you don’t know magic.
             </p>
             <h4 className="header">Divine Ascension (10th-Level Feature)</h4>
             <p>
@@ -413,11 +422,14 @@ function LegendaryArchetypes() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Aura of Damnation"
-              actType="Maneuver"
+              actType="Action"
               descriptor="Corrupting energy radiates from you that causes your foes to tremble in fear."
               frequency="Encounter"
-              keywords="Aura, Magical"
+              keywords="Aura, Escalation, Magical"
               duration="Scene ends"
+              target="Each enemy within your zone"
+              defense="Spirit"
+              damage="3 unholy damage per your tier"
               effect={
                 <span>
                   Your zone becomes a{" "}
@@ -440,7 +452,7 @@ function LegendaryArchetypes() {
                 </span>
               }
             />
-            <h4 className="header">Summons Underlings (10th-Level Feature)</h4>
+            <h4 className="header">Summon Underlings (10th-Level Feature)</h4>
             <p>
               You learn the{" "}
               <Link
@@ -450,7 +462,7 @@ function LegendaryArchetypes() {
                 summon fiend
               </Link>{" "}
               battle spell even if you don't know the unholy tradition. Once per
-              short, you can cast this spell at a spell tier equal to your tier
+              scene, you can cast this spell at a spell tier equal to your tier
               without spending mana.
             </p>
             <h4 className="header">Hellish Descent (10th-Level Feature)</h4>
@@ -459,8 +471,8 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, your body disappears in a
-              flash of unholy energy. Make an{" "}
+              , when you die, your body disappears in a flash of unholy energy.
+              Make an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
@@ -484,8 +496,8 @@ function LegendaryArchetypes() {
             <h2>Dragon Ascendant</h2>
             <p>
               Through a magical affinity from either a powerful gift, arcane
-              bloodline, or other means, you have become your transformation
-              into a mighty dragon of legends.
+              bloodline, or other means, you have begun your transformation into
+              a mighty dragon of legends.
             </p>
             <h3 className="header">Archetype Features</h3>
             <p>
@@ -545,8 +557,8 @@ function LegendaryArchetypes() {
 
             <h4 className="header">Greater Dragon Form (10th-Level Feature)</h4>
             <p>
-              When you cast the dragon transformation battle spell, and the
-              spell’s benefits improve in the following ways:
+              When you cast the dragon transformation battle spell, the spell’s
+              benefits improve in the following ways:
             </p>
             <ul>
               <li>
@@ -571,8 +583,7 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, your body explodes in
-              elemental energy. Make an{" "}
+              , when you die, your body explodes in elemental energy. Make an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
@@ -679,9 +690,8 @@ function LegendaryArchetypes() {
                   </li>
                   <li>
                     <span>
-                      <i>Water:</i> swim speed equal to your land speed, or
-                      increase your current swim speed by +1, you can breath
-                      underwater, and{" "}
+                      <i>Water:</i> swim speed equal to your land speed or
+                      increase your current swim speed by +1, and{" "}
                       <Link
                         className="internal-link"
                         to="/rules/combat#resistances-and-weaknesses"
@@ -719,7 +729,7 @@ function LegendaryArchetypes() {
                   >
                     ongoing
                   </Link>{" "}
-                  fire damage equal to your tier (fire),{" "}
+                  fire damage per your tier (fire),{" "}
                   <Link className="internal-link" to="/conditions#dazed">
                     dazed
                   </Link>{" "}
@@ -770,11 +780,7 @@ function LegendaryArchetypes() {
             </p>
             <h4 className="header">Supernatural Cunning (8th-Level Feature)</h4>
             <p>
-              You add the{" "}
-              <Link className="internal-link" to="/rules/combat#momentum">
-                momentum die
-              </Link>{" "}
-              value to{" "}
+              You add <Modifier type="f" count="1" /> to{" "}
               <Link className="internal-link" to="/rules/skills">
                 skill rolls
               </Link>
@@ -791,7 +797,7 @@ function LegendaryArchetypes() {
               keywords="Magical"
               trigger={
                 <span>
-                  Creatures makes an{" "}
+                  Creatures make an{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
@@ -819,7 +825,7 @@ function LegendaryArchetypes() {
               }
             />
             <h4 className="header">
-              Supernatural Slippery (10th-Level Feature)
+              Supernaturally Slippery (10th-Level Feature)
             </h4>
             <p>
               Results of{" "}
@@ -891,12 +897,14 @@ function LegendaryArchetypes() {
             <p>You gain the following ability:</p>
             <AbilityCard
               name="Dreams of the Green"
-              actType="Maneuver"
+              actType="Action"
               descriptor="You weaken the barrier between this realm and the green realm, as the terrain harasses your foes and faerie magic cloaks your allies."
               frequency="Encounter"
-              keywords="Magical, Range"
+              keywords="Escalation, Magical, Range"
               duration="Scene ends"
-              target="1 zone within 3 zones"
+              defense="Spirit"
+              damage="3 psychic damage per your tier"
+              target="All enemies in 1 zone within 3 zones"
               effect={
                 <span>
                   Enemies treat the targeted zone as a{" "}
@@ -913,7 +921,7 @@ function LegendaryArchetypes() {
             <h4 className="header">Faerie Aura (10th-Level Feature)</h4>
             <p>
               At the start of your turn, you can call upon faerie spirits to
-              distract your foes. When a creature starts their turn in your zone
+              distract your foes. When an enemy starts their turn in your zone
               or enters your zone on their turn, you can make an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
@@ -971,7 +979,7 @@ function LegendaryArchetypes() {
             </p>
             <ul>
               <li>
-                <span>Your creature type becomes constuct</span>
+                <span>Your creature type becomes construct</span>
               </li>
               <li>
                 <span>
@@ -1084,15 +1092,12 @@ function LegendaryArchetypes() {
               descriptor="You attempt to fell a mighty foe with a single strike."
               frequency="Encounter"
               keywords="Escalation"
-              effect={<span>Strike and you deal double damage</span>}
+              effect={
+                <span>Strike and double the damage dealt by the strike.</span>
+              }
             />
 
             <h4 className="header">Titan Ender (10th-Level Feature)</h4>
-            {/* <p>
-              When you strike, your damage increases by your tier. You gain{" "}
-              <Modifier type="f" count="1" /> on attack rolls against major or
-              boss monsters, increasing to{" "}
-            </p> */}
             <p>You gain the following benefits:</p>
             <ul>
               <li>
@@ -1148,13 +1153,13 @@ function LegendaryArchetypes() {
               You learn the{" "}
               <Link
                 className="internal-link"
-                to="/ritual-spells#tier3-dimensional-travel"
+                to="/rules/magic#ritual-dimensional-travel"
               >
                 dimensional travel
               </Link>{" "}
-              ritual spell. You can cast wish with ritual spell. You can cast
-              dimensional travel with <Modifier type="f" count="1" />, and you
-              add your proficiency bonus to the ritual’s{" "}
+              ritual. You can cast dimensional travel with{" "}
+              <Modifier type="f" count="1" />, and you add your proficiency
+              bonus to the ritual’s{" "}
               <Link className="internal-link" to="/rules/skills">
                 skill roll
               </Link>{" "}
@@ -1163,7 +1168,8 @@ function LegendaryArchetypes() {
 
             <h4 className="header">Wanderer’s Step (8th-Level Feature)</h4>
             <p>
-              You move across space with every step. Whenever you{" "}
+              You move across space with every step. Your speeds increase by +1.
+              Whenever you{" "}
               <Link className="internal-link" to="/combat-abilities#move">
                 move
               </Link>
@@ -1184,13 +1190,13 @@ function LegendaryArchetypes() {
               You learn the{" "}
               <Link
                 className="internal-link"
-                to="/ritual-spells#tier3-realm-shift"
+                to="/rules/magic#ritual-realm-shift"
               >
                 realm shift
               </Link>{" "}
-              ritual spell. You can cast wish with ritual spell. You can cast
-              realm shift with <Modifier type="f" count="1" />, and you add your
-              proficiency bonus to the ritual’s{" "}
+              ritual. You can cast realm shift with{" "}
+              <Modifier type="f" count="1" />, and you add your proficiency
+              bonus to the ritual’s{" "}
               <Link className="internal-link" to="/rules/skills">
                 skill roll
               </Link>{" "}
@@ -1242,12 +1248,12 @@ function LegendaryArchetypes() {
 
             <h4 className="header">Heroes Never Fail (8th-Level Feature)</h4>
             <p>
-              You know how to push your luck in heroic situations. When you get
-              a critical success on a roll, you gain a{" "}
+              You gain a{" "}
               <Link className="internal-link" to="/rules/rolling#hero-point">
                 hero point
               </Link>{" "}
-              .
+              whenever you get a critical success on a roll instead of only when
+              you roll a natural 20.
             </p>
 
             <h4 className="header">
@@ -1257,7 +1263,7 @@ function LegendaryArchetypes() {
 
             <h4 className="header">Heroic Fable (10th-Level Feature)</h4>
             <p>
-              Your heroic deeds transcend you into a legend of folk lore. If you
+              Your heroic deeds transcend you into a legend of folklore. If you
               are killed, you return to life after 1d10 days in a safe location
               as the people’s belief in your myth stops you from dying until
               your heroic journey is over. At the end of your adventures, you
@@ -1341,14 +1347,13 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, you instead{" "}
-              <ToolTip preset="heal" /> equal to your{" "}
-              <ToolTip preset="shakenVal" />. At the end of your adventures, you
-              fully ascend to your throne and begin a long and prosperous rule
-              over your domain. Your renown guarantees prosperity for your
-              people for decades to come. Your descendants will one day earn
-              your throne and cement your legacy as one of the greatest
-              sovereigns in history.
+              , when you die, you can instead <ToolTip preset="heal" /> equal to
+              your <ToolTip preset="shakenVal" />. At the end of your
+              adventures, you fully ascend to your throne and begin a long and
+              prosperous rule over your domain. Your renown guarantees
+              prosperity for your people for decades to come. Your descendants
+              will one day earn your throne and cement your legacy as one of the
+              greatest sovereigns in history.
             </p>
           </div>
         )}
@@ -1368,7 +1373,7 @@ function LegendaryArchetypes() {
             </p>
             <h4 className="header">Forbidden Knowledge (8th-Level Feature)</h4>
             <p>
-              You untap the magic of dark powers. You learn the{" "}
+              You tap into forbidden magic. You learn the{" "}
               <Link className="internal-link" to="/battle-spells#death">
                 death
               </Link>{" "}
@@ -1530,13 +1535,13 @@ function LegendaryArchetypes() {
 
             <h4 className="header">Eldritch Ascendancy (10th-Level Feature)</h4>
             <p>
-              Your soul and body transforms into a terribly unknown aberration.
+              Your soul and body transform into a terribly unknown aberration.
               Once per{" "}
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, your body disappears into
-              a psychic explosion. Make an{" "}
+              , when you die, your body disappears into a psychic explosion.
+              Make an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
@@ -1601,7 +1606,8 @@ function LegendaryArchetypes() {
               At the start of your turn, you can call upon nature spirits to
               angrily swirl around you until you dismiss them as a free action.
               While the spirits swirl around you, enemies treat your zone as a
-              difficult zone.
+              difficult zone while you and your allies within your zone ignore
+              difficult zones.
             </p>
             <h4 className="header">Avatar of Nature (10th-Level Feature)</h4>
             <p>
@@ -1668,15 +1674,17 @@ function LegendaryArchetypes() {
               </li>
             </ul>
 
-            <h4 className="header">Sanctified Touch (10th-Level Feature)</h4>
+            <h4 className="header">
+              Blessing of the Divine (10th-Level Feature)
+            </h4>
             <p>You gain the following ability:</p>
             <AbilityCard
-              name="Sanctified Touch"
-              actType="Maneuver"
+              name="Blessing of the Divine"
+              actType="Action"
               descriptor="You channel the power of your god to restore an ally from all ailments."
               frequency="At-will"
-              keywords="Magical, Melee"
-              target="1 creature you can touch"
+              keywords="Magical, Range"
+              target="1 creature within 1 zone"
               effect={
                 <span>
                   Target can end all negative conditions affecting them, and if
@@ -1684,8 +1692,10 @@ function LegendaryArchetypes() {
                   <Link className="internal-link" to="/rules/combat#dying">
                     unconscious
                   </Link>
-                  , then they <ToolTip preset="heal" /> equal to your
-                  proficiency bonus.
+                  from the defeat or gamble death action, then they{" "}
+                  <ToolTip preset="heal" /> equal to your proficiency bonus.
+                  They also gain <Modifier type="f" count="1" /> to rolls (scene
+                  ends).
                 </span>
               }
             />
@@ -1726,7 +1736,7 @@ function LegendaryArchetypes() {
               tier 2 battle spell. When you gain a class talent, you can instead
               learn a magic tradition or battle spell.
             </p>
-            <h4 className="header">Fate Die (8th-Level Feature)</h4>
+            <h4 className="header">Fate Dice (8th-Level Feature)</h4>
             <p>
               After a{" "}
               <Link className="internal-link" to="/rules/adventuring#resting">
@@ -1734,8 +1744,8 @@ function LegendaryArchetypes() {
               </Link>
               , roll a number of d20 equal to your proficiency bonus, and record
               the results. These are your fate dice. When you see the result of
-              a roll, you can replace the result with one of your fate dice's
-              results. Your fate dice reset after a safe rest.
+              a roll, you can expend one of your fate dice to replace the roll's
+              d20 result with that die's result.
             </p>
 
             <h4 className="header">Prophetic Knowledge (10th-Level Feature)</h4>
@@ -1744,7 +1754,7 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/combat-abilities#study">
                 study
               </Link>{" "}
-              a number of time equal to your proficiency bonus.
+              a number of times equal to your proficiency bonus.
             </p>
 
             <h4 className="header">Eternal Seer (10th-Level Feature)</h4>
@@ -1753,10 +1763,10 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, reality rewinds. You
-              defeat is reversed and you <ToolTip preset="heal" /> equal to your
-              shaken value. If you have used your fate dice in this scene, then
-              you recover one fate die.
+              , when you die, reality rewinds and you return to life with hit
+              points equal to your shaken value. If you have expended any fate
+              dice during this scene, you regain one of those fate dice of your
+              choice.
             </p>
 
             <p>
@@ -1803,12 +1813,8 @@ function LegendaryArchetypes() {
                 banish
               </Link>{" "}
               battle spell even if you don’t know the holy magic tradition. Once
-              per{" "}
-              <Link className="internal-link" to="/rules/adventuring#scene">
-                scene
-              </Link>
-              , you can cast this spell at your highest spell tier without
-              spending mana.
+              per scene, you can cast this spell at a spell tier equal to your
+              tier without spending mana.
             </p>
 
             <h4 className="header">
@@ -1823,7 +1829,7 @@ function LegendaryArchetypes() {
               >
                 teleported
               </Link>{" "}
-              against your will. Enemies within your zone can't teleport unless
+              against their will. Enemies within your zone can't teleport except
               from an ability from you or an ally.
             </p>
             <h4 className="header">Eternal Guardian (10th-Level Feature)</h4>
@@ -1832,10 +1838,10 @@ function LegendaryArchetypes() {
               <Link className="internal-link" to="/rules/adventuring#resting">
                 safe rest
               </Link>
-              , when you are reduced to 0 hit points, you continue to fight as a
-              ghostly projection for 1d4 rounds, ignoring all further damage and
-              dealing half damage with your abilities. At the end of the scene,
-              your body reforms with hit points equal to your{" "}
+              , when you die, you continue to fight as a ghostly projection for
+              1d4 rounds, ignoring all further damage and dealing half damage
+              with your abilities. At the end of the scene, your projection ends
+              as your body reforms with hit points equal to your{" "}
               <ToolTip preset="shakenVal" />.
             </p>
             <p>

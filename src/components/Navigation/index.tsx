@@ -232,13 +232,13 @@ const Navigation = () => {
               >
                 Theme Talents
               </Link>
-              <Link
+              {/* <Link
                 className="navigation__links-container__dropdown__item"
                 to="/mythical-talents"
                 onClick={toggleMobileNav}
               >
                 Mythical Talents
-              </Link>
+              </Link> */}
             </div>
           </div>
 
@@ -313,42 +313,14 @@ const Navigation = () => {
             </div>
           </div>
 
-          <div
-            className="navigation__links-container"
-            onClick={toggleDropdown}
-            data-type="magic"
-          >
-            <div className="navigation__links-container__nav" data-type="magic">
-              <div
-                className="navigation__links-container__link"
-                data-type="magic"
-              >
-                Spells
-              </div>
-              <button
-                className="navigation__links-container__dropdown-arrow"
-                data-type="magic"
-              ></button>
-            </div>
-
-            <div
-              className="navigation__links-container__dropdown"
-              data-active="false"
-              data-type="magic"
-            >
+          <div className="navigation__links-container" data-type="magic">
+            <div className="navigation__links-container__nav">
               <Link
-                className="navigation__links-container__dropdown__item"
+                className="navigation__links-container__link"
                 to="/battle-spells"
                 onClick={toggleMobileNav}
               >
-                Battle Spells
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/ritual-spells"
-                onClick={toggleMobileNav}
-              >
-                Ritual Spells
+                Spells
               </Link>
             </div>
           </div>

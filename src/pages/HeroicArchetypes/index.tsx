@@ -580,7 +580,7 @@ function HeroicArchetypes() {
               <Link className="internal-link" to="/combat-abilities#overpower">
                 overpower
               </Link>
-              .
+              . You also gain <Modifier type="f" count="1" /> to overpower.
             </p>
           </div>
         )}
@@ -611,9 +611,10 @@ function HeroicArchetypes() {
 
             <h4 className="header">Time Dilation (5th-Level Feature)</h4>
             <p>
-              You learn the chronal adjustment battle spell. At the start of
-              combat before anyone takes a turn, you can cast chronal adjustment
-              as a free action.
+              You learn the chronal adjustment battle spell, or another tier 0
+              battle spell from the time tradition if you already know this
+              spell. At the start of a combat encounter before anyone takes a
+              turn, you can cast chronal adjustment as a free action.
             </p>
 
             <h4 className="header">Echo Spell (7th-Level Feature)</h4>
@@ -669,8 +670,8 @@ function HeroicArchetypes() {
           <div>
             <h2>Combat Medic</h2>
             <p>
-              You focus on guarding yourself and your allies through martial
-              expertise.
+              You excel at treating injuries and keeping your allies alive
+              through medical expertise, even in the midst of battle.
             </p>
             <h3 className="header">Archetype Features</h3>
             <p>
@@ -705,41 +706,21 @@ function HeroicArchetypes() {
                 </span>
               </li>
             </ul>
-            <h4 className="header">Herbal Remedies (5th-Level Feature)</h4>
+            <h4 className="header">Emergency Visit (5th-Level Feature)</h4>
             <p>
-              You have learned to create herbal salves that can stem bleeding
-              and provide relief in battle. You can create a number of herbal
-              remedies during a{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
+              You learn the doctor visit technique or another technique from the{" "}
+              <Link className="internal-link" to="/fighting-styles#medic">
+                medic
               </Link>{" "}
-              equal to your proficiency bonus, and the remedies' effectiveness
-              fades after the next safe rest. A creature with a herbal remedy
-              can use a maneuver to apply the salve to a creature that they can
-              touch (including themselves) for the target to gain the following
-              benefits:
+              fighting style if you already know it. Once per scene, you can use
+              doctor visit as a free action on your turn.
             </p>
-            <ul>
-              <li>
-                <span>Spend a recovery</span>
-              </li>
-              <li>
-                <span>
-                  Make an{" "}
-                  <Link className="internal-link" to="/rules/combat#overcome">
-                    overcome roll
-                  </Link>{" "}
-                  with <Modifier type="f" count="1" /> against an effect or end
-                  an effect with a duration of (next turn ends)
-                </span>
-              </li>
-            </ul>
             <h4 className="header">
               Resuscitation Training (7th-Level Feature)
             </h4>
             <p>
-              Your abilities that <ToolTip preset="heal" />, including your
-              herbal remedies, can heal a creature unconscious from the{" "}
+              Your abilities <ToolTip preset="heal" /> can heal a creature
+              unconscious from the{" "}
               <Link className="internal-link" to="/rules/combat#dying">
                 gamble death action
               </Link>
@@ -1130,8 +1111,8 @@ function HeroicArchetypes() {
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
-              from each weapon in your hands on the same turn, the target takes
-              1{" "}
+              from each of your wielded weapons on the same turn, the creature
+              takes 1{" "}
               <Link className="internal-link" to="/rules/combat#ongoing-damage">
                 ongoing
               </Link>{" "}
@@ -1238,8 +1219,8 @@ function HeroicArchetypes() {
 
             <h4 className="header">Potent Enchantments (5th-Level Feature)</h4>
             <p>
-              Your heart is as dark as the fiends whose power you channel. When
-              you deal damage, you ignore a creature's{" "}
+              You have trained your mind in evading and forcing mental
+              intrusion. When you deal damage, you ignore a creature's{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#resistances-and-weaknesses"
@@ -1306,7 +1287,8 @@ function HeroicArchetypes() {
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
-              that deals physical damage, you can knock the target{" "}
+              from a magical ability that deals physical damage, you can knock
+              the target{" "}
               <Link className="internal-link" to="/conditions#prone">
                 prone
               </Link>
@@ -1355,7 +1337,7 @@ function HeroicArchetypes() {
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
-              that deals physical damage, you can push the target within your
+              that deals physical damage, you can push the target within their
               zone.
             </p>
           </div>
@@ -1388,7 +1370,7 @@ function HeroicArchetypes() {
 
             <h4 className="header">Aquatic Soul (5th-Level Feature)</h4>
             <p>
-              You gain the protection of the oceans. You can breath underwater,
+              You gain the protection of the oceans. You can breathe underwater,
               gain a swim speed equal to your land speed, and gain{" "}
               <Link
                 className="internal-link"
@@ -1401,7 +1383,8 @@ function HeroicArchetypes() {
 
             <h4 className="header">Wave Magic (7th-Level Feature)</h4>
             <p>
-              You glide around like on water. When you cast a spell, you can
+              You glide around like on water. Once per turn, when you cast a
+              spell, you can
               <Link className="internal-link" to="/combat-abilities#move">
                 move
               </Link>{" "}
@@ -1413,7 +1396,7 @@ function HeroicArchetypes() {
           <div>
             <h2>Illusionist</h2>
             <p>
-              You focus on the artist magic of illusions, and distract your foes
+              You focus on the art of illusion magic, and distract your foes
               with magical trickery.
             </p>
             <h3 className="header">Archetype Features</h3>
@@ -1434,21 +1417,24 @@ function HeroicArchetypes() {
               instead learn a magic tradition or battle spell.
             </p>
 
-            <h4 className="header">Convincing Illusions (5th-Level Feature)</h4>
+            <h4 className="header">Illusory Mastery (5th-Level Feature)</h4>
             <p>
-              Your magical trickery is difficult to disbelieve. Creatures take{" "}
-              <Modifier type="mf" count="2" /> to{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome rolls
+              Your mind is trained against mental trickery while your own spells
+              are extra slippery. When you deal damage, you ignore a creature's{" "}
+              <Link
+                className="internal-link"
+                to="/rules/combat#resistances-and-weaknesses"
+              >
+                resistance
               </Link>{" "}
-              to see through your illusions.
+              to psychic damage. You also gain resistance to psychic damage.
             </p>
 
             <h4 className="header">Trickster's Cloak (7th-Level Feature)</h4>
             <p>
-              Your illusions constantly hide you and your allies. When you cast
-              a tier 1+ battle spell, choose a willing creature within 1 zone.
-              The target becomes{" "}
+              Your illusions constantly hide you and your allies. Once per turn,
+              when you cast a tier 1+ battle spell, choose a willing creature
+              within 1 zone. The target becomes{" "}
               <Link className="internal-link" to="/rules/combat#stealth">
                 invisible
               </Link>{" "}
@@ -1497,9 +1483,9 @@ function HeroicArchetypes() {
 
             <h4 className="header">Dimensional Jaunt (7th-Level Feature)</h4>
             <p>
-              You are constantly teleporting across the battlefield. When you
-              cast a tier 1+ battle spell, choose a willing creature within your
-              zone to{" "}
+              You are constantly manipulating space around you. Once per turn,
+              when you cast a tier 1+ battle spell, choose a willing creature
+              within your zone to{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#special-movement"
@@ -1626,8 +1612,9 @@ function HeroicArchetypes() {
             <h4 className="header">Restorative Power (5th-Level Feature)</h4>
             <p>
               When you use an ability that <ToolTip preset="heals" /> a
-              creature, the healing amount increases by the spell’s tier or your
-              tier if the ability isn’t a spell. The creature can also make an{" "}
+              creature, the healing amount increases by double the spell’s tier
+              or your proficiency bonus if the ability isn’t a spell. The
+              creature can also make an{" "}
               <Link className="internal-link" to="/rules/combat#overcome">
                 overcome roll
               </Link>{" "}
@@ -1635,30 +1622,12 @@ function HeroicArchetypes() {
               ends).
             </p>
 
-            <h4 className="header">Life Shield (7th-Level Feature)</h4>
+            <h4 className="header">Abundant Life (7th-Level Feature)</h4>
             <p>
-              {/* You radiate life boosting energy to fend off death. When you or an
-              ally starts their turn <ToolTip preset="shaken" /> within your
-              zone, they <ToolTip preset="heal" /> equal to your tier.  */}
-              You gain the following ability:
+              When you use an ability to <ToolTip preset="heal" /> a single
+              target, you can choose a second target within 1 zone of the
+              original target to gain the same effects.
             </p>
-            <AbilityCard
-              name="Life Shield"
-              actType="Maneuver"
-              descriptor="You ward an ally from death."
-              target="1 creature within your zone"
-              frequency="Encounter"
-              duration="Scene ends"
-              keywords="Magical"
-              effect={
-                <span>
-                  When the target is reduced to 0 hit points, they can spend a
-                  recovery or <ToolTip preset="heal" /> equal to your tier if
-                  they don't have a recovery. After they are healed in this way,
-                  this ability ends.
-                </span>
-              }
-            />
           </div>
         )}
         {selectedArchetype === "Magesmith Multiclass" && (
@@ -1691,7 +1660,7 @@ function HeroicArchetypes() {
                 <span>
                   You gain the arcane upgrades feature, but you only learn 2
                   upgrades and don’t learn anymore, unless you spend a class
-                  talent to learn an additional upgrade.
+                  talent to learn two additional upgrades.
                 </span>
               </li>
             </ul>
@@ -1724,14 +1693,18 @@ function HeroicArchetypes() {
             <h4 className="header">Magic Warrior (5th-Level Feature)</h4>
             <p>You gain training in light armor, shields, and all weapons.</p>
 
-            <h4 className="header">Charge Weapon (7th-Level Feature)</h4>
+            <h4 className="header">Ward of War (7th-Level Feature)</h4>
             <p>
-              After you cast a tier 1+ battle spell, you empower your weapon
-              with magic (next turn ends). While charged, your next
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              deals 1 additional damage per the spell tier.
+              At the start of each scene, you gain a magical ward with maximum
+              hit points equal to your proficiency bonus. When you take damage,
+              your ward takes the damage instead, with any excess damage
+              carrying over to you. Direct damage bypasses your ward and the
+              ward takes damage before temporary hit points.
+            </p>
+
+            <p>
+              When you cast a tier 1 or higher battle spell, your ward{" "}
+              <ToolTip preset="heals" /> equal to the spell's tier.
             </p>
           </div>
         )}
@@ -1739,8 +1712,8 @@ function HeroicArchetypes() {
           <div>
             <h2>Necromancer</h2>
             <p>
-              You have begun mastering the feared magic of necromancy to untap
-              the secrets behind life and death.
+              You have begun mastering the feared magic of necromancy to unravel
+              the secrets of life and death.
             </p>
             <h3 className="header">Archetype Features</h3>
             <p>
@@ -1786,7 +1759,7 @@ function HeroicArchetypes() {
               >
                 temporary hit points
               </Link>{" "}
-              equal to half the damage dealt (scene ends).
+              equal to half the damage dealt to one target (scene ends).
             </p>
           </div>
         )}
@@ -1978,7 +1951,9 @@ function HeroicArchetypes() {
               }
               partial="Taunted by you (next turn ends)"
             />
-            <h4 className="header">Protector’s Aura (7th-Level Feature)</h4>
+            <h4 className="header">
+              Inescapable Challenge (7th-Level Feature)
+            </h4>
             <p>
               You best draw the ire of your foes. When a creature is{" "}
               <Link className="internal-link" to="/conditions#taunted">
@@ -2044,14 +2019,13 @@ function HeroicArchetypes() {
               </li>
             </ul>
 
-            <h4 className="header">Minor Telekinesis (7th-Level Feature)</h4>
+            <h4 className="header">Psychic Push (7th-Level Feature)</h4>
             <p>
-              You can{" "}
-              <Link className="internal-link" to="/combat-abilities#overpower">
-                overpower
+              When you get a success or higher on an{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack roll
               </Link>{" "}
-              with a range of 1 zone, and gains the magical and range keyword
-              for you.
+              that deals psychic damage, the target is pushed within their zone.
             </p>
           </div>
         )}
@@ -2155,13 +2129,13 @@ function HeroicArchetypes() {
                 </span>
               </li>
               <li>
-                <span>You gain the evasive atack feature.</span>
+                <span>You gain the cloak and dagger feature.</span>
               </li>
               <li>
                 <span>You gain the cunning strike feature.</span>
               </li>
               <li>
-                <span>You gain the opportunist feature.</span>
+                <span>You gain the cheap shot feature.</span>
               </li>
             </ul>
             <h3 className="header">7th-Level Features</h3>
@@ -2293,7 +2267,7 @@ function HeroicArchetypes() {
             <AbilityCard
               name="Umbral Escape"
               actType="Reaction"
-              descriptor="You escape into darkness to evade our foe."
+              descriptor="You escape into darkness to evade your foe."
               frequency="At-will"
               keywords="Magical"
               trigger="You take damage"
@@ -2346,13 +2320,7 @@ function HeroicArchetypes() {
                 </span>
               </li>
               <li>
-                <span>
-                  When you{" "}
-                  <Link className="internal-link" to="/combat-abilities#move">
-                    move
-                  </Link>
-                  , you don't trigger reactions
-                </span>
+                <span>Your speeds increase by +1.</span>
               </li>
             </ul>
             <h4 className="header">Dashing Flurry (5th-Level Feature)</h4>
@@ -2377,14 +2345,13 @@ function HeroicArchetypes() {
                 </span>
               }
             />
-            <h4 className="header">First to Strike (7th-Level Feature)</h4>
+            <h4 className="header">Opening Flurry (7th-Level Feature)</h4>
             <p>
-              On your first turn of each combat encounter, you gain an extra
-              maneuver. If you{" "}
+              On your first turn of each combat encounter, you can{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
-              on that turn, you also deal 1 additional damage per your tier.
+              or move as a free action.
             </p>
           </div>
         )}
@@ -2417,7 +2384,7 @@ function HeroicArchetypes() {
             <p>
               You are stronger in the light. When you spend a recovery in light
               from the sun, moon, or stars, you <ToolTip preset="heal" />{" "}
-              additional hit points equal to your tier. You gain{" "}
+              additional hit points equal to your proficiency bonus. You gain{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#resistances-and-weaknesses"
@@ -2488,7 +2455,9 @@ function HeroicArchetypes() {
                 attack roll
               </Link>{" "}
               that deals lightning damage, choose another creature within the
-              target’s zone to also take 1 lightning damage per your tier.
+              zone of a target you successfully attacked to take 1 lightning
+              damage per your tier. You can only choose one additional creature
+              per attack roll.
             </p>
           </div>
         )}
@@ -2515,10 +2484,10 @@ function HeroicArchetypes() {
               <li>
                 <span>
                   You learn a magic tradition listed in the summoner magic
-                  feature feature, and a battle spell from that tradition. If
-                  you don’t have mana, then your mana equals 3, increasing to 5
-                  at 8th level, and you immediately learn a tier 1 battle spell
-                  and later a tier 3 battle spell at 9th level. When you gain a
+                  feature, and a battle spell from that tradition. If you don’t
+                  have mana, then your mana equals 3, increasing to 5 at 8th
+                  level, and you immediately learn a tier 1 battle spell and
+                  later a tier 3 battle spell at 9th level. When you gain a
                   class talent, you can instead learn a magic tradition or
                   battle spell.
                 </span>
@@ -2547,21 +2516,24 @@ function HeroicArchetypes() {
                 <span>Your hit points increase by +12</span>
               </li>
               <li>
-                <span>You gain training all weapons and light armor.</span>
+                <span>You gain training in all weapons and light armor.</span>
               </li>
               <li>
                 <span>
                   You learn a magic tradition listed in the swordmage magic
-                  feature feature, and a battle spell from that tradition. If
-                  you don’t have mana, then your mana equals 3, increasing to 5
-                  at 8th level, and you immediately learn a tier 1 battle spell
-                  and later a tier 3 battle spell at 9th level. When you gain a
+                  feature, and a battle spell from that tradition. If you don’t
+                  have mana, then your mana equals 3, increasing to 5 at 8th
+                  level, and you immediately learn a tier 1 battle spell and
+                  later a tier 3 battle spell at 9th level. When you gain a
                   class talent, you can instead learn a magic tradition or
                   battle spell.
                 </span>
               </li>
               <li>
                 <span>You gain the enspell weapon feature.</span>
+              </li>
+              <li>
+                <span>You gain the arcane weapon feature.</span>
               </li>
             </ul>
             <h3 className="header">7th-Level Features</h3>
@@ -2572,7 +2544,7 @@ function HeroicArchetypes() {
           <div>
             <h2>Thrower</h2>
             <p>
-              You throw projectiles with unerringly precision, having mastered a
+              You throw projectiles with unerring precision, having mastered a
               fighting style most would consider unusual.
             </p>
             <h3 className="header">Archetype Features</h3>
@@ -2598,12 +2570,13 @@ function HeroicArchetypes() {
               </li>
               <li>
                 <span>
-                  You learn the ricochet throw technique. Whenever you{" "}
+                  When you{" "}
                   <Link className="internal-link" to="/combat-abilities#strike">
                     strike
                   </Link>
-                  with a thrown ranged weapon, you can use the ricochet throw
-                  ability.
+                  with a thrown ranged weapon, the weapon returns to your hand.
+                  If you know the ricochet throw technique, you can learn
+                  another technique from the throwing fighting style.
                 </span>
               </li>
             </ul>
@@ -2618,7 +2591,7 @@ function HeroicArchetypes() {
               target="1d4+1 enemies within 1 zone"
               effect="Strike each target with a thrown ranged weapon"
             />
-            <h4 className="header">I Don’t Miss (7th-Level Feature)</h4>
+            <h4 className="header">Master Thrower (7th-Level Feature)</h4>
             <p>
               You excel at throwing your weapons. The range and base damage of
               your thrown ranged weapons both increase by +1.
@@ -2685,14 +2658,14 @@ function HeroicArchetypes() {
             <h4 className="header">Arcane Shield (5th-Level Feature)</h4>
             <p>
               You have surrounded yourself in a constant state of protection.
-              After you rest, you gain{" "}
+              After a safe rest, you gain{" "}
               <Link
                 className="internal-link"
                 to="/rules/combat#temporary-hit-points"
               >
                 temporary hit points
               </Link>{" "}
-              equal to your proficiency bonus.
+              equal to double your proficiency bonus.
             </p>
 
             <h4 className="header">Friendly Ward (7th-Level Feature)</h4>
@@ -2789,19 +2762,19 @@ function HeroicArchetypes() {
                   <Link className="internal-link" to="/combat-abilities#strike">
                     Strike
                   </Link>{" "}
-                  with a heavy melee weapon, and you knock the target{" "}
-                  <Link className="internal-link" to="/conditions#prone">
-                    prone
-                  </Link>{" "}
-                  on a success or higher. Additionally, make an{" "}
+                  with a heavy melee weapon. Compare your{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
                   >
                     attack roll
                   </Link>{" "}
-                  against the Guard of all other enemies within your zone. On a
-                  success or higher, a secondary target falls prone.
+                  against the Guard of all enemies within your zone. On a
+                  success or higher, a creature falls{" "}
+                  <Link className="internal-link" to="/conditions#prone">
+                    prone
+                  </Link>
+                  . Only the original target takes damage from the Strike.
                 </span>
               }
             />

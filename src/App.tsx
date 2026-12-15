@@ -24,7 +24,7 @@ import FightingStyles from "./pages/FightingStyles";
 import BattleSpells from "./pages/BattleSpells";
 import HeroicArchetypes from "./pages/HeroicArchetypes";
 import LegendaryArchetypes from "./pages/LegendaryArchetypes";
-import RitualSpells from "./pages/RitualSpells";
+// import RitualSpells from "./pages/RitualSpells";
 import Armor from "./pages/Armor";
 import Weapons from "./pages/Weapons";
 import Mounts from "./pages/Mounts";
@@ -48,7 +48,7 @@ import Monsters from "./pages/Monsters";
 import EncounterDesign from "./pages/EncounterDesign";
 import BuildingMonsters from "./pages/BuildingMonsters";
 import Hazards from "./pages/Hazards";
-import MythicalTalents from "./pages/MythicalTalents";
+// import MythicalTalents from "./pages/MythicalTalents";
 import Vessel from "./pages/Vessel";
 import OptionalRules from "./pages/OptionalRules";
 import GMGuidance from "./pages/GMGuidance";
@@ -94,7 +94,7 @@ function App() {
               path="/legendary-archetypes"
               element={<LegendaryArchetypes />}
             />
-            <Route path="/ritual-spells" element={<RitualSpells />} />
+            {/* <Route path="/ritual-spells" element={<RitualSpells />} /> */}
             <Route path="/consumables" element={<Consumables />} />
             <Route path="/relics" element={<Relics />} />
             <Route path="/combat-abilities" element={<CombatActs />} />
@@ -116,7 +116,7 @@ function App() {
             <Route path="/encounters" element={<EncounterDesign />} />
             <Route path="/building-threats" element={<BuildingMonsters />} />
             <Route path="/hazards" element={<Hazards />} />
-            <Route path="/mythical-talents" element={<MythicalTalents />} />
+            {/* <Route path="/mythical-talents" element={<MythicalTalents />} /> */}
             <Route path="/optional-rules" element={<OptionalRules />} />
             <Route path="/gm-advice" element={<GMGuidance />} />
           </Routes>

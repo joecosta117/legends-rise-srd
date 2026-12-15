@@ -1,18 +1,73 @@
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import Accordion from "../../components/Accordion";
+import { ritualSpells } from "../RitualSpells/ritual-spells";
+import removeParenthesisPart from "../../utils/removeParenthesisPart";
 
 function MagicRules() {
+  const [selectedSpell, setSelectedSpell] = useState("");
+  const spellRefs = useRef<{
+    [key: string]: HTMLDivElement | null | undefined;
+  }>({});
+
+  const { hash } = useLocation();
+
+  useEffect(() => {
+    if (hash.startsWith("#ritual-")) {
+      const spellName = hash
+        .replace("#ritual-", "")
+        .replace(/-/g, " ")
+        .toLowerCase();
+
+      setSelectedSpell(spellName);
+    } else {
+      setSelectedSpell("");
+    }
+  }, [hash]);
+
+  useLayoutEffect(() => {
+    if (!selectedSpell) return;
+
+    const timeout = setTimeout(() => {
+      spellRefs.current[selectedSpell]?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 500);
+
+    return () => clearTimeout(timeout);
+  }, [selectedSpell, hash]);
+
+  const isOpen = (name: string) => {
+    return selectedSpell === removeParenthesisPart(name).toLowerCase();
+  };
+
   return (
     <div className="general">
       <div className="general-content">
         <RulesHeader />
         <h1>Magic Rules</h1>
         <p>
-          Magic allows people to do great, but also terrible things. This page
-          provides the rules for casting spells.
+          Magic allows people to accomplish great but also terrible things. In
+          Legends Rise, magic takes three forms:
         </p>
+        <ul>
+          <li>
+            <b>Battle Spells:</b> Structured magical abilities primarily used in
+            combat.
+          </li>
+          <li>
+            <b>Freeform Magic:</b> Flexible magic used to overcome challenges
+            and interact with the world outside combat.
+          </li>
+          <li>
+            <b>Rituals:</b> Powerful magic that requires prolonged casting to
+            accomplish extraordinary feats.
+          </li>
+        </ul>
         <h2>Table of Contents</h2>
         <ul style={{ marginTop: "0" }}>
           <li>
@@ -32,14 +87,14 @@ function MagicRules() {
           <li>
             <a href="#freeform">
               <span>
-                <b>Freeform Spells</b>
+                <b>Freeform Magic</b>
               </span>
             </a>
           </li>
           <li>
             <a href="#ritual">
               <span>
-                <b>Ritual Spells</b>
+                <b>Rituals</b>
               </span>
             </a>
           </li>
@@ -61,9 +116,9 @@ function MagicRules() {
         </p>
         <h4 className="header">Casting Spells at a High Tier</h4>
         <p>
-          You can choose to cast a spell at a higher tier to deal extra damage
-          or gain a greater effect. Some spells become more potent when cast a
-          higher tier, such as increased damage or other effects.
+          You can cast a battle spell at a higher spell tier, up to your tier.
+          Many spells become more potent when cast at a higher spell tier, such
+          as dealing additional damage or affecting more targets.
         </p>
         <h3 className="header">Mana</h3>
         <p>
@@ -94,9 +149,9 @@ function MagicRules() {
         </p>
         <h3 className="header">Casting Spells Rules</h3>
         <p>
-          To cast a spell, you must loudly speak the incantation and flourish
-          your hands in a precise pattern. If you can’t speak and can’t move
-          your hands, then you can’t cast spells.
+          To cast a spell, you must loudly speak an incantation and move your
+          hands in a precise pattern. If you cannot speak or cannot perform the
+          required gestures, you cannot cast the spell.
         </p>
         <p>
           Instead of moving your hands, you can instead wield an{" "}
@@ -142,182 +197,145 @@ function MagicRules() {
           tradition.
         </p>
 
-        <h2 id="freeform">Freeform Spells</h2>
+        <h2 id="freeform">Freeform Magic</h2>
         <p>
-          All explicit spells are battle spells or ritual spells, and ritual
-          spells are useful out of combat. However, heroes with magically
-          relevant experiences can use <b>freeform spells</b> to aid them in{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill rolls
-          </Link>
-          . Freeform spells are narratively restricted by what magic traditions
-          the hero knows. A magical hero that only knows the fire magic
-          tradition can’t freeze water into ice! For minor magic tricks like
-          lighting a candle or cleaning off dirt off clothing, anyone with a
-          magically releavant experience can perform that magic without a skill
-          roll.
+          Heroes with magically relevant experiences can use freeform magic to
+          interact with the world, overcome challenges, and produce magical
+          effects outside of combat. Freeform magic is limited by the magic
+          traditions the hero knows and their tier. A hero who only knows the
+          fire magic tradition cannot freeze water into ice. As a hero's tier
+          increases, so too does the power and scope of the magical effects they
+          can produce.
         </p>
+        <p>
+          Minor magical effects, such as lighting a candle or cleaning dirt off
+          clothing, can be performed without a{" "}
+          <Link className="internal-link" to="/rules/skills">
+            skill roll
+          </Link>
+          . When a hero attempts more significant magic where the outcome is
+          uncertain or there are meaningful consequences for failure, the GM
+          calls for a skill roll. Freeform magic does not cost mana.
+        </p>
+        <h3 className="header">Scaling of Freeform Magic</h3>
+        <p>
+          Here are some examples of appropriate use of freeform magic at each
+          tier. The GM determines whether a proposed magical effect is
+          appropriate for the hero's tier.
+        </p>
+        <table>
+          <thead>
+            <tr>
+              <th style={{ padding: "0 10px" }}>Hero Tier</th>
+              <th>Appropriate Examples</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>
+                Magically unlock a door, create an illusory disguise, freeze a
+                small pool of water.
+              </td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>
+                Reshape a stone passage, conceal a group with illusion magic,
+                part a river.
+              </td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>
+                Freeze a lake, restore a broken castle, conceal an entire
+                settlement with illusion magic.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <h3 className="header">Freeform Magic Examples</h3>
         <p>
           For example, a hero needs to leap across a wide chasm and the GM asks
           for a skill roll. The hero invokes their experience “shaman of the
-          elven woods” to use a magic to help them jump. Knowing the air
-          tradition, the hero uses a freeform spell to summon a gust of wind to
+          elven woods” to use magic to help them jump. Knowing the air
+          tradition, the hero uses freeform magic to summon a gust of wind to
           push them across the chasm. The hero makes their skill roll, and after
-          adding their experience bonus, they get a success!
+          adding their experience bonus, they succeeded!
         </p>
         <p>
-          In another example, a GM asks for a skill roll to get past the lock.
-          The hero lacks any thievery skills, but their experience “archmage’s
-          apprentice” might be useful in finding a magical solution. Using their
-          time tradition, the hero attempts a freeform spell to magically age
-          the door’s lock until it falls apart. The hero makes their skill roll,
-          and after adding their experience bonus, they get a success!
+          In another example, a GM asks for a skill roll to bypass a locked
+          door. The hero lacks any thievery skills, but their experience
+          “archmage’s apprentice” might be useful in finding a magical solution.
+          Using their time tradition, the hero attempts freeform magic to
+          magically age the door’s lock until it falls apart. The hero makes
+          their skill roll, and after adding their experience bonus, they
+          succeeded!
         </p>
 
-        <h2 id="ritual">Ritual Spells</h2>
+        <h2 id="ritual">Rituals</h2>
         <p>
-          Scrying on a distant foe or speaking with animals are examples of{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          . These spells tend to take a long time to cast and might cost gold in
-          order to produce powerful and lasting magical effects. Like battle
-          spells,{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          are ranked by tier.
+          Returning the dead to life, teleporting across continents, and
+          traveling between realms are examples of rituals. Unlike battle
+          spells, rituals are not categorized by magic tradition. All rituals
+          are tier 3.
         </p>
-        <h3 className="header">Learning Ritual Spells</h3>
+        <h3 className="header">Learning Rituals</h3>
         <p>
-          If you have a magical experience, then you can learn{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          . Unlike battle spells, ritual spells are universal magic that aren’t
-          categorized by magic tradition.
+          A tier 3 hero with a magically relevant experience can learn a ritual
+          by acquiring and studying a scroll or other source containing the
+          ritual's instructions.
         </p>
+        <h3 className="header">Performing Rituals</h3>
         <p>
-          You can learn a ritual spell by buying or finding a spell scroll
-          containing the ritual spell. Using the scroll, you can attempt to
-          permanently learn the ritual spell by making a{" "}
-          <Link className="internal-link" to="/rules/skills">
-            skill roll
-          </Link>{" "}
-          at normal difficulty if the ritual's spell tier equals your tier.
-        </p>
-        <ul>
-          <li>
-            <span>
-              <b>Success:</b> You learn the ritual spell. The magic of the
-              scroll fades.
-            </span>
-          </li>
-          <li>
-            <span>
-              <b>Partial Success:</b> Same as a success, but the first time you
-              attempt the ritual spell, you take{" "}
-              <Modifier type="mf" count="1" /> to the skill roll.
-            </span>
-          </li>
-          <li>
-            <span>
-              <b>Failure:</b> You fail to learn the ritual spell, and can’t try
-              again until after a{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              .
-            </span>
-          </li>
-        </ul>
-        <h3 className="header">Casting Ritual Spell</h3>
-        <p>
-          Although{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          are tiered like battle spells, ritual spells don’t cost mana to cast.
-          Instead of their more destructive brethren, ritual spells take much
-          longer to cast and often require material costs, while others require
-          more esoteric costs.
+          Rituals do not cost mana. Instead, each ritual specifies the amount of
+          time required to perform it.
         </p>
         <h4 className="header">Primary Spellcaster</h4>
         <p>
-          Any spellcaster that helps cast the ritual is a participating
-          spellcaster for the spell. However, every casting has a primary
-          spellcaster, as their magical skills largely decide if the ritual is
-          successful or not.
-        </p>
-        <h4 className="header">Casting Timing</h4>
-        <p>
-          In the description of a{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spell
-          </Link>
-          , the time required to cast the spell will be specified as cast.
-          Usually this time is long such as 10 minutes to even a day or week.
-          During this time, a participating spellcaster can’t perform any other
-          activities. For very long casting durations such as a day or week,
-          others can assist in the casting so the primary spellcaster can take
-          breaks to eat or sleep.
-        </p>
-        <h4 className="header">Material Cost</h4>
-        <p>
-          Some{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          require a material cost to cast such as gold, gems, or other wondrous
-          goods. Without the sufficient material cost, the ritual spell fails
-          before it can even begin.
-        </p>
-        <h3 className="header">Ritual Skill Rolls</h3>
-        <p>
-          The primary spellcaster needs to make a{" "}
+          The hero performing the ritual is the primary spellcaster. At the end
+          of the ritual's casting time, the primary spellcaster makes a{" "}
           <Link className="internal-link" to="/rules/skills">
             skill roll
-          </Link>{" "}
-          when casting a{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spell
-          </Link>{" "}
-          . Depending on the result of the skill roll, the magical effect
-          produced by the spell can vary. The roll’s difficulty is easy if the
-          spell's tier is lower than the caster's tier, or difficult if the
-          spell's tier is higher.
+          </Link>
+          . The result determines the magical effect produced, as described in
+          the ritual. While participating in a ritual, a creature cannot perform
+          other activities.
         </p>
-        <h3 className="header">Aiding a Ritual</h3>
+        <h4 className="header">Aiding a Ritual</h4>
         <p>
-          As{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          can be prolonged, it is common for others to assist the primary
-          spellcaster in conjuring the magic. There are two ways someone can aid
-          a ritual spell.
-        </p>
-        <h4 className="header">Secondary Spellcaster</h4>
-        <p>
-          Anyone with a sufficient magical experience, such as “mage’s
-          apprentice”, can become a secondary spellcaster in the ritual. For
-          each secondary spellcaster, the primary spellcaster gains{" "}
-          <Modifier type="f" count="1" /> to their ritual's skill roll.
+          Creatures with relevant magical experiences can assist the primary
+          spellcaster in performing a ritual. For each assisting spellcaster,
+          the primary spellcaster gains <Modifier type="f" count="1" /> to the
+          ritual's skill roll.
         </p>
         <p>
-          Secondary spellcasters can rotate out with the primary spellcaster for
-          ritual spells that take very long to cast such as days or more!
-          However, the primary spellcaster must start and finish the ritual
-          spell.
+          During prolonged rituals, assisting spellcasters can take turns
+          maintaining the ritual to allow others to eat or sleep. However, the
+          primary spellcaster must begin and complete the ritual.
         </p>
-        <h4 className="header">Reduce the Material Cost</h4>
+
+        <h3 className="header">Available Rituals</h3>
         <p>
-          Some{" "}
-          <Link className="internal-link" to="/ritual-spells">
-            ritual spells
-          </Link>{" "}
-          require material cost, which others can help supply part of the cost.
+          Below are the currently known rituals. With GM permission, new rituals
+          can be created.
         </p>
+        {ritualSpells[0].map(({ title, spell, actType }, index) => (
+          <Accordion
+            open={isOpen(title)}
+            key={index}
+            stacked
+            title={title}
+            content={spell}
+            type="spell"
+            actType={actType}
+            //@ts-ignore
+            ref={(el) =>
+              (spellRefs.current[removeParenthesisPart(title).toLowerCase()] =
+                el?.querySelector(".accordion__content"))
+            }
+          />
+        ))}
       </div>
     </div>
   );
