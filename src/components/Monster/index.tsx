@@ -5,7 +5,6 @@ import fortune from "../../assets/fortune-icon-v2.png";
 import basicAtk from "../../assets/monster-strike.png";
 import basicRangedAtk from "../../assets/range-strike.png";
 import { Link } from "react-router-dom";
-// @ts-ignore
 import { BREAKPOINTS } from "../../utils/getBreakpoint";
 
 interface MonsterProps {
@@ -69,8 +68,6 @@ const Monster: React.FC<MonsterProps> = ({
   mount,
   hp,
   evn,
-  //@ts-ignore
-  mgt,
   res,
   pb,
   type,

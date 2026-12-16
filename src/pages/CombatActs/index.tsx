@@ -496,12 +496,9 @@ function CombatActs() {
                 content={content}
                 type="spell"
                 actType={actType}
-                //@ts-ignore
-                ref={(el) =>
-                  (actRefs.current[id] = el?.querySelector(
-                    ".accordion__content",
-                  ))
-                }
+                ref={(el) => {
+                  actRefs.current[id] = el?.querySelector(".accordion__content");
+                }}
               />
             ))}
           </div>
@@ -520,12 +517,9 @@ function CombatActs() {
                 type="spell"
                 actType={actType}
                 id={id}
-                //@ts-ignore
-                ref={(el) =>
-                  (actRefs.current[id] = el?.querySelector(
-                    ".accordion__content",
-                  ))
-                }
+                ref={(el) => {
+                  actRefs.current[id] = el?.querySelector(".accordion__content");
+                }}
               />
             ))}
           </div>
@@ -544,12 +538,9 @@ function CombatActs() {
                 type="spell"
                 actType={actType}
                 id={id}
-                //@ts-ignore
-                ref={(el) =>
-                  (actRefs.current[id] = el?.querySelector(
-                    ".accordion__content",
-                  ))
-                }
+                ref={(el) => {
+                  actRefs.current[id] = el?.querySelector(".accordion__content");
+                }}
               />
             ))}
           </div>

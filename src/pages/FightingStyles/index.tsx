@@ -16,7 +16,7 @@ function FightingStyles() {
 
   useEffect(() => {
     const hash = getHash();
-    const hashArr = hash.trim().split("-") as Array<String>;
+    const hashArr = hash.trim().split("-");
 
     if (hashArr.length === 1) {
       setSelectedStyle(hash);

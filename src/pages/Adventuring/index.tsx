@@ -3,10 +3,10 @@ import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
-import scrollToHash from "../../utils/scrollToHash";
+import useScrollToHash from "../../utils/useScrollToHash";
 
 function Adventuring() {
-  scrollToHash();
+  useScrollToHash();
 
   return (
     <div className="general">

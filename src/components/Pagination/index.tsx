@@ -1,17 +1,18 @@
+import type { Dispatch, SetStateAction } from "react";
 import "./index.scss";
 
 interface PaginationProps {
   count: number;
-  content: any[];
+  totalItems: number;
   curPage: number;
-  setPage: any;
+  setPage: Dispatch<SetStateAction<number>>;
 }
 
-function Pagination({ count, content, curPage, setPage }: PaginationProps) {
-  const totalPages = Math.ceil(content.length / count);
+function Pagination({ count, totalItems, curPage, setPage }: PaginationProps) {
+  const totalPages = Math.ceil(totalItems / count);
 
   function getPaginationNumbers() {
-    const pagination = [] as any;
+    const pagination: (number | "...")[] = [];
     const maxVisiblePages = 2; // Number of pages to show on either side of the current page
 
     if (totalPages <= 1) return pagination; // No pagination needed for 1 or fewer pages
@@ -46,13 +47,13 @@ function Pagination({ count, content, curPage, setPage }: PaginationProps) {
     return pagination;
   }
 
-  const noPagination = content.length < 20;
+  const noPagination = totalItems < count;
 
   return (
     <div className="pagination">
       {!noPagination && (
         <button
-          onClick={() => setPage((prev: any) => Math.max(prev - 1, 1))}
+          onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
           disabled={curPage === 1}
           className="pagination__controls"
         >
@@ -60,7 +61,7 @@ function Pagination({ count, content, curPage, setPage }: PaginationProps) {
         </button>
       )}
       <div className="pagination__pages">
-        {getPaginationNumbers().map((page: number | string, index: string) =>
+        {getPaginationNumbers().map((page, index) =>
           page === "..." ? (
             <span key={index} className="pagination__ellipsis">
               ...
@@ -71,7 +72,7 @@ function Pagination({ count, content, curPage, setPage }: PaginationProps) {
               className={`pagination__page ${
                 page === curPage ? "pagination__page--active" : ""
               }`}
-              onClick={() => setPage(page as number)}
+              onClick={() => setPage(page)}
             >
               {page}
             </button>
@@ -80,7 +81,7 @@ function Pagination({ count, content, curPage, setPage }: PaginationProps) {
       </div>
       {!noPagination && (
         <button
-          onClick={() => setPage((prev: any) => Math.min(prev + 1, totalPages))}
+          onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
           disabled={curPage === totalPages}
           className="pagination__controls"
         >

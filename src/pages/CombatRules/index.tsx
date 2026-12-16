@@ -2,13 +2,13 @@ import "./index.scss";
 import RulesHeader from "../../components/RulesHeader";
 import Modifier from "../../components/Modifier";
 import Accordion from "../../components/Accordion";
-import scrollToHash from "../../utils/scrollToHash";
+import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import { useNavigate } from "react-router-dom";
 
 function CombatRules() {
-  scrollToHash();
+  useScrollToHash();
   const navigate = useNavigate();
   function handleLink(link: string) {
     navigate(`/${link}`);

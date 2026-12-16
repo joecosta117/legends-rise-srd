@@ -372,7 +372,6 @@ function Druid() {
               keywords="Magical, Range"
               duration="Focus until scene ends"
               target="1 zone within 2 zones"
-              // @ts-ignore
               effect={
                 <span>
                   <span>
@@ -441,7 +440,6 @@ function Druid() {
               frequency="At-will"
               keywords="Magical, Shapeshift"
               duration="Scene ends"
-              // @ts-ignore
               effect={
                 <span>
                   <span>

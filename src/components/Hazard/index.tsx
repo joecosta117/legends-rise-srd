@@ -4,7 +4,6 @@ import misfortune from "../../assets/misfortune-icon-v2.png";
 import fortune from "../../assets/fortune-icon-v2.png";
 import basicAtk from "../../assets/monster-strike.png";
 import { Link } from "react-router-dom";
-// @ts-ignore
 import { BREAKPOINTS } from "../../utils/getBreakpoint";
 
 interface MonsterProps {

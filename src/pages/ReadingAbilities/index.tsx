@@ -1,12 +1,12 @@
 import AbilityCard from "../../components/AbilityCard";
 import "./index.scss";
 import basicAtk from "../../assets/monster-strike.png";
-import scrollToHash from "../../utils/scrollToHash";
+import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function ReadingAbilities() {
-  scrollToHash();
+  useScrollToHash();
 
   return (
     <div className="general">

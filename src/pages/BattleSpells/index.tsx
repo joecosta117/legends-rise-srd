@@ -43,7 +43,7 @@ function BattleSpells() {
 
   useEffect(() => {
     const hash = getHash();
-    const hashArr = hash.trim().split("-") as Array<String>;
+    const hashArr = hash.trim().split("-");
 
     if (hashArr.length === 1) {
       setSelectedTradition(`${hash} Tradition`);

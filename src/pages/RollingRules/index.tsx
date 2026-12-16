@@ -1,11 +1,11 @@
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
-import scrollToHash from "../../utils/scrollToHash";
+import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
 
 function RollingRules() {
-  scrollToHash();
+  useScrollToHash();
 
   return (
     <div className="general">

@@ -60,7 +60,6 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
     }
   }, [preset]);
 
-  // Portal creates a fresh host on render, so measure the current tooltip node.
   useEffect(() => {
     const trigger = triggerRef.current;
     const tooltip = tooltipRef.current;
@@ -88,7 +87,7 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
       window.removeEventListener("resize", position);
       window.removeEventListener("scroll", position, true);
     };
-  });
+  }, [visible, toolText]);
 
   return (
     <span

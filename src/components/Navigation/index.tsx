@@ -1,15 +1,15 @@
 import "./index.scss";
-import { useState, useEffect } from "react";
+import { useState, useEffect, type MouseEvent } from "react";
 import { Link } from "react-router-dom";
-// @ts-ignore
-import { BREAKPOINTS, getBreakpoint } from "../../utils/getBreakpoint";
+import { BREAKPOINTS } from "../../utils/getBreakpoint";
 // import ThemeToggle from "../ThemeToggle";
 
 const Navigation = () => {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [prevScrollPos, setPrevScrollPos] = useState(window.scrollY);
+  const [activeDropdown, setActiveDropdown] = useState<string>();
 
   useEffect(() => {
+    let prevScrollPos = window.scrollY;
     const nav = document.getElementById("nav");
 
     const handleScroll = () => {
@@ -25,31 +25,13 @@ const Navigation = () => {
         if (nav) nav.style.top = "0";
       }
 
-      setPrevScrollPos(currentScrollPos);
+      prevScrollPos = currentScrollPos;
     };
 
     window.addEventListener("scroll", handleScroll);
 
     return () => {
       window.removeEventListener("scroll", handleScroll);
-    };
-  }, [prevScrollPos]);
-
-  // useEffect to add event listeners for the dropdowns
-  useEffect(() => {
-    const dropdowns = document.querySelectorAll(
-      ".navigation__links-container__dropdown",
-    );
-    dropdowns.forEach((dropdown) => {
-      dropdown.addEventListener("mouseenter", handleMouseEnter);
-      dropdown.addEventListener("mouseleave", handleMouseLeave);
-    });
-
-    return () => {
-      dropdowns.forEach((dropdown) => {
-        dropdown.removeEventListener("mouseenter", handleMouseEnter);
-        dropdown.removeEventListener("mouseleave", handleMouseLeave);
-      });
     };
   }, []);
 
@@ -72,42 +54,6 @@ const Navigation = () => {
     };
   }, []);
 
-  function handleMouseEnter(event: any) {
-    const dropdownType = event.target.dataset.type;
-    document
-      .querySelectorAll(
-        `.navigation__links-container__dropdown[data-type="${dropdownType}"]`,
-      )
-      .forEach((element: any) => {
-        element.dataset.active = "true";
-      });
-    document
-      .querySelectorAll(
-        `.navigation__links-container__dropdown-arrow[data-type="${dropdownType}"]`,
-      )
-      .forEach((element: any) => {
-        element.dataset.active = "true";
-      });
-  }
-
-  function handleMouseLeave(event: any) {
-    const dropdownType = event.target.dataset.type;
-    document
-      .querySelectorAll(
-        `.navigation__links-container__dropdown[data-type="${dropdownType}"]`,
-      )
-      .forEach((element: any) => {
-        element.dataset.active = "false";
-      });
-    document
-      .querySelectorAll(
-        `.navigation__links-container__dropdown-arrow[data-type="${dropdownType}"]`,
-      )
-      .forEach((element: any) => {
-        element.dataset.active = "false";
-      });
-  }
-
   function toggleMobileNav() {
     if (window.innerWidth > BREAKPOINTS.TABLET) {
       setIsMobileNavOpen(false);
@@ -116,32 +62,9 @@ const Navigation = () => {
     }
   }
 
-  function toggleDropdown(event: any) {
-    const dropdownType = event.target.dataset.type;
-
-    document
-      .querySelectorAll(".navigation__links-container__dropdown")
-      .forEach((element: any) => {
-        if (element.dataset.type === dropdownType) {
-          element.dataset.active === "true"
-            ? (element.dataset.active = "false")
-            : (element.dataset.active = "true");
-        } else {
-          element.dataset.active = "false";
-        }
-      });
-
-    document
-      .querySelectorAll(".navigation__links-container__dropdown-arrow")
-      .forEach((element: any) => {
-        if (element.dataset.type === dropdownType) {
-          element.dataset.active === "true"
-            ? (element.dataset.active = "false")
-            : (element.dataset.active = "true");
-        } else {
-          element.dataset.active = "false";
-        }
-      });
+  function toggleDropdown(event: MouseEvent<HTMLDivElement>) {
+    const { type } = event.currentTarget.dataset;
+    setActiveDropdown((current) => current === type ? undefined : type);
   }
 
   return (
@@ -174,14 +97,16 @@ const Navigation = () => {
               </div>
               <button
                 className="navigation__links-container__dropdown-arrow"
-                data-active="false"
+                data-active={activeDropdown === "hero-creation"}
                 data-type="hero-creation"
               ></button>
             </div>
             <div
               className="navigation__links-container__dropdown"
-              data-active="false"
+              data-active={activeDropdown === "hero-creation"}
               data-type="hero-creation"
+              onMouseEnter={() => setActiveDropdown("hero-creation")}
+              onMouseLeave={() => setActiveDropdown(undefined)}
             >
               <Link
                 className="navigation__links-container__dropdown__item"
@@ -259,14 +184,17 @@ const Navigation = () => {
               </div>
               <button
                 className="navigation__links-container__dropdown-arrow"
+                data-active={activeDropdown === "equipment"}
                 data-type="equipment"
               ></button>
             </div>
 
             <div
               className="navigation__links-container__dropdown"
-              data-active="false"
+              data-active={activeDropdown === "equipment"}
               data-type="equipment"
+              onMouseEnter={() => setActiveDropdown("equipment")}
+              onMouseLeave={() => setActiveDropdown(undefined)}
             >
               <Link
                 className="navigation__links-container__dropdown__item"
@@ -339,14 +267,17 @@ const Navigation = () => {
               </div>
               <button
                 className="navigation__links-container__dropdown-arrow"
+                data-active={activeDropdown === "rules"}
                 data-type="rules"
               ></button>
             </div>
 
             <div
               className="navigation__links-container__dropdown"
-              data-active="false"
+              data-active={activeDropdown === "rules"}
               data-type="rules"
+              onMouseEnter={() => setActiveDropdown("rules")}
+              onMouseLeave={() => setActiveDropdown(undefined)}
             >
               <Link
                 className="navigation__links-container__dropdown__item"
@@ -390,14 +321,17 @@ const Navigation = () => {
               </div>
               <button
                 className="navigation__links-container__dropdown-arrow"
+                data-active={activeDropdown === "gm"}
                 data-type="gm"
               ></button>
             </div>
 
             <div
               className="navigation__links-container__dropdown"
-              data-active="false"
+              data-active={activeDropdown === "gm"}
               data-type="gm"
+              onMouseEnter={() => setActiveDropdown("gm")}
+              onMouseLeave={() => setActiveDropdown(undefined)}
             >
               <Link
                 className="navigation__links-container__dropdown__item"
