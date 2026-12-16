@@ -140,7 +140,6 @@ function Magesmith() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Magesmith Magic</h3>
             <p>You invoke magic through items.</p>
             <ul>
@@ -244,7 +243,6 @@ function Magesmith() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Expert Relic User</h3>
             <p>
               Your{" "}
@@ -266,7 +264,6 @@ function Magesmith() {
               allies.
             </p>
             <h3 className="header">Arcane Turret (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Arcane Turret"
               actType="Action"
@@ -392,7 +389,6 @@ function Magesmith() {
               arcane runes to armor of allies and enemies.
             </p>
             <h3 className="header">Etch Rune (1st-Level Feature)</h3>
-            <p>You gain the following ability: </p>
             <AbilityCard
               name="Etch Rune"
               actType="Action"
@@ -477,9 +473,8 @@ function Magesmith() {
               multiple times.
             </p>
 
-            <h3 className="header">Infuse Armor</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Infuse Armor"
               actType="Reaction"
               descriptor="As you use magic, you siphon some of the arcane energy to empower an ally’s armor."
@@ -489,9 +484,8 @@ function Magesmith() {
               effect="Choose a creature within 1 zone. The target’s Guard increases by +1 until the start of your next turn."
             />
 
-            <h3 className="header">Infuse Weapon</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Infuse Weapon"
               actType="Reaction"
               descriptor="As you use magic, you siphon some of the arcane energy to empower an ally’s weapon."
@@ -514,9 +508,8 @@ function Magesmith() {
               }
             />
 
-            <h3 className="header">Rapid Upgrade</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Rapid Upgrade"
               actType="Maneuver"
               descriptor="You have learned how to quickly upgrade items in the heat of battle."
@@ -564,9 +557,8 @@ function Magesmith() {
               effect for all targets.
             </p>
 
-            <h3 className="header">Recharge Magic Item</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Recharge Magic Item"
               actType="Action"
               descriptor="You know how to best get more magic from relics of power."
@@ -586,9 +578,8 @@ function Magesmith() {
               action.
             </p>
 
-            <h3 className="header">Spell Store</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Spell Store"
               actType="Free"
               descriptor="You infuse an item with a magical spell to be released later with a command word."

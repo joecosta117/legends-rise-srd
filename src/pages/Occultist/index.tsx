@@ -141,7 +141,6 @@ function Occultist() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Occultist Magic</h3>
             <p>You channel strange and dark magic.</p>
             <ul>
@@ -220,9 +219,8 @@ function Occultist() {
               </li>
             </ul>
 
-            <h3 className="header">Hex</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Hex"
               actType="Maneuver"
               descriptor="You curse a foe with dark magic."
@@ -257,10 +255,8 @@ function Occultist() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
-            <h3 className="header">Weakening Curse</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Weakening Curse"
               actType="Reaction"
               descriptor="You further weaken a debilitated foe."
@@ -388,9 +384,8 @@ function Occultist() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <h3 className="header">Curse Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Curse Spell"
               actType="Reaction"
               descriptor="You siphon spell energy to place a minor hex on an enemy."
@@ -416,9 +411,8 @@ function Occultist() {
               multiple times.
             </p>
 
-            <h3 className="header">Punishing Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Punishing Spell"
               actType="Reaction"
               descriptor="Your spell punishes a foe's resilience."
@@ -428,9 +422,8 @@ function Occultist() {
               effect="Choose one target of the triggering spell, and extend the duration of the condition on that target to the end of the scene"
             />
 
-            <h3 className="header">Rapid Hex</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Rapid Hex"
               actType="Reaction"
               descriptor="As your cursed foe falls, you curse another."
@@ -441,9 +434,8 @@ function Occultist() {
 
             <h2>Tier 2 Class Talents</h2>
 
-            <h3 className="header">Blinding Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Blinding Spell"
               actType="Reaction"
               descriptor="You weave a blinding hex on a spell."
@@ -484,10 +476,9 @@ function Occultist() {
             </p>
 
             <h3 className="header">Defensive Sacrifice</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> binder subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Defensive Sacrifice"
               actType="Reaction"

@@ -120,7 +120,6 @@ function Paladin() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -144,9 +143,8 @@ function Paladin() {
               </li>
             </ul>
 
-            <h3 className="header">Protective Smite</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Protective Smite"
               actType="Action"
               descriptor="As you attack your foe, you shield an ally with grace."
@@ -171,9 +169,8 @@ function Paladin() {
               }
             />
 
-            <h3 className="header">Divine Smite</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Divine Smite"
               actType="Action"
               descriptor="You channel the powers of the divine into your attack."
@@ -191,9 +188,8 @@ function Paladin() {
               }
             />
 
-            <h3 className="header">Restorative Touch</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Restorative Touch"
               actType="Maneuver"
               descriptor="With a touch, you sacrifice some of your energy to soothe a friend."
@@ -232,7 +228,6 @@ function Paladin() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Blessed Aura</h3>
             <p>
               You radiate divine power that shields all. You and allies within
@@ -252,7 +247,6 @@ function Paladin() {
             <h2>Guardian</h2>
             <p>You have sworn to protect others from harm.</p>
             <h3 className="header">Divine Shield (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Divine Shield"
               actType="Reaction"
@@ -273,7 +267,6 @@ function Paladin() {
               of your god.
             </p>
             <h3 className="header">Oath of Vengeance (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Oath of Vengeance"
               actType="Maneuver"
@@ -299,7 +292,6 @@ function Paladin() {
             <h2>Censor</h2>
             <p>You have sworn to carry out judgement against the unworthy.</p>
             <h3 className="header">Gaze of Judgement (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Gaze of Judgement"
               actType="Reaction"
@@ -365,9 +357,8 @@ function Paladin() {
               . You can take this class talent multiple times.
             </p>
 
-            <h3 className="header">Punishing Smite</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Punishing Smite"
               actType="Action"
               descriptor="With your attack, you summon a heavenly spirit to punish your foe if they harm others."
@@ -436,10 +427,9 @@ function Paladin() {
             </p>
 
             <h3 className="header">Vengeful Reprisal</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> avenger subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Vengeful Reprisal"
               actType="Reaction"

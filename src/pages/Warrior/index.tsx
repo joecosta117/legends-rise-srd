@@ -118,7 +118,6 @@ function Warrior() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -139,9 +138,8 @@ function Warrior() {
               </li>
             </ul>
 
-            <h3 className="header">Precision Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Precision Attack"
               actType="Action"
               descriptor="You attack with unerring accuracy from countless hours of practice."
@@ -156,9 +154,8 @@ function Warrior() {
               }
             />
 
-            <h3 className="header">Comeback Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Comeback Attack"
               actType="Action"
               descriptor="You pull yourself together as you attack."
@@ -174,9 +171,8 @@ function Warrior() {
               }
             />
 
-            <h3 className="header">Interrupt Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Interrupt Attack"
               actType="Reaction"
               descriptor="As you see your foe distracted, you strike with your weapon."
@@ -223,7 +219,6 @@ function Warrior() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Indomitable</h3>
             <p>
               You shrug off harmful effects more easily than most. You make{" "}

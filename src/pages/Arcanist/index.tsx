@@ -141,7 +141,6 @@ function Arcanist() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Arcanist Magic</h3>
             <p>You begin untapping the power of arcane magic.</p>
             <ul>
@@ -188,9 +187,8 @@ function Arcanist() {
               </li>
             </ul>
 
-            <h3 className="header">High Magic</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="High Magic"
               actType="Free"
               descriptor="You have learned to command greater spells."
@@ -217,10 +215,8 @@ function Arcanist() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
-            <h3 className="header">Countermagic</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Countermagic"
               actType="Reaction"
               descriptor="You utilize your knowledge of the arcane to disrupt another caster’s magic."
@@ -254,7 +250,6 @@ function Arcanist() {
               Wizards take a studious approach in learning all forms of magic.
             </p>
             <h3 className="header">Studious Spell (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Studious Spell"
               actType="Reaction"
@@ -277,7 +272,6 @@ function Arcanist() {
               through dangerous magical experiments.
             </p>
             <h3 className="header">Unleash Arcane (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Unleash Arcane"
               actType="Maneuver"
@@ -365,9 +359,8 @@ function Arcanist() {
               multiple times.
             </p>
 
-            <h3 className="header">Far Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Far Spell"
               actType="Reaction"
               descriptor="You extend your magic further than possible."
@@ -377,9 +370,8 @@ function Arcanist() {
               effect="For a range spell, increase the range by 1 zone, or for a melee spell, you can instead target a creature within your zone."
             />
 
-            <h3 className="header">Powerful Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Powerful Spell"
               actType="Reaction"
               descriptor="You amplify your dangerous magic."
@@ -389,9 +381,8 @@ function Arcanist() {
               effect="Increase the triggering spell’s initial damage by the spell tier."
             />
 
-            <h3 className="header">Safe Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Safe Spell"
               actType="Reaction"
               descriptor="You shield your allies from your magic."
@@ -429,10 +420,9 @@ function Arcanist() {
             </p>
 
             <h3 className="header">Arcane Vitality</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> sorcerer subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Arcane Vitality"
               actType="Free"
@@ -442,9 +432,8 @@ function Arcanist() {
               effect="Spend a recovery, but instead of regaining hit points, you regain mana equal to your tier."
             />
 
-            <h3 className="header">Effortless Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Effortless Spell"
               actType="Reaction"
               descriptor="With little strain, you cast a familiar spell."
@@ -464,9 +453,8 @@ function Arcanist() {
               Target creatures take arcane damage equal to the spell’s tier.
             </p>
 
-            <h3 className="header">Immediate Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Immediate Spell"
               actType="Reaction"
               descriptor="With great effort, you quickly cast a spell."

@@ -119,7 +119,6 @@ function Seeker() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -143,9 +142,8 @@ function Seeker() {
               </li>
             </ul>
 
-            <h3 className="header">Spirit Strike</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Spirit Strike"
               actType="Action"
               descriptor="You cut not the body but the soul, your weapon passing into the foe’s spirit."
@@ -163,9 +161,8 @@ function Seeker() {
               }
             />
 
-            <h3 className="header">Disrupt Essence</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Disrupt Essence"
               actType="Action"
               descriptor="You strike at the very essence of a foe, throwing their spirit into turmoil."
@@ -187,9 +184,8 @@ function Seeker() {
               }
             />
 
-            <h3 className="header">Mystic Deflection</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Mystic Deflection"
               actType="Reaction"
               descriptor="You turn aside the strike with focused will, sending a lash of psychic force back at your attacker."
@@ -235,7 +231,6 @@ function Seeker() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Seeker Speed</h3>
             <p>
               You can draw upon your inner essence to move incredibly fast. Your
@@ -267,7 +262,6 @@ function Seeker() {
               have unlocked esoteric methods of channeling your essence.
             </p>
             <h3 className="header">Manipulate Essence (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Manipulate Essence"
               actType="Maneuver"
@@ -298,7 +292,6 @@ function Seeker() {
               echoes of yourself.
             </p>
             <h3 className="header">Spirit Echo (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
 
             <AbilityCard
               name="Spirit Echo"
@@ -346,9 +339,8 @@ function Seeker() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <h3 className="header">Essence Blast</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Essence Blast"
               actType="Action"
               descriptor="You release a concentrated blast of your inner essence at a foe that scrambles their mind."
@@ -376,9 +368,8 @@ function Seeker() {
               . You can take this class talent multiple times.
             </p>
 
-            <h3 className="header">Force Shift</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Force Shift"
               actType="Action"
               descriptor="You have mastered minor telekinesis to reposition your foes."
@@ -407,9 +398,8 @@ function Seeker() {
               while dazed.
             </p>
 
-            <h3 className="header">Phase Rush</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Phase Rush"
               actType="Maneuver"
               descriptor="You step into the spirit realm as you dart across the battlefield."
@@ -468,9 +458,8 @@ function Seeker() {
               keywords for you.
             </p>
 
-            <h3 className="header">Purge Essence</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Purge Essence"
               actType="Maneuver"
               descriptor="You harmonize your spirit to cleanse your body and mind."
@@ -480,10 +469,9 @@ function Seeker() {
             />
 
             <h3 className="header">Spirit Jaunt</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> sentinel subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Spirit Jaunt"
               actType="Action"
@@ -522,10 +510,9 @@ function Seeker() {
             </p>
 
             <h3 className="header">Sacrifice Echo</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> echo warrior subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Sacrifice Echo"
               actType="Reaction"

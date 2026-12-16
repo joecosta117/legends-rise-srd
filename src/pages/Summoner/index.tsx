@@ -162,7 +162,6 @@ function Summoner() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Summoner Magic</h3>
             <p>You channel the powers of the outer realms.</p>
             <ul>
@@ -192,7 +191,6 @@ function Summoner() {
             </ul>
 
             <h3 className="header">Conjure Minions</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Conjure Minions"
               actType="Action"
@@ -221,7 +219,6 @@ function Summoner() {
             />
 
             <h3 className="header">Conjure Summons</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Conjure Summons"
               actType="Action"
@@ -273,7 +270,6 @@ function Summoner() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Summons Enhancement</h3>
             <p>You gain a feature depending on your subclass.</p>
           </div>
@@ -428,7 +424,6 @@ function Summoner() {
             </ul>
 
             <h3 className="header">Elemental Burst (3rd-Level Feature)</h3>
-            <p>You gain the following features:</p>
             <AbilityCard
               name="Elemental Burst"
               actType="Action"
@@ -522,7 +517,6 @@ function Summoner() {
             </ul>
 
             <h3 className="header">Celestial Challenge (3rd-Level Feature)</h3>
-            <p>You gain the following features:</p>
             <AbilityCard
               name="Celestial Challenge"
               actType="Action"
@@ -612,7 +606,6 @@ function Summoner() {
             </ul>
 
             <h3 className="header">Sentry's Slam (3rd-Level Feature)</h3>
-            <p>You gain the following features:</p>
             <AbilityCard
               name="Sentry's Slam"
               actType="Action"
@@ -693,7 +686,6 @@ function Summoner() {
             </ul>
 
             <h3 className="header">Corrupting Touch (3rd-Level Feature)</h3>
-            <p>You gain the following features:</p>
             <AbilityCard
               name="Corrupting Touch"
               actType="Action"
@@ -784,7 +776,6 @@ function Summoner() {
             </ul>
 
             <h3 className="header">Draining Touch (3rd-Level Feature)</h3>
-            <p>You gain the following features:</p>
             <AbilityCard
               name="Draining Touch"
               actType="Action"
@@ -816,9 +807,8 @@ function Summoner() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Coordinated Movement</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Coordinated Movement"
               actType="Reaction"
               descriptor="You move along your conjured creatures."
@@ -843,9 +833,8 @@ function Summoner() {
               multiple times.
             </p>
 
-            <h3 className="header">Explosive Sacrifice</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Explosive Sacrifice"
               actType="Action"
               descriptor="You thank a summons for their service before exploding them into magical energy."
@@ -1006,10 +995,9 @@ function Summoner() {
             </p>
 
             <h3 className="header">Sentinel's Sacrifice</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> constructs subclass
             </p>
-            <p>You gain the following features:</p>
             <AbilityCard
               name="Sentinel's Sacrifice"
               actType="Reaction"

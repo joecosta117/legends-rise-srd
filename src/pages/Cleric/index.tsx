@@ -1,4 +1,5 @@
 import "./index.scss";
+import ScrollableTable from "../../components/ScrollableTable";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
 import fortune from "../../assets/fortune-icon-v2.png";
@@ -142,7 +143,6 @@ function Cleric() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Divine Origin</h3>
             <p>
               All clerics receive their magic from the divine, usually deities,
@@ -157,7 +157,7 @@ function Cleric() {
               deities you can use:
             </p>
             <h4>Deity Example Table</h4>
-            <table>
+            <ScrollableTable label="Deity examples">
               <thead>
                 <tr>
                   <th>Deity</th>
@@ -210,7 +210,7 @@ function Cleric() {
                   <td>death, enchantment, shadow</td>
                 </tr>
               </tbody>
-            </table>
+            </ScrollableTable>
 
             <h3 className="header" style={{ marginTop: "16px" }}>
               Cleric Magic
@@ -300,7 +300,6 @@ function Cleric() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Opening Prayer</h3>
             <p>
               At the start of an encounter, you and all allies gain{" "}
@@ -406,9 +405,8 @@ function Cleric() {
               times.
             </p>
 
-            <h3 className="header">Guiding Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Guiding Spell"
               actType="Reaction"
               descriptor="You bless an ally as you use magic."
@@ -433,9 +431,8 @@ function Cleric() {
               to the chosen damage type.
             </p>
 
-            <h3 className="header">Vitality Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Vitality Spell"
               actType="Reaction"
               descriptor="Your magic better heals an ally’s wounds."
@@ -474,9 +471,8 @@ function Cleric() {
               temporary hit points.
             </p>
 
-            <h3 className="header">Purifying Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Purifying Spell"
               actType="Reaction"
               descriptor="As you wield divine magic, you cleanse an ally of affliction."

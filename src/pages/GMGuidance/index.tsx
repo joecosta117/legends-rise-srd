@@ -1,4 +1,5 @@
 import "./index.scss";
+import ScrollableTable from "../../components/ScrollableTable";
 import Accordion from "../../components/Accordion";
 
 function GMGuidance() {
@@ -382,7 +383,7 @@ function GMGuidance() {
           craft, sell, and upgrade relics during downtime.
         </p>
         <h3 className="header">Treasure By Hero Table</h3>
-        <table>
+        <ScrollableTable label="Treasure by hero tier">
           <thead>
             <tr>
               <th>Hero's Tier</th>
@@ -415,7 +416,7 @@ function GMGuidance() {
               <td>66 gold</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
 
         <h2 id="leveling-up">When to Level Up</h2>
         <p>

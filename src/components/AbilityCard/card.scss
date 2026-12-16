@@ -10,6 +10,27 @@
   --power-escalation: #d8b575;
   --power-reminder: #ded6c8;
 
+  .power-card__body {
+    // Override the page list's negative top margin and first-span offset.
+    :is(ul, ol) {
+      margin-block: 0.25em 0;
+      padding-inline-start: 1.35em;
+
+      li {
+        list-style-position: outside;
+        margin-bottom: 0;
+      }
+
+      li > span:first-child {
+        margin-left: 0;
+      }
+
+      :is(ul, ol) {
+        margin-block: 0.15em;
+      }
+    }
+  }
+
   &__body {
     padding: 8px 10px;
     color: var(--power-text);
@@ -17,13 +38,8 @@
     line-height: 1.45;
     overflow-wrap: anywhere;
 
-    ul,
-    ol,
     p {
       margin-block: 0;
-    }
-    li {
-      margin-bottom: 0;
     }
 
     .internal-link {

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, JSX } from "react";
+import React, { useState, useEffect, useRef, useId, JSX } from "react";
 import "./index.scss";
 import { Portal } from "../Portal";
 
@@ -14,21 +14,12 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
   const [toolText, setToolText] = useState<string | JSX.Element>(
     tooltipText || "",
   );
-  const [coords, setCoords] = useState({ left: 0, top: 0 });
+  const tooltipId = useId();
+  const triggerRef = useRef<HTMLSpanElement>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
 
-  const showToolTip = (e: React.MouseEvent | React.TouchEvent) => {
-    const rect = (e.target as HTMLElement).getBoundingClientRect();
-    setCoords({
-      left: rect.left + window.scrollX + rect.width / 2,
-      top: rect.top + window.scrollY + rect.height,
-    });
-    setVisible(true);
-  };
-
-  const hideToolTip = () => {
-    setVisible(false);
-  };
+  const showToolTip = () => setVisible(true);
+  const hideToolTip = () => setVisible(false);
 
   useEffect(() => {
     if (preset) {
@@ -69,92 +60,60 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
     }
   }, [preset]);
 
+  // Portal creates a fresh host on render, so measure the current tooltip node.
   useEffect(() => {
-    if (visible && tooltipRef.current) {
-      const tooltip = tooltipRef.current;
-      const boundingRect = tooltip.getBoundingClientRect();
+    const trigger = triggerRef.current;
+    const tooltip = tooltipRef.current;
+    if (!visible || !trigger || !tooltip) return;
 
-      // Adjust horizontal position if tooltip is cut off
-      if (boundingRect.left < 0) {
-        setCoords((prev) => ({
-          ...prev,
-          left: prev.left - boundingRect.left + 10,
-        }));
-      } else if (boundingRect.right > window.innerWidth) {
-        setCoords((prev) => ({
-          ...prev,
-          left: prev.left - (boundingRect.right - window.innerWidth) - 10,
-        }));
-      }
+    const position = () => {
+      const anchor = trigger.getBoundingClientRect();
+      const { width, height } = tooltip.getBoundingClientRect();
+      const viewport = document.documentElement;
+      const inset = 10;
+      const center = anchor.left + (anchor.width - width) / 2;
+      const maxLeft = viewport.clientWidth - width - inset;
+      const maxTop = viewport.clientHeight - height - inset;
+      const top = anchor.bottom <= maxTop ? anchor.bottom : anchor.top - height;
 
-      // Adjust vertical position if tooltip is cut off
-      if (boundingRect.top < 0) {
-        setCoords((prev) => ({
-          ...prev,
-          top: prev.top - boundingRect.top + 10,
-        }));
-      } else if (boundingRect.bottom > window.innerHeight) {
-        setCoords((prev) => ({
-          ...prev,
-          top: prev.top - (boundingRect.bottom - window.innerHeight) - 10,
-        }));
-      }
-    }
-  }, [visible]);
+      tooltip.style.left = Math.max(inset, Math.min(center, maxLeft)) + "px";
+      tooltip.style.top = Math.max(inset, Math.min(top, maxTop)) + "px";
+      tooltip.style.visibility = "visible";
+    };
 
-  useEffect(() => {
-    if (visible) {
-      const timer = setTimeout(() => {
-        if (tooltipRef.current) {
-          const tooltip = tooltipRef.current;
-          const boundingRect = tooltip.getBoundingClientRect();
-
-          // Adjust horizontal position if tooltip is cut off
-          if (boundingRect.left < 0) {
-            setCoords((prev) => ({
-              ...prev,
-              left: prev.left - boundingRect.left + 10,
-            }));
-          } else if (boundingRect.right > window.innerWidth) {
-            setCoords((prev) => ({
-              ...prev,
-              left: prev.left - (boundingRect.right - window.innerWidth) - 10,
-            }));
-          }
-
-          // Adjust vertical position if tooltip is cut off
-          if (boundingRect.top < 0) {
-            setCoords((prev) => ({
-              ...prev,
-              top: prev.top - boundingRect.top + 10,
-            }));
-          } else if (boundingRect.bottom > window.innerHeight) {
-            setCoords((prev) => ({
-              ...prev,
-              top: prev.top - (boundingRect.bottom - window.innerHeight) - 10,
-            }));
-          }
-        }
-      }, 0);
-
-      return () => clearTimeout(timer);
-    }
-  }, [visible]);
+    position();
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+    };
+  });
 
   return (
     <span
+      ref={triggerRef}
       className="tooltip-container"
+      tabIndex={0}
+      aria-describedby={visible ? tooltipId : undefined}
+      onFocus={showToolTip}
+      onBlur={hideToolTip}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") hideToolTip();
+      }}
       onMouseEnter={showToolTip}
       onMouseLeave={hideToolTip}
       onTouchStart={showToolTip}
       onTouchEnd={hideToolTip}
+      onTouchCancel={hideToolTip}
     >
       <span className="initial-text">{initText}</span>
       {visible && (
         <Portal>
           <div
             ref={tooltipRef}
-            style={{ position: "absolute", left: coords.left, top: coords.top }}
+            id={tooltipId}
+            role="tooltip"
             className="tooltip"
           >
             {toolText}

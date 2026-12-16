@@ -9,6 +9,8 @@ import { Link } from "react-router-dom";
 
 interface AbilityCardProps {
   name?: string;
+  /** The card title serves as the feature's level-three heading. */
+  featureHeading?: boolean;
   actType?: string;
   accordion?: boolean;
   descriptor: string;
@@ -42,6 +44,7 @@ export function CombatAbilityCard(props: AbilityCardProps) {
 function CardContent({
   combat,
   name,
+  featureHeading,
   effectTiers,
   partialOrLower,
   cast,
@@ -168,7 +171,13 @@ function CardContent({
       data-type={actType}
       data-is-accordion={accordion}
     >
-      {!accordion && <AbilityHeader name={name} actType={actType} />}
+      {!accordion && (
+        <AbilityHeader
+          name={name}
+          actType={actType}
+          featureHeading={featureHeading}
+        />
+      )}
       <div
         className={combat ? "ability__details combat-card" : "power-card__body"}
       >

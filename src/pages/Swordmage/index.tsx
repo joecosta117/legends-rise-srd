@@ -117,7 +117,6 @@ function Swordmage() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -223,9 +222,8 @@ function Swordmage() {
               same realm as you at tier 2, or anywhere at tier 3.
             </p>
 
-            <h3 className="header">Enspell Weapon</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Enspell Weapon"
               actType="Maneuver"
               descriptor="You channel a spell into your blade to unleash as you swing."
@@ -322,7 +320,6 @@ function Swordmage() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Dimensional Enspell</h3>
             <p>
               You can siphon some of your spell energy to travel across the
@@ -346,7 +343,6 @@ function Swordmage() {
             <h2>Chaos Knight</h2>
             <p>You manipulate chaotic magic from your weapon to wreak havoc.</p>
             <h3 className="header">Destructive Enspell (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Destructive Enspell"
               actType="Reaction"
@@ -362,9 +358,8 @@ function Swordmage() {
               You focus on protecting others from harm by channeling abjuration
               magic through your weapon.
             </p>
-            <h3 className="header">Aegis Shield</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Aegis Shield"
               actType="Reaction"
               descriptor="You impose a magical shield to deflect incoming harm against a friend."
@@ -389,9 +384,8 @@ function Swordmage() {
               You specialize in using magical fighting skills to hunt down rogue
               spellcasters and other supernatural threats.
             </p>
-            <h3 className="header">Dimensional Interrupt</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Dimensional Interrupt"
               actType="Reaction"
               descriptor="As you spot an enemy spellcaster using magic, you teleport to disrupt them."
@@ -450,9 +444,8 @@ function Swordmage() {
               . You can take this class talent multiple times.
             </p>
 
-            <h3 className="header">Focused Enspell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Focused Enspell"
               actType="Maneuver"
               descriptor="You maintain concentration on your spell as you channel new magic into your weapon."
@@ -460,9 +453,8 @@ function Swordmage() {
               effect="Focus on a magical ability, then enspell weapon"
             />
 
-            <h3 className="header">Safe Enspell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Safe Enspell"
               actType="Reaction"
               descriptor="You safeguard your allies while channeling destructive magic into your weapon."
@@ -472,9 +464,8 @@ function Swordmage() {
               effect="Choose a number of creatures equal to your proficiency bonus to be unaffected by the triggering spell"
             />
 
-            <h3 className="header">Studious Enspell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Studious Enspell"
               actType="Maneuver"
               descriptor="As you channel your weapon with magic, you survey the battlefield."
@@ -500,9 +491,8 @@ function Swordmage() {
               disrupt the triggering ability.
             </p>
 
-            <h3 className="header">Dimensional Lunge</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Dimensional Lunge"
               actType="Action"
               descriptor="You slash your weapon through a dimensional portal to reach a far enemy."
@@ -549,9 +539,8 @@ function Swordmage() {
               deals.
             </p>
 
-            <h3 className="header">Spell Parry</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Spell Parry"
               actType="Reaction"
               descriptor="You slash through incoming magic, weakening it but also siphoning the magic into your own weapon."
@@ -583,9 +572,8 @@ function Swordmage() {
 
             <h2>Tier 3 Class Talents</h2>
 
-            <h3 className="header">Dimensional Assault</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Dimensional Assault"
               actType="Action"
               descriptor="You flourish your weapon then teleport around the battlefield, striking each foe within sight."

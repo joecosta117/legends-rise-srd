@@ -135,7 +135,6 @@ function LegendaryArchetypes() {
               </li>
             </ul>
             <h4 className="header">Grace of the Heavens (8th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Grace of the Heavens"
               actType="Action"
@@ -342,7 +341,6 @@ function LegendaryArchetypes() {
               </li>
             </ul>
             <h4 className="header">Godly Luck (8th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Godly Luck"
               actType="Free"
@@ -419,7 +417,6 @@ function LegendaryArchetypes() {
               </li>
             </ul>
             <h4 className="header">Aura of Damnation (8th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Aura of Damnation"
               actType="Action"
@@ -707,7 +704,6 @@ function LegendaryArchetypes() {
             <h4 className="header">
               Unleash Primordial Fury (8th-Level Feature)
             </h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Unleash Primordial Fury"
               actType="Action"
@@ -788,7 +784,6 @@ function LegendaryArchetypes() {
             </p>
 
             <h4 className="header">Disappearing Trick (8th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Disappearing Trick"
               actType="Reaction"
@@ -894,7 +889,6 @@ function LegendaryArchetypes() {
               </li>
             </ul>
             <h4 className="header">Dreams of the Green (8th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Dreams of the Green"
               actType="Action"
@@ -1007,7 +1001,6 @@ function LegendaryArchetypes() {
             <h4 className="header">
               Augmented Modular Defense (10th-Level Feature)
             </h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Augmented Modular Defense"
               actType="Reaction"
@@ -1085,7 +1078,6 @@ function LegendaryArchetypes() {
             </p>
 
             <h4 className="header">Execution of Myth (8th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Execution of Myth"
               actType="Action"
@@ -1221,7 +1213,6 @@ function LegendaryArchetypes() {
               rest of the multiverse.
             </p>
             <h3 className="header">Archetype Features</h3>
-            <p>You gain the following features.</p>
             <h4 className="header">Legendary Champion (8th-Level Feature)</h4>
             <p>Choose what type of hero you are: magic or martial.</p>
             <h5>Magic Hero</h5>
@@ -1320,7 +1311,6 @@ function LegendaryArchetypes() {
               when you can leverage your newfound status and resources.
             </p>
             <h4 className="header">Voice of Authority (10th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Voice of Authority"
               actType="Maneuver"
@@ -1677,7 +1667,6 @@ function LegendaryArchetypes() {
             <h4 className="header">
               Blessing of the Divine (10th-Level Feature)
             </h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Blessing of the Divine"
               actType="Action"

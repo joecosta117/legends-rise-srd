@@ -1,4 +1,5 @@
 import "./index.scss";
+import ScrollableTable from "../../components/ScrollableTable";
 import Modifier from "../../components/Modifier";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { Link } from "react-router-dom";
@@ -103,7 +104,7 @@ function Weapons() {
             </span>
           </li>
         </ul>
-        <table>
+        <ScrollableTable label="Weapon types">
           <thead>
             <tr>
               <th>Weapon Type</th>
@@ -174,7 +175,7 @@ function Weapons() {
               <td>Bow, Crossbow, Gun</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
 
         <h3 className="header" style={{ marginTop: "25px" }}>
           Weapon Groups

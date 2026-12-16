@@ -1,4 +1,5 @@
 import "./index.scss";
+import ScrollableTable from "../../components/ScrollableTable";
 import EquipmentHeader from "../../components/EquipmentHeader";
 
 function OtherGoods() {
@@ -15,7 +16,7 @@ function OtherGoods() {
           without spending gold. All other goods unless magical or made out of
           special material are item tier 1.
         </p>
-        <table>
+        <ScrollableTable label="Other goods">
           <thead>
             <tr>
               <th>Item</th>
@@ -71,7 +72,7 @@ function OtherGoods() {
               <td>2</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
       </div>
     </div>
   );

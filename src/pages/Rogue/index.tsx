@@ -119,7 +119,6 @@ function Rogue() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -140,9 +139,8 @@ function Rogue() {
               </li>
             </ul>
 
-            <h3 className="header">Cloak and Dagger</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Cloak and Dagger"
               actType="Action"
               descriptor="After you attack, you safely dart to a better position."
@@ -172,9 +170,8 @@ function Rogue() {
               when using a heavy melee weapon or wearing heavy armor.
             </p>
 
-            <h3 className="header">Cheap Shot</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Cheap Shot"
               actType="Reaction"
               descriptor="You seize the opening your ally creates, striking from the flank before your foe can recover."
@@ -219,7 +216,6 @@ function Rogue() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Slippery</h3>
             <p>
               When a creature gets a failure on an{" "}
@@ -353,9 +349,8 @@ function Rogue() {
               . You can take this class talent multiple times.
             </p>
 
-            <h3 className="header">Feint Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Feint Attack"
               actType="Action"
               descriptor="With a clever trick, you open your foe up for a deadly attack."
@@ -383,9 +378,8 @@ function Rogue() {
               <ToolTip preset="shaken" /> targets.
             </p>
 
-            <h3 className="header">Poisonous Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Poisonous Attack"
               actType="Action"
               descriptor="You quickly coat your weapon in debilitating poison as you strike."
@@ -407,10 +401,9 @@ function Rogue() {
 
             <h2>Tier 2 Class Talents</h2>
             <h3 className="header">Insightful Movement</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> investigator subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Insightful Movement"
               actType="Maneuver"
@@ -470,9 +463,8 @@ function Rogue() {
             </p>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Cunning Precision</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Cunning Precision"
               actType="Reaction"
               descriptor="With near supernatural skill, you turn a fumble into a deadly strike."

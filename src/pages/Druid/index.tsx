@@ -141,7 +141,6 @@ function Druid() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Druid Magic</h3>
             <p>You invoke the elemental powers of nature.</p>
             <ul>
@@ -215,9 +214,8 @@ function Druid() {
               </li>
             </ul>
 
-            <h3 className="header">Shape Terrain</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Shape Terrain"
               actType="Action"
               descriptor="You briefly mold the land to your whims."
@@ -252,7 +250,6 @@ function Druid() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Nature’s Ally</h3>
             <p>
               You and allies in your zone ignore the movement penalties from{" "}
@@ -367,7 +364,6 @@ function Druid() {
             <h2>Shaman</h2>
             <p>You call upon animal spirits to aid you.</p>
             <h3 className="header">Call Spirit Animal (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Call Spirit Animal"
               actType="Action"
@@ -438,7 +434,6 @@ function Druid() {
               into a terrifying beast.
             </p>
             <h3 className="header">Primal Form (1st-Level Feature)</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Primal Form"
               actType="Maneuver"
@@ -499,9 +494,8 @@ function Druid() {
               fire, lightning, physical, or toxic.
             </p>
 
-            <h3 className="header">Elemental Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Elemental Spell"
               actType="Reaction"
               descriptor="You shift the elements of your magic."
@@ -521,9 +515,8 @@ function Druid() {
               multiple times.
             </p>
 
-            <h3 className="header">Grasping Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Grasping Spell"
               actType="Reaction"
               descriptor="Your magic conjures vines that enwrap your foe."
@@ -597,9 +590,8 @@ function Druid() {
               attunement feature.
             </p>
 
-            <h3 className="header">Nature's Shield</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Nature's Shield"
               actType="Reaction"
               descriptor="You ward off an ally from elemental harm."
@@ -621,10 +613,9 @@ function Druid() {
             />
 
             <h3 className="header">Spirit’s Aid</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> shaman subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Spirit's Aid"
               actType="Reaction"
@@ -688,10 +679,9 @@ function Druid() {
 
             <h2>Tier 3 Class Talents</h2>
             <h3 className="header">Elemental Rage</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> elementalist subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Elemental Rage"
               actType="Reaction"
