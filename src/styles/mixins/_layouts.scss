@@ -24,10 +24,6 @@
     text-decoration: none;
   }
 
-  .header {
-    margin-top: 0;
-  }
-
   p, h2, h3, h4 {
     text-align: left;
   }
@@ -67,20 +63,6 @@
 
   ul, ol {
     margin-top: -10px;
-  }
-
-  h2 {
-    background: $softred;
-    color: $textwhite;
-    padding: 5px 10px;
-  }
-  h3.header {
-    background: $bkgdgolddark;
-    padding: 5px 10px;
-  }
-  h4.header {
-    background: $dimgrey;
-    padding: 5px 5px;
   }
 
   .link-button {
@@ -125,6 +107,22 @@
 @mixin class-page-content {
   @include page-content();
   display: grid;
+
+  // Grid item margins add together. Let the heading own the gap after prose.
+  > :is(p, ul, ol):has(+ :is(h2, h3, h4)) {
+    margin-bottom: 0;
+  }
+
+  // Cards and accordions already contribute 16px below their container.
+  > :is(.power-frame, .accordion) {
+    + h2 {
+      margin-top: 8px;
+    }
+
+    + :is(h3, h4) {
+      margin-top: 0;
+    }
+  }
 
   .tab-items {
     display: flex;
