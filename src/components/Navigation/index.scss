@@ -108,6 +108,11 @@
       padding-left: 25px;
       display: block;
 
+      &:only-child {
+        flex-grow: 1;
+        text-align: left;
+      }
+
       @include mq(m) {
         padding-left: 0px;
         padding-top: 15px;
