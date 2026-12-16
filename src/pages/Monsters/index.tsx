@@ -217,8 +217,8 @@ function Monsters() {
               <Monster
                 name="Monster Example"
                 hp="12"
-                evn="14"
-                res="12"
+                evn="12"
+                res="10"
                 pb="2"
                 type="Size and Creature Type"
                 tier="1"
@@ -353,14 +353,7 @@ function Monsters() {
                 On the bottom half of a monster's entry, you'll find any special
                 abilities they have such as passive traits, actions, maneuvers,
                 and reactions. Like heroes, monsters can use basic actions and
-                maneuvers. The symbol{" "}
-                <img className="attack-icon" src={basicAtk} alt="attack icon" />{" "}
-                that appears next to a monster's action indicates the ability is
-                treated as a{" "}
-                <Link className="internal-link" to="/combat-abilities#strike">
-                  strike
-                </Link>
-                .
+                maneuvers.
               </p>
               <p>
                 For boss monsters, they also have boss abilities, which are
