@@ -1,5 +1,8 @@
 import "./index.scss";
-import React, { JSX } from "react";
+import "./card.scss";
+import { AbilityHeader } from "./AbilityHeader";
+import { Flame } from "lucide-react";
+import { JSX } from "react";
 import misfortune from "../../assets/misfortune-icon-v2.png";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
@@ -27,7 +30,17 @@ interface AbilityCardProps {
   effectTiers?: boolean;
 }
 
-const AbilityCard: React.FC<AbilityCardProps> = ({
+function AbilityCard(props: AbilityCardProps) {
+  return <CardContent {...props} />;
+}
+
+// Combat actions share the mechanics but retain their original accordion layout.
+export function CombatAbilityCard(props: AbilityCardProps) {
+  return <CardContent {...props} combat />;
+}
+
+function CardContent({
+  combat,
   name,
   effectTiers,
   partialOrLower,
@@ -48,12 +61,11 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
   failure,
   effect,
   requirement,
-}) => {
-  const transformEffect = (effect: any) => {
+}: AbilityCardProps & { combat?: boolean }) {
+  const transformEffect = (effect: string) => {
     const fortuneRegex = /(\+?\d*)\s*(fortune)/gi;
     const misfortuneRegex = /(\+?\d*)\s*(misfortune)/gi;
 
-    //@ts-ignore
     return effect.split(" ").map((word, index, array) => {
       if (misfortuneRegex.test(word)) {
         return (
@@ -82,214 +94,147 @@ const AbilityCard: React.FC<AbilityCardProps> = ({
     });
   };
 
-  return (
-    <div className="ability" data-type={actType} data-is-accordion={accordion}>
-      {!accordion && (
-        <div className="ability__title">
-          <span className="ability__title__name">{name}</span>
-          <span>{actType}</span>
-        </div>
+  const terms =
+    keywords
+      ?.split(",")
+      .map((term) => term.trim())
+      .filter(Boolean) ?? [];
+  const isEscalation = (term: string) => term.toLowerCase() === "escalation";
+  const escalation = !combat && terms.some(isEscalation);
+  const ordinary = escalation
+    ? terms.filter((term) => !isEscalation(term)).join(", ")
+    : keywords;
+  const frequencyKind = frequency
+    ?.trim()
+    .toLowerCase()
+    .match(/^(at-will|encounter|spell|recharge)\b/)?.[1];
+
+  const formatted = (value: string | JSX.Element) =>
+    typeof value === "string" ? transformEffect(value) : value;
+
+  function outcome(label: string, value?: string | JSX.Element) {
+    if (!value) return null;
+    return (
+      <div>
+        <b data-outcome={label}>
+          {combat && "• "}
+          {label}:
+        </b>{" "}
+        {formatted(value)}
+      </div>
+    );
+  }
+
+  const outcomes = (
+    <>
+      {cast && <b>Ritual Skill Roll</b>}
+      {outcome("Critical", critical)}
+      {outcome("Success", success)}
+      {outcome(cast ? "Partial Success" : "Failure", partial)}
+      {!cast && outcome("Partial or Lower", partialOrLower)}
+      {outcome("Failure", failure)}
+    </>
+  );
+
+  const Metadata = combat ? "p" : "div";
+  const metadata = (frequency || ordinary) && (
+    <Metadata className={combat ? "ability__top" : "power-card__meta"}>
+      {frequency && (
+        <Link
+          className="internal-link power-frequency"
+          data-frequency={frequencyKind}
+          to="/abilities-and-keywords#frequency"
+        >
+          {frequency}
+        </Link>
       )}
-      <div className="ability__details">
-        <p className="ability__descriptor">{descriptor}</p>
-        <p className="ability__top">
-          <b>
-            {frequency && (
-              <Link
-                className="internal-link"
-                to="/abilities-and-keywords#frequency"
-              >
-                {frequency}
-              </Link>
-            )}
-            {frequency && keywords && " | "}
-            {keywords && (
-              <Link
-                className="internal-link"
-                to="/abilities-and-keywords#keywords"
-              >
-                {keywords}
-              </Link>
-            )}
-          </b>
+      {combat && frequency && ordinary && " | "}
+      {ordinary && (
+        <Link
+          className="internal-link power-keywords"
+          to="/abilities-and-keywords#keywords"
+        >
+          {ordinary}
+        </Link>
+      )}
+    </Metadata>
+  );
+
+  return (
+    <div
+      className={
+        combat ? "ability" : accordion ? "power-card" : "power-frame power-card"
+      }
+      data-type={actType}
+      data-is-accordion={accordion}
+    >
+      {!accordion && <AbilityHeader name={name} actType={actType} />}
+      <div
+        className={combat ? "ability__details combat-card" : "power-card__body"}
+      >
+        {!combat && metadata}
+        <p
+          className={combat ? "ability__descriptor" : "power-card__descriptor"}
+        >
+          {descriptor}
         </p>
-        {cast && (
-          <p className="ability__line">
-            <b>Cast:</b> {cast}
-          </p>
-        )}
-        {requirement && (
-          <p className="ability__line">
-            <b>Requirement:</b>{" "}
-            {typeof requirement === "string"
-              ? transformEffect(requirement)
-              : requirement}
-          </p>
-        )}
-        {trigger && (
-          <p className="ability__line">
-            <b>Trigger:</b> {trigger}
-          </p>
-        )}
-        {target && (
-          <p className="ability__line">
-            <b>Target:</b> {target}
-          </p>
-        )}
-        {duration && (
-          <p className="ability__line">
-            <b>Duration:</b> {duration}
-          </p>
-        )}
-        {defense && (
-          <p className="ability__line">
-            <b>Attack vs {defense}</b>
-            {damage ? (
-              <span>
-                <b>:</b>{" "}
-                {typeof damage === "string" ? transformEffect(damage) : damage}
-              </span>
-            ) : (
-              <span></span>
-            )}
-          </p>
-        )}
-        {!cast && !effectTiers && (
-          <div className="ability__degrees-of-success">
-            {critical && (
-              <p>
-                <b>• Critical:</b>{" "}
-                {typeof critical === "string"
-                  ? transformEffect(critical)
-                  : critical}
-              </p>
-            )}
-            {success && (
-              <p>
-                <b>• Success:</b>{" "}
-                {typeof success === "string"
-                  ? transformEffect(success)
-                  : success}
-              </p>
-            )}
-            {partial && (
-              <p>
-                <b>• Failure:</b>{" "}
-                {typeof partial === "string"
-                  ? transformEffect(partial)
-                  : partial}
-              </p>
-            )}
-            {partialOrLower && (
-              <p>
-                <b>• Partial or Lower:</b> {transformEffect(partialOrLower)}
-              </p>
-            )}
-            {failure && (
-              <p>
-                <b>• Failure:</b>{" "}
-                {typeof failure === "string"
-                  ? transformEffect(failure)
-                  : failure}
-              </p>
-            )}
-          </div>
-        )}
-        {effect &&
-          (typeof effect === "string" ? (
-            <div className="ability__line">
-              <b>Effect:</b> {transformEffect(effect)}
-            </div>
-          ) : (
-            <div className="ability__line">
-              <b>Effect:</b> {effect}
-            </div>
-          ))}
-        {!cast && effectTiers && (
-          <div className="ability__degrees-of-success">
-            {critical && (
-              <p>
-                <b>• Critical:</b>{" "}
-                {typeof critical === "string"
-                  ? transformEffect(critical)
-                  : critical}
-              </p>
-            )}
-            {success && (
-              <p>
-                <b>• Success:</b>{" "}
-                {typeof success === "string"
-                  ? transformEffect(success)
-                  : success}
-              </p>
-            )}
-            {partial && (
-              <p>
-                <b>• Failure:</b>{" "}
-                {typeof partial === "string"
-                  ? transformEffect(partial)
-                  : partial}
-              </p>
-            )}
-            {partialOrLower && (
-              <p>
-                <b>• Partial or Lower:</b> {transformEffect(partialOrLower)}
-              </p>
-            )}
-            {failure && (
-              <p>
-                <b>• Failure:</b>{" "}
-                {typeof failure === "string"
-                  ? transformEffect(failure)
-                  : failure}
-              </p>
-            )}
-          </div>
-        )}
+        {combat && metadata}
         {cast && (
           <div>
-            <p>
-              <b>Ritual Skill Roll</b>
-            </p>
-            <ul className="ability__degrees-of-success">
-              {critical && (
-                <p>
-                  <b>• Critical:</b>{" "}
-                  {typeof critical === "string"
-                    ? transformEffect(critical)
-                    : critical}
-                </p>
-              )}
-              {success && (
-                <p>
-                  <b>• Success:</b>{" "}
-                  {typeof success === "string"
-                    ? transformEffect(success)
-                    : success}
-                </p>
-              )}
-              {partial && (
-                <p>
-                  <b>• Partial Success:</b>{" "}
-                  {typeof partial === "string"
-                    ? transformEffect(partial)
-                    : partial}
-                </p>
-              )}
-              {failure && (
-                <p>
-                  <b>• Failure:</b>{" "}
-                  {typeof failure === "string"
-                    ? transformEffect(failure)
-                    : failure}
-                </p>
-              )}
-            </ul>
+            <b>Cast:</b> {cast}
+          </div>
+        )}
+        {requirement && (
+          <div>
+            <b>Requirement:</b> {formatted(requirement)}
+          </div>
+        )}
+        {trigger && (
+          <div>
+            <b>Trigger:</b> {trigger}
+          </div>
+        )}
+        {target && (
+          <div>
+            <b>Target:</b> {target}
+          </div>
+        )}
+        {duration && (
+          <div>
+            <b>Duration:</b> {duration}
+          </div>
+        )}
+        {defense && (
+          <div>
+            <b>
+              Attack vs {defense}
+              {damage && ":"}
+            </b>
+            {damage && <> {formatted(damage)}</>}
+          </div>
+        )}
+        {!cast && !effectTiers && outcomes}
+        {effect && (
+          <div>
+            <b>Effect:</b> {formatted(effect)}
+          </div>
+        )}
+        {(cast || effectTiers) && outcomes}
+        {escalation && (
+          <div className="power-card__footer">
+            <Link
+              className="internal-link"
+              to="/abilities-and-keywords#keywords"
+            >
+              <Flame size={16} aria-hidden="true" />
+              Escalation · Round 3+
+            </Link>
+            <div>Upgrade the attack outcome by one degree.</div>
           </div>
         )}
       </div>
     </div>
   );
-};
+}
 
 export default AbilityCard;

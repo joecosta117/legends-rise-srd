@@ -1,0 +1,132 @@
+.power-card {
+  --power-text: #ededed;
+  --power-muted: #aaa;
+  --power-divider: #484848;
+  --power-keywords: #bbb;
+  --power-critical: #d9c69d;
+  --power-success: #b5cbaa;
+  --power-partial: #d4b58a;
+  --power-failure: #cfaaaa;
+  --power-escalation: #d8b575;
+  --power-reminder: #ded6c8;
+
+  &__body {
+    padding: 8px 10px;
+    color: var(--power-text);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+
+    ul,
+    ol,
+    p {
+      margin-block: 0;
+    }
+    li {
+      margin-bottom: 0;
+    }
+
+    .internal-link {
+      color: inherit;
+      text-decoration: underline solid;
+      text-underline-offset: 2px;
+    }
+
+    .initial-text {
+      text-decoration-style: dotted;
+    }
+    a:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 9px;
+    margin-bottom: 4px;
+    font-size: 14px;
+
+    .power-keywords {
+      color: var(--power-keywords);
+    }
+    .power-frequency {
+      --frequency-bg: #404040;
+      --frequency-text: var(--power-text);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+      background: var(--frequency-bg);
+      color: var(--frequency-text);
+
+      &[data-frequency="at-will"] {
+        --frequency-bg: #304235;
+        --frequency-text: #b7d9b9;
+      }
+      &[data-frequency="encounter"] {
+        --frequency-bg: #493c29;
+        --frequency-text: #ebcc94;
+      }
+      &[data-frequency="spell"] {
+        --frequency-bg: #40364f;
+        --frequency-text: #d9c7ee;
+      }
+      &[data-frequency="recharge"] {
+        --frequency-bg: #303e50;
+        --frequency-text: #b5d1f7;
+      }
+    }
+  }
+
+  &__body &__descriptor {
+    font-style: italic;
+    color: var(--power-muted);
+    font-size: 14px;
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--power-divider);
+  }
+
+  [data-outcome="Critical"] {
+    color: var(--power-critical);
+  }
+  [data-outcome="Success"] {
+    color: var(--power-success);
+  }
+  [data-outcome="Partial Success"],
+  [data-outcome="Partial or Lower"] {
+    color: var(--power-partial);
+  }
+  [data-outcome="Failure"] {
+    color: var(--power-failure);
+  }
+
+  &__footer {
+    margin-top: 6px;
+    border-top: 1px solid var(--power-divider);
+    padding-top: 5px;
+    color: var(--power-reminder);
+    font-size: 14px;
+
+    .internal-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--power-escalation);
+      font-weight: 700;
+    }
+  }
+}
+
+// Preserve the inherited paragraph sizing of the original combat action rows.
+.combat-card {
+  font-size: 14px;
+  .ability__top {
+    font-weight: bold;
+  }
+  [data-outcome] {
+    margin-left: 5px;
+  }
+}

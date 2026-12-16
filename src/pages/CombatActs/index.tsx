@@ -1,5 +1,5 @@
 import "./index.scss";
-import AbilityCard from "../../components/AbilityCard";
+import { CombatAbilityCard as AbilityCard } from "../../components/AbilityCard";
 import { useState, useRef, useLayoutEffect } from "react";
 import Accordion from "../../components/Accordion";
 import { Link } from "react-router-dom";
