@@ -202,9 +202,7 @@ function Classes() {
             </ul>
           }
         />
-        <h3 className="header" style={{ marginTop: "25px" }}>
-          Themes
-        </h3>
+        <h3 className="header">Themes</h3>
         <p>
           Each class grants access to one or more themes, which determine what
           theme talents you can choose at later levels.

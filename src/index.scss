@@ -9,3 +9,69 @@
 h1 {
   font-size: 2.5em;
 }
+
+// Keep the rulebook hierarchy out of the landing page and embedded components.
+:where(#page-content) :is(h1, h2, h3, h4):not(
+  .homepage *, .accordion *, .monster *, .power-frame *, .ability *
+) {
+  text-align: left;
+  color: $textwhite;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 4.5rem;
+
+  &:is(h1) {
+    margin-block: 16px 12px;
+    border-bottom: 2px solid $heading-gold;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  &:is(h2) {
+    margin-block: 24px 10px;
+    border-bottom: 2px solid $softred;
+  }
+
+  &:is(h3) {
+    margin-block: 16px 6px;
+    color: $heading-gold;
+  }
+
+  &:is(h4) {
+    margin-block: 12px 4px;
+    letter-spacing: 0.025em;
+  }
+
+  // Consecutive headings use the preceding heading's bottom margin.
+  + :is(h2, h3, h4) {
+    margin-top: 0;
+  }
+
+  + :is(ul, ol) {
+    margin-top: 0;
+  }
+}
+
+// Existing headings embedded in accordions and stat blocks retain their fills.
+:where(#page-content) :is(.accordion, .monster, .power-frame, .ability) {
+  .header {
+    margin-top: 0;
+  }
+
+  h2 {
+    background: $softred;
+    color: $textwhite;
+    padding: 5px 10px;
+  }
+
+  h3.header {
+    background: $bkgdgolddark;
+    padding: 5px 10px;
+  }
+
+  h4.header {
+    background: $dimgrey;
+    padding: 5px;
+  }
+}
