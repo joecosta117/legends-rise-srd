@@ -41,13 +41,13 @@ function SkillRules() {
               </span>
             </a>
           </li>
-          <li>
+          {/* <li>
             <a href="#tempt-fate">
               <span>
                 <b>Tempt Fate</b>
               </span>
             </a>
-          </li>
+          </li> */}
           <li>
             <a href="#group-rolls">
               <span>
@@ -72,7 +72,7 @@ function SkillRules() {
         </ul>
 
         <h2 id="making-skill-rolls">Making Skill Rolls</h2>
-        <b style={{ textAlign: "left" }}>1d20 + Experience vs TN 12</b>
+        <b style={{ textAlign: "left" }}>1d20 + Experience vs TN 10</b>
         <p>Follow the below three steps for every skill roll.</p>
         <h3 className="header">Step 1: GM Sets the Skill Difficulty</h3>
         <p>
@@ -207,18 +207,18 @@ function SkillRules() {
         <ul>
           <li>
             <span>
-              <b>Success (17+): </b> You achieve your goal.
+              <b>Success (15+): </b> You achieve your goal.
             </span>
           </li>
           <li>
             <span>
-              <b>Partial Success (12-16): </b> You achieve your goal, but with a
+              <b>Partial Success (10-14): </b> You achieve your goal, but with a
               consequence or complication.
             </span>
           </li>
           <li>
             <span>
-              <b>Failure (11 or Lower): </b> You do not achieve your goal.
+              <b>Failure (9 or Lower): </b> You do not achieve your goal.
             </span>
           </li>
         </ul>
@@ -252,19 +252,19 @@ function SkillRules() {
           </thead>
           <tbody>
             <tr>
-              <td>17+</td>
+              <td>15+</td>
               <td>Critical Success</td>
               <td>Success</td>
               <td>Partial Success</td>
             </tr>
             <tr>
-              <td>12-16</td>
+              <td>10-14</td>
               <td>Success</td>
               <td>Partial Success</td>
               <td>Failure</td>
             </tr>
             <tr>
-              <td>11 or Lower</td>
+              <td>9 or Lower</td>
               <td>Partial Success</td>
               <td>Failure</td>
               <td>Critical Failure</td>
@@ -293,8 +293,7 @@ function SkillRules() {
           <li>
             <span>
               <b>Momentum: </b>Gain a <Modifier type="f" /> on the next related
-              roll, give an ally a bonus, or even increase the momentum die by
-              1.
+              roll or give an ally a bonus.
             </span>
           </li>
           <li>
@@ -518,34 +517,13 @@ function SkillRules() {
         </ul>
         <p>Only one person can assist another at a time.</p> */}
 
-        <h2 id="tempt-fate">Tempt Fate</h2>
+        {/* <h2 id="tempt-fate">Tempt Fate</h2>
         <p>
           When a hero makes a skill roll, they can decide to <b>tempt fate</b>{" "}
           by taking an extra complication to upgrade the roll result. The GM
           usually decides the consequence, which happens regardless of the skill
           roll’s outcome.
-        </p>
-        {/* <p>Common complications include:</p>
-        <ul>
-          <li>
-            <span>
-              Collateral damage, as in you or someone else takes unintended
-              damage, usually equal to the creature’s proficiency bonus.
-            </span>
-          </li>
-          <li>
-            <span>
-              Sacrifice a number of gold equal to your proficiency bonus, or an
-              item
-            </span>
-          </li>
-          <li>
-            <span>Betray an ally or anger someone</span>
-          </li>
-          <li>
-            <span>Start a negative countdown, or increase an existing one</span>
-          </li>
-        </ul> */}
+        </p> 
         <p>
           Tempt fate is always a choice that you can willingly reject or suggest
           an alteration that would make you consider taking it. The GM has the
@@ -587,7 +565,7 @@ function SkillRules() {
               </i>
             </span>
           </li>
-        </ul>
+        </ul> */}
 
         <h2 id="group-rolls">Group Rolls</h2>
         <p>

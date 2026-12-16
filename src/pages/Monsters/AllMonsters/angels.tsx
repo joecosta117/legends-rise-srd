@@ -14,7 +14,7 @@ const AngelMonsters = [
       "Lantern angels are the most basic of celestials and appear as small balls of warm light. When provoked, they glow angrily before shooting beams of holy light. Lantern angels serve as watchers and caretakers of mortals, and often act as a guide to the devout.",
     tactics: (
       <span>
-        Latnern angels prefer to fight afar from heroes to use{" "}
+        Lantern angels prefer to fight at range from the heroes to use{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
@@ -25,9 +25,9 @@ const AngelMonsters = [
       <Monster
         name="Lantern Angel"
         hp="4"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Small Angel"
@@ -77,16 +77,16 @@ const AngelMonsters = [
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
-        .
+        . They use healing touch when an injured ally is nearby and eligible.
       </span>
     ),
     statBlock: (
       <Monster
         name="Unicorn"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Large Angel Beast"
@@ -130,16 +130,16 @@ const AngelMonsters = [
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
-        .
+        . They use their superior flying speed to reposition as needed.
       </span>
     ),
     statBlock: (
       <Monster
         name="Pegasus"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Large Angel Beast"
@@ -182,9 +182,9 @@ const AngelMonsters = [
       <Monster
         name="Young Celestial Dragon"
         hp="24"
-        evn="15"
+        evn="13"
         mgt="15"
-        res="13"
+        res="11"
         pb="2"
         type="Large Angel Dragon"
         tier="1"
@@ -218,7 +218,7 @@ const AngelMonsters = [
                 >
                   temporary hit points
                 </Link>
-                , the amount increases by 1.
+                , the amount increases by 2.
               </span>
             ),
           },
@@ -271,9 +271,9 @@ const AngelMonsters = [
       <Monster
         name="Adult Celestial Dragon"
         hp="180"
-        evn="17"
+        evn="15"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Huge Angel Dragon"
         tier="2"
@@ -292,7 +292,7 @@ const AngelMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -336,11 +336,12 @@ const AngelMonsters = [
         ]}
         reactions={[
           {
-            name: "Angelic Matyr",
-            trigger: "The dragon sees a creatue take damage within 1 zone",
+            name: "Angelic Martyr",
+            trigger:
+              "The dragon sees another creature take damage within 1 zone",
             keywords: "magical, range",
             effect:
-              "The triggering damage is halved, and the dragon takes half of the original damage, which can't be reduced in anyway.",
+              "The triggering damage is halved, and the dragon takes direct damage equal to half the original damage.",
           },
         ]}
         bossActions={[
@@ -426,9 +427,9 @@ const AngelMonsters = [
       <Monster
         name="Ancient Celestial Dragon"
         hp="324"
-        evn="19"
+        evn="17"
         mgt="19"
-        res="17"
+        res="15"
         pb="6"
         type="Colossal Angel Dragon"
         tier="3"
@@ -447,7 +448,7 @@ const AngelMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -516,11 +517,12 @@ const AngelMonsters = [
         ]}
         reactions={[
           {
-            name: "Angelic Matyr",
-            trigger: "The dragon sees a creatue take damage within 1 zone",
+            name: "Angelic Martyr",
+            trigger:
+              "The dragon sees another creature take damage within 1 zone",
             keywords: "magical, range",
             effect:
-              "The triggering damage is halved, and the dragon takes half of the original damage, which can't be reduced in anyway.",
+              "The triggering damage is halved, and the dragon takes direct damage equal to half the original damage.",
           },
         ]}
         bossActions={[
@@ -599,9 +601,9 @@ const AngelMonsters = [
       <Monster
         name="Angel Guardian"
         hp="30"
-        evn="17"
+        evn="15"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         vision="night"
         type="Large Angel"
@@ -676,9 +678,9 @@ const AngelMonsters = [
       <Monster
         name="Angel Avenger"
         hp="30"
-        evn="15"
+        evn="13"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         vision="night"
         type="Large Angel"
@@ -735,7 +737,7 @@ const AngelMonsters = [
               "Scene ends or until the angel avenger uses this ability on another creature",
             effect: (
               <span>
-                Angel guardian{" "}
+                Angel avenger{" "}
                 <Link
                   className="internal-link"
                   to="/rules/combat#special-movement"
@@ -758,20 +760,20 @@ const AngelMonsters = [
     role: "Disabler",
     threat: "Standard",
     description:
-      "Angel invokers are the mages of the upper realms, and specialize in using holy magic to debilitate and imprison evil. Standing over 10 feet tall, angel avengers have majestic white feathered wings and are clad in light armor covering their humanoid form.",
+      "Angel invokers are the mages of the upper realms, and specialize in using holy magic to debilitate and imprison evil. Standing over 10 feet tall, angel invokers have majestic white feathered wings and are clad in light armor covering their humanoid form.",
     tactics: (
       <span>
-        Angel invokers prefer to fight afar the heroes to use holy chains and
-        mark an enemy with sigil of punishment.
+        Angel invokers prefer to fight at range from the heroes to use holy
+        chains and mark an enemy with sigil of punishment.
       </span>
     ),
     statBlock: (
       <Monster
         name="Angel Invoker"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         vision="night"
         type="Large Angel"
@@ -827,6 +829,7 @@ const AngelMonsters = [
         maneuvers={[
           {
             name: "Sigil of Punishment",
+            keywords: "magical, range",
             target: "1 creature within 1 zone",
             duration:
               "Scene ends or until the angel invoker uses this ability on another creature",
@@ -836,7 +839,8 @@ const AngelMonsters = [
                 <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
-                and when they deal damage, they take 2 holy damage.
+                and whenever they use an ability that deals damage, they take 2
+                holy damage, regardless of the number of targets damaged.
               </span>
             ),
           },
@@ -851,24 +855,24 @@ const AngelMonsters = [
     role: "",
     threat: "Minion",
     description:
-      "Angel high guard are powerful warriors of the heavens that typically protect archangels and other important members of the heavenly courts.  Standing over 10 feet tall, angel high guards have majestic white feathered wings and are clad in beautiful plate armor covering their humanoid form.",
+      "Angel high guards are powerful warriors of the heavens that typically protect archangels and other important members of the heavenly courts.  Standing over 10 feet tall, angel high guards have majestic white feathered wings and are clad in beautiful plate armor covering their humanoid form.",
     tactics: (
       <span>
-        Angel high guards prefer to fight near the heroes to use holy spear and
-        use{" "}
+        Angel high guards prefer to fight near the heroes to strike and use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as maneuvers to keep foes away from the angel's protectee.
+        as maneuvers to keep foes away from the angel's protectee. They use
+        sacred blast against distant foes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Angel High Guard"
         hp="6"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         vision="night"
         type="Large Angel"
@@ -884,8 +888,8 @@ const AngelMonsters = [
             name: "Angelic Mark",
             description: (
               <span>
-                On a successful strike, target is taunted (overcome ends) by all
-                angel high guards in a minion group.
+                On a successful strike, the target is taunted (overcome ends) by
+                all angel high guards participating in the strike.
               </span>
             ),
           },
@@ -934,9 +938,9 @@ const AngelMonsters = [
       <Monster
         name="Archangel"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Huge Angel"
         tier="3"
@@ -955,7 +959,7 @@ const AngelMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1000,8 +1004,8 @@ const AngelMonsters = [
             effect: (
               <span>
                 Archangel uses strike, but deals 9 additional damage, and on a
-                success, the target is banished to their home realm (turn ends),
-                or banished (overcome ends) on a critical success.
+                success, the target is banished to their home realm (next turn
+                ends), or banished (overcome ends) on a critical success.
               </span>
             ),
           },
@@ -1050,7 +1054,7 @@ const AngelMonsters = [
             name: "Seals of Condemnation",
             round: "5",
             keywords: "magical, range",
-            target: "3 zones within 5 zones",
+            target: "All creatures in 3 zones within 5 zones",
             defense: "Spirit",
             damage: "16 holy damage",
           },

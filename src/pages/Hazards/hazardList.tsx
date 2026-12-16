@@ -60,8 +60,10 @@ const HazardList = [
             damage: "2 lightning damage",
             success: (
               <span>
-                Make this same attack roll against another creature within 3
-                zones of the original target, and the lightning stops
+                Choose another creature within 3 zones of the original target,
+                if there is one. Compare the original attack roll against that
+                creature's Guard, dealing 2 lightning damage as normal. The
+                lightning doesn't chain again.
               </span>
             ),
           },
@@ -92,14 +94,15 @@ const HazardList = [
             damage: "6 arcane damage",
             critical: (
               <span>
-                Same as a success, but the target is in the astral realm for the
-                scene (overcome ends)
+                Same as a success, but the target remains in the astral realm
+                for the scene (overcome ends).
               </span>
             ),
             success: (
               <span>
-                Target is teleported to the astral realm, but reappears at the
-                end of their next turn.
+                The target is teleported to the astral realm (next turn ends).
+                When this effect ends, the target returns to an unoccupied space
+                in the zone they left.
               </span>
             ),
           },
@@ -112,7 +115,7 @@ const HazardList = [
     tier: "2",
     threat: "Standard",
     description:
-      "Temporal fluxes is a rare and enigmatic phenomenon that disrupts the flow of time itself. These fluxes can occur in areas of intense magical energy or where powerful temporal magic has been used.",
+      "Temporal fluxes are rare and enigmatic phenomena that disrupt the flow of time itself. These fluxes can occur in areas of intense magical energy or where powerful temporal magic has been used.",
     statBlock: (
       <Hazard
         name="Temporal Flux"
@@ -238,9 +241,10 @@ const HazardList = [
         actions={[
           {
             // basic: true,
-            name: "Grasp of the Dead",
+            name: "Raise Guardians",
             keywords: "magical",
-            effect: "The hazard summons two ghost warriors within 1 zone",
+            effect:
+              "The hazard summons up to 4 ghostly warriors within 1 zone, to a maximum of 5 active ghostly warriors summoned by this hazard. When the hazard is overcome, all ghostly warriors summoned by it disappear.",
           },
         ]}
       />
@@ -249,9 +253,9 @@ const HazardList = [
       <Monster
         name="Ghostly Warrior"
         hp="4"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Medium Undead"
         tier="2"
@@ -261,7 +265,7 @@ const HazardList = [
         basicMelee="2 necrotic"
         speeds={
           <span>
-            flying 1,{" "}
+            fly 1,{" "}
             <Link className="internal-link" to="/rules/combat#special-movement">
               phasing
             </Link>
@@ -328,7 +332,7 @@ const HazardList = [
     tier: "1",
     threat: "Standard",
     description:
-      "Sporespawn fungi are a fungal colony that releases toxic spores that poison the living. These dangerous fungus are found in the night lands or deep within caves.",
+      "Sporespawn fungi form colonies that release toxic spores that poison the living. These dangerous fungi are found in the night lands or deep within caves.",
     statBlock: (
       <Hazard
         name="Sporespawn Fungus"
@@ -525,11 +529,11 @@ const HazardList = [
     tier: "2",
     threat: "Standard",
     description:
-      "Clockwork turrets are ancient automated turret that scan for movement and fire a bolt of arcane energy at any creature that comes within range. These mechanical guardians are often found in the ruins of long-lost civilizations or in the service of powerful artificers.",
+      "Clockwork turrets are ancient automated turrets that scan for movement and fire a bolt of arcane energy at any creature that comes within range. These mechanical guardians are often found in the ruins of long-lost civilizations or in the service of powerful artificers.",
     statBlock: (
       <Hazard
         name="Clockwork Turret"
-        countdown="d8"
+        countdown="d4"
         tier="2"
         threat="Standard"
         consequence="4 arcane damage"
@@ -538,7 +542,7 @@ const HazardList = [
             // basic: true,
             name: "Dual Fire",
             keywords: "magical, range",
-            target: <span>2 creature within 3 zones</span>,
+            target: <span>Up to 2 creatures within 3 zones</span>,
             defense: "Spirit",
             damage: "4 arcane damage",
           },
@@ -551,7 +555,7 @@ const HazardList = [
     tier: "1",
     threat: "Standard",
     description:
-      "Raging fires burning fields of fire that consume everything in their path. These infernos can erupt spontaneously in dry conditions or be summoned by powerful fire magic. They are a constant threat to nearby settlements and travelers.",
+      "Raging fires are vast infernos that consume everything in their path. These infernos can erupt spontaneously in dry conditions or be summoned by powerful fire magic. They are a constant threat to nearby settlements and travelers.",
     statBlock: (
       <Hazard
         name="Raging Fire"
@@ -588,7 +592,7 @@ const HazardList = [
     tier: "3",
     threat: "Standard",
     description:
-      "Doom Eclipses are phenomenon where the sun is blotted out by a dark celestial body, plunging the world into unnatural darkness. This eerie event can cause widespread panic and despair, as it heralds the arrival of dark omens and ill tidings. During a doom eclipse, the sky is shrouded in an ominous gloom, and the air crackles with malevolent energy.",
+      "Doom eclipses are phenomena where the sun is blotted out by a dark celestial body, plunging the world into unnatural darkness. This eerie event can cause widespread panic and despair, as it heralds the arrival of dark omens and ill tidings. During a doom eclipse, the sky is shrouded in an ominous gloom, and the air crackles with malevolent energy.",
     statBlock: (
       <Hazard
         name="Doom Eclipse"

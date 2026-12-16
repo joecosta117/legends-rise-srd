@@ -264,7 +264,7 @@ function Adventuring() {
           <li>
             <span>Regain expended recoveries</span>
           </li>
-          <li>
+          {/* <li>
             <span>
               Reset the{" "}
               <Link className="internal-link" to="/rules/combat#momentum">
@@ -272,7 +272,7 @@ function Adventuring() {
               </Link>{" "}
               to 0
             </span>
-          </li>
+          </li> */}
         </ul>
         <p>
           For example, in The Lord of the Rings, the Fellowship’s journey from

@@ -11,10 +11,10 @@ const MonstrosityMonsters = [
     role: "Disabler",
     threat: "Major",
     description:
-      "Basilisks are giant, magical snakes whose gaze can paralyze their victims before eating them. These terrifying monstrosities have ended the lives of many overly brazen adventurers that underestimate the dangerous monster.",
+      "Basilisks are giant, magical snakes whose gaze can petrify their victims before eating them. These terrifying monstrosities have ended the lives of many overly brazen adventurers that underestimate the dangerous monster.",
     tactics: (
       <span>
-        Basilisks prefer to fight near heroes to use venemous bite, and uses
+        Basilisks prefer to fight near heroes to use venomous bite, and use
         paralyzing gaze every turn.
       </span>
     ),
@@ -22,9 +22,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Basilisk"
         hp="20"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -46,7 +46,7 @@ const MonstrosityMonsters = [
         actions={[
           {
             // basic: true,
-            name: "Venemous Bite",
+            name: "Venomous Bite",
             keywords: "melee, weapon",
             target: (
               <span>
@@ -88,9 +88,11 @@ const MonstrosityMonsters = [
             ),
             effect: (
               <span>
-                When a creature fails an overcome roll against this effect, then
-                they become permanently petrified. A paralyzed creature can
-                doused in fresh basilisk blood to be restored to normal.
+                When a creature fails an overcome roll to end the dazed
+                condition inflicted by Paralyzing Gaze, they become permanently
+                petrified, transforming into stone and unable to act. A
+                petrified creature can be doused in fresh basilisk blood to be
+                restored to normal.
               </span>
             ),
           },
@@ -127,16 +129,16 @@ const MonstrosityMonsters = [
     tactics: (
       <span>
         Medusas prefer to fight close enough to heroes for them to be in range
-        of petrifying gaze and each turn uses petrifying glance.
+        of petrifying gaze and each turn use petrifying glance.
       </span>
     ),
     statBlock: (
       <Monster
         name="Medusa"
         hp="60"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -144,6 +146,7 @@ const MonstrosityMonsters = [
         role="Disabler"
         resistances="toxic"
         basicMelee="5 physical"
+        basicRanged="4 physical (3 zones)"
         traits={[
           {
             name: "Boss Monster",
@@ -152,7 +155,7 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -161,9 +164,9 @@ const MonstrosityMonsters = [
             name: "Petrifying Gaze",
             description: (
               <span>
-                When a creature enters or starts their turn in the medusa's
-                zone, the medusa can use petrifying glance at them as a free
-                action.
+                Once per turn, when a creature enters or starts their turn in
+                the medusa's zone, the medusa can use Petrifying Glance against
+                that creature as a free action.
               </span>
             ),
           },
@@ -197,7 +200,7 @@ const MonstrosityMonsters = [
             // basic: true,
             name: "Poison Bow",
             keywords: "range, weapon",
-            target: <span>1 creatue within 3 zones</span>,
+            target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "4 physical damage",
             success: (
@@ -229,9 +232,11 @@ const MonstrosityMonsters = [
             ),
             effect: (
               <span>
-                When a creature fails an overcome roll against this effect, then
-                they become permanently petrified. A petrified creature can
-                doused in fresh medusa blood to be restored to normal.
+                When a creature fails an overcome roll to end the dazed
+                condition inflicted by Petrifying Glance, they become
+                permanently petrified, transforming into stone and unable to
+                act. A petrified creature can be doused in fresh medusa blood to
+                be restored to normal.
               </span>
             ),
           },
@@ -266,7 +271,7 @@ const MonstrosityMonsters = [
             round: "5",
             duration: "Scene ends",
             effect:
-              "Petrifying gaze extends to any creature that starts in or enters anywhere within 1 zone of the medusa",
+              "Petrifying Gaze now triggers when a creature enters or starts their turn within 1 zone of the medusa.",
           },
         ]}
       />
@@ -275,9 +280,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Animated Statue"
         hp="2"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Construct"
         tier="1"
@@ -309,9 +314,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Harpy"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -336,13 +341,14 @@ const MonstrosityMonsters = [
             ),
             success: (
               <span>
-                Target can't use hostile abilities against the harpy (turn
-                ends), but this effect ends early if the harpy uses a hostile
-                ability against the target.
+                The target is pulled up to 1 zone toward the harpy and can't use
+                hostile abilities against the harpy (next turn ends). The effect
+                preventing hostile abilities ends early if the harpy uses a
+                hostile ability against the target.
               </span>
             ),
             critical:
-              "Same as a success, but the effect lasts for the scene (overcome ends)",
+              "Same as a success, but the target can't use hostile abilities against the harpy (overcome ends)",
           },
         ]}
       />
@@ -355,7 +361,7 @@ const MonstrosityMonsters = [
     role: "Bruiser",
     threat: "Boss",
     description:
-      "Chimeras are magical abominations created as arcane experiments by fusing a lion, young dragon, and goat together into one body. Although the fusion works, the chimera's mind is filled with endless anger as multiple minds fight for control while raging at their predictiment.",
+      "Chimeras are magical abominations created as arcane experiments by fusing a lion, young dragon, and goat together into one body. Although the fusion works, the chimera's mind is filled with endless anger as multiple minds fight for control while raging at their predicament.",
     tactics: (
       <span>
         Chimeras prefer to fight close enough to heroes for them to use dragon
@@ -374,9 +380,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Chimera"
         hp="72"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -393,7 +399,7 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -480,7 +486,7 @@ const MonstrosityMonsters = [
     role: "Bruiser",
     threat: "Standard",
     description:
-      "Spiderlings are a horrifying creatures that resemble a humanoid top half with a spider bottom half. They are cursed creatures that hate mortals and actively hunt those that live an uncursed life. Some spiderlings shun their anger and form small communities deep in the nightlands to mind their own business.",
+      "Spiderlings are horrifying creatures that resemble a humanoid top half with a spider bottom half. They are cursed creatures that hate mortals and actively hunt those that live an uncursed life. Some spiderlings shun their anger and form small communities deep in the nightlands to mind their own business.",
     tactics: (
       <span>
         Spiderlings prefer to fight near heroes to{" "}
@@ -494,9 +500,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Spiderling"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -533,7 +539,7 @@ const MonstrosityMonsters = [
     role: "Skirmisher",
     threat: "Standard",
     description:
-      "Griffons are regal beasts that resemble a cross between an eagle and lion. Griffons are terrifying hunters and quick to anger if disrepected.",
+      "Griffons are regal beasts that resemble a cross between an eagle and lion. Griffons are terrifying hunters and quick to anger if disrespected.",
     tactics: (
       <span>
         Griffons prefer to fight near heroes to use{" "}
@@ -551,9 +557,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Griffon"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -605,9 +611,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Minotaur Exile"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -645,11 +651,8 @@ const MonstrosityMonsters = [
       "Hydras are legendary monsters known for their many heads and being nearly impossible to kill. Hydras are often used by powerful entities as guardians to ancient sites much like a human would have a guard dog.",
     tactics: (
       <span>
-        Hydras prefer to fight close enough to heroes for them to be in range of{" "}
-        <Link className="internal-link" to="/combat-abilities#strike">
-          strike
-        </Link>{" "}
-        and each turn use{" "}
+        Hydras prefer to fight close enough to heroes to use frenzy, and each
+        turn use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -660,9 +663,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Hydra"
         hp="72"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Huge Monstrosity"
         tier="1"
@@ -678,7 +681,7 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -687,11 +690,14 @@ const MonstrosityMonsters = [
             name: "Hydra Regeneration",
             description: (
               <span>
-                Hydra has <ToolTip preset="regen" /> 3. When the hydra takes
-                fire or toxic damage, then their regeneration doesn't work on
-                their next turn. When the hydra takes 5 or more damage in a
-                single turn, one of its heads dies. When the hydra regenerates,
-                it regrows up to two heads if any heads are dead.
+                The hydra begins each encounter with five heads and has{" "}
+                <ToolTip preset="regen" /> 3. When the hydra takes fire or toxic
+                damage, its regeneration doesn't work on its next turn. When the
+                hydra takes 5 or more damage in a single turn, it loses one head
+                if it has any remaining. When the hydra regenerates, if it has
+                lost at least one head since it last regenerated (or since the
+                encounter began if it has not regenerated yet), it grows two
+                heads. There is no maximum number of heads.
               </span>
             ),
           },
@@ -703,11 +709,11 @@ const MonstrosityMonsters = [
             keywords: "melee, weapon",
             target: (
               <span>
-                1{" "}
+                1 different{" "}
                 <Link className="internal-link" to="/rules/combat#engaged">
                   engaged
                 </Link>{" "}
-                creature for each head
+                creature per remaining head
               </span>
             ),
             defense: "Guard",
@@ -766,9 +772,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Serpentfolk Whisper"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         resistances="toxic"
         pb="2"
         type="Medium Monstrosity"
@@ -819,7 +825,9 @@ const MonstrosityMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , or use a tier 0 battle spell against their closest ally.
+                , or use a tier 0 battle spell against their closest ally. If
+                the target has no reaction available or cannot attack an ally,
+                they instead take 2 additional psychic damage.
               </span>
             ),
           },
@@ -838,16 +846,16 @@ const MonstrosityMonsters = [
     tactics: (
       <span>
         Serpentfolk priests prefer to fight near heroes to use profane bite, and
-        always uses serpent's blessing.
+        always use serpent's blessing.
       </span>
     ),
     statBlock: (
       <Monster
         name="Serpentfolk Priest"
-        hp="10"
-        evn="12"
+        hp="20"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -910,7 +918,7 @@ const MonstrosityMonsters = [
     tactics: (
       <span>
         Serpentfolk abominations prefer to fight near heroes to use poison
-        scimitar and constrict, and uses{" "}
+        scimitar and constrict, and use{" "}
         <Link className="internal-link" to="/combat-abilities#taunt">
           taunt
         </Link>{" "}
@@ -920,10 +928,10 @@ const MonstrosityMonsters = [
     statBlock: (
       <Monster
         name="Serpentfolk Abomination"
-        hp="20"
-        evn="14"
+        hp="24"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -988,7 +996,7 @@ const MonstrosityMonsters = [
             damage: "4 physical damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions#hindered">
+                <Link className="internal-link" to="/conditions#seized">
                   seized
                 </Link>{" "}
                 (overcome ends) and the serpentfolk abomination can only have
@@ -1010,7 +1018,8 @@ const MonstrosityMonsters = [
       "Quick, shape-shifting predator cursed by the moon, wererats bite their foes with cunning fury and unnatural resilience.",
     tactics: (
       <span>
-        Wererats will rush the heroes to use cursed bite and{" "}
+        Wererats use shapechange if they aren't already in rat form, then rush
+        the heroes to use cursed bite and{" "}
         <Link className="internal-link" to="/combat-abilities#move">
           move
         </Link>{" "}
@@ -1020,10 +1029,10 @@ const MonstrosityMonsters = [
     statBlock: (
       <Monster
         name="Wererat"
-        hp="12"
-        evn="14"
+        hp="10"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Monstrosity"
         tier="1"
@@ -1049,7 +1058,7 @@ const MonstrosityMonsters = [
             defense: "Guard",
             damage: "4 physical damage",
             success:
-              "Target becomes cursed with lycanthropy (safe rest ends). If reduced to 0 hit points, then the target must make an overcome roll. On a failure, they transform into a wererat under the GM's control and heal equal to their shaken value. On a success, they become immune to the curse until after a safe rest.",
+              "Target becomes cursed with lycanthropy (safe rest ends). If the target is reduced to 0 hit points while cursed with lycanthropy, they must make an overcome roll. On a failure, they transform into a wererat under the GM's control and heal equal to their shaken value. On a success, they become immune to the curse until after a safe rest.",
           },
         ]}
         maneuvers={[
@@ -1071,10 +1080,11 @@ const MonstrosityMonsters = [
     role: "Bruiser",
     threat: "Major",
     description:
-      "Savage, shape-shifting predator cursed by the moon, werewolves tears through foes with primal fury and unnatural resilience.",
+      "Savage, shape-shifting predator cursed by the moon, werewolves tear through foes with primal fury and unnatural resilience.",
     tactics: (
       <span>
-        Werewolves will rush the heroes to use cursed bite and{" "}
+        Werewolves use shapechange if they aren't already in wolf form, then
+        rush the heroes to use cursed bite and{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -1085,9 +1095,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Werewolf"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Monstrosity"
         tier="1"
@@ -1097,6 +1107,16 @@ const MonstrosityMonsters = [
         basicMelee="4 physical"
         basicRanged="2 physical (3 zones)"
         traits={[
+          {
+            name: "Major Monster",
+            description: (
+              <span>
+                Major monsters get two turns per round, but can't take these
+                turns in a row. Major monsters also deal half damage on a failed
+                attack roll.
+              </span>
+            ),
+          },
           {
             name: "Pack Tactics",
             description:
@@ -1120,7 +1140,7 @@ const MonstrosityMonsters = [
             defense: "Guard",
             damage: "4 physical damage",
             success:
-              "Target becomes cursed with lycanthropy (safe rest ends). If reduced to 0 hit points, then the target must make an overcome roll. On a failure, they transform into a werewolf under the GM's control and heal equal to their shaken value. On a success, they become immune to the curse until after a safe rest.",
+              "Target becomes cursed with lycanthropy (safe rest ends). If the target is reduced to 0 hit points while cursed with lycanthropy, they must make an overcome roll. On a failure, they transform into a werewolf under the GM's control and heal equal to their shaken value. On a success, they become immune to the curse until after a safe rest.",
           },
         ]}
         maneuvers={[
@@ -1142,10 +1162,11 @@ const MonstrosityMonsters = [
     role: "Bruiser",
     threat: "Boss",
     description:
-      "Savage, shape-shifting predator cursed by the moon, werewolves tears through foes with primal fury and unnatural resilience. The alpha werewolf is the fierce leader of a pack of werewolves, and is the most powerful of them all.",
+      "Savage, shape-shifting predator cursed by the moon, werewolves tear through foes with primal fury and unnatural resilience. The alpha werewolf is the fierce leader of a pack of werewolves, and is the most powerful of them all.",
     tactics: (
       <span>
-        The alpha werewolf will rush the heroes to use cursed bite and{" "}
+        The alpha werewolf uses shapechange if not already in wolf form, then
+        rushes the heroes to use cursed bite and{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -1156,9 +1177,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Alpha Werewolf"
         hp="72"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Monstrosity"
         tier="1"
@@ -1175,7 +1196,7 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1203,7 +1224,7 @@ const MonstrosityMonsters = [
             defense: "Guard",
             damage: "6 physical damage",
             success:
-              "Target becomes cursed with lycanthropy (safe rest ends). If reduced to 0 hit points, then the target must make an overcome roll. On a failure, they transform into a werewolf under the GM's control and heal equal to their shaken value. On a success, they become immune to the curse until after a safe rest.",
+              "Target becomes cursed with lycanthropy (safe rest ends). If the target is reduced to 0 hit points while cursed with lycanthropy, they must make an overcome roll. On a failure, they transform into a werewolf under the GM's control and heal equal to their shaken value. On a success, they become immune to the curse until after a safe rest.",
           },
         ]}
         maneuvers={[
@@ -1262,9 +1283,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Lesser Werewolf"
         hp="2"
-        evn="14"
+        evn="12"
         mgt="17"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -1282,7 +1303,7 @@ const MonstrosityMonsters = [
     role: "Bruiser",
     threat: "Boss",
     description:
-      "Cave worms are colossal worms that burrow through the earth and leaving behind massive tracts of tunnels. Most travelers rarely see cave worms but the tremors from their incoming arrival is a fear many share.",
+      "Cave worms are colossal worms that burrow through the earth, leaving behind massive tracts of tunnels. Most travelers rarely see cave worms but the tremors from their incoming arrival is a fear many share.",
     tactics: (
       <span>
         Cave worms prefer to fight close enough to heroes to use bite and each
@@ -1297,9 +1318,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Cave Worm"
         hp="180"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Colossal Monstrosity"
         tier="2"
@@ -1315,7 +1336,7 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1358,7 +1379,7 @@ const MonstrosityMonsters = [
             damage: "12 physical damage",
             success: (
               <span>
-                If huge or smaller, the target gets swallowed by the cave worm.
+                If Huge or smaller, the target gets swallowed by the cave worm.
                 While swallowed, the target is{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   blinded
@@ -1374,8 +1395,10 @@ const MonstrosityMonsters = [
                 >
                   ongoing
                 </Link>{" "}
-                toxic damage. If a swallowed creature deals 8 or more damage on
-                a single turn, the cave worm throws up the target.
+                toxic damage. If a swallowed creature deals 8 or more damage to
+                the cave worm on a single turn, the cave worm throws up that
+                creature. All swallowed creatures are freed when the cave worm
+                is reduced to 0 hit points.
               </span>
             ),
           },
@@ -1387,7 +1410,7 @@ const MonstrosityMonsters = [
             defense: "Guard",
             damage: "8 physical damage",
             effect:
-              "The cave worm spits out a creature or rock from its stomach. If the spit out entity is a creature, it takes crash damage.",
+              "The cave worm spits out a creature or rock from its stomach. If it spits out a creature, that creature is no longer swallowed and takes crash damage.",
           },
         ]}
         bossActions={[
@@ -1425,7 +1448,8 @@ const MonstrosityMonsters = [
             round: "5",
             duration: "Scene ends",
             keywords: "range",
-            target: "All creatures within within 1 zone of the cave worm",
+            target: "All other creatures within 1 zone of the cave worm",
+            defense: "Guard",
             critical: "Same as success, and 6 physical damage",
             success: "prone",
             effect: "Targeted zones become difficult zones",
@@ -1444,8 +1468,8 @@ const MonstrosityMonsters = [
       "Sphinxes are majestic and magical creatures that look like a large lion with the head of a human. Sphinxes collect knowledge and have an innate understanding of prophecy and time. They are usually willing to help respectable mortals, but sphinxes are quick to anger.",
     tactics: (
       <span>
-        Sphinxs prefer to fight close enough to heroes to use disortion claw and
-        each turn use{" "}
+        Sphinxes prefer to fight close enough to heroes to use distortion claw
+        and each turn use{" "}
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
         </Link>{" "}
@@ -1456,9 +1480,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Sphinx"
         hp="156"
-        evn="14"
+        evn="13"
         mgt="15"
-        res="14"
+        res="13"
         pb="4"
         type="Large Monstrosity"
         tier="2"
@@ -1475,7 +1499,7 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1493,7 +1517,7 @@ const MonstrosityMonsters = [
         actions={[
           {
             // basic: false,
-            name: "Disortion Claw",
+            name: "Distortion Claw",
             keywords: "melee, weapon",
             target: (
               <span>
@@ -1521,7 +1545,7 @@ const MonstrosityMonsters = [
             keywords: "magical, range",
             target: <span>1 magical effect within 1 zone</span>,
             effect:
-              "If the magical effect's tier (spell tier if the effect originates from a spell) is 2 or less, then the targeted effect ends. Otherwise, the sphinx must succeed on an attack roll against the Spirit of the targeted effect’s origin (spellcaster for a spell) or a TN of 10 + double the effect’s tier. ",
+              "If the magical effect's tier (spell tier if the effect originates from a spell) is 2 or less, the targeted effect ends. Otherwise, the sphinx makes an attack roll against the Spirit of the creature that created the effect (or a TN of 10 + double the effect’s tier if there is no such creature). On a success or higher, the targeted effect ends.",
           },
         ]}
         maneuvers={[
@@ -1529,7 +1553,7 @@ const MonstrosityMonsters = [
             name: "Infinite Knowledge",
             effect: (
               <span>
-                Spinx can use{" "}
+                The sphinx can use{" "}
                 <Link className="internal-link" to="/combat-abilities#study">
                   study
                 </Link>{" "}
@@ -1594,15 +1618,16 @@ const MonstrosityMonsters = [
       <Monster
         name="Storm Eagle"
         hp="44"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Monstrosity"
         tier="2"
         threat="Major"
         role="Artillery"
-        resistances="lighting"
+        resistances="lightning"
+        speeds="fly 1"
         basicMelee="6 physical"
         traits={[
           {
@@ -1657,9 +1682,9 @@ const MonstrosityMonsters = [
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   difficult zone and dangerous zone
                 </Link>{" "}
-                (2 physical damage). As a maneuver, the storm eagle can make an
-                attack roll against 1 creature's Guard within 1 zone of the
-                cyclone, dealing 3 lightning damage.
+                (2 physical damage). As a maneuver, the storm eagle can make one
+                attack roll against the Guard of a creature within 1 zone of one
+                of its active cyclones, dealing 3 lightning damage.
               </span>
             ),
           },
@@ -1674,7 +1699,7 @@ const MonstrosityMonsters = [
     role: "Disabler",
     threat: "Boss",
     description:
-      "Krakenes are mysterious and enormous squid-like leviathans that incredibly intelligent and cruel. Legends say the krakens were the first creations of the gods, and once the gods created other mortals, krakens developed an ages old grudge against other creatures. Krakens dwell deep within the ocean while plotting sinister plans that takes centuries to unfold.",
+      "Krakens are mysterious and enormous squid-like leviathans that are incredibly intelligent and cruel. Legends say the krakens were the first creations of the gods, and once the gods created other mortals, krakens developed an ages-old grudge against other creatures. Krakens dwell deep within the ocean while plotting sinister plans that take centuries to unfold.",
     tactics: (
       <span>
         Krakens prefer to fight close enough to heroes to use tentacle or bite
@@ -1686,19 +1711,19 @@ const MonstrosityMonsters = [
       <Monster
         name="Kraken"
         hp="288"
-        evn="17"
+        evn="15"
         mgt="17"
-        res="17"
+        res="15"
         pb="6"
         type="Colossal Monstrosity"
         tier="3"
         threat="Boss"
         role="Disabler"
         vision="night"
-        speeds="swim 2"
+        speeds="land 0, swim 2"
         resistances="cold, psychic, toxic"
         basicMelee="15 physical"
-        basicRanged="12 toxic"
+        basicRanged="12 toxic (3 zones)"
         traits={[
           {
             name: "Boss Monster",
@@ -1707,14 +1732,14 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
           },
           {
             name: "Aquatic",
-            description: "The kraken can breath underwater",
+            description: "The kraken can breathe underwater",
           },
           {
             name: "Turbulent Waters",
@@ -1758,13 +1783,13 @@ const MonstrosityMonsters = [
             // basic: false,
             name: "Bite",
             keywords: "melee, weapon",
-            target: <span>1 creature seized by the kraken</span>,
+            target: <span>1 creature seized by the kraken's tentacles</span>,
             defense: "Guard",
             damage: "15 physical damage",
             success: (
               <span>
-                If huge or smaller, the target gets swallowed by the greed
-                demon. While swallowed, the target is{" "}
+                If Huge or smaller, the target gets swallowed by the kraken.
+                While swallowed, the target is{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   blinded
                 </Link>
@@ -1779,8 +1804,10 @@ const MonstrosityMonsters = [
                 >
                   ongoing
                 </Link>{" "}
-                toxic damage. If a swallowed creature deals 12 or more damage on
-                a single turn, the kraken throws up the target.
+                toxic damage. If a swallowed creature deals 12 or more damage to
+                the kraken on a single turn, the kraken throws up that creature.
+                All swallowed creatures are freed when the kraken is reduced to
+                0 hit points.
               </span>
             ),
           },
@@ -1788,7 +1815,7 @@ const MonstrosityMonsters = [
         maneuvers={[
           {
             name: "Constrict",
-            target: "All creatures seized by the kraken",
+            target: "All creatures seized by the kraken’s tentacles",
             damage: "6 physical damage",
             effect:
               "If the target is holding their breath, then they lose 1d4 rounds of air",
@@ -1820,8 +1847,8 @@ const MonstrosityMonsters = [
             target: "All zones within 1 zone of the kraken",
             effect: (
               <span>
-                Targeted zones become filled with black ink, making anyone in
-                them{" "}
+                Targeted zones become filled with black ink, making creatures
+                other than the kraken within them{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   obscured
                 </Link>{" "}
@@ -1829,9 +1856,9 @@ const MonstrosityMonsters = [
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   dangerous zone
                 </Link>{" "}
-                (6 toxic damage). When a creature takes this damage, the kraken
-                makes an attack roll against the creatue's Guard, and the
-                creatue is{" "}
+                (6 toxic damage) for creatures other than the kraken. When a
+                creature takes this damage, the kraken makes an attack roll
+                against that creature's Guard, and the creature is{" "}
                 <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
@@ -1844,6 +1871,7 @@ const MonstrosityMonsters = [
             round: "5",
             keywords: "magical, range",
             target: "All enemies",
+            defense: "Spirit",
             damage: "15 psychic damage",
             success: (
               <span>
@@ -1865,20 +1893,21 @@ const MonstrosityMonsters = [
     role: "Bruiser",
     threat: "Boss",
     description:
-      "The Terror That Walks is colossal kaiju like repitle that hibernates for centuries before eventually awakening to cause massive destruction that can level entire kingdoms and then once satiated, retreats back into the ocean. The origins and motivations of the giant monstrosity are unknown as none except the world's mightiest heroes can get close enough to the beast and live.",
+      "The Terror That Walks is a colossal kaiju-like reptile that hibernates for centuries before eventually awakening to cause massive destruction that can level entire kingdoms and then once satiated, retreats back into the ocean. The origins and motivations of the giant monstrosity are unknown as none except the world's mightiest heroes can get close enough to the beast and live.",
     tactics: (
       <span>
-        The Terror That Walks prefer to fight close enough to heroes to use bite
-        and uses beam of utter destruction against any clustered or ranged foes.
+        The Terror That Walks prefers to fight close enough to heroes to use
+        bite and uses beam of utter destruction against any clustered or ranged
+        foes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Terror That Walks"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Monstrosity"
         tier="3"
@@ -1896,14 +1925,14 @@ const MonstrosityMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
           },
           {
             name: "Aquatic",
-            description: "The terror that walks can breath underwater",
+            description: "The terror that walks can breathe underwater",
           },
           {
             name: "Regeneration",
@@ -1932,7 +1961,7 @@ const MonstrosityMonsters = [
             damage: "18 physical damage",
             success: (
               <span>
-                If huge or smaller, the target gets swallowed by the kaiju.
+                If Huge or smaller, the target gets swallowed by the kaiju.
                 While swallowed, the target is{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   blinded
@@ -1948,8 +1977,10 @@ const MonstrosityMonsters = [
                 >
                   ongoing
                 </Link>{" "}
-                toxic damage. If a swallowed creature deals 12 or more damage on
-                a single turn, the kaiju throws up the target.
+                toxic damage. If a swallowed creature deals 12 or more damage to
+                the kaiju on a single turn, the kaiju throws up that creature.
+                All swallowed creatures are freed when the kaiju is reduced to 0
+                hit points.
               </span>
             ),
           },
@@ -1957,7 +1988,9 @@ const MonstrosityMonsters = [
             // basic: true,
             name: "Beam of Utter Destruction",
             keywords: "magical, range, recharge",
-            target: <span>3 connected zones within 5 zones</span>,
+            target: (
+              <span>All creatures in 3 connected zones within 5 zones</span>
+            ),
             defense: "Spirit",
             damage: "15 arcane damage",
             success: (
@@ -2003,7 +2036,8 @@ const MonstrosityMonsters = [
           {
             name: "Trample",
             round: "3",
-            target: "All other creatues within 1 zone of the terror that walks",
+            target:
+              "All other creatures within 1 zone of the terror that walks",
             defense: "Guard",
             keywords: "range",
             damage: "15 physical",
@@ -2021,13 +2055,13 @@ const MonstrosityMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                The terror that walks' blood begins creating magically
-                radiation. All zones within 1 zone of the terror that walks
-                become{" "}
+                The terror that walks' blood begins emitting magical radiation.
+                All zones within 1 zone of the terror that walks become{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   dangerous zone
                 </Link>{" "}
-                (6 arcane damage)
+                (6 arcane damage) for creatures other than the terror that
+                walks. This aura moves with the terror that walks.
               </span>
             ),
             keywords: "aura, magical",
@@ -2054,9 +2088,9 @@ const MonstrosityMonsters = [
       <Monster
         name="Astral Worm"
         hp="108"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Monstrosity"
         tier="3"
@@ -2098,17 +2132,21 @@ const MonstrosityMonsters = [
             damage: "12 physical damage",
             success: (
               <span>
-                Target swallowed by the astral worm. While swallowed, the target
-                is in a small dimensional realm with the other contents of the
-                worm's stomach. The only way to escape is if the astral worm is
-                killed, or by succeeding on a d4{" "}
+                If Huge or smaller, the target is swallowed by the astral worm.
+                While swallowed, the target is in a small dimensional realm with
+                the other contents of the worm's stomach. A swallowed creature
+                can spend an action to make a skill roll toward a d4 positive{" "}
                 <Link
                   className="internal-link"
                   to="/rules/skills#progress-countdowns"
                 >
                   countdown
                 </Link>{" "}
-                'break out'.
+                to break out. When the countdown is completed, that creature
+                escapes into an unoccupied space in the astral worm's zone. All
+                swallowed creatures are freed when the astral worm is reduced to
+                0 hit points. These are the only ways to escape its dimensional
+                stomach.
               </span>
             ),
           },
@@ -2116,7 +2154,7 @@ const MonstrosityMonsters = [
             // basic: false,
             name: "Thrash",
             keywords: "melee, weapon",
-            target: <span>1d4+1 engaged creature</span>,
+            target: <span>1d4+1 engaged creatures</span>,
             defense: "Guard",
             damage: "9 physical damage",
             success: (

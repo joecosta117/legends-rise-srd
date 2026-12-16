@@ -53,12 +53,7 @@ function EncounterDesign() {
           <li>
             <span>
               <b>Easy Encounters:</b> An easily winnable battle that can serve
-              as a reminder that the heroes are badass. For even easier
-              challenges, you can still have them, but don't increase the{" "}
-              <Link className="internal-link" to="/rules/combat#momentum">
-                momentum die
-              </Link>{" "}
-              from such trivial enounters.
+              as a reminder that the heroes are badass.
             </span>
           </li>
           <li>
@@ -82,85 +77,6 @@ function EncounterDesign() {
           between safe rests. Two easy encounters equals a medium encounter, and
           a hard encounter is worth two medium encounters.
         </p>
-
-        {/* <p>
-          Each encounter is worth a number of <b>encounter points (EP)</b>,
-          which determines the difficulty. Typically 1 EP is equal to one hero.
-          The higher number of EPs, the more difficult an encounter.
-        </p>
-        <h3 className="header">Encounter Difficulties</h3>
-        <p>
-          There are four difficulties for encounters: easy, medium, hard, and
-          insane. Most combats should be medium difficulty, with some being easy
-          or hard for thematically appropriate challenges. The number of EPs
-          determine the encounter's difficulty, which is also modified by the
-          number of heroes. More heroes can handle more difficult challenges.
-        </p>
-        <h4 className="header">Easy Encounter</h4>
-        <b className="encounter-content__subtitle">EP = Number of Heroes - 1</b>
-        <p>
-          An easily winnable battle that can serve as a reminder that the heroes
-          are badass. A classic example is the party fighting two groups of
-          minions led by a standard enemy support. For even easier challenges,
-          you can still have them, but don't increase the{" "}
-          <Link className="internal-link" to="/rules/combat#momentum">
-            momentum die
-          </Link>{" "}
-          from such trivial enounters.
-        </p>
-        <h4 className="header">Medium Encounter</h4>
-        <b className="encounter-content__subtitle">EP = Number of Heroes</b>
-        <p>
-          A fierce challenge that will tax the heroes, but they should succeed
-          barring terrible luck or terrible tactics. This is the standard for
-          encounters.
-        </p>
-        <h4 className="header">Hard Encounter</h4>
-        <b className="encounter-content__subtitle">EP = Number of Heroes + 1</b>
-        <p>
-          A really tough challenge that endangers the heroes, but they should
-          prevail with good tactics. This is a good standard for boss fights or
-          significant challenge of a story arc.
-        </p>
-        <h4 className="header">Insane Encounter</h4>
-        <b className="encounter-content__subtitle">EP = Number of Heroes + 2</b>
-        <p>
-          These incredibly dificult challenges can easily lead to the defeat of
-          all your heroes, and should be rarely used, such as the final boss at
-          the end of a campaign. Avoid insane encounters for tier 1 heroes as
-          only higher tier heroes have enough tools to survive such a harrowing
-          challenge.
-        </p>
-
-        <h3 className="header">Adventuring Day</h3>
-        <p>
-          Since all heroic resources (encounter abilities and mana) recover on a
-          short rest, the only long rest limits to heroes are wounds and
-          recoveries. Therefore, heroes can face any number of encounters per
-          long rest as long as they have recoveries and few enough wounds.
-          Typically, heroes can handle a maximum number of encounters per long
-          rest with a total EP amount equal to three times the number of heroes,
-          give or take. Usually this means a maximum of 3 medium encounters per
-          long rest.
-        </p>
-        <p>
-          For example, for four heroes, they can handle at most 12 EP (give or
-          take) per long rest. This can mean:
-        </p>
-        <ul>
-          <li>
-            <span>3 medium encounters</span>
-          </li>
-          <li>
-            <span>4 easy encounters</span>
-          </li>
-          <li>
-            <span>2 medium encounters and 1 hard encounter</span>
-          </li>
-          <li>
-            <span>1 easy encounter and 2 hard encounters</span>
-          </li>
-        </ul> */}
 
         <h2 id="combat-encounter">Combat Encounters</h2>
         <p>
@@ -196,6 +112,11 @@ function EncounterDesign() {
         <p>
           A standard monster or hazard equals one adversary, so a medium
           encounter for four heroes is four standard monsters.
+        </p>
+        <p>
+          Monsters summoned by a threat's abilities during an encounter are
+          considered part of that threat and do not count separately toward the
+          number of adversaries.
         </p>
         <h4 className="header">Minion Threats</h4>
         <p>
@@ -283,10 +204,10 @@ function EncounterDesign() {
         <h4 className="header">Minor Threats</h4>
         <b className="encounter-content__subtitle">½ Adversary</b>
         <p>
-          Minor monsters and hazards are weaker than standard threats, but
-          stronger than minions. Since minors are weaker, always use two minors
-          to equal one adversary. A group of two minor threats act on the same
-          turn in combat.
+          Minor monsters are weaker than standard threats, but stronger than
+          minions. Since minors are weaker, always use two minors to equal one
+          adversary. A group of two minor threats act on the same turn in
+          combat.
         </p>
 
         <h4 className="header">Major Threats</h4>
@@ -631,19 +552,6 @@ function EncounterDesign() {
             </span>
           </li>
         </ul>
-        <p>
-          From a meta perspective, the complication of skill encounters is
-          usually damage or something as signifcant due to skill encounters
-          boosting the heroes'{" "}
-          <Link className="internal-link" to="/rules/combat#momentum">
-            momentum die
-          </Link>
-          . If the consequences aren't impactful, then heroes can easily do many
-          skill encounters without much risk and max out the momentum die.
-          However, if some heroes take enough damage during a skill encounter,
-          they will have to spend recoveries, which limits their how much more
-          they can press on before taking a safe rest.
-        </p>
       </div>
     </div>
   );

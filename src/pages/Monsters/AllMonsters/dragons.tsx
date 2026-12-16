@@ -1,7 +1,5 @@
 import Monster from "../../../components/Monster";
 import { Link } from "react-router-dom";
-// import ToolTip from "../../../components/ToolTip";
-// import Modifier from "../../../components/Modifier";
 
 const DragonMonsters = [
   {
@@ -26,9 +24,9 @@ const DragonMonsters = [
       <Monster
         name="Dragon Hatchling"
         hp="6"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         speeds="fly 1"
         pb="2"
         type="Medium Dragon"
@@ -81,9 +79,9 @@ const DragonMonsters = [
       <Monster
         name="Flame Drake"
         hp="8"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -92,7 +90,6 @@ const DragonMonsters = [
         vision="night"
         resistances="fire"
         weaknesses="cold"
-        speeds="fly 1"
         traits={[
           {
             name: "Fiery Death",
@@ -151,9 +148,9 @@ const DragonMonsters = [
       <Monster
         name="Frost Drake"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -162,7 +159,6 @@ const DragonMonsters = [
         vision="night"
         resistances="cold"
         weaknesses="fire"
-        speeds="fly 1"
         traits={[
           {
             name: "Chilly Death",
@@ -221,9 +217,9 @@ const DragonMonsters = [
       <Monster
         name="Poison Drake"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -231,7 +227,6 @@ const DragonMonsters = [
         role="Disabler"
         vision="night"
         resistances="toxic"
-        speeds="fly 1"
         traits={[
           {
             name: "Poison Death",
@@ -309,9 +304,9 @@ const DragonMonsters = [
       <Monster
         name="Young Volcanic Dragon"
         hp="24"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
+        res="10"
         speeds="fly 1"
         pb="2"
         type="Large Dragon"
@@ -390,9 +385,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Volcanic Dragon"
         hp="180"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon"
         tier="2"
@@ -411,7 +406,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -431,7 +426,7 @@ const DragonMonsters = [
             damage: "10 fire damage",
             success: (
               <span>
-                4{" "}
+                2{" "}
                 <Link
                   className="internal-link"
                   to="/rules/combat#ongoing-damage"
@@ -509,7 +504,7 @@ const DragonMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                The dragon's zone becomes a{" "}
+                The dragon's current zone is a{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   dangerous zone
                 </Link>{" "}
@@ -548,9 +543,9 @@ const DragonMonsters = [
       <Monster
         name="Ancient Volcanic Dragon"
         hp="324"
-        evn="20"
+        evn="18"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         speeds="fly 2"
         type="Colossal Dragon"
@@ -568,7 +563,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -677,7 +672,7 @@ const DragonMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                The dragon's zone becomes a{" "}
+                The dragon's current zone is a{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   dangerous zone
                 </Link>{" "}
@@ -714,10 +709,10 @@ const DragonMonsters = [
       <Monster
         name="Young Tundra Dragon"
         hp="24"
-        evn="14"
+        evn="12"
         speeds="fly 1"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -787,10 +782,10 @@ const DragonMonsters = [
       <Monster
         name="Adult Tundra Dragon"
         hp="180"
-        evn="16"
+        evn="14"
         mgt="17"
         speeds="fly 1"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon"
         tier="2"
@@ -808,7 +803,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -926,9 +921,9 @@ const DragonMonsters = [
       <Monster
         name="Ancient Tundra Dragon"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         speeds="fly 2"
         pb="6"
         type="Colossal Dragon"
@@ -946,7 +941,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1069,9 +1064,9 @@ const DragonMonsters = [
       <Monster
         name="Young Storm Dragon"
         hp="16"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -1102,7 +1097,7 @@ const DragonMonsters = [
             defense: "Guard",
             damage: "3 lightning damage",
             success:
-              "light arcs to another creature within the same zone, dealing 1 lightning damage",
+              "lightning arcs to another creature within the original target's zone, dealing 1 lightning damage",
           },
           {
             // basic: false,
@@ -1138,9 +1133,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Storm Dragon"
         hp="132"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon"
         tier="2"
@@ -1158,7 +1153,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1173,7 +1168,7 @@ const DragonMonsters = [
             defense: "Guard",
             damage: "10 lightning damage",
             success:
-              "light arcs to another creature within the same zone, dealing 2 lightning damage",
+              "lightning arcs to another creature within the original target's zone, dealing 2 lightning damage",
           },
           {
             // basic: false,
@@ -1229,6 +1224,7 @@ const DragonMonsters = [
           {
             name: "Tornado",
             round: "3",
+            duration: "Scene ends",
             keywords: "range",
             target: <span>1 zone within 3 zones</span>,
             effect: (
@@ -1244,7 +1240,8 @@ const DragonMonsters = [
                   seized
                 </Link>{" "}
                 (next turn ends). As a maneuver, the dragon can move the tornado
-                one zone.
+                one zone, moving its difficult and dangerous zone effects with
+                it.
               </span>
             ),
           },
@@ -1282,9 +1279,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Storm Dragon"
         hp="252"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Huge Dragon"
         tier="3"
@@ -1302,7 +1299,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1317,7 +1314,7 @@ const DragonMonsters = [
             defense: "Guard",
             damage: "15 lightning damage",
             success:
-              "light arcs to another creature within the same zone, dealing 3 lightning damage",
+              "lightning arcs to another creature within the original target's zone, dealing 3 lightning damage",
           },
           {
             // basic: false,
@@ -1384,6 +1381,7 @@ const DragonMonsters = [
           {
             name: "Tornado",
             round: "3",
+            duration: "Scene ends",
             keywords: "range",
             target: <span>1 zone within 3 zones</span>,
             effect: (
@@ -1399,7 +1397,8 @@ const DragonMonsters = [
                   seized
                 </Link>{" "}
                 (next turn ends). As a maneuver, the dragon can move the tornado
-                one zone.
+                one zone, moving its difficult and dangerous zone effects with
+                it.
               </span>
             ),
           },
@@ -1438,9 +1437,9 @@ const DragonMonsters = [
       <Monster
         name="Young Swamp Dragon"
         hp="20"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -1517,9 +1516,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Swamp Dragon"
         hp="156"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon"
         tier="2"
@@ -1537,7 +1536,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1613,18 +1612,20 @@ const DragonMonsters = [
           {
             name: "Creeping Marsh",
             round: "3",
+            duration: "Scene ends",
             keywords: "range",
             target: <span>2 zones within 3 zones</span>,
             effect: (
               <span>
-                Targeted zones becomes{" "}
+                Targeted zones become{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
-                  difficult zone
+                  difficult zones
                 </Link>{" "}
-                that doesn't affect the dragon. Putrid fumes fill the targeted
-                zones, and when a creature enters or starts their turn in the
-                targeted zones, the dragon makes an attack roll against their
-                Guard. On a success, the target is hindered (next turn ends).
+                that do not affect the dragon. Putrid fumes fill the targeted
+                zones, and when a creature other than the dragon enters or
+                starts their turn in the targeted zones, the dragon makes an
+                attack roll against their Guard. On a success, the target is
+                hindered (next turn ends).
               </span>
             ),
           },
@@ -1676,9 +1677,9 @@ const DragonMonsters = [
       <Monster
         name="Ancient Swamp Dragon"
         hp="288"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Dragon"
         tier="3"
@@ -1695,7 +1696,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1802,18 +1803,20 @@ const DragonMonsters = [
           {
             name: "Creeping Marsh",
             round: "3",
+            duration: "Scene ends",
             keywords: "range",
             target: <span>3 zones within 3 zones</span>,
             effect: (
               <span>
-                Targeted zones becomes{" "}
+                Targeted zones become{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
-                  difficult zone
+                  difficult zones
                 </Link>{" "}
-                that doesn't affect the dragon. Putrid fumes fill the targeted
-                zones, and when a creature enters or starts their turn in the
-                targeted zones, the dragon makes an attack roll against their
-                Guard. On a success, the target is hindered (next turn ends).
+                that do not affect the dragon. Putrid fumes fill the targeted
+                zones, and when a creature other than the dragon enters or
+                starts their turn in the targeted zones, the dragon makes an
+                attack roll against their Guard. On a success, the target is
+                hindered (next turn ends).
               </span>
             ),
           },
@@ -1852,7 +1855,7 @@ const DragonMonsters = [
     tactics: (
       <span>
         Young forest dragons will rush the heroes to use poisonous rend or
-        venemous breath if available. Each turn, the forest dragon will use
+        venomous breath if available. Each turn, the forest dragon will use
         overgrowth to keep heroes from escaping.
       </span>
     ),
@@ -1860,9 +1863,9 @@ const DragonMonsters = [
       <Monster
         name="Young Forest Dragon"
         hp="20"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -1911,7 +1914,7 @@ const DragonMonsters = [
           },
           {
             // basic: false,
-            name: "Venemous Breath",
+            name: "Venomous Breath",
             keywords: "recharge",
             target: <span>1d4+1 enemies within the dragon's zone</span>,
             defense: "Guard",
@@ -1955,7 +1958,7 @@ const DragonMonsters = [
     tactics: (
       <span>
         Adult forest dragons will rush the heroes to use poisonous rend or
-        venemous breath if available. Each turn, the forest dragon will use
+        venomous breath if available. Each turn, the forest dragon will use
         overgrowth to keep heroes from escaping. Smarter than young dragons, the
         adult forest dragon will fly or swim away to escape harm.
       </span>
@@ -1964,9 +1967,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Forest Dragon"
         hp="156"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon"
         tier="2"
@@ -1984,7 +1987,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2017,7 +2020,7 @@ const DragonMonsters = [
           },
           {
             // basic: false,
-            name: "Venemous Breath",
+            name: "Venomous Breath",
             keywords: "recharge",
             target: (
               <span>
@@ -2094,8 +2097,8 @@ const DragonMonsters = [
             partial: "seized (next turn ends)",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions#hindered">
-                  hindered
+                <Link className="internal-link" to="/conditions#seized">
+                  seized
                 </Link>{" "}
                 (overcome ends) and while seized, the target takes 4{" "}
                 <Link
@@ -2118,13 +2121,13 @@ const DragonMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                Targeted zone becomes a{" "}
+                Targeted zones become{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
-                  dangerous zone
+                  dangerous zones
                 </Link>{" "}
                 (4 toxic damage). When a creature takes this damage, the dragon
-                can make an attack roll against the enemy's Guard. On a success,
-                the target falls{" "}
+                can make an attack roll against the creature's Guard. On a
+                success, the target falls{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>{" "}
@@ -2147,7 +2150,7 @@ const DragonMonsters = [
     tactics: (
       <span>
         Ancient forest dragons will rush the heroes to use poisonous rend or
-        venemous breath if available. Each turn, the forest dragon will use
+        venomous breath if available. Each turn, the forest dragon will use
         overgrowth to keep heroes from escaping. Smarter than young dragons, the
         ancient forest dragon will fly or swim away to escape harm.
       </span>
@@ -2156,9 +2159,9 @@ const DragonMonsters = [
       <Monster
         name="Ancient Forest Dragon"
         hp="288"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Dragon"
         tier="3"
@@ -2176,7 +2179,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2209,7 +2212,7 @@ const DragonMonsters = [
           },
           {
             // basic: false,
-            name: "Venemous Breath",
+            name: "Venomous Breath",
             keywords: "recharge",
             target: (
               <span>
@@ -2287,8 +2290,8 @@ const DragonMonsters = [
             partial: "seized (next turn ends)",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions#hindered">
-                  hindered
+                <Link className="internal-link" to="/conditions#seized">
+                  seized
                 </Link>{" "}
                 (overcome ends) and while seized, the target takes 6{" "}
                 <Link
@@ -2311,13 +2314,13 @@ const DragonMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                Targeted zone becomes a{" "}
+                Targeted zones become{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
-                  dangerous zone
+                  dangerous zones
                 </Link>{" "}
                 (6 toxic damage). When a creature takes this damage, the dragon
-                can make an attack roll against the enemy's Guard. On a success,
-                the target falls{" "}
+                can make an attack roll against the creature's Guard. On a
+                success, the target falls{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>{" "}
@@ -2358,9 +2361,9 @@ const DragonMonsters = [
       <Monster
         name="Young Infernal Dragon"
         hp="24"
-        evn="13"
+        evn="11"
         mgt="15"
-        res="13"
+        res="11"
         pb="2"
         type="Large Dragon Fiend"
         tier="1"
@@ -2438,9 +2441,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Infernal Dragon"
         hp="180"
-        evn="15"
+        evn="13"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Huge Dragon Fiend"
         tier="2"
@@ -2459,7 +2462,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2570,9 +2573,9 @@ const DragonMonsters = [
       <Monster
         name="Ancient Infernal Dragon"
         hp="324"
-        evn="17"
+        evn="15"
         mgt="19"
-        res="17"
+        res="15"
         pb="6"
         type="Colossal Dragon Fiend"
         tier="3"
@@ -2591,7 +2594,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2699,9 +2702,9 @@ const DragonMonsters = [
       <Monster
         name="Young Void Dragon"
         hp="20"
-        evn="13"
+        evn="11"
         mgt="15"
-        res="13"
+        res="11"
         pb="2"
         type="Large Dragon Aberration"
         tier="1"
@@ -2770,7 +2773,7 @@ const DragonMonsters = [
             name: "Gaze of Madness",
             defense: "Spirit",
             target: "1 creature within 2 zones",
-            critical: "Confused (overcome ends)",
+            critical: "Same as a success, but confused (overcome ends)",
             success: (
               <span>
                 Target is confused (next turn ends). While confused, they must
@@ -2782,7 +2785,8 @@ const DragonMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , or use a tier 0 battle spell against their closest ally.
+                , or use a tier 0 battle spell against their closest eligible
+                ally, if any.
               </span>
             ),
           },
@@ -2810,9 +2814,9 @@ const DragonMonsters = [
       <Monster
         name="Adult Void Dragon"
         hp="156"
-        evn="15"
+        evn="13"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Huge Dragon Aberration"
         tier="2"
@@ -2830,7 +2834,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2887,7 +2891,7 @@ const DragonMonsters = [
             name: "Gaze of Madness",
             defense: "Spirit",
             target: "1 creature within 2 zones",
-            critical: "Confused (overcome ends)",
+            critical: "Same as a success, but confused (overcome ends)",
             success: (
               <span>
                 Target is confused (next turn ends). While confused, they must
@@ -2899,7 +2903,8 @@ const DragonMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , or use a tier 0 battle spell against their closest ally.
+                , or use a tier 0 battle spell against their closest eligible
+                ally, if any.
               </span>
             ),
           },
@@ -2993,9 +2998,9 @@ const DragonMonsters = [
       <Monster
         name="Ancient Void Dragon"
         hp="288"
-        evn="17"
+        evn="15"
         mgt="19"
-        res="17"
+        res="15"
         pb="6"
         type="Colossal Dragon Aberration"
         tier="3"
@@ -3013,7 +3018,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -3075,7 +3080,7 @@ const DragonMonsters = [
             name: "Gaze of Madness",
             defense: "Spirit",
             target: "1 creature within 2 zones",
-            critical: "Confused (overcome ends)",
+            critical: "Same as a success, but confused (overcome ends)",
             success: (
               <span>
                 Target is confused (next turn ends). While confused, they must
@@ -3087,7 +3092,8 @@ const DragonMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , or use a tier 0 battle spell against their closest ally.
+                , or use a tier 0 battle spell against their closest eligible
+                ally, if any.
               </span>
             ),
           },
@@ -3169,7 +3175,7 @@ const DragonMonsters = [
     role: "Skirmisher",
     threat: "Major",
     description:
-      "The elusive umbral dragons live in the dangerous shadow realm, where undead shadows and other horrors dwell. Older umbral dragons often rule over their own domains within the shadow realm or sometimes venture into the mortal realm to spread gloom and darkness,",
+      "The elusive umbral dragons live in the dangerous shadow realm, where undead shadows and other horrors dwell. Older umbral dragons often rule over their own domains within the shadow realm or sometimes venture into the mortal realm to spread gloom and darkness.",
     tactics: (
       <span>
         Young umbral dragons will rush the heroes to use{" "}
@@ -3177,16 +3183,17 @@ const DragonMonsters = [
           strike
         </Link>{" "}
         or shadow breath if available, as well as create darkness around
-        themselves as their maneuver.
+        themselves as their maneuver, using the cover from darkness to enable
+        shadow lurk.
       </span>
     ),
     statBlock: (
       <Monster
         name="Young Umbral Dragon"
         hp="20"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -3233,6 +3240,7 @@ const DragonMonsters = [
         maneuvers={[
           {
             name: "Create Darkness",
+            keywords: "magical, range",
             duration: "End of the dragon's next turn",
             target: "1 zone within 2 zones",
             effect: "Targeted zone is filled with darkness",
@@ -3269,7 +3277,7 @@ const DragonMonsters = [
     role: "Skirmisher",
     threat: "Boss",
     description:
-      "The elusive umbral dragons live in the dangerous shadow realm, where undead shadows and other horrors dwell. Older umbral dragons often rule over their own domains within the shadow realm or sometimes venture into the mortal realm to spread gloom and darkness,",
+      "The elusive umbral dragons live in the dangerous shadow realm, where undead shadows and other horrors dwell. Older umbral dragons often rule over their own domains within the shadow realm or sometimes venture into the mortal realm to spread gloom and darkness.",
     tactics: (
       <span>
         Adult umbral dragons will rush the heroes to use{" "}
@@ -3277,17 +3285,18 @@ const DragonMonsters = [
           strike
         </Link>{" "}
         or shadow breath if available, as well as create darkness around
-        themselves as their maneuver. Smarter than young dragons, adult umbral
-        dragons will fly away when weak.
+        themselves as their maneuver, using the cover from darkness to enable
+        shadow lurk. Smarter than young dragons, adult umbral dragons will fly
+        away when weak.
       </span>
     ),
     statBlock: (
       <Monster
         name="Adult Umbral Dragon"
         hp="156"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon"
         tier="2"
@@ -3305,7 +3314,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -3348,6 +3357,7 @@ const DragonMonsters = [
         maneuvers={[
           {
             name: "Create Darkness",
+            keywords: "magical, range",
             duration: "End of the dragon's next turn",
             target: "1 zone within 2 zones",
             effect: "Targeted zone is filled with darkness",
@@ -3445,7 +3455,7 @@ const DragonMonsters = [
     role: "Skirmisher",
     threat: "Boss",
     description:
-      "The elusive umbral dragons live in the dangerous shadow realm, where undead shadows and other horrors dwell. Older umbral dragons often rule over their own domains within the shadow realm or sometimes venture into the mortal realm to spread gloom and darkness,",
+      "The elusive umbral dragons live in the dangerous shadow realm, where undead shadows and other horrors dwell. Older umbral dragons often rule over their own domains within the shadow realm or sometimes venture into the mortal realm to spread gloom and darkness.",
     tactics: (
       <span>
         Ancient umbral dragons will rush the heroes to use{" "}
@@ -3453,17 +3463,18 @@ const DragonMonsters = [
           strike
         </Link>{" "}
         or shadow breath if available, as well as create darkness around
-        themselves as their maneuver. Smarter than young dragons, ancient umbral
-        dragons will fly away when weak.
+        themselves as their maneuver, using the cover from darkness to enable
+        shadow lurk. Smarter than young dragons, ancient umbral dragons will fly
+        away when weak.
       </span>
     ),
     statBlock: (
       <Monster
         name="Ancient Umbral Dragon"
         hp="288"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Dragon"
         tier="3"
@@ -3481,7 +3492,7 @@ const DragonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -3528,6 +3539,7 @@ const DragonMonsters = [
         maneuvers={[
           {
             name: "Create Greater Darkness",
+            keywords: "magical, range",
             duration: "End of the dragon's next turn",
             target: "1 zone within 2 zones",
             effect: "Targeted zone is filled with magical darkness",
@@ -3629,18 +3641,18 @@ const DragonMonsters = [
       "Wyverns are lesser dragons that lack true dragons' intelligence. Wyverns usually live near mountainous regions and prey on smaller creatures.",
     tactics: (
       <span>
-        Wyverns rush the heroes to use grabbing rend then use grab and fly to
-        take a seized hero into the air. Once in the air, the wyvern will use
-        tail sting or drop the hero.
+        Wyverns rush the heroes to use grabbing rend, then use their grab and
+        fly reaction to take a seized hero into the air. Once in the air, the
+        wyvern will use tail sting or drop the hero.
       </span>
     ),
     statBlock: (
       <Monster
         name="Wyvern"
         hp="20"
-        evn="13"
+        evn="12"
         mgt="15"
-        res="11"
+        res="10"
         pb="2"
         type="Large Dragon"
         tier="1"
@@ -3689,6 +3701,7 @@ const DragonMonsters = [
           {
             // basic: true,
             name: "Tail Sting",
+            keywords: "melee, weapon",
             target: (
               <span>
                 1{" "}
@@ -3702,7 +3715,7 @@ const DragonMonsters = [
             damage: "3 toxic damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions#seized">
+                <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
                 (next turn ends)

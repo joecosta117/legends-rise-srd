@@ -26,10 +26,10 @@ const ConstructMonsters = [
       <Monster
         name="Animated Weapon"
         hp="2"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
-        speeds="fly 1"
+        res="10"
+        speeds="land 0, fly 1"
         pb="2"
         type="Small Construct"
         tier="1"
@@ -65,12 +65,11 @@ const ConstructMonsters = [
       <Monster
         name="Animated Armor"
         hp="6"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
-        speeds="fly 1"
+        res="10"
         pb="2"
-        type="Small Construct"
+        type="Medium Construct"
         tier="1"
         threat="Minor"
         role="Tank"
@@ -81,9 +80,9 @@ const ConstructMonsters = [
             name: "Broken Armor",
             description: (
               <span>
-                When the construct becomes <ToolTip preset="shaken" />, their
-                armor breaks. The construct's physical resistance is gone and
-                their Guard decreases by 2.
+                The first time the construct becomes <ToolTip preset="shaken" />
+                , their armor breaks. The construct's physical resistance is
+                gone and their Guard decreases by 2.
               </span>
             ),
           },
@@ -98,7 +97,7 @@ const ConstructMonsters = [
     role: "Skirmisher",
     threat: "Standard",
     description:
-      "Iron hounds are hound shaped constructs built to hunt down and retrieve prisoners. More magical cities often have magesmiths create iron hounds to chase fugitives or escaped prisoners.",
+      "Iron hounds are hound-shaped constructs built to hunt down and retrieve prisoners. More magical cities often have magesmiths create iron hounds to chase fugitives or escaped prisoners.",
     tactics: (
       <span>
         Iron hounds chase after their designated target and use bite to capture
@@ -113,9 +112,9 @@ const ConstructMonsters = [
       <Monster
         name="Iron Hound"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Small Construct"
         tier="1"
@@ -157,10 +156,10 @@ const ConstructMonsters = [
     role: "Tank",
     threat: "Standard",
     description:
-      "Clockworks are constructed soldiers, but unlike forgeborn, have limited thinking capabilities and are created with basic directions. Clockwork defenders are created to guard others or their clockwork brethern, and stand tall with a shield and flail.",
+      "Clockworks are constructed soldiers, but unlike forgeborn, have limited thinking capabilities and are created with basic directions. Clockwork defenders are created to guard others or their clockwork brethren, and stand tall with a shield and flail.",
     tactics: (
       <span>
-        Clockwork defender prefer to fight near heroes by using{" "}
+        Clockwork defenders prefer to fight near heroes by using{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
@@ -179,9 +178,9 @@ const ConstructMonsters = [
       <Monster
         name="Clockwork Defender"
         hp="12"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Construct"
         tier="1"
@@ -194,9 +193,9 @@ const ConstructMonsters = [
             name: "Broken Armor",
             description: (
               <span>
-                When the construct becomes <ToolTip preset="shaken" />, their
-                armor breaks. The construct's physical resistance is gone and
-                their Guard decreases by 2.
+                The first time the construct becomes <ToolTip preset="shaken" />
+                , their armor breaks. The construct's physical resistance is
+                gone and their Guard decreases by 2.
               </span>
             ),
           },
@@ -226,9 +225,9 @@ const ConstructMonsters = [
       <Monster
         name="Clockwork Juggernaut"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Construct"
         tier="1"
@@ -273,9 +272,9 @@ const ConstructMonsters = [
       <Monster
         name="Clockwork Drone"
         hp="10"
-        evn="13"
+        evn="12"
         mgt="13"
-        res="11"
+        res="10"
         pb="2"
         type="Small Construct"
         tier="1"
@@ -320,7 +319,7 @@ const ConstructMonsters = [
     role: "Bruiser",
     threat: "Boss",
     description:
-      "Flesh golems are constructs made of flesh stitched together limbs. Flesh golems are grotesque looking creatures that follow their master's commands, but when deeply hurt, these golems can go beserk.",
+      "Flesh golems are constructs made of flesh and stitched-together limbs. Flesh golems are grotesque looking creatures that follow their master's commands, but when deeply hurt, these golems can go berserk.",
     tactics: (
       <span>
         Flesh golems prefer to fight near heroes by using{" "}
@@ -338,9 +337,9 @@ const ConstructMonsters = [
       <Monster
         name="Flesh Golem"
         hp="72"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Construct"
         tier="1"
@@ -357,16 +356,16 @@ const ConstructMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
           },
           {
-            name: "Beserk",
+            name: "Berserk",
             description: (
               <span>
-                When <ToolTip preset="shaken" />, the flesh golem goes beserk.
+                When <ToolTip preset="shaken" />, the flesh golem goes berserk.
                 It gains <Modifier type="f" count="1" /> to attack rolls and on
                 its turn, the golem uses strike against the nearest creature.
               </span>
@@ -389,9 +388,9 @@ const ConstructMonsters = [
             target: <span>1 creature within 3 zones</span>,
             effect: (
               <span>
-                The flesh golem rushes forward at near super speed then uses
-                strike against the target. On a success or higher, the target is
-                knocked{" "}
+                The flesh golem rushes into engagement with the target, then
+                uses strike against the target. On a success or higher, the
+                target is knocked{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>
@@ -427,9 +426,9 @@ const ConstructMonsters = [
       <Monster
         name="Detached Limb"
         hp="6"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small Construct"
         tier="1"
@@ -487,9 +486,9 @@ const ConstructMonsters = [
       <Monster
         name="Stone Golem"
         hp="60"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Large Construct"
         tier="2"
@@ -575,17 +574,17 @@ const ConstructMonsters = [
       "Clockworks are constructed soldiers, but unlike forgeborn, have limited thinking capabilities and are created with basic directions. Clockwork minions are durable soldiers that often serve a powerful mage or anyone rich enough to own clockworks.",
     tactics: (
       <span>
-        Clockwork minions prefer to fight together against heroes from either at
-        range or nearaby depending on their weapons.
+        Clockwork minions prefer to fight together against heroes either at
+        range or nearby depending on their weapons.
       </span>
     ),
     statBlock: (
       <Monster
         name="Clockwork Minion"
         hp="4"
-        evn="15"
+        evn="13"
         mgt="17"
-        res="13"
+        res="11"
         pb="4"
         type="Medium Construct"
         tier="2"
@@ -615,9 +614,9 @@ const ConstructMonsters = [
       <Monster
         name="Arcane Guardian"
         hp="30"
-        evn="17"
+        evn="15"
         mgt="17"
-        res="13"
+        res="11"
         pb="4"
         type="Large Construct"
         tier="2"
@@ -647,7 +646,7 @@ const ConstructMonsters = [
             trigger: "Arcane guardian sees an ally take damage within 1 zone",
             keywords: "magical, range",
             effect:
-              "Ally takes half of the triggering damage and the arcane guardian also takes half of the triggering damage.",
+              "The triggering damage is halved, and the arcane guardian takes direct damage equal to half the original damage.",
           },
         ]}
       />
@@ -657,10 +656,10 @@ const ConstructMonsters = [
     name: "Iron Golem",
     tier: "3",
     type: "Construct",
-    role: "Bruiser",
+    role: "Tank",
     threat: "Major",
     description:
-      "Iron golems are among the most powerful and rare of golems. Created out of iron, these golems feel little from the fire of forges and are echanted with toxic fumes that can emanate from their core.",
+      "Iron golems are among the most powerful and rare of golems. Created out of iron, these golems feel little from the fire of forges and are enchanted with toxic fumes that can emanate from their core.",
     tactics: (
       <span>
         Iron Golems prefer to fight near heroes to use iron blade and poison
@@ -675,9 +674,9 @@ const ConstructMonsters = [
       <Monster
         name="Iron Golem"
         hp="108"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Large Construct"
         tier="3"
@@ -701,9 +700,9 @@ const ConstructMonsters = [
             name: "Broken Armor",
             description: (
               <span>
-                When the construct becomes <ToolTip preset="shaken" />, their
-                armor breaks. The construct's physical resistance is gone and
-                their Guard decreases by 2.
+                The first time the construct becomes <ToolTip preset="shaken" />
+                , their armor breaks. The construct's physical resistance is
+                gone and their Guard decreases by 2.
               </span>
             ),
           },
@@ -786,7 +785,7 @@ const ConstructMonsters = [
       "Golems are magical constructs that are tougher and more capable than lesser constructs such as clockworks. Golems typically serve a master, who is usually their creator. Golems can be created out of various materials such as wood, flesh, stone, or clay.",
     tactics: (
       <span>
-        Golems prefer to fight together against neraby heroes to use{" "}
+        Golems prefer to fight together against nearby heroes to use{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
@@ -797,9 +796,9 @@ const ConstructMonsters = [
       <Monster
         name="Golem"
         hp="6"
-        evn="17"
+        evn="15"
         mgt="19"
-        res="15"
+        res="13"
         pb="6"
         type="Large Construct"
         tier="3"
@@ -831,10 +830,10 @@ const ConstructMonsters = [
     role: "Bruiser",
     threat: "Boss",
     description:
-      "Clockwork Colossuss are towering titanic constructs that were created long ago with powerful magic long forgotten. Clockwork colossus have rarely been seen as any surviving ones are buried under crumbled ruins of once great empires. However, if a clockwork colossus was awoken, it could be used to level cities.",
+      "Clockwork colossi are towering titanic constructs that were created long ago with powerful magic long forgotten. Clockwork colossi have rarely been seen as any surviving ones are buried under crumbled ruins of once great empires. However, if a clockwork colossus was awoken, it could be used to level cities.",
     tactics: (
       <span>
-        Clockwork Colossuss prefer to fight near heroes by using slam or hyper
+        Clockwork colossi prefer to fight near heroes by using slam or hyper
         beam if available, and always use stomp ground if near heroes.
       </span>
     ),
@@ -842,9 +841,9 @@ const ConstructMonsters = [
       <Monster
         name="Clockwork Colossus"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Construct"
         tier="3"
@@ -860,7 +859,7 @@ const ConstructMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -869,9 +868,9 @@ const ConstructMonsters = [
             name: "Broken Armor",
             description: (
               <span>
-                When the construct becomes <ToolTip preset="shaken" />, their
-                armor breaks. The construct's physical resistance is gone and
-                their Guard decreases by 2.
+                The first time the construct becomes <ToolTip preset="shaken" />
+                , their armor breaks. The construct's physical resistance is
+                gone and their Guard decreases by 2.
               </span>
             ),
           },

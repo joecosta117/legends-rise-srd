@@ -18,16 +18,17 @@ const BeastMonsters = [
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as their maneuver.
+        as their maneuver. Giant apes use throw rock against distant heroes and
+        overpower against seized heroes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Giant Ape"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Huge Beast"
         tier="1"
@@ -112,9 +113,9 @@ const BeastMonsters = [
       <Monster
         name="Tyrannosaurus"
         hp="72"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Huge Beast"
         tier="1"
@@ -129,7 +130,7 @@ const BeastMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -153,7 +154,7 @@ const BeastMonsters = [
             damage: "6 physical damage",
             success: (
               <span>
-                If larger or smaller, the target gets swallowed by the
+                If the target is large or smaller, it gets swallowed by the
                 tyrannosaurus. While swallowed, the target is{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   blinded
@@ -170,7 +171,9 @@ const BeastMonsters = [
                   ongoing
                 </Link>{" "}
                 toxic damage. If a swallowed creature deals 4 or more damage on
-                a single turn, the tyrannosaurus throws up the target.
+                a single turn, the tyrannosaurus throws up the target. If the
+                tyrannosaurus is reduced to 0 hit points, all swallowed
+                creatures are released.
               </span>
             ),
           },
@@ -243,22 +246,22 @@ const BeastMonsters = [
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as their maneuver.
+        as their maneuver. Giant sharks prioritize shaken heroes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Giant Shark"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Huge Beast"
         tier="1"
         threat="Major"
         role="Bruiser"
-        speeds="swim 1"
+        speeds="land 0, swim 1"
         basicMelee="4 physical"
         traits={[
           {
@@ -274,7 +277,7 @@ const BeastMonsters = [
           {
             name: "Aquatic",
             description: (
-              <span>The giant shark can only breath underwater.</span>
+              <span>The giant shark can only breathe underwater.</span>
             ),
           },
           {
@@ -339,16 +342,17 @@ const BeastMonsters = [
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as their maneuver.
+        as their maneuver. Giant bears use bear charge to close the distance and
+        prioritize seized targets.
       </span>
     ),
     statBlock: (
       <Monster
         name="Giant Bear"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Huge Beast"
         tier="1"
@@ -416,9 +420,9 @@ const BeastMonsters = [
       <Monster
         name="Giant Scorpion"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
@@ -464,7 +468,7 @@ const BeastMonsters = [
               </span>
             ),
             defense: "Guard",
-            damage: "3 physical damage",
+            damage: "3 toxic damage",
             success: (
               <span>
                 <Link className="internal-link" to="/conditions#hindered">
@@ -499,14 +503,15 @@ const BeastMonsters = [
       <Monster
         name="Giant Spider"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
         threat="Standard"
         role="Disabler"
+        speeds="climb 1"
         basicMelee="3 physical"
         actions={[
           {
@@ -523,7 +528,7 @@ const BeastMonsters = [
               </span>
             ),
             defense: "Guard",
-            damage: "3 physical damage",
+            damage: "3 toxic damage",
             success: (
               <span>
                 <Link className="internal-link" to="/conditions#hindered">
@@ -573,9 +578,9 @@ const BeastMonsters = [
       <Monster
         name="Giant Snake"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
@@ -621,7 +626,7 @@ const BeastMonsters = [
       "Lions are majestic large cats that are sometimes tamed by humanoids.",
     tactics: (
       <span>
-        Lions will rush the heroes to use fist and{" "}
+        Lions will rush the heroes to use pounce and{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -632,9 +637,9 @@ const BeastMonsters = [
       <Monster
         name="Lion"
         hp="6"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
@@ -687,16 +692,17 @@ const BeastMonsters = [
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as their maneuver.
+        as their maneuver. Giant wolves focus their attacks on heroes engaged
+        with their allies.
       </span>
     ),
     statBlock: (
       <Monster
         name="Giant Wolf"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
@@ -734,21 +740,21 @@ const BeastMonsters = [
       <Monster
         name="Giant Octopus"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
         threat="Standard"
         role="Disabler"
-        speeds="swim 1"
+        speeds="land 0, swim 1"
         basicMelee="3 physical"
         traits={[
           {
             name: "Aquatic",
             description: (
-              <span>The giant octopus can only breath underwater.</span>
+              <span>The giant octopus can only breathe underwater.</span>
             ),
           },
         ]}
@@ -790,16 +796,17 @@ const BeastMonsters = [
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as their maneuver.
+        as their maneuver. Velociraptors focus their attacks on heroes engaged
+        with their allies.
       </span>
     ),
     statBlock: (
       <Monster
         name="Velociraptor"
         hp="5"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small Beast"
         tier="1"
@@ -826,7 +833,7 @@ const BeastMonsters = [
       "Giant crabs are huge crabs that like other giant beasts were believed to have been created by magical experiments in ages past.",
     tactics: (
       <span>
-        Giant crabs will rush the heroes to use tentacle and{" "}
+        Giant crabs will rush the heroes to use pincer and{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -837,9 +844,9 @@ const BeastMonsters = [
       <Monster
         name="Giant Crab"
         hp="12"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Beast"
         tier="1"
@@ -850,14 +857,14 @@ const BeastMonsters = [
         traits={[
           {
             name: "Aquatic",
-            description: <span>The giant crab can breath underwater.</span>,
+            description: <span>The giant crab can breathe underwater.</span>,
           },
         ]}
         actions={[
           {
             // basic: true,
             name: "Pincer",
-            keywords: "weapon",
+            keywords: "melee, weapon",
             target: <span>1 engaged creature</span>,
             defense: "Guard",
             damage: "3 physical damage",

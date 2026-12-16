@@ -47,7 +47,7 @@ function BuildingMonsters() {
             </a>
           </li>
           <li>
-            <a href="#upgrading-hazards">
+            <a href="#upgrade-hazards">
               <span>
                 <b>Adjusting Hazards by Threat or Tier</b>
               </span>
@@ -97,10 +97,10 @@ function BuildingMonsters() {
           Maybe your new monster is based off a monster from folklore, or is a
           monster from another game you played. Create a name for your monster
           and determine its creature type from aberration, angel, beast,
-          construct, dragon, elemental, faerie, fiend, giant, monstrosity, ooze,
-          plant, or undead. Some monsters might have two creature types if
-          thematically appropriate such as the infernal dragon being a dragon
-          and fiend.
+          construct, dragon, elemental, faerie, fiend, giant, humanoid,
+          monstrosity, ooze, plant, or undead. Some monsters might have two
+          creature types if thematically appropriate such as the infernal dragon
+          being a dragon and fiend.
         </p>
 
         <h3 className="header">Determine the Monster Tier</h3>
@@ -124,21 +124,21 @@ function BuildingMonsters() {
             <tr>
               <td>1</td>
               <td>10</td>
-              <td>14, 12</td>
+              <td>12, 10</td>
               <td>+2</td>
               <td>melee 3/6, range 2/5, multi 1/3</td>
             </tr>
             <tr>
               <td>2</td>
               <td>26</td>
-              <td>16, 14</td>
+              <td>14, 12</td>
               <td>+4</td>
               <td>melee 6/12, range 4/10, multi 2/6</td>
             </tr>
             <tr>
               <td>3</td>
               <td>48</td>
-              <td>18, 16</td>
+              <td>16, 14</td>
               <td>+6</td>
               <td>melee 9/18, range 6/15, multi 3/9</td>
             </tr>
@@ -187,7 +187,7 @@ function BuildingMonsters() {
           damage.
         </p>
         <p>
-          For damage from dangerous zones or ongoing zones, use the monster's
+          For damage from dangerous zones or ongoing damage, use the monster's
           tier as the damage. For example, if a tier 2 frost giant can create a
           field of ice, then their dangerous zone deals 2 cold damage.
         </p>
@@ -367,10 +367,12 @@ function BuildingMonsters() {
           </li>
           <li>
             <span>
-              <b>Disabler: </b> Every ability the disabler uses should apply
-              some sort of condition or crowd control. For example, if the
-              disabler has an ice ray ability, in addition to damage, it should
-              slow the hero on a successful attack roll.
+              <b>Disabler: </b> Disablers specialize in restricting the heroes'
+              options through negative conditions, forced movement, and other
+              forms of battlefield control. Their special abilities should
+              reflect this role. For example, if the disabler has an ice ray
+              ability, in addition to damage, it should slow the hero on a
+              successful attack roll.
             </span>
           </li>
           <li>
@@ -624,6 +626,13 @@ function BuildingMonsters() {
               threat level and role.
             </span>
           </li>
+          <li>
+            <span>
+              <b>Review:</b> When adjusting a monster's tier, review its unique
+              abilities and traits for any other values that should scale with
+              its new tier.
+            </span>
+          </li>
         </ul>
 
         <h2 id="hazards">Building Hazards</h2>
@@ -656,19 +665,19 @@ function BuildingMonsters() {
               <td>1</td>
               <td>+2</td>
               <td>4</td>
-              <td>melee 5, range 4, multi 2</td>
+              <td>melee 3, range 2, multi 1</td>
             </tr>
             <tr>
               <td>2</td>
               <td>+4</td>
               <td>8</td>
-              <td>melee 10, range 8, multi 4</td>
+              <td>melee 6, range 4, multi 2</td>
             </tr>
             <tr>
               <td>3</td>
               <td>+6</td>
               <td>12</td>
-              <td>melee 15, range 12, multi 6</td>
+              <td>melee 9, range 6, multi 3</td>
             </tr>
           </tbody>
         </table>
@@ -735,7 +744,8 @@ function BuildingMonsters() {
           </li>
           <li>
             <span>
-              Summon a number of minion monsters equal to the hazard's tier.
+              Summon a number of minion monsters equal to the hazard's
+              proficiency bonus.
             </span>
           </li>
         </ul>
@@ -798,6 +808,13 @@ function BuildingMonsters() {
               <b>Upgrade a Tier:</b> Increase it's proficiency bonus by 2 and
               divide it's damage by it's original tier then multiply the damage
               by the higher tier.
+            </span>
+          </li>
+          <li>
+            <span>
+              <b>Review:</b> When adjusting a hazard's tier, also adjust its
+              consequence damage and review any other numerical effects that
+              should scale with its new tier.
             </span>
           </li>
         </ul>

@@ -14,8 +14,14 @@ const OozeMonsters = [
       "Black oozes are hard to kill oozes that constantly multiply and overwhelm their enemies.",
     tactics: (
       <span>
-        Black oozes prefer to fight near heroes to use pseudopod, and uses{" "}
-        <Link className="internal-link" to="/combat-abilities#overpower"></Link>{" "}
+        Black oozes prefer to fight near heroes to{" "}
+        <Link className="internal-link" to="/combat-abilities#strike">
+          strike
+        </Link>{" "}
+        and use{" "}
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
+        </Link>{" "}
         as a maneuver.
       </span>
     ),
@@ -23,9 +29,9 @@ const OozeMonsters = [
       <Monster
         name="Black Ooze"
         hp="12"
-        evn="12"
+        evn="10"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Ooze"
         tier="1"
@@ -48,8 +54,10 @@ const OozeMonsters = [
             description: (
               <span>
                 When the black ooze takes physical damage and has more than 2
-                hit points, it splits in half and creates two black oozes. Each
-                new ooze has half the hit points of the original ooze.
+                hit points remaining, it splits into two black oozes. Each new
+                ooze has the same statistics and abilities, but its current and
+                maximum hit points equal half the original ooze's remaining hit
+                points, rounded down for one ooze and up for the other.
               </span>
             ),
           },
@@ -64,11 +72,11 @@ const OozeMonsters = [
     role: "Disabler",
     threat: "Standard",
     description:
-      "Ooze cubes are giant gelatinious creatures that frequently haunt dungeons. They are hard to notice and hunt down the living to swallow and slowly melt them down.",
+      "Ooze cubes are giant gelatinous creatures that frequently haunt dungeons. They are hard to notice and hunt down the living to swallow and slowly melt them down.",
     tactics: (
       <span>
         Ooze cubes prefer to fight near heroes to use pseudopod or engulf, and
-        uses{" "}
+        use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -79,9 +87,9 @@ const OozeMonsters = [
       <Monster
         name="Ooze Cube"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Ooze"
         tier="1"
@@ -142,7 +150,7 @@ const OozeMonsters = [
             damage: "3 toxic damage",
             success: (
               <span>
-                If medium or smaller, the target gets engulfed by the ooze cube.
+                If Medium or smaller, the target gets engulfed by the ooze cube.
                 While engulfed, the target is{" "}
                 <Link className="internal-link" to="/conditions#seized">
                   seized
@@ -154,11 +162,17 @@ const OozeMonsters = [
                 >
                   ongoing
                 </Link>{" "}
-                toxic damage. An engulfed creatue can use their action to make
-                an attack roll against the ooze cube's Guard, and on a success
-                or higher, they escape. Otherwise, another creatue can try to
-                pull the engulfed creature out using the same attack roll, but
-                they also take 3 toxic damage as part of the process.
+                toxic damage. To escape, an engulfed creature must spend an
+                action (rather than a maneuver) and succeed on an{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome roll
+                </Link>
+                . Another creature engaged to the ooze cube can spend an action
+                and succeed on an overcome roll to pull an engulfed creature
+                free, taking 3 toxic damage regardless of the result. All
+                engulfed creatures are freed when the ooze cube is reduced to 0
+                hit points. When a creature escapes or is freed, all effects of
+                Engulf end for that creature.
               </span>
             ),
           },
@@ -177,7 +191,7 @@ const OozeMonsters = [
     tactics: (
       <span>
         Necro oozes prefer to fight near heroes to use draining pseudopod, and
-        uses{" "}
+        use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -188,9 +202,9 @@ const OozeMonsters = [
       <Monster
         name="Necro Ooze"
         hp="60"
-        evn="12"
+        evn="10"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Ooze"
         tier="1"
@@ -206,7 +220,7 @@ const OozeMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -224,9 +238,11 @@ const OozeMonsters = [
             name: "Ooze Spawn",
             description: (
               <span>
-                When the necro ooze takes damage and has more than 2 hit points,
-                a part of it splits off to become a necro slime (see below
-                statblock).
+                When the necro ooze takes damage and has more than 2 hit points
+                remaining, a part of it splits off to become a necro slime
+                within the necro ooze's zone (see below stat block). This only
+                occurs if fewer than 4 necro slimes created by this necro ooze
+                are currently alive.
               </span>
             ),
           },
@@ -246,7 +262,7 @@ const OozeMonsters = [
               </span>
             ),
             defense: "Spirit",
-            damage: "5 necroitc damage",
+            damage: "5 necrotic damage",
             success: (
               <span>
                 <Link className="internal-link" to="/conditions#hindered">
@@ -261,7 +277,7 @@ const OozeMonsters = [
           {
             name: "Siphon Life",
             keywords: "magical, range",
-            trigger: "Necro ooze sees a creature within 1 zone heal",
+            trigger: "Necro ooze sees another creature within 1 zone heal",
             effect: (
               <span>
                 The triggering healing amount is halved, and the necro ooze{" "}
@@ -291,16 +307,17 @@ const OozeMonsters = [
             name: "Create Spawn",
             round: "3",
             effect:
-              "The necro ooze creates 4 necro slimes within the ooze's zone",
+              "The necro ooze creates up to 4 additional necro slimes within its zone, to a maximum of 8 active necro slimes created by this necro ooze.",
           },
           {
             name: "Eat Spawn",
             round: "5",
             effect: (
               <span>
-                The necro ooze kills any number of necro spawn it created, and{" "}
-                <ToolTip preset="heals" /> 3 per killed necro spawn. If there
-                are no necro spawn left, the necro ooze instead heals 3.
+                The necro ooze kills any number of necro slimes it created
+                within 1 zone, and <ToolTip preset="heals" /> 3 per slime
+                killed. If there are no such necro slimes within 1 zone, the
+                necro ooze instead heals 3.
               </span>
             ),
           },
@@ -311,9 +328,9 @@ const OozeMonsters = [
       <Monster
         name="Necro Slime"
         hp="2"
-        evn="12"
+        evn="10"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small Ooze"
         tier="1"

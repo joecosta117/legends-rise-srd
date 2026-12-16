@@ -11,7 +11,7 @@ const GiantMonsters = [
     role: "Bruiser",
     threat: "Standard",
     description:
-      "Ogres are the most brutish and dim witted of giants, with many other giants not even considering ogres as true giants. Ogre warriors are usually led by a cruel warlord. An ogre stands around 10 feet tall.",
+      "Ogres are the most brutish and dim-witted of giants, with many other giants not even considering ogres as true giants. Ogre warriors are usually led by a cruel warlord. An ogre stands around 10 feet tall.",
     tactics: (
       <span>
         Ogre warriors rush to fight the heroes close up to use their forceful
@@ -26,9 +26,9 @@ const GiantMonsters = [
       <Monster
         name="Ogre Warrior"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Giant"
         tier="1"
@@ -71,7 +71,7 @@ const GiantMonsters = [
     role: "Artillery",
     threat: "Standard",
     description:
-      "Ogres are the most brutish and dim witted of giants, with many other giants not even considering ogres as true giants. Ogre throwers heft giant spears that they throw at foes to impale them, and are usually led a cruel warlord. An ogre stands around 10 feet tall.",
+      "Ogres are the most brutish and dim-witted of giants, with many other giants not even considering ogres as true giants. Ogre throwers heft giant spears that they throw at foes to impale them, and are usually led by a cruel warlord. An ogre stands around 10 feet tall.",
     tactics: (
       <span>
         Ogre throwers tend to stay far from heroes to{" "}
@@ -85,9 +85,9 @@ const GiantMonsters = [
       <Monster
         name="Ogre Thrower"
         hp="8"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Giant"
         tier="1"
@@ -99,7 +99,7 @@ const GiantMonsters = [
           {
             // basic: true,
             name: "Thrown Spear",
-            keywords: "melee, weapon",
+            keywords: "range, weapon",
             target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "3 physical damage",
@@ -123,7 +123,7 @@ const GiantMonsters = [
     role: "Support",
     threat: "Major",
     description:
-      "Ogres are the most brutish and dim witted of giants, with many other giants not even considering ogres as true giants. Ogre warlords lead groups of ogre marauders to pillage and incite violence against others. An ogre stands around 10 feet tall.",
+      "Ogres are the most brutish and dim-witted of giants, with many other giants not even considering ogres as true giants. Ogre warlords lead groups of ogre marauders to pillage and incite violence against others. An ogre stands around 10 feet tall.",
     tactics: (
       <span>
         Ogre warlords prefer to fight near heroes and near their ogre allies so
@@ -134,9 +134,9 @@ const GiantMonsters = [
       <Monster
         name="Ogre Warlord"
         hp="20"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Giant"
         tier="1"
@@ -175,8 +175,11 @@ const GiantMonsters = [
             success: (
               <span>
                 1{" "}
-                <Link className="internal-link" to="/combat/rules#ongoing">
-                  ongoing damage
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#ongoing-damage"
+                >
+                  ongoing
                 </Link>{" "}
                 physical damage
               </span>
@@ -185,7 +188,7 @@ const GiantMonsters = [
           {
             // basic: true,
             name: "Spear",
-            keywords: "melee, weapon",
+            keywords: "range, weapon",
             target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "2 physical damage",
@@ -205,7 +208,7 @@ const GiantMonsters = [
             target: "All allies within 1 zone",
             keywords: "range",
             effect: (
-              <span>Target gain an extra maneuver on their next turn</span>
+              <span>Targets gain an extra maneuver on their next turn</span>
             ),
           },
         ]}
@@ -237,9 +240,9 @@ const GiantMonsters = [
       <Monster
         name="Troll"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Giant"
         tier="1"
@@ -262,9 +265,9 @@ const GiantMonsters = [
             name: "Troll Regeneration",
             description: (
               <span>
-                Troll has <ToolTip preset="regen" /> 2. When the troll takes
-                fire or toxic damage, then their regeneration doesn't work on
-                their next turn.
+                The troll has <ToolTip preset="regen" /> 2, even while
+                unconscious from Undying Troll. When the troll takes fire or
+                toxic damage, its regeneration doesn't work on its next turn.
               </span>
             ),
           },
@@ -272,13 +275,15 @@ const GiantMonsters = [
             name: "Undying Troll",
             description: (
               <span>
-                If the troll is reduced to 0 hit points from damage that isn't
-                fire or toxic, then it doesn't die but instead falls{" "}
+                If the troll is reduced to 0 hit points by damage other than
+                fire or toxic, it instead falls{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>{" "}
-                and is unconscious. On the troll's next turn, they wake up with
-                2 hit points.
+                and unconscious until it regenerates hit points. While
+                unconscious this way, the troll can still be targeted by
+                abilities that deal fire or toxic damage. If it takes either
+                damage type while at 0 hit points, it dies.
               </span>
             ),
           },
@@ -288,7 +293,7 @@ const GiantMonsters = [
           {
             name: "Angry Thrashing",
             trigger: "The troll takes fire or toxic damage",
-            effect: <span>Troll can use rend</span>,
+            effect: <span>Troll can strike</span>,
           },
         ]}
       />
@@ -301,7 +306,7 @@ const GiantMonsters = [
     role: "Bruiser",
     threat: "Major",
     description:
-      "Cyclops once had a great civilization where they discovered the magic of fate and prophecy, but their civilization collapsed long ago. The remaining cylcops are sad remnants with many having forgotten the great magic they once possessed. Ogres stand around 12 feet tall and have only one eye.",
+      "Cyclops once had a great civilization where they discovered the magic of fate and prophecy, but their civilization collapsed long ago. The remaining cyclopes are sad remnants with many having forgotten the great magic they once possessed. Cyclopes stand around 12 feet tall and have only one eye.",
     tactics: (
       <span>
         Cyclops warriors prefer to fight near heroes and use sweep against
@@ -316,9 +321,9 @@ const GiantMonsters = [
       <Monster
         name="Cyclops Warrior"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Giant"
         tier="1"
@@ -359,7 +364,7 @@ const GiantMonsters = [
         reactions={[
           {
             name: "Flash of Divination",
-            keywords: "recharge",
+            keywords: "magical, recharge",
             trigger: "The cyclops sees the result of their roll",
             effect: <span>Cyclops can reroll and take the higher result</span>,
           },
@@ -374,7 +379,7 @@ const GiantMonsters = [
     role: "Disabler",
     threat: "Boss",
     description:
-      "Ogres are the most brutish and dim witted of giants, with many other giants not even considering ogres as true giants. Oni are ogres with demonic blood either through a demonic parent, fell experimentations, or ogres that have made pacts with demons. Like ogres, onis stand tall but possess cunning and magic that their simple kin lack. Onis are rare, but either prefer to strike out on their own to cause mischief while other onis lead ogres.",
+      "Ogres are the most brutish and dim-witted of giants, with many other giants not even considering ogres as true giants. Oni are ogres with demonic blood either through a demonic parent, fell experimentations, or ogres that have made pacts with demons. Like ogres, onis stand tall but possess cunning and magic that their simple kin lack. Onis are rare, but either prefer to strike out on their own to cause mischief while other onis lead ogres.",
     tactics: (
       <span>
         Oni like to rush the heroes to use demonic chill. On each turn, the oni
@@ -386,9 +391,9 @@ const GiantMonsters = [
       <Monster
         name="Oni"
         hp="60"
-        evn="13"
+        evn="11"
         mgt="13"
-        res="13"
+        res="11"
         pb="2"
         type="Large Giant"
         tier="1"
@@ -406,7 +411,7 @@ const GiantMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -491,27 +496,17 @@ const GiantMonsters = [
             name: "Fear My Power",
             round: "1",
             keywords: "magical, range",
-            target: <span>1 creature within 3 zones</span>,
+            target: <span>All enemies within 1 zone</span>,
             defense: "Spirit",
-            critical: (
-              <span>
-                Same as a success, and the target must spend a maneuver on their
-                next turn to{" "}
-                <Link className="internal-link" to="/combat-abilities#move">
-                  move
-                </Link>{" "}
-                away from the oni
-              </span>
-            ),
+            critical: "hindered (overcome ends)",
             success: (
               <span>
                 <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
-                (overcome ends)
+                (next turn ends)
               </span>
             ),
-            partial: "hindered (next turn ends)",
           },
           {
             name: "Demonic Control",
@@ -538,7 +533,7 @@ const GiantMonsters = [
             keywords: "magical",
             duration: "Scene ends",
             effect:
-              "Oni's cursed falchion lights with hellfire, and it now deals 7 unholy damage.",
+              "The oni's cursed falchion lights with hellfire. Cursed Falchion and the oni's basic melee strike now deal 7 unholy damage.",
           },
         ]}
       />
@@ -554,20 +549,21 @@ const GiantMonsters = [
       "Trolls are strange mutations of giants, with true giants believing trolls to be a former kingdom of giants cursed for their greed. Now trolls are tall greenish humanoid monsters consumed with hunger and can only be killed with acid or fire.",
     tactics: (
       <span>
-        Troll minions prefer to fight near heroes to use rend and{" "}
-        <Link className="internal-link" to="/combat-abilities#overpower">
-          overpower
+        Troll minions prefer to fight near heroes, using a maneuver to get close
+        or a{" "}
+        <Link className="internal-link" to="/combat-abilities#strike">
+          strike
         </Link>{" "}
-        as a maneuver.
+        when in reach.
       </span>
     ),
     statBlock: (
       <Monster
         name="Troll Minion"
         hp="4"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Large Giant"
         tier="2"
@@ -581,9 +577,9 @@ const GiantMonsters = [
             name: "Troll Regeneration",
             description: (
               <span>
-                Troll minion has <ToolTip preset="regen" /> 4. When the troll
-                minion takes fire or toxic damage, then their regeneration
-                doesn't work on their next turn.
+                The troll has <ToolTip preset="regen" /> 4, even while
+                unconscious from Undying Troll. When the troll takes fire or
+                toxic damage, its regeneration doesn't work on its next turn.
               </span>
             ),
           },
@@ -591,13 +587,15 @@ const GiantMonsters = [
             name: "Undying Troll",
             description: (
               <span>
-                If the troll minion is reduced to 0 hit points from damage that
-                isn't fire or toxic, then it doesn't die but instead falls{" "}
+                If the troll is reduced to 0 hit points by damage other than
+                fire or toxic, it instead falls{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>{" "}
-                and is unconscious. On the troll minion's next turn, they wake
-                up with 4 hit points.
+                and unconscious until it regenerates hit points. While
+                unconscious this way, the troll can still be targeted by
+                abilities that deal fire or toxic damage. If it takes either
+                damage type while at 0 hit points, it dies.
               </span>
             ),
           },
@@ -626,9 +624,9 @@ const GiantMonsters = [
       <Monster
         name="Dire Troll"
         hp="60"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -651,9 +649,9 @@ const GiantMonsters = [
             name: "Troll Regeneration",
             description: (
               <span>
-                Dire trolls has <ToolTip preset="regen" /> 4. When the dire
-                trolls takes fire or toxic damage, then their regeneration
-                doesn't work on their next turn.
+                The troll has <ToolTip preset="regen" /> 4, even while
+                unconscious from Undying Troll. When the troll takes fire or
+                toxic damage, its regeneration doesn't work on its next turn.
               </span>
             ),
           },
@@ -661,13 +659,15 @@ const GiantMonsters = [
             name: "Undying Troll",
             description: (
               <span>
-                If the dire trolls is reduced to 0 hit points from damage that
-                isn't fire or toxic, then it doesn't die but instead falls{" "}
+                If the troll is reduced to 0 hit points by damage other than
+                fire or toxic, it instead falls{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>{" "}
-                and is unconscious. On the dire trolls's next turn, they wake up
-                with 4 hit points.
+                and unconscious until it regenerates hit points. While
+                unconscious this way, the troll can still be targeted by
+                abilities that deal fire or toxic damage. If it takes either
+                damage type while at 0 hit points, it dies.
               </span>
             ),
           },
@@ -691,7 +691,7 @@ const GiantMonsters = [
             damage: "8 physical damage",
             success: (
               <span>
-                If larger or smaller, the target gets swallowed by the troll.
+                If Large or smaller, the target gets swallowed by the troll.
                 While swallowed, the target is{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   blinded
@@ -707,8 +707,10 @@ const GiantMonsters = [
                 >
                   ongoing
                 </Link>{" "}
-                toxic damage. If a swallowed creature deals 8 or more damage on
-                a single turn, the troll throws up the target.
+                toxic damage. If a swallowed creature deals 8 or more damage to
+                the troll on a single turn, the troll throws up the target. All
+                swallowed creatures are freed when the troll is reduced to 0 hit
+                points.
               </span>
             ),
           },
@@ -730,20 +732,20 @@ const GiantMonsters = [
     role: "Support",
     threat: "Major",
     description:
-      "Trolls are strange mutations of giants, with true giants believing trolls to be a former kingdom of giants cursed for their greed. Now trolls are tall greenish humanoid monsters consumed with hunger and can only be killed with acid or fire. Troll Warchiefs are brutish leaders that organize trolls to become a force of terror for smaller settelments.",
+      "Trolls are strange mutations of giants, with true giants believing trolls to be a former kingdom of giants cursed for their greed. Now trolls are tall greenish humanoid monsters consumed with hunger and can only be killed with acid or fire. Troll Warchiefs are brutish leaders that organize trolls to become a force of terror for smaller settlements.",
     tactics: (
       <span>
-        Troll Warchiefs prefer to fight near heroes to use axe and intimidating
-        roar as a maneuver.
+        Troll Warchiefs prefer to fight near heroes to use a melee strike and
+        intimidating roar as a maneuver.
       </span>
     ),
     statBlock: (
       <Monster
         name="Troll Warchief"
         hp="52"
-        evn="15"
+        evn="14"
         mgt="17"
-        res="13"
+        res="12"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -766,9 +768,9 @@ const GiantMonsters = [
             name: "Troll Regeneration",
             description: (
               <span>
-                Troll warchief has <ToolTip preset="regen" /> 4. When the troll
-                warchief takes fire or toxic damage, then their regeneration
-                doesn't work on their next turn.
+                The troll has <ToolTip preset="regen" /> 4, even while
+                unconscious from Undying Troll. When the troll takes fire or
+                toxic damage, its regeneration doesn't work on its next turn.
               </span>
             ),
           },
@@ -776,13 +778,15 @@ const GiantMonsters = [
             name: "Undying Troll",
             description: (
               <span>
-                If the troll warchief is reduced to 0 hit points from damage
-                that isn't fire or toxic, then it doesn't die but instead falls{" "}
+                If the troll is reduced to 0 hit points by damage other than
+                fire or toxic, it instead falls{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>{" "}
-                and is unconscious. On the troll warchief's next turn, they wake
-                up with 4 hit points.
+                and unconscious until it regenerates hit points. While
+                unconscious this way, the troll can still be targeted by
+                abilities that deal fire or toxic damage. If it takes either
+                damage type while at 0 hit points, it dies.
               </span>
             ),
           },
@@ -842,9 +846,9 @@ const GiantMonsters = [
       <Monster
         name="Fire Giant"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -875,6 +879,7 @@ const GiantMonsters = [
         maneuvers={[
           {
             name: "Inflame Weapon",
+            keywords: "magical",
             duration: "Until the fire giant's current turn ends",
             effect: (
               <span>
@@ -896,7 +901,7 @@ const GiantMonsters = [
       "Fire giants are true giants that live near volcanoes and elemental rifts to the fire realm. Fire giants focus on forging great weapons with their innate fire magic as well as training to become great warriors. A fire giant pyromancer stands nearly 20 feet tall with well forged armor and channels fire magic.",
     tactics: (
       <span>
-        Fire giant pyromancers prefer to fight far from heroes amd always start
+        Fire giant pyromancers prefer to fight far from heroes and always start
         a fight with volcanic burst against multiple heroes.
       </span>
     ),
@@ -904,9 +909,9 @@ const GiantMonsters = [
       <Monster
         name="Fire Giant Pyromancer"
         hp="22"
-        evn="13"
+        evn="12"
         mgt="17"
-        res="15"
+        res="14"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -940,10 +945,10 @@ const GiantMonsters = [
           {
             // basic: false,
             name: "Volcanic Burst",
-            keywords: "magical, range",
+            keywords: "magical, range, recharge",
             target: <span>All creatures in 1 zone within 3 zones</span>,
             defense: "Guard",
-            damage: "6 physical damage",
+            damage: "8 fire damage",
             success: (
               <span>
                 2{" "}
@@ -968,24 +973,24 @@ const GiantMonsters = [
     role: "Bruiser",
     threat: "Standard",
     description:
-      "Frost giants are true giants that live in the coldest regions of the world. Frost giants fight for survival from other apex predators that thrive in the tundras. A Frost giant stands nearly 20 feet tall with makeshift  armor and giant axes.",
+      "Frost giants are true giants that live in the coldest regions of the world. Frost giants fight for survival from other apex predators that thrive in the tundras. A Frost giant stands nearly 20 feet tall with makeshift armor and giant axes.",
     tactics: (
       <span>
         Frost giants prefer to fight near heroes to use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>
-        , then use ice breath if avaialbe. On other turns, frost giants use
-        greataxe or cleave against multiple heroes.
+        , then use ice breath if available. On other turns, frost giants use a
+        melee strike or cleave against multiple heroes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Frost Giant"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -1033,16 +1038,16 @@ const GiantMonsters = [
     ),
   },
   {
-    name: "Frost Giant Cyromancer",
+    name: "Frost Giant Cryomancer",
     tier: "2",
     type: "Giant",
     role: "Disabler",
     threat: "Standard",
     description:
-      "Frost giants are true giants that live in the coldest regions of the world. Frost giants fight for survival from other apex predators that thrive in the tundras. A frost giant cyromancer stands nearly 20 feet tall with mystic robes and commands powerful ice magic.",
+      "Frost giants are true giants that live in the coldest regions of the world. Frost giants fight for survival from other apex predators that thrive in the tundras. A frost giant cryomancer stands nearly 20 feet tall with mystic robes and commands powerful ice magic.",
     tactics: (
       <span>
-        Frost giant cyromancers prefer to fight from afar to use{" "}
+        Frost giant cryomancers prefer to fight from afar to use{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
@@ -1051,11 +1056,11 @@ const GiantMonsters = [
     ),
     statBlock: (
       <Monster
-        name="Frost Giant"
+        name="Frost Giant Cryomancer"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="17"
-        res="16"
+        res="14"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -1135,9 +1140,10 @@ const GiantMonsters = [
         reactions={[
           {
             name: "Freeze Feet",
+            keywords: "magical, range",
             trigger: (
               <span>
-                The frost giant cyromancer sees a creature use{" "}
+                The frost giant cryomancer sees a creature use{" "}
                 <Link className="internal-link" to="/combat-abilities#move">
                   move
                 </Link>{" "}
@@ -1145,13 +1151,13 @@ const GiantMonsters = [
               </span>
             ),
             defense: "Guard",
-            critical: "seized (overcome ends)",
+            critical: "Same as a success, but the duration is (overcome ends)",
             success: (
               <span>
                 <Link className="internal-link" to="/conditions#seized">
                   seized
                 </Link>{" "}
-                (next turn ends)
+                (next turn ends), and the triggering movement ends.
               </span>
             ),
           },
@@ -1178,11 +1184,11 @@ const GiantMonsters = [
     ),
     statBlock: (
       <Monster
-        name="Moutain Giant"
+        name="Mountain Giant"
         hp="30"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -1257,17 +1263,17 @@ const GiantMonsters = [
     tactics: (
       <span>
         Mountain giant geomancers prefer to fight far from heroes to use ranged
-        strike and strength of the mountains. They stay near allies to trigger
+        strike and toughness of the mountains. They stay near allies to trigger
         stone shield.
       </span>
     ),
     statBlock: (
       <Monster
-        name="Moutain Giant Geomancer"
+        name="Mountain Giant Geomancer"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="17"
-        res="16"
+        res="14"
         pb="4"
         type="Huge Giant"
         tier="2"
@@ -1297,15 +1303,15 @@ const GiantMonsters = [
         reactions={[
           {
             name: "Stone Shield",
-            target:
+            trigger:
               "Mountain giant geomancer sees an attack roll made against a creature within 1 zone",
             keywords: "magical, range",
             effect: (
               <span>
-                Triggering attack roll against only the attacked creature takes{" "}
-                <Modifier type="mf" count="1" /> and then the stone shield
-                shatters. If attacker is engaged to the attacked creature, then
-                they take 4 physical damage.
+                The triggering attack roll takes{" "}
+                <Modifier type="mf" count="1" /> against the protected creature
+                only, and then the stone shield shatters. If the attacker is
+                engaged to the protected creature, they take 4 physical damage.
               </span>
             ),
           },

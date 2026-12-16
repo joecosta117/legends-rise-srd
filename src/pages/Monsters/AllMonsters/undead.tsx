@@ -13,34 +13,30 @@ const UndeadMonsters = [
     description: "Skeleton minions are the most basic form of undead.",
     tactics: (
       <span>
-        Skeleton minions mindlessly get close to heroes to{" "}
+        Skeleton minions attack heroes at range or approach them to{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
-        . Skeletons close to heroes can also{" "}
+        . Skeletons close to heroes can also use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as a maneuver, while skeletons at range use{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>
-        .
+        instead of striking.
       </span>
     ),
     statBlock: (
       <Monster
         name="Skeleton Minion"
         hp="2"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Undead"
         tier="1"
-        threat=""
+        threat="Minion"
         vision="night"
-        role="Minion"
+        role=""
         resistances="necrotic"
         weaknesses="holy"
         basicMelee="1 physical"
@@ -69,9 +65,9 @@ const UndeadMonsters = [
       <Monster
         name="Zombie"
         hp="6"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Medium Undead"
@@ -91,11 +87,11 @@ const UndeadMonsters = [
                   overcome roll
                 </Link>{" "}
                 to instead be reduced to 1 hit point. Holy damage or damage from
-                a critical successful{" "}
+                a critically successful{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
                 </Link>{" "}
-                ignore this feature.
+                ignores this feature.
               </span>
             ),
           },
@@ -142,21 +138,21 @@ const UndeadMonsters = [
         Zombie minions mindlessly get close to heroes to{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
-        </Link>
-        , and{" "}
+        </Link>{" "}
+        or use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>{" "}
-        as a maneuver.
+        </Link>
+        .
       </span>
     ),
     statBlock: (
       <Monster
         name="Zombie Minion"
         hp="4"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         vision="night"
         type="Medium Undead"
@@ -175,12 +171,14 @@ const UndeadMonsters = [
                 <Link className="internal-link" to="/rules/combat#overcome">
                   overcome roll
                 </Link>{" "}
-                to instead be reduced to 1 hit point. Holy damage or damage from
-                a critical successful{" "}
+                to instead survive with 1 hit point, remaining shaken. Holy
+                damage or damage from a critically successful{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
                 </Link>{" "}
-                ignore this feature.
+                ignores this feature. When multiple zombie minions are reduced
+                to 0 hit points by the same ability, make one shared overcome
+                roll for all of them that can benefit from this feature.
               </span>
             ),
           },
@@ -199,9 +197,9 @@ const UndeadMonsters = [
       "Wraiths are angry souls twisted by necromancy that burn with hatred for the living. Wraiths usually serve a greater undead master",
     tactics: (
       <span>
-        Wraith minions harass the nearest heroes to use weakening touch, and be
-        close enough for vengeful death. In addition to weakening touch, wraith
-        minions use{" "}
+        Wraith minions harass the nearest heroes, staying close to use weakening
+        touch and vengeful death. Instead of using weakening touch, a wraith
+        minion can use{" "}
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
         </Link>{" "}
@@ -216,9 +214,9 @@ const UndeadMonsters = [
       <Monster
         name="Wraith Minion"
         hp="6"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="16"
+        res="14"
         pb="6"
         vision="night"
         type="Medium Undead"
@@ -234,10 +232,12 @@ const UndeadMonsters = [
             name: "Vengeful Death",
             description: (
               <span>
-                When the wraith minion is reduced to 0 hit points, necrotic
-                energy lashes out at its slayer. Make an attack roll agains the
-                creature's Spirit that killed the wraith minion, dealing 3
-                necrotic damage.
+                When a creature reduces the wraith minion to 0 hit points,
+                necrotic energy lashes out at its slayer. Make an attack roll
+                against that creature's Spirit, dealing 3 necrotic damage. If
+                the same creature kills multiple wraith minions with one
+                ability, resolve their Vengeful Death as one attack roll dealing
+                3 necrotic damage per slain wraith minion.
               </span>
             ),
           },
@@ -297,9 +297,9 @@ const UndeadMonsters = [
       <Monster
         name="Shadow"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Undead"
         tier="1"
@@ -362,7 +362,7 @@ const UndeadMonsters = [
       "Doomskulls are the animated skulls of dead mages that failed the ritual to become a lich. Filled with rage at their failure, doomskulls lash out at the living while hoarding magical secrets.",
     tactics: (
       <span>
-        Doomeskulls prefer to stay far away from heroes. On its turn, the
+        Doomskulls prefer to stay far away from heroes. On its turn, the
         doomskull will use necrotic blast on a group of heroes whenever
         possible. Otherwise, the doomskull will{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
@@ -376,9 +376,9 @@ const UndeadMonsters = [
       <Monster
         name="Doomskull"
         hp="16"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small Undead"
         tier="1"
@@ -409,8 +409,9 @@ const UndeadMonsters = [
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
                 </Link>{" "}
-                against each creature's Spirit within the doomskull's zone,
-                dealing 3 necrotic damage.
+                against the Spirit of all other creatures within the doomskull's
+                zone, dealing 3 necrotic damage. Use one attack roll for all
+                targets.
               </span>
             ),
           },
@@ -420,7 +421,7 @@ const UndeadMonsters = [
             // basic: true,
             name: "Doom Ray",
             keywords: "magical, range",
-            target: "1 creature within 3 zones</span",
+            target: "1 creature within 3 zones",
             defense: "Spirit",
             damage: "3 necrotic damage",
           },
@@ -450,9 +451,9 @@ const UndeadMonsters = [
       <Monster
         name="Banshee"
         hp="20"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Medium Undead"
         tier="1"
@@ -464,7 +465,7 @@ const UndeadMonsters = [
         basicMelee="3 necrotic"
         speeds={
           <span>
-            flying 1,{" "}
+            fly 1,{" "}
             <Link className="internal-link" to="/rules/combat#special-movement">
               phasing
             </Link>
@@ -510,7 +511,7 @@ const UndeadMonsters = [
             ),
             success: (
               <span>
-                <Link className="internal-link" to="/rules/combat#hindered">
+                <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
                 (next turn ends)
@@ -528,7 +529,7 @@ const UndeadMonsters = [
             damage: "3 necrotic damage",
             success: (
               <span>
-                <Link className="internal-link" to="/rules/combat#hindered">
+                <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
                 (next turn ends)
@@ -579,9 +580,9 @@ const UndeadMonsters = [
       <Monster
         name="Tomb Knight"
         hp="12"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Medium Undead"
@@ -599,11 +600,12 @@ const UndeadMonsters = [
               "Tomb knight sees an ally within the same zone take damage",
             effect: (
               <span>
-                Tomb knight can{" "}
-                <Link className="internal-link" to="/rules/combat#move">
-                  Move
+                The tomb knight can{" "}
+                <Link className="internal-link" to="/combat-abilities#move">
+                  move
                 </Link>{" "}
-                to the ally, then reduce the triggering damage by 1
+                to become engaged to the ally. If the tomb knight is engaged to
+                the ally, it reduces the triggering damage by 1.
               </span>
             ),
           },
@@ -635,9 +637,9 @@ const UndeadMonsters = [
       <Monster
         name="Poltergeist"
         hp="60"
-        evn="13"
+        evn="11"
         mgt="11"
-        res="13"
+        res="11"
         pb="2"
         type="Medium Undead"
         tier="1"
@@ -649,7 +651,7 @@ const UndeadMonsters = [
         basicMelee="5 necrotic"
         speeds={
           <span>
-            flying 1,{" "}
+            fly 1,{" "}
             <Link className="internal-link" to="/rules/combat#special-movement">
               phasing
             </Link>
@@ -663,7 +665,7 @@ const UndeadMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -724,12 +726,12 @@ const UndeadMonsters = [
             keywords: "magical, range, recharge",
             target: "1 creature within 3 zones",
             defense: "Spirit",
-            partial:
-              "Poltergeist enters the target’s body and the target is possessed (next turn ends). While possessed, the poltergeist decides the target’s turn and the poltergeist is untargetable from any effect and doesn’t take any turns except for boss actions. If the target takes any damage, then they can make an overcome roll, and on a success, the poltergeist is expelled.",
-            success:
-              "Same as a failure, but the possession lasts for the scene (overcome ends).",
+            effect:
+              "The poltergeist enters the target's body and controls their turns while they are possessed. While possessing a creature, the poltergeist cannot be targeted or affected by abilities and does not take regular turns, but can still use boss actions. The poltergeist occupies the host's zone for its aura and boss actions. Whenever the host takes damage, they can make an overcome roll to end the possession. The possession also ends if the host is reduced to 0 hit points. When possession ends, the poltergeist reappears in an unoccupied space in the host's zone and resumes taking its normal turns, without gaining any additional turns.",
+            partial: "The target is possessed (next turn ends).",
+            success: "The target is possessed for the scene (overcome ends).",
             critical:
-              "Same as a success, but +1 misfortune to overcome rolls to end this effect.",
+              "Same as a success, but the target takes +1 misfortune to overcome rolls to end the possession.",
           },
         ]}
         bossActions={[
@@ -738,7 +740,7 @@ const UndeadMonsters = [
             name: "Ghostly Terrain",
             keywords: "magical, range",
             target: "1 zone within 2 zones",
-            duration: "scene ends",
+            duration: "Scene ends",
             round: "1",
             effect: (
               <span>
@@ -754,13 +756,13 @@ const UndeadMonsters = [
             // basic: false,
             name: "Telekinetic Storm",
             keywords: "magical",
-            target: "All enemies within the poltergeist's turn",
+            target: "All enemies within the poltergeist's zone",
             defense: "Guard",
             damage: "5 physical damage",
             round: "3",
             success: (
               <span>
-                <Link className="internal-link" to="/conditons#prone">
+                <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>
               </span>
@@ -770,13 +772,13 @@ const UndeadMonsters = [
             // basic: false,
             name: "Terrifying Scream",
             keywords: "magical",
-            target: "All enemies within the poltergeist's turn",
+            target: "All enemies within the poltergeist's zone",
             defense: "Spirit",
             damage: "5 psychic damage",
             round: "5",
             success: (
               <span>
-                <Link className="internal-link" to="/conditons#prone">
+                <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
                 (next turn ends)
@@ -805,9 +807,9 @@ const UndeadMonsters = [
       <Monster
         name="Ghost"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Undead"
         tier="1"
@@ -819,7 +821,7 @@ const UndeadMonsters = [
         basicMelee="3 necrotic"
         speeds={
           <span>
-            flying 1,{" "}
+            fly 1,{" "}
             <Link className="internal-link" to="/rules/combat#special-movement">
               phasing
             </Link>
@@ -912,9 +914,9 @@ const UndeadMonsters = [
       <Monster
         name="Ghoul"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Medium Undead"
@@ -929,11 +931,11 @@ const UndeadMonsters = [
             name: "Death Stench",
             description: (
               <span>
-                Any creature that starts their turn{" "}
+                Any living creature that starts their turn{" "}
                 <Link className="internal-link" to="/rules/combat#engaged">
                   engaged
                 </Link>{" "}
-                to the ghoul become{" "}
+                to the ghoul becomes{" "}
                 <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
@@ -956,22 +958,22 @@ const UndeadMonsters = [
     tactics: (
       <span>
         Skeletal giants mindlessly rush towards the heroes, hoping to knock
-        someone down with skeletal slam. If engagaged to multiple heroes, the
+        someone down with skeletal slam. If engaged to multiple heroes, the
         skeletal giant will use broad rend instead of skeletal slam. For
         maneuvers, the undead uses{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
-        as maneuvers.
+        as a maneuver.
       </span>
     ),
     statBlock: (
       <Monster
         name="Skeletal Giant"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Large Undead"
@@ -1044,7 +1046,7 @@ const UndeadMonsters = [
     role: "Tank",
     threat: "Minor",
     description:
-      "Once living creatures, vampire spawn have been turned by an elder vampire and now serve their new master. Those that live long enough might plot to despose of the elder vampire and become the new vampiric ruler.",
+      "Once living creatures, vampire spawn have been turned by an elder vampire and now serve their new master. Those that live long enough might plot to dispose of the elder vampire and become the new vampiric ruler.",
     tactics: (
       <span>
         Vampire spawns are not mindless undead, and rush the weakest hero. On
@@ -1062,7 +1064,7 @@ const UndeadMonsters = [
         hp="15"
         evn="16"
         mgt="15"
-        res="14"
+        res="12"
         pb="4"
         vision="night"
         type="Medium Undead"
@@ -1128,7 +1130,7 @@ const UndeadMonsters = [
                   engaged
                 </Link>{" "}
                 and{" "}
-                <Link className="internal-link" to="/rules/conditions#seized">
+                <Link className="internal-link" to="/conditions#seized">
                   seized
                 </Link>{" "}
                 creature
@@ -1160,24 +1162,24 @@ const UndeadMonsters = [
     role: "Disabler",
     threat: "Standard",
     description:
-      "Once living creatures, vampire cabalists are vampires that have learned dark magic much to manipulate their prey.",
+      "Once living creatures, vampire cabalists are vampires that have learned dark magic to manipulate their prey.",
     tactics: (
       <span>
-        Vampire cabalist prefer to stand from afar using{" "}
+        Vampire cabalists prefer to fight from afar, using{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
-        to taint blood or uses vampiric domination if available. If heroes get
-        too close, then the vampire cabalist uses bite before trying to escape.
+        then taint blood or vampiric domination if available. If heroes get too
+        close, then the vampire cabalist uses bite before trying to escape.
       </span>
     ),
     statBlock: (
       <Monster
         name="Vampire Cabalist"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         vision="night"
         type="Medium Undead"
@@ -1193,11 +1195,12 @@ const UndeadMonsters = [
             description: (
               <span>
                 When the vampire is reduced to 0 hit points, it transforms into
-                mist to fly back to its coffin. Within the coffin, the vampire
-                remains unconscious for 1 hour and then begins regenerating
-                after the hour for normal. If the vampire is impaled with a
-                wooden stake while unconscious, then the vampire doesn't
-                regenerate and stays unconscious.
+                mist and flies back to its coffin. If damage from sunlight
+                reduces it to 0 hit points, it is destroyed instead. Once inside
+                its coffin, the vampire remains unconscious for 1 hour, then
+                regenerates as normal. If impaled with a wooden stake while
+                unconscious, it remains unconscious and can't regenerate for as
+                long as the stake remains in place.
               </span>
             ),
           },
@@ -1293,17 +1296,17 @@ const UndeadMonsters = [
     tactics: (
       <span>
         Elder vampires use their mobility from claw to quickly attack heroes. If
-        the elder vampire can stay close to heroes, it instead uses bite. Every
-        turn, the elder vampire uses cloud of bats to escape from danger.
+        the elder vampire can stay close to heroes, it instead uses bite. It
+        uses cloud of bats as a reaction to escape from danger when damaged.
       </span>
     ),
     statBlock: (
       <Monster
         name="Elder Vampire"
         hp="52"
-        evn="15"
+        evn="13"
         mgt="15"
-        res="15"
+        res="13"
         pb="4"
         vision="night"
         type="Medium Undead"
@@ -1329,11 +1332,12 @@ const UndeadMonsters = [
             description: (
               <span>
                 When the vampire is reduced to 0 hit points, it transforms into
-                mist to fly back to its coffin. Within the coffin, the vampire
-                remains unconscious for 1 hour and then begins regenerating
-                after the hour for normal. If the vampire is impaled with a
-                wooden stake while unconscious, then the vampire doesn't
-                regenerate and stays unconscious.
+                mist and flies back to its coffin. If damage from sunlight
+                reduces it to 0 hit points, it is destroyed instead. Once inside
+                its coffin, the vampire remains unconscious for 1 hour, then
+                regenerates as normal. If impaled with a wooden stake while
+                unconscious, it remains unconscious and can't regenerate for as
+                long as the stake remains in place.
               </span>
             ),
           },
@@ -1440,10 +1444,10 @@ const UndeadMonsters = [
     role: "Support",
     threat: "Major",
     description:
-      "Once great rulers, royal mummies were preserved and entombed upon their death, until something awakwened them. Now undead, royal mummies try to reclaim the land they once ruled during life.",
+      "Once great rulers, royal mummies were preserved and entombed upon their death, until something awakened them. Now undead, royal mummies try to reclaim the land they once ruled during life.",
     tactics: (
       <span>
-        Royal mummy prefers to fight with nearby allies and get close to heroes
+        Royal mummies prefer to fight with nearby allies and get close to heroes
         to{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
@@ -1456,9 +1460,9 @@ const UndeadMonsters = [
       <Monster
         name="Royal Mummy"
         hp="52"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         vision="night"
         type="Medium Undead"
@@ -1523,14 +1527,8 @@ const UndeadMonsters = [
                 <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
-                (next turn ends) and while hindered, they take{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#ongoing-damage"
-                >
-                  ongoing
-                </Link>{" "}
-                2 necrotic damage.
+                (next turn ends). At the end of their turn while hindered by
+                this ability, they take 2 necrotic damage.
               </span>
             ),
           },
@@ -1561,9 +1559,9 @@ const UndeadMonsters = [
       <Monster
         name="Mummy Guardian"
         hp="15"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         vision="night"
         type="Medium Undead"
@@ -1607,8 +1605,8 @@ const UndeadMonsters = [
             trigger: "Mummy guardian sees ally take damage within 1 zone",
             effect: (
               <span>
-                Triggering damage reduced by half, and mummy guardian takes half
-                of the original damage that can't be reduced in anyway.
+                Reduce the triggering damage by half. The mummy guardian takes
+                direct damage equal to the amount prevented.
               </span>
             ),
           },
@@ -1635,9 +1633,9 @@ const UndeadMonsters = [
       <Monster
         name="Gravewyrm"
         hp="288"
-        evn="17"
+        evn="15"
         mgt="19"
-        res="17"
+        res="15"
         pb="6"
         vision="night"
         type="Colossal Dragon Undead"
@@ -1656,7 +1654,7 @@ const UndeadMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1741,7 +1739,7 @@ const UndeadMonsters = [
               <span>
                 Gravewyrm consumes the creature's soul, regaining 6 hit points.
                 The creature can't be resurrected as long as the gravewyrm
-                exists except.
+                exists.
               </span>
             ),
           },
@@ -1763,7 +1761,7 @@ const UndeadMonsters = [
                 while hindered
               </span>
             ),
-            partial: "Same as a success, but only hindered (next turn ends)",
+            partial: "hindered (next turn ends)",
             critical: (
               <span>
                 Same as a success, and they must use a maneuver to{" "}
@@ -1780,7 +1778,7 @@ const UndeadMonsters = [
             name: "Unleash Souls",
             keywords: "magical",
             effect:
-              "Graveyrm releases souls that become 6 wraith minions within 2 zones",
+              "Gravewyrm releases souls that become 6 wraith minions within 2 zones",
           },
           {
             // basic: false,
@@ -1792,8 +1790,8 @@ const UndeadMonsters = [
             round: "5",
             success: (
               <span>
-                Any <ToolTip preset="shaken" /> target gets pulled to the
-                gravewyrm's zone
+                If the target is <ToolTip preset="shaken" /> after taking this
+                damage, they are pulled to the gravewyrm's zone.
               </span>
             ),
           },
@@ -1824,9 +1822,9 @@ const UndeadMonsters = [
       <Monster
         name="Gravewyrm Remnant"
         hp="54"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         vision="night"
         type="Colossal Dragon Undead"
@@ -1923,9 +1921,9 @@ const UndeadMonsters = [
       <Monster
         name="Umbral Titan"
         hp="108"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         vision="night"
         type="Huge Undead"
@@ -1936,6 +1934,16 @@ const UndeadMonsters = [
         basicMelee="12 necrotic"
         weaknesses="holy"
         traits={[
+          {
+            name: "Major Monster",
+            description: (
+              <span>
+                Major monsters get two turns per round, but can't take these
+                turns in a row. Major monsters also deal half damage on a failed
+                attack roll.
+              </span>
+            ),
+          },
           {
             name: "Annihilation Aura",
             description: (
@@ -1987,7 +1995,7 @@ const UndeadMonsters = [
             target: <span>1 creature within 3 zones</span>,
             defense: "Spirit",
             damage: "12 necrotic damage",
-            effect: (
+            success: (
               <span>
                 If the target is <ToolTip preset="shaken" /> after taking this
                 damage, then they are instead reduced to 0 hit points.
@@ -2009,9 +2017,8 @@ const UndeadMonsters = [
     tactics: (
       <span>
         Death knights prefer to fight up close to heroes to get them within
-        their warrior's aura. Each turn, the umbral titan uses death blade or
-        necrotic wave if available. For maneuvers, the death knight uses heroes
-        don't have night vision, the umbral titan uses{" "}
+        their warrior's aura. Each turn, the death knight uses death blade or
+        necrotic wave if available. For maneuvers, the death knight uses{" "}
         <Link className="internal-link" to="/combat-abilities#defend">
           defend
         </Link>
@@ -2030,9 +2037,9 @@ const UndeadMonsters = [
       <Monster
         name="Death Knight"
         hp="54"
-        evn="20"
+        evn="18"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         vision="night"
         type="Medium Undead"
@@ -2074,7 +2081,7 @@ const UndeadMonsters = [
             damage: "9 necrotic damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions/dazed">
+                <Link className="internal-link" to="/conditions#dazed">
                   dazed
                 </Link>{" "}
                 (next turn ends)
@@ -2090,7 +2097,7 @@ const UndeadMonsters = [
             damage: "9 necrotic damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions/dazed">
+                <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
                 (overcome ends)
@@ -2121,9 +2128,9 @@ const UndeadMonsters = [
       <Monster
         name="Lich"
         hp="252"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="18"
+        res="16"
         pb="6"
         vision="night"
         type="Medium Undead"
@@ -2132,7 +2139,7 @@ const UndeadMonsters = [
         role="Artillery"
         resistances="necrotic"
         weaknesses="holy"
-        basicMelee="15 physical"
+        basicMelee="15 necrotic"
         traits={[
           {
             name: "Boss Monster",
@@ -2141,7 +2148,7 @@ const UndeadMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2149,7 +2156,7 @@ const UndeadMonsters = [
           {
             name: "Soulcage",
             description:
-              "When a lich is reduced to 0 hit points, its essence returns to an inanimate object called a soulcage. As long as the lich's soulcage isn't destroyed, the lich returns to life after 1d10 days later.",
+              "When a lich is reduced to 0 hit points, its essence returns to an inanimate object called a soulcage. As long as the lich's soulcage isn't destroyed, the lich returns to life 1d10 days later.",
           },
         ]}
         actions={[
@@ -2256,6 +2263,7 @@ const UndeadMonsters = [
             success: (
               <span>
                 Lich <ToolTip preset="heals" /> 10 per target that takes damage
+                from a success or higher on this attack roll.
               </span>
             ),
           },
@@ -2263,13 +2271,15 @@ const UndeadMonsters = [
             // basic: false,
             name: "Death Aura",
             keywords: "aura, magical",
+            duration: "Scene ends",
             effect: (
               <span>
                 The lich's zone becomes a{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   dangerous zone
                 </Link>{" "}
-                (9 necrotic damage) only for enemies.
+                (9 necrotic damage) only for enemies. This aura moves with the
+                lich.
               </span>
             ),
             round: "5",
@@ -2288,7 +2298,7 @@ const UndeadMonsters = [
       "Dream wraiths are powerful undead that feast off of nightmares and dreams of mortals. In places where great evil happened that resulted in numerous nightmares, dream wraiths are sometimes born.",
     tactics: (
       <span>
-        Dream Wraiths prefer to fight up close to heroes to use nightmare touch
+        Dream wraiths prefer to fight up close to heroes to use nightmare touch
         and{" "}
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
@@ -2300,9 +2310,9 @@ const UndeadMonsters = [
       <Monster
         name="Dream Wraith"
         hp="48"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="16"
+        res="14"
         pb="6"
         vision="night"
         type="Medium Undead"
@@ -2318,8 +2328,9 @@ const UndeadMonsters = [
             name: "Dream Immunity",
             description: (
               <span>
-                Creatures cursed by nightmare touch can't target the dream
-                wraith.
+                Creatures cursed by nightmare touch can't choose the dream
+                wraith as a target, though it can still be affected by indirect
+                area abilities.
               </span>
             ),
           },
@@ -2343,31 +2354,16 @@ const UndeadMonsters = [
             success: (
               <span>
                 Target is cursed by nightmares (next turn ends). While cursed,
-                they see all allies as enemies.
+                they perceive their allies as enemies, but still control their
+                own turns and are not required to attack them.
               </span>
             ),
           },
-          // {
-          //   // basic: true,
-          //   name: "Psychic Rend",
-          //   keywords: "melee, weapon",
-          //   target: (
-          //     <span>
-          //       1{" "}
-          //       <Link className="internal-link" to="/rules/combat#engaged">
-          //         engaged
-          //       </Link>{" "}
-          //       creature
-          //     </span>
-          //   ),
-          //   defense: "Spirit",
-          //   damage: "12 psychic damage",
-          // },
         ]}
         reactions={[
           {
             name: "Dream Assault",
-            trigger: "A hindered creature uses a hostile ability within 1 zone",
+            trigger: "A hindered enemy uses a hostile ability within 1 zone",
             effect: (
               <span>
                 The dream wraith can{" "}
@@ -2377,7 +2373,8 @@ const UndeadMonsters = [
                 >
                   teleport
                 </Link>{" "}
-                to the triggering creature and use nightmare touch against them
+                to become engaged to the triggering creature and use nightmare
+                touch against them
               </span>
             ),
           },
