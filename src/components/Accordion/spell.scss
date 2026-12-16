@@ -1,0 +1,47 @@
+.spell-accordion {
+  &[data-stacked="true"] {
+    margin-bottom: 5px;
+  }
+
+  &__button {
+    display: block;
+    width: 100%;
+    background: transparent;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--power-heading);
+      outline-offset: 2px;
+    }
+
+    &[aria-expanded="false"] .power-header {
+      border-radius: calc(var(--power-radius) - 1px);
+    }
+  }
+
+  // Intrinsic rows follow reflow and asynchronous content without a height cap.
+  &__panel {
+    display: grid;
+    grid-template-rows: 1fr;
+
+    &[inert] {
+      grid-template-rows: 0fr;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: grid-template-rows 0.5s ease-in-out;
+    }
+  }
+
+  &__inner {
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+}

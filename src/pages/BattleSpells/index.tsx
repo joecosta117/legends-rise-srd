@@ -1,6 +1,6 @@
 import "./index.scss";
 import { useState, useEffect, useRef, useLayoutEffect } from "react";
-import Accordion from "../../components/Accordion";
+import SpellAccordion from "../../components/Accordion/SpellAccordion";
 import Dropdown from "../../components/Dropdown";
 import { useNavigate } from "react-router-dom";
 import { getHash, removeHash } from "../../utils/getPath";
@@ -141,19 +141,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -171,19 +168,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -201,19 +195,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -231,19 +222,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -261,19 +249,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -291,19 +276,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -321,19 +303,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -351,19 +330,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -381,19 +357,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -411,19 +384,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -441,18 +411,15 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
                   />
                 ))}
@@ -471,19 +438,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -498,19 +462,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -528,19 +489,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -558,19 +516,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -588,19 +543,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -617,19 +569,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -647,19 +596,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -677,19 +623,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -707,19 +650,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -737,19 +677,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>
@@ -766,19 +703,16 @@ function BattleSpells() {
               <div key={index}>
                 <h3>Tier {index} Battle Spells</h3>
                 {spells.map(({ title, spell, actType }, index) => (
-                  <Accordion
+                  <SpellAccordion
                     open={isOpen(title)}
                     key={index}
                     stacked
                     title={title}
                     content={spell}
-                    type="spell"
                     actType={actType}
-                    //@ts-ignore
-                    ref={(el) =>
-                      (spellRefs.current[title.toLowerCase()] =
-                        el?.querySelector(".accordion__content"))
-                    }
+                    ref={(panel) => {
+                      spellRefs.current[title.toLowerCase()] = panel;
+                    }}
                   />
                 ))}
               </div>

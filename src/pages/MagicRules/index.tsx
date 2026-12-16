@@ -3,7 +3,7 @@ import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
 import { Link, useLocation } from "react-router-dom";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import Accordion from "../../components/Accordion";
+import SpellAccordion from "../../components/Accordion/SpellAccordion";
 import { ritualSpells } from "../RitualSpells/ritual-spells";
 import removeParenthesisPart from "../../utils/removeParenthesisPart";
 
@@ -321,19 +321,16 @@ function MagicRules() {
           can be created.
         </p>
         {ritualSpells[0].map(({ title, spell, actType }, index) => (
-          <Accordion
+          <SpellAccordion
             open={isOpen(title)}
             key={index}
             stacked
             title={title}
             content={spell}
-            type="spell"
             actType={actType}
-            //@ts-ignore
-            ref={(el) =>
-              (spellRefs.current[removeParenthesisPart(title).toLowerCase()] =
-                el?.querySelector(".accordion__content"))
-            }
+            ref={(panel) => {
+              spellRefs.current[removeParenthesisPart(title).toLowerCase()] = panel;
+            }}
           />
         ))}
       </div>

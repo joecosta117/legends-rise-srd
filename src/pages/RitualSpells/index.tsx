@@ -1,7 +1,7 @@
 import "./index.scss";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { getHash, removeHash } from "../../utils/getPath";
-import Accordion from "../../components/Accordion";
+import SpellAccordion from "../../components/Accordion/SpellAccordion";
 import { useNavigate } from "react-router-dom";
 import { ritualSpells } from "./ritual-spells";
 import removeParenthesisPart from "../../utils/removeParenthesisPart";
@@ -66,20 +66,16 @@ function RitualSpells() {
           <h2>Tier 3 Ritual Spells</h2>
           <p>Below are all ritual spells of this spell tier.</p>
           {ritualSpells[0].map(({ title, spell, actType }, index) => (
-            <Accordion
+            <SpellAccordion
               open={isOpen(title)}
               key={index}
               stacked
               title={title}
               content={spell}
-              type="spell"
               actType={actType}
-              //@ts-ignore
-              ref={(el) =>
-                (spellRefs.current[title.toLowerCase()] = el?.querySelector(
-                  ".accordion__content",
-                ))
-              }
+              ref={(panel) => {
+                spellRefs.current[title.toLowerCase()] = panel;
+              }}
             />
           ))}
         </div>
