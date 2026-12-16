@@ -75,13 +75,13 @@ function CombatRules() {
               </span>
             </a>
           </li>
-          <li>
+          {/* <li>
             <a href="#momentum">
               <span>
                 <b>Momentum Die</b>
               </span>
             </a>
-          </li>
+          </li> */}
           <li>
             <a href="#size">
               <span>
@@ -841,7 +841,7 @@ function CombatRules() {
           the hero automatically fails their overcome roll.
         </p>
 
-        <h2 id="momentum">Momentum Die</h2>
+        {/* <h2 id="momentum">Momentum Die</h2>
         <p>
           As the heroes achieve victories, they gain momentum to help push them
           to greater heroics in combat, which is represented by a d4 die called
@@ -876,7 +876,7 @@ function CombatRules() {
           die only increases after a heroic victory whether in combat or out of
           combat. Minor victories against challenges that don't pose a threat to
           the heroes don't count.
-        </p>
+        </p> */}
 
         <h2 id="size">Creature Sizes</h2>
         <p>

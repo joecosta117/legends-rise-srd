@@ -12,11 +12,11 @@ const AberrationMonsters = [
     role: "Bruiser",
     threat: "Major",
     description:
-      "Deep ones are large crab like humanoid monsters that serve the void realm. Once humanoids, they were transformed by deep lurkers into monsters to become better foot soldiers. Deep ones retain fleeting memories of their past life, but are driven by a desire to serve their aberrant masters.",
+      "Deep ones are large crab-like humanoid monsters that serve the void realm. Once humanoids, they were transformed by deep lurkers into monsters to become better foot soldiers. Deep ones retain fleeting memories of their past life, but are driven by a desire to serve their aberrant masters.",
     tactics: (
       <span>
-        Deep ones prefer to fight near heroes to use pincer into paralyzing
-        tentacle, and uses{" "}
+        Deep ones prefer to fight near heroes to use Pincer followed by
+        Paralyzing Tentacles, and use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -27,9 +27,9 @@ const AberrationMonsters = [
       <Monster
         name="Deep One"
         hp="24"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Large Aberration"
@@ -52,7 +52,7 @@ const AberrationMonsters = [
           },
           {
             name: "Aquatic",
-            description: "The deep one can breath underwater",
+            description: "The deep one can breathe underwater",
           },
         ]}
         actions={[
@@ -112,7 +112,7 @@ const AberrationMonsters = [
     name: "Void Cursed",
     tier: "1",
     type: "Aberration",
-    role: "Brusier",
+    role: "Bruiser",
     threat: "Standard",
     description:
       "Void cursed were humanoids transformed by a deep lurker into mindless aberrant like zombies that follow simple commands. A void cursed's eyes glow a sinister purple with purple veins pulsating on their body.",
@@ -129,22 +129,22 @@ const AberrationMonsters = [
       <Monster
         name="Void Cursed"
         hp="12"
-        evn="14"
+        evn="12"
         vision="night"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         speeds="swim 1"
         type="Medium Aberration"
         tier="1"
         threat="Standard"
-        role="Brusier"
+        role="Bruiser"
         resistances="psychic"
         basicMelee="4 physical"
         traits={[
           {
             name: "Aquatic",
-            description: "The void cursed can breath underwater",
+            description: "The void cursed can breathe underwater",
           },
         ]}
         actions={[
@@ -187,7 +187,8 @@ const AberrationMonsters = [
     tactics: (
       <span>
         Deep Lurkers prefer to fight near heroes to use tentacle or eldritch
-        domination if available, and uses{" "}
+        domination if available, or Psychic Probe against distant heroes, and
+        use{" "}
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
         </Link>{" "}
@@ -202,9 +203,9 @@ const AberrationMonsters = [
       <Monster
         name="Deep Lurker"
         hp="60"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="14"
+        res="12"
         pb="2"
         type="Large Aberration"
         tier="1"
@@ -222,7 +223,7 @@ const AberrationMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -246,7 +247,7 @@ const AberrationMonsters = [
                   className="internal-link"
                   to="/rules/combat#temporary-hit-points"
                 >
-                  temporary hit point
+                  temporary hit points
                 </Link>{" "}
                 as it learns some of the target's memories
               </span>
@@ -344,9 +345,9 @@ const AberrationMonsters = [
       <Monster
         name="Brain Reaper"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Medium Aberration"
         tier="2"
@@ -421,7 +422,7 @@ const AberrationMonsters = [
     role: "Bruiser",
     threat: "Minor",
     description:
-      "Brain Reapers are intelligent horrors from the void realm that look like humanoids with tentacles for a mouth. Brain reapers feast on mortal brains and command powerful psychic abilities. Highly intelligent, brain reapers seek to expand their dominion in the mortal world to create their own empire with mortals as mindless slaves. Brain spawns are the baby versions of brain reapers and resemble a small creature on four legs and a mass of tentacles. Brain spawn take over a host's mind, and overtime, the host is physically transformed into a brain reaper.",
+      "Brain Reapers are intelligent horrors from the void realm that look like humanoids with tentacles for a mouth. Brain reapers feast on mortal brains and command powerful psychic abilities. Highly intelligent, brain reapers seek to expand their dominion in the mortal world to create their own empire with mortals as mindless slaves. Brain spawns are the baby versions of brain reapers and resemble a small creature on four legs and a mass of tentacles. Brain spawn take over a host's mind, and over time, the host is physically transformed into a brain reaper.",
     tactics: (
       <span>
         Brain spawn prefer to fight near heroes to use tentacle and uses{" "}
@@ -436,9 +437,9 @@ const AberrationMonsters = [
       <Monster
         name="Brain Spawn"
         hp="15"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Small Aberration"
         tier="2"
@@ -482,9 +483,9 @@ const AberrationMonsters = [
             success: (
               <span>
                 If this damage reduces the creature to 0 hit points, then they
-                are instead reduced to 1 hit point, but the the brain spawn
-                slithers into the creature's brain and takes over their body.
-                The brain spawn learns all the memories of their new host.
+                are instead reduced to 1 hit point, but the brain spawn slithers
+                into the creature's brain and takes over their body. The brain
+                spawn learns all the memories of their new host.
               </span>
             ),
           },
@@ -514,9 +515,9 @@ const AberrationMonsters = [
       <Monster
         name="Brain Abomination"
         hp="60"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Aberration"
         tier="2"
@@ -572,7 +573,9 @@ const AberrationMonsters = [
                   ongoing
                 </Link>{" "}
                 toxic damage. If a swallowed creature deals 8 or more damage on
-                a single turn, the brain abomination throws up the target.
+                a single turn, the brain abomination throws up the target. If
+                the brain abomination is reduced to 0 hit points, all swallowed
+                creatures are released.
               </span>
             ),
           },
@@ -614,18 +617,18 @@ const AberrationMonsters = [
       "Brain Reapers are intelligent horrors from the void realm that look like humanoids with tentacles for a mouth. Brain reapers feast on mortal brains and command powerful psychic abilities. Highly intelligent, brain reapers seek to expand their dominion in the mortal world to create their own empire with mortals as mindless slaves. Elder reapers are the leaders of a hive of brain reapers. Elder reapers are a large brain with tentacles in a vat of vile liquid as the elder stores the memories of all past elders.",
     tactics: (
       <span>
-        Elder Reapers prefer to fight near heroes to use tentacle or psychic
-        blast if available, and uses reaper domination if it has a seized
-        creature as a maneuver.
+        Elder reapers use Tentacle or Psychic Blast against nearby heroes and
+        Psychic Disrupt against distant heroes. They use Reaper Domination as a
+        maneuver if they have a seized creature.
       </span>
     ),
     statBlock: (
       <Monster
         name="Elder Reaper"
         hp="156"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="16"
+        res="14"
         pb="4"
         type="Large Aberration"
         tier="2"
@@ -643,7 +646,7 @@ const AberrationMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -745,7 +748,7 @@ const AberrationMonsters = [
             name: "Defend Your Elder",
             keywords: "magical, range",
             round: "3",
-            effect: "Elder reaper summons a brain reapear within 1 zone",
+            effect: "Elder reaper summons a brain reaper within 1 zone",
           },
           {
             name: "Tentacle Fury",
@@ -765,7 +768,7 @@ const AberrationMonsters = [
     role: "Artillery",
     threat: "Boss",
     description:
-      "Void seers are strange, twisted creatures from the void realm that are sent to other realms to study them. Highly intelligent, but utterly mad, void seers resemble a giant floating had with a single eye and numerous smaller eyes connected by tentacle like stalks. Most void seers operate as solitary creatures but some gather a cult like following in the mortal realm.",
+      "Void seers are strange, twisted creatures from the void realm that are sent to other realms to study them. Highly intelligent, but utterly mad, void seers resemble a giant floating head with a single eye and numerous smaller eyes connected by tentacle like stalks. Most void seers operate as solitary creatures but some gather a cult like following in the mortal realm.",
     tactics: (
       <span>
         Void Seers prefer to fight far from heroes to use eye ray and antimagic
@@ -776,9 +779,9 @@ const AberrationMonsters = [
       <Monster
         name="Void Seer"
         hp="132"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="16"
+        res="14"
         pb="4"
         type="Large Aberration"
         tier="2"
@@ -796,7 +799,7 @@ const AberrationMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -968,9 +971,9 @@ const AberrationMonsters = [
       <Monster
         name="Void Herald"
         hp="96"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="18"
+        res="16"
         pb="6"
         type="Medium Aberration"
         tier="3"
@@ -1019,7 +1022,8 @@ const AberrationMonsters = [
           {
             name: "Summon Voidling",
             keywords: "magical, range",
-            effect: "Void herald summons 3 voidlings within 2 zones",
+            effect:
+              "Void herald summons up to 6 voidlings within 2 zones, but cannot have more than 6 of its summoned voidlings on the battlefield at once.",
           },
         ]}
         reactions={[
@@ -1060,9 +1064,9 @@ const AberrationMonsters = [
       <Monster
         name="Voidling"
         hp="6"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Large Aberration"
         tier="3"
@@ -1080,7 +1084,7 @@ const AberrationMonsters = [
                 <Link className="internal-link" to="/conditions#seized">
                   seized
                 </Link>{" "}
-                (overcome ends) by all voidlings in a minion group.
+                (overcome ends) by all voidlings participating in the strike.
               </span>
             ),
           },
@@ -1113,21 +1117,21 @@ const AberrationMonsters = [
     role: "Disabler",
     threat: "Major",
     description:
-      "When an elder god emerges into reality, it starts off in a cacoon of void energy until the prophesized birth when they emerge from their cacoon to devour the world they're in to get enough strength to become a true elder god.",
+      "When an elder god emerges into reality, it starts off in a cocoon of void energy until the prophesied birth when they emerge from their cocoon to devour the world they're in to get enough strength to become a true elder god.",
     tactics: (
       <span>
         Nascent elder gods prefer to fight from afar using void pulse or unravel
         reality if available, and telekinetic throw as a maneuver. Once they
-        emerge from their cacoon, the god focuses instead on using bite.
+        emerge from their cocoon, the god focuses instead on using bite.
       </span>
     ),
     statBlock: (
       <Monster
         name="Nascent Elder God"
         hp="96"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="18"
+        res="16"
         pb="6"
         type="Colossal Aberration"
         tier="3"
@@ -1135,7 +1139,7 @@ const AberrationMonsters = [
         role="Disabler"
         vision="blind 3 zones"
         resistances="psychic"
-        speeds="speed 0, fly 1"
+        speeds="land 0, fly 1"
         basicMelee="9 physical (birth only)"
         traits={[
           {
@@ -1170,7 +1174,7 @@ const AberrationMonsters = [
         actions={[
           {
             // basic: true,
-            name: "Void Pulse (cacoon only)",
+            name: "Void Pulse (cocoon only)",
             keywords: "magical, range",
             target: <span>1 creature within 3 zones</span>,
             defense: "Spirit",
@@ -1210,7 +1214,9 @@ const AberrationMonsters = [
                   ongoing
                 </Link>{" "}
                 toxic damage. If a swallowed creature deals 12 or more damage on
-                a single turn, the nascent elder god vomits out the creature.
+                a single turn, the nascent elder god vomits out the creature. If
+                the nascent elder god is reduced to 0 hit points, all swallowed
+                creatures are released.
               </span>
             ),
           },
@@ -1222,7 +1228,7 @@ const AberrationMonsters = [
             defense: "Spirit",
             damage: "9 psychic damage",
             critical:
-              "Samee as a success, but the target is erased for the scene (overcome ends)",
+              "Same as a success, but the target is erased for the scene (overcome ends)",
             success: (
               <span>
                 Target is briefly erased from this reality with all memories of
@@ -1253,7 +1259,7 @@ const AberrationMonsters = [
             ),
             effect: (
               <span>
-                The nascent elder god breaks out of its cacoon and emerges
+                The nascent elder god breaks out of its cocoon and emerges
                 earlier. The baby elder god is still weak, but very angry and
                 hungry. It loses any abilities marked 'cocoon only', gains any
                 abilities 'birth only', <Tooltip preset="heals" /> 24, and their

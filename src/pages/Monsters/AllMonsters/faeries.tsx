@@ -11,10 +11,10 @@ const FaerieMonsters = [
     role: "Disabler",
     threat: "Major",
     description:
-      "The playful glamour dragons are faerie dragons from the green realm. The least serious of the true dragons, glamour dragons enjoy playing pranks on mortals and other faeries. However, their capricious fey nature makes them quick to anger and become quite dangerous. Glamour dragons appear as brightly colored dragons with butterfly like wings.",
+      "The playful glamour dragons are faerie dragons from the green realm. The least serious of the true dragons, glamour dragons enjoy playing pranks on mortals and other faeries. However, their capricious fey nature makes them quick to anger and become quite dangerous. Glamour dragons appear as brightly colored dragons with butterfly-like wings.",
     tactics: (
       <span>
-        Young Glamour dragons will rush the heroes to use vine rend or dazzling
+        Young glamour dragons will rush the heroes to use vine rend or dazzling
         breath if available, as well as faerie charm as their maneuver.
       </span>
     ),
@@ -22,9 +22,9 @@ const FaerieMonsters = [
       <Monster
         name="Young Glamour Dragon"
         hp="20"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Dragon Faerie"
         tier="1"
@@ -91,10 +91,10 @@ const FaerieMonsters = [
         maneuvers={[
           {
             name: "Faerie Charm",
+            keywords: "magical, range",
             defense: "Spirit",
             target: "1 creature within 2 zones",
-            critical:
-              "Same as a success, but the effect lasts for the scene (overcome ends)",
+            critical: "Same as a success, but the duration is (overcome ends)",
             success: (
               <span>
                 Target can't use hostile abilities against the glamour dragon
@@ -114,10 +114,10 @@ const FaerieMonsters = [
     role: "Disabler",
     threat: "Boss",
     description:
-      "The playful glamour dragons are faerie dragons from the green realm. The least serious of the true dragons, glamour dragons enjoy playing pranks on mortals and other faeries. However, their capricious fey nature makes them quick to anger and become quite dangerous. Glamour dragons appear as brightly colored dragons with butterfly like wings.",
+      "The playful glamour dragons are faerie dragons from the green realm. The least serious of the true dragons, glamour dragons enjoy playing pranks on mortals and other faeries. However, their capricious fey nature makes them quick to anger and become quite dangerous. Glamour dragons appear as brightly colored dragons with butterfly-like wings.",
     tactics: (
       <span>
-        Adult Glamour dragons will rush the heroes to use vine rend or dazzling
+        Adult glamour dragons will rush the heroes to use vine rend or dazzling
         breath if available, as well as faerie charm as their maneuver.
       </span>
     ),
@@ -125,9 +125,9 @@ const FaerieMonsters = [
       <Monster
         name="Adult Glamour Dragon"
         hp="156"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Dragon Faerie"
         tier="2"
@@ -145,7 +145,7 @@ const FaerieMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -200,10 +200,10 @@ const FaerieMonsters = [
         maneuvers={[
           {
             name: "Faerie Charm",
+            keywords: "magical, range",
             defense: "Spirit",
             target: "1 creature within 2 zones",
-            critical:
-              "Same as a success, but the effect lasts for the scene (overcome ends)",
+            critical: "Same as a success, but the duration is (overcome ends)",
             success: (
               <span>
                 Target can't use hostile abilities against the glamour dragon
@@ -259,7 +259,8 @@ const FaerieMonsters = [
                 creature makes an attack roll only against the dragon, they must
                 make an overcome roll. On a success, the dragon is affected as
                 normal, but on a failure, the dragon is unaffected and a
-                duplicate disappears.
+                duplicate disappears. This effect ends when the last duplicate
+                disappears.
               </span>
             ),
           },
@@ -269,14 +270,13 @@ const FaerieMonsters = [
             keywords: "magical, range",
             target: "All enemies",
             defense: "Spirit",
-            critical:
-              "Same as a success, but the target is captivated for the scene (overcome ends)",
+            critical: "Same as a success, but the duration is (overcome ends)",
             success: (
               <span>
                 An illusion of a beautiful faerie appears before the target. The
-                target spends their turn captivated by the faerie and conversing
-                with them (next turn ends). If the target takes damage, then
-                they can make an overcome roll to end this effect.
+                target cannot use actions or maneuvers except to converse with
+                the illusory faerie (next turn ends). If the target takes
+                damage, they can make an overcome roll to end this effect.
               </span>
             ),
             partial: (
@@ -300,10 +300,10 @@ const FaerieMonsters = [
     role: "Disabler",
     threat: "Boss",
     description:
-      "The playful glamour dragons are faerie dragons from the green realm. The least serious of the true dragons, glamour dragons enjoy playing pranks on mortals and other faeries. However, their capricious fey nature makes them quick to anger and become quite dangerous. Glamour dragons appear as brightly colored dragons with butterfly like wings.",
+      "The playful glamour dragons are faerie dragons from the green realm. The least serious of the true dragons, glamour dragons enjoy playing pranks on mortals and other faeries. However, their capricious fey nature makes them quick to anger and become quite dangerous. Glamour dragons appear as brightly colored dragons with butterfly-like wings.",
     tactics: (
       <span>
-        Ancient Glamour dragons will rush the heroes to use vine rend or
+        Ancient glamour dragons will rush the heroes to use vine rend or
         dazzling breath if available, as well as faerie charm as their maneuver.
       </span>
     ),
@@ -311,9 +311,9 @@ const FaerieMonsters = [
       <Monster
         name="Ancient Glamour Dragon"
         hp="288"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Colossal Dragon Faerie"
         tier="3"
@@ -331,7 +331,7 @@ const FaerieMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -340,12 +340,11 @@ const FaerieMonsters = [
             name: "Glamour Form",
             description: (
               <span>
-                The dragon's form is blurry from illusionary magic, and all
-                attack rolls against the dragon take{" "}
-                <Modifier type="mf" count="1" />. When a creature gets a
-                critical success on an attack roll against the dragon, this
-                magical effect ends until the dragon spends a maneuver to
-                activate it again.
+                The dragon's form is blurry from illusory magic, and all attack
+                rolls against the dragon take <Modifier type="mf" count="1" />.
+                When a creature gets a critical success on an attack roll
+                against the dragon, this magical effect ends until the dragon
+                spends a maneuver to activate it again.
               </span>
             ),
           },
@@ -399,10 +398,10 @@ const FaerieMonsters = [
         maneuvers={[
           {
             name: "Faerie Charm",
+            keywords: "magical, range",
             defense: "Spirit",
             target: "1 creature within 2 zones",
-            critical:
-              "Same as a success, but the effect lasts for the scene (overcome ends)",
+            critical: "Same as a success, but the duration is (overcome ends)",
             success: (
               <span>
                 Target can't use hostile abilities against the glamour dragon
@@ -459,7 +458,8 @@ const FaerieMonsters = [
                 creature makes an attack roll only against the dragon, they must
                 make an overcome roll. On a success, the dragon is affected as
                 normal, but on a failure, the dragon is unaffected and a
-                duplicate disappears.
+                duplicate disappears. This effect ends when the last duplicate
+                disappears.
               </span>
             ),
           },
@@ -469,14 +469,13 @@ const FaerieMonsters = [
             keywords: "magical, range",
             target: "All enemies",
             defense: "Spirit",
-            critical:
-              "Same as a success, but the target is captivated for the scene (overcome ends)",
+            critical: "Same as a success, but the duration is (overcome ends)",
             success: (
               <span>
                 An illusion of a beautiful faerie appears before the target. The
-                target spends their turn captivated by the faerie and conversing
-                with them (next turn ends). If the target takes damage, then
-                they can make an overcome roll to end this effect.
+                target cannot use actions or maneuvers except to converse with
+                the illusory faerie (next turn ends). If the target takes
+                damage, they can make an overcome roll to end this effect.
               </span>
             ),
             partial: (
@@ -500,24 +499,24 @@ const FaerieMonsters = [
     role: "Skirmisher",
     threat: "Minor",
     description:
-      "Sprites are tiny faeries with butterfly like wings. They enjoy observing mortals but are flighty creatures that prefer to fly away than fight.",
+      "Sprites are tiny faeries with butterfly-like wings. They enjoy observing mortals but are flighty creatures that prefer to fly away than fight.",
     tactics: (
       <span>
         Sprites prefer to fight afar from heroes to use{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
-        then tiny bow, but if they need to fight nearby, then they use tiny
-        rapier to dart in and out of combat.
+        then use a ranged strike, but if they need to fight nearby, they use
+        tiny rapier to dart in and out of combat.
       </span>
     ),
     statBlock: (
       <Monster
         name="Sprite"
         hp="4"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Tiny Faerie"
@@ -555,10 +554,10 @@ const FaerieMonsters = [
     role: "Disabler",
     threat: "Standard",
     description:
-      "Pixies are small faeries with butterfly like wings that enjoy playing tricks on mortals. Pixies are whimsical creatures but can be deadly enemies if provoked.",
+      "Pixies are small faeries with butterfly-like wings that enjoy playing tricks on mortals. Pixies are whimsical creatures but can be deadly enemies if provoked.",
     tactics: (
       <span>
-        Pixies prefer to fight afar from heroes to use faerie dust then{" "}
+        Pixies prefer to fight afar from heroes to use pixie dust then{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
@@ -569,9 +568,9 @@ const FaerieMonsters = [
       <Monster
         name="Pixie"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         vision="night"
         type="Small Faerie"
@@ -588,8 +587,9 @@ const FaerieMonsters = [
             duration: "End of current turn",
             effect: (
               <span>
-                The pixie sprinkles magical dust on their weapons that adds one
-                of the following effecs on a successful strike:
+                The pixie sprinkles magical dust on their weapons. Choose one of
+                the following effects to apply to the pixie's next successful
+                strike this turn:
                 <ul>
                   <li>
                     <i>Charm:</i> target can't use hostile abilities against the
@@ -598,7 +598,7 @@ const FaerieMonsters = [
                   </li>
                   <li>
                     <i>Drowsy:</i> target is{" "}
-                    <Link className="internal-link" to="/rules/combat#dazed">
+                    <Link className="internal-link" to="/conditions#dazed">
                       dazed
                     </Link>{" "}
                     (overcome ends)
@@ -635,9 +635,9 @@ const FaerieMonsters = [
       <Monster
         name="Satyr"
         hp="10"
-        evn="13"
+        evn="12"
         mgt="11"
-        res="11"
+        res="10"
         pb="2"
         vision="night"
         type="Medium Faerie"
@@ -673,16 +673,16 @@ const FaerieMonsters = [
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
-        then soak blood if they deal damage.
+        then blood soak if they deal damage.
       </span>
     ),
     statBlock: (
       <Monster
         name="Redcap"
         hp="24"
-        evn="13"
+        evn="12"
         mgt="13"
-        res="11"
+        res="10"
         pb="2"
         type="Small Faerie"
         tier="1"
@@ -705,6 +705,7 @@ const FaerieMonsters = [
         maneuvers={[
           {
             name: "Blood Soak",
+            requirement: "The redcap dealt damage to an enemy this turn",
             duration: "Next turn ends",
             effect:
               "The redcap dips their weapon in freshly spilled blood from a foe, and they gain +1 fortune to attack rolls",
@@ -714,7 +715,7 @@ const FaerieMonsters = [
           {
             name: "Bloodlust Frenzy",
             trigger:
-              "The redcap reduces a creature to 0 hit points or gets a critical success on halberd",
+              "The redcap reduces a creature to 0 hit points or gets a critical success on a melee strike",
             effect:
               "The redcap can use charge or strike against a different creature",
           },
@@ -733,23 +734,23 @@ const FaerieMonsters = [
     tactics: (
       <span>
         Forest hags prefer to fight heroes from afar using mocking cackle or
-        confusing curse if available, and invisbility to stay hidden.
+        sleepy curse if available, and invisibility to stay hidden.
       </span>
     ),
     statBlock: (
       <Monster
         name="Forest Hag"
         hp="60"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Medium Faerie"
         tier="1"
         threat="Boss"
         role="Disabler"
         vision="night"
-        basicMelee="3 physical"
+        basicMelee="5 physical"
         traits={[
           {
             name: "Boss Monster",
@@ -758,7 +759,7 @@ const FaerieMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -831,7 +832,7 @@ const FaerieMonsters = [
           {
             name: "Invisibility",
             keywords: "magical",
-            duration: "Turn starts",
+            duration: "Until the start of the hag's next turn",
             effect: (
               <span>
                 The hag becomes{" "}
@@ -870,15 +871,12 @@ const FaerieMonsters = [
             success: (
               <span>
                 The target must use their reaction to{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat-abilities#strike"
-                >
+                <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>{" "}
-                or use a tier 0 battle spell against an ally. If there is no
-                ally within range, the target hurts themselves, taking 3
-                physical damage.
+                or use a tier 0 battle spell against an ally. If the target has
+                no reaction available or cannot attack an ally, the target
+                instead hurts themselves, taking 3 physical damage.
               </span>
             ),
           },
@@ -926,9 +924,9 @@ const FaerieMonsters = [
       <Monster
         name="Skin Hag"
         hp="60"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Medium Faerie"
         tier="2"
@@ -1003,7 +1001,7 @@ const FaerieMonsters = [
             name: "Persistent Bleed",
             keywords: "magical",
             trigger:
-              "A creature succeeds on an overcome roll against ongoing physical damage",
+              "A creature within 1 zone of the hag succeeds on an overcome roll against ongoing physical damage",
             effect:
               "The creature rerolls the overcome roll, and takes the lower result",
           },
@@ -1018,7 +1016,7 @@ const FaerieMonsters = [
     role: "Artillery",
     threat: "Major",
     description:
-      "Winter hags are the cruel hags that inhabit in the bitter cold places of the world, and prey on the mortals living there. Winter hags enjoy in tricking mortals to fight amongst each other so entire villages end in bloodshed.",
+      "Winter hags are cruel hags that inhabit the bitterly cold places of the world and prey on the mortals living there. Winter hags enjoy tricking mortals into fighting one another so entire villages end in bloodshed.",
     tactics: (
       <span>
         Winter hags prefer to fight far from heroes to use slowing frost or
@@ -1029,9 +1027,9 @@ const FaerieMonsters = [
       <Monster
         name="Winter Hag"
         hp="44"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Medium Faerie"
         tier="2"
@@ -1094,15 +1092,7 @@ const FaerieMonsters = [
             // basic: false,
             name: "Slowing Frost",
             keywords: "magical, range",
-            target: (
-              <span>
-                1{" "}
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                creature
-              </span>
-            ),
+            target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "6 cold damage",
             success: (
@@ -1136,7 +1126,7 @@ const FaerieMonsters = [
             name: "Numbing Frostfield",
             keywords: "magical, range",
             target: "1 zone within 2 zones",
-            duration: "until hag's next turn",
+            duration: "Until the start of the hag's next turn",
             effect: (
               <span>
                 The targeted zone becomes a{" "}

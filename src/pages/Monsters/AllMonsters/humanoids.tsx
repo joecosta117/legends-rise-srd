@@ -11,10 +11,10 @@ const HumanoidMonsters = [
     role: "Support",
     threat: "Standard",
     description:
-      "Dark priests worship dark deities and other sinister entities, and use their divine power to descrate their foes and suppor their allies.",
+      "Dark priests worship dark deities and other sinister entities, and use their divine power to desecrate their foes and support their allies.",
     tactics: (
       <span>
-        Dark priests prefer to stay from afar. On each turn, a dark priest uses
+        Dark priests prefer to fight from afar. On each turn, a dark priest uses
         unholy blast and dark blessing on an ally.
       </span>
     ),
@@ -22,9 +22,9 @@ const HumanoidMonsters = [
       <Monster
         name="Dark Priest"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -74,17 +74,18 @@ const HumanoidMonsters = [
       "Chanters use the magic of song to uplift their allies while causing woe to their foes.",
     tactics: (
       <span>
-        Chanters prefer to stay from afar. On each turn, a chanter uses hymn of
-        discord and uplifting song.
+        Chanters prefer to fight from afar while staying in the same zone as
+        their allies. On each turn, a chanter uses hymn of discord and uplifting
+        song.
       </span>
     ),
     statBlock: (
       <Monster
         name="Chanter"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -105,18 +106,12 @@ const HumanoidMonsters = [
           {
             // basic: false,
             name: "Uplifting Song",
-            keywords: "magical, range",
-            target: "1 ally within 1 zone",
+            keywords: "magical",
+            target: "All allies within the chanter's zone",
             effect: (
               <span>
-                Target gains 2{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#temporary-hit-points"
-                >
-                  temporary hit points
-                </Link>{" "}
-                (scene ends)
+                Targets gain <Modifier type="f" count="1" /> to their next
+                attack roll (next turn ends).
               </span>
             ),
           },
@@ -134,7 +129,7 @@ const HumanoidMonsters = [
       "Fiend cultists channel demonic magic and often serve a fell master in order to learn more magic.",
     tactics: (
       <span>
-        Fiend cultists prefer to stay from afar. On each turn, a fiend cultist
+        Fiend cultists prefer to fight from afar. On each turn, a fiend cultist
         uses diabolical curse and then uses profane ray on the same target.
       </span>
     ),
@@ -142,9 +137,9 @@ const HumanoidMonsters = [
       <Monster
         name="Fiend Cultist"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -154,7 +149,7 @@ const HumanoidMonsters = [
         actions={[
           {
             // basic: true,
-            name: "Profance Ray",
+            name: "Profane Ray",
             keywords: "magical, range",
             target: <span>1 creature within 3 zones</span>,
             defense: "Spirit",
@@ -219,9 +214,9 @@ const HumanoidMonsters = [
       <Monster
         name="Berserker"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -273,9 +268,9 @@ const HumanoidMonsters = [
       <Monster
         name="Knight"
         hp="12"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -317,7 +312,7 @@ const HumanoidMonsters = [
       "Mages have learned the basics of arcane magic to use against their foes.",
     tactics: (
       <span>
-        Mages prefer to stay from afar. On each turn, a mage uses{" "}
+        Mages prefer to fight from afar. On each turn, a mage uses{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
@@ -328,9 +323,9 @@ const HumanoidMonsters = [
       <Monster
         name="Mage"
         hp="8"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -396,9 +391,9 @@ const HumanoidMonsters = [
       <Monster
         name="Assassin"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -449,9 +444,9 @@ const HumanoidMonsters = [
       <Monster
         name="Hunter"
         hp="8"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -467,7 +462,7 @@ const HumanoidMonsters = [
             target: "1 creature within 2 zones",
             duration: "Scene ends",
             effect:
-              "The hunter gains +1 fortune on attack rolls against the target",
+              "The hunter gains +1 fortune on attack rolls against the target. The hunter can only mark one creature at a time. Marking another creature ends the previous mark.",
           },
         ]}
       />
@@ -499,9 +494,9 @@ const HumanoidMonsters = [
       <Monster
         name="Templar"
         hp="12"
-        evn="13"
+        evn="11"
         mgt="15"
-        res="13"
+        res="11"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -540,9 +535,9 @@ const HumanoidMonsters = [
       <Monster
         name="Naturalist"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -575,7 +570,7 @@ const HumanoidMonsters = [
             target: "1 zone within 2 zones",
             effect: (
               <span>
-                Targete zone becomes{" "}
+                The targeted zone becomes a{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   difficult zone
                 </Link>{" "}
@@ -597,7 +592,7 @@ const HumanoidMonsters = [
       "Thugs are ruffians, pirates, gang members that prefer violence as the best solution to any problem.",
     tactics: (
       <span>
-        Thugs prefer to get close to the heroes. On each turn, a berserker uses{" "}
+        Thugs prefer to get close to the heroes. On each turn, a thug uses{" "}
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
         </Link>{" "}
@@ -616,9 +611,9 @@ const HumanoidMonsters = [
       <Monster
         name="Thug"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -662,9 +657,9 @@ const HumanoidMonsters = [
       <Monster
         name="Spellsword"
         hp="10"
-        evn="13"
+        evn="11"
         mgt="11"
-        res="13"
+        res="11"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -686,7 +681,7 @@ const HumanoidMonsters = [
             // basic: false,
             name: "Dimensional Leap",
             keywords: "magical, range",
-            target: "up to 1 zone away",
+            target: "1 zone within 1 zone",
             effect: (
               <span>
                 The spellsword{" "}
@@ -711,7 +706,7 @@ const HumanoidMonsters = [
     role: "Support",
     threat: "Standard",
     description:
-      "Captains serve as military leaders, either a leader of a bandits, a pirate captain, or guard captain.",
+      "Captains serve as military leaders, either a leader of bandits, a pirate captain, or guard captain.",
     tactics: (
       <span>
         Captains prefer to fight near their allies so they can give their allies
@@ -726,9 +721,9 @@ const HumanoidMonsters = [
       <Monster
         name="Captain"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -764,7 +759,7 @@ const HumanoidMonsters = [
           {
             // basic: true,
             name: "Guiding Crossbow",
-            keywords: "ranged, weapon",
+            keywords: "range, weapon",
             target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "2 physical damage",
@@ -788,29 +783,21 @@ const HumanoidMonsters = [
     role: "",
     threat: "Minion",
     description:
-      "Grunts serve as common foot sodliers for an organization, whether pirates, gang members, soldiers, or guards.",
+      "Grunts serve as common foot soldiers for an organization, whether pirates, gang members, soldiers, or guards.",
     tactics: (
       <span>
-        Grunts work together to take down one or two foes, and follow orders
-        from whoever is in charge. Besides their attacks, grunts use their
-        maneuver to{" "}
-        <Link className="internal-link" to="/combat-abilities#overpower">
-          overpower
-        </Link>
-        , or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>
-        .
+        Grunts work together to take down one or two foes and follow orders from
+        whoever is in charge. On each turn, they can strike or use a maneuver to
+        move, overpower, or taunt.
       </span>
     ),
     statBlock: (
       <Monster
         name="Grunt"
         hp="2"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -842,9 +829,9 @@ const HumanoidMonsters = [
       <Monster
         name="Scout"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -880,7 +867,7 @@ const HumanoidMonsters = [
       "Bounty hunters chase their marks across the land to either capture or kill.",
     tactics: (
       <span>
-        Bounty hunters use entrapping crossbow to slown down their marks before
+        Bounty hunters use entrapping crossbow to slow down their marks before
         getting close enough to use net to capture them.
       </span>
     ),
@@ -888,9 +875,9 @@ const HumanoidMonsters = [
       <Monster
         name="Bounty Hunter"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -901,7 +888,7 @@ const HumanoidMonsters = [
           {
             // basic: true,
             name: "Entrapping Crossbow",
-            keywords: "ranged, weapon",
+            keywords: "range, weapon",
             target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "2 physical damage",
@@ -916,7 +903,7 @@ const HumanoidMonsters = [
           {
             // basic: false,
             name: "Net",
-            keywords: "weapon",
+            keywords: "range, weapon",
             target: <span>1 creature within the bounty hunter's zone</span>,
             defense: "Guard",
             success: (
@@ -942,7 +929,7 @@ const HumanoidMonsters = [
       "Elementalists have learned the magic of a single element and use it to destructive effect.",
     tactics: (
       <span>
-        Elementalists prefer to stay from afar. On each turn, an elementalist
+        Elementalists prefer to fight from afar. On each turn, an elementalist
         uses{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
@@ -954,21 +941,21 @@ const HumanoidMonsters = [
       <Monster
         name="Elementalist"
         hp="8"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
         threat="Standard"
         role="Artillery"
-        resistances="chosen element"
+        resistances="chosen element (except physical)"
         basicMelee="3 physical"
         traits={[
           {
             name: "Chosen Element",
             description:
-              "Each elementalist specializes in one of the following elements: cold, fire, lightning, or physical.",
+              "Each elementalist specializes in one of the following damage types: cold, fire, lightning, or physical. The elementalist has resistance to the chosen damage type unless it is physical.",
           },
         ]}
         actions={[
@@ -1022,9 +1009,9 @@ const HumanoidMonsters = [
       <Monster
         name="Tough"
         hp="12"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -1041,7 +1028,7 @@ const HumanoidMonsters = [
                 Tough can make an overcome roll against an effect and gains 1{" "}
                 <Link
                   className="internal-link"
-                  to="/rules/combat#temporary-hit-point"
+                  to="/rules/combat#temporary-hit-points"
                 >
                   temporary hit point
                 </Link>{" "}
@@ -1071,9 +1058,9 @@ const HumanoidMonsters = [
       <Monster
         name="Illusionist"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -1108,8 +1095,9 @@ const HumanoidMonsters = [
               <span>
                 Illusions dance around the target until the end of their next
                 turn. On their next attack roll, they must succeed on an
-                overcome roll, or their attack has no effect and the illusions
-                disappear.
+                overcome roll, or their attack has no effect. The illusions
+                disappear after that attack roll, regardless of the result of
+                the overcome roll.
               </span>
             ),
           },
@@ -1135,9 +1123,9 @@ const HumanoidMonsters = [
       <Monster
         name="Necromancer"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -1170,7 +1158,9 @@ const HumanoidMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                Necromancer animates a single skeleton minion within 1 zone.
+                The necromancer animates up to two skeleton minions within 1
+                zone. The necromancer can have no more than four active skeleton
+                minions animated by this ability at a time.
               </span>
             ),
           },
@@ -1196,9 +1186,9 @@ const HumanoidMonsters = [
       <Monster
         name="Aberrant Cultist"
         hp="10"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -1260,7 +1250,7 @@ const HumanoidMonsters = [
     description: "Archers use bows or crossbows to pick off targets from afar.",
     tactics: (
       <span>
-        Archers prefer to stay from afar. On each turn, an archer uses{" "}
+        Archers prefer to fight from afar. On each turn, an archer uses{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
@@ -1275,9 +1265,9 @@ const HumanoidMonsters = [
       <Monster
         name="Archer"
         hp="8"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Small or Medium Humanoid"
         tier="1"
@@ -1307,21 +1297,21 @@ const HumanoidMonsters = [
     description: "Master mages are advanced spellcasters of the arcane arts.",
     tactics: (
       <span>
-        Master mages prefer to stay from afar. On each turn, a mage uses{" "}
+        Master mages prefer to fight from afar. On each turn, a master mage uses{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
         then arcane bolt or arcane burst if available. They prefer to use magic
-        wall to protect themselves from harm or split hereos up.
+        wall to protect themselves from harm or split heroes up.
       </span>
     ),
     statBlock: (
       <Monster
         name="Master Mage"
         hp="22"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1349,10 +1339,10 @@ const HumanoidMonsters = [
             // basic: false,
             name: "Magic Wall",
             keywords: "magical, range",
-            duration: "Start of master mage's next turn",
+            duration: "Until the start of the master mage's next turn",
             target: <span>2 connected zone borders within 2 zones</span>,
             effect:
-              "Transculent magical walls spring up on the targeted zones that impossible to pass. Each wall section has defenses of 14 and 10 hit points.",
+              "Translucent magical walls form at the targeted zone borders. They block movement and attacks passing through them, but do not block sight. Each wall section has defenses of 12 and 10 hit points.",
           },
         ]}
       />
@@ -1365,20 +1355,21 @@ const HumanoidMonsters = [
     role: "Support",
     threat: "Standard",
     description:
-      "Dark archpriests lead worship of dark deities and other sinister entities, and use their divine power to descrate their foes and suppor their allies.",
+      "Dark archpriests lead worship of dark deities and other sinister entities, and use their divine power to desecrate their foes and support their allies.",
     tactics: (
       <span>
-        Dark archpriests prefer to stay from afar. On each turn, a dark priest
-        uses unholy blast and dark blessing on an ally.
+        Dark archpriests prefer to fight from afar. On each turn, a dark
+        archpriest uses unholy blast or profane flames if available, and dark
+        blessing on an ally.
       </span>
     ),
     statBlock: (
       <Monster
         name="Dark Archpriest"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1448,7 +1439,7 @@ const HumanoidMonsters = [
       "Weapon masters are tough and deadly fighters that are beyond most mortals.",
     tactics: (
       <span>
-        Weapon masters prefer to fight nearby. On each turn, a weapon masters
+        Weapon masters prefer to fight nearby. On each turn, a weapon master
         uses{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
@@ -1460,9 +1451,9 @@ const HumanoidMonsters = [
       <Monster
         name="Weapon Master"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1472,7 +1463,7 @@ const HumanoidMonsters = [
           {
             name: "Hard to Stop",
             description:
-              "The weapon master can make an overcome effect to end a single effect on a success at the end of their turn.",
+              "At the end of their turn, the weapon master can make one overcome roll to end one effect on themselves, even if that effect does not normally allow an overcome roll.",
           },
         ]}
         basicMelee="8 physical"
@@ -1502,21 +1493,21 @@ const HumanoidMonsters = [
     role: "Support",
     threat: "Standard",
     description:
-      "Warlord serve as military generals either of a mercenary company, fearsome horde, or a nation's army.",
+      "Warlords serve as military generals either of a mercenary company, fearsome horde, or a nation's army.",
     tactics: (
       <span>
         Warlords prefer to fight near their allies so they can give their allies
         extra attacks. On each turn, a warlord uses guiding sword or guiding
-        crossobw, then uses get in here.
+        crossbow, then uses get in here.
       </span>
     ),
     statBlock: (
       <Monster
         name="Warlord"
         hp="26"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1551,7 +1542,7 @@ const HumanoidMonsters = [
           {
             // basic: true,
             name: "Guiding Crossbow",
-            keywords: "ranged, weapon",
+            keywords: "range, weapon",
             target: <span>1 creature within 3 zones</span>,
             defense: "Guard",
             damage: "4 physical damage",
@@ -1570,7 +1561,7 @@ const HumanoidMonsters = [
             // basic: false,
             name: "Get in Here",
             effect:
-              "Two elite grunts joins the combat within 2 zones of the warlord.",
+              "Up to four elite grunts join the combat within 2 zones of the warlord. The warlord can have no more than five active elite grunts brought into combat by this ability at a time.",
           },
         ]}
       />
@@ -1583,25 +1574,21 @@ const HumanoidMonsters = [
     role: "",
     threat: "Minion",
     description:
-      "Elite grunts serve as highly trained sodliers for an organization, whether pirates, gang members, soldiers, or guards.",
+      "Elite grunts serve as highly trained soldiers for an organization, whether pirates, gang members, soldiers, or guards.",
     tactics: (
       <span>
-        Elite grunts work together to take down one or two foes, and follow
-        orders from whoever is in charge. Besides their attacks, elite grunts
-        use their maneuver to{" "}
-        <Link className="internal-link" to="/combat-abilities#overpower">
-          overpower
-        </Link>
-        .
+        Elite grunts work together to take down one or two foes and follow
+        orders from whoever is in charge. On each turn, they can strike or use a
+        maneuver to move or overpower.
       </span>
     ),
     statBlock: (
       <Monster
         name="Elite Grunt"
         hp="4"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1615,7 +1602,7 @@ const HumanoidMonsters = [
             description: (
               <span>
                 The bonus on attack rolls against{" "}
-                <Link className="internal-link" to="/rules/combat#vulnerable">
+                <Link className="internal-link" to="/conditions#vulnerable">
                   vulnerable
                 </Link>{" "}
                 creatures increases to <Modifier type="f" count="2" />
@@ -1656,9 +1643,9 @@ const HumanoidMonsters = [
       <Monster
         name="Master Assassin"
         hp="26"
-        evn="16"
+        evn="14"
         mgt="13"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1723,9 +1710,9 @@ const HumanoidMonsters = [
       <Monster
         name="High Templar"
         hp="30"
-        evn="15"
+        evn="13"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1777,9 +1764,9 @@ const HumanoidMonsters = [
       <Monster
         name="Greater Necromancer"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -1837,7 +1824,9 @@ const HumanoidMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                Greater necromancer animates two zombie minions within 1 zone.
+                The greater necromancer animates up to four zombie minions
+                within 1 zone. The greater necromancer can have no more than
+                five active zombie minions animated by this ability at a time.
               </span>
             ),
           },
@@ -1855,23 +1844,23 @@ const HumanoidMonsters = [
       "Master naturalists are well trained in the magic of nature, and turn nature's wrath against others.",
     tactics: (
       <span>
-        Master naturalists prefer to fight from afar. On each turn, a maturalist
-        uses grasping vine and difficult terrain.
+        Master naturalists prefer to fight from afar. On each turn, a master
+        naturalist uses grasping vine and difficult terrain.
       </span>
     ),
     statBlock: (
       <Monster
         name="Master Naturalist"
         hp="26"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
         threat="Standard"
         role="Disabler"
-        basicMelee="3 physical"
+        basicMelee="6 physical"
         actions={[
           {
             // basic: true,
@@ -1898,7 +1887,7 @@ const HumanoidMonsters = [
             target: "1 zone within 2 zones",
             effect: (
               <span>
-                Targete zone becomes{" "}
+                The targeted zone becomes a{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   difficult zone
                 </Link>{" "}
@@ -1920,13 +1909,14 @@ const HumanoidMonsters = [
                 </Link>
               </span>
             ),
-            effect: (
+            defense: "Guard",
+            success: (
               <span>
-                Target becomes{" "}
+                The triggering creature becomes{" "}
                 <Link className="internal-link" to="/conditions#seized">
                   seized
                 </Link>{" "}
-                (overcome ends).
+                (overcome ends), and their triggering movement ends.
               </span>
             ),
           },
@@ -1945,11 +1935,7 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Grand knights prefer to stay near their allies so they can use knightly
-        punishment. On each turn, a knight uses{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>{" "}
-        or{" "}
+        punishment. On each turn, a grand knight uses knightly challenge or{" "}
         <Link className="internal-link" to="/combat-abilities#defend">
           defend
         </Link>{" "}
@@ -1964,9 +1950,9 @@ const HumanoidMonsters = [
       <Monster
         name="Grand Knight"
         hp="30"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -2044,9 +2030,9 @@ const HumanoidMonsters = [
       <Monster
         name="Undying Berserker"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -2071,7 +2057,7 @@ const HumanoidMonsters = [
             name: "I Refuse Death",
             trigger: "Undying berserker is reduced to 0 hit points",
             requirement:
-              "Undyirng bersker hasn't used this ability yet in this scene",
+              "The undying berserker hasn't used this ability yet in this scene",
             effect: (
               <span>
                 Undying berserker is instead reduced to 1 hit point and can{" "}
@@ -2097,10 +2083,10 @@ const HumanoidMonsters = [
     role: "Artillery",
     threat: "Standard",
     description:
-      "Sharpshooters are expert marksman that are deadly with a bow or crossbow.",
+      "Sharpshooters are expert marksmen that are deadly with a bow or crossbow.",
     tactics: (
       <span>
-        Sharpshooters prefer to stay from afar. On each turn, a sharpshooter
+        Sharpshooters prefer to fight from afar. On each turn, a sharpshooter
         uses{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
@@ -2116,9 +2102,9 @@ const HumanoidMonsters = [
       <Monster
         name="Sharpshooter"
         hp="22"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="14"
+        res="12"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -2166,16 +2152,16 @@ const HumanoidMonsters = [
           strike
         </Link>{" "}
         and then dimensional leap to get out of danger. A master spellsword
-        always used weapon storm when possible.
+        always uses weapon storm when possible.
       </span>
     ),
     statBlock: (
       <Monster
         name="Master Spellsword"
         hp="26"
-        evn="15"
+        evn="13"
         mgt="13"
-        res="15"
+        res="13"
         pb="4"
         type="Small or Medium Humanoid"
         tier="2"
@@ -2217,7 +2203,7 @@ const HumanoidMonsters = [
             // basic: false,
             name: "Dimensional Leap",
             keywords: "magical, range",
-            target: "up to 1 zone away",
+            target: "1 zone within 1 zone",
             effect: (
               <span>
                 The spellsword{" "}
@@ -2245,13 +2231,13 @@ const HumanoidMonsters = [
       "Legendary mages are the most powerful spellcasters of the arcane arts.",
     tactics: (
       <span>
-        Legendary mages prefer to stay from afar. On each turn, a legendary mage
-        uses{" "}
+        Legendary mages prefer to fight from afar. On each turn, a legendary
+        mage uses{" "}
         <Link className="internal-link" to="/combat-abilities#aim">
           aim
         </Link>{" "}
         then arcane bolt or arcane burst if available. They prefer to use magic
-        wall to protect themselves from harm or split hereos up. If heroes get
+        wall to protect themselves from harm or split heroes up. If heroes get
         too close, the legendary mage will use dimensional jaunt.
       </span>
     ),
@@ -2259,9 +2245,9 @@ const HumanoidMonsters = [
       <Monster
         name="Legendary Mage"
         hp="42"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="18"
+        res="16"
         pb="6"
         type="Small or Medium Humanoid"
         tier="3"
@@ -2289,18 +2275,19 @@ const HumanoidMonsters = [
             // basic: false,
             name: "Magic Wall",
             keywords: "magical, range",
-            duration: "Start of master mage's next turn",
+            duration: "Until the start of the legendary mage's next turn",
             target: <span>3 connected zone borders within 2 zones</span>,
             effect:
-              "Transculent magical walls spring up on the targeted zones that impossible to pass. Each wall section has defenses of 14 and 10 hit points.",
+              "Translucent magical walls form at the targeted zone borders. They block movement and attacks passing through them, but do not block sight. Each wall section has defenses of 12 and 10 hit points.",
           },
         ]}
         maneuvers={[
           {
             name: "Dimensional Jaunt",
-            keywords: "magic, range",
-            target: "Up to 1 zone",
-            effect: "Archmage teleports within the targeted zone",
+            keywords: "magical, range",
+            target: "1 zone within 1 zone",
+            effect:
+              "The legendary mage teleports anywhere within the targeted zone.",
           },
         ]}
       />
@@ -2316,17 +2303,18 @@ const HumanoidMonsters = [
       "Legendary priests are the most powerful worshippers of dark deities, and often personally chosen by their patron.",
     tactics: (
       <span>
-        Legendary priests prefer to stay from afar. On each turn, a legendary
-        priest uses unholy blast and dark blessing on an ally.
+        Legendary priests prefer to fight from afar. On each turn, a legendary
+        priest uses unholy blast or profane flames if available, and dark
+        blessing on an ally.
       </span>
     ),
     statBlock: (
       <Monster
         name="Legendary Priest"
         hp="48"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="18"
+        res="16"
         pb="6"
         type="Small or Medium Humanoid"
         tier="3"
@@ -2398,17 +2386,17 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Legendary fighters prefer to fight nearby. On each turn, a legendary
-        fighter uses longbow or sword, and then uses swift attack. When weak or
-        under conditions, the legendary fighter will use recover strike.
+        fighter uses strike, and then uses swift attack. When weak or under
+        conditions, the legendary fighter will use recovery strike.
       </span>
     ),
     statBlock: (
       <Monster
         name="Legendary Fighter"
         hp="54"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Small or Medium Humanoid"
         tier="3"
@@ -2420,14 +2408,13 @@ const HumanoidMonsters = [
           {
             name: "Hard to Stop",
             description:
-              "The legendary fighter can make an overcome effect to end a single effect on a success at the end of their turn.",
+              "At the end of their turn, the legendary fighter can make one overcome roll to end one effect on themselves, even if that effect does not normally allow an overcome roll.",
           },
         ]}
         actions={[
           {
             // basic: false,
             name: "Recovery Strike",
-            keywords: "recharge",
             requirement:
               "The legendary fighter hasn't used this ability this scene",
             effect: (
@@ -2490,9 +2477,9 @@ const HumanoidMonsters = [
       <Monster
         name="Legendary Assassin"
         hp="48"
-        evn="18"
+        evn="16"
         mgt="15"
-        res="16"
+        res="14"
         pb="6"
         type="Small or Medium Humanoid"
         tier="3"
@@ -2503,7 +2490,11 @@ const HumanoidMonsters = [
             name: "Cunning Movement",
             description: (
               <span>
-                When the legendary assassin uses crossbow or blade, it can{" "}
+                When the legendary assassin uses{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                , it can{" "}
                 <Link className="internal-link" to="/combat-abilities#move">
                   move
                 </Link>{" "}
@@ -2525,7 +2516,7 @@ const HumanoidMonsters = [
         ]}
         reactions={[
           {
-            name: "Not You See Me, Now You Don't",
+            name: "Now You See Me, Now You Don't",
             trigger: "Legendary assassin takes damage",
             effect: (
               <span>
@@ -2568,9 +2559,9 @@ const HumanoidMonsters = [
       <Monster
         name="Legendary Necromancer"
         hp="48"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="18"
+        res="16"
         pb="6"
         type="Small or Medium Humanoid"
         tier="3"
@@ -2623,13 +2614,14 @@ const HumanoidMonsters = [
         maneuvers={[
           {
             // basic: false,
-            name: "Animate Zombies",
+            name: "Animate Wraiths",
             keywords: "magical, range",
             duration: "Scene ends",
             effect: (
               <span>
-                Legendary necromancer animates three wraith minions within 1
-                zone.
+                The legendary necromancer animates up to six wraith minions
+                within 1 zone. The legendary necromancer can have no more than
+                six active wraith minions animated by this ability at a time.
               </span>
             ),
           },

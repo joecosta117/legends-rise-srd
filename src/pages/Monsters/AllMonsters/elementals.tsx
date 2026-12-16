@@ -25,9 +25,9 @@ const ElementalMonsters = [
       <Monster
         name="Elemental Sprite"
         hp="5"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         speeds="fly 1"
         pb="2"
         type="Tiny Elemental"
@@ -39,7 +39,7 @@ const ElementalMonsters = [
           {
             name: "Elemental Type",
             description:
-              "Each elemental sprite comes from one of the five elemental realms: air (lightning, fire), earth (physical), fire (fire, cold), ice (cold, fire), or water (fire, cold). The elemental minion has resistance to their realm's first listed damage type and weakness to the second damage type listed. Water elemental sprites also gain a swim speed 1 and can breath underwater",
+              "Each elemental sprite comes from one of the five elemental realms: air (lightning, fire), earth (physical), fire (fire, cold), ice (cold, fire), or water (fire, cold). The elemental sprite has resistance to their realm's first listed damage type and weakness to the second listed damage type, if any. Water elemental sprites also gain a swim speed 1 and can breathe underwater",
           },
         ]}
         actions={[
@@ -77,9 +77,9 @@ const ElementalMonsters = [
       <Monster
         name="Air Elemental"
         hp="8"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         speeds="fly 1"
         pb="2"
         type="Large Elemental"
@@ -89,7 +89,7 @@ const ElementalMonsters = [
         resistances="lightning"
         weaknesses="fire"
         basicMelee="3 physical"
-        basicRanged="3 lighting (3 zones)"
+        basicRanged="3 lightning (3 zones)"
         actions={[
           {
             // basic: true,
@@ -126,9 +126,9 @@ const ElementalMonsters = [
       <Monster
         name="Earth Elemental"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Elemental"
         tier="1"
@@ -187,9 +187,9 @@ const ElementalMonsters = [
       <Monster
         name="Fire Elemental"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="12"
+        res="10"
         pb="2"
         type="Large Elemental"
         tier="1"
@@ -246,16 +246,16 @@ const ElementalMonsters = [
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>
-        .
+        . They use hurl ice against distant heroes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Ice Elemental"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Elemental"
         tier="1"
@@ -338,9 +338,9 @@ const ElementalMonsters = [
       <Monster
         name="Water Elemental"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Large Elemental"
         tier="1"
@@ -354,7 +354,7 @@ const ElementalMonsters = [
         traits={[
           {
             name: "Aquatic",
-            description: "Elemental can breath underwater",
+            description: "Elemental can breathe underwater",
           },
         ]}
         actions={[
@@ -393,16 +393,16 @@ const ElementalMonsters = [
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
-        or hurl elements against ranged foes.
+        or hurl element against groups of enemies in their zone.
       </span>
     ),
     statBlock: (
       <Monster
         name="Elemental Minion"
         hp="4"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Large Elemental"
         tier="2"
@@ -413,7 +413,7 @@ const ElementalMonsters = [
           {
             name: "Elemental Type",
             description:
-              "Each elemental minion comes from one of the five elemental realms: air (lightning, fire), earth (physical), fire (fire, cold), ice (cold, fire), or water (fire, cold). The elemental minion has resistance to their realm's first listed damage type and weakness to the second damage type listed. Air elemental minons have a fly speed 1, water elemental minions have a swim speed 1 and can breath underwater, and earth elemental minions have a burrow speed 1.",
+              "Each elemental minion comes from one of the five elemental realms: air (lightning, fire), earth (physical), fire (fire, cold), ice (cold, fire), or water (fire, cold). The elemental minion has resistance to their realm's first listed damage type and weakness to the second listed damage type, if any. Air elemental minions have a fly speed 1, water elemental minions have a swim speed 1 and can breathe underwater, and earth elemental minions have a burrow speed 1.",
           },
         ]}
         actions={[
@@ -451,9 +451,9 @@ const ElementalMonsters = [
       <Monster
         name="Storm Elemental"
         hp="22"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="14"
+        res="12"
         speeds="fly 1"
         pb="4"
         type="Huge Elemental"
@@ -492,7 +492,7 @@ const ElementalMonsters = [
           {
             // basic: false,
             name: "Storm's Vengeance",
-            keywords: "magical, range",
+            keywords: "magical, range, recharge",
             target: <span>All creatures in 1 zone within 3 zones</span>,
             defense: "Guard",
             damage: "8 lightning damage",
@@ -531,9 +531,9 @@ const ElementalMonsters = [
       <Monster
         name="Earthquake Elemental"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Elemental"
         tier="2"
@@ -620,10 +620,10 @@ const ElementalMonsters = [
       <Monster
         name="Inferno Elemental"
         hp="26"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="14"
-        pb="2"
+        res="12"
+        pb="4"
         type="Huge Elemental"
         tier="2"
         threat="Standard"
@@ -700,9 +700,9 @@ const ElementalMonsters = [
       <Monster
         name="Blizzard Elemental"
         hp="26"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Elemental"
         tier="2"
@@ -765,13 +765,14 @@ const ElementalMonsters = [
             name: "Create Blizzard",
             keywords: "magical, range",
             target: <span>1 zone within 3 zones</span>,
+            duration: "Until the end of the elemental's next turn",
             effect: (
               <span>
                 Targeted zone becomes a{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   difficult zone and dangerous zone
                 </Link>{" "}
-                (2 cold damage) until the end of the elementa's next turn.
+                (2 cold damage)
               </span>
             ),
           },
@@ -801,9 +802,9 @@ const ElementalMonsters = [
       <Monster
         name="Tsunami Elemental"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Elemental"
         tier="2"
@@ -815,7 +816,7 @@ const ElementalMonsters = [
         traits={[
           {
             name: "Aquatic",
-            description: "Elemental can breath underwater",
+            description: "Elemental can breathe underwater",
           },
         ]}
         actions={[
@@ -868,16 +869,16 @@ const ElementalMonsters = [
     tactics: (
       <span>
         Greater elemental minions like to fight in groups and use slam or hurl
-        elements against ranged foes.
+        element against groups of enemies in their zone.
       </span>
     ),
     statBlock: (
       <Monster
         name="Greater Elemental Minion"
         hp="6"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Huge Elemental"
         tier="3"
@@ -887,7 +888,7 @@ const ElementalMonsters = [
           {
             name: "Elemental Type",
             description:
-              "Each elemental minion comes from one of the five elemental realms: air (lightning, fire), earth (physical), fire (fire, cold), ice (cold, fire), or water (fire, cold). The elemental minion has resistance to their realm's first listed damage type and weakness to the second damage type listed. Air elemental minons have a fly speed 1, water elemental minions have a swim speed 1 and can breath underwater, and earth elemental minions have a burrow speed 1.",
+              "Each elemental minion comes from one of the five elemental realms: air (lightning, fire), earth (physical), fire (fire, cold), ice (cold, fire), or water (fire, cold). The elemental minion has resistance to their realm's first listed damage type and weakness to the second listed damage type, if any. Air elemental minions have a fly speed 1, water elemental minions have a swim speed 1 and can breathe underwater, and earth elemental minions have a burrow speed 1.",
           },
           {
             name: "Elemental Aura",
@@ -926,7 +927,7 @@ const ElementalMonsters = [
           {
             // basic: false,
             name: "Hurl Element",
-            target: "1d4+1 enemies within the sprite's zone",
+            target: "1d4+1 enemies within the minion's zone",
             keywords: "recharge",
             defense: "Guard",
             damage:
@@ -954,10 +955,10 @@ const ElementalMonsters = [
     statBlock: (
       <Monster
         name="Air Genie"
-        hp="26"
-        evn="15"
+        hp="52"
+        evn="13"
         mgt="15"
-        res="15"
+        res="13"
         speeds="fly 1"
         pb="4"
         type="Large Elemental"
@@ -1042,11 +1043,11 @@ const ElementalMonsters = [
             keywords: "magical",
             effect: (
               <span>
-                Air genie uses{" "}
+                All enemies engaged to the air genie take 2 lightning damage,
+                then the genie uses{" "}
                 <Link className="internal-link" to="/combat-abilities#move">
                   move
-                </Link>{" "}
-                and all engaged enemies take 2 lightning damage
+                </Link>
               </span>
             ),
           },
@@ -1071,10 +1072,10 @@ const ElementalMonsters = [
     statBlock: (
       <Monster
         name="Earth Genie"
-        hp="26"
-        evn="14"
+        hp="52"
+        evn="12"
         mgt="17"
-        res="14"
+        res="12"
         speeds="burrow 1"
         pb="4"
         type="Large Elemental"
@@ -1112,7 +1113,7 @@ const ElementalMonsters = [
             damage: "6 physical damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions/#prone">
+                <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>
               </span>
@@ -1127,7 +1128,7 @@ const ElementalMonsters = [
             damage: "4 physical damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions/#prone">
+                <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>
               </span>
@@ -1140,7 +1141,7 @@ const ElementalMonsters = [
             target: <span>1 zone border within 3 zones</span>,
             duration: "Scene ends",
             effect:
-              "A stone wall forms at the targeted zone border breaking line of sight and being impassable. The wall has defenses of of 14 and 10 hit points.",
+              "A stone wall forms at the targeted zone border breaking line of sight and being impassable. The wall has defenses of 12 and 10 hit points.",
           },
         ]}
         maneuvers={[
@@ -1152,7 +1153,7 @@ const ElementalMonsters = [
             critical: "Same as a success, and take 2 physical damage",
             success: (
               <span>
-                <Link className="internal-link" to="/conditions/#prone">
+                <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>
               </span>
@@ -1182,10 +1183,10 @@ const ElementalMonsters = [
     statBlock: (
       <Monster
         name="Fire Genie"
-        hp="22"
-        evn="13"
+        hp="44"
+        evn="12"
         mgt="13"
-        res="15"
+        res="14"
         speeds="fly 1"
         pb="4"
         type="Large Elemental"
@@ -1246,7 +1247,7 @@ const ElementalMonsters = [
           {
             // basic: false,
             name: "Incinerating Blast",
-            keywords: "magical, range,",
+            keywords: "magical, range, recharge",
             target: <span>All creatures in 1 zone within 3 zones</span>,
             defense: "Guard",
             damage: "6 fire damage",
@@ -1268,8 +1269,8 @@ const ElementalMonsters = [
           {
             name: "Intensify Burning",
             keywords: "magical, range",
-            target:
-              "Fire genie sees creature within 2 zones take ongoing fire damage",
+            trigger:
+              "Fire genie sees a creature within 2 zones take ongoing fire damage",
             effect: "The triggering damage is doubled",
           },
         ]}
@@ -1293,10 +1294,10 @@ const ElementalMonsters = [
     statBlock: (
       <Monster
         name="Ice Genie"
-        hp="30"
-        evn="17"
+        hp="60"
+        evn="15"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Large Elemental"
         tier="2"
@@ -1334,7 +1335,6 @@ const ElementalMonsters = [
             damage: "6 cold damage",
             success: (
               <span>
-                2{" "}
                 <Link className="internal-link" to="/conditions#dazed">
                   dazed
                 </Link>{" "}
@@ -1351,7 +1351,6 @@ const ElementalMonsters = [
             damage: "4 cold damage",
             success: (
               <span>
-                2{" "}
                 <Link className="internal-link" to="/conditions#dazed">
                   dazed
                 </Link>{" "}
@@ -1364,7 +1363,7 @@ const ElementalMonsters = [
           {
             name: "Ice Shield",
             keywords: "magical, range",
-            target: "Ice genie sees a creature within 1 zone take damage",
+            trigger: "Ice genie sees a creature within 1 zone take damage",
             effect: (
               <span>
                 Creature gains 4{" "}
@@ -1400,10 +1399,11 @@ const ElementalMonsters = [
     statBlock: (
       <Monster
         name="Water Genie"
-        hp="26"
-        evn="14"
+        hp="52"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
+        speeds="swim 1"
         pb="4"
         type="Large Elemental"
         tier="2"
@@ -1412,6 +1412,10 @@ const ElementalMonsters = [
         resistances="fire"
         weaknesses="cold"
         traits={[
+          {
+            name: "Aquatic",
+            description: "Elemental can breathe underwater",
+          },
           {
             name: "Major Monster",
             description: (
@@ -1486,7 +1490,7 @@ const ElementalMonsters = [
     role: "Artillery",
     threat: "Boss",
     description:
-      "The fire primordial is the ruler of the fire realm with only one such primordial existing at a time. If the current primordial dies, another primordial is eventually created by the realm to seize control. The current fire primordial is a colossal pheonix whose mere presence can create sweltering heat for miles.",
+      "The fire primordial is the ruler of the fire realm with only one such primordial existing at a time. If the current primordial dies, another primordial is eventually created by the realm to seize control. The current fire primordial is a colossal phoenix whose mere presence can create sweltering heat for miles.",
     tactics: (
       <span>
         The fire primordial likes to fight from afar by using{" "}
@@ -1501,9 +1505,9 @@ const ElementalMonsters = [
       <Monster
         name="Fire Primordial"
         hp="252"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="16"
+        res="14"
         speeds="fly 2"
         pb="6"
         type="Colossal Elemental"
@@ -1520,7 +1524,7 @@ const ElementalMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1530,8 +1534,9 @@ const ElementalMonsters = [
             description: (
               <span>
                 When the fire primordial is reduced to 0 hit points, it explodes
-                in flames. Make an attack roll against each creature within 1
-                zone of the fire primordial, dealing 18 fire damage.
+                in flames. Make an attack roll against the Guard of each
+                creature within 1 zone of the fire primordial, dealing 18 fire
+                damage.
               </span>
             ),
           },
@@ -1576,7 +1581,7 @@ const ElementalMonsters = [
           {
             // basic: false,
             name: "Inferno Burst",
-            keywords: "magical, range,recharge",
+            keywords: "magical, range, recharge",
             target: <span>All creatures in 1 zone within 3 zones</span>,
             defense: "Guard",
             damage: "18 fire damage",
@@ -1631,6 +1636,7 @@ const ElementalMonsters = [
             round: "3",
             keywords: "magical, range",
             target: <span>All zones</span>,
+            duration: "Scene ends",
             effect: (
               <span>
                 All zones become{" "}
@@ -1646,9 +1652,10 @@ const ElementalMonsters = [
             round: "5",
             keywords: "magical",
             target: <span>All enemies</span>,
+            duration: "Scene ends",
             effect: (
               <span>
-                When a creature takes fire damge from ongoing damage or a
+                When an enemy takes fire damage from ongoing damage or a
                 dangerous zone, the damage doubles.
               </span>
             ),
@@ -1677,16 +1684,16 @@ const ElementalMonsters = [
       <Monster
         name="Air Primordial"
         hp="288"
-        evn="18"
+        evn="16"
         mgt="17"
-        res="16"
+        res="14"
         speeds="fly 2"
         pb="6"
         type="Colossal Elemental"
         tier="3"
         threat="Boss"
         role="Disabler"
-        resistances="lighting"
+        resistances="lightning"
         weaknesses="fire"
         traits={[
           {
@@ -1696,7 +1703,7 @@ const ElementalMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1709,7 +1716,8 @@ const ElementalMonsters = [
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   difficult zone and dangerous zone
                 </Link>{" "}
-                (6 physical damage).
+                (6 physical damage). The primordial is immune to the effects of
+                difficult and dangerous zones created by its own abilities.
               </span>
             ),
           },
@@ -1797,7 +1805,7 @@ const ElementalMonsters = [
             name: "Storm Breath",
             round: "1",
             keywords: "magical, range",
-            target: <span>All creatues in 3 connected zones</span>,
+            target: <span>All creatures in 3 connected zones</span>,
             defense: "Guard",
             damage: "15 lightning damage",
             success: (
@@ -1839,7 +1847,7 @@ const ElementalMonsters = [
     role: "Tank",
     threat: "Boss",
     description:
-      "The earth primordial is the ruler of the earth realm with only one such primordial existing at a time. If the current primordial dies, another primordial is eventually created by the realm to seize control. The current earth primordial is a colossal dragon like creature comprised of swirling air whose mere presence can create terrible thunderstorms.",
+      "The earth primordial is the ruler of the earth realm with only one such primordial existing at a time. If the current primordial dies, another primordial is eventually created by the realm to seize control. The current earth primordial is a gigantic turtle-like creature made of stone whose footsteps can cause powerful earthquakes.",
     tactics: (
       <span>
         The earth primordial likes to fight near the heroes to use quaking slam
@@ -1851,9 +1859,9 @@ const ElementalMonsters = [
       <Monster
         name="Earth Primordial"
         hp="324"
-        evn="20"
+        evn="18"
         mgt="19"
-        res="16"
+        res="14"
         speeds="burrow 1"
         pb="6"
         type="Colossal Elemental"
@@ -1871,7 +1879,7 @@ const ElementalMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1880,11 +1888,10 @@ const ElementalMonsters = [
             name: "Broken Shell",
             description: (
               <span>
-                When a creatue deals damage to the earth primordial with a
-                critical success or the earth primodrial becomes{" "}
-                <ToolTip preset="shaken" />, their shell cracks. The
-                primordial's physical resistance is gone and their Guard
-                decreases by 2.
+                The first time a creature deals damage to the earth primordial
+                with a critical success or the earth primordial becomes{" "}
+                <ToolTip preset="shaken" />, its shell cracks. The primordial
+                loses its physical resistance and its Guard decreases by 2.
               </span>
             ),
           },
@@ -1940,7 +1947,9 @@ const ElementalMonsters = [
                   ongoing
                 </Link>{" "}
                 physical damage. If a swallowed creature deals 12 or more damage
-                on a single turn, they break through the earth and escape.
+                on a single turn, they break through the earth and escape. All
+                swallowed creatures are freed when the primordial is reduced to
+                0 hit points.
               </span>
             ),
           },
@@ -1984,7 +1993,7 @@ const ElementalMonsters = [
             round: "3",
             keywords: "magical, range",
             effect:
-              "Air primordial conjures 6 greater elemental minions (earth) within 2 zones",
+              "Earth primordial conjures 6 greater elemental minions (earth) within 2 zones",
           },
           {
             name: "Rageful Thrash",
@@ -2010,19 +2019,19 @@ const ElementalMonsters = [
       "The water primordial is the ruler of the water realm with only one such primordial existing at a time. If the current primordial dies, another primordial is eventually created by the realm to seize control. The current water primordial is a colossal sea serpent comprised of water whose mere presence can create terrible tsunamis.",
     tactics: (
       <span>
-        The water primordial likes to fight near the heroes by getting close
-        with tsuanmi surge into consuming slam or hydraulic cyclone if
-        available, and hydraulic cyclone aalways uses swallowed by the water
-        against the most powerful hero if available.
+        The water primordial likes to get close to heroes with tsunami surge and
+        use consuming slam to swallow its most powerful foes. It uses hydraulic
+        cyclone when available to control groups of heroes, and send wave
+        against distant foes.
       </span>
     ),
     statBlock: (
       <Monster
         name="Water Primordial"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         speeds="swim 2"
         pb="6"
         type="Colossal Elemental"
@@ -2034,13 +2043,17 @@ const ElementalMonsters = [
         basicMelee="18 physical"
         traits={[
           {
+            name: "Aquatic",
+            description: "Elemental can breathe underwater",
+          },
+          {
             name: "Boss Monster",
             description: (
               <span>
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2076,9 +2089,11 @@ const ElementalMonsters = [
                 >
                   ongoing
                 </Link>{" "}
-                physical damage, and begins drowning if it can't breath
+                physical damage, and begins drowning if it can't breathe
                 underwater. If a swallowed creature deals 12 or more damage on a
-                single turn, the primordial throws up the target.
+                single turn, the primordial throws up the target. All swallowed
+                creatures are freed when the primordial is reduced to 0 hit
+                points.
               </span>
             ),
           },
@@ -2115,7 +2130,8 @@ const ElementalMonsters = [
                   seized
                 </Link>{" "}
                 (next turn ends). As a maneuver, the primordial can move the
-                cyclone one zone and carries anyone seized along with it.
+                cyclone one zone, moving the difficult and dangerous zone with
+                it and carrying along any creatures seized by the cyclone.
               </span>
             ),
           },
@@ -2146,7 +2162,7 @@ const ElementalMonsters = [
             round: "1",
             keywords: "magical, range",
             effect:
-              "Air primordial conjures 6 greater elemental minions (water) within 2 zones",
+              "Water primordial conjures 6 greater elemental minions (water) within 2 zones",
           },
           {
             name: "Steam Breath",
@@ -2192,9 +2208,9 @@ const ElementalMonsters = [
       <Monster
         name="Ice Primordial"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         speeds="land 2"
         pb="6"
         type="Colossal Elemental"
@@ -2213,7 +2229,7 @@ const ElementalMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -2247,7 +2263,7 @@ const ElementalMonsters = [
               </span>
             ),
             defense: "Guard",
-            damage: "18 physical damage",
+            damage: "18 cold damage",
             success: (
               <span>
                 <Link className="internal-link" to="/conditions#dazed">
@@ -2265,7 +2281,7 @@ const ElementalMonsters = [
             duration: "Scene ends",
             effect: (
               <span>
-                The targeted zones becomes{" "}
+                The targeted zones become{" "}
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   difficult zone and dangerous zone
                 </Link>{" "}
@@ -2321,7 +2337,7 @@ const ElementalMonsters = [
             round: "3",
             keywords: "magical, range",
             effect:
-              "Air primordial conjures 6 greater elemental minions (ice) within 2 zones",
+              "Ice primordial conjures 6 greater elemental minions (ice) within 2 zones",
           },
           {
             name: "Roar of Defiance",

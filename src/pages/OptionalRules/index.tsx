@@ -424,13 +424,9 @@ function OptionalRules() {
         <h2 id="doom-die">Doom Die</h2>
         <p>
           For darker and more difficult campaigns, the <b>doom die</b> captures
-          the growing danger of the world. Similar to the heroes'{" "}
-          <Link className="internal-link" to="/rules/combat#momentum">
-            momentum die
-          </Link>
-          , the doom die is represented by a d4 that starts at 0. Whenver the
-          heroes get a failure on an attack roll or skill roll, the doom die
-          increments by 1 up to a maximum of 4.
+          the growing danger of the world. The doom die is represented by a d4
+          that starts at 0. Whenver the heroes get a failure on an attack roll
+          or skill roll, the doom die increments by 1 up to a maximum of 4.
         </p>
         <p>
           The GM can reduce the doom die by any amount to gain an equal amount
@@ -456,7 +452,7 @@ function OptionalRules() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Tempt Fate Consequence</h3>
+        {/* <h3 className="header">Tempt Fate Consequence</h3>
         <p>
           When a player chooses to{" "}
           <Link className="internal-link" to="/rules/skills#tempt-fate">
@@ -464,7 +460,7 @@ function OptionalRules() {
           </Link>
           , one of the consequences could be the GM incrementing the doom die by
           1.
-        </p>
+        </p> */}
 
         <h2 id="dual-class">Dual Classing</h2>
         <p>

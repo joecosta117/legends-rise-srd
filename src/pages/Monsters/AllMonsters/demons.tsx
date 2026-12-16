@@ -15,7 +15,7 @@ const DemonMonsters = [
     tactics: (
       <span>
         Imps like to fight in groups by using their flight to avoid too much
-        harm. Each turn, an imp will use poison rend then try to escape with
+        harm. Each turn, an imp will use poisoned rend then try to escape with
         their flight.
       </span>
     ),
@@ -23,9 +23,9 @@ const DemonMonsters = [
       <Monster
         name="Imp"
         hp="5"
-        evn="14"
+        evn="12"
         mgt="11"
-        res="12"
+        res="10"
         speeds="fly 1"
         pb="2"
         type="Tiny Fiend"
@@ -87,9 +87,9 @@ const DemonMonsters = [
       <Monster
         name="Soulwretch"
         hp="2"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Small Fiend"
         tier="1"
@@ -126,9 +126,9 @@ const DemonMonsters = [
       <Monster
         name="Hellhound"
         hp="12"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Fiend"
         tier="1"
@@ -161,9 +161,10 @@ const DemonMonsters = [
       "Sloth demons are demonic personification of the sin of sloth, and the weakest of the sin demons. They resemble humanoid size, demonic slugs with glazed over humanoid faces.",
     tactics: (
       <span>
-        Sloth demons slowly charge the heroes to use sloth slam and get heroes
-        close enough for stench of laziness. If there is a nearby hindered or
-        dazed creature, the sloth demon always uses feed on laziness as their
+        Sloth demons rely on heroes approaching them to use sloth slam and
+        stench of laziness. They are best positioned near an objective or
+        passage the heroes need to reach. If there is a nearby hindered or dazed
+        creature, the sloth demon always uses feed on laziness as their
         maneuver.
       </span>
     ),
@@ -171,9 +172,9 @@ const DemonMonsters = [
       <Monster
         name="Sloth Demon"
         hp="10"
-        evn="14"
+        evn="12"
         mgt="15"
-        res="12"
+        res="10"
         pb="2"
         type="Medium Fiend"
         tier="1"
@@ -257,9 +258,9 @@ const DemonMonsters = [
       "Nightmare demons are demonic personification of terror, and can shape change to appear as your worst fear. They stalk their prey, choosing to attack at the moment when they are most scared.",
     tactics: (
       <span>
-        Nightmare demons get close to the heroes to use nightmare form and then
-        focus on killing their chosen target. Each turn the nightmare demon will
-        use{" "}
+        Nightmare demons use nightmare form against a chosen victim and then
+        focus on killing that target. On subsequent turns, the nightmare demon
+        will use{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
@@ -274,9 +275,9 @@ const DemonMonsters = [
       <Monster
         name="Nightmare Demon"
         hp="60"
-        evn="13"
+        evn="11"
         mgt="11"
-        res="13"
+        res="11"
         pb="2"
         type="Medium Fiend"
         tier="1"
@@ -293,7 +294,7 @@ const DemonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -304,7 +305,7 @@ const DemonMonsters = [
           {
             name: "Nightmare Form",
             keywords: "magical, range",
-            target: "1 creatue within 2 zones",
+            target: "1 creature within 2 zones",
             duration: "Until the nightmare demon uses this ability again",
             effect: (
               <span>
@@ -314,8 +315,8 @@ const DemonMonsters = [
                 demon, and the nightmare gains <Modifier type="f" count="1" />{" "}
                 on attack rolls against the target. The nightmare fiend gains
                 appropriate traits of their new form such as a fly speed if the
-                form has wings or ability to breath underwater if its an aquatic
-                creature.
+                form has wings or ability to breathe underwater if it is an
+                aquatic creature.
               </span>
             ),
           },
@@ -357,7 +358,7 @@ const DemonMonsters = [
                 , then{" "}
                 <Link
                   className="internal-link"
-                  to="/combat/rules#special-movement"
+                  to="/rules/combat#special-movement"
                 >
                   teleports
                 </Link>{" "}
@@ -411,9 +412,9 @@ const DemonMonsters = [
       <Monster
         name="Lust Demon"
         hp="20"
-        evn="12"
+        evn="10"
         mgt="11"
-        res="14"
+        res="12"
         pb="2"
         type="Medium Fiend"
         tier="1"
@@ -477,15 +478,15 @@ const DemonMonsters = [
         maneuvers={[
           {
             name: "Demonic Charm",
-            target: "1 creatue within 2 zones",
+            target: "1 creature within 2 zones",
             keywords: "magical, range",
             defense: "Spirit",
             critical:
-              "Same as a success, but the effect lasts for the scecne (overcome ends)",
+              "Same as a success, but the effect lasts until overcome (overcome ends)",
             success: (
               <span>
-                Target can't use hostile abilities against the lust demon (turn
-                ends), but this effect ends early if the lust demon uses a
+                Target can't use hostile abilities against the lust demon (next
+                turn ends), but this effect ends early if the lust demon uses a
                 hostile ability against the target.
               </span>
             ),
@@ -504,18 +505,19 @@ const DemonMonsters = [
       "Treachery demons are demonic personification of lies and deception. They enjoy turning mortals against one another with webs of deceitful lies through malicious manipulation. Treachery demons appear as large humanoid spiders with their many arms usually concealed by a cloak covering their body and keeping their grotesque face in shadow.",
     tactics: (
       <span>
-        Treachery demons get close to the heroes to use venemous mandibles or
-        profane webs if available. These demons always use treacherous whispers
-        to turn heroes against each other.
+        Treachery demons get close to the heroes to use venomous mandibles or
+        profane webs if available. They use web against distant heroes. These
+        demons always use treacherous whispers to turn heroes against each
+        other.
       </span>
     ),
     statBlock: (
       <Monster
         name="Treachery Demon"
         hp="52"
-        evn="15"
+        evn="13"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Large Fiend"
         tier="2"
@@ -550,7 +552,7 @@ const DemonMonsters = [
         actions={[
           {
             // basic: true,
-            name: "Venemous Mandibles",
+            name: "Venomous Mandibles",
             keywords: "melee, weapon",
             target: (
               <span>
@@ -606,8 +608,9 @@ const DemonMonsters = [
                   className="internal-link"
                   to="/rules/combat#ongoing-damage"
                 >
-                  ongoing damage
-                </Link>
+                  ongoing
+                </Link>{" "}
+                toxic damage
               </span>
             ),
             partial: "Seized (next turn ends)",
@@ -616,7 +619,7 @@ const DemonMonsters = [
         maneuvers={[
           {
             name: "Treacherous Whispers",
-            target: "1 creatue within 2 zones",
+            target: "1 creature within 2 zones",
             keywords: "magical, range",
             defense: "Spirit",
             critical: "Demon controls the target's turns (overcome ends)",
@@ -651,9 +654,9 @@ const DemonMonsters = [
       <Monster
         name="Greed Demon"
         hp="30"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Fiend"
         tier="2"
@@ -672,7 +675,7 @@ const DemonMonsters = [
                 <Link className="internal-link" to="/rules/combat#hidden">
                   hidden
                 </Link>{" "}
-                or invisible within 1 zone if they have a relic or treasure or
+                or invisible within 1 zone if they have a relic or treasure of
                 significant value.
               </span>
             ),
@@ -696,7 +699,7 @@ const DemonMonsters = [
             damage: "8 physical damage",
             success: (
               <span>
-                If larger or smaller, the target gets swallowed by the greed
+                If large or smaller, the target gets swallowed by the greed
                 demon. While swallowed, the target is{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   blinded
@@ -713,7 +716,9 @@ const DemonMonsters = [
                   ongoing
                 </Link>{" "}
                 toxic damage. If a swallowed creature deals 8 or more damage on
-                a single turn, the greed demon throws up the target.
+                a single turn, the greed demon throws up the target. If the
+                greed demon is reduced to 0 hit points, all swallowed creatures
+                are released.
               </span>
             ),
           },
@@ -739,9 +744,9 @@ const DemonMonsters = [
       <Monster
         name="Wrath Demon"
         hp="60"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Huge Fiend"
         tier="2"
@@ -794,7 +799,7 @@ const DemonMonsters = [
             keywords: "melee, weapon",
             target: <span>1d4+1 enemies within the demon's zone</span>,
             effect:
-              "The wrath demon uses claw against each target, but the attack roll's roll result is one lower",
+              "The wrath demon uses claw against each target, but the roll result is downgraded by one degree",
           },
         ]}
         maneuvers={[
@@ -804,8 +809,9 @@ const DemonMonsters = [
             keywords: "range",
             effect: (
               <span>
-                Target flies through the air to land one zone away, taking
-                double the crash damage, and falling{" "}
+                The target is no longer seized by the wrath demon and flies
+                through the air to land one zone away, taking double the crash
+                damage, and falling{" "}
                 <Link className="internal-link" to="/conditions#prone">
                   prone
                 </Link>
@@ -823,12 +829,12 @@ const DemonMonsters = [
     role: "Tank",
     threat: "Standard",
     description:
-      "Pride demons are demonic personification of arrogance. They enjoy encouraging mortals to indulge in their pride and become overconfident to a dangerous degree. Pride demons appear as tall, majestic obisidian humanoids with golden veins and glowing red eyes while they wield golden, curved blades.",
+      "Pride demons are demonic personification of arrogance. They enjoy encouraging mortals to indulge in their pride and become overconfident to a dangerous degree. Pride demons appear as tall, majestic obsidian humanoids with golden veins and glowing red eyes while they wield golden, curved blades.",
     tactics: (
       <span>
         Pride demons get close to the heroes to keep them within their prideful
-        aura, then use golden sword or blinding majesty if available. For
-        maneuvers, the pride demon uses{" "}
+        aura, then use strike or blinding majesty if available. For maneuvers,
+        the pride demon uses{" "}
         <Link className="internal-link" to="/combat-abilities#taunt">
           taunt
         </Link>
@@ -839,9 +845,9 @@ const DemonMonsters = [
       <Monster
         name="Pride Demon"
         hp="30"
-        evn="17"
+        evn="15"
         mgt="17"
-        res="15"
+        res="13"
         pb="4"
         type="Huge Fiend"
         tier="2"
@@ -857,18 +863,9 @@ const DemonMonsters = [
             description: (
               <span>
                 The pride demon's aura fills their enemies with overconfidence.
-                Enemies within the pride demon's zone can't{" "}
-                <Link className="internal-link" to="/combat-abilities#move">
-                  move
-                </Link>{" "}
-                or{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#special-movement"
-                >
-                  teleport
-                </Link>{" "}
-                away from the demon's zone.
+                Enemies within the pride demon's zone can't voluntarily leave
+                the zone, but they can be moved out of it by another creature,
+                including through forced movement or teleportation.
               </span>
             ),
           },
@@ -906,7 +903,7 @@ const DemonMonsters = [
     tactics: (
       <span>
         Envy demons get close to the heroes to keep them within range of stolen
-        precision, then they use claw or siphon identity if available. For
+        precision, then they use strike or siphon identity if available. For
         maneuvers, the envy demon uses{" "}
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
@@ -918,11 +915,11 @@ const DemonMonsters = [
       <Monster
         name="Envy Demon"
         hp="26"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
-        type="Huge Fiend"
+        type="Medium Fiend"
         tier="2"
         threat="Standard"
         role="Skirmisher"
@@ -969,7 +966,7 @@ const DemonMonsters = [
             keywords: "magical, range",
             trigger: "The envy demon sees a creature within 1 zone make a roll",
             effect:
-              "Creature rerolls and takes the lowest result. The envy demon can instead use the highest result for a roll (next turn ends). The creature is then immune to this ability for the scene.",
+              "Creature rerolls and takes the lowest result. The envy demon can replace one of its own rolls with the higher result before the end of its next turn. The creature is then immune to this ability for the scene.",
           },
         ]}
       />
@@ -1001,9 +998,9 @@ const DemonMonsters = [
       <Monster
         name="Horned Demon"
         hp="4"
-        evn="16"
+        evn="14"
         mgt="17"
-        res="14"
+        res="12"
         pb="4"
         type="Medium Fiend"
         tier="2"
@@ -1052,9 +1049,9 @@ const DemonMonsters = [
       <Monster
         name="Infernal Herald"
         hp="52"
-        evn="14"
+        evn="12"
         mgt="13"
-        res="16"
+        res="14"
         pb="4"
         type="Large Fiend"
         tier="2"
@@ -1081,7 +1078,7 @@ const DemonMonsters = [
           {
             // basic: true,
             name: "Mark of the Pit",
-            keywords: "magical, ranged",
+            keywords: "magical, range",
             target: <span>1 creature within 3 zones</span>,
             defense: "Spirit",
             damage: "6 unholy damage",
@@ -1113,7 +1110,8 @@ const DemonMonsters = [
           {
             name: "Summon Demons",
             keywords: "magical, range",
-            effect: "2 horned demons are summoned within 1 zone",
+            effect:
+              "The infernal herald conjures up to 4 horned demons within 1 zone. It can have a maximum of 5 horned demons summoned by this ability at a time.",
           },
         ]}
       />
@@ -1131,7 +1129,7 @@ const DemonMonsters = [
       <span>
         Winged demons fight in groups and rush heroes in hopes to prove their
         worth. Each turn they use grasping claw and{" "}
-        <Link className="internal-link" to="/conditions#taunt">
+        <Link className="internal-link" to="/combat-abilities#taunt">
           taunt
         </Link>{" "}
         or{" "}
@@ -1145,14 +1143,15 @@ const DemonMonsters = [
       <Monster
         name="Winged Demon"
         hp="6"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Large Fiend"
         tier="3"
         threat="Minion"
         vision="night"
+        speeds="fly 1"
         resistances="unholy"
         weaknesses="holy"
         basicMelee="3 physical"
@@ -1181,10 +1180,10 @@ const DemonMonsters = [
             damage: "3 physical damage",
             success: (
               <span>
-                <Link className="internal-link" to="/combat-abilities#seized">
+                <Link className="internal-link" to="/conditions#seized">
                   seized
                 </Link>{" "}
-                (overcome ends) by all winged demons in a minion group
+                (overcome ends) by all winged demons participating in the strike
               </span>
             ),
           },
@@ -1204,21 +1203,20 @@ const DemonMonsters = [
       <span>
         Conquest demons prefer to get close to the heroes to get them in range
         of their flame aura. A conquest demon will start off combat by using
-        hellfire entrance to teleport to their foes. Each turn the demon will
-        use{" "}
+        hellfire arrival to teleport to their foes. Each turn the demon will use{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
-        and flaming whip.
+        and flame whip.
       </span>
     ),
     statBlock: (
       <Monster
         name="Conquest Demon"
         hp="108"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Huge Fiend"
         tier="3"
@@ -1328,9 +1326,9 @@ const DemonMonsters = [
       <Monster
         name="War Demon"
         hp="54"
-        evn="20"
+        evn="18"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Large Fiend"
         tier="3"
@@ -1391,7 +1389,7 @@ const DemonMonsters = [
           {
             name: "No Escape",
             keywords: "range, weapon",
-            target: (
+            trigger: (
               <span>
                 1 creature within the war demon's zone uses{" "}
                 <Link className="internal-link" to="/combat-abilities#move">
@@ -1427,9 +1425,9 @@ const DemonMonsters = [
       <Monster
         name="Death Demon"
         hp="48"
-        evn="18"
+        evn="16"
         mgt="15"
-        res="16"
+        res="14"
         pb="6"
         type="Large Fiend"
         tier="3"
@@ -1522,19 +1520,19 @@ const DemonMonsters = [
       "Plague demons are the feared even by other demons for their ability to spread magical diseases that agonize their victims. A plague demon's arrival in the mortal realms is soon followed by horrendous pandemics that decimate nearby civilizations unless the demon is stopped. Plague demons look like large beetle like humanoid with toxic slime dripping from its mandibles and claws.",
     tactics: (
       <span>
-        Plague demons prefer to get close to the heroes to use venemous rend and
+        Plague demons prefer to get close to the heroes to use venomous rend and
         keep heroes close for plague aura. Plague demons usually start combat by
         using madness plague on a group of heroes before diving in to use
-        venemous rend.
+        venomous rend.
       </span>
     ),
     statBlock: (
       <Monster
         name="Plague Demon"
         hp="48"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Large Fiend"
         tier="3"
@@ -1559,8 +1557,8 @@ const DemonMonsters = [
                 Guard. On a success, the creature is{" "}
                 <Link className="internal-link" to="/conditions#dazed">
                   dazed
-                </Link>
-                .
+                </Link>{" "}
+                (next turn ends).
               </span>
             ),
           },
@@ -1568,7 +1566,7 @@ const DemonMonsters = [
         actions={[
           {
             // basic: true,
-            name: "Venemous Rend",
+            name: "Venomous Rend",
             keywords: "melee, weapon",
             target: (
               <span>
@@ -1615,7 +1613,8 @@ const DemonMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , or use a tier 0 battle spell against their closest ally.
+                , or use a tier 0 battle spell against their closest ally, if an
+                eligible ally is available.
               </span>
             ),
           },
@@ -1658,9 +1657,9 @@ const DemonMonsters = [
       <Monster
         name="Demon Lord of Greed"
         hp="252"
-        evn="16"
+        evn="14"
         mgt="15"
-        res="18"
+        res="16"
         pb="6"
         type="Large Fiend"
         tier="3"
@@ -1679,7 +1678,7 @@ const DemonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1741,7 +1740,7 @@ const DemonMonsters = [
             // basic: false,
             name: "Hellfire Walk",
             keywords: "magical, range",
-            target: "up to 1 zone",
+            target: "1 zone within 1 zone",
             effect: (
               <span>
                 Enemies engaged to the demon lord of greed take 6 unholy damage,
@@ -1752,7 +1751,7 @@ const DemonMonsters = [
                 >
                   teleports
                 </Link>{" "}
-                up to anywhere within the targeted zone
+                anywhere within the targeted zone
               </span>
             ),
           },
@@ -1762,7 +1761,7 @@ const DemonMonsters = [
             name: "Summon Demons",
             round: "1",
             keywords: "magical, range",
-            effect: "Greed conjures 6 greater demon minions within 2 zones",
+            effect: "Greed conjures 6 winged demon minions within 2 zones",
           },
           {
             name: "Greed's Bounty",
@@ -1772,7 +1771,7 @@ const DemonMonsters = [
             defense: "Spirit",
             damage: "18 unholy damage",
             success:
-              "Target chooses one of the following: they expend 3 mana if they have 3 mana to spend, or an encounter ability that hasn't been used yet can't be used for this scene.",
+              "Target chooses one of the following: they expend 3 mana if they have 3 mana to spend, or an encounter ability that hasn't been used yet can't be used for this scene. If neither option is available, the target suffers no additional effect.",
           },
           {
             name: "Greed's Hunger",
@@ -1805,8 +1804,8 @@ const DemonMonsters = [
       <span>
         The demon lord of wrath prefers to fight near the heroes so they suffer
         from their scorching blood. Each turn, Wrath will use broken blade
-        unless they have have enough fury to use wrath unbound. As a maneuver,
-        Wrath will use{" "}
+        unless they have 4 wrath to use unleash wrath. As a maneuver, Wrath will
+        use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -1821,9 +1820,9 @@ const DemonMonsters = [
       <Monster
         name="Demon Lord of Wrath"
         hp="324"
-        evn="18"
+        evn="16"
         mgt="19"
-        res="16"
+        res="14"
         pb="6"
         type="Huge Fiend"
         tier="3"
@@ -1842,7 +1841,7 @@ const DemonMonsters = [
                 Boss monsters get two turns per round, but can't take these
                 turns in a row. At the end of a boss monster's turn, they can
                 take direct damage equal to double their proficiency bonus to
-                end one condition affecting them. Boss monsters also deal half
+                end one effect affecting them. Boss monsters also deal half
                 damage on a failed attack roll.
               </span>
             ),
@@ -1864,7 +1863,7 @@ const DemonMonsters = [
             description: (
               <span>
                 When the demon lord of wrath takes damage, all enemies within
-                their zone takes 6 fire damage.
+                their zone take 6 fire damage.
               </span>
             ),
           },
@@ -1902,9 +1901,10 @@ const DemonMonsters = [
             ),
             defense: "Guard",
             damage: "15 physical damage",
+            requirement: "Wrath has 4 wrath",
             effect: (
               <span>
-                Wrath swings his sword in a wide arc. Their wrath resets to 0,
+                Wrath swings their sword in a wide arc. Their wrath resets to 0,
                 and they <ToolTip preset="heal" /> 9
               </span>
             ),
@@ -1912,10 +1912,11 @@ const DemonMonsters = [
         ]}
         bossActions={[
           {
-            name: "Titantic Leap",
+            name: "Titanic Leap",
             round: "1",
             keywords: "range",
-            target: "All creatues in 1 zone within 5 zones",
+            target: "All creatures in 1 zone within 5 zones",
+            defense: "Guard",
             damage: "15 physical damage",
             success: (
               <span>

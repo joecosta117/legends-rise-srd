@@ -128,10 +128,10 @@ function Hazards() {
               </p>
               <Hazard
                 name="Hazard Example"
-                countdown="d6"
+                countdown="d4"
                 tier="1"
                 threat="Standard"
-                consequence="4 necrotic damage"
+                consequence="2 necrotic damage"
                 actions={[
                   {
                     // basic: true,
@@ -139,7 +139,7 @@ function Hazards() {
                     keywords: "magical",
                     target: <span>1d4+1 enemies within the hazard's zone</span>,
                     defense: "Spirit",
-                    damage: "2 necrotic damage",
+                    damage: "1 necrotic damage",
                     success: (
                       <span>
                         <Link
