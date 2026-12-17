@@ -2,28 +2,161 @@
 
 .hero-creation-steps {
   @include page-layout();
-}
-
-.hcs-content {
-  text-align: left;
-  @include page-content();
-
-  .defense {
-    list-style-type: none;
+  .hcs-content {
+    margin: auto;
+    width: 100%;
+    max-width: 840px;
+    box-sizing: border-box;
     text-align: left;
+    line-height: 1.55;
+    @include page-content();
 
-    b[data-type="EVN"] {
-      color: $physicalred;
+    .sheet,
+    .formula,
+    .calculation,
+    .defense,
+    nav a {
+      background: #303030;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      padding: 16px;
     }
-    b[data-type="MGT"] {
-      color: $physicalred;
+    .sheet,
+    .calculation,
+    .two-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
     }
-    b[data-type="RES"] {
-      color: $mysticalblue;
-    } 
+    .sheet {
+      border-left: 3px solid $heading-gold;
+      margin: 20px 0;
+      div {
+        flex: 1 1 310px;
+      }
+      p {
+        margin: 0;
+      }
+      h2 {
+        margin: 0 0 6px;
+        font-size: 1.25rem;
+        color: $heading-gold;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+    }
+    h2.step,
+    .sheet h2 {
+      border: none;
+      background: none;
+      padding: 0;
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 6px;
+        padding: 12px 4px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        line-height: 1.25;
+        color: $heading-gold;
+      }
+      a:hover,
+      a:focus-visible {
+        border-color: $heading-gold;
+        background: #393939;
+      }
+      @media (max-width: 670px) {
+        grid-template-columns: repeat(2, 1fr);
+        a:last-child {
+          grid-column: 1/-1;
+          flex-direction: row;
+          justify-content: center;
+        }
+      }
+    }
+    .skip {
+      font-size: 0.93rem;
+      margin: 12px 0;
+    }
+    h2.step {
+      margin: 32px 0 10px;
+      padding-top: 22px;
+      border-top: 1px solid #484848;
+      line-height: 1.3;
+      text-wrap: balance;
+      svg {
+        vertical-align: middle;
+        color: $heading-gold;
+        margin-right: 9px;
+      }
+      span {
+        color: $heading-gold;
+        white-space: nowrap;
+      }
+      &.optional span {
+        display: inline-block;
+        color: $heading-champagne;
+        font-size: 1rem;
+      }
+    }
+    .power-frame[data-info] {
+      width: 100%;
+      max-width: none;
+      box-sizing: border-box;
+      margin: 0 0 16px;
+    }
+    .defenses {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+      list-style: none;
+      @media (min-width: 680px) {
+        grid-template-columns: 1fr 1fr;
+      }
+      b {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        color: $physicalred;
+      }
+      b[data-type="RES"] {
+        color: $mysticalblue;
+      }
+    }
+    .formula,
+    .calculation {
+      color: $heading-gold;
+      text-align: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .formula {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    .calculation {
+      gap: 6px;
+      padding: 12px 4px;
+      font-size: clamp(0.78rem, 3.5vw, 1.1rem);
+      strong:last-child {
+        color: $offwhite;
+      }
+    }
+    .table-scroll table {
+      width: 100%;
+      :is(td, th):nth-child(-n + 2) {
+        text-align: center;
+      }
+    }
   }
-
-  .higher-level {
-    list-style-type: none;
-  } 
 }
