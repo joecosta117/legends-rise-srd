@@ -59,7 +59,7 @@ function Monsters() {
         <h1>Monsters</h1>
         <p>
           When building encounters, carefully consider how many enemies to use
-          as well as the type and class of your chosen enemies.
+          as well as the role and threat of your chosen enemies.
         </p>
         <InfoAccordion
           title="Reading Monster Entries"
