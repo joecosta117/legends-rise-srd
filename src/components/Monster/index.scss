@@ -1,119 +1,139 @@
-@import "../../styles/index.scss";
+@use "../AbilityCard/header";
+@use "../AbilityCard/card";
+@use "../../styles/variables/colors";
 
-.monster {
-  max-width: 600px;
-
-  &[data-accordion="true"] {
-    padding: 8px;
-  }
-
-  h3, h4 {
-    margin-bottom: 0 !important;
-  }
-  h3 {
-    margin-top: 0;
-    background: $white;
-    color: $black;
-    padding: 5px 10px;
-    font-size: 18px;
+.bestiary {
+  min-width: 0;
+  .power-header__name {
     display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    align-items: center;
     justify-content: space-between;
   }
-
-  .monster-content {
-    border: 2px solid $white;
-    padding: 8px;
-  }
-
-  h4 {
-    margin-top: 5px;
-    // border-top: 1px solid $gold;
-  }
-  p, span {
-    font-size: 14px;
-    margin-bottom: 0;
-  }
-  .evn {
-    color: $evasiongold;
-  }
-  .mgt {
-    color: $physicalred;
-  }
-  .res {
-    color: $mysticalblue;
-  }
-
-  .traits-section, .abilities {
-    ul {
-      margin: 0;
-    }
-    li {
-      list-style-type: none;
-    }
-
-    .monster-degrees-of-success {
-      li {
-        list-style-type: disc;
-        margin-bottom: 0;
-
-        .degree-effect {
-          margin-left: -10px;
-        }
-      }
-    }
-
-    .ability {
-      margin-bottom: 5px;
-
-      &:last-child {
-        margin: 0;
-      }
-    }
-
-    p, h4 {
-      @include mq(s) {
-        padding-left: 0;
-        padding-right: 0;
-      }
-      @include mq(m) {
-        padding-left: 0;
-        padding-right: 0;
-      }
-      @include mq(xl) {
-        padding-left: 0;
-        padding-right: 0;
-      }
-    }
-
-    h4 {
-      background: $bkgdgolddark;
-      padding-left: 5px;
-      
-      &[data-type="action"] {
-        background: $actionred;
-      }
-      &[data-type="maneuver"] {
-        background: $maneuvergreen;
-      }
-      &[data-type="reaction"] {
-        background: $reactionorange;
-      }
+  .spell-accordion__inner > div {
+    padding: 10px;
+    > p {
+      margin: 0 0 8px;
     }
   }
-
-  .traits-section {
-    &__container {
-      display: grid;
-      gap: 5px;
-    }
+  .monsters-content__description {
+    color: #bbb;
+    font-style: italic;
   }
 }
-
-// Also used by the monster catalog introduction.
-.attack-icon {
-  padding-bottom: 0;
-  background-color: $white;
-  border-radius: 50%;
-  width: 15px;
+.strike-key,
+.monster p > svg {
+  color: colors.$heading-gold;
   vertical-align: middle;
+}
+.monster.power-frame {
+  container-type: inline-size;
+  width: 100%;
+  color: var(--power-text);
+  line-height: 1.4;
+  &[data-embedded="true"] {
+    border: 0;
+    margin: 0;
+    .monster-content {
+      padding: 0;
+    }
+  }
+  > h3 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+    padding: 6px 10px;
+    margin: 0;
+    background: #363636;
+    border-radius: 6px 6px 0 0;
+    font-size: 17px;
+    color: colors.$heading-gold;
+    span + span {
+      color: #bbb;
+      font-size: 14px;
+      font-weight: 400;
+    }
+  }
+  .monster-content {
+    padding: 8px 10px;
+  }
+  p {
+    margin: 0;
+    text-align: left;
+  }
+  p + p {
+    margin-top: 3px;
+  }
+  .stat-type {
+    font-style: italic;
+    color: #bbb;
+  }
+  h4.power-frame {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    background: var(--power-accent);
+    border: 0;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin: 10px 0 6px;
+    font-size: 15px;
+  }
+  .stat-ability + .stat-ability {
+    padding-top: 6px;
+    margin-top: 6px;
+    border-top: 1px solid var(--power-divider);
+  }
+  .power-card__meta {
+    display: inline;
+  }
+  .stat-round,
+  .stat-critical {
+    color: var(--power-critical);
+  }
+  .stat-success {
+    color: var(--power-success);
+  }
+  .stat-failure {
+    color: var(--power-failure);
+  }
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  margin: 6px 0;
+  > div {
+    background: #363636;
+    border-radius: 5px;
+    text-align: center;
+    padding: 5px;
+  }
+  dt {
+    font-size: 13px;
+    color: #ccc;
+  }
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-size: 16px;
+  }
+  [data-stat="Guard"] dd {
+    color: #e6afaa;
+  }
+  [data-stat="Spirit"] dd {
+    color: #cbbce6;
+  }
+  [data-stat="Consequence"] {
+    grid-column: 1/-1;
+  }
+  @container (min-width: 440px) {
+    &:not(.stat-grid--hazard) {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
 }

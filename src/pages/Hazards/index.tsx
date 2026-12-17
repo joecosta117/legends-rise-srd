@@ -1,6 +1,7 @@
 import { Filter, RotateCcw } from "lucide-react";
 import "./index.scss";
-import Accordion from "../../components/Accordion";
+import PowerAccordion from "../../components/Accordion/PowerAccordion";
+import { cloneElement } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import Dropdown from "../../components/Dropdown";
 import { useState, JSX } from "react";
@@ -261,30 +262,43 @@ function Hazards() {
           </div>
 
           {currentHazardToDisplay.map(
-            (
-              { name, statBlock, tier, threat, description, secondaryMonster },
-              index,
-            ) => (
-              <Accordion
-                key={index}
-                title={name}
-                content={
-                  <div>
-                    <p className="monsters-content__description">
-                      {description}
-                    </p>
-                    <div>{statBlock}</div>
-                    {secondaryMonster && (
-                      <div style={{ marginTop: "20px" }}>
-                        {secondaryMonster}
-                      </div>
-                    )}
-                  </div>
-                }
-                hazard
-                tier={tier}
-                threat={threat === "Standard" ? "" : threat}
-              />
+            ({
+              name,
+              statBlock,
+              tier,
+              threat,
+              description,
+              secondaryMonster,
+            }) => (
+              <div className="bestiary" key={name}>
+                <PowerAccordion
+                  variant="info"
+                  lazy
+                  subtitle={[
+                    `Tier ${tier}`,
+                    threat !== "Standard" && threat,
+                    "Hazard",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  title={name}
+                  content={
+                    <div>
+                      <p className="monsters-content__description">
+                        {description}
+                      </p>
+                      {cloneElement(statBlock, {
+                        embedded: statBlock.props.name === name,
+                      })}
+                      {secondaryMonster && (
+                        <div style={{ marginTop: "20px" }}>
+                          {secondaryMonster}
+                        </div>
+                      )}
+                    </div>
+                  }
+                />
+              </div>
             ),
           )}
         </div>
