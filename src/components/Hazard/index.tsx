@@ -160,6 +160,7 @@ const Hazard: React.FC<MonsterProps> = ({
                   <p>
                     {action.basic && (
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicAtk}
                         alt="attack icon"

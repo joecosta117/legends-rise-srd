@@ -180,7 +180,12 @@ const Monster: React.FC<MonsterProps> = ({
           <p>
             {basicMelee && (
               <span>
-                <img className="attack-icon" src={basicAtk} alt="attack icon" />{" "}
+                <img
+                  loading="lazy"
+                  className="attack-icon"
+                  src={basicAtk}
+                  alt="attack icon"
+                />{" "}
                 {basicMelee}
                 {basicRanged && ";"}
               </span>
@@ -188,6 +193,7 @@ const Monster: React.FC<MonsterProps> = ({
             {basicRanged && (
               <span>
                 <img
+                  loading="lazy"
                   className="attack-icon"
                   src={basicRangedAtk}
                   alt="attack icon"
@@ -237,6 +243,7 @@ const Monster: React.FC<MonsterProps> = ({
                   <p>
                     {action.basic && (
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicAtk}
                         alt="attack icon"

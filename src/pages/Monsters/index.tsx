@@ -293,6 +293,7 @@ function Monsters() {
                   <span>
                     <b>
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicAtk}
                         alt="attack icon"
@@ -307,6 +308,7 @@ function Monsters() {
                   <span>
                     <b>
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicRangedAtk}
                         alt="attack icon"
