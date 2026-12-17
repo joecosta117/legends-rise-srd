@@ -1,16 +1,24 @@
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
-// import Modifier from "../../components/Modifier";
-import { useNavigate, Link } from "react-router-dom";
+import { Link } from "react-router-dom";
+import ScrollableTable from "../../components/ScrollableTable";
+import {
+  Users,
+  Swords,
+  BookOpen,
+  Backpack,
+  Shield,
+  ChevronsUp,
+  FileSpreadsheet,
+  ExternalLink,
+  ArrowRight,
+  Sparkles,
+  Sword,
+} from "lucide-react";
 
 function HeroCreationSteps() {
   useCollectionTarget();
-  const navigate = useNavigate();
-  function handleLink(link: string) {
-    navigate(`/${link}`);
-  }
-
   const backgroundInfo = (
     <div>
       <p>
@@ -276,42 +284,73 @@ function HeroCreationSteps() {
       <div className="hcs-content">
         <h1 id="rules">Hero Creation</h1>
         <p>
-          You can create a hero using an{" "}
-          <b>
-            <a
-              target="blank"
-              href="https://docs.google.com/spreadsheets/d/10AUYI0NB5eaLV8NIlhpq8890wbQaZaupdt8BCWV14Uc/edit?usp=sharing"
-            >
-              empty hero sheet
-            </a>
-          </b>
-          . I suggest making a copy of the sheet in your google drive, and then
-          editing from there. You will build a hero using the following steps.
+          Who will you bring to the table? Start with a hero sheet and follow
+          these five steps to create your 1st-level adventurer.
         </p>
-        <button
-          className="button button--primary"
-          onClick={() =>
-            window.open(
-              "https://docs.google.com/spreadsheets/d/10AUYI0NB5eaLV8NIlhpq8890wbQaZaupdt8BCWV14Uc/edit?usp=sharing",
-              "_blank",
-            )
-          }
-        >
-          Character Sheet
-        </button>
-
-        <h2 id="rules/step-1-choose-an-ancestry">Step 1: Choose an Ancestry</h2>
+        <aside className="sheet">
+          <div>
+            <h2>
+              <FileSpreadsheet aria-hidden />
+              Your Character Sheet
+            </h2>
+            <p>
+              Make a copy of the empty hero sheet in your Google Drive, then
+              edit your own copy as you go.
+            </p>
+          </div>
+          <a
+            className="button button--primary"
+            target="_blank"
+            rel="noopener noreferrer"
+            href="https://docs.google.com/spreadsheets/d/10AUYI0NB5eaLV8NIlhpq8890wbQaZaupdt8BCWV14Uc/edit?usp=sharing"
+          >
+            Open Character Sheet <ExternalLink size={17} aria-hidden />
+          </a>
+        </aside>
+        <nav aria-label="Hero creation steps">
+          <Link to="#rules/step-1-choose-an-ancestry">
+            <Users aria-hidden /> 1. Ancestry
+          </Link>
+          <Link to="#rules/step-2-choose-a-class-and-subclass">
+            <Swords aria-hidden /> 2. Class and Subclass
+          </Link>
+          <Link to="#rules/step-3-choose-experiences">
+            <BookOpen aria-hidden /> 3. Experiences
+          </Link>
+          <Link to="#rules/step-4-choose-equipment">
+            <Backpack aria-hidden /> 4. Equipment
+          </Link>
+          <Link to="#rules/step-5-finalize-defenses">
+            <Shield aria-hidden /> 5. Defenses
+          </Link>
+        </nav>
+        <p className="skip">
+          Joining a higher-level campaign?{" "}
+          <Link
+            className="internal-link"
+            to="#rules/optional-step-6-starting-at-higher-level"
+          >
+            See optional starting rewards
+          </Link>
+          .
+        </p>
+        <h2 id="rules/step-1-choose-an-ancestry" className="step">
+          <Users aria-hidden></Users>
+          <span>Step 1:</span> Choose an Ancestry
+        </h2>
         <p>
           Your ancestry represents who your hero’s people are, whether they be
           humans or elves. Ancestries grant your hero special powers.
         </p>
-        <button
-          className="button button--secondary"
-          onClick={() => handleLink("ancestries")}
-        >
-          Ancestries List
-        </button>
-        <h2 id="rules/step-2-choose-a-class-and-subclass">Step 2: Choose a Class and Subclass</h2>
+        <Link className="button button--secondary" to="/ancestries">
+          <Users size={18} aria-hidden />
+          Explore Ancestries
+          <ArrowRight size={17} aria-hidden />
+        </Link>
+        <h2 id="rules/step-2-choose-a-class-and-subclass" className="step">
+          <Swords aria-hidden></Swords>
+          <span>Step 2:</span> Choose a Class and Subclass
+        </h2>
         <p>
           Choose a class for your hero, which represents your training and
           talents as an adventurer. Classes grant your hero many abilities and
@@ -325,11 +364,16 @@ function HeroCreationSteps() {
           talents. Follow the 1st-level instructions on your chosen class's
           page.
         </p>
-        <button className="button button--secondary" onClick={() => handleLink("classes")}>
-          Classes List
-        </button>
+        <Link className="button button--secondary" to="/classes">
+          <Swords size={18} aria-hidden />
+          Explore Classes
+          <ArrowRight size={17} aria-hidden />
+        </Link>
 
-        <h2 id="rules/step-3-choose-experiences">Step 3: Choose Experiences</h2>
+        <h2 id="rules/step-3-choose-experiences" className="step">
+          <BookOpen aria-hidden></BookOpen>
+          <span>Step 3:</span> Choose Experiences
+        </h2>
         <p>
           At 1st level, you choose two <b>experiences</b> for your hero. Your
           experiences represent your hero's background, expertise, and
@@ -343,14 +387,16 @@ function HeroCreationSteps() {
           this experience to add their proficiency bonus on their skill roll to
           track a dragon in the forest.
         </p>
-        <InfoAccordion id="rules/creating-your-experiences" title="Creating Your Experiences" content={backgroundInfo} />
-        <button
-          style={{ marginBottom: "16px" }}
-          className="button button--secondary"
-          onClick={() => handleLink("rules/skills")}
-        >
-          Skill Rules
-        </button>
+        <InfoAccordion
+          id="rules/creating-your-experiences"
+          title="Creating Your Experiences"
+          content={backgroundInfo}
+        />
+        <Link className="button button--secondary" to="/rules/skills">
+          <BookOpen size={18} aria-hidden />
+          View Skill Rules
+          <ArrowRight size={17} aria-hidden />
+        </Link>
 
         {/* <h3 className="header">Invoking Knacks</h3>
         <p>
@@ -366,22 +412,32 @@ function HeroCreationSteps() {
         </p>
         <Accordion title="Choosing Your Knacks" content={knackInfo} /> */}
 
-        <h2 id="rules/step-4-choose-equipment">Step 4: Choose Equipment</h2>
+        <h2 id="rules/step-4-choose-equipment" className="step">
+          <Backpack aria-hidden></Backpack>
+          <span>Step 4:</span> Choose Equipment
+        </h2>
         <p>
           Each class determines your starting equipment. For heroes trained in
           armor and weapons, you can pick from a number of different armor and
           weapons.
         </p>
         <div className="two-buttons">
-          <button className="button button--secondary" onClick={() => handleLink("armor")}>
-            Armor List
-          </button>
-          <button className="button button--secondary" onClick={() => handleLink("weapons")}>
-            Weapons List
-          </button>
+          <Link className="button button--secondary" to="/armor">
+            <Shield size={18} aria-hidden />
+            Explore Armor
+            <ArrowRight size={17} aria-hidden />
+          </Link>
+          <Link className="button button--secondary" to="/weapons">
+            <Sword size={18} aria-hidden />
+            Explore Weapons
+            <ArrowRight size={17} aria-hidden />
+          </Link>
         </div>
 
-        <h2 id="rules/step-5-finalize-defenses">Step 5: Finalize Defenses</h2>
+        <h2 id="rules/step-5-finalize-defenses" className="step">
+          <Shield aria-hidden></Shield>
+          <span>Step 5:</span> Finalize Defenses
+        </h2>
         <p>
           Characters in Legends Rise have two defenses against attacks:{" "}
           <b>Guard</b> and <b>Spirit</b>. Each defense has a number associated
@@ -391,20 +447,30 @@ function HeroCreationSteps() {
           </Link>{" "}
           are made against.
         </p>
-        <ul>
+        <ul className="defenses">
           <li id="rules/guard" className="defense">
-            <b data-type="EVN">Guard (GRD):</b> Represents your hero’s
-            protection from physical threats, such as blocking weapon attacks,
-            dodging a dragon’s fire breath, or withstanding poison.
+            <b data-type="EVN">
+              <Shield aria-hidden></Shield>
+              Guard (GRD):
+            </b>{" "}
+            Represents your hero’s protection from physical threats, such as
+            blocking weapon attacks, dodging a dragon’s fire breath, or
+            withstanding poison.
           </li>
           <li id="rules/spirit" className="defense">
-            <b data-type="RES">Spirit (SPT):</b> Represents your hero’s
-            protection from threats against your essence, mind, or soul, such as
-            overcoming mind control, withstanding raw arcane energy, or
-            resisting unholy corruption.
+            <b data-type="RES">
+              <Sparkles aria-hidden></Sparkles>
+              Spirit (SPT):
+            </b>{" "}
+            Represents your hero’s protection from threats against your essence,
+            mind, or soul, such as overcoming mind control, withstanding raw
+            arcane energy, or resisting unholy corruption.
           </li>
         </ul>
-        <h3 id="rules/calculating-defenses" className="header">Calculating Defenses</h3>
+        <h3 id="rules/calculating-defenses" className="header">
+          Calculating Defenses
+        </h3>
+        <div className="formula">8 + Proficiency Bonus</div>
         <p>
           Guard and Spirit both start at <b>8 + your proficiency bonus</b> (10
           at 1st level). They are also improved in the following order:
@@ -421,7 +487,17 @@ function HeroCreationSteps() {
           armor, which increases their Guard by +1 to 12.
         </p>
 
-        <h2 id="rules/optional-step-6-starting-at-higher-level">Optional Step 6: Starting at Higher Level</h2>
+        <div className="calculation">
+          <strong>10 Base</strong> + <strong>1 Class</strong> +{" "}
+          <strong>1 Armor</strong> = <strong>12 Guard</strong>
+        </div>
+        <h2
+          id="rules/optional-step-6-starting-at-higher-level"
+          className="step optional"
+        >
+          <ChevronsUp aria-hidden></ChevronsUp>
+          <span>Optional Step 6:</span> Starting at Higher Level
+        </h2>
         <p>
           Although it's recommended to start at 1st level, some campaigns might
           begin at higher levels. When starting at a higher level, look at the{" "}
@@ -432,17 +508,32 @@ function HeroCreationSteps() {
           can still use your class’s starting equipment, but depending on the
           level, you might start with gold and relics:
         </p>
-        <ul>
-          <li className="higher-level">
-            <b>Levels 2-4:</b> 1 gold
-          </li>
-          <li className="higher-level">
-            <b>Levels 5-7:</b> 3 gold, one tier 1 relic
-          </li>
-          <li className="higher-level">
-            <b>Levels 8-10:</b> 9 gold, one tier 1 relic, and one tier 2 relic
-          </li>
-        </ul>
+        <ScrollableTable label="Starting rewards at higher levels">
+          <thead>
+            <tr>
+              <th>Starting Level</th>
+              <th>Gold</th>
+              <th>Relics</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>2–4</td>
+              <td>1</td>
+              <td>None</td>
+            </tr>
+            <tr>
+              <td>5–7</td>
+              <td>3</td>
+              <td>One tier 1 relic</td>
+            </tr>
+            <tr>
+              <td>8–10</td>
+              <td>9</td>
+              <td>One tier 1 relic and one tier 2 relic</td>
+            </tr>
+          </tbody>
+        </ScrollableTable>
       </div>
     </div>
   );
