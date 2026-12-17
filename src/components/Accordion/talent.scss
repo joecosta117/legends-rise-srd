@@ -1,0 +1,38 @@
+@use "../../styles/variables/colors";
+
+.power-frame[data-talent] {
+  width: 100%;
+
+  > h3 {
+    margin: 0;
+    border-radius: inherit;
+  }
+
+  &:not([data-type]) {
+    --power-heading: #{colors.$heading-gold};
+
+    .power-header {
+      background: #363636;
+    }
+  }
+
+  .power-header__prerequisite {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #ccc;
+  }
+
+  &[data-type] .power-header__prerequisite {
+    color: #eee;
+  }
+}
+
+.talent-body {
+  padding: 8px 10px;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}

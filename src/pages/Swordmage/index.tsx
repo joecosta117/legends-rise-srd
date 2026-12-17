@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -425,27 +427,28 @@ function Swordmage() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <h3 className="header">Expanded Swordmage Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in swordmage magic. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Expanded Swordmage Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in swordmage magic. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Focused Enspell"
               actType="Maneuver"
               descriptor="You maintain concentration on your spell as you channel new magic into your weapon."
@@ -453,8 +456,7 @@ function Swordmage() {
               effect="Focus on a magical ability, then enspell weapon"
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Safe Enspell"
               actType="Reaction"
               descriptor="You safeguard your allies while channeling destructive magic into your weapon."
@@ -464,8 +466,7 @@ function Swordmage() {
               effect="Choose a number of creatures equal to your proficiency bonus to be unaffected by the triggering spell"
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Studious Enspell"
               actType="Maneuver"
               descriptor="As you channel your weapon with magic, you survey the battlefield."
@@ -482,17 +483,17 @@ function Swordmage() {
 
             <h2>Tier 2 Class Talents</h2>
 
-            <h3 className="header">Arcane Interrupt</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> mage hunter subclass
-            </p>
-            <p>
-              When you get a critical success on dimensional interrupt, you
-              disrupt the triggering ability.
-            </p>
+            <TalentAccordion
+              title="Arcane Interrupt"
+              prerequisite="Requirement: mage hunter subclass"
+            >
+              <p>
+                When you get a critical success on dimensional interrupt, you
+                disrupt the triggering ability.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Dimensional Lunge"
               actType="Action"
               descriptor="You slash your weapon through a dimensional portal to reach a far enemy."
@@ -508,39 +509,40 @@ function Swordmage() {
               }
             />
 
-            <h3 className="header">Dimensional Switch</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> aegis subclass
-            </p>
-            <p>
-              When you use aegis shield, you can magically swap places with your
-              ally if they are willing. You become the target of the triggering{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              with aegis shield's misfortune penalty applying to the attack roll
-              only against you.
-            </p>
+            <TalentAccordion
+              title="Dimensional Switch"
+              prerequisite="Requirement: aegis subclass"
+            >
+              <p>
+                When you use aegis shield, you can magically swap places with your
+                ally if they are willing. You become the target of the triggering{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                with aegis shield's misfortune penalty applying to the attack roll
+                only against you.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Destructive Enspell</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> chaos knight subclass
-            </p>
-            <p>
-              When you get a critical success on a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              empowered by enspell weapon, the target takes{" "}
-              <Link className="internal-link" to="/rules/combat#ongoing-damage">
-                ongoing
-              </Link>{" "}
-              damage equal to your tier of the same damage type your strike
-              deals.
-            </p>
+            <TalentAccordion
+              title="Greater Destructive Enspell"
+              prerequisite="Requirement: chaos knight subclass"
+            >
+              <p>
+                When you get a critical success on a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                empowered by enspell weapon, the target takes{" "}
+                <Link className="internal-link" to="/rules/combat#ongoing-damage">
+                  ongoing
+                </Link>{" "}
+                damage equal to your tier of the same damage type your strike
+                deals.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Spell Parry"
               actType="Reaction"
               descriptor="You slash through incoming magic, weakening it but also siphoning the magic into your own weapon."
@@ -572,8 +574,7 @@ function Swordmage() {
 
             <h2>Tier 3 Class Talents</h2>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Dimensional Assault"
               actType="Action"
               descriptor="You flourish your weapon then teleport around the battlefield, striking each foe within sight."
@@ -599,35 +600,39 @@ function Swordmage() {
               }
             />
 
-            <h3 className="header">Frequent Interrupt</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> mage hunter subclass
-            </p>
-            <p>
-              You gain a second reaction you can use only for dimensional
-              interrupt.
-            </p>
+            <TalentAccordion
+              title="Frequent Interrupt"
+              prerequisite="Requirement: mage hunter subclass"
+            >
+              <p>
+                You gain a second reaction you can use only for dimensional
+                interrupt.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Rapid Aegis</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> aegis subclass
-            </p>
-            <p>You gain a second reaction you can use only for aegis shield.</p>
+            <TalentAccordion
+              title="Rapid Aegis"
+              prerequisite="Requirement: aegis subclass"
+            >
+              <p>You gain a second reaction you can use only for aegis shield.</p>
+            </TalentAccordion>
 
-            <h3 className="header">Supreme Swordmage</h3>
-            <p>
-              On your turn, you can enspell weapon as a free action, but only
-              once per turn.
-            </p>
+            <TalentAccordion title="Supreme Swordmage">
+              <p>
+                On your turn, you can enspell weapon as a free action, but only
+                once per turn.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Unleash Chaos</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> chaos knight subclass
-            </p>
-            <p>
-              When you use destructive enspell, you can instead target a number
-              of creatures up to your proficiency bonus within 1 zone.
-            </p>
+            <TalentAccordion
+              title="Unleash Chaos"
+              prerequisite="Requirement: chaos knight subclass"
+            >
+              <p>
+                When you use destructive enspell, you can instead target a number
+                of creatures up to your proficiency bonus within 1 zone.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

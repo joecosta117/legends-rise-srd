@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -339,8 +341,7 @@ function Seeker() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Essence Blast"
               actType="Action"
               descriptor="You release a concentrated blast of your inner essence at a foe that scrambles their mind."
@@ -359,17 +360,17 @@ function Seeker() {
               }
             />
 
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Force Shift"
               actType="Action"
               descriptor="You have mastered minor telekinesis to reposition your foes."
@@ -388,18 +389,18 @@ function Seeker() {
               success="Target is pulled to become engaged with you or shoved within their zone"
             />
 
-            <h3 className="header">Greater Disruption</h3>
-            <p>
-              When you get a success on your disrupt essence ability, the target
-              is also{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              while dazed.
-            </p>
+            <TalentAccordion title="Greater Disruption">
+              <p>
+                When you get a success on your disrupt essence ability, the target
+                is also{" "}
+                <Link className="internal-link" to="/conditions#hindered">
+                  hindered
+                </Link>{" "}
+                while dazed.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Phase Rush"
               actType="Maneuver"
               descriptor="You step into the spirit realm as you dart across the battlefield."
@@ -424,42 +425,44 @@ function Seeker() {
 
             <h2>Tier 2 Class Talents</h2>
 
-            <h3 className="header">Dimensional Echo</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> echo warrior subclass
-            </p>
-            <p>
-              When you focus on your spirit echo ability, you can{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#special-movement"
-              >
-                teleport
-              </Link>{" "}
-              to swap places with your echo.
-            </p>
+            <TalentAccordion
+              title="Dimensional Echo"
+              prerequisite="Requirement: echo warrior subclass"
+            >
+              <p>
+                When you focus on your spirit echo ability, you can{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#special-movement"
+                >
+                  teleport
+                </Link>{" "}
+                to swap places with your echo.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Effortless Manipulations</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> sage subclass
-            </p>
-            <p>
-              If the target of your manipulate essence ability is within 1 zone
-              of you, then you don't need to focus on this ability.
-            </p>
+            <TalentAccordion
+              title="Effortless Manipulations"
+              prerequisite="Requirement: sage subclass"
+            >
+              <p>
+                If the target of your manipulate essence ability is within 1 zone
+                of you, then you don't need to focus on this ability.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Telekinesis</h3>
-            <p>
-              You can{" "}
-              <Link className="internal-link" to="/combat-abilities#overpower">
-                overpower
-              </Link>{" "}
-              with a range of 1 zone, and it gains the magical and range
-              keywords for you.
-            </p>
+            <TalentAccordion title="Expanded Telekinesis">
+              <p>
+                You can{" "}
+                <Link className="internal-link" to="/combat-abilities#overpower">
+                  overpower
+                </Link>{" "}
+                with a range of 1 zone, and it gains the magical and range
+                keywords for you.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Purge Essence"
               actType="Maneuver"
               descriptor="You harmonize your spirit to cleanse your body and mind."
@@ -468,11 +471,8 @@ function Seeker() {
               effect={<span>End one condition affecting you.</span>}
             />
 
-            <h3 className="header">Spirit Jaunt</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> sentinel subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: sentinel subclass"
               name="Spirit Jaunt"
               actType="Action"
               descriptor="Your spirit dashes forward, and as you rematerialize, your attack demands your foe's attention."
@@ -500,20 +500,18 @@ function Seeker() {
             />
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Dual Manipulations</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> sage subclass
-            </p>
-            <p>
-              When you use your manipulate essence ability, you can target two
-              creatures.
-            </p>
+            <TalentAccordion
+              title="Dual Manipulations"
+              prerequisite="Requirement: sage subclass"
+            >
+              <p>
+                When you use your manipulate essence ability, you can target two
+                creatures.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Sacrifice Echo</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> echo warrior subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: echo warrior subclass"
               name="Sacrifice Echo"
               actType="Reaction"
               descriptor="You sacrifice your spirit echo to absorb the harm dealt to you."
@@ -523,33 +521,36 @@ function Seeker() {
               effect="Your spirit echo disappears, and you negate the triggering damage."
             />
 
-            <h3 className="header">Spirit Sight</h3>
-            <p>
-              You can see the inner essence of all creatures. You have{" "}
-              <ToolTip preset="blind" /> within 1 zone.
-            </p>
+            <TalentAccordion title="Spirit Sight">
+              <p>
+                You can see the inner essence of all creatures. You have{" "}
+                <ToolTip preset="blind" /> within 1 zone.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Total Harmony</h3>
-            <p>
-              You have achieved mastery of your body and mind. Your Guard and
-              Spirit both increase by +1, and you have{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#special-movement"
-              >
-                phasing
-              </Link>
-              .
-            </p>
+            <TalentAccordion title="Total Harmony">
+              <p>
+                You have achieved mastery of your body and mind. Your Guard and
+                Spirit both increase by +1, and you have{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#special-movement"
+                >
+                  phasing
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Vigilant Sentinel</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> sentinel subclass
-            </p>
-            <p>
-              You get a second reaction that you can only use for mystic
-              deflection.
-            </p>
+            <TalentAccordion
+              title="Vigilant Sentinel"
+              prerequisite="Requirement: sentinel subclass"
+            >
+              <p>
+                You get a second reaction that you can only use for mystic
+                deflection.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

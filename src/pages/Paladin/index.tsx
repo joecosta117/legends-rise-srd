@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -318,47 +320,50 @@ function Paladin() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <h3 className="header">Burning Smite</h3>
-            <p>
-              Divine smite sets your foe ablaze. On a success, the target takes{" "}
-              <Link className="internal-link" to="/rules/combat#ongoing-damage">
-                ongoing
-              </Link>{" "}
-              damage equal to your tier. The damage type matches the one chosen
-              for divine smite.
-            </p>
+            <TalentAccordion title="Burning Smite">
+              <p>
+                Divine smite sets your foe ablaze. On a success, the target takes{" "}
+                <Link className="internal-link" to="/rules/combat#ongoing-damage">
+                  ongoing
+                </Link>{" "}
+                damage equal to your tier. The damage type matches the one chosen
+                for divine smite.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Communal Restoration</h3>
-            <p>
-              When you use restorative touch on an ally, you also{" "}
-              <ToolTip preset="heal" /> equal to half your{" "}
-              <ToolTip preset="shakenVal" />
-            </p>
+            <TalentAccordion title="Communal Restoration">
+              <p>
+                When you use restorative touch on an ally, you also{" "}
+                <ToolTip preset="heal" /> equal to half your{" "}
+                <ToolTip preset="shakenVal" />
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Divine Magic</h3>
-            <p>
-              You learn the{" "}
-              <Link className="internal-link" to="/battle-spells#holy">
-                holy
-              </Link>{" "}
-              or{" "}
-              <Link className="internal-link" to="/battle-spells#unholy">
-                unholy
-              </Link>{" "}
-              tradition.
-            </p>
+            <TalentAccordion title="Divine Magic">
+              <p>
+                You learn the{" "}
+                <Link className="internal-link" to="/battle-spells#holy">
+                  holy
+                </Link>{" "}
+                or{" "}
+                <Link className="internal-link" to="/battle-spells#unholy">
+                  unholy
+                </Link>{" "}
+                tradition.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Punishing Smite"
               actType="Action"
               descriptor="With your attack, you summon a heavenly spirit to punish your foe if they harm others."
@@ -385,52 +390,53 @@ function Paladin() {
             />
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Blinding Smite</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> censor subclass
-            </p>
-            <p>
-              Your smite punishes a foe's vision. On a success of divine smite,
-              the target is{" "}
-              <Link className="internal-link" to="/rules/combat#stealth">
-                blinded
-              </Link>{" "}
-              (next turn ends), or blinded (scene ends) on a critical success.
-            </p>
+            <TalentAccordion
+              title="Blinding Smite"
+              prerequisite="Requirement: censor subclass"
+            >
+              <p>
+                Your smite punishes a foe's vision. On a success of divine smite,
+                the target is{" "}
+                <Link className="internal-link" to="/rules/combat#stealth">
+                  blinded
+                </Link>{" "}
+                (next turn ends), or blinded (scene ends) on a critical success.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Divine Martyr</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> guardian subclass
-            </p>
-            <p>
-              When you use divine shield, you can take all the remaining damage
-              as direct damage instead of your ally.
-            </p>
+            <TalentAccordion
+              title="Divine Martyr"
+              prerequisite="Requirement: guardian subclass"
+            >
+              <p>
+                When you use divine shield, you can take all the remaining damage
+                as direct damage instead of your ally.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Purifying Touch</h3>
-            <p>
-              When you use restorative touch, you can immediately end one
-              condition on the target.
-            </p>
+            <TalentAccordion title="Purifying Touch">
+              <p>
+                When you use restorative touch, you can immediately end one
+                condition on the target.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Triumphant Blessing</h3>
-            <p>
-              When you or an ally within your zone gets a success on an overcome
-              roll, they gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your tier (scene ends).
-            </p>
+            <TalentAccordion title="Triumphant Blessing">
+              <p>
+                When you or an ally within your zone gets a success on an overcome
+                roll, they gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your tier (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Vengeful Reprisal</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> avenger subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: avenger subclass"
               name="Vengeful Reprisal"
               actType="Reaction"
               descriptor="You punish your sworn enemy for escaping or attacking your friend."
@@ -482,50 +488,55 @@ function Paladin() {
             />
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Avenger's Aura</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> avenger subclass
-            </p>
-            <p>
-              Your zone is a{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                dangerous zone
-              </Link>{" "}
-              (holy or unholy damage [your choice] equal to your tier) for
-              enemies.
-            </p>
+            <TalentAccordion
+              title="Avenger's Aura"
+              prerequisite="Requirement: avenger subclass"
+            >
+              <p>
+                Your zone is a{" "}
+                <Link className="internal-link" to="/rules/combat#zone-types">
+                  dangerous zone
+                </Link>{" "}
+                (holy or unholy damage [your choice] equal to your tier) for
+                enemies.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Banishing Smite</h3>
-            <p>
-              When you use divine smite on a target not from this realm, you can
-              choose to banish your foe. On a success, the target returns to
-              their home realm (next turn ends), or for the scene on a critical
-              success.
-            </p>
+            <TalentAccordion title="Banishing Smite">
+              <p>
+                When you use divine smite on a target not from this realm, you can
+                choose to banish your foe. On a success, the target returns to
+                their home realm (next turn ends), or for the scene on a critical
+                success.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Omnipresent Shield</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> guardian subclass
-            </p>
-            <p>
-              You get a second reaction that you can only use for divine shield.
-            </p>
+            <TalentAccordion
+              title="Omnipresent Shield"
+              prerequisite="Requirement: guardian subclass"
+            >
+              <p>
+                You get a second reaction that you can only use for divine shield.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Rejuvenating Touch</h3>
-            <p>
-              When you use restorative touch, the target gains temporary hit
-              points equal to your tier at the start of each of their turns
-              (scene ends).
-            </p>
+            <TalentAccordion title="Rejuvenating Touch">
+              <p>
+                When you use restorative touch, the target gains temporary hit
+                points equal to your tier at the start of each of their turns
+                (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Relentless Judgement</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> censor subclass
-            </p>
-            <p>
-              You get a second reaction that you can only use for gaze of
-              judgement.
-            </p>
+            <TalentAccordion
+              title="Relentless Judgement"
+              prerequisite="Requirement: censor subclass"
+            >
+              <p>
+                You get a second reaction that you can only use for gaze of
+                judgement.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

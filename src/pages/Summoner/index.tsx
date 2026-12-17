@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -807,8 +809,7 @@ function Summoner() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Coordinated Movement"
               actType="Reaction"
               descriptor="You move along your conjured creatures."
@@ -823,18 +824,18 @@ function Summoner() {
               }
             />
 
-            <h3 className="header">Expanded Summoner Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in your subclass. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Expanded Summoner Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in your subclass. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Explosive Sacrifice"
               actType="Action"
               descriptor="You thank a summons for their service before exploding them into magical energy."
@@ -846,159 +847,166 @@ function Summoner() {
               effect="The attacking summons immediately dies as it explodes"
             />
 
-            <h3 className="header">Loyal Defender</h3>
-            <p>Your minor and major summons gain the following benefits:</p>
-            <ul>
-              <li>
-                <span>
-                  Major summons’ hit points increase by your proficiency bonus.
-                </span>
-              </li>
-              <li>
-                <span>
-                  You can use your reaction to impose{" "}
-                  <Modifier type="mf" count="1" /> on an{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#attack-roll"
-                  >
-                    attack roll
-                  </Link>{" "}
-                  made by a creature{" "}
-                  <Link className="internal-link" to="/rules/combat#engaged">
-                    engaged
-                  </Link>{" "}
-                  to one of your summons, provided the target isn't your
-                  summons.
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion title="Loyal Defender">
+              <p>Your minor and major summons gain the following benefits:</p>
+              <ul>
+                <li>
+                  <span>
+                    Major summons’ hit points increase by your proficiency bonus.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    You can use your reaction to impose{" "}
+                    <Modifier type="mf" count="1" /> on an{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#attack-roll"
+                    >
+                      attack roll
+                    </Link>{" "}
+                    made by a creature{" "}
+                    <Link className="internal-link" to="/rules/combat#engaged">
+                      engaged
+                    </Link>{" "}
+                    to one of your summons, provided the target isn't your
+                    summons.
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
-            <h3 className="header">Ranged Combatant</h3>
-            <p>
-              Your minor and major summons gain an action called far strike
-              (keywords: magical, ranged) that targets a creature within 3 zones
-              and deals the same damage and type of damage as their melee
-              strike.
-            </p>
+            <TalentAccordion title="Ranged Combatant">
+              <p>
+                Your minor and major summons gain an action called far strike
+                (keywords: magical, ranged) that targets a creature within 3 zones
+                and deals the same damage and type of damage as their melee
+                strike.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Special Adaptations</h3>
-            <p>
-              Your minor and major summons gain one of the following benefits:
-            </p>
-            <ul>
-              <li>
-                <span>Fly speed of 1</span>
-              </li>
-              <li>
-                <span>Climb speed of 1</span>
-              </li>
-              <li>
-                <span>Land speed increases to 2</span>
-              </li>
-              <li>
-                <span>Swim speed of 1, and can breathe underwater</span>
-              </li>
-              <li>
-                <span>
-                  <ToolTip preset="night" />
-                </span>
-              </li>
-            </ul>
-            <p>You can take this class talent multiple times.</p>
+            <TalentAccordion title="Special Adaptations">
+              <p>
+                Your minor and major summons gain one of the following benefits:
+              </p>
+              <ul>
+                <li>
+                  <span>Fly speed of 1</span>
+                </li>
+                <li>
+                  <span>Climb speed of 1</span>
+                </li>
+                <li>
+                  <span>Land speed increases to 2</span>
+                </li>
+                <li>
+                  <span>Swim speed of 1, and can breathe underwater</span>
+                </li>
+                <li>
+                  <span>
+                    <ToolTip preset="night" />
+                  </span>
+                </li>
+              </ul>
+              <p>You can take this class talent multiple times.</p>
+            </TalentAccordion>
 
-            <h3 className="header">Spell Conduit</h3>
-            <p>
-              You can use a magical ability from your minor and major summons’
-              place. Furthermore, when you or your major summons is targeted by
-              a magical ability, you can choose for the other to gain the same
-              benefit.
-            </p>
+            <TalentAccordion title="Spell Conduit">
+              <p>
+                You can use a magical ability from your minor and major summons’
+                place. Furthermore, when you or your major summons is targeted by
+                a magical ability, you can choose for the other to gain the same
+                benefit.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Summoner Warrior</h3>
-            <p>
-              You have trained to fight alongside your summons. You gain the
-              following benefits:
-            </p>
-            <ul>
-              <li>
-                <span>Starting hit points increase to 12</span>
-              </li>
-              <li>
-                <span>You have 7 recoveries</span>
-              </li>
-              <li>
-                <span>
-                  You gain training in light armor, shields, and all weapons. If
-                  you’re 1st level, you add one armor, weapon, and either a
-                  weapon or shield to your starting equipment.
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion title="Summoner Warrior">
+              <p>
+                You have trained to fight alongside your summons. You gain the
+                following benefits:
+              </p>
+              <ul>
+                <li>
+                  <span>Starting hit points increase to 12</span>
+                </li>
+                <li>
+                  <span>You have 7 recoveries</span>
+                </li>
+                <li>
+                  <span>
+                    You gain training in light armor, shields, and all weapons. If
+                    you’re 1st level, you add one armor, weapon, and either a
+                    weapon or shield to your starting equipment.
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Absorb Life</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shadows subclass
-            </p>
-            <p>
-              When a creature dies within your major summons’ zone, your summons{" "}
-              <ToolTip preset="heals" /> equal to your tier. It can only heal in
-              this way once per turn.
-            </p>
+            <TalentAccordion
+              title="Absorb Life"
+              prerequisite="Requirement: shadows subclass"
+            >
+              <p>
+                When a creature dies within your major summons’ zone, your summons{" "}
+                <ToolTip preset="heals" /> equal to your tier. It can only heal in
+                this way once per turn.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Damning Summons</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> fiends subclass
-            </p>
-            <p>
-              When you use conjure summons, choose a number of enemies equal to
-              your proficiency bonus within your major summons’ zone. Chosen
-              enemies become{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              (next turn ends).
-            </p>
+            <TalentAccordion
+              title="Damning Summons"
+              prerequisite="Requirement: fiends subclass"
+            >
+              <p>
+                When you use conjure summons, choose a number of enemies equal to
+                your proficiency bonus within your major summons’ zone. Chosen
+                enemies become{" "}
+                <Link className="internal-link" to="/conditions#hindered">
+                  hindered
+                </Link>{" "}
+                (next turn ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Destructive Aura</h3>
-            <p>
-              Choose a damage type appropriate to your subclass. When you use
-              conjure summons, you can choose to treat the zone of your major
-              summons as a{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                dangerous zone
-              </Link>{" "}
-              (1 damage per your tier of the chosen damage type). On later
-              turns, when you command your major summons, you can end the aura
-              as a free action.
-            </p>
+            <TalentAccordion title="Destructive Aura">
+              <p>
+                Choose a damage type appropriate to your subclass. When you use
+                conjure summons, you can choose to treat the zone of your major
+                summons as a{" "}
+                <Link className="internal-link" to="/rules/combat#zone-types">
+                  dangerous zone
+                </Link>{" "}
+                (1 damage per your tier of the chosen damage type). On later
+                turns, when you command your major summons, you can end the aura
+                as a free action.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Elemental Link</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> elementals subclass
-            </p>
-            <p>
-              When you have a minor summons or major summons conjured, you gain
-              the same modifications of the elemental type you chose to conjure.
-              You can only gain one elemental type’s modification even if you
-              have multiple summons of different elemental types conjured.
-            </p>
+            <TalentAccordion
+              title="Elemental Link"
+              prerequisite="Requirement: elementals subclass"
+            >
+              <p>
+                When you have a minor summons or major summons conjured, you gain
+                the same modifications of the elemental type you chose to conjure.
+                You can only gain one elemental type’s modification even if you
+                have multiple summons of different elemental types conjured.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Invigorating Summons</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> angels subclass
-            </p>
-            <p>
-              When you use conjure summons, you and all allies gain temporary
-              hit points equal to your proficiency bonus (scene ends).{" "}
-            </p>
+            <TalentAccordion
+              title="Invigorating Summons"
+              prerequisite="Requirement: angels subclass"
+            >
+              <p>
+                When you use conjure summons, you and all allies gain temporary
+                hit points equal to your proficiency bonus (scene ends).{" "}
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Sentinel's Sacrifice</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> constructs subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: constructs subclass"
               name="Sentinel's Sacrifice"
               actType="Reaction"
               trigger="You see a creature within 1 zone of your major summons take damage"
@@ -1008,91 +1016,99 @@ function Summoner() {
               effect="You reduce the triggering damage by half, and your major summons takes half of the original damage."
             />
 
-            <h3 className="header">Supernatural Growth</h3>
-            <p>
-              You can choose your major summons’ size to become large, or huge
-              starting at 8th level. While large, your summons can melee strike
-              with <Modifier type="mf" count="1" /> to target any creature
-              within their zone.{" "}
-            </p>
+            <TalentAccordion title="Supernatural Growth">
+              <p>
+                You can choose your major summons’ size to become large, or huge
+                starting at 8th level. While large, your summons can melee strike
+                with <Modifier type="mf" count="1" /> to target any creature
+                within their zone.{" "}
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Double Conjuring</h3>
-            <p>
-              Once per{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              , when you use conjure summons, you conjure two major summons. You
-              can spend one maneuver to command both summons at once.
-            </p>
+            <TalentAccordion title="Double Conjuring">
+              <p>
+                Once per{" "}
+                <Link className="internal-link" to="/rules/adventuring#resting">
+                  safe rest
+                </Link>
+                , when you use conjure summons, you conjure two major summons. You
+                can spend one maneuver to command both summons at once.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Elemental Throes</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> elementals subclass
-            </p>
-            <p>
-              When one of your summons dies, it explodes in elemental energy,
-              dealing damage equal to your tier (minor summons) or proficiency
-              bonus (major summons) to all engaged enemies. The damage type is
-              physical (air, earth, or water), fire (fire), or cold (ice).
-            </p>
+            <TalentAccordion
+              title="Elemental Throes"
+              prerequisite="Requirement: elementals subclass"
+            >
+              <p>
+                When one of your summons dies, it explodes in elemental energy,
+                dealing damage equal to your tier (minor summons) or proficiency
+                bonus (major summons) to all engaged enemies. The damage type is
+                physical (air, earth, or water), fire (fire), or cold (ice).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Endless Army</h3>
-            <p>
-              At the start of your turn, you conjure up to three minor summons,
-              without exceeding your maximum number of minor summons.
-            </p>
+            <TalentAccordion title="Endless Army">
+              <p>
+                At the start of your turn, you conjure up to three minor summons,
+                without exceeding your maximum number of minor summons.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Angels</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> angels subclass
-            </p>
-            <p>
-              All of your summons gain a fly speed equal to their land speed,
-              and the Guard of your summons increases by +1.
-            </p>
+            <TalentAccordion
+              title="Greater Angels"
+              prerequisite="Requirement: angels subclass"
+            >
+              <p>
+                All of your summons gain a fly speed equal to their land speed,
+                and the Guard of your summons increases by +1.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Rapid Reconstruction</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> constructs subclass
-            </p>
-            <p>
-              When your major summons is reduced to 0 hit points, you can spend
-              mana equal to your tier for the major summons to{" "}
-              <ToolTip preset="heal" /> equal to its{" "}
-              <ToolTip preset="shakenVal" />.
-            </p>
+            <TalentAccordion
+              title="Rapid Reconstruction"
+              prerequisite="Requirement: constructs subclass"
+            >
+              <p>
+                When your major summons is reduced to 0 hit points, you can spend
+                mana equal to your tier for the major summons to{" "}
+                <ToolTip preset="heal" /> equal to its{" "}
+                <ToolTip preset="shakenVal" />.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Umbral Entrance</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shadows subclass
-            </p>
-            <p>
-              Your shadow summons can step into the shadows of its victims. When
-              you command your major summons, it can{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#special-movement"
-              >
-                teleport
-              </Link>{" "}
-              up to 1 zone away to become{" "}
-              <Link className="internal-link" to="/rules/combat#engaged">
-                engaged
-              </Link>{" "}
-              to a creature.
-            </p>
+            <TalentAccordion
+              title="Umbral Entrance"
+              prerequisite="Requirement: shadows subclass"
+            >
+              <p>
+                Your shadow summons can step into the shadows of its victims. When
+                you command your major summons, it can{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#special-movement"
+                >
+                  teleport
+                </Link>{" "}
+                up to 1 zone away to become{" "}
+                <Link className="internal-link" to="/rules/combat#engaged">
+                  engaged
+                </Link>{" "}
+                to a creature.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Winged Terrors</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> fiends subclass
-            </p>
-            <p>
-              All of your summons gain a fly speed equal to their land speed,
-              and your major summons' strike damage increases to 4 unholy damage
-              per your tier.
-            </p>
+            <TalentAccordion
+              title="Winged Terrors"
+              prerequisite="Requirement: fiends subclass"
+            >
+              <p>
+                All of your summons gain a fly speed equal to their land speed,
+                and your major summons' strike damage increases to 4 unholy damage
+                per your tier.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -457,24 +459,25 @@ function Magesmith() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Additional Upgrades</h3>
-            <p>
-              Learn two upgrades from arcane upgrades. You can take this class
-              talent multiple times.
-            </p>
+            <TalentAccordion title="Additional Upgrades">
+              <p>
+                Learn two upgrades from arcane upgrades. You can take this class
+                talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Magesmith Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in magesmith magic. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Expanded Magesmith Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in magesmith magic. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Infuse Armor"
               actType="Reaction"
               descriptor="As you use magic, you siphon some of the arcane energy to empower an ally’s armor."
@@ -484,8 +487,7 @@ function Magesmith() {
               effect="Choose a creature within 1 zone. The target’s Guard increases by +1 until the start of your next turn."
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Infuse Weapon"
               actType="Reaction"
               descriptor="As you use magic, you siphon some of the arcane energy to empower an ally’s weapon."
@@ -508,8 +510,7 @@ function Magesmith() {
               }
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Rapid Upgrade"
               actType="Maneuver"
               descriptor="You have learned how to quickly upgrade items in the heat of battle."
@@ -520,45 +521,46 @@ function Magesmith() {
             />
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Advanced Mech</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> magemech subclass
-            </p>
-            <p>Your mech suit is boosted depending on the model:</p>
-            <ul>
-              <li>
-                <span>
-                  <i>Stalker:</i> When you use stalker mode, you can{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#special-movement"
-                  >
-                    teleport
-                  </Link>{" "}
-                  up to 1 zone away and the ability gains the range keyword.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <i>Vanguard:</i> When you use vanguard challenge, you can
-                  choose an ally within 1 zone to gain the same temporary hit
-                  points and the ability gains the range keyword.
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion
+              title="Advanced Mech"
+              prerequisite="Requirement: magemech subclass"
+            >
+              <p>Your mech suit is boosted depending on the model:</p>
+              <ul>
+                <li>
+                  <span>
+                    <i>Stalker:</i> When you use stalker mode, you can{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#special-movement"
+                    >
+                      teleport
+                    </Link>{" "}
+                    up to 1 zone away and the ability gains the range keyword.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <i>Vanguard:</i> When you use vanguard challenge, you can
+                    choose an ally within 1 zone to gain the same temporary hit
+                    points and the ability gains the range keyword.
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
-            <h3 className="header">Mass Rune</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> runesmith subclass
-            </p>
-            <p>
-              When you use etch rune, you can spend mana equal to your tier to
-              target 1d4+1 creatures within 1 zone. You focus on the same rune
-              effect for all targets.
-            </p>
+            <TalentAccordion
+              title="Mass Rune"
+              prerequisite="Requirement: runesmith subclass"
+            >
+              <p>
+                When you use etch rune, you can spend mana equal to your tier to
+                target 1d4+1 creatures within 1 zone. You focus on the same rune
+                effect for all targets.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Recharge Magic Item"
               actType="Action"
               descriptor="You know how to best get more magic from relics of power."
@@ -569,17 +571,17 @@ function Magesmith() {
               effect="Targeted item regains another use of its encounter ability."
             />
 
-            <h3 className="header">Skittering Turret</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> machinist subclass
-            </p>
-            <p>
-              When you command your arcane turret, it can move and use an
-              action.
-            </p>
+            <TalentAccordion
+              title="Skittering Turret"
+              prerequisite="Requirement: machinist subclass"
+            >
+              <p>
+                When you command your arcane turret, it can move and use an
+                action.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Spell Store"
               actType="Free"
               descriptor="You infuse an item with a magical spell to be released later with a command word."
@@ -592,57 +594,62 @@ function Magesmith() {
             />
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Dual Functioning Turret</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> machinist subclass
-            </p>
-            <p>
-              When you command your arcane turret, you can choose two actions.
-            </p>
+            <TalentAccordion
+              title="Dual Functioning Turret"
+              prerequisite="Requirement: machinist subclass"
+            >
+              <p>
+                When you command your arcane turret, you can choose two actions.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Legendary Relic User</h3>
-            <p>
-              Your{" "}
-              <Link className="internal-link" to="/relics">
-                align limit
-              </Link>{" "}
-              for relics increases to your proficiency bonus.
-            </p>
+            <TalentAccordion title="Legendary Relic User">
+              <p>
+                Your{" "}
+                <Link className="internal-link" to="/relics">
+                  align limit
+                </Link>{" "}
+                for relics increases to your proficiency bonus.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Master Upgrader</h3>
-            <p>
-              The maximum number of upgrades you can have equals your
-              proficiency bonus.
-            </p>
+            <TalentAccordion title="Master Upgrader">
+              <p>
+                The maximum number of upgrades you can have equals your
+                proficiency bonus.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Signature Rune</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> runesmith subclass
-            </p>
-            <p>
-              Choose one type of rune. When you use etch rune with your chosen
-              rune, the ability doesn't require focus and lasts until the scene
-              ends. Any effects that occur when you focus instead occur at the
-              start of your turn. You can only have one instance of etch rune
-              without focus active at a time.
-            </p>
+            <TalentAccordion
+              title="Signature Rune"
+              prerequisite="Requirement: runesmith subclass"
+            >
+              <p>
+                Choose one type of rune. When you use etch rune with your chosen
+                rune, the ability doesn't require focus and lasts until the scene
+                ends. Any effects that occur when you focus instead occur at the
+                start of your turn. You can only have one instance of etch rune
+                without focus active at a time.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Superior Mech</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> magemech subclass
-            </p>
-            <p>
-              When wearing your mech suit, you gain a fly speed equal to your
-              land speed and you gain{" "}
-              <b>
-                +1 <img className="icon" src={fortune} alt="fortune icon" />
-              </b>{" "}
-              to
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome rolls
-              </Link>
-              .
-            </p>
+            <TalentAccordion
+              title="Superior Mech"
+              prerequisite="Requirement: magemech subclass"
+            >
+              <p>
+                When wearing your mech suit, you gain a fly speed equal to your
+                land speed and you gain{" "}
+                <b>
+                  +1 <img className="icon" src={fortune} alt="fortune icon" />
+                </b>{" "}
+                to
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome rolls
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
           </div>
         )}
 
