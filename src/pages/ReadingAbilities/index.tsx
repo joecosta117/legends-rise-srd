@@ -1,6 +1,6 @@
 import AbilityCard from "../../components/AbilityCard";
 import "./index.scss";
-import basicAtk from "../../assets/monster-strike.png";
+import { Sword } from "lucide-react";
 import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
@@ -189,13 +189,9 @@ function ReadingAbilities() {
               <li>
                 <span>
                   The symbol{" "}
-                  <img
-                    className="attack-icon"
-                    src={basicAtk}
-                    alt="attack icon"
-                  />{" "}
-                  that appears next to a summoned creature’s ability indicates
-                  the ability is treated as a{" "}
+                  <Sword size={16} color="#dbc58d" aria-label="Strike" /> that
+                  appears next to a summoned creature’s ability indicates the
+                  ability is treated as a{" "}
                   <Link className="internal-link" to="/combat-abilities#strike">
                     strike
                   </Link>

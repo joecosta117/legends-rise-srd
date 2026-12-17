@@ -1,7 +1,8 @@
 import { Filter, RotateCcw } from "lucide-react";
 import "./index.scss";
 import UndeadMonsters from "./AllMonsters/undead";
-import Accordion from "../../components/Accordion";
+import PowerAccordion from "../../components/Accordion/PowerAccordion";
+import { cloneElement } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import HumanoidMonsters from "./AllMonsters/humanoids";
 import DragonMonsters from "./AllMonsters/dragons";
@@ -23,8 +24,7 @@ import Pagination from "../../components/Pagination";
 import Monster from "../../components/Monster";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
-import basicAtk from "../../assets/monster-strike.png";
-import basicRangedAtk from "../../assets/range-strike.png";
+import { Sword, BowArrow } from "lucide-react";
 
 interface MonsterListProps {
   name: string;
@@ -294,13 +294,8 @@ function Monsters() {
                 <li>
                   <span>
                     <b>
-                      <img
-                        loading="lazy"
-                        className="attack-icon"
-                        src={basicAtk}
-                        alt="attack icon"
-                      />
-                      :
+                      <Sword className="strike-key" size={16} aria-hidden />{" "}
+                      Melee Strike :
                     </b>{" "}
                     How much damage the monster does on a melee strike from a
                     claw, bite, or weapon attack.
@@ -309,13 +304,8 @@ function Monsters() {
                 <li>
                   <span>
                     <b>
-                      <img
-                        loading="lazy"
-                        className="attack-icon"
-                        src={basicRangedAtk}
-                        alt="attack icon"
-                      />
-                      :
+                      <BowArrow className="strike-key" size={16} aria-hidden />{" "}
+                      Ranged Strike :
                     </b>{" "}
                     How much damage the monster does on a ranged strike with the
                     number of zones for the range listed in parenthesis. This
@@ -448,41 +438,46 @@ function Monsters() {
           </div>
 
           {currentMonstersToDisplay.map(
-            (
-              {
-                name,
-                statBlock,
-                tier,
-                threat,
-                role,
-                description,
-                tactics,
-                secondaryMonster,
-              },
-              index,
-            ) => (
-              <Accordion
-                key={index}
-                title={name}
-                content={
-                  <div>
-                    <p className="monsters-content__description">
-                      {description}
-                    </p>
-                    <p className="monsters-content__tactics">{tactics}</p>
-                    <div>{statBlock}</div>
-                    {secondaryMonster && (
-                      <div style={{ marginTop: "20px" }}>
-                        {secondaryMonster}
-                      </div>
-                    )}
-                  </div>
-                }
-                monster
-                tier={tier}
-                threat={threat === "Standard" ? "" : threat}
-                role={role}
-              />
+            ({
+              name,
+              statBlock,
+              tier,
+              threat,
+              role,
+              description,
+              tactics,
+              secondaryMonster,
+            }) => (
+              <div className="bestiary" key={name}>
+                <PowerAccordion
+                  variant="info"
+                  lazy
+                  subtitle={[
+                    `Tier ${tier}`,
+                    threat !== "Standard" && threat,
+                    role,
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                  title={name}
+                  content={
+                    <div>
+                      <p className="monsters-content__description">
+                        {description}
+                      </p>
+                      <p className="monsters-content__tactics">{tactics}</p>
+                      {cloneElement(statBlock, {
+                        embedded: statBlock.props.name === name,
+                      })}
+                      {secondaryMonster && (
+                        <div style={{ marginTop: "20px" }}>
+                          {secondaryMonster}
+                        </div>
+                      )}
+                    </div>
+                  }
+                />
+              </div>
             ),
           )}
         </div>
