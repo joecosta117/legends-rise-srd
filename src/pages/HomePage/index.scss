@@ -1,111 +1,214 @@
-@import "../../styles/index.scss";
+@use "../../styles/variables/colors" as *;
 
 .homepage {
-  @include page-layout();
-}
-
-.homepage-content {
-  @include class-page-content();
-
-  .section__content > [data-info] {
-    max-width: none;
+  max-width: 1120px;
+  margin: auto;
+  padding: clamp(28px, 4vw, 54px) 16px 36px;
+  text-align: center;
+  color: $offwhite;
+  background: radial-gradient(
+    ellipse 50% 310px at top,
+    rgba($heading-gold, 0.07),
+    transparent
+  );
+  h1,
+  h2,
+  h3,
+  p {
+    margin: 0;
+    text-wrap: balance;
   }
-
-  .title {
-    font-size: 3.5em;
-    margin-bottom: 0;
-    margin-top: 25px;
-
-    @include mq('m') {
-      font-size: 4em;
+  h1,
+  h2,
+  em,
+  .portraits {
+    font-family: Georgia, serif;
+  }
+  h1 {
+    font-size: clamp(31px, 9.6vw, 76px);
+    letter-spacing: 0.055em;
+    line-height: 1.1;
+  }
+  em {
+    display: block;
+    margin-top: 8px;
+    color: $heading-gold;
+    font-size: clamp(18px, 4.8vw, 29px);
+  }
+  p {
+    color: #dedede;
+    line-height: 1.55;
+  }
+  .home-hero p,
+  .philosophy p {
+    max-width: 710px;
+    margin: 16px auto;
+    font-size: clamp(16px, 1.6vw, 18px);
+  }
+  .home-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px auto;
+  }
+  a:focus-visible {
+    outline: 2px solid $heading-gold;
+    outline-offset: 2px;
+  }
+  .portraits {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - 48px) / 5);
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding: 5px;
+    padding: 5px;
+    margin: 0 -5px;
+    scrollbar-width: thin;
+    scrollbar-color: #666 transparent;
+    a {
+      position: relative;
+      aspect-ratio: 3/4;
+      overflow: hidden;
+      scroll-snap-align: start;
+      border: 1px solid #595449;
+      border-radius: 7px;
+      color: $offwhite;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    span {
+      position: absolute;
+      inset: auto 0 0;
+      padding: 30% 0 8%;
+      background: linear-gradient(transparent, #121212ed);
+      font-size: clamp(19px, 2vw, 26px);
+      font-weight: bold;
     }
   }
-  .subtitle {
-    margin-top: 0;
-    margin-bottom: 0;
-    font-size: 2em;
-
-    @include mq('m') {
-      margin-bottom: 25px;
+  .all-classes {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: $heading-gold;
+    text-underline-offset: 4px;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+  section {
+    margin-top: clamp(30px, 4vw, 52px);
+  }
+  h2 {
+    font-size: clamp(25px, 4vw, 34px);
+    margin-bottom: 20px;
+  }
+  .home-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    text-align: left;
+    > * {
+      background: #292929;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      padding: 20px;
+      color: $heading-gold;
+    }
+    svg + svg {
+      float: right;
+    }
+    h3 {
+      font-size: 19px;
+      margin: 10px 0 6px;
+    }
+    p {
+      text-wrap: pretty;
+    }
+    a {
+      background: #33312e;
+      text-decoration: none;
+      border-color: #605847;
     }
   }
-}
-
-.section {
-  display: grid;
-  grid-gap: 25px;
-  align-items: center;
-  padding: 50px 20px;
-  border-bottom: 2px solid $gold;
-
-  @include mq('s') {
-    grid-template-columns: 1fr 1fr;
-    grid-gap: 50px;
-  }
-
-  &:nth-of-type(1) {
-    @include mq('s') {
-      .section__container {
-        grid-column: 1;
-      }
-      .section__content {
-        grid-column: 2;
-      }
-    }
-  }
-
-  &:nth-of-type(2) {
-    // border-bottom: none;
-
-    @include mq('s') {
-      .section__container {
-        grid-column: 2;
-        grid-row: 1;
-      }
-      .section__content {
-        grid-column: 1;
-        grid-row: 1;
-      }
-    }
-  }
-
-  &:nth-of-type(3) {
-    border-bottom: none;
-
-    @include mq('s') {
-      .section__container {
-        grid-column: 1;
-      }
-      .section__content {
-        grid-column: 2;
-      }
-    }
-  }
-
-  h2.section__title {
-    background: none;
+  ul {
+    list-style: none;
     padding: 0;
-    text-align: center;
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    color: $heading-champagne;
+    font-size: 14px;
+    letter-spacing: 0.06em;
   }
-
-  &__container {
-    &__tile {
-      box-shadow: 0px 3px 15px rgba(0, 0, 0, 0.3);
-      background: $lightblack;
-      padding: 16px;
+  footer {
+    border-top: 1px solid #484848;
+    margin-top: 32px;
+    padding-top: 24px;
+    color: #bbb;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  @media (hover: hover) {
+    .portraits a:hover,
+    .home-grid a:hover {
+      border-color: $heading-gold;
+      background: #3a3732;
     }
-
-    &__content {
-      border: 1px solid $gold;
-      padding: 16px;
-
-      h2 {
-        margin-top: 0;
+    @media (prefers-reduced-motion: no-preference) {
+      .portraits img {
+        transition: transform 0.25s;
+      }
+      .portraits a:hover img {
+        transform: scale(1.035);
       }
     }
   }
-
-  &__button {
-    justify-self: center;
+  @media (max-width: 900px) {
+    .portraits {
+      grid-auto-columns: clamp(158px, 44vw, 190px);
+    }
+    .home-grid:not(.adventures) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 740px) {
+    .adventures {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 590px) {
+    .home-actions {
+      display: grid;
+      grid-template-columns: auto auto;
+      gap: 8px;
+    }
+    .button {
+      width: 100%;
+      font-size: 15px;
+      padding-inline: 4px;
+    }
+    .button:first-child {
+      grid-column: span 2;
+    }
+    .home-grid:not(.adventures) {
+      grid-template-columns: 1fr;
+    }
+    .home-grid > * {
+      padding: 16px;
+    }
+    .home-grid svg:first-child {
+      float: left;
+      margin-right: 10px;
+    }
+    .home-grid h3 {
+      margin: 0 0 10px;
+    }
   }
 }
