@@ -2,6 +2,12 @@
 @use "../AbilityCard/card";
 @use "../../styles/variables/colors";
 
+.bestiary-list {
+  width: min(100%, 600px);
+  min-width: 0;
+  justify-self: center;
+}
+
 .bestiary {
   min-width: 0;
   .power-header__name {
@@ -17,7 +23,7 @@
       margin: 0 0 8px;
     }
   }
-  .monsters-content__description {
+  &__description {
     color: #bbb;
     font-style: italic;
   }
