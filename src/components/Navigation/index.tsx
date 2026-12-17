@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
+import GlobalSearch from "../GlobalSearch";
 import "./index.scss";
 
 const groups = [
@@ -57,6 +58,7 @@ export default function Navigation() {
       matchPath({ path, end: false }, location.pathname),
     ),
   )?.title;
+  const [searching, setSearching] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState<string>();
   const hover = useRef(false);
@@ -71,7 +73,7 @@ export default function Navigation() {
   useLayoutEffect(() => {
     const header = nav.current!;
     header.classList.remove("is-hidden");
-    if (mobile || open) return;
+    if (mobile || open || searching) return;
     let previous = window.scrollY;
     function onScroll() {
       const y = Math.max(0, window.scrollY);
@@ -83,16 +85,34 @@ export default function Navigation() {
     }
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
-  }, [mobile, open, location]);
+  }, [mobile, open, searching, location]);
 
   useLayoutEffect(() => {
     close();
+    setSearching(false);
     const breakpoint = matchMedia("(min-width: 1024px)");
     function outside(e: Event) {
       if (e.target instanceof Node && !nav.current?.contains(e.target)) close();
     }
-    function escape(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
+    function keydown(e: KeyboardEvent) {
+      if (
+        (e.metaKey || e.ctrlKey) &&
+        !e.shiftKey &&
+        !e.altKey &&
+        !e.isComposing &&
+        e.key.toLowerCase() === "k"
+      ) {
+        e.preventDefault();
+        close();
+        setSearching(true);
+        return;
+      }
+      if (
+        e.defaultPrevented ||
+        e.key !== "Escape" ||
+        (e.target instanceof Element && e.target.closest("dialog"))
+      )
+        return;
       if (toggle.current?.getAttribute("aria-expanded") === "true")
         toggle.current.focus();
       else
@@ -104,12 +124,12 @@ export default function Navigation() {
     breakpoint.addEventListener("change", close);
     document.addEventListener("pointerdown", outside);
     document.addEventListener("focusin", outside);
-    document.addEventListener("keydown", escape);
+    document.addEventListener("keydown", keydown);
     return () => {
       breakpoint.removeEventListener("change", close);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
-      document.removeEventListener("keydown", escape);
+      document.removeEventListener("keydown", keydown);
     };
   }, [location]);
 
@@ -134,6 +154,24 @@ export default function Navigation() {
         <NavLink className="brand" to="/" onClick={close}>
           Legends Rise
         </NavLink>
+        <button
+          className="search-trigger"
+          type="button"
+          aria-haspopup="dialog"
+          aria-label="Search Legends Rise"
+          aria-keyshortcuts="Meta+k Control+k"
+          onClick={() => {
+            close();
+            setSearching(true);
+          }}
+        >
+          <Search size={21} aria-hidden />
+          <span>Search</span>
+          <kbd>
+            {/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K"}
+          </kbd>
+        </button>
+        {searching && <GlobalSearch onDismiss={() => setSearching(false)} />}
         <button
           ref={toggle}
           type="button"

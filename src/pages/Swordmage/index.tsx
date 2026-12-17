@@ -2,27 +2,25 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 
 function Swordmage() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="swordmage">
+    <ClassContent section={section} className="swordmage">
       <div className="swordmage-content">
         <ClassHeader />
         <ClassTabs name="Swordmage" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Swordmage</h1>
+            <h1 id="details">Swordmage</h1>
             <p>
               Swordmages are unique warriors that learn magic and how to wield
               weapons. Swordmages might be elite bodyguards, members of a mystic
@@ -74,7 +72,7 @@ function Swordmage() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -97,7 +95,7 @@ function Swordmage() {
               </li>
             </ul>
 
-            <h3 className="header">Swordmage Magic</h3>
+            <FeatureHeading as="h3" className="header">Swordmage Magic</FeatureHeading>
             <p>You channel elemental and battle magic through your weapon.</p>
             <ul>
               <li>
@@ -163,7 +161,7 @@ function Swordmage() {
               </li>
             </ul>
 
-            <h3 className="header">Arcane Weapon</h3>
+            <FeatureHeading as="h3" className="header">Arcane Weapon</FeatureHeading>
             <p>
               You have attuned yourself to a weapon that typically serves as
               your implement. Choose one weapon to become your arcane weapon.
@@ -370,7 +368,7 @@ function Swordmage() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Dimensional Enspell</h3>
+            <FeatureHeading as="h3" className="header">Dimensional Enspell</FeatureHeading>
             <p>
               You can siphon some of your spell energy to travel across the
               battlefield. When you enspell weapon with a tier 1+ battle spell,
@@ -605,7 +603,7 @@ function Swordmage() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

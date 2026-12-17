@@ -1,0 +1,119 @@
+import Fuse from "fuse.js";
+import {
+  normalize,
+  type SearchCategory,
+  type SearchEntry,
+  type SearchResult,
+} from "./model.ts";
+
+export function createSearch(entries: SearchEntry[]) {
+  const rows = entries.map((entry) => ({
+    entry,
+    context: normalize(
+      [
+        entry.className,
+        entry.subclass,
+        entry.parent,
+        entry.reference,
+        entry.theme,
+        entry.tradition,
+        entry.creatureType,
+        entry.role,
+        entry.threat,
+        entry.actionType,
+        entry.tier === undefined ? "" : "Tier " + entry.tier,
+        ...(entry.traits ?? []),
+      ].join(" "),
+    ),
+    keywords: normalize(
+      [...(entry.keywords ?? []), ...(entry.aliases ?? [])].join(" "),
+    ),
+    description: " " + normalize(entry.description),
+    mechanics: " " + normalize(entry.mechanics ?? "") + " ",
+  }));
+  // Fuse scores names only. Field precedence is deterministic, independent
+  // of field length and how often a word occurs in a stat block.
+  const fuse = new Fuse(rows, {
+    keys: ["entry.normalizedName"],
+    includeScore: true,
+    threshold: 0.24,
+    ignoreLocation: true,
+    ignoreFieldNorm: true,
+    shouldSort: false,
+  });
+
+  return function search(
+    input: string,
+    category?: SearchCategory,
+  ): SearchResult[] {
+    const query = normalize(input);
+    if (!query) return [];
+    const terms = query.split(" ");
+    const compact = terms.join("");
+    const hits: {
+      entry: SearchEntry;
+      rank: number;
+      score: number;
+      ruleTerm?: string;
+    }[] = [];
+    const literal = new Set<number>();
+
+    rows.forEach(({ entry, context, keywords, description, mechanics }, i) => {
+      if (category && entry.category !== category) return;
+      const name = entry.normalizedName;
+      let rank = 2;
+      let ruleTerm: string | undefined;
+      if (name === query) rank = 0;
+      else if (name.startsWith(query)) rank = 1;
+      else if (!name.includes(query) && name.replace(/ /g, "") !== compact) {
+        // Multiword queries may span fields. Rank by the weakest field needed.
+        for (const term of terms) {
+          if (name.includes(term)) continue;
+          if (context.includes(term)) rank = Math.max(rank, 3);
+          else if (keywords.includes(term)) rank = Math.max(rank, 4);
+          else if (description.includes(" " + term)) rank = Math.max(rank, 5);
+          else if (mechanics.includes(" " + term + " ")) {
+            rank = 6;
+            ruleTerm ??= term;
+          } else return;
+        }
+      }
+      literal.add(i);
+      hits.push({ entry, rank, score: 0, ruleTerm });
+    });
+
+    // Allow one edit for 5–8 letters. Never displace literal results.
+    if (compact.length >= 5) {
+      const threshold = compact.length <= 8 ? 1 / query.length : 0.24;
+      for (const { item, refIndex, score = 1 } of fuse.search(query)) {
+        if (literal.has(refIndex) || score > threshold) continue;
+        if (category && item.entry.category !== category) continue;
+        hits.push({ entry: item.entry, rank: 7, score });
+      }
+    }
+    return hits
+      .sort(
+        (a, b) =>
+          a.rank - b.rank ||
+          a.score - b.score ||
+          a.entry.name.localeCompare(b.entry.name) ||
+          a.entry.id.localeCompare(b.entry.id),
+      )
+      .map(({ entry, rank, ruleTerm }) => {
+        // Explain hidden matches in the existing one-line summary.
+        if (ruleTerm) {
+          const excerpt = entry.mechanics
+            ?.split("\n")
+            .find((line) => normalize(line).split(" ").includes(ruleTerm));
+          return { ...entry, excerpt };
+        }
+        if (rank === 3 && entry.traits) {
+          const excerpt = entry.traits.find((trait) =>
+            terms.some((term) => normalize(trait).includes(term)),
+          );
+          return { ...entry, excerpt };
+        }
+        return entry;
+      });
+  };
+}

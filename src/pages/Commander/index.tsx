@@ -2,12 +2,10 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import ToolTip from "../../components/ToolTip";
 import ClassHeader from "../../components/ClassHeader";
@@ -15,16 +13,16 @@ import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 
 function Commander() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="commander">
+    <ClassContent section={section} className="commander">
       <div className="commander-content">
         <ClassHeader />
         <ClassTabs name="Commander" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Commander</h1>
+            <h1 id="details">Commander</h1>
             <p>
               At home on the battlefield, Commanders use cunning strategy and
               encouraging words to best support their allies. Play a Commander
@@ -78,7 +76,7 @@ function Commander() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -176,7 +174,7 @@ function Commander() {
               }
             />
 
-            <h3 className="header">Commanding Presence</h3>
+            <FeatureHeading as="h3" className="header">Commanding Presence</FeatureHeading>
             <p>
               You gain the natural leader martial theme talent, but your bonus
               from the talent increases to <Modifier type="f" count="3" />.
@@ -190,7 +188,7 @@ function Commander() {
 
             <SubclassAccordion title="Inspirer" subtitle="Beacon of Courage">
               <p>You motivate your allies to victory.</p>
-              <h5>Uplifting Presence</h5>
+              <FeatureHeading as="h5">Uplifting Presence</FeatureHeading>
               <p>
                 You and allies within your zone that make a roll with{" "}
                 <Modifier type="f" />
@@ -205,7 +203,7 @@ function Commander() {
                 You focus on clever tactics and battle stratagems to befuddle
                 your foes.
               </p>
-              <h5>Tactical Attack</h5>
+              <FeatureHeading as="h5">Tactical Attack</FeatureHeading>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -217,7 +215,7 @@ function Commander() {
             </SubclassAccordion>
             <SubclassAccordion title="Warlord" subtitle="Harbinger of Dread">
               <p>Your presence causes dread among your foes.</p>
-              <h5>Fearful Presence</h5>
+              <FeatureHeading as="h5">Fearful Presence</FeatureHeading>
               <p>
                 Enemies that make a roll with <Modifier type="mf" /> in your
                 zone increase the number of <Modifier type="mf" /> by 1.{" "}
@@ -242,7 +240,7 @@ function Commander() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Strategic Start</h3>
+            <FeatureHeading as="h3" className="header">Strategic Start</FeatureHeading>
             <p>
               At the start of a combat encounter, you and all allies can{" "}
               <Link className="internal-link" to="/combat-abilities#move">
@@ -495,7 +493,7 @@ function Commander() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

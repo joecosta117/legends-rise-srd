@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-export function collectionId(name: string) {
-  return name.toLowerCase().replace(/ /g, "-");
-}
+import { collectionId } from "./collectionId";
+export { collectionId };
 
 export function useCollectionTarget() {
   const { hash, key } = useLocation();

@@ -2,28 +2,26 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Rogue() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="rogue">
+    <ClassContent section={section} className="rogue">
       <div className="rogue-content">
         <ClassHeader />
         <ClassTabs name="Rogue" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Rogue</h1>
+            <h1 id="details">Rogue</h1>
             <p>
               Assassins, thieves, diplomats, scouts, explorers, and other
               talented and cunning heroes can all be Rogues. You rely on your
@@ -76,7 +74,7 @@ function Rogue() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -116,7 +114,7 @@ function Rogue() {
               }
             />
 
-            <h3 className="header">Cunning Strike</h3>
+            <FeatureHeading as="h3" className="header">Cunning Strike</FeatureHeading>
             <p>
               You know how to best hurt an off-guard foe. When you{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
@@ -152,7 +150,7 @@ function Rogue() {
               }
             />
 
-            <h3 className="header">Expertise</h3>
+            <FeatureHeading as="h3" className="header">Expertise</FeatureHeading>
             <p>You gain a theme talent from the cunning theme.</p>
 
             <h3 className="header">Subclass</h3>
@@ -163,7 +161,7 @@ function Rogue() {
 
             <SubclassAccordion title="Shadow" subtitle="Walker in Darkness">
               <p>You have a magical affinity with darkness.</p>
-              <h5>Umbral Techniques</h5>
+              <FeatureHeading as="h5">Umbral Techniques</FeatureHeading>
               <p>
                 You gain <ToolTip preset="night" />, and you gain the following
                 ability:
@@ -204,7 +202,7 @@ function Rogue() {
                 You intently study your environment and foes, and can use any
                 minor detail to your advantage.
               </p>
-              <h5>Eye for Detail</h5>
+              <FeatureHeading as="h5">Eye for Detail</FeatureHeading>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#study">
@@ -221,7 +219,7 @@ function Rogue() {
             </SubclassAccordion>
             <SubclassAccordion title="Swashbuckler" subtitle="Daring Duelist">
               <p>You fight with bravado and panache.</p>
-              <h5>Panache</h5>
+              <FeatureHeading as="h5">Panache</FeatureHeading>
               <p>
                 Your stylish moves build your confidence. When you{" "}
                 <Link
@@ -271,7 +269,7 @@ function Rogue() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Slippery</h3>
+            <FeatureHeading as="h3" className="header">Slippery</FeatureHeading>
             <p>
               When a creature gets a failure on an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -500,7 +498,7 @@ function Rogue() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

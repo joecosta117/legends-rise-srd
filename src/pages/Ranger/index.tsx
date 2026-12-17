@@ -2,12 +2,10 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
@@ -15,16 +13,16 @@ import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Ranger() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="ranger">
+    <ClassContent section={section} className="ranger">
       <div className="ranger-content">
         <ClassHeader />
         <ClassTabs name="Ranger" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Ranger</h1>
+            <h1 id="details">Ranger</h1>
             <p>
               Rangers are hunters that thrive at the edges of civilization where
               dangerous monsters roam. Rangers typically serve as monster
@@ -76,7 +74,7 @@ function Ranger() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -142,7 +140,7 @@ function Ranger() {
               }
             />
 
-            <h3 className="header">Monster Bestiary</h3>
+            <FeatureHeading as="h3" className="header">Monster Bestiary</FeatureHeading>
             <p>
               You have studied certain monsters and added your notes in a
               growing bestiary. Choose two from aberration, angel, beast,
@@ -183,7 +181,7 @@ function Ranger() {
               and 8th level.
             </p>
 
-            <h3 className="header">Survivalist</h3>
+            <FeatureHeading as="h3" className="header">Survivalist</FeatureHeading>
             <p>You gain a theme talent from the nature theme.</p>
 
             <h3 className="header">Subclass</h3>
@@ -196,7 +194,7 @@ function Ranger() {
               <p>
                 You are a stalker of the wilds, the one that even monsters fear.
               </p>
-              <h5>Stalker’s Fury</h5>
+              <FeatureHeading as="h5">Stalker’s Fury</FeatureHeading>
               <p>
                 You gain <Modifier type="f" count="1" /> to{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -210,7 +208,7 @@ function Ranger() {
                 You call upon a primordial beast spirit to assist you in your
                 hunt.
               </p>
-              <h5>Primal Beast</h5>
+              <FeatureHeading as="h5">Primal Beast</FeatureHeading>
               <p>
                 You have formed a connection with a single primal spirit (air,
                 water, or land based animal) in the shape of a beast that
@@ -260,7 +258,7 @@ function Ranger() {
                 Unlike other rangers that stalk their prey, you focus on
                 protecting others from wilderness threats.
               </p>
-              <h5>Warden Training</h5>
+              <FeatureHeading as="h5">Warden Training</FeatureHeading>
               <p>You gain the following benefits:</p>
               <ul>
                 <li>
@@ -302,7 +300,7 @@ function Ranger() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Favored Environment</h3>
+            <FeatureHeading as="h3" className="header">Favored Environment</FeatureHeading>
             <p>
               You have learned how to adapt to certain environments. Choose one
               of the following as your favored environment. You gain{" "}
@@ -606,7 +604,7 @@ function Ranger() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

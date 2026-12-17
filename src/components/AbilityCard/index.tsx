@@ -1,3 +1,4 @@
+import { useContentTarget } from "../../utils/contentTarget";
 import "./index.scss";
 import "./card.scss";
 import { AbilityHeader } from "./AbilityHeader";
@@ -55,6 +56,7 @@ function AbilityCard({
   effect,
   requirement,
 }: AbilityCardProps) {
+  const destination = useContentTarget(accordion ? undefined : name);
   const transformEffect = (effect: string) => {
     const fortuneRegex = /(\+?\d*)\s*(fortune)/gi;
     const misfortuneRegex = /(\+?\d*)\s*(misfortune)/gi;
@@ -149,6 +151,7 @@ function AbilityCard({
 
   return (
     <div
+      id={destination?.path}
       className={accordion ? "power-card" : "power-frame power-card"}
       data-type={actType}
       data-is-accordion={accordion}

@@ -2,12 +2,10 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import Monster from "../../components/Monster";
@@ -16,7 +14,7 @@ import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Summoner() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   const minionRules = (
     <div>
@@ -61,13 +59,13 @@ function Summoner() {
   );
 
   return (
-    <div className="summoner">
+    <ClassContent section={section} className="summoner">
       <div className="summoner-content">
         <ClassHeader />
         <ClassTabs name="Summoner" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Summoner</h1>
+            <h1 id="details">Summoner</h1>
             <p>
               You have aligned your essence with the outer realms, and have
               learned to conjure creatures from these realities to aid you.
@@ -119,7 +117,7 @@ function Summoner() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Summoner Magic</h3>
+            <FeatureHeading as="h3" className="header">Summoner Magic</FeatureHeading>
             <p>You channel the powers of the outer realms.</p>
             <ul>
               <li>
@@ -196,16 +194,14 @@ function Summoner() {
               summons
             />
 
-            <h3 className="header" style={{ marginTop: "25px" }}>
-              Master Conjurer
-            </h3>
+            <FeatureHeading as="h3" className="header" style={{ marginTop: "25px" }}>Master Conjurer</FeatureHeading>
             <p>
               At the start of each combat encounter, if you have fewer than your
               maximum number of minor summons, you automatically conjure enough
               minor summons to reach your maximum.
             </p>
 
-            <h3 className="header">Summon's Adaptation</h3>
+            <FeatureHeading as="h3" className="header">Summon's Adaptation</FeatureHeading>
             <p>
               You gain a tier 1{" "}
               <button
@@ -229,7 +225,7 @@ function Summoner() {
               subtitle="Herald of Primal Chaos"
             >
               <p>You conjure fierce elemental spirits to cause havoc.</p>
-              <h5>Elemental Alignment</h5>
+              <FeatureHeading as="h5">Elemental Alignment</FeatureHeading>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -389,7 +385,7 @@ function Summoner() {
               subtitle="Caller of the Heavenly Host"
             >
               <p>You conjure angelic warriors to fight with you.</p>
-              <h5>Celestial Alignment</h5>
+              <FeatureHeading as="h5">Celestial Alignment</FeatureHeading>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -491,7 +487,7 @@ function Summoner() {
                 You conjure mechanical entities from the realm of law to impose
                 order upon your enemies.
               </p>
-              <h5>Mechanical Alignment</h5>
+              <FeatureHeading as="h5">Mechanical Alignment</FeatureHeading>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -571,7 +567,7 @@ function Summoner() {
               <p>
                 You conjure unholy fiendish monsters to ravage your enemies.
               </p>
-              <h5>Fell Alignment</h5>
+              <FeatureHeading as="h5">Fell Alignment</FeatureHeading>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -665,7 +661,7 @@ function Summoner() {
                 You conjure shadowy undead from the underworld to hunt your
                 foes.
               </p>
-              <h5>Umbral Alignment</h5>
+              <FeatureHeading as="h5">Umbral Alignment</FeatureHeading>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -779,7 +775,7 @@ function Summoner() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Summons Enhancement</h3>
+            <FeatureHeading as="h3" className="header">Summons Enhancement</FeatureHeading>
             <p>You gain a feature depending on your subclass.</p>
           </div>
         )}
@@ -1096,7 +1092,7 @@ function Summoner() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

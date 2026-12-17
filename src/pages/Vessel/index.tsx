@@ -1,28 +1,26 @@
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import Modifier from "../../components/Modifier";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Vessel() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="vessel">
+    <ClassContent section={section} className="vessel">
       <div className="vessel-content">
         <ClassHeader />
         <ClassTabs name="Furyspawn" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Furyspawn</h1>
+            <h1 id="details">Furyspawn</h1>
             <p>
               Furyspawn are supernatural warriors driven by wrath and
               transformation. Whether cursed, chosen, or born of unnatural
@@ -77,7 +75,7 @@ function Vessel() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -157,7 +155,7 @@ function Vessel() {
               }
             />
 
-            <h3 className="header">Fury</h3>
+            <FeatureHeading as="h3" className="header">Fury</FeatureHeading>
             <p>
               Your power grows as combat continues. When you take damage or deal
               damage, you gain 1 fury point that lasts until the scene ends. You
@@ -191,7 +189,7 @@ function Vessel() {
                 faerie curse, you can transform into a terrifying animal hybrid
                 monster.
               </p>
-              <h5>Strength of the Hunter</h5>
+              <FeatureHeading as="h5">Strength of the Hunter</FeatureHeading>
               <p>
                 While in your monstrous form, your natural melee weapon damage
                 increases to 4 and you gain one of the following depending on
@@ -221,7 +219,7 @@ function Vessel() {
                 Either from a draconic gift, affinity to the elemental realms,
                 or giant heritage, you can transform into a destructive monster.
               </p>
-              <h5>Chosen Calamity</h5>
+              <FeatureHeading as="h5">Chosen Calamity</FeatureHeading>
               <p>
                 Choose blizzard, inferno, plague, or storm. You gain the
                 following benefit depending on your choice:
@@ -283,7 +281,7 @@ function Vessel() {
                 Either from a heavenly blessing, demonic possession, or divine
                 heritage, you can transform into an angelic or demonic monster.
               </p>
-              <h5>Divine Type</h5>
+              <FeatureHeading as="h5">Divine Type</FeatureHeading>
               <p>
                 Choose angel or demon. While in your monstrous form, you gain
                 the following benefit depending on your choice:
@@ -309,7 +307,7 @@ function Vessel() {
                 Either from a necrotic curse, vampiric blood, or pact with a
                 lich, you can transform into an undead monster.
               </p>
-              <h5>Drain Life</h5>
+              <FeatureHeading as="h5">Drain Life</FeatureHeading>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -344,7 +342,7 @@ function Vessel() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Monstrous Regeneration</h3>
+            <FeatureHeading as="h3" className="header">Monstrous Regeneration</FeatureHeading>
             <p>
               Your monstrous powers shrug off wounds that would fell mortals.
               When you have greater fury, you have <ToolTip preset="regen" />{" "}
@@ -658,7 +656,7 @@ function Vessel() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

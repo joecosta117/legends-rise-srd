@@ -2,28 +2,26 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function Seeker() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="seeker">
+    <ClassContent section={section} className="seeker">
       <div className="seeker-content">
         <ClassHeader />
         <ClassTabs name="Seeker" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Seeker</h1>
+            <h1 id="details">Seeker</h1>
             <p>
               Seekers are mystical warriors who draw upon spirit and discipline
               to fight with supernatural precision. Ever striving for harmony
@@ -76,7 +74,7 @@ function Seeker() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -184,7 +182,7 @@ function Seeker() {
                 You protect the balance between your world and other realms, and
                 harness your inner essence to defend others.
               </p>
-              <h5>Ally Deflection</h5>
+              <FeatureHeading as="h5">Ally Deflection</FeatureHeading>
               <p>
                 Your mystic deflection ability gains the following trigger: "You
                 see an attack roll made against an ally within 1 zone." When
@@ -287,7 +285,7 @@ function Seeker() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Seeker Speed</h3>
+            <FeatureHeading as="h3" className="header">Seeker Speed</FeatureHeading>
             <p>
               You can draw upon your inner essence to move incredibly fast. Your
               speeds increase by +1.
@@ -518,7 +516,7 @@ function Seeker() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 
