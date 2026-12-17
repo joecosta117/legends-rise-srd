@@ -77,3 +77,9 @@
 .threat-stats :is(th, td):is(:nth-child(2), :nth-child(3)) {
   text-align: center;
 }
+
+.equipment-content {
+  tr[id], .monster[id] {
+    scroll-margin-top: 4.5rem;
+  }
+}

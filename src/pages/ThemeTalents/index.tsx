@@ -1,72 +1,25 @@
+import { ContentScope } from "../../utils/contentTarget";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import { useState } from "react";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function ThemeTalents() {
-  const [isRules, setRules] = useState(true);
-  const [isArcane, setArcane] = useState(false);
-  const [isCunning, setCunning] = useState(false);
-  const [isDivine, setDivine] = useState(false);
-  const [isMartial, setMartial] = useState(false);
-  const [isNature, setNature] = useState(false);
+  const { key } = useLocation();
+  const target = useCollectionTarget();
+  return <Themes key={key + target} target={target} />;
+}
 
-  const handleArcane = () => {
-    setArcane(true);
-    setCunning(false);
-    setDivine(false);
-    setMartial(false);
-    setNature(false);
-    setRules(false);
-  };
+const themes = ["Overview", "Arcane", "Cunning", "Divine", "Martial", "Nature"];
 
-  const handleCunning = () => {
-    setArcane(false);
-    setCunning(true);
-    setDivine(false);
-    setMartial(false);
-    setNature(false);
-    setRules(false);
-  };
-
-  const handleDivine = () => {
-    setArcane(false);
-    setRules(false);
-    setCunning(false);
-    setDivine(true);
-    setMartial(false);
-    setNature(false);
-  };
-
-  const handleMartial = () => {
-    setArcane(false);
-    setCunning(false);
-    setRules(false);
-    setDivine(false);
-    setMartial(true);
-    setNature(false);
-  };
-
-  const handleNature = () => {
-    setArcane(false);
-    setCunning(false);
-    setRules(false);
-    setDivine(false);
-    setMartial(false);
-    setNature(true);
-  };
-
-  const handleOverview = () => {
-    setArcane(false);
-    setCunning(false);
-    setRules(true);
-    setDivine(false);
-    setMartial(false);
-    setNature(false);
-  };
+function Themes({ target }: { target: string }) {
+  const [selected, select] = useState(
+    themes.find(theme => theme.toLowerCase() === target.split("/")[0]) ?? "Overview",
+  );
 
   const arcaneT1Talents = [
     {
@@ -1169,18 +1122,13 @@ function ThemeTalents() {
   return (
     <div className="theme-talents">
       <div className="theme-talents-content">
-        <SegmentedTabs label="Talent theme" options={[
-          { label: "Overview", selected: isRules, onSelect: handleOverview },
-          { label: "Arcane", selected: isArcane, onSelect: handleArcane },
-          { label: "Cunning", selected: isCunning, onSelect: handleCunning },
-          { label: "Divine", selected: isDivine, onSelect: handleDivine },
-          { label: "Martial", selected: isMartial, onSelect: handleMartial },
-          { label: "Nature", selected: isNature, onSelect: handleNature },
-        ]} />
-
-        {isRules && (
+        <SegmentedTabs label="Talent theme" options={themes.map(label => ({
+          label, selected: selected === label, onSelect: () => select(label),
+        }))} />
+        <ContentScope.Provider value={{ path: selected.toLowerCase(), target }}>
+        {selected === "Overview" && (
           <div>
-            <h1>Themes</h1>
+            <h1 id="overview/rules">Themes</h1>
             <p>
               Each class is categorized by Themes, which determines what theme
               talents you can choose at later levels. There are five themes:
@@ -1224,9 +1172,9 @@ function ThemeTalents() {
           </div>
         )}
 
-        {isArcane && (
+        {selected === "Arcane" && (
           <div>
-            <h1>Arcane Theme</h1>
+            <h1 id="arcane/overview">Arcane Theme</h1>
             <p>
               You see challenges as puzzles to solve through clever use of
               magic, usually arcane in nature.
@@ -1251,9 +1199,9 @@ function ThemeTalents() {
             ))}
           </div>
         )}
-        {isCunning && (
+        {selected === "Cunning" && (
           <div>
-            <h1>Cunning Theme</h1>
+            <h1 id="cunning/overview">Cunning Theme</h1>
             <p>
               With clever tricks and expert knowledge, you navigate challenges
               out of combat.
@@ -1278,9 +1226,9 @@ function ThemeTalents() {
             ))}
           </div>
         )}
-        {isDivine && (
+        {selected === "Divine" && (
           <div>
-            <h1>Divine Theme</h1>
+            <h1 id="divine/overview">Divine Theme</h1>
             <p>
               You resolve challenges through prayer or magic you channel from a
               higher power, such as a deity or the heavens.
@@ -1305,9 +1253,9 @@ function ThemeTalents() {
             ))}
           </div>
         )}
-        {isMartial && (
+        {selected === "Martial" && (
           <div>
-            <h1>Martial Theme</h1>
+            <h1 id="martial/overview">Martial Theme</h1>
             <p>
               You rely on your warrior training as well as your physical prowess
               to surpass any challenge you face.
@@ -1332,9 +1280,9 @@ function ThemeTalents() {
             ))}
           </div>
         )}
-        {isNature && (
+        {selected === "Nature" && (
           <div>
-            <h1>Nature Theme</h1>
+            <h1 id="nature/overview">Nature Theme</h1>
             <p>
               You feel at home in the wilds. You understand how to best navigate
               the dangers of nature, as well as tap into ancient, primal magic.
@@ -1359,6 +1307,7 @@ function ThemeTalents() {
             ))}
           </div>
         )}
+        </ContentScope.Provider>
       </div>
     </div>
   );

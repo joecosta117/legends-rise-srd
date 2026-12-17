@@ -2,12 +2,10 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
@@ -16,16 +14,16 @@ import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function Occultist() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="occultist">
+    <ClassContent section={section} className="occultist">
       <div className="occultist-content">
         <ClassHeader />
         <ClassTabs name="Occultist" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Occultist</h1>
+            <h1 id="details">Occultist</h1>
             <p>
               Occultists employ strange, forbidden, and often dangerous magic
               that other spellcasters shy away from. Play an occultist if you
@@ -98,7 +96,7 @@ function Occultist() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Occultist Magic</h3>
+            <FeatureHeading as="h3" className="header">Occultist Magic</FeatureHeading>
             <p>You channel strange and dark magic.</p>
             <ul>
               <li>
@@ -208,7 +206,7 @@ function Occultist() {
                 Through dark deals and forbidden studies you unlock unnatural
                 pathways to power best left forgotten.
               </p>
-              <h5>Dark Empowerment</h5>
+              <FeatureHeading as="h5">Dark Empowerment</FeatureHeading>
               <p>
                 When you make a roll, you can take direct damage equal to your
                 proficiency bonus to gain{" "}
@@ -226,7 +224,7 @@ function Occultist() {
                 You have bound a dark spirit to serve you, and can empower it in
                 battle.
               </p>
-              <h5>Binder’s Familiar</h5>
+              <FeatureHeading as="h5">Binder’s Familiar</FeatureHeading>
               <p>
                 You gain the familiar theme talent, but your familiar is either
                 an aberration, fiend, or undead. You also gain the following
@@ -280,7 +278,7 @@ function Occultist() {
                 Unlike other occultists, you prefer to cast dark magic alongside
                 your weapons.
               </p>
-              <h5>Curseblade Training</h5>
+              <FeatureHeading as="h5">Curseblade Training</FeatureHeading>
               <p>You gain the following benefits:</p>
               <ul>
                 <li>
@@ -576,7 +574,7 @@ function Occultist() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

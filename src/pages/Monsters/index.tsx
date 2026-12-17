@@ -56,12 +56,12 @@ function Monsters() {
   return (
     <div className="monsters">
       <div className="monsters-content">
-        <h1>Monsters</h1>
+        <h1 id="rules">Monsters</h1>
         <p>
           When building encounters, carefully consider how many enemies to use
           as well as the role and threat of your chosen enemies.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/reading-monster-entries"
           title="Reading Monster Entries"
           content={
             <div>

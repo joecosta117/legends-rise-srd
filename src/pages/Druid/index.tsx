@@ -3,28 +3,26 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import Modifier from "../../components/Modifier";
 
 function Druid() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="druid">
+    <ClassContent section={section} className="druid">
       <div className="druid-content">
         <ClassHeader />
         <ClassTabs name="Druid" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Druid</h1>
+            <h1 id="details">Druid</h1>
             <p>
               Druids commune with nature itself and channel ancient, primordial
               magic. Some Druids use this green gift to protect the natural
@@ -99,7 +97,7 @@ function Druid() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Druid Magic</h3>
+            <FeatureHeading as="h3" className="header">Druid Magic</FeatureHeading>
             <p>You invoke the elemental powers of nature.</p>
             <ul>
               <li>
@@ -201,7 +199,7 @@ function Druid() {
               subtitle="Master of the Elements"
             >
               <p>You are one with the elemental realms.</p>
-              <h5>Elemental Attunement</h5>
+              <FeatureHeading as="h5">Elemental Attunement</FeatureHeading>
               <p>
                 Attune to an elemental realm. You gain a utility benefit
                 depending on the chosen realm, and when you deal damage of the
@@ -414,7 +412,7 @@ function Druid() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Nature’s Ally</h3>
+            <FeatureHeading as="h3" className="header">Nature’s Ally</FeatureHeading>
             <p>
               You and allies in your zone ignore the movement penalties from{" "}
               <Link className="internal-link" to="/rules/combat#zone-types">
@@ -686,7 +684,7 @@ function Druid() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

@@ -125,7 +125,6 @@ body.menu-open {
       border: none;
       box-shadow: none;
       padding: 0;
-      margin-right: 40px;
     }
     .category {
       position: relative;
@@ -150,6 +149,37 @@ body.menu-open {
     .category:nth-last-child(2) .submenu {
       left: auto;
       right: 0;
+    }
+  }
+
+  .search-trigger {
+    margin-left: auto;
+    justify-content: center;
+    min-width: 44px;
+    span,
+    kbd {
+      display: none;
+    }
+  }
+  @media (min-width: 1024px) {
+    .search-trigger {
+      order: 1;
+      margin-left: 0;
+      span {
+        display: inline;
+      }
+      kbd {
+        font: inherit;
+        font-size: 12px;
+        border: 1px solid #555;
+        padding: 1px 5px;
+        border-radius: 4px;
+        color: #bbb;
+        margin-left: 3px;
+        @media (min-width: 1120px) {
+          display: inline;
+        }
+      }
     }
   }
 }

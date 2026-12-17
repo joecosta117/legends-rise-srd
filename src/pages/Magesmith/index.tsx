@@ -2,21 +2,19 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
 
 function Magesmith() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection(true);
 
   return (
-    <div className="magesmith">
+    <ClassContent section={section} className="magesmith">
       <div className="magesmith-content">
         <ClassHeader />
         <ClassTabs
@@ -27,7 +25,7 @@ function Magesmith() {
         />
         {section === "details" && (
           <div>
-            <h1>Magesmith</h1>
+            <h1 id="details">Magesmith</h1>
             <p>
               Magesmiths approach magic with an engineering mind, eager to
               create wondrous magical tools. Magesmiths might be magical
@@ -81,7 +79,7 @@ function Magesmith() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Magesmith Magic</h3>
+            <FeatureHeading as="h3" className="header">Magesmith Magic</FeatureHeading>
             <p>You invoke magic through items.</p>
             <ul>
               <li>
@@ -140,7 +138,7 @@ function Magesmith() {
               </li>
             </ul>
 
-            <h3 className="header">Talented Artificer</h3>
+            <FeatureHeading as="h3" className="header">Talented Artificer</FeatureHeading>
             <p>
               You gain the artificer theme talent, and the bonus from this
               talent increases to{" "}
@@ -150,7 +148,7 @@ function Magesmith() {
               .
             </p>
 
-            <h3 className="header">Arcane Upgrades</h3>
+            <FeatureHeading as="h3" className="header">Arcane Upgrades</FeatureHeading>
             <p>
               You can infuse items with magical power. You can spend 10 minutes
               to infuse a single item in your possession with an upgrade. The
@@ -249,7 +247,7 @@ function Magesmith() {
                 You have created a magical suit of armor that encases your body
                 in premier protection.{" "}
               </p>
-              <h5>Mech Suit</h5>
+              <FeatureHeading as="h5">Mech Suit</FeatureHeading>
               <p>
                 You design a mech suit that only you can wear, which takes an
                 action to equip on or off. Choose the type of suit you’ve
@@ -393,7 +391,7 @@ function Magesmith() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Expert Relic User</h3>
+            <FeatureHeading as="h3" className="header">Expert Relic User</FeatureHeading>
             <p>
               Your{" "}
               <Link className="internal-link" to="/relics">
@@ -851,7 +849,7 @@ function Magesmith() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

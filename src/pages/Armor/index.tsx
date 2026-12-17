@@ -1,13 +1,16 @@
+import { EquipmentRow } from "../../components/EquipmentHeader/EquipmentRow";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 
 function Armor() {
+  useCollectionTarget();
   return (
     <div className="equipment">
       <div className="equipment-content">
         <EquipmentHeader />
-        <h1>Armor</h1>
+        <h1 id="rules">Armor</h1>
         <p>
           Armor helps defend you from incoming harm. All armor unless magical or
           made out of special material is item tier 1 and costs 1 gold. All
@@ -19,7 +22,7 @@ function Armor() {
           an additional bonus to your Guard while wielded.
         </p>
 
-        <h2 className="header">Armor Types</h2>
+        <h2 id="rules/armor-types" className="header">Armor Types</h2>
         <p>
           There are four types of armor. Each armor grants certain benefits
           while worn.
@@ -34,32 +37,28 @@ function Armor() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Mystic Robes</td>
+            <EquipmentRow name="Mystic Robes">
               <td>Spirit +2</td>
               <td>-</td>
-            </tr>
-            <tr>
-              <td>Light Armor</td>
+            </EquipmentRow>
+            <EquipmentRow name="Light Armor">
               <td>Guard +1</td>
               <td>-</td>
-            </tr>
-            <tr>
-              <td>Heavy Armor</td>
+            </EquipmentRow>
+            <EquipmentRow name="Heavy Armor">
               <td>Guard +2</td>
               <td>-</td>
-            </tr>
-            <tr>
-              <td>Shield</td>
+            </EquipmentRow>
+            <EquipmentRow name="Shield">
               <td>Guard +1</td>
               <td>
                 Can be used as a standard melee weapon, dealing 2 physical
                 damage
               </td>
-            </tr>
+            </EquipmentRow>
           </tbody>
         </ScrollableTable>
-        <h3 className="header">Armor Training</h3>
+        <h3 id="rules/armor-training" className="header">Armor Training</h3>
         <p>
           Your class determines what armor you're trained in. If you aren’t
           trained in the armor that you're wearing, then you don't gain the

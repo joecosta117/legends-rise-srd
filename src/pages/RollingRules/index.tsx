@@ -1,17 +1,17 @@
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
-import useScrollToHash from "../../utils/useScrollToHash";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import { Link } from "react-router-dom";
 
 function RollingRules() {
-  useScrollToHash();
+  useCollectionTarget();
 
   return (
     <div className="general">
       <div className="general-content">
         <RulesHeader />
-        <h1>Rolling Rules</h1>
+        <h1 id="rules">Rolling Rules</h1>
         <p>
           Do you hit the demon with your blade or shoot the ogre with fiery
           magic? Can you sneak past the guards? In this game, most rolls rely on
@@ -49,7 +49,7 @@ function RollingRules() {
           equals double your hero’s tier, so +2 at 1st level, and increasing to
           +4 at 5th level, and +6 at 8th level.{" "}
         </p>
-        <h2>Rolls</h2>
+        <h2 id="rules/rolls">Rolls</h2>
         <p>
           You typically make a roll to determine the result of a risky attempt.
           Rolls represent tests of your hero’s capabilities. There are three
@@ -131,7 +131,7 @@ function RollingRules() {
             </span>
           </li>
         </ol>
-        <h3 className="header">Fortunes and Misfortunes</h3>
+        <h3 id="rules/fortunes-and-misfortunes" className="header">Fortunes and Misfortunes</h3>
         <p>
           Sometimes an ability or spell tells you that you gain a fortune or
           misfortune on a type of roll, which is a temporary advantage or
@@ -154,7 +154,7 @@ function RollingRules() {
             </span>
           </li>
         </ul>
-        <h4 className="header">Stacking Fortunes and Misfortunes</h4>
+        <h4 id="rules/stacking-fortunes-and-misfortunes" className="header">Stacking Fortunes and Misfortunes</h4>
         <p>
           For every additional <Modifier type="f" /> or <Modifier type="mf" />{" "}
           you have on a roll, the die increases in size to a maximum of 1d12 (
@@ -163,7 +163,7 @@ function RollingRules() {
           add 1d6 to your roll. If you have <Modifier type="mf" count="4" />,
           then you subtract 1d10 from your roll.
         </p>
-        <h4 className="header">Combining Fortunes and Misfortunes</h4>
+        <h4 id="rules/combining-fortunes-and-misfortunes" className="header">Combining Fortunes and Misfortunes</h4>
         <p>
           If you have both <Modifier type="f" /> and <Modifier type="mf" /> on a
           roll, then they cancel each other out on a 1:1 basis. You then treat
@@ -173,7 +173,7 @@ function RollingRules() {
           only <Modifier type="f" count="2" /> on the roll.
         </p>
 
-        <h3 className="header">Target Number</h3>
+        <h3 id="rules/target-number" className="header">Target Number</h3>
         <p>
           The target number <b>(TN)</b> of a roll is the value you need to meet
           or succeed. The TN depends on the type of roll:
@@ -214,7 +214,7 @@ function RollingRules() {
           </li>
         </ul>
 
-        <h3 className="header">Roll Results</h3>
+        <h3 id="rules/roll-results" className="header">Roll Results</h3>
         <p>
           Each type of roll has a number of different <b>roll results</b> that
           determine how well you succeed or fail. Most abilities have different
@@ -282,18 +282,18 @@ function RollingRules() {
           roll, and see the result, you can use a hero point to roll only the
           d20 again, and take the higher result.
         </p>
-        <h3 className="header">Gaining Hero Points</h3>
+        <h3 id="rules/gaining-hero-points" className="header">Gaining Hero Points</h3>
         <p>
           When you roll a 20 on a d20 for a check, you gain a hero point.
           However, your number of hero points reset to 1 at the start of each
           game session, so spend those points before you lose them!
         </p>
-        <h3 className="header">Helping Allies</h3>
+        <h3 id="rules/helping-allies" className="header">Helping Allies</h3>
         <p>
           When you see an ally make a roll, you can give your ally your hero
           point to use on the roll.
         </p>
-        <h3 className="header">Rule of Cool</h3>
+        <h3 id="rules/rule-of-cool" className="header">Rule of Cool</h3>
         <p>
           If a hero attempts something beyond the rules or what their hero is
           capable of, then they can spend a hero point to achieve the intended

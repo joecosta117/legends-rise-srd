@@ -70,6 +70,7 @@ const transformEffect = (effect: string) => {
 };
 
 interface BlockProps {
+  id?: string;
   name: string;
   classification?: string;
   embedded?: boolean;
@@ -201,6 +202,7 @@ function Ability({ item: a }: { item: Abilities }) {
   );
 }
 export function StatBlock({
+  id,
   name,
   classification,
   embedded,
@@ -222,6 +224,7 @@ export function StatBlock({
   return (
     <div
       className="monster power-frame power-card"
+      id={id}
       data-name={name}
       data-embedded={embedded}
     >

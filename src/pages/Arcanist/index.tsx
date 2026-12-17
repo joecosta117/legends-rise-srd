@@ -2,27 +2,25 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 
 function Arcanist() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="arcanist">
+    <ClassContent section={section} className="arcanist">
       <div className="arcanist-content">
         <ClassHeader />
         <ClassTabs name="Arcanist" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Arcanist</h1>
+            <h1 id="details">Arcanist</h1>
             <p>
               Arcanists focus on manipulating the arcane, the purest form of
               magic. Play an arcanist if you want to cast diverse magic in
@@ -98,7 +96,7 @@ function Arcanist() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Arcanist Magic</h3>
+            <FeatureHeading as="h3" className="header">Arcanist Magic</FeatureHeading>
             <p>You begin untapping the power of arcane magic.</p>
             <ul>
               <li>
@@ -248,7 +246,7 @@ function Arcanist() {
                 You specialize in casting from the frontlines of battle, using
                 magic to bolster your defenses and destruction.
               </p>
-              <h5>War Magic</h5>
+              <FeatureHeading as="h5">War Magic</FeatureHeading>
               <p>
                 While wearing mystic robes, you gain +1 to Guard. Also, when you
                 deal damage on an{" "}
@@ -475,7 +473,7 @@ function Arcanist() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

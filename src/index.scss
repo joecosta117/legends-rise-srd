@@ -84,3 +84,8 @@ h1 {
 }
 
 @import "./styles/controls";
+
+// Rules include legacy fragments and scoped destinations inside panels.
+:where(h1, h2, h3, h4, h5, li, p, tr, .table-scroll)[id] {
+  scroll-margin-top: 4.5rem;
+}

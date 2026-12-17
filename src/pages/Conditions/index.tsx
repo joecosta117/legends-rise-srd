@@ -141,7 +141,7 @@ function Conditions() {
   return (
     <div className="conditions">
       <div className="conditions-content">
-        <h1>Conditions</h1>
+        <h1 id="rules">Conditions</h1>
         <p>
           Conditions are typically harmful effects that magic or special
           abilities can inflict on creatures. The duration of a condition is
@@ -149,7 +149,7 @@ function Conditions() {
         </p>
         {conditionContent.map(({ title, content, id }) => (
           <PowerAccordion
-            key={key + id}
+            key={key + target + id}
             id={id}
             variant="style"
             stacked

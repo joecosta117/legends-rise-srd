@@ -1,28 +1,26 @@
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import Modifier from "../../components/Modifier";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Warrior() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="warrior">
+    <ClassContent section={section} className="warrior">
       <div className="warrior-content">
         <ClassHeader />
         <ClassTabs name="Warrior" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Warrior</h1>
+            <h1 id="details">Warrior</h1>
             <p>
               Soldiers, gladiators, mercenaries, noble knights, and more can all
               be Warriors. You rely on martial prowess to eliminate any dangers
@@ -74,7 +72,7 @@ function Warrior() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -168,7 +166,7 @@ function Warrior() {
                 You focus your fighting tactics on pure offense, hoping to
                 finish off foes as quickly as possible.
               </p>
-              <h5>Super Critical</h5>
+              <FeatureHeading as="h5">Super Critical</FeatureHeading>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -186,7 +184,7 @@ function Warrior() {
             </SubclassAccordion>
             <SubclassAccordion title="Juggernaut" subtitle="Unstoppable Force">
               <p>You are a nearly invincible force on the battlefield.</p>
-              <h5>Unstoppable</h5>
+              <FeatureHeading as="h5">Unstoppable</FeatureHeading>
               <p>
                 You gain <Modifier type="f" count="1" /> to{" "}
                 <Link className="internal-link" to="/rules/combat#overcome">
@@ -200,7 +198,7 @@ function Warrior() {
               subtitle="Peerless Combatant"
             >
               <p>You use well practiced maneuvers to throw off your foes.</p>
-              <h5>Extraordinary Technique</h5>
+              <FeatureHeading as="h5">Extraordinary Technique</FeatureHeading>
               <p>
                 When you get a success on a{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -229,7 +227,7 @@ function Warrior() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Indomitable</h3>
+            <FeatureHeading as="h3" className="header">Indomitable</FeatureHeading>
             <p>
               You shrug off harmful effects more easily than most. You make{" "}
               <Link className="internal-link" to="/rules/combat#overcome">
@@ -419,7 +417,7 @@ function Warrior() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

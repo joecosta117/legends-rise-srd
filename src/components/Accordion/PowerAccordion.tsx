@@ -1,9 +1,15 @@
+import {
+  contentDestination,
+  ContentScope,
+  useContentTarget,
+} from "../../utils/contentTarget";
 import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { AbilityHeader } from "../AbilityCard/AbilityHeader";
 import "./spell.scss";
 
 interface PowerAccordionProps {
   id?: string;
+  target?: string;
   title: string;
   variant?: "talent" | "subclass" | "info" | "style";
   subtitle?: string;
@@ -20,6 +26,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
   function PowerAccordion(
     {
       id,
+      target,
       title,
       actType,
       content,
@@ -33,8 +40,12 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
     },
     ref,
   ) {
-    const [expanded, setExpanded] = useState(Boolean(open));
-    const [visited, setVisited] = useState(Boolean(open));
+    const nested = useContentTarget(title);
+    const destination =
+      id && target !== undefined ? contentDestination(id, target) : nested;
+    const initiallyOpen = Boolean(open || destination?.open);
+    const [expanded, setExpanded] = useState(initiallyOpen);
+    const [visited, setVisited] = useState(initiallyOpen);
     const panelId = useId();
 
     useEffect(() => {
@@ -70,7 +81,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
 
     return (
       <div
-        id={id}
+        id={id ?? destination?.path}
         className="power-frame spell-accordion"
         data-talent={variant === "talent" || undefined}
         data-subclass={variant === "subclass" || undefined}
@@ -87,7 +98,14 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
           inert={!expanded}
         >
           <div className="spell-accordion__inner">
-            {(!lazy || visited) && content}
+            {(!lazy || visited) &&
+              (destination ? (
+                <ContentScope.Provider value={destination}>
+                  {content}
+                </ContentScope.Provider>
+              ) : (
+                content
+              ))}
           </div>
         </div>
       </div>

@@ -1,3 +1,5 @@
+import { EquipmentRow } from "../../components/EquipmentHeader/EquipmentRow";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 import ScrollableTable from "../../components/ScrollableTable";
 import Modifier from "../../components/Modifier";
@@ -5,17 +7,18 @@ import EquipmentHeader from "../../components/EquipmentHeader";
 import { Link } from "react-router-dom";
 
 function Weapons() {
+  useCollectionTarget();
   return (
     <div className="equipment">
       <div className="equipment-content">
         <EquipmentHeader />
-        <h1>Weapons</h1>
+        <h1 id="rules">Weapons</h1>
         <p>
           Most adventurers have a weapon of some kind, even spellcasters, in
           case their spells fail them. All constructed weapons unless magical or
           made out of special material are item tier 1 and cost 1 gold.{" "}
         </p>
-        <h2>Weapon Training</h2>
+        <h2 id="rules/weapon-training">Weapon Training</h2>
         <p>
           Your class determines what weapons you're trained in. If you aren’t
           trained in a weapon, then you don’t add your proficiency bonus to{" "}
@@ -24,7 +27,7 @@ function Weapons() {
           </Link>{" "}
           with the weapon. Everyone is trained in natural melee weapons.
         </p>
-        <h2>Weapon Creativity</h2>
+        <h2 id="rules/weapon-creativity">Weapon Creativity</h2>
         <p>
           There are no strict lists of predefined weapons in Legends Rise.
           Instead weapons are divided by <b>type</b> and <b>group</b>. Your
@@ -37,7 +40,7 @@ function Weapons() {
           weapon types and groups as guidelines. For example, a standard melee
           blade could be a curved scimitar or a longsword.
         </p>
-        <h3 className="header">Weapon Types</h3>
+        <h3 id="rules/weapon-types" className="header">Weapon Types</h3>
         <p>
           Each weapon has a weapon type, which specifies more about the weapon.
           There are six types of weapons divided into two categories.
@@ -115,8 +118,7 @@ function Weapons() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Natural Melee</td>
+            <EquipmentRow name="Natural Melee">
               <td>2</td>
               <td>
                 <Link className="internal-link" to="/rules/combat#engaged">
@@ -125,9 +127,8 @@ function Weapons() {
               </td>
               <td>—</td>
               <td>Claw, Kick, Punch, Headbutt</td>
-            </tr>
-            <tr>
-              <td>Standard Melee</td>
+            </EquipmentRow>
+            <EquipmentRow name="Standard Melee">
               <td>3</td>
               <td>
                 <Link className="internal-link" to="/rules/combat#engaged">
@@ -136,9 +137,8 @@ function Weapons() {
               </td>
               <td>1</td>
               <td>Battleaxe, Hammer, Flail, Scimitar, Staff, Sword</td>
-            </tr>
-            <tr>
-              <td>Heavy Melee</td>
+            </EquipmentRow>
+            <EquipmentRow name="Heavy Melee">
               <td>4</td>
               <td>
                 <Link className="internal-link" to="/rules/combat#engaged">
@@ -147,9 +147,8 @@ function Weapons() {
               </td>
               <td>2</td>
               <td>Greatsword, Spear, Maul, Greataxe</td>
-            </tr>
-            <tr>
-              <td>Thrown Ranged</td>
+            </EquipmentRow>
+            <EquipmentRow name="Thrown Ranged">
               <td>2</td>
               <td>
                 <Link className="internal-link" to="/rules/combat#engaged">
@@ -159,25 +158,23 @@ function Weapons() {
               </td>
               <td>1</td>
               <td>Dagger, Handaxe, Javelin, Shuriken</td>
-            </tr>
-            <tr>
-              <td>Short Ranged</td>
+            </EquipmentRow>
+            <EquipmentRow name="Short Ranged">
               <td>2</td>
               <td>2 zones</td>
               <td>1</td>
               <td>Hand crossbow, Pistol, Sling</td>
-            </tr>
-            <tr>
-              <td>Long Ranged</td>
+            </EquipmentRow>
+            <EquipmentRow name="Long Ranged">
               <td>3</td>
               <td>4 zones</td>
               <td>2</td>
               <td>Bow, Crossbow, Gun</td>
-            </tr>
+            </EquipmentRow>
           </tbody>
         </ScrollableTable>
 
-        <h3 className="header" style={{ marginTop: "25px" }}>
+        <h3 id="rules/weapon-groups" className="header" style={{ marginTop: "25px" }}>
           Weapon Groups
         </h3>
         <p>
@@ -199,8 +196,7 @@ function Weapons() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Axes</td>
+            <EquipmentRow name="Axes">
               <td>Throwing Axe, Greataxe, Handaxe</td>
               <td>
                 target takes 1{" "}
@@ -212,32 +208,27 @@ function Weapons() {
                 </Link>{" "}
                 physical damage per your tier
               </td>
-            </tr>
-            <tr>
-              <td>Bombs</td>
+            </EquipmentRow>
+            <EquipmentRow name="Bombs">
               <td>Bomb, Hand Cannon, Grenade</td>
               <td>
                 1d4 other creatures (your choice) within target's zone take 1
                 physical damage per your tier
               </td>
-            </tr>
-            <tr>
-              <td>Bows</td>
+            </EquipmentRow>
+            <EquipmentRow name="Bows">
               <td>Composite Bow, Longbow, Shortbow</td>
               <td>target's speed is halved (next turn ends)</td>
-            </tr>
-            <tr>
-              <td>Blades</td>
+            </EquipmentRow>
+            <EquipmentRow name="Blades">
               <td>Daggers, Greatsword, Scimitar</td>
               <td>+1 damage per your tier</td>
-            </tr>
-            <tr>
-              <td>Clubs</td>
+            </EquipmentRow>
+            <EquipmentRow name="Clubs">
               <td>Club, Morningstar, Staff</td>
               <td>target can't use reactions (next turn ends)</td>
-            </tr>
-            <tr>
-              <td>Flails</td>
+            </EquipmentRow>
+            <EquipmentRow name="Flails">
               <td>Flail, Heavy Flail, Whip</td>
               <td>
                 target falls{" "}
@@ -245,12 +236,11 @@ function Weapons() {
                   prone
                 </Link>
               </td>
-            </tr>
-            <tr>
-              <td>Hammers</td>
+            </EquipmentRow>
+            <EquipmentRow name="Hammers">
               <td>Hammer, Maul, Throwing Hammer</td>
               <td>target is pushed up to 1 zone</td>
-            </tr>
+            </EquipmentRow>
             {/* <tr>
               <td>Launcher</td>
               <td>Arbalest, Harpoon Launcher, Shoulder Ballista</td>
@@ -258,8 +248,7 @@ function Weapons() {
                 target is pushed within their zone
               </td>
             </tr> */}
-            <tr>
-              <td>Polearms</td>
+            <EquipmentRow name="Polearms">
               <td>Javelin, Spear, Staff</td>
               <td>
                 target is{" "}
@@ -268,9 +257,8 @@ function Weapons() {
                 </Link>{" "}
                 (next turn ends)
               </td>
-            </tr>
-            <tr>
-              <td>Reloaders</td>
+            </EquipmentRow>
+            <EquipmentRow name="Reloaders">
               <td>Blunderbuss, Crossbow, Musket</td>
               <td>
                 target is{" "}
@@ -279,14 +267,12 @@ function Weapons() {
                 </Link>{" "}
                 (next turn ends)
               </td>
-            </tr>
-            <tr>
-              <td>Repeaters</td>
+            </EquipmentRow>
+            <EquipmentRow name="Repeaters">
               <td>Repeater Crossbow, Pepperbox Pistol, Volley Bow</td>
               <td>target can't use reactions (next turn ends)</td>
-            </tr>
-            <tr>
-              <td>Unarmed</td>
+            </EquipmentRow>
+            <EquipmentRow name="Unarmed">
               <td>Claw, Foot, Fist</td>
               <td>
                 target is{" "}
@@ -295,7 +281,7 @@ function Weapons() {
                 </Link>{" "}
                 (next turn ends)
               </td>
-            </tr>
+            </EquipmentRow>
           </tbody>
         </ScrollableTable>
       </div>

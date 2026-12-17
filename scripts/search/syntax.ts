@@ -1,0 +1,202 @@
+import ts from "typescript";
+
+export function fail(node: ts.Node, reason: string): never {
+  const file = node.getSourceFile();
+  const { line, character } = file.getLineAndCharacterOfPosition(
+    node.getStart(),
+  );
+  throw new Error(
+    `${file.fileName}:${line + 1}:${character + 1} Search: ${reason} near ${node.getText().slice(0, 60)}`,
+  );
+}
+
+function unwrap(node: ts.Node): ts.Node {
+  return ts.isParenthesizedExpression(node) ? unwrap(node.expression) : node;
+}
+
+export function array(node: ts.Node) {
+  if (!ts.isArrayLiteralExpression(node)) fail(node, "expected array literal");
+  return node.elements;
+}
+
+export function list(file: ts.SourceFile, name: string) {
+  for (const statement of file.statements) {
+    if (!ts.isVariableStatement(statement)) continue;
+    for (const d of statement.declarationList.declarations) {
+      if (d.name.getText() === name && d.initializer)
+        return array(d.initializer);
+    }
+  }
+  return fail(file, "missing collection " + name);
+}
+
+export function optionalField(node: ts.Node, key: string) {
+  if (!ts.isObjectLiteralExpression(node)) fail(node, "expected entry object");
+  for (const prop of node.properties) {
+    if (!ts.isPropertyAssignment(prop))
+      fail(prop, "expected explicit property");
+    if (prop.name.getText() === key) return unwrap(prop.initializer);
+  }
+}
+export function field(node: ts.Node, key: string) {
+  return optionalField(node, key) ?? fail(node, "missing " + key);
+}
+
+export function literal(node: ts.Node) {
+  if (!ts.isStringLiteralLike(node)) fail(node, "expected static string");
+  return node.text;
+}
+
+export function description(node: ts.Node): string {
+  if (ts.isJsxElement(node) || ts.isJsxFragment(node))
+    return node.children.map(description).join("");
+  if (ts.isJsxText(node)) return node.text;
+  if (ts.isJsxExpression(node) && node.expression)
+    return literal(node.expression);
+  return literal(node);
+}
+
+// Only traverse fields rendered as rules. Do not index link URLs, CSS, tooltip
+// definitions, or React implementation details alongside the visible words.
+const ruleProps = new Set([
+  "name",
+  "target",
+  "trigger",
+  "duration",
+  "requirement",
+  "effect",
+  "damage",
+  "defense",
+  "critical",
+  "success",
+  "partial",
+  "partialOrLower",
+  "failure",
+  "frequency",
+  "traits",
+  "actions",
+  "maneuvers",
+  "reactions",
+  "bossActions",
+  "freeActions",
+  "basicMelee",
+  "basicRanged",
+  "resistances",
+  "weaknesses",
+  "speeds",
+  "vision",
+  "text",
+  "alt",
+]);
+
+export function rules(
+  nodes: (ts.Node | undefined)[],
+  presets: Map<string, string>,
+  ancestry = false,
+) {
+  const traits: string[] = [];
+  const keywords = new Set<string>();
+  const parts: string[] = [];
+  function visit(node: ts.Node) {
+    if (
+      ts.isJsxElement(node) &&
+      ancestry &&
+      (tag(node) === "h6" ||
+        (tag(node) === "FeatureHeading" && attr(node, "as") === "h6"))
+    ) {
+      traits.push(description(node).trim());
+      return;
+    }
+    if (
+      ts.isJsxSelfClosingElement(node) &&
+      node.tagName.getText() === "Modifier"
+    ) {
+      const type = node.attributes.properties.find(
+        (p) => ts.isJsxAttribute(p) && p.name.getText() === "type",
+      );
+      if (!type || !ts.isJsxAttribute(type) || !type.initializer)
+        fail(node, "missing modifier type");
+      const count = node.attributes.properties.find(
+        (p) => ts.isJsxAttribute(p) && p.name.getText() === "count",
+      );
+      if (count && ts.isJsxAttribute(count) && count.initializer) {
+        const value = literal(count.initializer);
+        if (value !== "1") parts.push(value + " ");
+      }
+      parts.push(literal(type.initializer) === "f" ? "fortune" : "misfortune");
+      return;
+    }
+    if (ts.isJsxAttribute(node) || ts.isPropertyAssignment(node)) {
+      const key = node.name.getText();
+      if (!node.initializer) return;
+      if (key === "preset") {
+        const preset = literal(node.initializer);
+        parts.push(
+          presets.get(preset) ?? fail(node, "unknown tooltip preset " + preset),
+        );
+        return;
+      }
+      if (key === "keywords") {
+        for (const keyword of literal(node.initializer).split(","))
+          keywords.add(keyword.trim());
+        return;
+      }
+      if (ancestry && key === "name" && ts.isJsxAttribute(node)) {
+        traits.push(literal(node.initializer));
+        return;
+      }
+      if (ts.isJsxAttribute(node) && !ruleProps.has(key)) return;
+      parts.push("\n");
+      visit(node.initializer);
+      parts.push("\n");
+      return;
+    }
+    if (ts.isStringLiteralLike(node) || ts.isJsxText(node)) {
+      parts.push(node.text.replace(/\s+/g, " "));
+      return;
+    }
+    ts.forEachChild(node, visit);
+  }
+  for (const node of nodes) if (node) visit(node);
+  return {
+    traits: traits.length ? traits : undefined,
+    keywords: keywords.size ? [...keywords] : undefined,
+    mechanics: parts
+      .join("")
+      .split("\n")
+      .map((line) => line.replace(/  +/g, " ").trim())
+      .filter(Boolean)
+      .join("\n"),
+  };
+}
+
+export type Element = ts.JsxElement | ts.JsxSelfClosingElement;
+export function element(node: ts.Node): node is Element {
+  return ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node);
+}
+export function opening(node: Element) {
+  return ts.isJsxElement(node) ? node.openingElement : node;
+}
+export function tag(node: Element) {
+  return opening(node).tagName.getText();
+}
+export function children(node: Element) {
+  return ts.isJsxElement(node) ? node.children.filter(element) : [];
+}
+export function prop(node: Element, key: string) {
+  for (const attribute of opening(node).attributes.properties) {
+    if (ts.isJsxAttribute(attribute) && attribute.name.getText() === key)
+      return attribute.initializer;
+  }
+}
+export function attr(node: Element, key: string) {
+  const value = prop(node, key);
+  return value && literal(value);
+}
+export function text(node: Element) {
+  return description(node).replace(/\s+/g, " ").trim();
+}
+export function walk(node: ts.Node, visit: (node: ts.Node) => void) {
+  visit(node);
+  ts.forEachChild(node, (child) => walk(child, visit));
+}

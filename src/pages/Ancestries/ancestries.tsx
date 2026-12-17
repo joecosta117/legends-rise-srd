@@ -1,3 +1,4 @@
+import { FeatureHeading } from "../../components/FeatureHeading";
 import fortune from "../../assets/fortune-icon-v2.png";
 import AbilityCard from "../../components/AbilityCard";
 import { Link } from "react-router-dom";
@@ -16,7 +17,7 @@ export const ancestries = [
     size: "Choose small or medium, as beastkin typically are between 4 to 7 feet tall.",
     secondary: (
       <>
-        <h6>Primal Connection</h6>
+        <FeatureHeading as="h6">Primal Connection</FeatureHeading>
         <p>
           You can communicate with animals that resemble you, such a bird
           beastkin communicating with birds.
@@ -25,52 +26,52 @@ export const ancestries = [
     ),
     primary: (
       <>
-        <h6>Animal Characteristics</h6>
+        <FeatureHeading as="h6">Animal Characteristics</FeatureHeading>
         <p>Choose two characteristics from the following list.</p>
         <ul>
           <li>
             <span>
-              <b>Aquatic:</b> You can breathe underwater and gain a swim speed
+              <FeatureHeading as="b">Aquatic:</FeatureHeading> You can breathe underwater and gain a swim speed
               of 1.
             </span>
           </li>
           <li>
             <span>
-              <b>Behemoth:</b> Your size increases to large.
+              <FeatureHeading as="b">Behemoth:</FeatureHeading> Your size increases to large.
             </span>
           </li>
           <li>
             <span>
-              <b>Climber:</b> You gain a climb speed of 1.
+              <FeatureHeading as="b">Climber:</FeatureHeading> You gain a climb speed of 1.
             </span>
           </li>
           <li>
             <span>
-              <b>Hunter:</b> You gain <ToolTip preset="night" />.
+              <FeatureHeading as="b">Hunter:</FeatureHeading> You gain <ToolTip preset="night" />.
             </span>
           </li>
           <li>
             <span>
-              <b>Natural Weapons:</b> You have claws, sharp teeth, horns, or
+              <FeatureHeading as="b">Natural Weapons:</FeatureHeading> You have claws, sharp teeth, horns, or
               other means of hurting foes. Your natural melee weapons deal 3
               physical damage.
             </span>
           </li>
           <li>
             <span>
-              <b>Scales:</b> Your Guard increases by +1 while unarmored.
+              <FeatureHeading as="b">Scales:</FeatureHeading> Your Guard increases by +1 while unarmored.
             </span>
           </li>
           <li>
             <span>
-              <b>Wings:</b> You gain a fly speed of 1. However, your hollow
+              <FeatureHeading as="b">Wings:</FeatureHeading> You gain a fly speed of 1. However, your hollow
               bones make you fragile, so your maximum hit points decrease by
               your proficiency bonus.
             </span>
           </li>
           <li>
             <span>
-              <b>Venomous:</b> On a critically successful{" "}
+              <FeatureHeading as="b">Venomous:</FeatureHeading> On a critically successful{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
                 strike
               </Link>{" "}
@@ -97,7 +98,7 @@ export const ancestries = [
     size: "Small or medium depending on the cambion’s parents. An cambion born to gnomish parents would likely be small, while one born among humans is likely medium.",
     secondary: (
       <>
-        <h6>Infernal Heart</h6>
+        <FeatureHeading as="h6">Infernal Heart</FeatureHeading>
         <p>
           You gain{" "}
           <Link
@@ -149,7 +150,7 @@ export const ancestries = [
     size: "Small or medium",
     secondary: (
       <>
-        <h6>Child of Darkness</h6>
+        <FeatureHeading as="h6">Child of Darkness</FeatureHeading>
         <p>
           You gain{" "}
           <Link
@@ -206,7 +207,7 @@ export const ancestries = [
     size: "Medium",
     features: (
       <>
-        <h5>Draconic Heritage</h5>
+        <FeatureHeading as="h5">Draconic Heritage</FeatureHeading>
         <p>
           Choose cold, fire, lightning, or toxic as your draconic heritage. Your
           draconic heritage determines the features you gain from this ancestry.
@@ -216,7 +217,7 @@ export const ancestries = [
     ),
     secondary: (
       <>
-        <h6>Draconic Resistance</h6>
+        <FeatureHeading as="h6">Draconic Resistance</FeatureHeading>
         <p>
           You gain{" "}
           <Link
@@ -252,7 +253,7 @@ export const ancestries = [
     size: "Medium",
     secondary: (
       <>
-        <h6>Dwarven Constitution</h6>
+        <FeatureHeading as="h6">Dwarven Constitution</FeatureHeading>
         <p>Your starting hit points increase by your proficiency bonus.</p>
       </>
     ),
@@ -282,7 +283,7 @@ export const ancestries = [
     size: "Small or medium depending on the elementalkin’s parents. An elementalkin born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
     features: (
       <>
-        <h5>Elemental Soul</h5>
+        <FeatureHeading as="h5">Elemental Soul</FeatureHeading>
         <p>
           Choose air, earth, fire, ice, or water as your elemental soul. Your
           elemental soul determines the features you gain from this ancestry.
@@ -292,7 +293,7 @@ export const ancestries = [
     ),
     secondary: (
       <>
-        <h6>Elemental Affinity</h6>
+        <FeatureHeading as="h6">Elemental Affinity</FeatureHeading>
         <p>
           You gain{" "}
           <Link
@@ -310,7 +311,7 @@ export const ancestries = [
     ),
     primary: (
       <>
-        <h6>Elemental Magic</h6>
+        <FeatureHeading as="h6">Elemental Magic</FeatureHeading>
         <p>
           You learn a battle spell depending on your elemental soul even if you
           don’t know the spell’s magic tradition:{" "}
@@ -360,7 +361,7 @@ export const ancestries = [
     size: "Medium",
     features: (
       <>
-        <h5>Elven Heritage</h5>
+        <FeatureHeading as="h5">Elven Heritage</FeatureHeading>
         <p>
           Choose whether you are a light elf or dark elf. Light elves are most
           well known to other surface dwellers, and often make wondrous cities
@@ -371,11 +372,11 @@ export const ancestries = [
     ),
     secondary: (
       <>
-        <h6>Subterranean Sight (Dark Elf Only)</h6>
+        <FeatureHeading as="h6">Subterranean Sight (Dark Elf Only)</FeatureHeading>
         <p>
           You gain <ToolTip preset="night" />.
         </p>
-        <h6>Nimble Steps (Light Elf Only)</h6>
+        <FeatureHeading as="h6">Nimble Steps (Light Elf Only)</FeatureHeading>
         <p>
           When you{" "}
           <Link className="internal-link" to="/combat-abilities#move">
@@ -415,7 +416,7 @@ export const ancestries = [
     size: "Small or medium, depending on their construction with smaller models made for scouting.",
     secondary: (
       <>
-        <h6>Armored Core</h6>
+        <FeatureHeading as="h6">Armored Core</FeatureHeading>
         <p>Your Guard increases by +1.</p>
       </>
     ),
@@ -441,7 +442,7 @@ export const ancestries = [
     size: "Medium unless you have tall stature.",
     secondary: (
       <>
-        <h6>Tall Stature</h6>
+        <FeatureHeading as="h6">Tall Stature</FeatureHeading>
         <p>
           Your size becomes large. You can still fit into most spaces a medium
           sized creature can, but it's not always comfortable.
@@ -482,7 +483,7 @@ export const ancestries = [
     size: "Small",
     secondary: (
       <>
-        <h6>Faerie Trickery</h6>
+        <FeatureHeading as="h6">Faerie Trickery</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/battle-spells#illusion">
@@ -494,7 +495,7 @@ export const ancestries = [
     ),
     primary: (
       <>
-        <h6>Chaotic Whimsy</h6>
+        <FeatureHeading as="h6">Chaotic Whimsy</FeatureHeading>
         <p>
           At the start of a scene, you can choose to roll a d6 for one of the
           following effects:
@@ -556,7 +557,7 @@ export const ancestries = [
     size: "Small",
     secondary: (
       <>
-        <h6>Tricksy Eyes</h6>
+        <FeatureHeading as="h6">Tricksy Eyes</FeatureHeading>
         <p>
           You gain <ToolTip preset="night" />.
         </p>
@@ -600,7 +601,7 @@ export const ancestries = [
     size: "Small",
     secondary: (
       <>
-        <h6>Resolve</h6>
+        <FeatureHeading as="h6">Resolve</FeatureHeading>
         <p>
           You gain <Modifier type="f" count="1" /> to{" "}
           <Link className="internal-link" to="/rules/combat#overcome">
@@ -612,7 +613,7 @@ export const ancestries = [
     ),
     primary: (
       <>
-        <h6>Lucky</h6>
+        <FeatureHeading as="h6">Lucky</FeatureHeading>
         <p>
           You start off each game session with an additional{" "}
           <Link className="internal-link" to="/rules/rolling#hero-point">
@@ -629,7 +630,7 @@ export const ancestries = [
     size: "Choose small or medium, as humans typically are between 4 to 7 feet tall.",
     secondary: (
       <>
-        <h6>Quick Learner</h6>
+        <FeatureHeading as="h6">Quick Learner</FeatureHeading>
         <p>
           When you make a{" "}
           <Link className="internal-link" to="/rules/skills">
@@ -642,7 +643,7 @@ export const ancestries = [
     ),
     primary: (
       <>
-        <h6>Ambitious</h6>
+        <FeatureHeading as="h6">Ambitious</FeatureHeading>
         <p>You gain a tier 1 class talent or a tier 1 theme talent.</p>
       </>
     ),
@@ -658,7 +659,7 @@ export const ancestries = [
     size: "Small",
     secondary: (
       <>
-        <h6>Strength in Numbers</h6>
+        <FeatureHeading as="h6">Strength in Numbers</FeatureHeading>
         <p>
           You gain{" "}
           <b>
@@ -717,7 +718,7 @@ export const ancestries = [
     size: "Small or medium",
     secondary: (
       <>
-        <h6>Supernatural Predator</h6>
+        <FeatureHeading as="h6">Supernatural Predator</FeatureHeading>
         <p>
           You gain{" "}
           <b>
@@ -769,7 +770,7 @@ export const ancestries = [
     size: "Small or medium depending on the nephilim's parents. A nephilim born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
     secondary: (
       <>
-        <h6>Pure of Heart</h6>
+        <FeatureHeading as="h6">Pure of Heart</FeatureHeading>
         <p>
           You gain{" "}
           <Link
@@ -814,7 +815,7 @@ export const ancestries = [
     size: "Medium",
     secondary: (
       <>
-        <h6>Orcish Fury</h6>
+        <FeatureHeading as="h6">Orcish Fury</FeatureHeading>
         <p>
           When you are <ToolTip preset="shaken" />, you gain{" "}
           <b>
@@ -864,7 +865,7 @@ export const ancestries = [
     size: "Small or medium",
     secondary: (
       <>
-        <h6>Regenerative Flora</h6>
+        <FeatureHeading as="h6">Regenerative Flora</FeatureHeading>
         <p>You gain an extra recovery.</p>
       </>
     ),
@@ -891,7 +892,7 @@ export const ancestries = [
     size: "Small or medium depending on the umbraling’s parents. An umbraling born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
     secondary: (
       <>
-        <h6>Dark Sight</h6>
+        <FeatureHeading as="h6">Dark Sight</FeatureHeading>
         <p>
           You gain <ToolTip preset="night" />.
         </p>
@@ -899,7 +900,7 @@ export const ancestries = [
     ),
     primary: (
       <>
-        <h6>Umbral Magic</h6>
+        <FeatureHeading as="h6">Umbral Magic</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/battle-spells#shadow-darkness">
@@ -927,13 +928,13 @@ export const ancestries = [
     size: "Small or medium, as wights are the same size as when they lived.",
     features: (
       <>
-        <h5>Undead</h5>
+        <FeatureHeading as="h5">Undead</FeatureHeading>
         <p>Your creature type becomes undead.</p>
       </>
     ),
     secondary: (
       <>
-        <h6>Undead Resilience</h6>
+        <FeatureHeading as="h6">Undead Resilience</FeatureHeading>
         <p>
           You gain{" "}
           <Link

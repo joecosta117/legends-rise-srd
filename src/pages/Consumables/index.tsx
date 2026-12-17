@@ -1,42 +1,21 @@
-import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
+import { EquipmentTab, EquipmentTabs } from "../../components/EquipmentHeader/EquipmentTabs";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
-import { useState } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Consumables() {
-  const [isT1, setT1] = useState(true);
-  const [isT2, setT2] = useState(false);
-  const [isT3, setT3] = useState(false);
-
-  function handleT1() {
-    setT1(true);
-    setT2(false);
-    setT3(false);
-  }
-  function handleT2() {
-    setT1(false);
-    setT2(true);
-    setT3(false);
-  }
-  function handleT3() {
-    setT1(false);
-    setT2(false);
-    setT3(true);
-  }
-
   return (
     <div className="equipment">
       <div className="equipment-content">
         <EquipmentHeader />
-        <h1>Consumables</h1>
+        <h1 id="rules">Consumables</h1>
         <p>
           Potions, scrolls, talismans, and other small trinkets with limited,
           one-time magical effects are all consumables.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/buying-and-selling-consumables"
           title="Buying and Selling Consumables"
           content={
             <div>
@@ -70,14 +49,8 @@ function Consumables() {
             </div>
           }
         />
-        <SegmentedTabs label="Consumable tier" options={[
-          { label: "Tier 1", selected: isT1, onSelect: handleT1 },
-          { label: "Tier 2", selected: isT2, onSelect: handleT2 },
-          { label: "Tier 3", selected: isT3, onSelect: handleT3 },
-        ]} />
-
-        {isT1 && (
-          <div>
+        <EquipmentTabs label="Consumable tier">
+          <EquipmentTab label="Tier 1">
             <h2>Tier 1 Consumables</h2>
             <InfoAccordion
               stacked
@@ -143,10 +116,8 @@ function Consumables() {
                 </div>
               }
             />
-          </div>
-        )}
-        {isT2 && (
-          <div>
+          </EquipmentTab>
+          <EquipmentTab label="Tier 2">
             <h2>Tier 2 Consumables</h2>
             <InfoAccordion
               stacked
@@ -238,10 +209,8 @@ function Consumables() {
                 </div>
               }
             />
-          </div>
-        )}
-        {isT3 && (
-          <div>
+          </EquipmentTab>
+          <EquipmentTab label="Tier 3">
             <h2>Tier 3 Consumables</h2>
             <InfoAccordion
               stacked
@@ -309,8 +278,8 @@ function Consumables() {
                 </div>
               }
             />
-          </div>
-        )}
+          </EquipmentTab>
+        </EquipmentTabs>
       </div>
     </div>
   );

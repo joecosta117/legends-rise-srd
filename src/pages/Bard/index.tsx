@@ -2,12 +2,10 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import misfortune from "../../assets/misfortune-icon-v2.png";
 import ClassHeader from "../../components/ClassHeader";
@@ -15,10 +13,10 @@ import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 
 function Bard() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection(true);
 
   return (
-    <div className="bard">
+    <ClassContent section={section} className="bard">
       <div className="bard-content">
         <ClassHeader />
         <ClassTabs
@@ -29,7 +27,7 @@ function Bard() {
         />
         {section === "details" && (
           <div>
-            <h1>Bard</h1>
+            <h1 id="details">Bard</h1>
             <p>
               Bards are performers who weave magic through words, music, and art
               to inspire allies, bewitch foes, and shape the battlefield. A bard
@@ -88,7 +86,7 @@ function Bard() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Bardic Magic</h3>
+            <FeatureHeading as="h3" className="header">Bardic Magic</FeatureHeading>
             <p>You weave magic through words, dance, or music.</p>
             <ul>
               <li>
@@ -147,7 +145,7 @@ function Bard() {
               </li>
             </ul>
 
-            <h3 className="header">Bardic Performance</h3>
+            <FeatureHeading as="h3" className="header">Bardic Performance</FeatureHeading>
             <p>
               You weave music, art, or dance to magically inspire allies or
               disrupt your foes with demonstrations called bardic performances.
@@ -197,7 +195,7 @@ function Bard() {
                 and storytelling. Your performances interject thrilling heroic
                 moments, but not without the risk of danger.
               </p>
-              <h5>Plot Twist</h5>
+              <FeatureHeading as="h5">Plot Twist</FeatureHeading>
               <p>
                 You know how to change the narrative when a good story is
                 demanded. You start off each game session with an additional{" "}
@@ -218,7 +216,7 @@ function Bard() {
                 the lore of the world around you, and use it to weave grand
                 performances.
               </p>
-              <h5>Student of Lore</h5>
+              <FeatureHeading as="h5">Student of Lore</FeatureHeading>
               <AbilityCard
                 name="Lore Drop"
                 actType="Reaction"
@@ -242,7 +240,7 @@ function Bard() {
                 You find artistic inspiration from the sounds and thrill of
                 battle.
               </p>
-              <h5>Bardic Warrior</h5>
+              <FeatureHeading as="h5">Bardic Warrior</FeatureHeading>
               <p>
                 You fight in the frontlines to support your allies and
                 debilitate your foes. You gain the following benefits:
@@ -278,7 +276,7 @@ function Bard() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Expanded Performances</h3>
+            <FeatureHeading as="h3" className="header">Expanded Performances</FeatureHeading>
             <p>You learn another bardic performance.</p>
           </div>
         )}
@@ -627,7 +625,7 @@ function Bard() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

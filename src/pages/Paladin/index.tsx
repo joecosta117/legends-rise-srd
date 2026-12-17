@@ -2,28 +2,26 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function Paladin() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="paladin">
+    <ClassContent section={section} className="paladin">
       <div className="paladin-content">
         <ClassHeader />
         <ClassTabs name="Paladin" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Paladin</h1>
+            <h1 id="details">Paladin</h1>
             <p>
               Paladins are warriors empowered by the divine to serve as militant
               champions of a specific god or oath. Devoted to their cause,
@@ -77,7 +75,7 @@ function Paladin() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Fighting Style</h3>
+            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -254,7 +252,7 @@ function Paladin() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Blessed Aura</h3>
+            <FeatureHeading as="h3" className="header">Blessed Aura</FeatureHeading>
             <p>
               You radiate divine power that shields all. You and allies within
               your zone gain <Modifier type="f" count="1" /> to{" "}
@@ -496,7 +494,7 @@ function Paladin() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

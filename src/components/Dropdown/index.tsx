@@ -1,9 +1,13 @@
-import { useId, useRef, useState } from "react";
+import { Fragment, useId, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import "./index.scss";
 
 interface DropdownProps {
-  items: { label: string; onClick: (label: string) => void }[];
+  items: {
+    heading?: string;
+    label: string;
+    onClick: (label: string) => void;
+  }[];
   startLabel: string;
   selected?: string;
   type: string;
@@ -91,20 +95,26 @@ export default function Dropdown({
         hidden={!open}
       >
         {items.map((item) => (
-          <button
-            type="button"
-            key={item.label}
-            className="dropdown-item"
-            aria-pressed={display(item.label) === display(value)}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => {
-              setChoice(item.label);
-              close();
-              item.onClick(item.label);
-            }}
-          >
-            {display(item.label)}
-          </button>
+          <Fragment key={item.label}>
+            {item.heading && (
+              <div className="dropdown-heading" role="heading" aria-level={2}>
+                {item.heading}
+              </div>
+            )}
+            <button
+              type="button"
+              className="dropdown-item"
+              aria-pressed={display(item.label) === display(value)}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                setChoice(item.label);
+                close();
+                item.onClick(item.label);
+              }}
+            >
+              {display(item.label)}
+            </button>
+          </Fragment>
         ))}
       </div>
     </div>

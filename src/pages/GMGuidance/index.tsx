@@ -1,12 +1,14 @@
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 import ScrollableTable from "../../components/ScrollableTable";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function GMGuidance() {
+  useCollectionTarget();
   return (
     <div className="gm-guidance">
       <div className="gm-guidance-content">
-        <h1 className="gm-guidance__title">GM Advice</h1>
+        <h1 id="rules" className="gm-guidance__title">GM Advice</h1>
         <p>
           This page lists general advice on running the game for the GM from
           when to level up heroes to what kind of adventures to run.
@@ -48,7 +50,7 @@ function GMGuidance() {
           This section offers general advice for running the game with GM
           Principles to follow, as well as GM Pitfalls to avoid.
         </p>
-        <h3 className="header">GM Principles</h3>
+        <h3 id="rules/gm-principles" className="header">GM Principles</h3>
         <p>
           Follow the below principles to create a fun game for you and your
           players.
@@ -120,7 +122,7 @@ function GMGuidance() {
           Rely on the fiction to guide the game, and connect mechanics back to
           the fiction whenever possible.
         </p>
-        <h3 className="header">GM Pitfalls</h3>
+        <h3 id="rules/gm-pitfalls" className="header">GM Pitfalls</h3>
         <p>
           Avoid the below pitfalls to create a fun game for you and your
           players.
@@ -167,7 +169,7 @@ function GMGuidance() {
           tier determines what they are capable of, not what stories they can
           participate in.
         </p>
-        <h3 className="header">Tier 1 Adventures (Levels 1-4)</h3>
+        <h3 id="rules/tier-1-adventures-levels-1-4" className="header">Tier 1 Adventures (Levels 1-4)</h3>
         <p>
           At this tier, your heroes are emerging legends. They are brave
           adventurers just beginning to make a name for themselves. Adventures
@@ -180,7 +182,7 @@ function GMGuidance() {
           personal connections, lay the groundwork for future villains, and let
           players discover who their characters are.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/tier-1-adventure-ideas"
           title="Tier 1 Adventure Ideas"
           content={
             <div>
@@ -231,7 +233,7 @@ function GMGuidance() {
             </div>
           }
         />
-        <h3 className="header">Tier 2 Adventures (Levels 5-7)</h3>
+        <h3 id="rules/tier-2-adventures-levels-5-7" className="header">Tier 2 Adventures (Levels 5-7)</h3>
         <p>
           Now your heroes are seasoned champions, well-known across regions or
           even entire nations. The scale of threats and the reach of their
@@ -243,7 +245,7 @@ function GMGuidance() {
           enemies with complex goals. The world is watching, and the choices the
           heroes make can reshape entire nations.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/tier-2-adventure-ideas"
           title="Tier 2 Adventure Ideas"
           content={
             <div>
@@ -294,7 +296,7 @@ function GMGuidance() {
             </div>
           }
         />
-        <h3 className="header">Tier 3 Adventures (Levels 8-10)</h3>
+        <h3 id="rules/tier-3-adventures-levels-8-10" className="header">Tier 3 Adventures (Levels 8-10)</h3>
         <p>
           These are no longer mere adventurers. They are icons, demigods in the
           making, the kind of heroes that songs and epics are written about.
@@ -308,7 +310,7 @@ function GMGuidance() {
           sun. Every choice carries massive weight, and every victory reshapes
           the fate of existence.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/tier-3-adventure-ideas"
           title="Tier 3 Adventure Ideas"
           content={
             <div>
@@ -382,7 +384,7 @@ function GMGuidance() {
           tailor every relic to a particular hero. Heroes can also purchase,
           craft, sell, and upgrade relics during downtime.
         </p>
-        <h3 className="header">Treasure By Hero Table</h3>
+        <h3 id="rules/treasure-by-hero-table" className="header">Treasure By Hero Table</h3>
         <ScrollableTable label="Treasure by hero tier" className="treasure">
           <thead>
             <tr>

@@ -1,12 +1,14 @@
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 import RulesHeader from "../../components/RulesHeader";
 
 function WealthRules() {
+  useCollectionTarget();
   return (
     <div className="general">
       <div className="general-content">
         <RulesHeader />
-        <h1>Gold and Commerce Rules</h1>
+        <h1 id="rules">Gold and Commerce Rules</h1>
         <p>
           All heroes acquire treasure and riches as they adventure, which they
           can use to purchase new equipment and even magical relics!
@@ -86,19 +88,19 @@ function WealthRules() {
           comfortably afford without tracking minor expenses.
         </p>
         <ul>
-          <li>
+          <li id="rules/lifestyle/tier-1-modest">
             <span>
               <b>Tier 1 (Modest):</b> Basic adventuring supplies, ordinary
               meals, rooms at inns.
             </span>
           </li>
-          <li>
+          <li id="rules/lifestyle/tier-2-comfortable">
             <span>
               <b>Tier 2 (Comfortable):</b> Well-made equipment, comfortable
               accommodations, fine meals.
             </span>
           </li>
-          <li>
+          <li id="rules/lifestyle/tier-3-wealthy">
             <span>
               <b>Tier 3 (Wealthy):</b> Luxurious accommodations, expensive
               clothing, servants.
@@ -111,7 +113,7 @@ function WealthRules() {
           Heroes will typically buy new equipment or even sell equipment they no
           longer need.
         </p>
-        <h3 className="header">Buying</h3>
+        <h3 id="rules/buying" className="header">Buying</h3>
         <p>
           When your hero buys mundane equipment or services, check the good’s
           item tier. If the good’s item tier is lower than your tier, then you
@@ -128,7 +130,7 @@ function WealthRules() {
           spend the armor’s cost in gold.
         </p>
 
-        <h3 className="header">Selling</h3>
+        <h3 id="rules/selling" className="header">Selling</h3>
         <p>
           Similar to buying, selling items or services also depends on the
           good’s item tier. If the good’s item tier is lower than your wealth
@@ -143,7 +145,7 @@ function WealthRules() {
           item costs 1 gold, then selling it gives you half a gold.
         </p>
 
-        <h3 className="header">Buying and Selling Magic Items</h3>
+        <h3 id="rules/buying-and-selling-magic-items" className="header">Buying and Selling Magic Items</h3>
         <p>
           The only exception to buying and selling by your tier is magic items,
           such as magical consumables and relics. If you buy a magic item, then

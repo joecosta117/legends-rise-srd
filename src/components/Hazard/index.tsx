@@ -1,3 +1,4 @@
+import { hazardProficiency } from "./proficiency";
 import { StatBlock, Stat } from "../Monster/StatBlock";
 interface HazardProps
   extends Omit<React.ComponentProps<typeof StatBlock>, "children"> {
@@ -26,7 +27,7 @@ export default function Hazard({
     >
       <dl className="stat-grid stat-grid--hazard">
         <Stat label="Countdown Die">{countdown}</Stat>
-        {tier && <Stat label="PB">+{+tier * 2}</Stat>}
+        {tier && <Stat label="PB">+{hazardProficiency(tier)}</Stat>}
         <Stat label="Consequence">{consequence}</Stat>
       </dl>
     </StatBlock>

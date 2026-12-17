@@ -1,9 +1,11 @@
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 // import Modifier from "../../components/Modifier";
 import { useNavigate, Link } from "react-router-dom";
 
 function HeroCreationSteps() {
+  useCollectionTarget();
   const navigate = useNavigate();
   function handleLink(link: string) {
     navigate(`/${link}`);
@@ -272,7 +274,7 @@ function HeroCreationSteps() {
   return (
     <div className="hero-creation-steps">
       <div className="hcs-content">
-        <h1>Hero Creation</h1>
+        <h1 id="rules">Hero Creation</h1>
         <p>
           You can create a hero using an{" "}
           <b>
@@ -298,7 +300,7 @@ function HeroCreationSteps() {
           Character Sheet
         </button>
 
-        <h2>Step 1: Choose an Ancestry</h2>
+        <h2 id="rules/step-1-choose-an-ancestry">Step 1: Choose an Ancestry</h2>
         <p>
           Your ancestry represents who your hero’s people are, whether they be
           humans or elves. Ancestries grant your hero special powers.
@@ -309,7 +311,7 @@ function HeroCreationSteps() {
         >
           Ancestries List
         </button>
-        <h2>Step 2: Choose a Class and Subclass</h2>
+        <h2 id="rules/step-2-choose-a-class-and-subclass">Step 2: Choose a Class and Subclass</h2>
         <p>
           Choose a class for your hero, which represents your training and
           talents as an adventurer. Classes grant your hero many abilities and
@@ -327,7 +329,7 @@ function HeroCreationSteps() {
           Classes List
         </button>
 
-        <h2>Step 3: Choose Experiences</h2>
+        <h2 id="rules/step-3-choose-experiences">Step 3: Choose Experiences</h2>
         <p>
           At 1st level, you choose two <b>experiences</b> for your hero. Your
           experiences represent your hero's background, expertise, and
@@ -341,7 +343,7 @@ function HeroCreationSteps() {
           this experience to add their proficiency bonus on their skill roll to
           track a dragon in the forest.
         </p>
-        <InfoAccordion title="Creating Your Experiences" content={backgroundInfo} />
+        <InfoAccordion id="rules/creating-your-experiences" title="Creating Your Experiences" content={backgroundInfo} />
         <button
           style={{ marginBottom: "16px" }}
           className="button button--secondary"
@@ -364,7 +366,7 @@ function HeroCreationSteps() {
         </p>
         <Accordion title="Choosing Your Knacks" content={knackInfo} /> */}
 
-        <h2>Step 4: Choose Equipment</h2>
+        <h2 id="rules/step-4-choose-equipment">Step 4: Choose Equipment</h2>
         <p>
           Each class determines your starting equipment. For heroes trained in
           armor and weapons, you can pick from a number of different armor and
@@ -379,7 +381,7 @@ function HeroCreationSteps() {
           </button>
         </div>
 
-        <h2>Step 5: Finalize Defenses</h2>
+        <h2 id="rules/step-5-finalize-defenses">Step 5: Finalize Defenses</h2>
         <p>
           Characters in Legends Rise have two defenses against attacks:{" "}
           <b>Guard</b> and <b>Spirit</b>. Each defense has a number associated
@@ -390,19 +392,19 @@ function HeroCreationSteps() {
           are made against.
         </p>
         <ul>
-          <li className="defense">
+          <li id="rules/guard" className="defense">
             <b data-type="EVN">Guard (GRD):</b> Represents your hero’s
             protection from physical threats, such as blocking weapon attacks,
             dodging a dragon’s fire breath, or withstanding poison.
           </li>
-          <li className="defense">
+          <li id="rules/spirit" className="defense">
             <b data-type="RES">Spirit (SPT):</b> Represents your hero’s
             protection from threats against your essence, mind, or soul, such as
             overcoming mind control, withstanding raw arcane energy, or
             resisting unholy corruption.
           </li>
         </ul>
-        <h3 className="header">Calculating Defenses</h3>
+        <h3 id="rules/calculating-defenses" className="header">Calculating Defenses</h3>
         <p>
           Guard and Spirit both start at <b>8 + your proficiency bonus</b> (10
           at 1st level). They are also improved in the following order:
@@ -419,7 +421,7 @@ function HeroCreationSteps() {
           armor, which increases their Guard by +1 to 12.
         </p>
 
-        <h2>Optional Step 6: Starting at Higher Level</h2>
+        <h2 id="rules/optional-step-6-starting-at-higher-level">Optional Step 6: Starting at Higher Level</h2>
         <p>
           Although it's recommended to start at 1st level, some campaigns might
           begin at higher levels. When starting at a higher level, look at the{" "}

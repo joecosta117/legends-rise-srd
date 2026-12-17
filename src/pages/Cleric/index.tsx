@@ -2,28 +2,26 @@ import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import ScrollableTable from "../../components/ScrollableTable";
-import { useState } from "react";
+import { useClassSection } from "../../components/ClassHeader/useClassSection";
+import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
-import {
-  ClassTabs,
-  type ClassSection,
-} from "../../components/ClassHeader/ClassTabs";
+import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Cleric() {
-  const [section, setSection] = useState<ClassSection>("details");
+  const [section, setSection] = useClassSection();
 
   return (
-    <div className="cleric">
+    <ClassContent section={section} className="cleric">
       <div className="cleric-content">
         <ClassHeader />
         <ClassTabs name="Cleric" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1>Cleric</h1>
+            <h1 id="details">Cleric</h1>
             <p>
               Clerics channel the magic of the gods to help their allies and
               banish their enemies. Play a cleric if you want to channel divine
@@ -99,7 +97,7 @@ function Cleric() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <h3 className="header">Divine Origin</h3>
+            <FeatureHeading as="h3" className="header">Divine Origin</FeatureHeading>
             <p>
               All clerics receive their magic from the divine, usually deities,
               but others by belief in an important cause or morality. The origin
@@ -168,9 +166,7 @@ function Cleric() {
               </tbody>
             </ScrollableTable>
 
-            <h3 className="header" style={{ marginTop: "16px" }}>
-              Cleric Magic
-            </h3>
+            <FeatureHeading as="h3" className="header" style={{ marginTop: "16px" }}>Cleric Magic</FeatureHeading>
             <p>You begin channeling the power of divine magic.</p>
             <ul>
               <li>
@@ -220,7 +216,7 @@ function Cleric() {
               </li>
             </ul>
 
-            <h3 className="header">Prayer of Healing</h3>
+            <FeatureHeading as="h3" className="header">Prayer of Healing</FeatureHeading>
             <p>
               You learn the{" "}
               <Link
@@ -252,7 +248,7 @@ function Cleric() {
                 You focus your divine powers to nourish and support the
                 faithful.
               </p>
-              <h5>Divine Inspiration</h5>
+              <FeatureHeading as="h5">Divine Inspiration</FeatureHeading>
               <p>
                 When you target an ally with a tier 1+ battle spell, they gain 2{" "}
                 <Link
@@ -266,7 +262,7 @@ function Cleric() {
             </SubclassAccordion>
             <SubclassAccordion title="Champion" subtitle="Sacred Warrior">
               <p>You emphasize martial prowess to serve a higher purpose.</p>
-              <h5>Sacred Armaments</h5>
+              <FeatureHeading as="h5">Sacred Armaments</FeatureHeading>
               <p>
                 You are trained for battle. You gain the following benefits:
               </p>
@@ -292,7 +288,7 @@ function Cleric() {
             </SubclassAccordion>
             <SubclassAccordion title="Invoker" subtitle="Voice of Divine Wrath">
               <p>You bring down the wrath of your deity upon your foes.</p>
-              <h5>Divine Wrath</h5>
+              <FeatureHeading as="h5">Divine Wrath</FeatureHeading>
               <p>
                 When you deal damage on an{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -321,7 +317,7 @@ function Cleric() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <h3 className="header">Opening Prayer</h3>
+            <FeatureHeading as="h3" className="header">Opening Prayer</FeatureHeading>
             <p>
               At the start of an encounter, you and all allies gain{" "}
               <b>
@@ -560,7 +556,7 @@ function Cleric() {
           </div>
         )}
       </div>
-    </div>
+    </ClassContent>
   );
 }
 

@@ -295,7 +295,7 @@ function Collection() {
   return (
     <div className="spells">
       <div className="spells-content">
-        <h1>Battle Spells</h1>
+        <h1 id="rules">Battle Spells</h1>
         <p>
           Exploding fireballs to decimate foes or healing a fallen foe after
           they take a mortal blow are all examples of battle spells. battle
