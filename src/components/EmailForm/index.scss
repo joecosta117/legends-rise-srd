@@ -1,3 +1,4 @@
+@use "sass:color";
 @import "../../styles/index.scss";
 
 .email-form {
@@ -51,7 +52,7 @@
     transition: background-color 0.3s;
 
     &:hover {
-      background-color: darken($gold, 10%);
+      background-color: color.adjust($gold, $lightness: -10%);
     }
   }
 }

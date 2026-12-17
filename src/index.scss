@@ -44,6 +44,7 @@ h1 {
   }
 
   &:is(h4) {
+    color: $heading-champagne;
     margin-block: 12px 4px;
     letter-spacing: 0.025em;
   }

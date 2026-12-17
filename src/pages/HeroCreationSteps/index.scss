@@ -5,8 +5,8 @@
 }
 
 .hcs-content {
-  @include page-content();
   text-align: left;
+  @include page-content();
 
   .defense {
     list-style-type: none;
