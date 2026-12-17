@@ -409,6 +409,7 @@ const ElementalMonsters = [
         threat="Minion"
         role=""
         basicMelee="2 physical (earth, water), fire (fire), lightning (air), or cold (ice)"
+        basicRanged="2 physical (earth, water), fire (fire), lightning (air), or cold (ice)"
         traits={[
           {
             name: "Elemental Type",
@@ -462,6 +463,8 @@ const ElementalMonsters = [
         role="Artillery"
         resistances="lightning"
         weaknesses="fire"
+        basicMelee="6 physical"
+        basicRanged="6 lightning (3 zones)"
         actions={[
           {
             // basic: true,
@@ -541,6 +544,8 @@ const ElementalMonsters = [
         role="Tank"
         resistances="physical"
         speeds="burrow 1"
+        basicMelee="6 physical"
+        basicRanged="4 physical (3 zones)"
         traits={[
           {
             name: "Quake Aura",
@@ -586,14 +591,6 @@ const ElementalMonsters = [
               </span>
             ),
           },
-          {
-            // basic: true,
-            name: "Hurl Stone",
-            keywords: "range, weapon",
-            target: <span>1 creature within 3 zones</span>,
-            defense: "Guard",
-            damage: "4 physical damage",
-          },
         ]}
       />
     ),
@@ -630,6 +627,8 @@ const ElementalMonsters = [
         role="Skirmisher"
         resistances="fire"
         weaknesses="cold"
+        basicMelee="8 fire"
+        basicRanged="6 fire (3 zones)"
         traits={[
           {
             name: "Explosive Flames",
@@ -670,14 +669,6 @@ const ElementalMonsters = [
               </span>
             ),
           },
-          {
-            // basic: true,
-            name: "Hurl Flame",
-            keywords: "range, weapon",
-            target: <span>1 creature within 3 zones</span>,
-            defense: "Guard",
-            damage: "6 fire damage",
-          },
         ]}
       />
     ),
@@ -710,6 +701,8 @@ const ElementalMonsters = [
         role="Disabler"
         resistances="cold"
         weaknesses="fire"
+        basicMelee="6 cold"
+        basicRanged="4 cold (3 zones)"
         traits={[
           {
             name: "Freezing Aura",
@@ -813,6 +806,8 @@ const ElementalMonsters = [
         role="Bruiser"
         resistances="fire"
         weaknesses="cold"
+        basicMelee="6 physical"
+        basicRanged="4 physical (3 zones)"
         traits={[
           {
             name: "Aquatic",
@@ -838,14 +833,6 @@ const ElementalMonsters = [
             success: <span>Shoved within their zone</span>,
           },
           {
-            // basic: true,
-            name: "Hurl Water",
-            keywords: "range, weapon",
-            target: <span>1 creature within 3 zones</span>,
-            defense: "Guard",
-            damage: "4 physical damage",
-          },
-          {
             // basic: false,
             name: "Crashing Undercurrent",
             keywords: "magical, recharge",
@@ -868,8 +855,8 @@ const ElementalMonsters = [
       "Greater elemental minions are elemental creatures and resemble huge humanoids of their elemental realm.",
     tactics: (
       <span>
-        Greater elemental minions like to fight in groups and use slam or hurl
-        element against groups of enemies in their zone.
+        Greater elemental minions like to fight in groups and use melee strike
+        or hurl element against groups of enemies in their zone.
       </span>
     ),
     statBlock: (
@@ -884,6 +871,8 @@ const ElementalMonsters = [
         tier="3"
         threat="Minion"
         role=""
+        basicMelee="3 physical (earth, water), fire (fire), lightning (air), or cold (ice)"
+        basicRanged="3 physical (earth, water), fire (fire), lightning (air), or cold (ice)"
         traits={[
           {
             name: "Elemental Type",
@@ -907,23 +896,6 @@ const ElementalMonsters = [
           },
         ]}
         actions={[
-          {
-            // basic: true,
-            name: "Slam",
-            keywords: "melee, weapon",
-            target: (
-              <span>
-                1{" "}
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                creature
-              </span>
-            ),
-            defense: "Guard",
-            damage:
-              "3 physical (earth, water), fire (fire), lightning (air), or cold (ice) damage",
-          },
           {
             // basic: false,
             name: "Hurl Element",
@@ -967,6 +939,8 @@ const ElementalMonsters = [
         role="Skirmisher"
         resistances="lightning"
         weaknesses="fire"
+        basicMelee="8 lightning"
+        basicRanged="6 lightning (3 zones)"
         traits={[
           {
             name: "Major Monster",
@@ -1007,14 +981,6 @@ const ElementalMonsters = [
                 lightning damage
               </span>
             ),
-          },
-          {
-            // basic: true,
-            name: "Zapping Ray",
-            keywords: "magical, range",
-            target: <span>1 creature within 3 zones</span>,
-            defense: "Guard",
-            damage: "6 lightning damage",
           },
           {
             // basic: false,
@@ -1083,6 +1049,8 @@ const ElementalMonsters = [
         threat="Major"
         role="Disabler"
         resistances="physical"
+        basicMelee="6 physical"
+        basicRanged="4 physical (3 zones)"
         traits={[
           {
             name: "Major Monster",
@@ -1195,6 +1163,8 @@ const ElementalMonsters = [
         role="Artillery"
         resistances="fire"
         weaknesses="cold"
+        basicMelee="6 fire"
+        basicRanged="6 fire (3 zones)"
         traits={[
           {
             name: "Major Monster",
@@ -1208,22 +1178,6 @@ const ElementalMonsters = [
           },
         ]}
         actions={[
-          {
-            // basic: true,
-            name: "Flaming Scimitar",
-            keywords: "melee, weapon",
-            target: (
-              <span>
-                1{" "}
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                creature
-              </span>
-            ),
-            defense: "Guard",
-            damage: "6 fire damage",
-          },
           {
             // basic: true,
             name: "Flaming Orb",
@@ -1305,6 +1259,8 @@ const ElementalMonsters = [
         role="Tank"
         resistances="cold"
         weaknesses="fire"
+        basicMelee="6 cold"
+        basicRanged="4 cold (3 zones)"
         traits={[
           {
             name: "Major Monster",
@@ -1411,6 +1367,8 @@ const ElementalMonsters = [
         role="Support"
         resistances="fire"
         weaknesses="cold"
+        basicMelee="6 physical"
+        basicRanged="4 physical (3 zones)"
         traits={[
           {
             name: "Aquatic",
@@ -1428,22 +1386,6 @@ const ElementalMonsters = [
           },
         ]}
         actions={[
-          {
-            // basic: true,
-            name: "Staff",
-            keywords: "melee, weapon",
-            target: (
-              <span>
-                1{" "}
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                creature
-              </span>
-            ),
-            defense: "Guard",
-            damage: "6 physical damage",
-          },
           {
             // basic: true,
             name: "Aqua Orb",
@@ -1516,6 +1458,8 @@ const ElementalMonsters = [
         role="Artillery"
         resistances="fire"
         weaknesses="cold"
+        basicMelee="15 fire"
+        basicRanged="15 fire (3 zones)"
         traits={[
           {
             name: "Boss Monster",
@@ -1542,22 +1486,6 @@ const ElementalMonsters = [
           },
         ]}
         actions={[
-          {
-            // basic: true,
-            name: "Flaming Beak",
-            keywords: "melee, weapon",
-            target: (
-              <span>
-                1{" "}
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                creature
-              </span>
-            ),
-            defense: "Guard",
-            damage: "15 fire damage",
-          },
           {
             // basic: true,
             name: "Scorching Orb",
@@ -1695,6 +1623,8 @@ const ElementalMonsters = [
         role="Disabler"
         resistances="lightning"
         weaknesses="fire"
+        basicMelee="15 physical"
+        basicRanged="12 lightning (3 zones)"
         traits={[
           {
             name: "Boss Monster",
@@ -2041,6 +1971,7 @@ const ElementalMonsters = [
         resistances="fire"
         weaknesses="cold"
         basicMelee="18 physical"
+        basicRanged="12 physical (3 zones)"
         traits={[
           {
             name: "Aquatic",
