@@ -21,3 +21,15 @@
     padding-right: 10px;
   }
 }
+
+.equipment-content__tabs {
+  display: flex;
+  padding-block: 10px;
+  flex-flow: wrap;
+  margin-inline: auto;
+  font-size: 18px;
+  font-weight: bold;
+  border-bottom: 2px solid $gold;
+  width: 90%;
+  justify-content: center;
+}

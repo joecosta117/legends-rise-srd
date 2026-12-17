@@ -1,10 +1,10 @@
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
-import scrollToHash from "../../utils/scrollToHash";
+import useScrollToHash from "../../utils/useScrollToHash";
 
 function Conditions() {
-  scrollToHash();
+  useScrollToHash();
 
   const conditionContent = [
     // {

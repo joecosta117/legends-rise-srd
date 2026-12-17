@@ -1,7 +1,8 @@
 import "./index.scss";
 import Accordion from "../../components/Accordion";
 import Dropdown from "../../components/Dropdown";
-import { useState, useEffect, JSX } from "react";
+import { useState, JSX } from "react";
+import useSortedEntries from "../../utils/useSortedEntries";
 import Pagination from "../../components/Pagination";
 import HazardList from "./hazardList";
 import Hazard from "../../components/Hazard";
@@ -17,14 +18,17 @@ interface SortedHazardsProps {
 }
 
 function Hazards() {
-  const AllHazards = HazardList.sort((a, b) => a.name.localeCompare(b.name));
   const [sortNameOrder, setSortNameOrder] = useState<"asc" | "desc">("asc");
   const [sortTierOrder, setSortTierOrder] = useState<"asc" | "desc" | "">("");
   const [tierFilter, setTierFilter] = useState("");
   const [threatFilter, setThreatFilter] = useState("");
-  const [currentHazards, setCurrentHazards] =
-    //@ts-ignore
-    useState<SortedHazardsProps[]>(AllHazards);
+  const [filteredHazards, setFilteredHazards] =
+    useState<SortedHazardsProps[]>(HazardList);
+  const currentHazards = useSortedEntries(
+    filteredHazards,
+    sortNameOrder,
+    sortTierOrder,
+  );
 
   const [currentPage, setCurrentPage] = useState(1);
   const hazardsPerPage = 20;
@@ -56,36 +60,16 @@ function Hazards() {
     { label: "Major", onClick: handleThreatFilter },
   ];
 
-  // Sort Monsters Logic
-  function sortHazards() {
-    const sortedHazards = [...currentHazards].sort((a, b) =>
-      sortNameOrder === "asc"
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name),
-    );
-    if (sortTierOrder) {
-      sortedHazards.sort((a, b) =>
-        sortTierOrder === "asc"
-          ? a.tier.localeCompare(b.tier)
-          : b.tier.localeCompare(a.tier),
-      );
-    }
-
-    setCurrentHazards(sortedHazards);
-  }
   function handleNameSort() {
     setSortNameOrder(sortNameOrder === "asc" ? "desc" : "asc");
   }
   function handleTierSort() {
     setSortTierOrder(sortTierOrder === "asc" ? "desc" : "asc");
   }
-  useEffect(() => {
-    sortHazards();
-  }, [sortNameOrder, sortTierOrder]);
 
   // FILTER functions
   function filterHazards() {
-    const newHazardsList = AllHazards.filter((hazard) => {
+    const newHazardsList = HazardList.filter((hazard) => {
       const matchesTierFilter =
         !tierFilter ||
         tierFilter === "-" ||
@@ -96,7 +80,7 @@ function Hazards() {
       return matchesTierFilter && matchesThreatFilter;
     });
 
-    setCurrentHazards(newHazardsList);
+    setFilteredHazards(newHazardsList);
     setSortNameOrder("asc");
     setCurrentPage(1); // Reset to the first page after filtering
   }
@@ -298,8 +282,8 @@ function Hazards() {
         </div>
 
         <Pagination
-          content={currentHazards}
-          count={20}
+          totalItems={currentHazards.length}
+          count={hazardsPerPage}
           curPage={currentPage}
           setPage={setCurrentPage}
         />

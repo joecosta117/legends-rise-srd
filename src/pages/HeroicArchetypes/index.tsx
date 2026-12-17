@@ -318,7 +318,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Assassinate (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Assassinate"
               actType="Action"
@@ -433,7 +432,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Volley (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Volley"
               actType="Action"
@@ -533,7 +531,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Stunning Knockout (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Stunning Knockout"
               actType="Action"
@@ -618,7 +615,6 @@ function HeroicArchetypes() {
             </p>
 
             <h4 className="header">Echo Spell (7th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Echo Spell"
               actType="Reaction"
@@ -901,7 +897,6 @@ function HeroicArchetypes() {
             </ul>
 
             <h4 className="header">Dragon Breath Weapon (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Dragon Breath Weapon"
               actType="Action"
@@ -981,7 +976,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Quick Bulwark (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Quick Bulwark"
               actType="Reaction"
@@ -1082,7 +1076,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Dance of Steel (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Dance of Steel"
               actType="Action"
@@ -1156,7 +1149,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Duelist’s Challenge (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Duelist’s Challenge"
               actType="Maneuver"
@@ -1543,7 +1535,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Blinding Attack (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Blinding Attack"
               actType="Action"
@@ -1922,7 +1913,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Defender’s Challenge (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Defender’s Challenge"
               actType="Maneuver"
@@ -2263,7 +2253,6 @@ function HeroicArchetypes() {
             </p>
 
             <h4 className="header">Umbral Escape (7th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Umbral Escape"
               actType="Reaction"
@@ -2324,7 +2313,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Dashing Flurry (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Dashing Flurry"
               actType="Action"
@@ -2581,7 +2569,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Boomerang Throw (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Boomerang Throw"
               actType="Action"
@@ -2750,7 +2737,6 @@ function HeroicArchetypes() {
               </li>
             </ul>
             <h4 className="header">Avalanche Attack (5th-Level Feature)</h4>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Avalanche Attack"
               actType="Action"

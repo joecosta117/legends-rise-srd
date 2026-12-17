@@ -1,5 +1,10 @@
 @import "./styles/index.scss";
 
+img.icon,
+img.attack-icon {
+  aspect-ratio: 1;
+}
+
 .icon {
   width: 15px;
   vertical-align: middle;

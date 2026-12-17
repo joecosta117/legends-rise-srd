@@ -2,7 +2,6 @@ import "./index.scss";
 import React, { useState, useRef, useEffect, forwardRef, JSX } from "react";
 import misfortune from "../../assets/misfortune-icon-v2.png";
 import fortune from "../../assets/fortune-icon-v2.png";
-// @ts-ignore
 import { BREAKPOINTS } from "../../utils/getBreakpoint";
 
 interface AccordionProps {

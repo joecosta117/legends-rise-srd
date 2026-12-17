@@ -1,64 +1,64 @@
+import { lazy } from "react";
 import "./App.css";
 import Navigation from "./components/Navigation";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import HeroCreationSteps from "./pages/HeroCreationSteps";
-import Ancestries from "./pages/Ancestries";
-import Classes from "./pages/Classes";
-import Arcanist from "./pages/Arcanist";
-import Bard from "./pages/Bard";
-import Cleric from "./pages/Cleric";
-import Commander from "./pages/Commander";
-import Druid from "./pages/Druid";
-import Magesmith from "./pages/Magesmith";
-import Occultist from "./pages/Occultist";
-import Paladin from "./pages/Paladin";
-import Seeker from "./pages/Seeker";
-import Ranger from "./pages/Ranger";
-import Rogue from "./pages/Rogue";
-import Summoner from "./pages/Summoner";
-import Swordmage from "./pages/Swordmage";
-import Warrior from "./pages/Warrior";
-// import DualClass from "./pages/DualClass";
-import ThemeTalents from "./pages/ThemeTalents";
-import FightingStyles from "./pages/FightingStyles";
-import BattleSpells from "./pages/BattleSpells";
-import HeroicArchetypes from "./pages/HeroicArchetypes";
-import LegendaryArchetypes from "./pages/LegendaryArchetypes";
-// import RitualSpells from "./pages/RitualSpells";
-import Armor from "./pages/Armor";
-import Weapons from "./pages/Weapons";
-import Mounts from "./pages/Mounts";
-import OtherGoods from "./pages/Other Goods";
-import Consumables from "./pages/Consumables";
-import Relics from "./pages/Relics";
-import CombatActs from "./pages/CombatActs";
-import Conditions from "./pages/Conditions";
-import CombatRules from "./pages/CombatRules";
-import ReadingAbilities from "./pages/ReadingAbilities";
-import RollingRules from "./pages/RollingRules";
-import SkillRules from "./pages/SkillRules";
-import Adventuring from "./pages/Adventuring";
-import RulesPage from "./pages/RulesPage";
-import WealthRules from "./pages/WealthRules";
-import MagicRules from "./pages/MagicRules";
-import HomePage from "./pages/HomePage";
 import ScrollToTop from "./components/ScrollToTop";
-import ContactPage from "./pages/ContactPage";
-import Monsters from "./pages/Monsters";
-import EncounterDesign from "./pages/EncounterDesign";
-import BuildingMonsters from "./pages/BuildingMonsters";
-import Hazards from "./pages/Hazards";
-// import MythicalTalents from "./pages/MythicalTalents";
-import Vessel from "./pages/Vessel";
-import OptionalRules from "./pages/OptionalRules";
-import GMGuidance from "./pages/GMGuidance";
+import PageBoundary from "./components/PageBoundary";
+
+const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
+const Ancestries = lazy(() => import("./pages/Ancestries"));
+const Classes = lazy(() => import("./pages/Classes"));
+const Arcanist = lazy(() => import("./pages/Arcanist"));
+const Bard = lazy(() => import("./pages/Bard"));
+const Cleric = lazy(() => import("./pages/Cleric"));
+const Commander = lazy(() => import("./pages/Commander"));
+const Druid = lazy(() => import("./pages/Druid"));
+const Magesmith = lazy(() => import("./pages/Magesmith"));
+const Occultist = lazy(() => import("./pages/Occultist"));
+const Paladin = lazy(() => import("./pages/Paladin"));
+const Seeker = lazy(() => import("./pages/Seeker"));
+const Ranger = lazy(() => import("./pages/Ranger"));
+const Rogue = lazy(() => import("./pages/Rogue"));
+const Summoner = lazy(() => import("./pages/Summoner"));
+const Swordmage = lazy(() => import("./pages/Swordmage"));
+const Warrior = lazy(() => import("./pages/Warrior"));
+const ThemeTalents = lazy(() => import("./pages/ThemeTalents"));
+const FightingStyles = lazy(() => import("./pages/FightingStyles"));
+const BattleSpells = lazy(() => import("./pages/BattleSpells"));
+const HeroicArchetypes = lazy(() => import("./pages/HeroicArchetypes"));
+const LegendaryArchetypes = lazy(() => import("./pages/LegendaryArchetypes"));
+const Armor = lazy(() => import("./pages/Armor"));
+const Weapons = lazy(() => import("./pages/Weapons"));
+const Mounts = lazy(() => import("./pages/Mounts"));
+const OtherGoods = lazy(() => import("./pages/Other Goods"));
+const Consumables = lazy(() => import("./pages/Consumables"));
+const Relics = lazy(() => import("./pages/Relics"));
+const CombatActs = lazy(() => import("./pages/CombatActs"));
+const Conditions = lazy(() => import("./pages/Conditions"));
+const CombatRules = lazy(() => import("./pages/CombatRules"));
+const ReadingAbilities = lazy(() => import("./pages/ReadingAbilities"));
+const RollingRules = lazy(() => import("./pages/RollingRules"));
+const SkillRules = lazy(() => import("./pages/SkillRules"));
+const Adventuring = lazy(() => import("./pages/Adventuring"));
+const RulesPage = lazy(() => import("./pages/RulesPage"));
+const WealthRules = lazy(() => import("./pages/WealthRules"));
+const MagicRules = lazy(() => import("./pages/MagicRules"));
+const HomePage = lazy(() => import("./pages/HomePage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const Monsters = lazy(() => import("./pages/Monsters"));
+const EncounterDesign = lazy(() => import("./pages/EncounterDesign"));
+const BuildingMonsters = lazy(() => import("./pages/BuildingMonsters"));
+const Hazards = lazy(() => import("./pages/Hazards"));
+const Vessel = lazy(() => import("./pages/Vessel"));
+const OptionalRules = lazy(() => import("./pages/OptionalRules"));
+const GMGuidance = lazy(() => import("./pages/GMGuidance"));
 
 function App() {
   return (
     <Router>
       <Navigation />
       <ScrollToTop>
-        <div id="page-content">
+        <PageBoundary>
           <Routes>
             <Route
               path="/hero-creation-steps"
@@ -120,7 +120,7 @@ function App() {
             <Route path="/optional-rules" element={<OptionalRules />} />
             <Route path="/gm-advice" element={<GMGuidance />} />
           </Routes>
-        </div>
+        </PageBoundary>
       </ScrollToTop>
     </Router>
   );

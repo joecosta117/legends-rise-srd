@@ -1,0 +1,13 @@
+.page-status {
+  padding: 25px 16px;
+}
+
+.page-status button {
+  padding: 6px 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  cursor: pointer;
+}

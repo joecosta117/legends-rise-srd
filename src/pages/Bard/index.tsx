@@ -147,7 +147,6 @@ function Bard() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Bardic Magic</h3>
             <p>You weave magic through words, dance, or music.</p>
             <ul>
@@ -255,7 +254,6 @@ function Bard() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Expanded Performances</h3>
             <p>You learn another bardic performance.</p>
           </div>
@@ -290,7 +288,6 @@ function Bard() {
               performances.
             </p>
             <h3 className="header">Student of Lore (1st-Level Feature)</h3>
-            <p>You also gain the following ability:</p>
             <AbilityCard
               name="Lore Drop"
               actType="Reaction"
@@ -348,9 +345,8 @@ function Bard() {
               from one listed in bardic magic. You can take this class talent
               multiple times.
             </p>
-            <h3 className="header">Inspiring Spell</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Inspiring Spell"
               actType="Reaction"
               descriptor="Your spell inspires your ally with courage."
@@ -375,9 +371,8 @@ function Bard() {
               Learn a new bardic performance. You can take this class talent
               multiple times.
             </p>
-            <h3 className="header">Running Performance</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Running Performance"
               actType="Reaction"
               descriptor="You have mastered the art of moving and performing."
@@ -391,9 +386,8 @@ function Bard() {
                 </span>
               }
             />
-            <h3 className="header">Vicious Performance</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Vicious Performance"
               actType="Reaction"
               descriptor="As you begin your performance, you viciously taunt a foe."
@@ -415,9 +409,8 @@ function Bard() {
               , even if you don’t know the tradition. You can take this class
               talent multiple times.
             </p>
-            <h3 className="header">Aggressive Performance</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Aggressive Performance"
               actType="Reaction"
               descriptor="You begin your performance with an explosive attack."
@@ -433,9 +426,8 @@ function Bard() {
                 </span>
               }
             />
-            <h3 className="header">Next Song</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Next Song"
               actType="Reaction"
               descriptor="Time to switch up the music."
@@ -470,10 +462,9 @@ function Bard() {
               session.
             </p>
             <h3 className="header">Violent Rewards</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> muse of valor subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Violent Rewards"
               actType="Reaction"

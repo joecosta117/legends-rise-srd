@@ -121,7 +121,6 @@ function Vessel() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -145,9 +144,8 @@ function Vessel() {
               </li>
             </ul>
 
-            <h3 className="header">Reckless Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Reckless Attack"
               actType="Action"
               descriptor="You sacrifice your defenses for a powerful blow."
@@ -167,9 +165,8 @@ function Vessel() {
               }
             />
 
-            <h3 className="header">Monstrous Form</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Monstrous Form"
               actType="Maneuver"
               descriptor="You unleash the supernatural power within yourself to become a monstrous
@@ -244,7 +241,6 @@ function Vessel() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Monstrous Regeneration</h3>
             <p>
               Your monstrous powers shrug off wounds that would fell mortals.

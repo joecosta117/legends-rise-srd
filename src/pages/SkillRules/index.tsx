@@ -2,11 +2,11 @@ import "./index.scss";
 import Modifier from "../../components/Modifier";
 import Accordion from "../../components/Accordion";
 import RulesHeader from "../../components/RulesHeader";
-import scrollToHash from "../../utils/scrollToHash";
+import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
 
 function SkillRules() {
-  scrollToHash();
+  useScrollToHash();
 
   return (
     <div className="general">

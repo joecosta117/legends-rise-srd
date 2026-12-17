@@ -3,17 +3,17 @@ export const BREAKPOINTS = {
   TABLET: 1023.8,
   DESKTOP: 1439.98,
 };
-  
+
 export function getBreakpoint() {
   const width = window.innerWidth;
 
   if (width <= BREAKPOINTS.MOBILE) {
-    return 'MOBILE';
+    return "MOBILE";
   } else if (width <= BREAKPOINTS.TABLET) {
-    return 'TABLET';
+    return "TABLET";
   } else if (width <= BREAKPOINTS.DESKTOP) {
-    return 'DESKTOP';
+    return "DESKTOP";
   } else {
-    return 'WIDE';
+    return "WIDE";
   }
 }

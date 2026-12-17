@@ -15,7 +15,8 @@ import AberrationMonsters from "./AllMonsters/aberrations";
 import AngelMonsters from "./AllMonsters/angels";
 import FaerieMonsters from "./AllMonsters/faeries";
 import BeastMonsters from "./AllMonsters/beasts";
-import { useState, useEffect, JSX } from "react";
+import { useState, JSX } from "react";
+import useSortedEntries from "../../utils/useSortedEntries";
 import Pagination from "../../components/Pagination";
 import Monster from "../../components/Monster";
 import { Link } from "react-router-dom";
@@ -35,32 +36,37 @@ interface MonsterListProps {
   secondaryMonster?: JSX.Element;
 }
 
+const MonsterList = [
+  ...AberrationMonsters,
+  ...AngelMonsters,
+  ...BeastMonsters,
+  ...ConstructMonsters,
+  ...DragonMonsters,
+  ...DemonMonsters,
+  ...ElementalMonsters,
+  ...FaerieMonsters,
+  ...GiantMonsters,
+  ...HumanoidMonsters,
+  ...MonstrosityMonsters,
+  ...OozeMonsters,
+  ...PlantMonsters,
+  ...UndeadMonsters,
+];
+
 function Monsters() {
-  const MonsterList = [
-    ...AberrationMonsters,
-    ...AngelMonsters,
-    ...BeastMonsters,
-    ...ConstructMonsters,
-    ...DragonMonsters,
-    ...DemonMonsters,
-    ...ElementalMonsters,
-    ...FaerieMonsters,
-    ...GiantMonsters,
-    ...HumanoidMonsters,
-    ...MonstrosityMonsters,
-    ...OozeMonsters,
-    ...PlantMonsters,
-    ...UndeadMonsters,
-  ].sort((a, b) => a.name.localeCompare(b.name));
   const [sortNameOrder, setSortNameOrder] = useState<"asc" | "desc">("asc");
   const [sortTierOrder, setSortTierOrder] = useState<"asc" | "desc" | "">("");
   const [roleFilter, setRoleFilter] = useState("");
   const [tierFilter, setTierFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("");
   const [threatFilter, setThreatFilter] = useState("");
-  const [currentMonsters, setCurrentMonsters] =
-    //@ts-ignore
+  const [filteredMonsters, setFilteredMonsters] =
     useState<MonsterListProps[]>(MonsterList);
+  const currentMonsters = useSortedEntries(
+    filteredMonsters,
+    sortNameOrder,
+    sortTierOrder,
+  );
 
   // Pagination State
   const [currentPage, setCurrentPage] = useState(1);
@@ -131,32 +137,12 @@ function Monsters() {
     { label: "Boss", onClick: handleThreatFilter },
   ];
 
-  // Sort Monsters Logic
-  function sortMonsters() {
-    const sortedMonsters = [...currentMonsters].sort((a, b) =>
-      sortNameOrder === "asc"
-        ? a.name.localeCompare(b.name)
-        : b.name.localeCompare(a.name),
-    );
-    if (sortTierOrder) {
-      sortedMonsters.sort((a, b) =>
-        sortTierOrder === "asc"
-          ? a.tier.localeCompare(b.tier)
-          : b.tier.localeCompare(a.tier),
-      );
-    }
-
-    setCurrentMonsters(sortedMonsters);
-  }
   function handleNameSort() {
     setSortNameOrder(sortNameOrder === "asc" ? "desc" : "asc");
   }
   function handleTierSort() {
     setSortTierOrder(sortTierOrder === "asc" ? "desc" : "asc");
   }
-  useEffect(() => {
-    sortMonsters();
-  }, [sortNameOrder, sortTierOrder]);
 
   // FILTER functions
   function filterMonsters() {
@@ -182,7 +168,7 @@ function Monsters() {
       );
     });
 
-    setCurrentMonsters(newMonsterList);
+    setFilteredMonsters(newMonsterList);
     setSortNameOrder("asc");
     setCurrentPage(1); // Reset to the first page after filtering
   }
@@ -307,6 +293,7 @@ function Monsters() {
                   <span>
                     <b>
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicAtk}
                         alt="attack icon"
@@ -321,6 +308,7 @@ function Monsters() {
                   <span>
                     <b>
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicRangedAtk}
                         alt="attack icon"
@@ -492,8 +480,8 @@ function Monsters() {
         </div>
 
         <Pagination
-          content={currentMonsters}
-          count={20}
+          totalItems={currentMonsters.length}
+          count={monstersPerPage}
           curPage={currentPage}
           setPage={setCurrentPage}
         />

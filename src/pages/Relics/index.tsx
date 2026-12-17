@@ -114,7 +114,6 @@ function Relics() {
             <p className="item__description">
               <i>This shield can be quickly sacrificed to save yourself.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Sacrifice Shield"
               actType="Reaction"
@@ -138,7 +137,6 @@ function Relics() {
                 magic against enemies.
               </i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Vengeful Retaliation"
               actType="Reaction"
@@ -160,7 +158,6 @@ function Relics() {
             <p className="item__description">
               <i>This shield can be animated to protect you or others.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Animate Shield"
               actType="Maneuver"
@@ -182,7 +179,6 @@ function Relics() {
                 This pale armor or clothes is enchanted with necromantic power.
               </i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Ghost Walk"
               actType="Maneuver"
@@ -220,7 +216,6 @@ function Relics() {
             <p className="item__description">
               <i>Runes of hydra imagery cover this armor or clothes.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Hydra Regeneration"
               actType="Maneuver"
@@ -310,7 +305,6 @@ function Relics() {
             <p className="item__description">
               <i>This armor has runes of teleportation.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Dimensional Jaunt"
               actType="Maneuver"
@@ -341,7 +335,6 @@ function Relics() {
             <p className="item__description">
               <i>This rare shield helps the user guard anyone from harm.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Warding Recall"
               actType="Reaction"
@@ -635,7 +628,6 @@ function Relics() {
             <p className="item__description">
               <i>This weapon can be animated to fight for you.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Animate Weapon"
               actType="Maneuver"
@@ -701,7 +693,6 @@ function Relics() {
               </Link>{" "}
               damage per your tier of the attuned damage type.
             </p>
-            <p>You also gain the following ability:</p>
             <AbilityCard
               name="Energy Burst"
               actType="Action"
@@ -791,7 +782,6 @@ function Relics() {
                 defenses.
               </i>
             </p>
-            <p>You also gain the following ability:</p>
             <AbilityCard
               name="Pierce Resistances"
               actType="Reaction"
@@ -1146,7 +1136,6 @@ function Relics() {
             <p className="item__description">
               <i>These boots can briefly enhance one’s speed.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               descriptor="By clicking the boots together, you gain a burst of speed."
               name="Nimble Step"
@@ -1387,7 +1376,6 @@ function Relics() {
                 invisible.
               </i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               descriptor="You throw magical dust into the air to reveal invisible foes."
               name="Revealing Dust"
@@ -1502,7 +1490,6 @@ function Relics() {
             <p className="item__description">
               <i>This golden scarab shields its user.</i>
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               descriptor="The magical scarab wards you from all harm."
               name="Perfect Invulnerability"

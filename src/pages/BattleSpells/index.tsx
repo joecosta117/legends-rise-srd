@@ -43,7 +43,7 @@ function BattleSpells() {
 
   useEffect(() => {
     const hash = getHash();
-    const hashArr = hash.trim().split("-") as Array<String>;
+    const hashArr = hash.trim().split("-");
 
     if (hashArr.length === 1) {
       setSelectedTradition(`${hash} Tradition`);
@@ -56,16 +56,17 @@ function BattleSpells() {
   }, []);
 
   useLayoutEffect(() => {
-    if (selectedSpell) {
-      Object.entries(spellRefs.current).forEach(([key, ref]) => {
-        if (ref && key.includes(selectedSpell.toLowerCase())) {
-          setTimeout(() => {
-            ref.scrollIntoView({ behavior: "smooth", block: "center" });
-            removeHash();
-          }, 500);
-        }
-      });
-    }
+    if (!selectedSpell) return;
+    const panel = Object.entries(spellRefs.current).find(
+      ([title, ref]) => ref && removeParenthesisPart(title) === selectedSpell,
+    )?.[1];
+    if (!panel) return;
+
+    const timer = window.setTimeout(() => {
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      removeHash();
+    }, 500);
+    return () => window.clearTimeout(timer);
   }, [selectedSpell]);
 
   const isOpen = (name: string) => {

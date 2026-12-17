@@ -99,13 +99,6 @@
         background: $reactionorange;
       }
     }
-    .attack-icon {
-      padding-bottom: 0;
-      background-color: $white;
-      border-radius: 50%;
-      width: 15px;
-      vertical-align: middle;
-    }
   }
 
   .traits-section {
@@ -114,4 +107,13 @@
       gap: 5px;
     }
   }
+}
+
+// Also used by the monster catalog introduction.
+.attack-icon {
+  padding-bottom: 0;
+  background-color: $white;
+  border-radius: 50%;
+  width: 15px;
+  vertical-align: middle;
 }

@@ -1,3 +1,4 @@
+import "../ClassHeader/index.scss";
 import "./index.scss";
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';

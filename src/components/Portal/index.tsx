@@ -1,4 +1,4 @@
-import { useEffect, ReactNode } from "react";
+import { useEffect, useState, ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 interface PortalProps {
@@ -7,13 +7,14 @@ interface PortalProps {
 
 function Portal({ children }: PortalProps) {
   const portal = document.getElementById("portal-root");
-  const el = document.createElement("div");
+  const [el] = useState(() => document.createElement("div"));
 
-  //@ts-ignore
   useEffect(() => {
     if (portal) {
       portal.appendChild(el);
-      return () => portal.removeChild(el);
+      return () => {
+        portal.removeChild(el);
+      };
     }
   }, [el, portal]);
 

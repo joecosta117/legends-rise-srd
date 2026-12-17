@@ -5,7 +5,7 @@
 }
 
 .archetypes-content {
-  @include page-content();
+  @include class-page-content();
 
   &__tabs {
     display: flex;

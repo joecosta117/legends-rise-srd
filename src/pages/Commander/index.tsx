@@ -121,7 +121,6 @@ function Commander() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -142,9 +141,8 @@ function Commander() {
               </li>
             </ul>
 
-            <h3 className="header">Commanding Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Commanding Attack"
               actType="Action"
               descriptor="As you attack, you urge your ally to seize the moment."
@@ -167,9 +165,8 @@ function Commander() {
               }
             />
 
-            <h3 className="header">Inspiring Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Inspiring Attack"
               actType="Action"
               descriptor="With a rallying strike, you inspire your comrade’s resolve and encourage them to regain their stamina."
@@ -187,9 +184,8 @@ function Commander() {
               }
             />
 
-            <h3 className="header">Quick Aid</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Quick Aid"
               actType="Reaction"
               descriptor="Your encouraging words inspire an ally in their moment of need."
@@ -247,7 +243,6 @@ function Commander() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Strategic Start</h3>
             <p>
               At the start of a combat encounter, you and all allies can{" "}
@@ -307,9 +302,8 @@ function Commander() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <h3 className="header">Debilitate Command</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Debilitate Command"
               actType="Action"
               descriptor="As you attack, you urge your ally to debilitate a foe."
@@ -400,9 +394,8 @@ function Commander() {
               until the end of their first turn.
             </p>
 
-            <h3 className="header">Final Gambit</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Final Gambit"
               actType="Action"
               descriptor="With a rallying cry, you urge your allies to take a heroic stand."

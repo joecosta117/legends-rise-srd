@@ -119,7 +119,6 @@ function Ranger() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <p>You gain the following features at 1st level.</p>
             <h3 className="header">Fighting Style</h3>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
@@ -140,9 +139,8 @@ function Ranger() {
               </li>
             </ul>
 
-            <h3 className="header">Studied Attack</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Studied Attack"
               actType="Action"
               descriptor="You observe your foe's weaknesses as you attack."
@@ -161,9 +159,8 @@ function Ranger() {
               }
             />
 
-            <h3 className="header">Mark Prey</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Mark Prey"
               actType="Maneuver"
               descriptor="You designate an enemy to become the target of your hunt."
@@ -250,7 +247,6 @@ function Ranger() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <p>You gain the following features at 3rd level.</p>
             <h3 className="header">Favored Environment</h3>
             <p>
               You have learned how to adapt to certain environments. Choose one
@@ -440,9 +436,8 @@ function Ranger() {
               . You can take this class talent multiple times.
             </p>
 
-            <h3 className="header">Hunter’s Aim</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Hunter’s Aim"
               actType="Maneuver"
               descriptor="As you discover your prey, you find their weak spot."
@@ -466,9 +461,8 @@ function Ranger() {
               tradition.
             </p>
 
-            <h3 className="header">Spring the Trap</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Spring the Trap"
               actType="Reaction"
               descriptor="When your prey is distracted, you bring them down."
@@ -492,9 +486,8 @@ function Ranger() {
               }
             />
 
-            <h3 className="header">Study Prey</h3>
-            <p>You gain the following ability:</p>
             <AbilityCard
+              featureHeading
               name="Study Prey"
               actType="Maneuver"
               descriptor="As you find your prey, you quickly recall any information to help best defeat them."
@@ -562,10 +555,9 @@ function Ranger() {
             </p>
 
             <h3 className="header">Warden’s Grasp</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> warden subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Warden's Grasp"
               actType="Reaction"
@@ -606,10 +598,9 @@ function Ranger() {
             </p>
 
             <h3 className="header">Undying Companion</h3>
-            <p style={{ marginBottom: 0 }}>
+            <p style={{ marginBottom: 6 }}>
               <b>Requirement:</b> beastheart subclass
             </p>
-            <p>You gain the following ability:</p>
             <AbilityCard
               name="Undying Companion"
               actType="Free"

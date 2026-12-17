@@ -1,3 +1,4 @@
+import "../AbilityCard/index.scss";
 import "./index.scss";
 import React, { JSX } from "react";
 import misfortune from "../../assets/misfortune-icon-v2.png";
@@ -5,7 +6,6 @@ import fortune from "../../assets/fortune-icon-v2.png";
 import basicAtk from "../../assets/monster-strike.png";
 import basicRangedAtk from "../../assets/range-strike.png";
 import { Link } from "react-router-dom";
-// @ts-ignore
 import { BREAKPOINTS } from "../../utils/getBreakpoint";
 
 interface MonsterProps {
@@ -69,8 +69,6 @@ const Monster: React.FC<MonsterProps> = ({
   mount,
   hp,
   evn,
-  //@ts-ignore
-  mgt,
   res,
   pb,
   type,
@@ -182,7 +180,12 @@ const Monster: React.FC<MonsterProps> = ({
           <p>
             {basicMelee && (
               <span>
-                <img className="attack-icon" src={basicAtk} alt="attack icon" />{" "}
+                <img
+                  loading="lazy"
+                  className="attack-icon"
+                  src={basicAtk}
+                  alt="attack icon"
+                />{" "}
                 {basicMelee}
                 {basicRanged && ";"}
               </span>
@@ -190,6 +193,7 @@ const Monster: React.FC<MonsterProps> = ({
             {basicRanged && (
               <span>
                 <img
+                  loading="lazy"
                   className="attack-icon"
                   src={basicRangedAtk}
                   alt="attack icon"
@@ -239,6 +243,7 @@ const Monster: React.FC<MonsterProps> = ({
                   <p>
                     {action.basic && (
                       <img
+                        loading="lazy"
                         className="attack-icon"
                         src={basicAtk}
                         alt="attack icon"

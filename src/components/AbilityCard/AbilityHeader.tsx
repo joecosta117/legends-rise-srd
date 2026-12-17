@@ -24,11 +24,17 @@ const icons = new Map<string, LucideIcon>([
 
 interface HeaderProps {
   name?: string;
+  featureHeading?: boolean;
   actType?: string;
   expanded?: boolean;
 }
 
-export function AbilityHeader({ name, actType, expanded }: HeaderProps) {
+export function AbilityHeader({
+  name,
+  actType,
+  expanded,
+  featureHeading,
+}: HeaderProps) {
   const label = actType === "Free" ? "Free Action" : actType;
   const Icon = label && icons.get(label);
   const Chevron = expanded ? ChevronUp : ChevronDown;
@@ -38,7 +44,13 @@ export function AbilityHeader({ name, actType, expanded }: HeaderProps) {
 
   return (
     <span className="power-header">
-      <span className="power-header__name">{title}</span>
+      <span
+        className="power-header__name"
+        role={featureHeading ? "heading" : undefined}
+        aria-level={featureHeading ? 3 : undefined}
+      >
+        {title}
+      </span>
       {label && (
         <span className="power-header__type">
           {Icon && <Icon size={16} aria-hidden="true" />}
