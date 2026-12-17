@@ -17,7 +17,11 @@ class PageErrorBoundary extends Component<PropsWithChildren> {
             This page couldn’t load. Check your connection or reload to get the
             latest version.
           </p>
-          <button type="button" onClick={() => window.location.reload()}>
+          <button
+            className="button button--primary"
+            type="button"
+            onClick={() => window.location.reload()}
+          >
             Reload page
           </button>
         </div>

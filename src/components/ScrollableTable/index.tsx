@@ -3,15 +3,22 @@ import "./index.scss";
 
 interface ScrollableTableProps {
   label: string;
+  className?: string;
   children: ReactNode;
 }
 
 export default function ScrollableTable({
   label,
+  className,
   children,
 }: ScrollableTableProps) {
   return (
-    <div className="table-scroll" role="region" aria-label={label} tabIndex={0}>
+    <div
+      className={className ? `table-scroll ${className}` : "table-scroll"}
+      role="region"
+      aria-label={label}
+      tabIndex={0}
+    >
       <table>{children}</table>
     </div>
   );

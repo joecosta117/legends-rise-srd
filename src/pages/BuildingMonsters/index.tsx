@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import Modifier from "../../components/Modifier";
 import "./index.scss";
 import { Link } from "react-router-dom";
@@ -110,7 +111,7 @@ function BuildingMonsters() {
           determines their base hit points, defenses, proficiency bonus, and
           average damage.
         </p>
-        <table>
+        <ScrollableTable label="Monster tiers" className="threat-stats">
           <thead>
             <tr>
               <th>Tier</th>
@@ -143,7 +144,7 @@ function BuildingMonsters() {
               <td>melee 9/18, range 6/15, multi 3/9</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h4 className="header" style={{ marginTop: "20px" }}>
           Defenses
         </h4>
@@ -197,7 +198,7 @@ function BuildingMonsters() {
           determine your monster's threat level. The monster's threat level
           affects their hit points, damage, and other factors.
         </p>
-        <table>
+        <ScrollableTable label="Threat levels" className="threat-stats">
           <thead>
             <tr>
               <th>Threat</th>
@@ -238,7 +239,7 @@ function BuildingMonsters() {
               <td>Two turns per round, boss resilience, and boss actions</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h4 className="header">Minions</h4>
         <p>
           Minions generally don't have recharge abilities or multi-target
@@ -298,7 +299,7 @@ function BuildingMonsters() {
           Now that you determined your monster's tier and threat level, decide
           your monster's role. The monster's role affects their statistics.
         </p>
-        <table>
+        <ScrollableTable label="Monster roles" className="threat-stats">
           <thead>
             <tr>
               <th>Role</th>
@@ -345,7 +346,7 @@ function BuildingMonsters() {
               <td>+2 to Guard</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <p>
           Besides monster statistics, here are some general guidelines for the
           different roles:
@@ -651,7 +652,7 @@ function BuildingMonsters() {
           the tier matches the same tier as your heroes. A hazard's tier
           determines their proficiency bonus and damage.
         </p>
-        <table>
+        <ScrollableTable label="Hazard tiers">
           <thead>
             <tr>
               <th>Tier</th>
@@ -680,7 +681,7 @@ function BuildingMonsters() {
               <td>melee 9, range 6, multi 3</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h4 className="header" style={{ marginTop: "20px" }}>
           Consequences
         </h4>

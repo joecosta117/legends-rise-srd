@@ -1,72 +1,28 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import Modifier from "../../components/Modifier";
 
 function Druid() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="druid">
       <div className="druid-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Druid Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Druid Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Druid Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Druid" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Druid</h1>
             <p>
@@ -240,11 +196,217 @@ function Druid() {
               choice. At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion
+              title="Elementalist"
+              subtitle="Master of the Elements"
+            >
+              <p>You are one with the elemental realms.</p>
+              <h5>Elemental Attunement</h5>
+              <p>
+                Attune to an elemental realm. You gain a utility benefit
+                depending on the chosen realm, and when you deal damage of the
+                realm’s associated damage type, you deal additional damage equal
+                to your tier. You can change your realm attunement after a{" "}
+                <Link className="internal-link" to="/rules/adventuring#resting">
+                  safe rest
+                </Link>
+                .
+              </p>
+              <h6>Elementalist Table</h6>
+              <ScrollableTable label="Elementalist">
+                <thead>
+                  <tr>
+                    <th>Realm</th>
+                    <th>Benefit</th>
+                    <th>Damage</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Air</td>
+                    <td>
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#resistances-and-weaknesses"
+                      >
+                        resistance
+                      </Link>{" "}
+                      to lightning damage
+                    </td>
+                    <td>lightning</td>
+                  </tr>
+                  <tr>
+                    <td>Earth</td>
+                    <td>
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#resistances-and-weaknesses"
+                      >
+                        resistance
+                      </Link>{" "}
+                      to physical damage
+                    </td>
+                    <td>physical</td>
+                  </tr>
+                  <tr>
+                    <td>Fire</td>
+                    <td>
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#resistances-and-weaknesses"
+                      >
+                        resistance
+                      </Link>{" "}
+                      to fire damage
+                    </td>
+                    <td>fire</td>
+                  </tr>
+                  <tr>
+                    <td>Ice</td>
+                    <td>
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#resistances-and-weaknesses"
+                      >
+                        resistance
+                      </Link>{" "}
+                      to cold damage
+                    </td>
+                    <td>cold</td>
+                  </tr>
+                  <tr>
+                    <td>Water</td>
+                    <td>
+                      breathe underwater and swim speed equal to your land speed
+                    </td>
+                    <td>physical</td>
+                  </tr>
+                </tbody>
+              </ScrollableTable>
+            </SubclassAccordion>
+            <SubclassAccordion title="Shaman" subtitle="Caller of Wild Spirits">
+              <p>You call upon animal spirits to aid you.</p>
+              <AbilityCard
+                featureHeading={5}
+                name="Call Spirit Animal"
+                actType="Action"
+                descriptor="You summon a primal spirit: the sturdy bear, wise owl, and hungry wolf."
+                frequency="At-will"
+                keywords="Magical, Range"
+                duration="Focus until scene ends"
+                target="1 zone within 2 zones"
+                effect={
+                  <span>
+                    <span>
+                      Summon a spirit that gives you and allies in the targeted
+                      zone one of the following:
+                    </span>
+                    <ul>
+                      <li>
+                        <span>
+                          <i>Bear:</i>{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#temporary-hit-points"
+                          >
+                            Temporary hit points
+                          </Link>{" "}
+                          equal to your tier (scene ends), and again when you
+                          focus on this ability
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <i>Owl:</i> <Modifier type="f" count="1" /> to{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#overcome"
+                          >
+                            overcome rolls
+                          </Link>
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <i>Wolf:</i> <Modifier type="f" count="1" /> to{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#attack-roll"
+                          >
+                            attack rolls
+                          </Link>{" "}
+                          against{" "}
+                          <Link
+                            className="internal-link"
+                            to="/conditions#vulnerable"
+                          >
+                            vulnerable
+                          </Link>{" "}
+                          creatures
+                        </span>
+                      </li>
+                    </ul>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Shifter" subtitle="Primal Shapeshifter">
+              <p>
+                You worship the primal spirits, and call upon them to transform
+                into a terrifying beast.
+              </p>
+              <AbilityCard
+                featureHeading={5}
+                name="Primal Form"
+                actType="Maneuver"
+                descriptor="You transform into a powerful animal."
+                frequency="At-will"
+                keywords="Magical, Shapeshift"
+                duration="Scene ends"
+                effect={
+                  <span>
+                    <span>
+                      Spend mana equal to your tier to transform your body into
+                      a medium sized animal of your choice. While in this form,
+                      you gain:
+                    </span>
+                    <ul>
+                      <li>
+                        <span>
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#temporary-hit-points"
+                          >
+                            Temporary hit points
+                          </Link>{" "}
+                          equal to half your <ToolTip preset="shakenVal" />
+                        </span>
+                      </li>
+                      <li>
+                        <span>Your Guard increases by +2</span>
+                      </li>
+                      <li>
+                        <span>
+                          Natural melee weapons deal 3 physical damage.
+                        </span>
+                      </li>
+                    </ul>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Druid Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -274,207 +436,7 @@ function Druid() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Druid Subclasses</h1>
-            <p>These are the subclass choices for the druid.</p>
-            <h2>Elementalist</h2>
-            <p>You are one with the elemental realms.</p>
-            <h3 className="header">Elemental Attunement (1st-Level Feature)</h3>
-            <p>
-              Attune to an elemental realm. You gain a utility benefit depending
-              on the chosen realm, and when you deal damage of the realm’s
-              associated damage type, you deal additional damage equal to your
-              tier. You can change your realm attunement after a{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              .
-            </p>
-            <h4>Elementalist Table</h4>
-            <table>
-              <thead>
-                <tr>
-                  <th>Realm</th>
-                  <th>Benefit</th>
-                  <th>Damage</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Air</td>
-                  <td>
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#resistances-and-weaknesses"
-                    >
-                      resistance
-                    </Link>{" "}
-                    to lightning damage
-                  </td>
-                  <td>lightning</td>
-                </tr>
-                <tr>
-                  <td>Earth</td>
-                  <td>
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#resistances-and-weaknesses"
-                    >
-                      resistance
-                    </Link>{" "}
-                    to physical damage
-                  </td>
-                  <td>physical</td>
-                </tr>
-                <tr>
-                  <td>Fire</td>
-                  <td>
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#resistances-and-weaknesses"
-                    >
-                      resistance
-                    </Link>{" "}
-                    to fire damage
-                  </td>
-                  <td>fire</td>
-                </tr>
-                <tr>
-                  <td>Ice</td>
-                  <td>
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#resistances-and-weaknesses"
-                    >
-                      resistance
-                    </Link>{" "}
-                    to cold damage
-                  </td>
-                  <td>cold</td>
-                </tr>
-                <tr>
-                  <td>Water</td>
-                  <td>
-                    breathe underwater and swim speed equal to your land speed
-                  </td>
-                  <td>physical</td>
-                </tr>
-              </tbody>
-            </table>
-
-            <h2>Shaman</h2>
-            <p>You call upon animal spirits to aid you.</p>
-            <h3 className="header">Call Spirit Animal (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Call Spirit Animal"
-              actType="Action"
-              descriptor="You summon a primal spirit: the sturdy bear, wise owl, and hungry wolf."
-              frequency="At-will"
-              keywords="Magical, Range"
-              duration="Focus until scene ends"
-              target="1 zone within 2 zones"
-              effect={
-                <span>
-                  <span>
-                    Summon a spirit that gives you and allies in the targeted
-                    zone one of the following:
-                  </span>
-                  <ul>
-                    <li>
-                      <span>
-                        <i>Bear:</i>{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#temporary-hit-points"
-                        >
-                          Temporary hit points
-                        </Link>{" "}
-                        equal to your tier (scene ends), and again when you
-                        focus on this ability
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <i>Owl:</i> <Modifier type="f" count="1" /> to{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#overcome"
-                        >
-                          overcome rolls
-                        </Link>
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <i>Wolf:</i> <Modifier type="f" count="1" /> to{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#attack-roll"
-                        >
-                          attack rolls
-                        </Link>{" "}
-                        against{" "}
-                        <Link
-                          className="internal-link"
-                          to="/conditions#vulnerable"
-                        >
-                          vulnerable
-                        </Link>{" "}
-                        creatures
-                      </span>
-                    </li>
-                  </ul>
-                </span>
-              }
-            />
-
-            <h2>Shifter</h2>
-            <p>
-              You worship the primal spirits, and call upon them to transform
-              into a terrifying beast.
-            </p>
-            <h3 className="header">Primal Form (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Primal Form"
-              actType="Maneuver"
-              descriptor="You transform into a powerful animal."
-              frequency="At-will"
-              keywords="Magical, Shapeshift"
-              duration="Scene ends"
-              effect={
-                <span>
-                  <span>
-                    Spend mana equal to your tier to transform your body into a
-                    medium sized animal of your choice. While in this form, you
-                    gain:
-                  </span>
-                  <ul>
-                    <li>
-                      <span>
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#temporary-hit-points"
-                        >
-                          Temporary hit points
-                        </Link>{" "}
-                        equal to half your <ToolTip preset="shakenVal" />
-                      </span>
-                    </li>
-                    <li>
-                      <span>Your Guard increases by +2</span>
-                    </li>
-                    <li>
-                      <span>Natural melee weapons deal 3 physical damage.</span>
-                    </li>
-                  </ul>
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Druid Class Talents</h1>
             <p>
@@ -655,14 +617,7 @@ function Druid() {
                         >
                           Strike
                         </Link>{" "}
-                        or{" "}
-                        <Link
-                          className="internal-link"
-                          to="/combat-abilities#spellcast"
-                        >
-                          spellcast
-                        </Link>{" "}
-                        a tier 0 battle spell as a free action
+                        or cast a tier 0 battle spell as a free action
                       </span>
                     </li>
                   </ul>
@@ -690,8 +645,8 @@ function Druid() {
 
             <TalentAccordion title="Nature's Respite">
               <p>
-                Allies benefit from your nature’s ally feature regardless of which
-                zone they occupy.
+                Allies benefit from your nature’s ally feature regardless of
+                which zone they occupy.
               </p>
             </TalentAccordion>
 

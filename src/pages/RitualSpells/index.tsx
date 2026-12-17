@@ -58,8 +58,8 @@ function RitualSpells() {
           cost gold in order to produce powerful and lasting magical effects.
           Like battle spells, ritual spells are ranked by tier.
         </p>
-        <button className="link-button" onClick={handleRules}>
-          MAGIC RULES
+        <button className="button button--secondary" onClick={handleRules}>
+          Magic Rules
         </button>
 
         <div id="tier3">

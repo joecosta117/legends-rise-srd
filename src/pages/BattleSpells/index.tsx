@@ -119,10 +119,10 @@ function BattleSpells() {
         </p>
         <button
           style={{ marginBottom: "25px" }}
-          className="link-button"
+          className="button button--secondary"
           onClick={handleRules}
         >
-          MAGIC RULES
+          Magic Rules
         </button>
         <Dropdown
           selected={selectedTradition}

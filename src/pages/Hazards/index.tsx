@@ -1,5 +1,7 @@
+import { Filter, RotateCcw } from "lucide-react";
 import "./index.scss";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import Dropdown from "../../components/Dropdown";
 import { useState, JSX } from "react";
 import useSortedEntries from "../../utils/useSortedEntries";
@@ -100,7 +102,7 @@ function Hazards() {
           as hazards are best alongside regular monsters.
         </p>
 
-        <Accordion
+        <InfoAccordion
           title="Reading Hazard Entries"
           content={
             <div>
@@ -185,37 +187,40 @@ function Hazards() {
 
         <div className="filters">
           <div className="filters__section">
-            <div className="filters__section__title">Tier</div>
             <Dropdown
+              label="Tier"
               items={tierDropdownItems}
-              startLabel="–"
+              startLabel="All"
               type="tier"
               selected={tierFilter}
             />
           </div>
           <div className="filters__section">
-            <div className="filters__section__title">Threat</div>
             <Dropdown
+              label="Threat"
               items={threatDropdownItems}
-              startLabel="–"
+              startLabel="All"
               type="threat"
               selected={threatFilter}
             />
           </div>
 
           <div className="filters__button-container">
-            <button className="filters__button" onClick={filterHazards}>
-              APPLY FITLERS
+            <button className="button button--primary" onClick={filterHazards}>
+              <Filter size={17} aria-hidden="true" /> Apply Filters
             </button>
-            <p className="filters__reset" onClick={resetFilters}>
-              RESET FILTERS
-            </p>
+            <button className="button button--tertiary" onClick={resetFilters}>
+              <RotateCcw size={17} aria-hidden="true" /> Reset Filters
+            </button>
           </div>
         </div>
 
         <div className="monsters-content__monster-section">
           <div className="sorters">
-            <div className="sort" onClick={handleNameSort}>
+            <button
+              className="button button--tertiary"
+              onClick={handleNameSort}
+            >
               Name Sort
               <span
                 className={`sort__arrow${sortNameOrder === "asc" ? "--active" : ""}`}
@@ -227,10 +232,13 @@ function Hazards() {
               >
                 ▼
               </span>
-            </div>
+            </button>
 
             {!tierFilter || tierFilter === "-" ? (
-              <div className="sort" onClick={handleTierSort}>
+              <button
+                className="button button--tertiary"
+                onClick={handleTierSort}
+              >
                 Tier Sort
                 <span
                   className={`sort__arrow${sortTierOrder === "asc" ? "--active" : ""}`}
@@ -242,13 +250,13 @@ function Hazards() {
                 >
                   ▼
                 </span>
-              </div>
+              </button>
             ) : (
-              <div className="sort--disabled">
+              <button className="button button--tertiary" disabled>
                 Tier Sort
                 <span className={`sort__arrow--active`}>▲</span>
                 <span className={`sort__arrow`}>▼</span>
-              </div>
+              </button>
             )}
           </div>
 

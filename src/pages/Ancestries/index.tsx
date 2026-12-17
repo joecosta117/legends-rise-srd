@@ -3,7 +3,7 @@ import fortune from "../../assets/fortune-icon-v2.png";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
 import Dropdown from "../../components/Dropdown";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
@@ -65,7 +65,7 @@ function Ancestries() {
           You can choose from a large list of ancestries, including mixed
           ancestry (combination of two ancestries).
         </p>
-        <Accordion
+        <InfoAccordion
           title="Ancestry List"
           content={
             <div>
@@ -180,7 +180,7 @@ function Ancestries() {
           }
         />
 
-        <Accordion
+        <InfoAccordion
           title="Mixed Ancestry"
           content={
             <div>

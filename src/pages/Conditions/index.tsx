@@ -1,10 +1,12 @@
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
-import useScrollToHash from "../../utils/useScrollToHash";
+import useAccordionTarget from "../../utils/useAccordionTarget";
+import PowerAccordion from "../../components/Accordion/PowerAccordion";
+import "../../components/Accordion/choice.scss";
 
 function Conditions() {
-  useScrollToHash();
+  const { target, key } = useAccordionTarget();
 
   const conditionContent = [
     // {
@@ -146,10 +148,15 @@ function Conditions() {
           determined by the effect that imposed the condition.
         </p>
         {conditionContent.map(({ title, content, id }) => (
-          <div id={id}>
-            <h2 style={{ marginTop: "0" }}>{title}</h2>
-            {content}
-          </div>
+          <PowerAccordion
+            key={key + id}
+            id={id}
+            variant="style"
+            stacked
+            open={target === id}
+            title={title}
+            content={<div className="choice-body">{content}</div>}
+          />
         ))}
       </div>
     </div>

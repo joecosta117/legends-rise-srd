@@ -16,7 +16,7 @@ function OtherGoods() {
           without spending gold. All other goods unless magical or made out of
           special material are item tier 1.
         </p>
-        <ScrollableTable label="Other goods">
+        <ScrollableTable label="Other goods" className="goods">
           <thead>
             <tr>
               <th>Item</th>

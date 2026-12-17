@@ -1,5 +1,5 @@
 import "./index.scss";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 // import Modifier from "../../components/Modifier";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -287,7 +287,7 @@ function HeroCreationSteps() {
           editing from there. You will build a hero using the following steps.
         </p>
         <button
-          className="link-button"
+          className="button button--primary"
           onClick={() =>
             window.open(
               "https://docs.google.com/spreadsheets/d/10AUYI0NB5eaLV8NIlhpq8890wbQaZaupdt8BCWV14Uc/edit?usp=sharing",
@@ -295,7 +295,7 @@ function HeroCreationSteps() {
             )
           }
         >
-          CHARACTER SHEET
+          Character Sheet
         </button>
 
         <h2>Step 1: Choose an Ancestry</h2>
@@ -304,10 +304,10 @@ function HeroCreationSteps() {
           humans or elves. Ancestries grant your hero special powers.
         </p>
         <button
-          className="link-button"
+          className="button button--secondary"
           onClick={() => handleLink("ancestries")}
         >
-          ANCESTRIES LIST
+          Ancestries List
         </button>
         <h2>Step 2: Choose a Class and Subclass</h2>
         <p>
@@ -323,8 +323,8 @@ function HeroCreationSteps() {
           talents. Follow the 1st-level instructions on your chosen class's
           page.
         </p>
-        <button className="link-button" onClick={() => handleLink("classes")}>
-          CLASSES LIST
+        <button className="button button--secondary" onClick={() => handleLink("classes")}>
+          Classes List
         </button>
 
         <h2>Step 3: Choose Experiences</h2>
@@ -341,13 +341,13 @@ function HeroCreationSteps() {
           this experience to add their proficiency bonus on their skill roll to
           track a dragon in the forest.
         </p>
-        <Accordion title="Creating Your Experiences" content={backgroundInfo} />
+        <InfoAccordion title="Creating Your Experiences" content={backgroundInfo} />
         <button
           style={{ marginBottom: "16px" }}
-          className="link-button"
+          className="button button--secondary"
           onClick={() => handleLink("rules/skills")}
         >
-          SKILL RULES
+          Skill Rules
         </button>
 
         {/* <h3 className="header">Invoking Knacks</h3>
@@ -371,11 +371,11 @@ function HeroCreationSteps() {
           weapons.
         </p>
         <div className="two-buttons">
-          <button className="link-button" onClick={() => handleLink("armor")}>
-            ARMOR LIST
+          <button className="button button--secondary" onClick={() => handleLink("armor")}>
+            Armor List
           </button>
-          <button className="link-button" onClick={() => handleLink("weapons")}>
-            WEAPONS LIST
+          <button className="button button--secondary" onClick={() => handleLink("weapons")}>
+            Weapons List
           </button>
         </div>
 

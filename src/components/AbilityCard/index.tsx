@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 interface AbilityCardProps {
   name?: string;
   /** The card title serves as the feature's level-three heading. */
-  featureHeading?: boolean;
+  featureHeading?: true | 5;
   actType?: string;
   accordion?: boolean;
   descriptor: string;
@@ -32,17 +32,7 @@ interface AbilityCardProps {
   effectTiers?: boolean;
 }
 
-function AbilityCard(props: AbilityCardProps) {
-  return <CardContent {...props} />;
-}
-
-// Combat actions share the mechanics but retain their original accordion layout.
-export function CombatAbilityCard(props: AbilityCardProps) {
-  return <CardContent {...props} combat />;
-}
-
-function CardContent({
-  combat,
+function AbilityCard({
   name,
   featureHeading,
   effectTiers,
@@ -64,7 +54,7 @@ function CardContent({
   failure,
   effect,
   requirement,
-}: AbilityCardProps & { combat?: boolean }) {
+}: AbilityCardProps) {
   const transformEffect = (effect: string) => {
     const fortuneRegex = /(\+?\d*)\s*(fortune)/gi;
     const misfortuneRegex = /(\+?\d*)\s*(misfortune)/gi;
@@ -103,7 +93,7 @@ function CardContent({
       .map((term) => term.trim())
       .filter(Boolean) ?? [];
   const isEscalation = (term: string) => term.toLowerCase() === "escalation";
-  const escalation = !combat && terms.some(isEscalation);
+  const escalation = terms.some(isEscalation);
   const ordinary = escalation
     ? terms.filter((term) => !isEscalation(term)).join(", ")
     : keywords;
@@ -119,11 +109,7 @@ function CardContent({
     if (!value) return null;
     return (
       <div>
-        <b data-outcome={label}>
-          {combat && "• "}
-          {label}:
-        </b>{" "}
-        {formatted(value)}
+        <b data-outcome={label}>{label}:</b> {formatted(value)}
       </div>
     );
   }
@@ -139,9 +125,8 @@ function CardContent({
     </>
   );
 
-  const Metadata = combat ? "p" : "div";
   const metadata = (frequency || ordinary) && (
-    <Metadata className={combat ? "ability__top" : "power-card__meta"}>
+    <div className="power-card__meta">
       {frequency && (
         <Link
           className="internal-link power-frequency"
@@ -151,7 +136,6 @@ function CardContent({
           {frequency}
         </Link>
       )}
-      {combat && frequency && ordinary && " | "}
       {ordinary && (
         <Link
           className="internal-link power-keywords"
@@ -160,14 +144,12 @@ function CardContent({
           {ordinary}
         </Link>
       )}
-    </Metadata>
+    </div>
   );
 
   return (
     <div
-      className={
-        combat ? "ability" : accordion ? "power-card" : "power-frame power-card"
-      }
+      className={accordion ? "power-card" : "power-frame power-card"}
       data-type={actType}
       data-is-accordion={accordion}
     >
@@ -178,16 +160,9 @@ function CardContent({
           featureHeading={featureHeading}
         />
       )}
-      <div
-        className={combat ? "ability__details combat-card" : "power-card__body"}
-      >
-        {!combat && metadata}
-        <p
-          className={combat ? "ability__descriptor" : "power-card__descriptor"}
-        >
-          {descriptor}
-        </p>
-        {combat && metadata}
+      <div className="power-card__body">
+        {metadata}
+        <p className="power-card__descriptor">{descriptor}</p>
         {cast && (
           <div>
             <b>Cast:</b> {cast}

@@ -3,69 +3,24 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 
 function Arcanist() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="arcanist">
       <div className="arcanist-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Arcanist Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Arcanist Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Arcanist Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Arcanist" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Arcanist</h1>
             <p>
@@ -205,11 +160,117 @@ function Arcanist() {
               1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Wizard" subtitle="Scholar of the Arcane">
+              <p>
+                Wizards take a studious approach in learning all forms of magic.
+              </p>
+              <AbilityCard
+                featureHeading={5}
+                name="Studious Spell"
+                actType="Reaction"
+                descriptor="You analyze your surroundings as you unleash your magic."
+                frequency="At-will"
+                trigger="You cast a battle spell"
+                effect={
+                  <span>
+                    <Link
+                      className="internal-link"
+                      to="/combat-abilities#study"
+                    >
+                      study
+                    </Link>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Sorcerer"
+              subtitle="Living Conduit of Magic"
+            >
+              <p>
+                Sorcerers imbue their bodies with arcane energy, becoming one
+                with magic. Some are born this way, while others achieve this
+                state through dangerous magical experiments.
+              </p>
+              <AbilityCard
+                featureHeading={5}
+                name="Unleash Arcane"
+                actType="Maneuver"
+                descriptor="You enter an unstable state of heightened magic that leaves your physical body exposed"
+                frequency="At-will"
+                keywords="Magical"
+                duration="Scene ends"
+                effect={
+                  <span>
+                    <span>You gain the following:</span>
+                    <ul>
+                      <li>
+                        <span>
+                          <Modifier type="f" count="1" /> to{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#attack-roll"
+                          >
+                            attack rolls
+                          </Link>{" "}
+                          with magical abilities
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#resistances-and-weaknesses"
+                          >
+                            Resistance
+                          </Link>{" "}
+                          to arcane damage
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          You are{" "}
+                          <Link
+                            className="internal-link"
+                            to="/conditions#vulnerable"
+                          >
+                            vulnerable
+                          </Link>
+                        </span>
+                      </li>
+                    </ul>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Warmage" subtitle="Arcane Battlemage">
+              <p>
+                You specialize in casting from the frontlines of battle, using
+                magic to bolster your defenses and destruction.
+              </p>
+              <h5>War Magic</h5>
+              <p>
+                While wearing mystic robes, you gain +1 to Guard. Also, when you
+                deal damage on an{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                with a magical ability, you deal additional damage equal to your
+                tier.
+              </p>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Arcanist Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -243,106 +304,7 @@ function Arcanist() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Arcanist Subclasses</h1>
-            <p>These are the subclass choices for the arcanist.</p>
-            <h2>Wizard</h2>
-            <p>
-              Wizards take a studious approach in learning all forms of magic.
-            </p>
-            <h3 className="header">Studious Spell (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Studious Spell"
-              actType="Reaction"
-              descriptor="You analyze your surroundings as you unleash your magic."
-              frequency="At-will"
-              trigger="You cast a battle spell"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#study">
-                    study
-                  </Link>
-                </span>
-              }
-            />
-
-            <h2>Sorcerer</h2>
-            <p>
-              Sorcerers imbue their bodies with arcane energy, becoming one with
-              magic. Some are born this way, while others achieve this state
-              through dangerous magical experiments.
-            </p>
-            <h3 className="header">Unleash Arcane (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Unleash Arcane"
-              actType="Maneuver"
-              descriptor="You enter an unstable state of heightened magic that leaves your physical body exposed"
-              frequency="At-will"
-              keywords="Magical"
-              duration="Scene ends"
-              effect={
-                <span>
-                  <span>You gain the following:</span>
-                  <ul>
-                    <li>
-                      <span>
-                        <Modifier type="f" count="1" /> to{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#attack-roll"
-                        >
-                          attack rolls
-                        </Link>{" "}
-                        with magical abilities
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#resistances-and-weaknesses"
-                        >
-                          Resistance
-                        </Link>{" "}
-                        to arcane damage
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        You are{" "}
-                        <Link
-                          className="internal-link"
-                          to="/conditions#vulnerable"
-                        >
-                          vulnerable
-                        </Link>
-                      </span>
-                    </li>
-                  </ul>
-                </span>
-              }
-            />
-
-            <h2>Warmage</h2>
-            <p>
-              You specialize in casting from the frontlines of battle, using
-              magic to bolster your defenses and destruction.
-            </p>
-            <h3 className="header">War Magic (1st-Level Feature)</h3>
-            <p>
-              While wearing mystic robes, you gain +1 to Guard. Also, when you
-              deal damage on an{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              with a magical ability, you deal additional damage equal to your
-              tier.
-            </p>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Arcanist Class Talents</h1>
             <p>

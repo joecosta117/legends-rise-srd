@@ -3,90 +3,29 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
 
 function Magesmith() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-  const [isUpgrades, setUpgrades] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-      setUpgrades(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-      setUpgrades(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-      setUpgrades(false);
-    }
-  };
-
-  const toggleUpgrades = () => {
-    if (!isUpgrades) {
-      setUpgrades(true);
-      setTalents(false);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="magesmith">
       <div className="magesmith-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Magesmith Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Magesmith Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Magesmith Talents
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleUpgrades}
-            className="tab-items__tab"
-            data-selected={isUpgrades}
-          >
-            Magesmith Upgrades
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs
+          reference="Magesmith Upgrades"
+          name="Magesmith"
+          section={section}
+          onChange={setSection}
+        />
+        {section === "details" && (
           <div>
             <h1>Magesmith</h1>
             <p>
@@ -222,9 +161,16 @@ function Magesmith() {
             </p>
             <p>
               You start off knowing 4 upgrades and learn an additional upgrade
-              at 5th level and 8th level. Upgrades are listed at the end of this
-              class. If you die, then any upgrades you created fade after
-              several days.
+              at 5th level and 8th level. See{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("reference")}
+              >
+                Magesmith Upgrades
+              </button>
+              . If you die, then any upgrades you created fade after several
+              days.
             </p>
 
             <h3 className="header">Subclass</h3>
@@ -233,11 +179,213 @@ function Magesmith() {
               At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Machinist" subtitle="Arcane Inventor">
+              <p>
+                You create arcane machines that blast your foes or protect your
+                allies.
+              </p>
+              <AbilityCard
+                featureHeading={5}
+                name="Arcane Turret"
+                actType="Action"
+                descriptor="You quickly assemble a magical cannon that scurries away and becomes activated."
+                frequency="At-will"
+                duration="Scene ends"
+                keywords="Magical, Summon"
+                effect={
+                  <span>
+                    <span>
+                      You create a turret within 1 zone of you with defenses
+                      equal to your own and with 1 hit point. When you command
+                      your turret, it can only{" "}
+                      <Link
+                        className="internal-link"
+                        to="/combat-abilities#move"
+                      >
+                        move
+                      </Link>{" "}
+                      or use one of the below actions:
+                    </span>
+                    <ul>
+                      <li>
+                        <span>
+                          <i>Fire:</i> The turret’s zone becomes a{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#zone-types"
+                          >
+                            dangerous zone
+                          </Link>{" "}
+                          (1 arcane damage per your tier) only for enemies until
+                          the start of your next turn.
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <i>Magnify:</i> The turret’s zone becomes a{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#zone-types"
+                          >
+                            difficult zone
+                          </Link>{" "}
+                          only for enemies until the start of your next turn.
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <i>Shield:</i> All creatures of your choice within the
+                          turret’s zone, except the turret, gain temporary hit
+                          points equal to your tier (scene ends).
+                        </span>
+                      </li>
+                    </ul>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Magemech" subtitle="Armored Artificer">
+              <p>
+                You have created a magical suit of armor that encases your body
+                in premier protection.{" "}
+              </p>
+              <h5>Mech Suit</h5>
+              <p>
+                You design a mech suit that only you can wear, which takes an
+                action to equip on or off. Choose the type of suit you’ve
+                created:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Stalker:</b> This model counts as light armor. While
+                    wearing the stalker mech, you gain the following ability:
+                  </span>
+                </li>
+                <AbilityCard
+                  name="Stalker Mode"
+                  actType="Maneuver"
+                  descriptor="Your mech suit blurs your form, cloaking you from your foes."
+                  frequency="At-will"
+                  keywords="Magical"
+                  effect={
+                    <span>
+                      You become{" "}
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#stealth"
+                      >
+                        invisible
+                      </Link>{" "}
+                      (next turn ends). This invisibility ends early if you use
+                      a hostile ability.
+                    </span>
+                  }
+                />
+                <li>
+                  <span>
+                    <b>Vanguard:</b> This model counts as heavy armor, and you
+                    are trained in it despite not being trained in normal heavy
+                    armor. While wearing the vanguard mech, you gain the
+                    following ability:
+                  </span>
+                </li>
+                <AbilityCard
+                  name="Vanguard Challenge"
+                  actType="Maneuver"
+                  descriptor="You unleash a pulse of energy that shields your mech suit while drawing a foe’s attention."
+                  frequency="At-will"
+                  keywords="Magical"
+                  effect={
+                    <span>
+                      You gain 1 temporary hit point per your tier (scene ends)
+                      and you can{" "}
+                      <Link
+                        className="internal-link"
+                        to="/combat-abilities#taunt"
+                      >
+                        taunt
+                      </Link>
+                    </span>
+                  }
+                />
+              </ul>
+            </SubclassAccordion>
+            <SubclassAccordion title="Runesmith" subtitle="Weaver of Runes">
+              <p>
+                You have studied the magic of runes, and have learned to apply
+                arcane runes to armor of allies and enemies.
+              </p>
+              <AbilityCard
+                featureHeading={5}
+                name="Etch Rune"
+                actType="Action"
+                descriptor="You trace the outline of a rune in the air, which then appears on an ally or foe."
+                frequency="At-will"
+                duration="Focus until scene ends"
+                target="1 creature within 1 zone"
+                keywords="Magical, Range"
+                effect={
+                  <span>
+                    <span>Choose one of the following effects:</span>
+                    <ul>
+                      <li>
+                        <span>
+                          <i>Destruction:</i> Whenever the target takes damage,
+                          they take additional damage equal to your tier.
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <i>Protection:</i> When you use this ability and when
+                          you focus, the target gains{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#temporary-hit-points"
+                          >
+                            temporary hit points
+                          </Link>{" "}
+                          equal to your proficiency bonus (scene ends).
+                        </span>
+                      </li>
+                      <li>
+                        <span>
+                          <i>Strength:</i> The target gains{" "}
+                          <b>
+                            +1{" "}
+                            <img
+                              className="icon"
+                              src={fortune}
+                              alt="fortune icon"
+                            />
+                          </b>{" "}
+                          to{" "}
+                          <Link
+                            className="internal-link"
+                            to="/rules/combat#attack-roll"
+                          >
+                            attack rolls
+                          </Link>
+                          .
+                        </span>
+                      </li>
+                    </ul>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Magesmith Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -256,201 +404,7 @@ function Magesmith() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Magesmith Subclasses</h1>
-            <p>These are the subclass choices for the magesmith.</p>
-            <h2>Machinist</h2>
-            <p>
-              You create arcane machines that blast your foes or protect your
-              allies.
-            </p>
-            <h3 className="header">Arcane Turret (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Arcane Turret"
-              actType="Action"
-              descriptor="You quickly assemble a magical cannon that scurries away and becomes activated."
-              frequency="At-will"
-              duration="Scene ends"
-              keywords="Magical, Summon"
-              effect={
-                <span>
-                  <span>
-                    You create a turret within 1 zone of you with defenses equal
-                    to your own and with 1 hit point. When you command your
-                    turret, it can only{" "}
-                    <Link className="internal-link" to="/combat-abilities#move">
-                      move
-                    </Link>{" "}
-                    or use one of the below actions:
-                  </span>
-                  <ul>
-                    <li>
-                      <span>
-                        <i>Fire:</i> The turret’s zone becomes a{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#zone-types"
-                        >
-                          dangerous zone
-                        </Link>{" "}
-                        (1 arcane damage per your tier) only for enemies until
-                        the start of your next turn.
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <i>Magnify:</i> The turret’s zone becomes a{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#zone-types"
-                        >
-                          difficult zone
-                        </Link>{" "}
-                        only for enemies until the start of your next turn.
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <i>Shield:</i> All creatures of your choice within the
-                        turret’s zone, except the turret, gain temporary hit
-                        points equal to your tier (scene ends).
-                      </span>
-                    </li>
-                  </ul>
-                </span>
-              }
-            />
-
-            <h2>Magemech</h2>
-            <p>
-              You have created a magical suit of armor that encases your body in
-              premier protection.{" "}
-            </p>
-            <h3 className="header">Mech Suit (1st-Level Feature)</h3>
-            <p>
-              You design a mech suit that only you can wear, which takes an
-              action to equip on or off. Choose the type of suit you’ve created:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Stalker:</b> This model counts as light armor. While
-                  wearing the stalker mech, you gain the following ability:
-                </span>
-              </li>
-              <AbilityCard
-                name="Stalker Mode"
-                actType="Maneuver"
-                descriptor="Your mech suit blurs your form, cloaking you from your foes."
-                frequency="At-will"
-                keywords="Magical"
-                effect={
-                  <span>
-                    You become{" "}
-                    <Link className="internal-link" to="/rules/combat#stealth">
-                      invisible
-                    </Link>{" "}
-                    (next turn ends). This invisibility ends early if you use a
-                    hostile ability.
-                  </span>
-                }
-              />
-              <li>
-                <span>
-                  <b>Vanguard:</b> This model counts as heavy armor, and you are
-                  trained in it despite not being trained in normal heavy armor.
-                  While wearing the vanguard mech, you gain the following
-                  ability:
-                </span>
-              </li>
-              <AbilityCard
-                name="Vanguard Challenge"
-                actType="Maneuver"
-                descriptor="You unleash a pulse of energy that shields your mech suit while drawing a foe’s attention."
-                frequency="At-will"
-                keywords="Magical"
-                effect={
-                  <span>
-                    You gain 1 temporary hit point per your tier (scene ends)
-                    and you can{" "}
-                    <Link
-                      className="internal-link"
-                      to="/combat-abilities#taunt"
-                    >
-                      taunt
-                    </Link>
-                  </span>
-                }
-              />
-            </ul>
-
-            <h2>Runesmith</h2>
-            <p>
-              You have studied the magic of runes, and have learned to apply
-              arcane runes to armor of allies and enemies.
-            </p>
-            <h3 className="header">Etch Rune (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Etch Rune"
-              actType="Action"
-              descriptor="You trace the outline of a rune in the air, which then appears on an ally or foe."
-              frequency="At-will"
-              duration="Focus until scene ends"
-              target="1 creature within 1 zone"
-              keywords="Magical, Range"
-              effect={
-                <span>
-                  <span>Choose one of the following effects:</span>
-                  <ul>
-                    <li>
-                      <span>
-                        <i>Destruction:</i> Whenever the target takes damage,
-                        they take additional damage equal to your tier.
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <i>Protection:</i> When you use this ability and when
-                        you focus, the target gains{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#temporary-hit-points"
-                        >
-                          temporary hit points
-                        </Link>{" "}
-                        equal to your proficiency bonus (scene ends).
-                      </span>
-                    </li>
-                    <li>
-                      <span>
-                        <i>Strength:</i> The target gains{" "}
-                        <b>
-                          +1{" "}
-                          <img
-                            className="icon"
-                            src={fortune}
-                            alt="fortune icon"
-                          />
-                        </b>{" "}
-                        to{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#attack-roll"
-                        >
-                          attack rolls
-                        </Link>
-                        .
-                      </span>
-                    </li>
-                  </ul>
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Magesmith Class Talents</h1>
             <p>
@@ -472,8 +426,8 @@ function Magesmith() {
                 <Link className="internal-link" to="/battle-spells">
                   magic tradition
                 </Link>{" "}
-                from one listed in magesmith magic. You can take this class talent
-                multiple times.
+                from one listed in magesmith magic. You can take this class
+                talent multiple times.
               </p>
             </TalentAccordion>
 
@@ -626,10 +580,10 @@ function Magesmith() {
             >
               <p>
                 Choose one type of rune. When you use etch rune with your chosen
-                rune, the ability doesn't require focus and lasts until the scene
-                ends. Any effects that occur when you focus instead occur at the
-                start of your turn. You can only have one instance of etch rune
-                without focus active at a time.
+                rune, the ability doesn't require focus and lasts until the
+                scene ends. Any effects that occur when you focus instead occur
+                at the start of your turn. You can only have one instance of
+                etch rune without focus active at a time.
               </p>
             </TalentAccordion>
 
@@ -653,7 +607,7 @@ function Magesmith() {
           </div>
         )}
 
-        {isUpgrades && (
+        {section === "reference" && (
           <div>
             <h1>Magesmith Upgrades</h1>
             <p>
@@ -662,211 +616,238 @@ function Magesmith() {
               you can learn them.
             </p>
 
-            <h2>Aegis Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder’s Guard increases
-              by +1.
-            </p>
+            <TalentAccordion
+              title="Aegis Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder’s Guard
+                increases by +1.
+              </p>
+            </TalentAccordion>
 
-            <h2>Aether Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder’s Spirit
-              increases by +1.
-            </p>
+            <TalentAccordion
+              title="Aether Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder’s Spirit
+                increases by +1.
+              </p>
+            </TalentAccordion>
 
-            <h2>Awareness Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder gains blind
-              vision within 1 zone.
-            </p>
+            <TalentAccordion
+              title="Awareness Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder gains blind
+                vision within 1 zone.
+              </p>
+            </TalentAccordion>
 
-            <h2>Climb Upgrade</h2>
-            <p>
-              While the upgraded item is equipped, the wielder gains a climb
-              speed of 1.
-            </p>
+            <TalentAccordion title="Climb Upgrade">
+              <p>
+                While the upgraded item is equipped, the wielder gains a climb
+                speed of 1.
+              </p>
+            </TalentAccordion>
 
-            <h2>Destruction Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder gains the
-              following ability:
-            </p>
-            <AbilityCard
-              name="Destruction Field"
-              actType="Maneuver"
-              descriptor="You unleash the power of your upgrade for arcane energy to lash out at nearby foes."
-              frequency="At-will"
-              keywords="Aura, Magical"
-              duration="Scene ends"
-              effect={
-                <span>
-                  Your zone becomes a{" "}
-                  <Link className="internal-link" to="/rules/combat#zone-types">
-                    dangerous zone
-                  </Link>{" "}
-                  (1 arcane damage per your tier) only for enemies
-                </span>
-              }
-            />
+            <TalentAccordion
+              title="Destruction Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder gains the
+                following ability:
+              </p>
+              <AbilityCard
+                name="Destruction Field"
+                actType="Maneuver"
+                descriptor="You unleash the power of your upgrade for arcane energy to lash out at nearby foes."
+                frequency="At-will"
+                keywords="Aura, Magical"
+                duration="Scene ends"
+                effect={
+                  <span>
+                    Your zone becomes a{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#zone-types"
+                    >
+                      dangerous zone
+                    </Link>{" "}
+                    (1 arcane damage per your tier) only for enemies
+                  </span>
+                }
+              />
+            </TalentAccordion>
 
-            <h2>Dimensional Upgrade</h2>
-            <p>
-              While the upgraded item is equipped, the wielder can cast the{" "}
-              <Link
-                className="internal-link"
-                to="/battle-spells#teleportation-dimensional-step"
-              >
-                dimensional step
-              </Link>{" "}
-              battle spell once per{" "}
-              <Link className="internal-link" to="/rules/adventuring#scene">
-                scene
-              </Link>{" "}
-              without spending mana, even if they don’t know the spell.
-            </p>
+            <TalentAccordion title="Dimensional Upgrade">
+              <p>
+                While the upgraded item is equipped, the wielder can cast the{" "}
+                <Link
+                  className="internal-link"
+                  to="/battle-spells#teleportation-dimensional-step"
+                >
+                  dimensional step
+                </Link>{" "}
+                battle spell once per{" "}
+                <Link className="internal-link" to="/rules/adventuring#scene">
+                  scene
+                </Link>{" "}
+                without spending mana, even if they don’t know the spell.
+              </p>
+            </TalentAccordion>
 
-            <h2>Elemental Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> only on weapons
-            </p>
-            <p>
-              The weapon's damage type changes to a damage type of your choice.
-            </p>
+            <TalentAccordion
+              title="Elemental Upgrade"
+              prerequisite="Requirement: only on weapons"
+            >
+              <p>
+                The weapon's damage type changes to a damage type of your
+                choice.
+              </p>
+            </TalentAccordion>
 
-            <h2>Explosive Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> only on weapons
-            </p>
-            <p>
-              When a creature gets a critical success on a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with the upgraded weapon, 1d4+1 other enemies within the target’s
-              zone take 1 arcane damage per your tier.
-            </p>
+            <TalentAccordion
+              title="Explosive Upgrade"
+              prerequisite="Requirement: only on weapons"
+            >
+              <p>
+                When a creature gets a critical success on a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with the upgraded weapon, 1d4+1 other enemies within the
+                target’s zone take 1 arcane damage per your tier.
+              </p>
+            </TalentAccordion>
 
-            <h2>Fly Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder gains a fly speed
-              of 1.
-            </p>
+            <TalentAccordion
+              title="Fly Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder gains a fly
+                speed of 1.
+              </p>
+            </TalentAccordion>
 
-            <h2>Fortitude Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder’s maximum hit
-              points increase by double your proficiency bonus.
-            </p>
+            <TalentAccordion
+              title="Fortitude Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder’s maximum hit
+                points increase by double your proficiency bonus.
+              </p>
+            </TalentAccordion>
 
-            <h2>Gravity Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tier 2
-            </p>
-            <p>
-              While the upgraded item is equipped, the wielder gains the
-              following ability:
-            </p>
-            <AbilityCard
-              name="Gravity Field"
-              actType="Maneuver"
-              descriptor="You unleash the power of your upgrade to dampen the gravity around nearby foes."
-              frequency="At-will"
-              keywords="Aura, Magical"
-              duration="Scene ends"
-              effect={
-                <span>
-                  Your zone becomes a{" "}
-                  <Link className="internal-link" to="/rules/combat#zone-types">
-                    difficult zone
-                  </Link>{" "}
-                  only for enemies
-                </span>
-              }
-            />
+            <TalentAccordion
+              title="Gravity Upgrade"
+              prerequisite="Requirement: tier 2"
+            >
+              <p>
+                While the upgraded item is equipped, the wielder gains the
+                following ability:
+              </p>
+              <AbilityCard
+                name="Gravity Field"
+                actType="Maneuver"
+                descriptor="You unleash the power of your upgrade to dampen the gravity around nearby foes."
+                frequency="At-will"
+                keywords="Aura, Magical"
+                duration="Scene ends"
+                effect={
+                  <span>
+                    Your zone becomes a{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#zone-types"
+                    >
+                      difficult zone
+                    </Link>{" "}
+                    only for enemies
+                  </span>
+                }
+              />
+            </TalentAccordion>
 
-            <h2>Keen Upgrade</h2>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> only on weapons
-            </p>
-            <p>
-              When a creature gets a critical success on a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with the upgraded weapon, the target takes 1{" "}
-              <Link className="internal-link" to="/rules/combat#ongoing-damage">
-                ongoing
-              </Link>{" "}
-              physical damage per your tier.
-            </p>
+            <TalentAccordion
+              title="Keen Upgrade"
+              prerequisite="Requirement: only on weapons"
+            >
+              <p>
+                When a creature gets a critical success on a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with the upgraded weapon, the target takes 1{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#ongoing-damage"
+                >
+                  ongoing
+                </Link>{" "}
+                physical damage per your tier.
+              </p>
+            </TalentAccordion>
 
-            <h2>Phase Upgrade</h2>
-            <p>
-              While the upgraded item is equipped, the wielder has{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#special-movement"
-              >
-                phasing
-              </Link>
-              .
-            </p>
+            <TalentAccordion title="Phase Upgrade">
+              <p>
+                While the upgraded item is equipped, the wielder has{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#special-movement"
+                >
+                  phasing
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
 
-            <h2>Resistance Upgrade</h2>
-            <p>
-              Choose one damage type except for physical. While the upgraded
-              item is equipped, the wielder gains{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#resistances-and-weaknesses"
-              >
-                resistance
-              </Link>{" "}
-              to the chosen damage type.
-            </p>
+            <TalentAccordion title="Resistance Upgrade">
+              <p>
+                Choose one damage type except for physical. While the upgraded
+                item is equipped, the wielder gains{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#resistances-and-weaknesses"
+                >
+                  resistance
+                </Link>{" "}
+                to the chosen damage type.
+              </p>
+            </TalentAccordion>
 
-            <h2>Shield Upgrade</h2>
-            <p>
-              While the upgraded item is equipped, the wielder starts any
-              encounter with{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your proficiency bonus (scene ends).
-            </p>
+            <TalentAccordion title="Shield Upgrade">
+              <p>
+                While the upgraded item is equipped, the wielder starts any
+                encounter with{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your proficiency bonus (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h2>Sight Upgrade</h2>
-            <p>
-              While the upgraded item is equipped, the wielder gains night
-              vision.
-            </p>
+            <TalentAccordion title="Sight Upgrade">
+              <p>
+                While the upgraded item is equipped, the wielder gains night
+                vision.
+              </p>
+            </TalentAccordion>
 
-            <h2>Water Upgrade</h2>
-            <p>
-              While the upgraded item is equipped, the wielder gains a swim
-              speed of 1 and can breathe underwater.
-            </p>
+            <TalentAccordion title="Water Upgrade">
+              <p>
+                While the upgraded item is equipped, the wielder gains a swim
+                speed of 1 and can breathe underwater.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

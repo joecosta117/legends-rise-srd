@@ -1,7 +1,7 @@
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { useState } from "react";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
@@ -35,7 +35,7 @@ function Consumables() {
           Potions, scrolls, talismans, and other small trinkets with limited,
           one-time magical effects are all consumables.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Buying and Selling Consumables"
           content={
             <div>
@@ -98,22 +98,22 @@ function Consumables() {
         {isT1 && (
           <div>
             <h2>Tier 1 Consumables</h2>
-            <Accordion
+            <InfoAccordion
               stacked
               title="Holy Water"
               content="This vial of sacred water is deadly to profane enemies. You can use holy water as a thrown ranged weapon that deals 2 holy damage. The holy water is consumed when you Strike with it."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Ointment of Energy"
               content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the ointment's damage type instead of your weapon's normal damage type. A weapon can only have one of these ointments on it at a time."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Climbing"
               content="When this brown potion is drunk, you gain a climb speed of 1 (scene ends)."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Healing"
               content={
@@ -124,7 +124,7 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Mana"
               content={
@@ -135,17 +135,17 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Speed"
               content="This vial of yellow liquid quickens your stride. When you drink this potion, your speed doubles (scene ends)."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Water Breathing"
               content="This vial of watery-green liquid makes you amphibious. When you drink this potion, you can breathe underwater for 1 hour."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Tier 1 Spell Scroll"
               content={
@@ -167,17 +167,17 @@ function Consumables() {
         {isT2 && (
           <div>
             <h2>Tier 2 Consumables</h2>
-            <Accordion
+            <InfoAccordion
               stacked
               title="Greater Holy Water"
               content="This vial of sacred water is deadly to profane enemies. You can use holy water as a thrown ranged weapon that deals 4 holy damage. The holy water is consumed when you Strike with it."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Greater Ointment of Energy"
               content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the ointment's damage type instead of your weapon's normal damage type, and deals 2 additional damage. A weapon can only have one of these ointments on it at a time."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Greater Potion of Healing"
               content={
@@ -188,7 +188,7 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Greater Potion of Mana"
               content={
@@ -199,7 +199,7 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Greater Potion of Speed"
               content={
@@ -210,12 +210,12 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Flight"
               content="When this sky blue potion is drunk, you gain a fly speed of 1 (scene ends)."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Resistance"
               content={
@@ -235,12 +235,12 @@ function Consumables() {
                 </div>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Potion of Water"
               content="When this deep blue potion is drunk, you gain a swim speed of 1 and can breathe underwater (scene ends)."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Tier 2 Spell Scroll"
               content={
@@ -262,7 +262,7 @@ function Consumables() {
         {isT3 && (
           <div>
             <h2>Tier 3 Consumables</h2>
-            <Accordion
+            <InfoAccordion
               stacked
               title="Ritual Scroll"
               content={
@@ -279,17 +279,17 @@ function Consumables() {
                 </div>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Superior Holy Water"
               content="This vial of sacred water is deadly to profane enemies. You can use holy water as a thrown ranged weapon that deals 6 holy damage. The holy water is consumed when you Strike with it."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Superior Ointment of Energy"
               content="This vial of magical oil’s color depends on the type of energy. Each ointment is tied to a specific damage type. As a maneuver, you can coat a weapon with the ointment, which lasts for the scene. While coated, the weapon deals the ointment's damage type instead of your weapon's normal damage type, and deals 3 additional damage. A weapon can only have one of these ointments on it at a time."
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Superior Potion of Healing"
               content={
@@ -300,7 +300,7 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Superior Potion of Mana"
               content={
@@ -311,7 +311,7 @@ function Consumables() {
                 </span>
               }
             />
-            <Accordion
+            <InfoAccordion
               stacked
               title="Tier 3 Spell Scroll"
               content={

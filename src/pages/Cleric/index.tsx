@@ -3,70 +3,25 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import ScrollableTable from "../../components/ScrollableTable";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Cleric() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="cleric">
       <div className="cleric-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Cleric Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Cleric Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Cleric Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Cleric" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Cleric</h1>
             <p>
@@ -289,11 +244,76 @@ function Cleric() {
               At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion
+              title="Shepherd"
+              subtitle="Keeper of the Faithful"
+            >
+              <p>
+                You focus your divine powers to nourish and support the
+                faithful.
+              </p>
+              <h5>Divine Inspiration</h5>
+              <p>
+                When you target an ally with a tier 1+ battle spell, they gain 2{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                per spell tier (scene ends).
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion title="Champion" subtitle="Sacred Warrior">
+              <p>You emphasize martial prowess to serve a higher purpose.</p>
+              <h5>Sacred Armaments</h5>
+              <p>
+                You are trained for battle. You gain the following benefits:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    Your starting hit points increase to 12, and your recoveries
+                    increase to 7.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    You gain training in light armor, shields, and all weapons.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    You gain one armor, one weapon, and either another weapon or
+                    shield from your starting equipment.{" "}
+                  </span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+            <SubclassAccordion title="Invoker" subtitle="Voice of Divine Wrath">
+              <p>You bring down the wrath of your deity upon your foes.</p>
+              <h5>Divine Wrath</h5>
+              <p>
+                When you deal damage on an{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                with a magical ability, you deal additional damage equal to your
+                tier. You also gain the sanctified energy class talent.
+              </p>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Cleric Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -312,65 +332,7 @@ function Cleric() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Cleric Subclasses</h1>
-            <p>These are the subclass choices for the cleric.</p>
-            <h2>Shepherd</h2>
-            <p>
-              You focus your divine powers to nourish and support the faithful.
-            </p>
-            <h3 className="header">Divine Inspiration (1st-Level Feature)</h3>
-            <p>
-              When you target an ally with a tier 1+ battle spell, they gain 2{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              per spell tier (scene ends).
-            </p>
-
-            <h2>Champion</h2>
-            <p>You emphasize martial prowess to serve a higher purpose.</p>
-            <h3 className="header">Sacred Armaments (1st-Level Feature)</h3>
-            <p>You are trained for battle. You gain the following benefits:</p>
-            <ul>
-              <li>
-                <span>
-                  Your starting hit points increase to 12, and your recoveries
-                  increase to 7.
-                </span>
-              </li>
-              <li>
-                <span>
-                  You gain training in light armor, shields, and all weapons.
-                </span>
-              </li>
-              <li>
-                <span>
-                  You gain one armor, one weapon, and either another weapon or
-                  shield from your starting equipment.{" "}
-                </span>
-              </li>
-            </ul>
-
-            <h2>Invoker</h2>
-            <p>You bring down the wrath of your deity upon your foes.</p>
-            <h3 className="header">Divine Wrath (1st-Level Feature)</h3>
-            <p>
-              When you deal damage on an{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              with a magical ability, you deal additional damage equal to your
-              tier. You also gain the sanctified energy class talent.
-            </p>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Cleric Class Talents</h1>
             <p>

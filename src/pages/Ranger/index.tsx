@@ -3,6 +3,11 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
@@ -10,64 +15,14 @@ import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Ranger() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="ranger">
       <div className="ranger-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Ranger Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Ranger Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Ranger Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Ranger" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Ranger</h1>
             <p>
@@ -237,11 +192,109 @@ function Ranger() {
               1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Hunter" subtitle="Monster Slayer">
+              <p>
+                You are a stalker of the wilds, the one that even monsters fear.
+              </p>
+              <h5>Stalker’s Fury</h5>
+              <p>
+                You gain <Modifier type="f" count="1" /> to{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                the target of your mark prey.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion title="Beastheart" subtitle="Animal Friend">
+              <p>
+                You call upon a primordial beast spirit to assist you in your
+                hunt.
+              </p>
+              <h5>Primal Beast</h5>
+              <p>
+                You have formed a connection with a single primal spirit (air,
+                water, or land based animal) in the shape of a beast that
+                accompanies you as your ally.
+              </p>
+              <p>
+                In combat, once per turn, you can use a maneuver to command your
+                primal beast to use an action or maneuver, and it uses your
+                reaction. The primal beast <ToolTip preset="heals" /> equal to
+                its <ToolTip preset="shakenVal" /> when you heal by spending a
+                recovery. When the primal beast is reduced to 0 hit points, it
+                dies, but you can resummon it at full hit points during a short
+                rest by spending a recovery. After a{" "}
+                <Link className="internal-link" to="/rules/adventuring#resting">
+                  safe rest
+                </Link>
+                , you can freely resummon the primal beast and change the type
+                of primal beast.
+              </p>
+              <Monster
+                name="Primal Beast"
+                type="Medium Animal"
+                hp="8 per your tier"
+                evn="10 + PB"
+                // mgt="12 + PB"
+                res="8 + PB"
+                pb="PB"
+                basicMelee="PB physical"
+                speeds="fly 1 (Air only), swim 1 (Water only)"
+                traits={[
+                  {
+                    name: "Aquatic (Water only)",
+                    description:
+                      "The primal beast can breathe only underwater.",
+                  },
+                  {
+                    name: "Pounce (Land only)",
+                    description:
+                      "When the primal beast gets a success on a melee strike, the target is knocked prone.",
+                  },
+                ]}
+                summons
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Warden" subtitle="Protector of the Wilds">
+              <p>
+                Unlike other rangers that stalk their prey, you focus on
+                protecting others from wilderness threats.
+              </p>
+              <h5>Warden Training</h5>
+              <p>You gain the following benefits:</p>
+              <ul>
+                <li>
+                  <span>
+                    Your starting hit points increase to 14, and your recoveries
+                    increase to 8.
+                  </span>
+                </li>
+                <li>
+                  <span>You gain training in heavy armor and shields.</span>
+                </li>
+                <li>
+                  <span>
+                    The target of your mark prey is also{" "}
+                    <Link className="internal-link" to="/conditions#taunted">
+                      taunted
+                    </Link>{" "}
+                    by you.
+                  </span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Ranger Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -324,103 +377,7 @@ function Ranger() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Ranger Subclasses</h1>
-            <p>These are the subclass choices for the ranger.</p>
-            <h2>Hunter</h2>
-            <p>
-              You are a stalker of the wilds, the one that even monsters fear.
-            </p>
-            <h3 className="header">Stalker’s Fury (1st-Level Feature)</h3>
-            <p>
-              You gain <Modifier type="f" count="1" /> to{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              the target of your mark prey.
-            </p>
-
-            <h2>Beastheart</h2>
-            <p>
-              You call upon a primordial beast spirit to assist you in your
-              hunt.
-            </p>
-            <h3 className="header">Primal Beast (1st-Level Feature)</h3>
-            <p>
-              You have formed a connection with a single primal spirit (air,
-              water, or land based animal) in the shape of a beast that
-              accompanies you as your ally.
-            </p>
-            <p>
-              In combat, once per turn, you can use a maneuver to command your
-              primal beast to use an action or maneuver, and it uses your
-              reaction. The primal beast <ToolTip preset="heals" /> equal to its{" "}
-              <ToolTip preset="shakenVal" /> when you heal by spending a
-              recovery. When the primal beast is reduced to 0 hit points, it
-              dies, but you can resummon it at full hit points during a short
-              rest by spending a recovery. After a{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              , you can freely resummon the primal beast and change the type of
-              primal beast.
-            </p>
-            <Monster
-              name="Primal Beast"
-              type="Medium Animal"
-              hp="8 per your tier"
-              evn="10 + PB"
-              // mgt="12 + PB"
-              res="8 + PB"
-              pb="PB"
-              basicMelee="PB physical"
-              speeds="fly 1 (Air only), swim 1 (Water only)"
-              traits={[
-                {
-                  name: "Aquatic (Water only)",
-                  description: "The primal beast can breathe only underwater.",
-                },
-                {
-                  name: "Pounce (Land only)",
-                  description:
-                    "When the primal beast gets a success on a melee strike, the target is knocked prone.",
-                },
-              ]}
-              summons
-            />
-
-            <h2>Warden</h2>
-            <p>
-              Unlike other rangers that stalk their prey, you focus on
-              protecting others from wilderness threats.
-            </p>
-            <h3 className="header">Warden Training (1st-Level Feature)</h3>
-            <p>You gain the following benefits:</p>
-            <ul>
-              <li>
-                <span>
-                  Your starting hit points increase to 14, and your recoveries
-                  increase to 8.
-                </span>
-              </li>
-              <li>
-                <span>You gain training in heavy armor and shields.</span>
-              </li>
-              <li>
-                <span>
-                  The target of your mark prey is also{" "}
-                  <Link className="internal-link" to="/conditions#taunted">
-                    taunted
-                  </Link>{" "}
-                  by you.
-                </span>
-              </li>
-            </ul>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Ranger Class Talents</h1>
             <p>

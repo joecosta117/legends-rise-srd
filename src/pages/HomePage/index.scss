@@ -7,6 +7,10 @@
 .homepage-content {
   @include class-page-content();
 
+  .section__content > [data-info] {
+    max-width: none;
+  }
+
   .title {
     font-size: 3.5em;
     margin-bottom: 0;
@@ -103,14 +107,5 @@
 
   &__button {
     justify-self: center;
-    background: $dimgrey;
-    border: 1px solid $gold;
-    border-radius: 5px;
-    padding: 5px 10px;
-
-    &__link {
-      text-decoration: none;
-      font-weight: 700;
-    }
   }
 }

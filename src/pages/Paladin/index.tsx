@@ -3,70 +3,25 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function Paladin() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="paladin">
       <div className="paladin-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Paladin Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Paladin Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Paladin Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Paladin" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Paladin</h1>
             <p>
@@ -218,11 +173,80 @@ function Paladin() {
               At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Guardian" subtitle="Divine Protector">
+              <p>You have sworn to protect others from harm.</p>
+              <AbilityCard
+                featureHeading={5}
+                name="Divine Shield"
+                actType="Reaction"
+                descriptor="You ward an ally with your divine powers."
+                frequency="At-will"
+                keywords="Magical"
+                trigger="You see an ally within your zone take damage"
+                effect={
+                  <span>
+                    You reduce the triggering damage by your proficiency bonus
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Avenger" subtitle="Zealous Hunter">
+              <p>
+                You are empowered by an oath to destroy your sworn enemies or
+                foes of your god.
+              </p>
+              <AbilityCard
+                featureHeading={5}
+                name="Oath of Vengeance"
+                actType="Maneuver"
+                descriptor="You declare a foe the target of your divine wrath."
+                frequency="At-will"
+                target="1 creature within 1 zone"
+                keywords="Magical"
+                duration="Until the creature is killed, surrenders, or you use this ability again"
+                effect={
+                  <span>
+                    You gain <Modifier type="f" count="1" /> on{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#attack-roll"
+                    >
+                      attack rolls
+                    </Link>{" "}
+                    against the target
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Censor" subtitle="Judge of the Unworthy">
+              <p>You have sworn to carry out judgement against the unworthy.</p>
+              <AbilityCard
+                featureHeading={5}
+                name="Gaze of Judgement"
+                actType="Reaction"
+                descriptor="Your eyes radiate divine condemnation."
+                frequency="At-will"
+                keywords="Magical"
+                trigger="A creature within your zone makes a roll"
+                effect={
+                  <span>
+                    Triggering roll takes <Modifier type="mf" count="1" />{" "}
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Paladin Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -242,75 +266,7 @@ function Paladin() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Paladin Subclasses</h1>
-            <p>These are the subclass choices for the paladin.</p>
-            <h2>Guardian</h2>
-            <p>You have sworn to protect others from harm.</p>
-            <h3 className="header">Divine Shield (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Divine Shield"
-              actType="Reaction"
-              descriptor="You ward an ally with your divine powers."
-              frequency="At-will"
-              keywords="Magical"
-              trigger="You see an ally within your zone take damage"
-              effect={
-                <span>
-                  You reduce the triggering damage by your proficiency bonus
-                </span>
-              }
-            />
-
-            <h2>Avenger</h2>
-            <p>
-              You are empowered by an oath to destroy your sworn enemies or foes
-              of your god.
-            </p>
-            <h3 className="header">Oath of Vengeance (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Oath of Vengeance"
-              actType="Maneuver"
-              descriptor="You declare a foe the target of your divine wrath."
-              frequency="At-will"
-              target="1 creature within 1 zone"
-              keywords="Magical"
-              duration="Until the creature is killed, surrenders, or you use this ability again"
-              effect={
-                <span>
-                  You gain <Modifier type="f" count="1" /> on{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#attack-roll"
-                  >
-                    attack rolls
-                  </Link>{" "}
-                  against the target
-                </span>
-              }
-            />
-
-            <h2>Censor</h2>
-            <p>You have sworn to carry out judgement against the unworthy.</p>
-            <h3 className="header">Gaze of Judgement (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Gaze of Judgement"
-              actType="Reaction"
-              descriptor="Your eyes radiate divine condemnation."
-              frequency="At-will"
-              keywords="Magical"
-              trigger="A creature within your zone makes a roll"
-              effect={
-                <span>
-                  Triggering roll takes <Modifier type="mf" count="1" />{" "}
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Paladin Class Talents</h1>
             <p>

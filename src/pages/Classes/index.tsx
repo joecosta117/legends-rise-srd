@@ -1,7 +1,8 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import { Link, useNavigate } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function Classes() {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ function Classes() {
           class, and then choose the guardian subclass to focus on protecting
           their friends.
         </p>
-        <Accordion
+        <InfoAccordion
           title="All Classes"
           content={
             <ul style={{ marginTop: "0" }}>
@@ -208,10 +209,10 @@ function Classes() {
           theme talents you can choose at later levels.
         </p>
         <button
-          className="link-button"
+          className="button button--secondary"
           onClick={() => handleLink("theme-talents")}
         >
-          THEME TALENTS
+          Theme Talents
         </button>
         <h3 className="header" style={{ marginTop: "25px" }}>
           Level Progression
@@ -251,7 +252,7 @@ function Classes() {
             </div>
           }
         /> */}
-        <Accordion
+        <InfoAccordion
           title="Leveling Up"
           content={
             <div>
@@ -282,7 +283,7 @@ function Classes() {
           }
         />
         <h4 id="progression-table">Level Progression Table</h4>
-        <table>
+        <ScrollableTable label="Level progression" className="progression">
           <thead>
             <tr>
               <th>Level</th>
@@ -353,7 +354,7 @@ function Classes() {
               <td>+6</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h3 className="header">Class Basics</h3>
         <p>
           Once you pick a class at 1st level, your class determines the
@@ -412,7 +413,7 @@ function Classes() {
           you gain a mythical talent. Your tier does not increase at these
           levels, and your proficiency bonus does not automatically increase.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Mythical Talents"
           content={
             <div>

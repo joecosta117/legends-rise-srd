@@ -1,7 +1,7 @@
 import "./index.scss";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function OptionalRules() {
   const dualClassText = [
@@ -542,7 +542,7 @@ function OptionalRules() {
         </p>
 
         {dualClassText.map(({ title, content }) => (
-          <Accordion title={title} content={content} />
+          <InfoAccordion key={title} title={title} content={content} />
         ))}
 
         <h2 id="xp">Experience Points (XP) Leveling</h2>

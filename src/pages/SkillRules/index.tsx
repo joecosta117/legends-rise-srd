@@ -1,6 +1,7 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import Modifier from "../../components/Modifier";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import RulesHeader from "../../components/RulesHeader";
 import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
@@ -119,7 +120,7 @@ function SkillRules() {
           following are examples of normal difficulty challenges a hero of that
           tier might face.
         </p>
-        <table>
+        <ScrollableTable label="Appropriate challenges">
           <thead>
             <tr>
               <th style={{ padding: "0 10px" }}>Hero Tier</th>
@@ -163,7 +164,7 @@ function SkillRules() {
               </td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h4 className="header">Different Tier Challenges</h4>
         <p>
           If the heroes are facing a challenge that is a higher tier than them,
@@ -241,7 +242,7 @@ function SkillRules() {
           </li>
         </ul>
 
-        <table>
+        <ScrollableTable label="Difficulty adjustments">
           <thead>
             <tr>
               <th style={{ padding: "0 10px" }}>Roll Result</th>
@@ -270,7 +271,7 @@ function SkillRules() {
               <td>Critical Failure</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
 
         <h4 className="header">Extra Benefit Guidelines</h4>
         <p>
@@ -805,7 +806,7 @@ function SkillRules() {
         <p>
           Below is a list of all activities heroes can perform during downtime.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Craft"
           content={
             <div>
@@ -857,7 +858,7 @@ function SkillRules() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Earn Gold"
           content={
             <div>
@@ -889,7 +890,7 @@ function SkillRules() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Leisure"
           content={
             <div>
@@ -908,7 +909,7 @@ function SkillRules() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Long Term Project"
           content={
             <div>
@@ -924,7 +925,7 @@ function SkillRules() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Retrain"
           content={
             <div>
@@ -949,7 +950,7 @@ function SkillRules() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Train"
           content={
             <div>

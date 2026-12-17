@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import Monster from "../../components/Monster";
 import EquipmentHeader from "../../components/EquipmentHeader";
@@ -20,12 +21,12 @@ function Mounts() {
           mounts being more fantastical.
         </p>
         <button
-          className="link-button"
+          className="button button--secondary"
           onClick={() => handleLink("rules/combat#mount")}
         >
-          MOUNTED COMBAT RULES
+          Mounted Combat Rules
         </button>
-        <table style={{ marginTop: "16px" }}>
+        <ScrollableTable label="Mount costs" className="mount-prices">
           <thead>
             <tr>
               <th>Item</th>
@@ -55,7 +56,7 @@ function Mounts() {
               <td>3</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h2>Mount Barding</h2>
         <p>
           Armor can help save a mount’s life. Worn barding increases the mount’s

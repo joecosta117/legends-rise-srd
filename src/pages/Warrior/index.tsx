@@ -2,70 +2,25 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import Modifier from "../../components/Modifier";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Warrior() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="warrior">
       <div className="warrior-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Warrior Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Warrior Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Warrior Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Warrior" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Warrior</h1>
             <p>
@@ -208,11 +163,65 @@ function Warrior() {
               1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Slayer" subtitle="Relentless Destroyer">
+              <p>
+                You focus your fighting tactics on pure offense, hoping to
+                finish off foes as quickly as possible.
+              </p>
+              <h5>Super Critical</h5>
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                , and you roll a 20 or your{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                total is 10 or more over the target’s defense, you achieve a
+                super critical. This is a critical success, but instead of
+                adding your proficiency bonus to the damage, you add double your
+                proficiency bonus.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion title="Juggernaut" subtitle="Unstoppable Force">
+              <p>You are a nearly invincible force on the battlefield.</p>
+              <h5>Unstoppable</h5>
+              <p>
+                You gain <Modifier type="f" count="1" /> to{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome rolls
+                </Link>
+                , and your Guard and Spirit both increase by +1.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Weapon Master"
+              subtitle="Peerless Combatant"
+            >
+              <p>You use well practiced maneuvers to throw off your foes.</p>
+              <h5>Extraordinary Technique</h5>
+              <p>
+                When you get a success on a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                , you can apply the critical effect of your weapon’s weapon
+                group.
+              </p>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Warrior Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -231,57 +240,7 @@ function Warrior() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Warrior Subclasses</h1>
-            <p>These are the subclass choices for the warrior.</p>
-            <h2>Slayer</h2>
-            <p>
-              You focus your fighting tactics on pure offense, hoping to finish
-              off foes as quickly as possible.
-            </p>
-            <h3 className="header">Super Critical (1st-Level Feature)</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              , and you roll a 20 or your{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              total is 10 or more over the target’s defense, you achieve a super
-              critical. This is a critical success, but instead of adding your
-              proficiency bonus to the damage, you add double your proficiency
-              bonus.
-            </p>
-
-            <h2>Juggernaut</h2>
-            <p>You are a nearly invincible force on the battlefield.</p>
-            <h3 className="header">Unstoppable (1st-Level Feature)</h3>
-            <p>
-              You gain <Modifier type="f" count="1" /> to{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome rolls
-              </Link>
-              , and your Guard and Spirit both increase by +1.
-            </p>
-            <h2>Weapon Master</h2>
-            <p>You use well practiced maneuvers to throw off your foes.</p>
-            <h3 className="header">
-              Extraordinary Technique (1st-Level Feature)
-            </h3>
-            <p>
-              When you get a success on a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              , you can apply the critical effect of your weapon’s weapon group.
-            </p>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Warrior Class Talents</h1>
             <p>

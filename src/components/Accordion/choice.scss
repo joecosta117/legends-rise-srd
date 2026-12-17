@@ -1,0 +1,67 @@
+@use "../../styles/variables/colors";
+
+.power-frame:is([data-talent], [data-subclass], [data-info], [data-style]) {
+  width: 100%;
+
+  > :is(h2, h3, h4) {
+    margin: 0;
+    border-radius: inherit;
+  }
+
+  &:not([data-type]) {
+    --power-heading: #{colors.$heading-gold};
+
+    > :is(h2, h3, h4) .power-header {
+      background: #363636;
+    }
+  }
+
+  .power-header__subtitle,
+  .power-header__prerequisite {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 400;
+    color: #ccc;
+  }
+
+  .power-header__subtitle {
+    color: #bbb;
+  }
+
+  &[data-type] .power-header__prerequisite {
+    color: #eee;
+  }
+}
+
+.choice-body {
+  padding: 8px 10px;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+[data-subclass] .choice-body {
+  > h5 {
+    margin: 16px 0 6px;
+    color: colors.$heading-gold;
+    font-size: 1.17em;
+  }
+
+  > h6 {
+    margin: 12px 0 4px;
+    color: colors.$heading-champagne;
+    font-size: 1em;
+    letter-spacing: 0.025em;
+  }
+
+  > p:has(+ h5, + h6) {
+    margin-bottom: 0;
+  }
+}
+
+.power-frame[data-style] > h2 {
+  background: transparent;
+  padding: 0;
+}

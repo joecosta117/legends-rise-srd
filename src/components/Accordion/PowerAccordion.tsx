@@ -3,8 +3,10 @@ import { AbilityHeader } from "../AbilityCard/AbilityHeader";
 import "./spell.scss";
 
 interface PowerAccordionProps {
+  id?: string;
   title: string;
-  talent?: boolean;
+  variant?: "talent" | "subclass" | "info" | "style";
+  subtitle?: string;
   prerequisite?: string;
   actType?: string;
   content: ReactNode;
@@ -14,7 +16,17 @@ interface PowerAccordionProps {
 
 const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
   function PowerAccordion(
-    { title, actType, content, open, stacked, talent, prerequisite },
+    {
+      id,
+      title,
+      actType,
+      content,
+      open,
+      stacked,
+      variant,
+      subtitle,
+      prerequisite,
+    },
     ref,
   ) {
     const [expanded, setExpanded] = useState(Boolean(open));
@@ -24,6 +36,8 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       if (open) setExpanded(true);
     }, [open]);
 
+    const Heading =
+      variant === "style" ? "h2" : variant === "talent" ? "h3" : "h4";
     const button = (
       <button
         className="spell-accordion__button"
@@ -37,18 +51,23 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
           actType={actType}
           expanded={expanded}
           prerequisite={prerequisite}
+          subtitle={subtitle}
         />
       </button>
     );
 
     return (
       <div
+        id={id}
         className="power-frame spell-accordion"
-        data-talent={talent}
+        data-talent={variant === "talent" || undefined}
+        data-subclass={variant === "subclass" || undefined}
+        data-style={variant === "style" || undefined}
+        data-info={variant === "info" || undefined}
         data-type={actType}
         data-stacked={stacked}
       >
-        {talent ? <h3>{button}</h3> : button}
+        {variant ? <Heading>{button}</Heading> : button}
         <div
           ref={ref}
           id={panelId}

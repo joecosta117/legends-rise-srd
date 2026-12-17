@@ -104,7 +104,7 @@ function Weapons() {
             </span>
           </li>
         </ul>
-        <ScrollableTable label="Weapon types">
+        <ScrollableTable label="Weapon types" className="weapon-types">
           <thead>
             <tr>
               <th>Weapon Type</th>
@@ -190,7 +190,7 @@ function Weapons() {
           with that weapon. For natural melee weapons, they are usually only the
           unarmed weapon group.
         </p>
-        <table>
+        <ScrollableTable label="Weapon groups">
           <thead>
             <tr>
               <th>Weapon Group</th>
@@ -297,7 +297,7 @@ function Weapons() {
               </td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
       </div>
     </div>
   );

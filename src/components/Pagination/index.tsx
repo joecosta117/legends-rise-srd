@@ -55,7 +55,7 @@ function Pagination({ count, totalItems, curPage, setPage }: PaginationProps) {
         <button
           onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
           disabled={curPage === 1}
-          className="pagination__controls"
+          className="button button--secondary"
         >
           Previous
         </button>
@@ -69,9 +69,12 @@ function Pagination({ count, totalItems, curPage, setPage }: PaginationProps) {
           ) : (
             <button
               key={index}
-              className={`pagination__page ${
-                page === curPage ? "pagination__page--active" : ""
-              }`}
+              aria-current={page === curPage ? "page" : undefined}
+              className={
+                page === curPage
+                  ? "button button--primary"
+                  : "button button--secondary"
+              }
               onClick={() => setPage(page)}
             >
               {page}
@@ -83,7 +86,7 @@ function Pagination({ count, totalItems, curPage, setPage }: PaginationProps) {
         <button
           onClick={() => setPage((prev) => Math.min(prev + 1, totalPages))}
           disabled={curPage === totalPages}
-          className="pagination__controls"
+          className="button button--secondary"
         >
           Next
         </button>

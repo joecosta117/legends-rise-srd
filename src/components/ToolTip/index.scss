@@ -9,18 +9,19 @@
 
 .initial-text {
   text-decoration: underline;
-  text-decoration-style: dashed;
+  text-decoration-style: dotted;
   margin-left: 0 !important;
 }
 
 .tooltip {
-  background: $black;
-  opacity: 0.9;
+  background: #363636;
+  border: 1px solid #555555;
+  border-radius: 7px;
+  box-shadow: 0 3px 12px rgba($black, 0.35);
+  color: #dedede;
   font-size: 14px;
-  color: $textwhite;
+  line-height: 1.4;
   text-align: center;
-  border-radius: 5px;
-  padding: 5px;
   position: fixed;
   visibility: hidden;
   inset: 0 auto auto 0;
@@ -28,20 +29,31 @@
   box-sizing: border-box;
   width: max-content;
   max-width: min(24rem, 100vw - 20px);
-  max-height: calc(100dvh - 20px);
-  overflow: auto;
-  overflow-wrap: anywhere;
-  border: 1px solid $white;
-  box-shadow: 0px 3px 15px rgba(0, 0, 0, 0.3)
-}
 
-// .tooltip-arrow {
-//   content: '';
-//   position: absolute;
-//   bottom: 100%; /* At the top of the tooltip */
-//   left: 50%;
-//   margin-left: -5px;
-//   border-width: 5px;
-//   border-style: solid;
-//   border-color: transparent transparent $parchment transparent;
-// }
+  &__content {
+    box-sizing: border-box;
+    max-height: calc(100dvh - 22px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: 8px 12px;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    left: clamp(14px, var(--pointer-x) - 1px, 100% - 14px);
+    width: 9px;
+    height: 9px;
+    background: inherit;
+    border-top: inherit;
+    border-left: inherit;
+    top: 0;
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  &[data-placement="above"]::before {
+    top: 100%;
+    transform: translate(-50%, -50%) rotate(225deg);
+  }
+}
