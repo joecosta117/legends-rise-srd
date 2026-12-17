@@ -3,6 +3,7 @@ import { AbilityHeader } from "../AbilityCard/AbilityHeader";
 import "./spell.scss";
 
 interface PowerAccordionProps {
+  id?: string;
   title: string;
   variant?: "talent" | "subclass" | "info" | "style";
   subtitle?: string;
@@ -15,7 +16,17 @@ interface PowerAccordionProps {
 
 const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
   function PowerAccordion(
-    { title, actType, content, open, stacked, variant, subtitle, prerequisite },
+    {
+      id,
+      title,
+      actType,
+      content,
+      open,
+      stacked,
+      variant,
+      subtitle,
+      prerequisite,
+    },
     ref,
   ) {
     const [expanded, setExpanded] = useState(Boolean(open));
@@ -47,6 +58,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
 
     return (
       <div
+        id={id}
         className="power-frame spell-accordion"
         data-talent={variant === "talent" || undefined}
         data-subclass={variant === "subclass" || undefined}

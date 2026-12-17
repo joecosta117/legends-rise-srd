@@ -135,14 +135,3 @@
     }
   }
 }
-
-// Preserve the inherited paragraph sizing of the original combat action rows.
-.combat-card {
-  font-size: 14px;
-  .ability__top {
-    font-weight: bold;
-  }
-  [data-outcome] {
-    margin-left: 5px;
-  }
-}

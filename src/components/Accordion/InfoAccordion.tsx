@@ -4,13 +4,15 @@ import "./choice.scss";
 
 interface InfoAccordionProps {
   title: string;
+  stacked?: boolean;
   content: ReactNode;
 }
 
-export function InfoAccordion({ title, content }: InfoAccordionProps) {
+export function InfoAccordion({ title, content, stacked }: InfoAccordionProps) {
   return (
     <PowerAccordion
       variant="info"
+      stacked={stacked}
       title={title}
       content={
         <div className="choice-body">

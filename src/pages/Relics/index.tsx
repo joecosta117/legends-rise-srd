@@ -1,7 +1,6 @@
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { useState } from "react";
-import Accordion from "../../components/Accordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
 import Modifier from "../../components/Modifier";
@@ -1633,7 +1632,7 @@ function Relics() {
               <div key={index}>
                 <h3>Tier {index + 1} Armor</h3>
                 {armor.map(({ title, content }, index) => (
-                  <Accordion
+                  <InfoAccordion
                     key={index}
                     stacked
                     title={title}
@@ -1651,7 +1650,7 @@ function Relics() {
               <div key={index}>
                 <h3>Tier {index + 1} Weapons</h3>
                 {weapon.map(({ title, content }, index) => (
-                  <Accordion
+                  <InfoAccordion
                     key={index}
                     stacked
                     title={title}
@@ -1669,7 +1668,7 @@ function Relics() {
               <div key={index}>
                 <h3>Tier {index + 1} Implements</h3>
                 {implement.map(({ title, content }, index) => (
-                  <Accordion
+                  <InfoAccordion
                     key={index}
                     stacked
                     title={title}
@@ -1687,7 +1686,7 @@ function Relics() {
               <div key={index}>
                 <h3>Tier {index + 1} Item</h3>
                 {item.map(({ title, content }, index) => (
-                  <Accordion
+                  <InfoAccordion
                     key={index}
                     stacked
                     title={title}

@@ -616,14 +616,7 @@ function Druid() {
                         >
                           Strike
                         </Link>{" "}
-                        or{" "}
-                        <Link
-                          className="internal-link"
-                          to="/combat-abilities#spellcast"
-                        >
-                          spellcast
-                        </Link>{" "}
-                        a tier 0 battle spell as a free action
+                        or cast a tier 0 battle spell as a free action
                       </span>
                     </li>
                   </ul>
@@ -651,8 +644,8 @@ function Druid() {
 
             <TalentAccordion title="Nature's Respite">
               <p>
-                Allies benefit from your nature’s ally feature regardless of which
-                zone they occupy.
+                Allies benefit from your nature’s ally feature regardless of
+                which zone they occupy.
               </p>
             </TalentAccordion>
 

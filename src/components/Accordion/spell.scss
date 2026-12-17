@@ -1,4 +1,8 @@
 .spell-accordion {
+  &[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
   &[data-stacked="true"] {
     margin-bottom: 5px;
   }
