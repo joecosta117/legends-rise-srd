@@ -1014,8 +1014,8 @@ function CombatRules() {
           </li>
         </ul>
 
-        <button className="link-button" onClick={() => handleLink("mounts")}>
-          MOUNT OPTIONS
+        <button className="button button--secondary" onClick={() => handleLink("mounts")}>
+          Mount Options
         </button>
 
         <h2 id="underwater">Underwater Combat</h2>

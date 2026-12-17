@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
@@ -119,7 +120,7 @@ function SkillRules() {
           following are examples of normal difficulty challenges a hero of that
           tier might face.
         </p>
-        <table>
+        <ScrollableTable label="Appropriate challenges">
           <thead>
             <tr>
               <th style={{ padding: "0 10px" }}>Hero Tier</th>
@@ -163,7 +164,7 @@ function SkillRules() {
               </td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h4 className="header">Different Tier Challenges</h4>
         <p>
           If the heroes are facing a challenge that is a higher tier than them,
@@ -241,7 +242,7 @@ function SkillRules() {
           </li>
         </ul>
 
-        <table>
+        <ScrollableTable label="Difficulty adjustments">
           <thead>
             <tr>
               <th style={{ padding: "0 10px" }}>Roll Result</th>
@@ -270,7 +271,7 @@ function SkillRules() {
               <td>Critical Failure</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
 
         <h4 className="header">Extra Benefit Guidelines</h4>
         <p>

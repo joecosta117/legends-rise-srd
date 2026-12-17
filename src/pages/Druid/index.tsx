@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -212,7 +213,7 @@ function Druid() {
                 .
               </p>
               <h6>Elementalist Table</h6>
-              <table>
+              <ScrollableTable label="Elementalist">
                 <thead>
                   <tr>
                     <th>Realm</th>
@@ -281,7 +282,7 @@ function Druid() {
                     <td>physical</td>
                   </tr>
                 </tbody>
-              </table>
+              </ScrollableTable>
             </SubclassAccordion>
             <SubclassAccordion title="Shaman" subtitle="Caller of Wild Spirits">
               <p>You call upon animal spirits to aid you.</p>

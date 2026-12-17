@@ -174,6 +174,22 @@ Preserve meaningful semantic heading hierarchy.
 
 Specialized component headings may use scoped visual treatments.
 
+### Buttons and form controls
+
+Use the shared styles in `src/styles/_controls.scss` on semantic buttons and links. Use title case, 7px corners, semibold text, compact 10px by 16px padding, and visible keyboard focus. Keep hover, active and disabled states distinct.
+
+- Pair `.button` with `.button--primary` for prominent actions and submission. Use muted gold on the background with `#242424` text.
+- Use `.button--secondary` for supporting navigation and pagination with a `#363636` background, `#555555` border and muted gold text.
+- Use `.button--tertiary` for reset and sorting with transparent fill and `#bbbbbb` text. Reserve red for destructive actions.
+
+Use `.field-label` for small left-aligned labels and `.field-control` for dark fields with a `#363636` background, `#555555` border, `#dedede` text and 7px corners. Reuse Dropdown with its gold Lucide chevron and keyboard navigation. Display unrestricted filters as “All” while preserving their values and explicit Apply Filters behavior.
+
+### Tables
+
+Use ScrollableTable with a descriptive label and semantic table sections. Preserve local keyboard scrolling, natural sizing, grouped cells and rich content. Use 7px corners, a `#484848` border, 8px by 10px cell padding and horizontal `#414141` separators. Use semibold muted gold headers on `#363636` and `#dedede` text on alternating `#292929` and `#303030` rows. Left-align descriptions and center short numeric columns where appropriate.
+
+Only the Level Progression Table uses muted gold separators before levels 5 and 8 and semibold gold numbers for those levels.
+
 ### Neutral Accordions
 
 - Header background: `#363636`

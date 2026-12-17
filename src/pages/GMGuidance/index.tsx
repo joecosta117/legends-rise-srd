@@ -383,7 +383,7 @@ function GMGuidance() {
           craft, sell, and upgrade relics during downtime.
         </p>
         <h3 className="header">Treasure By Hero Table</h3>
-        <ScrollableTable label="Treasure by hero tier">
+        <ScrollableTable label="Treasure by hero tier" className="treasure">
           <thead>
             <tr>
               <th>Hero's Tier</th>

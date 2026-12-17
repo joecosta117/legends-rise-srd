@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import { Link, useNavigate } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
@@ -208,10 +209,10 @@ function Classes() {
           theme talents you can choose at later levels.
         </p>
         <button
-          className="link-button"
+          className="button button--secondary"
           onClick={() => handleLink("theme-talents")}
         >
-          THEME TALENTS
+          Theme Talents
         </button>
         <h3 className="header" style={{ marginTop: "25px" }}>
           Level Progression
@@ -282,7 +283,7 @@ function Classes() {
           }
         />
         <h4 id="progression-table">Level Progression Table</h4>
-        <table>
+        <ScrollableTable label="Level progression" className="progression">
           <thead>
             <tr>
               <th>Level</th>
@@ -353,7 +354,7 @@ function Classes() {
               <td>+6</td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h3 className="header">Class Basics</h3>
         <p>
           Once you pick a class at 1st level, your class determines the

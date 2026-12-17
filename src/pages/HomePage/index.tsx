@@ -24,9 +24,9 @@ function HomePage() {
                 <div className="section__button">
                   <Link
                     to="/hero-creation-steps"
-                    className="section__button__link"
+                    className="button button--primary"
                   >
-                    CREATE A HERO
+                    Create A Hero
                   </Link>
                 </div>
               </div>
@@ -69,8 +69,8 @@ function HomePage() {
                   why play Legends Rise?
                 </p>
                 <div className="section__button">
-                  <Link to="/rules" className="section__button__link">
-                    DIVE INTO THE RULES
+                  <Link to="/rules" className="button button--secondary">
+                    Dive into the Rules
                   </Link>
                 </div>
               </div>

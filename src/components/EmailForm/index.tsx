@@ -41,8 +41,11 @@ function EmailForm() {
   return (
     <form className="email-form" onSubmit={handleSubmit}>
       <div className="email-form__field">
-        <label htmlFor="name">Name:</label>
+        <label className="field-label" htmlFor="name">
+          Name:
+        </label>
         <input
+          className="field-control"
           type="text"
           id="name"
           value={name}
@@ -51,8 +54,11 @@ function EmailForm() {
         />
       </div>
       <div className="email-form__field">
-        <label htmlFor="email">Email:</label>
+        <label className="field-label" htmlFor="email">
+          Email:
+        </label>
         <input
+          className="field-control"
           type="email"
           id="email"
           value={email}
@@ -61,15 +67,18 @@ function EmailForm() {
         />
       </div>
       <div className="email-form__field">
-        <label htmlFor="message">Message:</label>
+        <label className="field-label" htmlFor="message">
+          Message:
+        </label>
         <textarea
+          className="field-control"
           id="message"
           value={message}
           onChange={(e) => setMessage(e.target.value)}
           required
         />
       </div>
-      <button type="submit" className="email-form__button">
+      <button type="submit" className="button button--primary">
         Send Email
       </button>
     </form>

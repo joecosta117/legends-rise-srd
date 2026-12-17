@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 
@@ -24,7 +25,7 @@ function Armor() {
           while worn.
         </p>
 
-        <table>
+        <ScrollableTable label="Armor types" className="armor-types">
           <thead>
             <tr>
               <th>Armor Type</th>
@@ -57,7 +58,7 @@ function Armor() {
               </td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h3 className="header">Armor Training</h3>
         <p>
           Your class determines what armor you're trained in. If you aren’t

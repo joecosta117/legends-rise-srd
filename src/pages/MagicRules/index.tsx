@@ -1,3 +1,4 @@
+import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
@@ -223,7 +224,7 @@ function MagicRules() {
           tier. The GM determines whether a proposed magical effect is
           appropriate for the hero's tier.
         </p>
-        <table>
+        <ScrollableTable label="Scaling of freeform magic">
           <thead>
             <tr>
               <th style={{ padding: "0 10px" }}>Hero Tier</th>
@@ -253,7 +254,7 @@ function MagicRules() {
               </td>
             </tr>
           </tbody>
-        </table>
+        </ScrollableTable>
         <h3 className="header">Freeform Magic Examples</h3>
         <p>
           For example, a hero needs to leap across a wide chasm and the GM asks
