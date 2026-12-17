@@ -1,273 +1,155 @@
-@import "../../styles/index.scss";
-
+@use "../../styles/variables/colors" as *;
+$height: 56px;
+#page-content {
+  padding-top: $height;
+}
+body.menu-open {
+  position: fixed;
+  width: 100%;
+  overflow: hidden;
+}
 .navigation {
   position: fixed;
-  top: 0;
-  left: 0;
-  background: $offwhite;
-  display: grid;
-  justify-items: center;
-  box-shadow: 0px 3px 15px rgba(0, 0, 0, 0.2);
-  transition: top 0.3s;
-  width: 100%;
+  inset: 0 0 auto;
   z-index: 100;
-
-  @include mq(xl) {
-    grid-template-columns: auto 1200px auto;
+  background: #1d1d1d;
+  border-bottom: 1px solid #414141;
+  &.is-hidden:not(:focus-within) {
+    transform: translateY(-100%);
   }
-
-  &__container {
-    width: 100%;
+  @media (prefers-reduced-motion: no-preference) {
+    transition: transform 150ms ease;
+  }
+  &__bar {
+    max-width: 1200px;
+    margin: auto;
     display: flex;
-    justify-content: space-between;
     align-items: center;
-
-    @include mq(xl) {
-      grid-column: 2;
-    }
+    justify-content: space-between;
+    height: $height;
+    box-sizing: border-box;
+    padding-inline: 12px;
   }
-
-  &__title-container {
-    padding-top: 10px;
-    padding-bottom: 10px;
-
-    @include mq(m) {
-      padding-top: 15px;
-      padding-bottom: 15px;
-    }
-
-    &__title {
-      font-size: 18px;
-      padding-left: 25px;
-      font-weight: bold;
-      text-decoration: none;
-      color: black;
-
-      @include mq(m) {
-        font-size: 24px;
-      }
-
-      &:hover {
-        color: $redwood;
-      }
-    }
-  }
-
-  &__links {
-    display: none;
-
-    &[data-is-active="true"] {
-      display: block;
-      position: absolute;
-      top: 46px;
-      width: 100%;
-      box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.2);
-    }
-
-    @include mq(m) {
-      display: grid;
-      grid-auto-flow: column;
-      grid-gap: 40px;
-      padding-right: 25px;
-      align-items: center;
-      width: auto;
-    }
-  }
-
-  &__links-container {
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px;
+    box-sizing: border-box;
+    min-height: 44px;
+    text-decoration: none;
+    color: #dedede;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    background: none;
+    border: none;
+    border-radius: 7px;
     cursor: pointer;
-    background: $offwhite;
-
-    @include mq(m) {
-      &:hover {
-        .navigation__links-container__dropdown {
-          display: block;
-          opacity: 1;
-          @include fadeIn(0.3s);
-        }
+    &:hover {
+      background: #363636;
+    }
+    &:focus-visible {
+      outline: 2px solid $heading-gold;
+      outline-offset: -2px;
+    }
+    &:active {
+      background: #424242;
+    }
+    &[data-current="true"],
+    svg {
+      color: $heading-gold;
+    }
+    &[aria-expanded="true"] {
+      background: #363636;
+      svg {
+        transform: rotate(180deg);
       }
     }
-
-    &__nav {
+    &[aria-current] {
+      background: rgba($heading-gold, 0.12);
+      color: $heading-gold;
+    }
+  }
+  .brand {
+    font-size: 21px;
+    font-weight: 700;
+    color: $heading-gold;
+    background: none;
+  }
+  .category button {
+    justify-content: space-between;
+    width: 100%;
+  }
+  #destinations,
+  .submenu {
+    background: #292929;
+    padding: 6px;
+    border: 1px solid #484848;
+    box-shadow: 0 10px 22px #0005;
+    border-radius: 7px;
+  }
+  #destinations {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - #{$height});
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 0 0 7px 7px;
+    &[data-visible="false"] {
+      display: none;
+    }
+  }
+  .submenu {
+    margin-left: 18px;
+    box-shadow: none;
+    border: none;
+    border-left: 1px solid #484848;
+    border-radius: 0;
+  }
+  @media (min-width: 1024px) {
+    .menu-toggle {
+      display: none;
+    }
+    #destinations,
+    #destinations[data-visible="false"] {
       display: flex;
-      justify-content: space-between;
-      border-top: 1px solid $lightblack;
-
-      @include mq(m) {
-        border-top: none;
-      }
+      position: static;
+      overflow: visible;
+      max-height: none;
+      background: none;
+      border: none;
+      box-shadow: none;
+      padding: 0;
+      margin-right: 40px;
     }
-
-    &__link {
-      font-size: 18px;
-      text-decoration: none;
-      color: black;
-      padding-top: 10px;
-      padding-bottom: 10px;
-      background: $offwhite;
-      padding-left: 25px;
-      display: block;
-
-      &:only-child {
-        flex-grow: 1;
-        text-align: left;
-      }
-
-      @include mq(m) {
-        padding-left: 0px;
-        padding-top: 15px;
-        padding-bottom: 15px;
-        font-size: 22px;
-        border-top: none;
-      }
-
-      &:hover {
-        color: $redwood;
-      }
+    .category {
+      position: relative;
     }
-
-    &__dropdown-arrow {
-      margin-right: 25px;
-      @include down-arrow-button;
-      opacity: 1;
-      margin-bottom: 16px;
-      border-width: 0 2px 2px 0;
-      padding: 3px;
-      @include transformTransition;
-
-      &:focus {
-        opacity: 1;
-      }
-
-      @include mq(m) {
-        display: none;
-      }
-
-      &[data-active="true"] {
-        transform: rotate(225deg);
-        margin-bottom: 12px;
-      }
-    }
-
-    &__dropdown {
-      display: none;
-      opacity: 0;
-      background: $offwhite;
-
-      @include mq(m) {
-        box-shadow: 0px 6px 18px rgba(0, 0, 0, 0.2);
-        margin-left: -14px;
-        position: absolute;
-        z-index: 200;
-        top: auto;
-      }
-
-      &[data-active="true"] {
-        display: block;
-        opacity: 1;
-        @include fadeIn(0.3s);
-      }
-
-      &__item {
-        display: grid;
-        padding-top: 8px;
-        padding-bottom: 8px;
-        font-size: 18px;
-        color: $offwhite;
-        text-decoration: none;
-        min-width: 200px;
-        padding-left: 25px;
-        border-top: 1px solid $lightblack;
-        background: $dimgrey;
-        text-align: left;
-
-        &:hover,
-        &:focus,
-        &:active {
-          background: $lightblack;
-          color: $offwhite;
-        }
-
-        @include mq(m) {
-          padding: 15px;
-          // border-top: none;
-          background: $offwhite;
-          color: black;
-
-          &:hover,
-          &:focus,
-          &:active {
-            // background: #964437;
-            background: $dimgrey;
-            color: $offwhite;
-          }
-        }
-      }
-    }
-  }
-
-  &__mobile-menu {
-    cursor: pointer;
-    padding-top: 20px;
-    margin-right: 20px;
-    width: 20px;
-    height: 20px;
-    transform: rotate(0deg);
-
-    @include mq(m) {
-      display: none;
-    }
-
-    .mobile-menu-icon {
+    .submenu {
       position: absolute;
-      height: 2px;
-      width: 100%;
-      background: black;
-      opacity: 1;
+      top: 100%;
       left: 0;
-      transform: rotate(0deg);
-      transition: transform 0.5s ease-in-out;
-
-      &:nth-child(1) {
-        top: 15px;
-      }
-      &:nth-child(2),
-      &:nth-child(3) {
-        top: 20px;
-      }
-      &:nth-child(4) {
-        top: 25px;
-      }
-    }
-
-    &[data-is-active="true"] {
-      width: 20px;
-      height: 20px;
-
-      .mobile-menu-icon:nth-child(1) {
-        top: 20px;
-        width: 0%;
-        left: 50%;
-      }
-      .mobile-menu-icon:nth-child(2) {
-        transform: rotate(45deg);
-      }
-      .mobile-menu-icon:nth-child(3) {
-        transform: rotate(-45deg);
-      }
-      .mobile-menu-icon:nth-child(4) {
-        top: 20px;
-        width: 0%;
-        left: 50%;
+      width: max-content;
+      min-width: 100%;
+      max-height: calc(100dvh - #{$height});
+      overflow-y: auto;
+      box-sizing: border-box;
+      margin: 0;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      box-shadow: 0 10px 22px #0005;
+      a {
+        min-height: 38px;
       }
     }
-
-    @include mq(m) {
-      display: none;
-    }
-
-    img {
-      width: 24px;
+    .category:nth-last-child(2) .submenu {
+      left: auto;
+      right: 0;
     }
   }
 }

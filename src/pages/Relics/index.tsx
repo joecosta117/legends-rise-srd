@@ -1,3 +1,4 @@
+import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { useState } from "react";
@@ -1591,39 +1592,12 @@ function Relics() {
           }
         />
 
-        <div className="equipment-content__tabs">
-          <div
-            className="tab-items__tab"
-            onClick={handleArmor}
-            data-selected={isArmor}
-          >
-            <p>Armor</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleImplement}
-            data-selected={isImplement}
-          >
-            <p>Implements</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleWeapon}
-            data-selected={isWeapons}
-          >
-            <p>Weapons</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleOther}
-            data-selected={isOther}
-          >
-            <p>Other Items</p>
-          </div>
-        </div>
+        <SegmentedTabs label="Relic category" options={[
+          { label: "Armor", selected: isArmor, onSelect: handleArmor },
+          { label: "Implements", selected: isImplement, onSelect: handleImplement },
+          { label: "Weapons", selected: isWeapons, onSelect: handleWeapon },
+          { label: "Other Items", selected: isOther, onSelect: handleOther },
+        ]} />
 
         {isArmor && (
           <div>

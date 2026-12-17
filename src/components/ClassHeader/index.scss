@@ -1,35 +1,8 @@
-@import "../../styles/index.scss";
-
-.class-tabs {
-  display: flex;
-  padding-top: 10px;
-  padding-bottom: 10px;
-  flex-flow: wrap;
-  margin-left: auto;
-  margin-right: auto;
-  font-size: 18px;
-  font-weight: bold;
-  border-bottom: 2px solid $gold;
-
-  &__tab {
-    cursor: pointer;
-
-    &[data-selected="true"] {
-      text-decoration: underline;
-    }
-  }
-
-  .divider {
-    color: $gold;
-    padding-left: 10px;
-    padding-right: 10px;
-  }
-}
-.class-sections {
-  scroll-margin-top: 4.5rem;
+// Keep the class grid and headings aligned across tabs of different lengths.
+:has(> .section-nav--grid) {
+  justify-self: stretch;
 }
 
-.class-sections button,
 .class-section-link {
   font: inherit;
   color: inherit;

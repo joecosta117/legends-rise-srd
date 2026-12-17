@@ -1,3 +1,4 @@
+import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { useState } from "react";
@@ -69,31 +70,11 @@ function Consumables() {
             </div>
           }
         />
-        <div className="equipment-content__tabs">
-          <div
-            className="tab-items__tab"
-            onClick={handleT1}
-            data-selected={isT1}
-          >
-            <p>Tier 1</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleT2}
-            data-selected={isT2}
-          >
-            <p>Tier 2</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleT3}
-            data-selected={isT3}
-          >
-            <p>Tier 3</p>
-          </div>
-        </div>
+        <SegmentedTabs label="Consumable tier" options={[
+          { label: "Tier 1", selected: isT1, onSelect: handleT1 },
+          { label: "Tier 2", selected: isT2, onSelect: handleT2 },
+          { label: "Tier 3", selected: isT3, onSelect: handleT3 },
+        ]} />
 
         {isT1 && (
           <div>

@@ -1,452 +1,230 @@
+import { useLayoutEffect, useRef, useState } from "react";
+import { matchPath, NavLink, useLocation } from "react-router-dom";
+import { ChevronDown, Menu, X } from "lucide-react";
 import "./index.scss";
-import { useState, useEffect, type MouseEvent } from "react";
-import { Link } from "react-router-dom";
-import { BREAKPOINTS } from "../../utils/getBreakpoint";
-// import ThemeToggle from "../ThemeToggle";
 
-const Navigation = () => {
-  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
-  const [activeDropdown, setActiveDropdown] = useState<string>();
-
-  useEffect(() => {
-    let prevScrollPos = window.scrollY;
-    const nav = document.getElementById("nav");
-
-    const handleScroll = () => {
-      const currentScrollPos = window.scrollY;
-
-      if (currentScrollPos > 41) {
-        if (prevScrollPos > currentScrollPos) {
-          if (nav) nav.style.top = "0";
-        } else {
-          if (nav) nav.style.top = "-66px";
-        }
-      } else {
-        if (nav) nav.style.top = "0";
-      }
-
-      prevScrollPos = currentScrollPos;
-    };
-
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
-  }, []);
-
-  const adjustContentMarginTop = () => {
-    const navBar = document.getElementById("nav");
-    const content = document.getElementById("page-content");
-
-    if (navBar && content) {
-      content.style.marginTop = `${navBar.offsetHeight}px`;
-    }
-  };
-
-  // useEffect to adjust the page content spacing during resizing
-  useEffect(() => {
-    adjustContentMarginTop();
-
-    window.addEventListener("resize", adjustContentMarginTop);
-    return () => {
-      window.removeEventListener("resize", adjustContentMarginTop);
-    };
-  }, []);
-
-  function toggleMobileNav() {
-    if (window.innerWidth > BREAKPOINTS.TABLET) {
-      setIsMobileNavOpen(false);
-    } else {
-      setIsMobileNavOpen(!isMobileNavOpen);
-    }
+const groups = [
+  {
+    title: "Hero Creation",
+    links: [
+      ["/hero-creation-steps", "Hero Creation Steps"],
+      ["/ancestries", "Ancestries"],
+      ["/classes", "Classes"],
+      ["/heroic-archetypes", "Heroic Archetypes"],
+      ["/legendary-archetypes", "Legendary Archetypes"],
+      ["/fighting-styles", "Fighting Styles"],
+      ["/theme-talents", "Theme Talents"],
+    ],
+  },
+  {
+    title: "Equipment",
+    links: [
+      ["/armor", "Armor"],
+      ["/consumables", "Consumables"],
+      ["/mounts", "Mounts"],
+      ["/other-goods", "Other Goods"],
+      ["/relics", "Relics"],
+      ["/weapons", "Weapons"],
+    ],
+  },
+  { title: "Spells", links: [["/battle-spells", "Spells"]] },
+  {
+    title: "Rules",
+    links: [
+      ["/rules", "All Rules"],
+      ["/abilities-and-keywords", "Abilities & Keywords"],
+      ["/combat-abilities", "Basic Combat Abilities"],
+      ["/conditions", "Conditions"],
+    ],
+  },
+  {
+    title: "Running the Game",
+    links: [
+      ["/gm-advice", "GM Advice"],
+      ["/encounters", "Building Encounters"],
+      ["/building-threats", "Building Monsters & Hazards"],
+      ["/hazards", "Hazards"],
+      ["/monsters", "Monsters"],
+      ["/optional-rules", "Optional Rules"],
+    ],
+  },
+  { title: "Contact", links: [["/contact", "Contact"]] },
+] as const;
+export default function Navigation() {
+  const location = useLocation();
+  const current = groups.find((group) =>
+    group.links.some(([path]) =>
+      matchPath({ path, end: false }, location.pathname),
+    ),
+  )?.title;
+  const [mobile, setMobile] = useState(false);
+  const [open, setOpen] = useState<string>();
+  const hover = useRef(false);
+  const nav = useRef<HTMLElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  function close() {
+    setMobile(false);
+    setOpen(undefined);
+    hover.current = false;
   }
 
-  function toggleDropdown(event: MouseEvent<HTMLDivElement>) {
-    const { type } = event.currentTarget.dataset;
-    setActiveDropdown((current) => current === type ? undefined : type);
-  }
+  useLayoutEffect(() => {
+    const header = nav.current!;
+    header.classList.remove("is-hidden");
+    if (mobile || open) return;
+    let previous = window.scrollY;
+    function onScroll() {
+      const y = Math.max(0, window.scrollY);
+      header.classList.toggle(
+        "is-hidden",
+        y > header.offsetHeight && y > previous,
+      );
+      previous = y;
+    }
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [mobile, open, location]);
+
+  useLayoutEffect(() => {
+    close();
+    const breakpoint = matchMedia("(min-width: 1024px)");
+    function outside(e: Event) {
+      if (e.target instanceof Node && !nav.current?.contains(e.target)) close();
+    }
+    function escape(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      if (toggle.current?.getAttribute("aria-expanded") === "true")
+        toggle.current.focus();
+      else
+        nav.current
+          ?.querySelector<HTMLButtonElement>("button[aria-expanded=true]")
+          ?.focus();
+      close();
+    }
+    breakpoint.addEventListener("change", close);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      breakpoint.removeEventListener("change", close);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [location]);
+
+  useLayoutEffect(() => {
+    if (!mobile) return;
+    const y = window.scrollY;
+    const page = document.getElementById("page-content")!;
+    page.inert = true;
+    document.body.classList.add("menu-open");
+    document.body.style.top = -y + "px";
+    return () => {
+      page.inert = false;
+      document.body.classList.remove("menu-open");
+      document.body.style.removeProperty("top");
+      window.scrollTo(0, y);
+    };
+  }, [mobile]);
 
   return (
-    <div className="navigation" id="nav">
-      <div className="navigation__container">
-        <div className="navigation__title-container">
-          <Link
-            to="/"
-            className="navigation__title-container__title"
-            onClick={() => setIsMobileNavOpen(false)}
-          >
-            Legends Rise
-          </Link>
-        </div>
-        <div className="navigation__links" data-is-active={isMobileNavOpen}>
-          <div
-            className="navigation__links-container"
-            data-type="hero-creation"
-            onClick={toggleDropdown}
-          >
-            <div
-              className="navigation__links-container__nav"
-              data-type="hero-creation"
-            >
-              <div
-                className="navigation__links-container__link"
-                data-type="hero-creation"
-              >
-                Hero Creation
-              </div>
-              <button
-                className="navigation__links-container__dropdown-arrow"
-                data-active={activeDropdown === "hero-creation"}
-                data-type="hero-creation"
-              ></button>
-            </div>
-            <div
-              className="navigation__links-container__dropdown"
-              data-active={activeDropdown === "hero-creation"}
-              data-type="hero-creation"
-              onMouseEnter={() => setActiveDropdown("hero-creation")}
-              onMouseLeave={() => setActiveDropdown(undefined)}
-            >
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/hero-creation-steps"
-                onClick={toggleMobileNav}
-              >
-                Hero Creation Steps
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/ancestries"
-                onClick={toggleMobileNav}
-              >
-                Ancestries
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/classes"
-                onClick={toggleMobileNav}
-              >
-                Classes
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/heroic-archetypes"
-                onClick={toggleMobileNav}
-              >
-                Heroic Archetypes
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/legendary-archetypes"
-                onClick={toggleMobileNav}
-              >
-                Legendary Archetypes
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/fighting-styles"
-                onClick={toggleMobileNav}
-              >
-                Fighting Styles
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/theme-talents"
-                onClick={toggleMobileNav}
-              >
-                Theme Talents
-              </Link>
-              {/* <Link
-                className="navigation__links-container__dropdown__item"
-                to="/mythical-talents"
-                onClick={toggleMobileNav}
-              >
-                Mythical Talents
-              </Link> */}
-            </div>
-          </div>
-
-          <div
-            className="navigation__links-container"
-            onClick={toggleDropdown}
-            data-type="equipment"
-          >
-            <div
-              className="navigation__links-container__nav"
-              data-type="equipment"
-            >
-              <div
-                className="navigation__links-container__link"
-                data-type="equipment"
-              >
-                Equipment
-              </div>
-              <button
-                className="navigation__links-container__dropdown-arrow"
-                data-active={activeDropdown === "equipment"}
-                data-type="equipment"
-              ></button>
-            </div>
-
-            <div
-              className="navigation__links-container__dropdown"
-              data-active={activeDropdown === "equipment"}
-              data-type="equipment"
-              onMouseEnter={() => setActiveDropdown("equipment")}
-              onMouseLeave={() => setActiveDropdown(undefined)}
-            >
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/armor"
-                onClick={toggleMobileNav}
-              >
-                Armor
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/consumables"
-                onClick={toggleMobileNav}
-              >
-                Consumables
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/mounts"
-                onClick={toggleMobileNav}
-              >
-                Mounts
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/other-goods"
-                onClick={toggleMobileNav}
-              >
-                Other Goods
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/relics"
-                onClick={toggleMobileNav}
-              >
-                Relics
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/weapons"
-                onClick={toggleMobileNav}
-              >
-                Weapons
-              </Link>
-            </div>
-          </div>
-
-          <div className="navigation__links-container" data-type="magic">
-            <div className="navigation__links-container__nav">
-              <Link
-                className="navigation__links-container__link"
-                to="/battle-spells"
-                onClick={toggleMobileNav}
-              >
-                Spells
-              </Link>
-            </div>
-          </div>
-
-          <div
-            className="navigation__links-container"
-            onClick={toggleDropdown}
-            data-type="rules"
-          >
-            <div className="navigation__links-container__nav" data-type="rules">
-              <div
-                className="navigation__links-container__link"
-                data-type="rules"
-              >
-                Rules
-              </div>
-              <button
-                className="navigation__links-container__dropdown-arrow"
-                data-active={activeDropdown === "rules"}
-                data-type="rules"
-              ></button>
-            </div>
-
-            <div
-              className="navigation__links-container__dropdown"
-              data-active={activeDropdown === "rules"}
-              data-type="rules"
-              onMouseEnter={() => setActiveDropdown("rules")}
-              onMouseLeave={() => setActiveDropdown(undefined)}
-            >
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/rules"
-                onClick={toggleMobileNav}
-              >
-                All Rules
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/abilities-and-keywords"
-                onClick={toggleMobileNav}
-              >
-                Abilities & Keywords
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/combat-abilities"
-                onClick={toggleMobileNav}
-              >
-                Basic Combat Abilities
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/conditions"
-                onClick={toggleMobileNav}
-              >
-                Conditions
-              </Link>
-            </div>
-          </div>
-
-          <div
-            className="navigation__links-container"
-            onClick={toggleDropdown}
-            data-type="gm"
-          >
-            <div className="navigation__links-container__nav" data-type="gm">
-              <div className="navigation__links-container__link" data-type="gm">
-                Running the Game
-              </div>
-              <button
-                className="navigation__links-container__dropdown-arrow"
-                data-active={activeDropdown === "gm"}
-                data-type="gm"
-              ></button>
-            </div>
-
-            <div
-              className="navigation__links-container__dropdown"
-              data-active={activeDropdown === "gm"}
-              data-type="gm"
-              onMouseEnter={() => setActiveDropdown("gm")}
-              onMouseLeave={() => setActiveDropdown(undefined)}
-            >
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/gm-advice"
-                onClick={toggleMobileNav}
-              >
-                GM Advice
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/encounters"
-                onClick={toggleMobileNav}
-              >
-                Building Encounters
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/building-threats"
-                onClick={toggleMobileNav}
-              >
-                Building Monsters & Hazards
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/hazards"
-                onClick={toggleMobileNav}
-              >
-                Hazards
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/monsters"
-                onClick={toggleMobileNav}
-              >
-                Monsters
-              </Link>
-              <Link
-                className="navigation__links-container__dropdown__item"
-                to="/optional-rules"
-                onClick={toggleMobileNav}
-              >
-                Optional Rules
-              </Link>
-            </div>
-          </div>
-
-          <div className="navigation__links-container">
-            <div
-              className="navigation__links-container__nav"
-              data-type="contact"
-            >
-              <Link
-                className="navigation__links-container__link"
-                onClick={() => setIsMobileNavOpen(false)}
-                to="/contact"
-              >
-                Contact
-              </Link>
-            </div>
-          </div>
-
-          {/* <div className="navigation__links-container">
-            <div
-              className="navigation__links-container__nav"
-              data-type="contact"
-            >
-              <ThemeToggle />
-            </div>
-          </div> */}
-        </div>
-        <div
-          className="navigation__mobile-menu"
-          onClick={toggleMobileNav}
-          data-is-active={isMobileNavOpen}
+    <nav ref={nav} className="navigation" aria-label="Main" id="nav">
+      <div className="navigation__bar">
+        <NavLink className="brand" to="/" onClick={close}>
+          Legends Rise
+        </NavLink>
+        <button
+          ref={toggle}
+          type="button"
+          className="menu-toggle"
+          aria-label={mobile ? "Close menu" : "Open menu"}
+          aria-controls="destinations"
+          aria-expanded={mobile}
+          onClick={() => {
+            if (mobile) close();
+            else {
+              setMobile(true);
+              setOpen(current);
+            }
+          }}
         >
-          <span className="mobile-menu-icon"></span>
-          <span className="mobile-menu-icon"></span>
-          <span className="mobile-menu-icon"></span>
-          <span className="mobile-menu-icon"></span>
+          {mobile ? <X /> : <Menu />}
+        </button>
+        <div id="destinations" data-visible={mobile}>
+          {groups.map(({ title, links }, i) => {
+            if (links.length === 1)
+              return (
+                <NavLink
+                  key={title}
+                  to={links[0][0]}
+                  onClick={close}
+                  onFocus={() => {
+                    if (!mobile) setOpen(undefined);
+                  }}
+                >
+                  {title}
+                </NavLink>
+              );
+            const expanded = open === title;
+            return (
+              <div
+                key={title}
+                className="category"
+                onPointerEnter={(e) => {
+                  if (
+                    e.pointerType === "mouse" &&
+                    !mobile &&
+                    matchMedia("(min-width: 1024px)").matches &&
+                    !nav.current?.querySelector(".submenu a:focus")
+                  ) {
+                    hover.current = true;
+                    setOpen(title);
+                  }
+                }}
+                onPointerLeave={(e) => {
+                  if (
+                    e.pointerType === "mouse" &&
+                    !mobile &&
+                    expanded &&
+                    !e.currentTarget.querySelector(".submenu a:focus")
+                  )
+                    close();
+                }}
+                onBlur={(e) => {
+                  if (!mobile && !e.currentTarget.contains(e.relatedTarget))
+                    close();
+                }}
+              >
+                <button
+                  type="button"
+                  data-current={current === title}
+                  aria-expanded={expanded}
+                  aria-controls={"category-" + i}
+                  onClick={() => {
+                    setOpen(expanded && !hover.current ? undefined : title);
+                    hover.current = false;
+                  }}
+                >
+                  {title}
+                  <ChevronDown size={16} aria-hidden />
+                </button>
+                <div
+                  className="submenu"
+                  id={"category-" + i}
+                  hidden={!expanded}
+                >
+                  {links.map(([to, label]) => (
+                    <NavLink key={to} to={to} onClick={close}>
+                      {label}
+                    </NavLink>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
-    </div>
+    </nav>
   );
-
-  //   return (
-  //     <nav className="navigation">
-  //       <ul className="navigation__list">
-  //         <li className="navigation__item">
-  //           <a href="/" className="navigation__link">
-  //             Home
-  //           </a>
-  //         </li>
-  //         <li className="navigation__item">
-  //           <a href="/" className="navigation__link">
-  //             Hero Options
-  //           </a>
-  //         </li>
-  //         <li className="navigation__item">
-  //           <a href="/" className="navigation__link">
-  //             Rules
-  //           </a>
-  //         </li>
-  //         <li className="navigation__item">
-  //           <a href="/" className="navigation__link">
-  //             Game Mastery
-  //           </a>
-  //         </li>
-  //         <li className="navigation__item">
-  //           <a href="/contact" className="navigation__link">
-  //             Contact
-  //           </a>
-  //         </li>
-  //       </ul>
-  //     </nav>
-  //   );
-};
-
-export default Navigation;
+}

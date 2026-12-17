@@ -1,3 +1,4 @@
+import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -404,31 +405,11 @@ function BasicAbilities({ target }: { target: string }) {
           }
         />
 
-        <div className="tab-items">
-          <div
-            className="tab-items__tab"
-            onClick={() => setFilter("all")}
-            data-selected={filter === "all"}
-          >
-            <p>All </p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={() => setFilter("actions")}
-            data-selected={filter === "actions"}
-          >
-            <p>Actions</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={() => setFilter("maneuvers")}
-            data-selected={filter === "maneuvers"}
-          >
-            <p>Maneuvers</p>
-          </div>
-        </div>
+        <SegmentedTabs label="Ability type" options={[
+          { label: "All", selected: filter === "all", onSelect: () => setFilter("all") },
+          { label: "Actions", selected: filter === "actions", onSelect: () => setFilter("actions") },
+          { label: "Maneuvers", selected: filter === "maneuvers", onSelect: () => setFilter("maneuvers") },
+        ]} />
 
         <div key={filter}>
           {filter === "all" && (

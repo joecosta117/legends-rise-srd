@@ -101,31 +101,6 @@
     }
   }
 
-  .tab-items {
-    display: flex;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    flex-flow: wrap;
-    margin-left: auto;
-    margin-right: auto;
-    font-size: 18px;
-    font-weight: bold;
-
-    &__tab {
-      cursor: pointer;
-
-      &[data-selected="true"] {
-        text-decoration: underline;
-      }
-    }
-
-    &__divider {
-      color: $gold;
-      padding-left: 10px;
-      padding-right: 10px;
-    }
-  }
-
   .secondary-list {
     margin-top: 0;
     margin-left: 10px;
