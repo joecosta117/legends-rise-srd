@@ -1,6 +1,7 @@
 import "./index.scss";
 import UndeadMonsters from "./AllMonsters/undead";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import HumanoidMonsters from "./AllMonsters/humanoids";
 import DragonMonsters from "./AllMonsters/dragons";
 import DemonMonsters from "./AllMonsters/demons";
@@ -189,7 +190,7 @@ function Monsters() {
           When building encounters, carefully consider how many enemies to use
           as well as the type and class of your chosen enemies.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Reading Monster Entries"
           content={
             <div>

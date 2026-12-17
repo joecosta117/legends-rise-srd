@@ -2,7 +2,7 @@ import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
 import Dropdown from "../../components/Dropdown";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
@@ -192,7 +192,7 @@ function HeroicArchetypes() {
           wrecker, or more!
         </p>
 
-        <Accordion
+        <InfoAccordion
           title="Heroic Archetype Rules"
           content={
             <div>

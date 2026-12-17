@@ -1,7 +1,6 @@
 import "./index.scss";
 import { Link, useNavigate } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
-import Accordion from "../../components/Accordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function Classes() {
@@ -413,7 +412,7 @@ function Classes() {
           you gain a mythical talent. Your tier does not increase at these
           levels, and your proficiency bonus does not automatically increase.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Mythical Talents"
           content={
             <div>

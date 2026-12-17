@@ -2,7 +2,7 @@ import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
 import Dropdown from "../../components/Dropdown";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
@@ -48,7 +48,7 @@ function LegendaryArchetypes() {
           arcanist might become a demigod, lich, or warden of the veil!
         </p>
 
-        <Accordion
+        <InfoAccordion
           title="Legendary Archetype Rules"
           content={
             <div>

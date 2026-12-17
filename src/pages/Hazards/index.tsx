@@ -1,5 +1,6 @@
 import "./index.scss";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import Dropdown from "../../components/Dropdown";
 import { useState, JSX } from "react";
 import useSortedEntries from "../../utils/useSortedEntries";
@@ -100,7 +101,7 @@ function Hazards() {
           as hazards are best alongside regular monsters.
         </p>
 
-        <Accordion
+        <InfoAccordion
           title="Reading Hazard Entries"
           content={
             <div>

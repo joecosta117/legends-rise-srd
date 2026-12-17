@@ -17,7 +17,8 @@ h1 {
 
 // Keep the rulebook hierarchy out of the landing page and embedded components.
 :where(#page-content) :is(h1, h2, h3, h4):not(
-  .homepage *, .accordion *, .monster *, .power-frame *, .ability *
+  .homepage *, .accordion *, .monster *, .power-card *, .ability *,
+  .power-frame > *
 ) {
   text-align: left;
   color: $textwhite;
@@ -59,8 +60,8 @@ h1 {
   }
 }
 
-// Existing headings embedded in accordions and stat blocks retain their fills.
-:where(#page-content) :is(.accordion, .monster, .power-frame, .ability) {
+// Keep legacy fills limited to specialized entries and cards.
+:where(#page-content) :is(.accordion, .monster, .power-card, .ability) {
   .header {
     margin-top: 0;
   }
