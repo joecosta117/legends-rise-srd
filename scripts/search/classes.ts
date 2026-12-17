@@ -1,38 +1,19 @@
 import ts from "typescript";
 import { contentId } from "../../src/utils/contentId.ts";
 import type { SearchCategory, SearchEntry } from "../../src/search/model.ts";
-import { description, fail, literal, rules } from "./syntax.ts";
-
-type Element = ts.JsxElement | ts.JsxSelfClosingElement;
-function element(node: ts.Node): node is Element {
-  return ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node);
-}
-function opening(node: Element) {
-  return ts.isJsxElement(node) ? node.openingElement : node;
-}
-function tag(node: Element) {
-  return opening(node).tagName.getText();
-}
-function children(node: Element) {
-  return ts.isJsxElement(node) ? node.children.filter(element) : [];
-}
-function prop(node: Element, key: string) {
-  for (const attribute of opening(node).attributes.properties) {
-    if (ts.isJsxAttribute(attribute) && attribute.name.getText() === key)
-      return attribute.initializer;
-  }
-}
-function attr(node: Element, key: string) {
-  const value = prop(node, key);
-  return value && literal(value);
-}
-function text(node: Element) {
-  return description(node).replace(/\s+/g, " ").trim();
-}
-function walk(node: ts.Node, visit: (node: ts.Node) => void) {
-  visit(node);
-  ts.forEachChild(node, (child) => walk(child, visit));
-}
+import {
+  type Element,
+  element,
+  tag,
+  children,
+  prop,
+  attr,
+  text,
+  walk,
+  fail,
+  literal,
+  rules,
+} from "./syntax.ts";
 
 type RecordSource = {
   node: Element;

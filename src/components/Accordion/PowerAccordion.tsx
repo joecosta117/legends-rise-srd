@@ -1,10 +1,15 @@
-import { ContentScope, useContentTarget } from "../../utils/contentTarget";
+import {
+  contentDestination,
+  ContentScope,
+  useContentTarget,
+} from "../../utils/contentTarget";
 import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { AbilityHeader } from "../AbilityCard/AbilityHeader";
 import "./spell.scss";
 
 interface PowerAccordionProps {
   id?: string;
+  target?: string;
   title: string;
   variant?: "talent" | "subclass" | "info" | "style";
   subtitle?: string;
@@ -21,6 +26,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
   function PowerAccordion(
     {
       id,
+      target,
       title,
       actType,
       content,
@@ -34,7 +40,9 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
     },
     ref,
   ) {
-    const destination = useContentTarget(title);
+    const nested = useContentTarget(title);
+    const destination =
+      id && target !== undefined ? contentDestination(id, target) : nested;
     const initiallyOpen = Boolean(open || destination?.open);
     const [expanded, setExpanded] = useState(initiallyOpen);
     const [visited, setVisited] = useState(initiallyOpen);

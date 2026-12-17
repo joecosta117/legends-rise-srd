@@ -9,12 +9,17 @@ import {
 export function createSearch(entries: SearchEntry[]) {
   const rows = entries.map((entry) => ({
     entry,
+    fullName: entry.fullName && normalize(entry.fullName),
     context: normalize(
       [
         entry.className,
         entry.subclass,
+        entry.kind,
         entry.parent,
         entry.reference,
+        entry.classification,
+        entry.level && "Level " + entry.level,
+        entry.cast,
         entry.theme,
         entry.tradition,
         entry.creatureType,
@@ -26,7 +31,11 @@ export function createSearch(entries: SearchEntry[]) {
       ].join(" "),
     ),
     keywords: normalize(
-      [...(entry.keywords ?? []), ...(entry.aliases ?? [])].join(" "),
+      [
+        ...(entry.keywords ?? []),
+        entry.fullName,
+        ...(entry.aliases ?? []),
+      ].join(" "),
     ),
     description: " " + normalize(entry.description),
     mechanics: " " + normalize(entry.mechanics ?? "") + " ",
@@ -58,29 +67,37 @@ export function createSearch(entries: SearchEntry[]) {
     }[] = [];
     const literal = new Set<number>();
 
-    rows.forEach(({ entry, context, keywords, description, mechanics }, i) => {
-      if (category && entry.category !== category) return;
-      const name = entry.normalizedName;
-      let rank = 2;
-      let ruleTerm: string | undefined;
-      if (name === query) rank = 0;
-      else if (name.startsWith(query)) rank = 1;
-      else if (!name.includes(query) && name.replace(/ /g, "") !== compact) {
-        // Multiword queries may span fields. Rank by the weakest field needed.
-        for (const term of terms) {
-          if (name.includes(term)) continue;
-          if (context.includes(term)) rank = Math.max(rank, 3);
-          else if (keywords.includes(term)) rank = Math.max(rank, 4);
-          else if (description.includes(" " + term)) rank = Math.max(rank, 5);
-          else if (mechanics.includes(" " + term + " ")) {
-            rank = 6;
-            ruleTerm ??= term;
-          } else return;
+    rows.forEach(
+      ({ entry, fullName, context, keywords, description, mechanics }, i) => {
+        if (category && entry.category !== category) return;
+        const name = entry.normalizedName;
+        let rank = 2;
+        let ruleTerm: string | undefined;
+        if (name === query || fullName === query) rank = 0;
+        else if (name.startsWith(query)) rank = 1;
+        else if (!name.includes(query) && name.replace(/ /g, "") !== compact) {
+          // Multiword queries may span fields. Rank by the weakest field needed.
+          for (const term of terms) {
+            if (name.includes(term)) continue;
+            if (context.includes(term)) rank = Math.max(rank, 3);
+            else if (keywords.includes(term)) rank = Math.max(rank, 4);
+            else if (description.includes(" " + term)) rank = Math.max(rank, 5);
+            else if (mechanics.includes(" " + term + " ")) {
+              rank = 6;
+              ruleTerm ??= term;
+            } else return;
+          }
         }
-      }
-      literal.add(i);
-      hits.push({ entry, rank, score: 0, ruleTerm });
-    });
+        literal.add(i);
+        // Within metadata, prefer a whole term (Time Tradition) over a
+        // substring (Timeless Oracle). Keep the field precedence unchanged.
+        const score =
+          rank === 3 && !(" " + context + " ").includes(" " + query + " ")
+            ? 1
+            : 0;
+        hits.push({ entry, rank, score, ruleTerm });
+      },
+    );
 
     // Allow one edit for 5–8 letters. Never displace literal results.
     if (compact.length >= 5) {

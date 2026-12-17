@@ -1,6 +1,23 @@
 export const routes = {
+  rule: "/rules",
+  condition: "/conditions",
+  keyword: "/abilities-and-keywords",
+  generalAction: "/combat-abilities",
+  gmRule: "/gm-advice",
   ancestry: "/ancestries",
   spell: "/battle-spells",
+  ancestryTrait: "/ancestries",
+  style: "/fighting-styles",
+  technique: "/fighting-styles",
+  archetype: "/heroic-archetypes",
+  archetypeFeature: "/heroic-archetypes",
+  themeTalent: "/theme-talents",
+  tradition: "/battle-spells",
+  ritual: "/rules/magic",
+  equipment: "/armor",
+  property: "/weapons",
+  magicItem: "/relics",
+  hazard: "/hazards",
   monster: "/monsters",
   class: "/classes",
   subclass: "/classes",
@@ -15,10 +32,15 @@ export interface SearchEntry {
   category: SearchCategory;
   name: string;
   normalizedName: string;
+  fullName?: string;
   href: string;
   description: string;
   className?: string;
   subclass?: string;
+  kind?: string;
+  classification?: string;
+  level?: number;
+  cast?: string;
   parent?: string;
   theme?: string;
   reference?: string;

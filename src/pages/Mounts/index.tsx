@@ -1,3 +1,7 @@
+import type { ComponentProps } from "react";
+import { contentId } from "../../utils/contentId";
+import { EquipmentRow } from "../../components/EquipmentHeader/EquipmentRow";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import Monster from "../../components/Monster";
@@ -5,7 +9,12 @@ import EquipmentHeader from "../../components/EquipmentHeader";
 import { Link, useNavigate } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
+function Mount(props: ComponentProps<typeof Monster>) {
+  return <Monster {...props} id={contentId("mount", props.name)} />;
+}
+
 function Mounts() {
+  useCollectionTarget();
   const navigate = useNavigate();
   function handleLink(link: string) {
     navigate(`/${link}`);
@@ -15,7 +24,7 @@ function Mounts() {
     <div className="equipment">
       <div className="equipment-content">
         <EquipmentHeader />
-        <h1>Mounts</h1>
+        <h1 id="rules">Mounts</h1>
         <p>
           Heroes can purchase mounts to ride in and out of combat, with some
           mounts being more fantastical.
@@ -35,26 +44,22 @@ function Mounts() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>Barding</td>
+            <EquipmentRow name="Barding">
               <td>Special</td>
               <td>1</td>
-            </tr>
-            <tr>
-              <td>Tier 1 Mount</td>
+            </EquipmentRow>
+            <EquipmentRow name="Tier 1 Mount">
               <td>2</td>
               <td>1</td>
-            </tr>
-            <tr>
-              <td>Tier 2 Mount</td>
+            </EquipmentRow>
+            <EquipmentRow name="Tier 2 Mount">
               <td>6</td>
               <td>2</td>
-            </tr>
-            <tr>
-              <td>Tier 3 Mount</td>
+            </EquipmentRow>
+            <EquipmentRow name="Tier 3 Mount">
               <td>12</td>
               <td>3</td>
-            </tr>
+            </EquipmentRow>
           </tbody>
         </ScrollableTable>
         <h2>Mount Barding</h2>
@@ -63,7 +68,7 @@ function Mounts() {
           Guard by +1. Barding costs more depending on the size of the mount: 1
           for medium or smaller, 2 for large, 4 for huge, and 8 for colossal.
         </p>
-        <h2>Mount Rules</h2>
+        <h2 id="rules/mount-rules">Mount Rules</h2>
         <p>
           Mounts can be anything such as giant lizards, elemental drakes,
           horses, sharks, giant eagles, and more! Mounts all have the same
@@ -82,7 +87,7 @@ function Mounts() {
           basicMelee="2 physical per T"
           summons
         />
-        <h3 className="header" style={{ marginTop: "25px" }}>
+        <h3 id="rules/mount-traits" className="header" style={{ marginTop: "25px" }}>
           Mount Traits
         </h3>
         <p>Mounts get a number of mount traits equal to their tier.</p>
@@ -167,7 +172,7 @@ function Mounts() {
         </ul>
         <h3 className="header">Mount Examples</h3>
         <p>Here are some examples of mounts:</p>
-        <Monster
+        <Mount
           name="Warhorse (Tier 1 Mount)"
           type="Large Animal"
           mount
@@ -205,7 +210,7 @@ function Mounts() {
         />
         <div style={{ paddingTop: "25px" }}></div>
 
-        <Monster
+        <Mount
           name="Giant Eagle (Tier 2 Mount)"
           mount
           type="Large Animal"
@@ -238,7 +243,7 @@ function Mounts() {
         />
         <div style={{ paddingTop: "25px" }}></div>
 
-        <Monster
+        <Mount
           name="Riding Dragon (Tier 3 Mount)"
           type="Large Dragon"
           mount

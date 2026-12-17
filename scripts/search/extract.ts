@@ -1,3 +1,5 @@
+import { ruleEntries } from "./ruleEntries.ts";
+import { equipmentEntries } from "./equipment.ts";
 import ts from "typescript";
 import {
   normalize,
@@ -18,6 +20,7 @@ import {
   list,
   optionalField,
 } from "./syntax.ts";
+import { optionEntries } from "./options.ts";
 import { classEntries } from "./classes.ts";
 
 function spellMetadata(node: ts.Node, presets: Map<string, string>) {
@@ -44,6 +47,18 @@ function spellMetadata(node: ts.Node, presets: Map<string, string>) {
     ...rules([node], presets),
   };
 }
+
+export type AddEntry = (
+  node: ts.Node,
+  category: SearchCategory,
+  name: string,
+  metadata: Omit<
+    SearchEntry,
+    "category" | "href" | "name" | "id" | "normalizedName"
+  >,
+  prefix?: string,
+  destination?: { path: string; fragment: string },
+) => void;
 
 export function generateIndex(read = ts.sys.readFile) {
   function source(path: string) {
@@ -91,19 +106,13 @@ export function generateIndex(read = ts.sys.readFile) {
   const parents = new Set<string>();
   const ids = new Set<string>();
   const destinations = new Set<string>();
-  function add(
-    node: ts.Node,
-    category: SearchCategory,
-    name: string,
-    metadata: Pick<SearchEntry, "description"> &
-      Partial<
-        Omit<
-          SearchEntry,
-          "category" | "href" | "name" | "id" | "normalizedName"
-        >
-      >,
+  const add: AddEntry = function (
+    node,
+    category,
+    name,
+    metadata,
     prefix = "",
-    destination?: { path: string; fragment: string },
+    destination,
   ) {
     const path = destination?.path ?? routes[category];
     const fragment = destination?.fragment ?? prefix + collectionId(name);
@@ -133,7 +142,7 @@ export function generateIndex(read = ts.sys.readFile) {
           ? summary
           : summary.slice(0, 240).replace(/\s+\S*$/, "") + "…",
     });
-  }
+  };
   const ancestries = source("src/pages/Ancestries/ancestries.tsx");
   for (const row of list(ancestries, "ancestries")) {
     add(row, "ancestry", literal(field(row, "name")), {
@@ -158,6 +167,17 @@ export function generateIndex(read = ts.sys.readFile) {
     if (parents.has(parent)) fail(group, "duplicate tradition ID " + parent);
     parents.add(parent);
     const tradition = literal(field(group, "title"));
+    add(
+      group,
+      "tradition",
+      tradition.replace(/ Tradition$/, ""),
+      {
+        fullName: tradition,
+        description: description(field(group, "description")),
+      },
+      "",
+      { path: routes.tradition, fragment: parent },
+    );
     list(spells, field(group, "tiers").getText()).forEach((tierRows, tier) => {
       for (const row of array(tierRows)) {
         const title = literal(field(row, "title"));
@@ -219,6 +239,9 @@ export function generateIndex(read = ts.sys.readFile) {
   )) {
     add(node, category, name, metadata, "", { path, fragment });
   }
+  optionEntries(source, presets, add, ancestries);
+  equipmentEntries(source, presets, add);
+  ruleEntries(source, presets, add);
   for (const category of Object.keys(routes)) {
     if (!entries.some((entry) => entry.category === category))
       throw new Error("Search: empty collection " + category);

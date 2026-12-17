@@ -3,54 +3,19 @@ import "./index.scss";
 import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
 import { Link, useLocation } from "react-router-dom";
-import { useState, useEffect, useLayoutEffect, useRef } from "react";
+import { collectionId, useCollectionTarget } from "../../utils/useCollectionTarget";
 import SpellAccordion from "../../components/Accordion/SpellAccordion";
 import { ritualSpells } from "../RitualSpells/ritual-spells";
 import removeParenthesisPart from "../../utils/removeParenthesisPart";
 
 function MagicRules() {
-  const [selectedSpell, setSelectedSpell] = useState("");
-  const spellRefs = useRef<{
-    [key: string]: HTMLDivElement | null | undefined;
-  }>({});
-
-  const { hash } = useLocation();
-
-  useEffect(() => {
-    if (hash.startsWith("#ritual-")) {
-      const spellName = hash
-        .replace("#ritual-", "")
-        .replace(/-/g, " ")
-        .toLowerCase();
-
-      setSelectedSpell(spellName);
-    } else {
-      setSelectedSpell("");
-    }
-  }, [hash]);
-
-  useLayoutEffect(() => {
-    if (!selectedSpell) return;
-
-    const timeout = setTimeout(() => {
-      spellRefs.current[selectedSpell]?.scrollIntoView({
-        behavior: "smooth",
-        block: "center",
-      });
-    }, 500);
-
-    return () => clearTimeout(timeout);
-  }, [selectedSpell, hash]);
-
-  const isOpen = (name: string) => {
-    return selectedSpell === removeParenthesisPart(name).toLowerCase();
-  };
-
+  const { key } = useLocation();
+  const target = useCollectionTarget();
   return (
     <div className="general">
       <div className="general-content">
         <RulesHeader />
-        <h1>Magic Rules</h1>
+        <h1 id="rules">Magic Rules</h1>
         <p>
           Magic allows people to accomplish great but also terrible things. In
           Legends Rise, magic takes three forms:
@@ -106,7 +71,7 @@ function MagicRules() {
           A spell is a magical effect that can produce a wide range of effects
           from deadly fireballs to healing wounds.
         </p>
-        <h3 className="header">Spell Tiers</h3>
+        <h3 id="rules/spell-tiers" className="header">Spell Tiers</h3>
         <p>
           Spells vary in power and scope of their effects. Certain spells are
           ranked using <b>spell tiers</b>, with the higher the number, the more
@@ -115,13 +80,13 @@ function MagicRules() {
           strains the caster, but tier 0 spells require little to no effort to
           cast.
         </p>
-        <h4 className="header">Casting Spells at a High Tier</h4>
+        <h4 id="rules/casting-spells-at-a-high-tier" className="header">Casting Spells at a High Tier</h4>
         <p>
           You can cast a battle spell at a higher spell tier, up to your tier.
           Many spells become more potent when cast at a higher spell tier, such
           as dealing additional damage or affecting more targets.
         </p>
-        <h3 className="header">Mana</h3>
+        <h3 id="rules/mana" className="header">Mana</h3>
         <p>
           <b>Mana</b> represent the resource spellcasters use to cast dangerous
           magic in battle. Casting a high tier battle spells requires an
@@ -136,7 +101,7 @@ function MagicRules() {
           </Link>
           , a hero regains all expended mana.
         </p>
-        <h3 className="header">Learning Spells</h3>
+        <h3 id="rules/learning-spells" className="header">Learning Spells</h3>
         <p>
           As a spellcaster grows in power, they can learn more spells. In order
           to learn and cast a spell, the hero’s tier must meet or exceed the
@@ -148,7 +113,7 @@ function MagicRules() {
           </Link>{" "}
           .
         </p>
-        <h3 className="header">Casting Spells Rules</h3>
+        <h3 id="rules/casting-spells-rules" className="header">Casting Spells Rules</h3>
         <p>
           To cast a spell, you must loudly speak an incantation and move your
           hands in a precise pattern. If you cannot speak or cannot perform the
@@ -175,7 +140,7 @@ function MagicRules() {
           </Link>{" "}
           .
         </p>
-        <h3 className="header">Magic Traditions</h3>
+        <h3 id="rules/magic-traditions" className="header">Magic Traditions</h3>
         <p>
           All battle spells belong to{" "}
           <Link className="internal-link" to="/battle-spells">
@@ -185,7 +150,7 @@ function MagicRules() {
           common effects. For example, the fire magic tradition provides spells
           that manipulate fire.
         </p>
-        <h4 className="header">Learning Magic Traditions</h4>
+        <h4 id="rules/learning-magic-traditions" className="header">Learning Magic Traditions</h4>
         <p>
           When you learn a{" "}
           <Link className="internal-link" to="/battle-spells">
@@ -218,7 +183,7 @@ function MagicRules() {
           uncertain or there are meaningful consequences for failure, the GM
           calls for a skill roll. Freeform magic does not cost mana.
         </p>
-        <h3 className="header">Scaling of Freeform Magic</h3>
+        <h3 id="rules/scaling-of-freeform-magic" className="header">Scaling of Freeform Magic</h3>
         <p>
           Here are some examples of appropriate use of freeform magic at each
           tier. The GM determines whether a proposed magical effect is
@@ -281,18 +246,18 @@ function MagicRules() {
           spells, rituals are not categorized by magic tradition. All rituals
           are tier 3.
         </p>
-        <h3 className="header">Learning Rituals</h3>
+        <h3 id="rules/learning-rituals" className="header">Learning Rituals</h3>
         <p>
           A tier 3 hero with a magically relevant experience can learn a ritual
           by acquiring and studying a scroll or other source containing the
           ritual's instructions.
         </p>
-        <h3 className="header">Performing Rituals</h3>
+        <h3 id="rules/performing-rituals" className="header">Performing Rituals</h3>
         <p>
           Rituals do not cost mana. Instead, each ritual specifies the amount of
           time required to perform it.
         </p>
-        <h4 className="header">Primary Spellcaster</h4>
+        <h4 id="rules/primary-spellcaster" className="header">Primary Spellcaster</h4>
         <p>
           The hero performing the ritual is the primary spellcaster. At the end
           of the ritual's casting time, the primary spellcaster makes a{" "}
@@ -303,7 +268,7 @@ function MagicRules() {
           the ritual. While participating in a ritual, a creature cannot perform
           other activities.
         </p>
-        <h4 className="header">Aiding a Ritual</h4>
+        <h4 id="rules/aiding-a-ritual" className="header">Aiding a Ritual</h4>
         <p>
           Creatures with relevant magical experiences can assist the primary
           spellcaster in performing a ritual. For each assisting spellcaster,
@@ -321,19 +286,20 @@ function MagicRules() {
           Below are the currently known rituals. With GM permission, new rituals
           can be created.
         </p>
-        {ritualSpells[0].map(({ title, spell, actType }, index) => (
-          <SpellAccordion
-            open={isOpen(title)}
-            key={index}
-            stacked
-            title={title}
-            content={spell}
-            actType={actType}
-            ref={(panel) => {
-              spellRefs.current[removeParenthesisPart(title).toLowerCase()] = panel;
-            }}
-          />
-        ))}
+        {ritualSpells[0].map(({ title, spell, actType }) => {
+          const id = "ritual-" + collectionId(removeParenthesisPart(title));
+          return (
+            <SpellAccordion
+              id={id}
+              open={target === id}
+              key={key + target + id}
+              stacked
+              title={title}
+              content={spell}
+              actType={actType}
+            />
+          );
+        })}
       </div>
     </div>
   );

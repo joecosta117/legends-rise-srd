@@ -2,6 +2,13 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import {
+  BookOpen,
+  Tags,
+  Activity,
+  ScrollText,
+  TriangleAlert,
+  Backpack,
+  Gem,
   Dna,
   PawPrint,
   Search,
@@ -32,6 +39,47 @@ const categories = {
     singular: "Class Talent",
     Icon: Award,
   },
+  ancestryTrait: {
+    label: "Ancestry Traits",
+    singular: "Ancestry Trait",
+    Icon: Dna,
+  },
+  style: { label: "Fighting Styles", singular: "Fighting Style", Icon: Swords },
+  technique: { label: "Techniques", singular: "Technique", Icon: Swords },
+  archetype: { label: "Archetypes", singular: "Archetype", Icon: ShieldCheck },
+  archetypeFeature: {
+    label: "Archetype Features",
+    singular: "Archetype Feature",
+    Icon: Award,
+  },
+  themeTalent: {
+    label: "Theme Talents",
+    singular: "Theme Talent",
+    Icon: Award,
+  },
+  tradition: {
+    label: "Magic Traditions",
+    singular: "Magic Tradition",
+    Icon: Sparkles,
+  },
+  ritual: { label: "Rituals", singular: "Ritual", Icon: Sparkles },
+  equipment: { label: "Equipment", singular: "Equipment", Icon: Backpack },
+  property: {
+    label: "Equipment Properties",
+    singular: "Equipment Property",
+    Icon: Swords,
+  },
+  magicItem: { label: "Magic Items", singular: "Magic Item", Icon: Gem },
+  hazard: { label: "Hazards", singular: "Hazard", Icon: TriangleAlert },
+  rule: { label: "Rules", singular: "Rule", Icon: BookOpen },
+  condition: { label: "Conditions", singular: "Condition", Icon: Activity },
+  keyword: { label: "Keywords", singular: "Keyword", Icon: Tags },
+  generalAction: {
+    label: "General Actions",
+    singular: "General Action",
+    Icon: Swords,
+  },
+  gmRule: { label: "GM Rules", singular: "GM Rule", Icon: ScrollText },
   monster: { label: "Monsters", singular: "Monster", Icon: PawPrint },
 } satisfies Record<
   SearchCategory,
@@ -60,7 +108,8 @@ function Result({ entry, pattern }: { entry: SearchResult; pattern?: RegExp }) {
         index % 2 ? <mark key={index}>{part}</mark> : part,
       );
   }
-  let summary = entry.excerpt || entry.description;
+  let summary =
+    entry.excerpt || entry.description || entry.mechanics?.slice(0, 240) || "";
   // Keep a rules match near the start of the existing ellipsized line.
   if (entry.excerpt && pattern) {
     const offset = summary.search(pattern);
@@ -69,14 +118,19 @@ function Result({ entry, pattern }: { entry: SearchResult; pattern?: RegExp }) {
   }
   const { Icon, singular } = categories[entry.category];
   const context = [
-    entry.subclass ? "Subclass Feature" : singular,
+    entry.subclass ? "Subclass Feature" : (entry.kind ?? singular),
     entry.className,
     entry.theme,
     entry.subclass,
     entry.parent,
     entry.reference,
+    entry.classification,
+    entry.category === "generalAction" && entry.actionType,
+    entry.level && "Level " + entry.level,
+    entry.cast,
     entry.tradition,
     entry.tier !== undefined && "Tier " + entry.tier,
+    entry.category === "hazard" && entry.threat,
     entry.creatureType,
     entry.role,
   ];

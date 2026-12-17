@@ -21,13 +21,13 @@ function Hazards() {
   return (
     <div className="hazards">
       <div className="hazards-content">
-        <h1>Hazards</h1>
+        <h1 id="rules">Hazards</h1>
         <p>
           When building encounters, carefully consider how many enemies to use
           as hazards are best alongside regular monsters.
         </p>
 
-        <InfoAccordion
+        <InfoAccordion id="rules/reading-hazard-entries"
           title="Reading Hazard Entries"
           content={
             <div>

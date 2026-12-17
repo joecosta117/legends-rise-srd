@@ -1,3 +1,4 @@
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import ScrollableTable from "../../components/ScrollableTable";
 import Modifier from "../../components/Modifier";
 import "./index.scss";
@@ -6,10 +7,11 @@ import { Link } from "react-router-dom";
 // import ToolTip from "../../components/ToolTip";
 
 function BuildingMonsters() {
+  useCollectionTarget();
   return (
     <div className="building-threats">
       <div className="building-threats-content">
-        <h1>Building Threats</h1>
+        <h1 id="rules">Building Threats</h1>
         <p>
           Although Legends Rise has plenty of{" "}
           <Link className="internal-link" to="/monsters">
@@ -92,7 +94,12 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Monster Name and Type</h3>
+        <h3
+          id="rules/building-monsters/monster-name-and-type"
+          className="header"
+        >
+          Monster Name and Type
+        </h3>
         <p>
           The first step of creating a new monster is coming up with a concept.
           Maybe your new monster is based off a monster from folklore, or is a
@@ -104,14 +111,23 @@ function BuildingMonsters() {
           being a dragon and fiend.
         </p>
 
-        <h3 className="header">Determine the Monster Tier</h3>
+        <h3
+          id="rules/building-monsters/determine-the-monster-tier"
+          className="header"
+        >
+          Determine the Monster Tier
+        </h3>
         <p>
           The first step is determining what tier is your new monster. Usually
           the tier matches the same tier as your heroes. A monster's tier
           determines their base hit points, defenses, proficiency bonus, and
           average damage.
         </p>
-        <ScrollableTable label="Monster tiers" className="threat-stats">
+        <ScrollableTable
+          id="rules/monster-tiers"
+          label="Monster tiers"
+          className="threat-stats"
+        >
           <thead>
             <tr>
               <th>Tier</th>
@@ -145,7 +161,11 @@ function BuildingMonsters() {
             </tr>
           </tbody>
         </ScrollableTable>
-        <h4 className="header" style={{ marginTop: "20px" }}>
+        <h4
+          id="rules/building-monsters/defenses"
+          className="header"
+          style={{ marginTop: "20px" }}
+        >
           Defenses
         </h4>
         <p>
@@ -156,7 +176,9 @@ function BuildingMonsters() {
           the mindless nature of the zombie makes Spirit their lowest defense.
           Meanwhile, a villanous mage would have a strong Spirit but low Guard.
         </p>
-        <h4 className="header">Damage</h4>
+        <h4 id="rules/building-monsters/damage" className="header">
+          Damage
+        </h4>
         <p>Monsters tend to have three types of attacks that deal damage:</p>
         <ul>
           <li>
@@ -192,13 +214,22 @@ function BuildingMonsters() {
           tier as the damage. For example, if a tier 2 frost giant can create a
           field of ice, then their dangerous zone deals 2 cold damage.
         </p>
-        <h3 className="header">Determine the Threat Level</h3>
+        <h3
+          id="rules/building-monsters/determine-the-threat-level"
+          className="header"
+        >
+          Determine the Threat Level
+        </h3>
         <p>
           Now that you determined your monster's tier and their base statistics,
           determine your monster's threat level. The monster's threat level
           affects their hit points, damage, and other factors.
         </p>
-        <ScrollableTable label="Threat levels" className="threat-stats">
+        <ScrollableTable
+          id="rules/threat-levels"
+          label="Threat levels"
+          className="threat-stats"
+        >
           <thead>
             <tr>
               <th>Threat</th>
@@ -208,31 +239,31 @@ function BuildingMonsters() {
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="rules/threat-levels/minion">
               <td>Minion</td>
               <td>Equal to their proficiency bonus (PB)</td>
               <td>Equal to their tier</td>
               <td>-</td>
             </tr>
-            <tr>
-              <td>Minior</td>
+            <tr id="rules/threat-levels/minor">
+              <td>Minor</td>
               <td>x1/2</td>
               <td>Subtract their tier</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/threat-levels/standard">
               <td>Standard</td>
               <td>-</td>
               <td>-</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/threat-levels/major">
               <td>Major</td>
               <td>x2</td>
               <td>-</td>
               <td>Two turns per round</td>
             </tr>
-            <tr>
+            <tr id="rules/threat-levels/boss">
               <td>Boss</td>
               <td>x6</td>
               <td>+PB, or plus their tier for automatic damage</td>
@@ -240,13 +271,17 @@ function BuildingMonsters() {
             </tr>
           </tbody>
         </ScrollableTable>
-        <h4 className="header">Minions</h4>
+        <h4 id="rules/building-monsters/minions" className="header">
+          Minions
+        </h4>
         <p>
           Minions generally don't have recharge abilities or multi-target
           abilities so they are simple to use, and they deal the same damage for
           melee and range abilities.
         </p>
-        <h4 className="header">Boss Resilience</h4>
+        <h4 id="rules/building-monsters/boss-resilience" className="header">
+          Boss Resilience
+        </h4>
         <p>
           Unlike normal monsters, bosses can shake off conditions and effects
           that would normally last longer. At the end of a boss monster's turn,
@@ -254,7 +289,9 @@ function BuildingMonsters() {
           end one effect on them, such a spell effect, condition, or ongoing
           damage.
         </p>
-        <h4 className="header">Boss Actions</h4>
+        <h4 id="rules/building-monsters/boss-actions" className="header">
+          Boss Actions
+        </h4>
         <p>
           Boss monsters can use special abilities called <b>boss actions</b>{" "}
           outside of their turns at the start of rounds 1, 3, and 5. Boss
@@ -294,12 +331,18 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Determine the Role</h3>
+        <h3 id="rules/building-monsters/determine-the-role" className="header">
+          Determine the Role
+        </h3>
         <p>
           Now that you determined your monster's tier and threat level, decide
           your monster's role. The monster's role affects their statistics.
         </p>
-        <ScrollableTable label="Monster roles" className="threat-stats">
+        <ScrollableTable
+          id="rules/monster-roles"
+          label="Monster roles"
+          className="threat-stats"
+        >
           <thead>
             <tr>
               <th>Role</th>
@@ -309,37 +352,37 @@ function BuildingMonsters() {
             </tr>
           </thead>
           <tbody>
-            <tr>
+            <tr id="rules/monster-roles/artillery">
               <td>Artillery</td>
               <td>Minus PB</td>
               <td>Add tier to range and range-multi damage</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/monster-roles/bruiser">
               <td>Bruiser</td>
               <td>Add PB</td>
               <td>Add tier to melee damage</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/monster-roles/disabler">
               <td>Disabler</td>
               <td>-</td>
               <td>-</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/monster-roles/skirmisher">
               <td>Skirmisher</td>
               <td>_</td>
               <td>Add tier to melee and range damage</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/monster-roles/support">
               <td>Support</td>
               <td>-</td>
               <td>-</td>
               <td>-</td>
             </tr>
-            <tr>
+            <tr id="rules/monster-roles/tank">
               <td>Tank</td>
               <td>Add PB</td>
               <td>-</td>
@@ -399,7 +442,9 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Basic Strikes</h3>
+        <h3 id="rules/building-monsters/basic-strikes" className="header">
+          Basic Strikes
+        </h3>
         <p>
           Each monster should have damage listed they do on a melee strike. The
           damage is usually 3 per the monster's tier adjusted by their role and
@@ -418,14 +463,18 @@ function BuildingMonsters() {
           damage. Bruisers don't get a damage bonus to range abilities, so rock
           throw only deals 2 damage.
         </p>
-        <h3 className="header">Special Abilities</h3>
+        <h3 id="rules/building-monsters/special-abilities" className="header">
+          Special Abilities
+        </h3>
         <p>
           Now that your new monster has their basic statistics done, it's time
           to determine if they have any special abilities such as a maneuver,
           reaction, or action. For damage dealing abilities, use the damage for
           melee and range abilities.
         </p>
-        <h4 className="header">Ranges</h4>
+        <h4 id="rules/building-monsters/ranges" className="header">
+          Ranges
+        </h4>
         <p>
           In general, range abilities usually can target a creature within 3
           zones away. There are some exceptions:
@@ -449,7 +498,9 @@ function BuildingMonsters() {
           </li>
         </ul>
 
-        <h3 className="header">Extra Features</h3>
+        <h3 id="rules/building-monsters/extra-features" className="header">
+          Extra Features
+        </h3>
         <p>
           Each monster has extra features to make the monster unique. There are
           two types of features: <b>major</b> and <b>minor</b>. A monster can
@@ -458,7 +509,9 @@ function BuildingMonsters() {
           threat enemies get an additional major feature, while minions get one
           less major feature.
         </p>
-        <h4 className="header">Minor Features</h4>
+        <h4 id="rules/building-monsters/minor-features" className="header">
+          Minor Features
+        </h4>
         <p>
           Minor features can be anything that doens't affect the creature's
           damage, grants a significant combat boost, or debilitates the heroes.
@@ -498,7 +551,9 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h4 className="header">Major Features</h4>
+        <h4 id="rules/building-monsters/major-features" className="header">
+          Major Features
+        </h4>
         <p>
           Major features are more impactful traits or abilities that boost a
           monster's combat effectiviness. These can include:
@@ -546,7 +601,12 @@ function BuildingMonsters() {
           so you adjust the dragon to a major threat. Or you want a tier 2 brain
           reaper to be a boss for your tier 1 heroes.
         </p>
-        <h3 className="header">Adjusting Monster's Threat Level</h3>
+        <h3
+          id="rules/adjusting-monsters/adjusting-monsters-threat-level"
+          className="header"
+        >
+          Adjusting Monster's Threat Level
+        </h3>
         <p>
           The easiest adjustments are just to adjust a monster's threat level
           within the same tier. It's best to downgrade a monster to a lower
@@ -600,7 +660,12 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Adjusting Monster's Tier</h3>
+        <h3
+          id="rules/adjusting-monsters/adjusting-monsters-tier"
+          className="header"
+        >
+          Adjusting Monster's Tier
+        </h3>
         <p>
           You can adjust a monster's tier. It's best to only adjust a monster's
           tier by one level. For example, you can upgrade a tier 1 monster to a
@@ -646,13 +711,18 @@ function BuildingMonsters() {
           reflavoring or custom hazards. Fortunately, building custom hazards is
           simpler and quickler than building a monster.
         </p>
-        <h3 className="header">Determine the Hazard Tier</h3>
+        <h3
+          id="rules/building-hazards/determine-the-hazard-tier"
+          className="header"
+        >
+          Determine the Hazard Tier
+        </h3>
         <p>
           The first step is determining what tier is your new hazard. Usually
           the tier matches the same tier as your heroes. A hazard's tier
           determines their proficiency bonus and damage.
         </p>
-        <ScrollableTable label="Hazard tiers">
+        <ScrollableTable id="rules/hazard-tiers" label="Hazard tiers">
           <thead>
             <tr>
               <th>Tier</th>
@@ -682,7 +752,11 @@ function BuildingMonsters() {
             </tr>
           </tbody>
         </ScrollableTable>
-        <h4 className="header" style={{ marginTop: "20px" }}>
+        <h4
+          id="rules/building-hazards/consequences"
+          className="header"
+          style={{ marginTop: "20px" }}
+        >
           Consequences
         </h4>
         <p>
@@ -691,7 +765,9 @@ function BuildingMonsters() {
           poorly on the skill roll takes this damage, but you can rule all
           heroes take half the damage instead.
         </p>
-        <h4 className="header">Damage</h4>
+        <h4 id="rules/building-hazards/damage" className="header">
+          Damage
+        </h4>
         <p>Hazards have three types of attacks that deal damage:</p>
         <ul>
           <li>
@@ -711,14 +787,21 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Determine the Threat Level</h3>
+        <h3
+          id="rules/building-hazards/determine-the-threat-level"
+          className="header"
+        >
+          Determine the Threat Level
+        </h3>
         <p>
           Unlike monsters, hazards only have two threat levels: standard or
           major. All standard hazards have a countdown die of d4, while major
           hazards have a countdown die of d8. Like major monsters, major hazards
           get two turns per round.
         </p>
-        <h3 className="header">Hazard Ability</h3>
+        <h3 id="rules/building-hazards/hazard-ability" className="header">
+          Hazard Ability
+        </h3>
         <p>
           Hazards generally have one action ability they can use on their turns
           and don't have maneuvers or reactions. The hazard's action ability
@@ -750,7 +833,9 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Major Features</h3>
+        <h3 id="rules/building-hazards/major-features" className="header">
+          Major Features
+        </h3>
         <p>
           Each hazard has a number of <b>major features</b> equal to the
           hazard's tier. Major hazards get an additional major feature. These
@@ -766,7 +851,12 @@ function BuildingMonsters() {
           Just like creating your own hazards, you can also adjust existing ones
           to be weaker or stronger.
         </p>
-        <h3 className="header">Adjusting Hazard's Threat Level</h3>
+        <h3
+          id="rules/adjusting-hazards/adjusting-hazards-threat-level"
+          className="header"
+        >
+          Adjusting Hazard's Threat Level
+        </h3>
         <p>
           The easiest adjustments are just to adjust a hazard's threat level
           within the same tier. It's best to downgrade a hazard to a lower
@@ -788,7 +878,12 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Adjusting Hazard's Tier</h3>
+        <h3
+          id="rules/adjusting-hazards/adjusting-hazards-tier"
+          className="header"
+        >
+          Adjusting Hazard's Tier
+        </h3>
         <p>
           You can adjust a hazard's tier. It's best to only adjust a hazard's
           tier by one level. For example, you can upgrade a tier 1 hazard to a

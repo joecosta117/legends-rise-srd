@@ -101,7 +101,8 @@ export function rules(
     if (
       ts.isJsxElement(node) &&
       ancestry &&
-      node.openingElement.tagName.getText() === "h6"
+      (tag(node) === "h6" ||
+        (tag(node) === "FeatureHeading" && attr(node, "as") === "h6"))
     ) {
       traits.push(description(node).trim());
       return;
@@ -167,4 +168,35 @@ export function rules(
       .filter(Boolean)
       .join("\n"),
   };
+}
+
+export type Element = ts.JsxElement | ts.JsxSelfClosingElement;
+export function element(node: ts.Node): node is Element {
+  return ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node);
+}
+export function opening(node: Element) {
+  return ts.isJsxElement(node) ? node.openingElement : node;
+}
+export function tag(node: Element) {
+  return opening(node).tagName.getText();
+}
+export function children(node: Element) {
+  return ts.isJsxElement(node) ? node.children.filter(element) : [];
+}
+export function prop(node: Element, key: string) {
+  for (const attribute of opening(node).attributes.properties) {
+    if (ts.isJsxAttribute(attribute) && attribute.name.getText() === key)
+      return attribute.initializer;
+  }
+}
+export function attr(node: Element, key: string) {
+  const value = prop(node, key);
+  return value && literal(value);
+}
+export function text(node: Element) {
+  return description(node).replace(/\s+/g, " ").trim();
+}
+export function walk(node: ts.Node, visit: (node: ts.Node) => void) {
+  visit(node);
+  ts.forEachChild(node, (child) => walk(child, visit));
 }

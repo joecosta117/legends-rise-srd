@@ -2,13 +2,13 @@ import "./index.scss";
 import RulesHeader from "../../components/RulesHeader";
 import Modifier from "../../components/Modifier";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
-import useScrollToHash from "../../utils/useScrollToHash";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import { useNavigate } from "react-router-dom";
 
 function CombatRules() {
-  useScrollToHash();
+  useCollectionTarget();
   const navigate = useNavigate();
   function handleLink(link: string) {
     navigate(`/${link}`);
@@ -18,7 +18,7 @@ function CombatRules() {
     <div className="general">
       <div className="general-content">
         <RulesHeader />
-        <h1>Combat Rules</h1>
+        <h1 id="rules">Combat Rules</h1>
         <p>
           When heroes engage monsters and villains in a narratively significant
           combat, follow these rules. For minor squabbles, instead rely on skill
@@ -120,16 +120,16 @@ function CombatRules() {
           three to four rounds, with easier combats being shorter and more
           difficult encounters lasting longer.
         </p>
-        <h3 className="header">Turns</h3>
+        <h3 id="rules/turns" className="header">Turns</h3>
         <p>
           Each player and enemy gets a turn during each round of combat. On your
           turn, you can use two maneuvers, or one maneuver and one action. You
           also always can use a reaction per round.{" "}
         </p>
-        <h3 className="header">Steps in Combat</h3>
+        <h3 id="rules/steps-in-combat" className="header">Steps in Combat</h3>
         <p>Here is the flow of every combat.</p>
         <ol>
-          <li>
+          <li id="rules/determine-surprise">
             <span>
               <b>Determine Surprise:</b> The GM determines whether anyone starts
               the combat surprised. Surprised creatures are{" "}
@@ -192,7 +192,7 @@ function CombatRules() {
           like difficult, dangerous, and others that affect anyone within the
           zone.
         </p>
-        <h3 className="header">Positioning</h3>
+        <h3 id="rules/positioning" className="header">Positioning</h3>
         <p>
           Instead of counting squares on a grid, zones provide abstract
           positioning. When you and an enemy share a zone, you’re both close to
@@ -212,12 +212,12 @@ function CombatRules() {
           </Link>
           .
         </p>
-        <h3 className="header">Zone Border</h3>
+        <h3 id="rules/zone-border" className="header">Zone Border</h3>
         <p>
           Normally the edges of zones are abstract, but certain mechanics
           reference a zone’s border.
         </p>
-        <h3 className="header">Moving With Zones</h3>
+        <h3 id="rules/moving-with-zones" className="header">Moving With Zones</h3>
         <p>
           When you use the{" "}
           <Link className="internal-link" to="/combat-abilities#move">
@@ -229,13 +229,13 @@ function CombatRules() {
           speeds too:
         </p>
         <ul>
-          <li>
+          <li id="rules/moving-with-zones/burrow">
             <span>
               <b>Burrow:</b> You can move through the ground. Only a creature
               with a burrow speed can do this quickly enough.
             </span>
           </li>
-          <li>
+          <li id="rules/moving-with-zones/climb">
             <span>
               <b>Climb:</b> You climb vertical surfaces easily, which is treated
               as a{" "}
@@ -250,13 +250,13 @@ function CombatRules() {
               such as a ladder, rope, or handholds.
             </span>
           </li>
-          <li>
+          <li id="rules/moving-with-zones/fly">
             <span>
               <b>Fly:</b> You can fly through the air through wings or magic.
               Only creatures with a fly speed can fly.
             </span>
           </li>
-          <li>
+          <li id="rules/moving-with-zones/swim">
             <span>
               <b>Swim:</b> You move through the water easily, which is treated
               as a{" "}
@@ -271,7 +271,7 @@ function CombatRules() {
             </span>
           </li>
         </ul>
-        <h4 className="header">Speed 0</h4>
+        <h4 id="rules/speed-0" className="header">Speed 0</h4>
         <p>
           If your speed ever becomes 0, then you can only{" "}
           <Link className="internal-link" to="/combat-abilities#move">
@@ -291,7 +291,7 @@ function CombatRules() {
           Some abilities or features can grant you special types of movement.
         </p>
         <ul>
-          <li>
+          <li id="rules/special-types-of-movement/forced-movement">
             <span>
               <b>Forced Movement:</b> When you are shoved or pulled by another
               force, this movement doesn’t trigger reactions. When forcibly
@@ -299,7 +299,7 @@ function CombatRules() {
               moved to an adjacent zone if you’re already at the zone’s border.
             </span>
           </li>
-          <li>
+          <li id="rules/special-types-of-movement/phasing">
             <span>
               <b>Phasing:</b> Your form is less substantial. You can stride
               freely through obstacles, and you ignore{" "}
@@ -309,7 +309,7 @@ function CombatRules() {
               .
             </span>
           </li>
-          <li>
+          <li id="rules/special-types-of-movement/teleportation">
             <span>
               <b>Teleportation:</b> You can disappear and reappear in an
               unoccupied location, ignoring any obstacles without triggering
@@ -350,7 +350,7 @@ function CombatRules() {
           There are different types of zones that affect anyone within them.
         </p>
         <ul>
-          <li>
+          <li id="rules/types-of-zones/dangerous-zone">
             <span>
               <b>Dangerous Zone:</b> If a zone is dangerous, magic or natural
               obstacles make it harmful to be in the area. When you first enter
@@ -358,7 +358,7 @@ function CombatRules() {
               damage.
             </span>
           </li>
-          <li>
+          <li id="rules/types-of-zones/defensive-zone">
             <span>
               <b>Defensive Zone:</b> These zones typically have an abundance of
               cover such as a graveyard with tall tombs, foggy terrain, or many
@@ -366,7 +366,7 @@ function CombatRules() {
               cover against creatures outside of the zone.
             </span>
           </li>
-          <li>
+          <li id="rules/types-of-zones/difficult-zone">
             <span>
               <b>Difficult Zone:</b> If a zone is difficult, magic or natural
               obstacles make it hard to easily traverse through the area.
@@ -380,7 +380,7 @@ function CombatRules() {
               zone.
             </span>
           </li>
-          <li>
+          <li id="rules/types-of-zones/elevated-zone">
             <span>
               <b>Elevated Zone:</b> The zone is either higher or lower than
               surrounding zones. If you’re in a lower zone, then you take{" "}
@@ -390,7 +390,7 @@ function CombatRules() {
               rolls from range abilities against targets on lower ground.
             </span>
           </li>
-          <li>
+          <li id="rules/types-of-zones/impassable-zone">
             <span>
               <b>Impassable Zone:</b> These zones are impossible to cross either
               from a large tower, wall, or other obstacle blocking movement. You
@@ -409,34 +409,34 @@ function CombatRules() {
           make an attack roll. When a feature calls for an attack roll, it
           specifies the defense being targeted.
         </p>
-        <h3 className="header">Resolving an Attack Roll</h3>
+        <h3 id="rules/resolving-an-attack-roll" className="header">Resolving an Attack Roll</h3>
         <p>
           Compare your attack roll to the target’s specified defense. Abilities
           often have other effects that happen on certain roll results. If the
           ability deals damage, then the roll results are always the same:
         </p>
         <ul>
-          <li>
+          <li id="rules/critical-success">
             <span>
               <b>Critical Success:</b> Your result is 5 or more above the
               target's defense. You deal full damage from your ability plus
               additional damage equal to your proficiency bonus.
             </span>
           </li>
-          <li>
+          <li id="rules/success">
             <span>
               <b>Success:</b> Your result meets or exceeds the target's defense.
               You deal full damage from your ability.
             </span>
           </li>
-          <li>
+          <li id="rules/failure">
             <span>
               <b>Failure:</b> Your result is less than the target's defense, and
               you deal no damage.
             </span>
           </li>
         </ul>
-        <h4 className="header">Glancing Blows</h4>
+        <h4 id="rules/glancing-blows" className="header">Glancing Blows</h4>
         <p>
           In combat, heroes are always contributing, even when their attacks
           don’t fully connect.{" "}
@@ -457,7 +457,7 @@ function CombatRules() {
           enemy attacks missing or hitting, while keeping hero turns fast,
           exciting, and meaningful.
         </p>
-        <h4 className="header">Different Tiers</h4>
+        <h4 id="rules/attack-rolls/different-tiers" className="header">Different Tiers</h4>
         <p>
           When a crature makes an attack roll against a creature of a different
           tier, then the attack's roll result is adjusted. When attacking a
@@ -485,14 +485,14 @@ function CombatRules() {
           on their terrify spell, then the target is still hindered (next turn ends),
           which is the partial success effect.
         </p> */}
-        <h3 className="header">Weapon Attacks</h3>
+        <h3 id="rules/weapon-attacks" className="header">Weapon Attacks</h3>
         <p>
           Normally, you add your proficiency bonus to attack rolls, including
           with weapons. However, if you aren’t trained in a weapon you’re using,
           then you don’t add your proficiency bonus to the attack roll. The
           exception is natural melee weapons, which everyone is trained in.{" "}
         </p>
-        <h3 className="header">Targeting Multiple Creatures</h3>
+        <h3 id="rules/targeting-multiple-creatures" className="header">Targeting Multiple Creatures</h3>
         <p>
           If an ability targets multiple creatures, then you make a single
           attack roll and compare your result against the defense of each
@@ -506,7 +506,7 @@ function CombatRules() {
           health to stay in the fight. When you take damage, subtract it from
           your current hit points.
         </p>
-        <h3 className="header">Damage Types</h3>
+        <h3 id="rules/damage-types" className="header">Damage Types</h3>
         <p>
           There are different damage types, depending on the source of the
           damage. The damage type doesn’t affect the amount of damage, but
@@ -525,46 +525,46 @@ function CombatRules() {
             </span>
           </li>
         </ul>
-        <InfoAccordion
+        <InfoAccordion id="rules/damage-types-in-detail"
           title="Damage Types in Detail"
           content={
             <div>
-              <p>
+              <p id="rules/damage-types-in-detail/arcane">
                 <b>Arcane:</b> Raw, magical damage that blasts apart your very
                 essence.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/cold">
                 <b>Cold:</b> Freezing damage from ice or snow.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/holy">
                 <b>Holy:</b> Sacred energy from the gods that scorches the soul.
                 Divine energy can look different depending on the source.
                 Channeling holy energy from a fire god might appear as holy
                 flames while holy energy of the storm god might appear as sacred
                 lightning.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/fire">
                 <b>Fire:</b> Heat and burning damage from flames.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/lightning">
                 <b>Lightning:</b> Electrical damage that shocks.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/necrotic">
                 <b>Necrotic:</b> Magical death energy that decays and damages
                 your essence.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/physical">
                 <b>Physical:</b> Damage from weapons, a fist, rocks, wind,
                 thunderous boom, or other natural hazards.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/psychic">
                 <b>Psychic:</b> Mental damage that harms the mind.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/toxic">
                 <b>Toxic:</b> Harmful chemicals or gas that can be caustic or
                 hindering.
               </p>
-              <p>
+              <p id="rules/damage-types-in-detail/unholy">
                 <b>Unholy:</b> The opposite of holy damage, unholy is profane
                 energy that corrupts the soul. Similar to holy damage, unholy
                 energy can appear differently depending on the source.
@@ -585,7 +585,7 @@ function CombatRules() {
           </Link>{" "}
           to end the effect on a success.
         </p>
-        <h4 className="header">Multiple Ongoing Damage Effects</h4>
+        <h4 id="rules/multiple-ongoing-damage-effects" className="header">Multiple Ongoing Damage Effects</h4>
         <p>
           You can suffer ongoing damage from more than one source. Each instance
           of ongoing damage from a different damage type requires its own{" "}
@@ -650,7 +650,7 @@ function CombatRules() {
           hero being shaken or reference your shaken value, which equals half
           your maximum hit points.
         </p>
-        <h3 className="header">Healing</h3>
+        <h3 id="rules/healing" className="header">Healing</h3>
         <p>
           When you heal, you add the regained hit points to your current hit
           points, which is referred to as <b>heal</b> with the amount specified.
@@ -699,7 +699,7 @@ function CombatRules() {
             </span>
           </li>
         </ul>
-        <h4 className="header">Recoveries</h4>
+        <h4 id="rules/recoveries" className="header">Recoveries</h4>
         <p>
           Heroes can attempt to pull themselves together during combat or out of
           combat by using <b>recoveries</b>. Each class gives you a certain
@@ -713,7 +713,7 @@ function CombatRules() {
           action or from other abilities. When you spend a recovery, you heal
           equal to your <ToolTip preset="shakenVal" />.
         </p>
-        <h4 className="header">Regeneration</h4>
+        <h4 id="rules/regeneration" className="header">Regeneration</h4>
         <p>
           Some effects might give you <b>regeneration</b>, which lets you heal
           at the start of your turn equal to the amount stated if you aren't
@@ -726,7 +726,7 @@ function CombatRules() {
           death action:
         </p>
         <ul>
-          <li>
+          <li id="rules/death/defeat">
             <span>
               <b>Defeat:</b> You fall unconscious and are{" "}
               <Link className="internal-link" to="/conditions#prone">
@@ -740,7 +740,7 @@ function CombatRules() {
               once the scene is over and the danger has passed.
             </span>
           </li>
-          <li>
+          <li id="rules/death/gamble">
             <span>
               <b>Gamble:</b> Make an overcome roll. On a success, you{" "}
               <ToolTip preset="heal" /> equal to your shaken value as you stay
@@ -753,7 +753,7 @@ function CombatRules() {
               as you sustain massive injuries, enter a coma, or are cursed.
             </span>
           </li>
-          <li>
+          <li id="rules/death/sacrifice">
             <span>
               <b>Sacrifice:</b> You sacrifice your life to take a heroic last
               stand. You immediately take a turn even if you already went this
@@ -812,7 +812,7 @@ function CombatRules() {
             </span>
           </li>
         </ul> */}
-        <h3 className="header">NPC Death</h3>
+        <h3 id="rules/npc-death" className="header">NPC Death</h3>
         <p>
           When an enemy drops to 0 hit points, typically the enemy dies or is
           knocked unconscious depending on the heroes' choice. For special
@@ -831,7 +831,7 @@ function CombatRules() {
           effects will specify you can make an overcome roll with “(overcome
           ends)” mentioned at the end.
         </p>
-        <h3 className="header">Different Tiers</h3>
+        <h3 id="rules/overcome-rolls/different-tiers" className="header">Different Tiers</h3>
         <p>
           When a creature needs to make an overcome roll against an effect of a
           different tier, no roll is needed. When overcoming a lower tier
@@ -884,31 +884,31 @@ function CombatRules() {
           combat.
         </p>
         <ul>
-          <li>
+          <li id="rules/creature-sizes/tiny">
             <span>
               <b>Tiny:</b> A creature as tiny as a house cat, small bird, or
               pixie
             </span>
           </li>
-          <li>
+          <li id="rules/creature-sizes/small">
             <span>
               <b>Small:</b> A creature between 2 to 4 feet tall such as a
               goblin, kobold, or human child.
             </span>
           </li>
-          <li>
+          <li id="rules/creature-sizes/medium">
             <span>
               <b>Medium:</b> A creature between 5 to 8 feet tall such as most
               standard humanoids.
             </span>
           </li>
-          <li>
+          <li id="rules/creature-sizes/large">
             <span>
               <b>Large:</b> A creature between 9 to 16 feet tall, such as an
               ogre, small giant, or minotaur.
             </span>
           </li>
-          <li>
+          <li id="rules/creature-sizes/huge">
             <span>
               <b>Huge:</b> A creature between 17 to 32 feet tall, such as a
               dragon or giant. Huge creatures are{" "}
@@ -918,7 +918,7 @@ function CombatRules() {
               to all creatures within their zone.
             </span>
           </li>
-          <li>
+          <li id="rules/creature-sizes/colossal">
             <span>
               <b>Colossal:</b> A towering creature bigger than a huge creature.
               Colossal creatures are{" "}
@@ -961,7 +961,7 @@ function CombatRules() {
           You become visible if you use a hostile ability, your cover
           disappears, or you are spotted.
         </p>
-        <h4 className="header">Spotting Hidden Creatures</h4>
+        <h4 id="rules/spotting-hidden-creatures" className="header">Spotting Hidden Creatures</h4>
         <p>
           A creature can attempt to discover nearby hidden creatures by using a
           maneuver to succeed on a{" "}
@@ -973,9 +973,9 @@ function CombatRules() {
           they are no longer hidden as the spotter usually informs their allies
           of the sneaking enemy.
         </p>
-        <h4 className="header">Blinded</h4>
+        <h4 id="rules/blinded" className="header">Blinded</h4>
         <p>Creatures unable to see treat other creatures as hidden.</p>
-        <h4 className="header">Invisibility</h4>
+        <h4 id="rules/invisibility" className="header">Invisibility</h4>
         <p>
           Invisible creatures always are hidden to creatures that can't see
           through invisibility.
@@ -1033,7 +1033,7 @@ function CombatRules() {
           to fire damage.
         </p>
 
-        <h3 className="header">Drowning</h3>
+        <h3 id="rules/drowning" className="header">Drowning</h3>
         <p>
           A creature can hold their breath for a number of rounds equal to
           double their tier. When a creature runs out of breath, the creature

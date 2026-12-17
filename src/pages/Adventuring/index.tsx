@@ -3,16 +3,16 @@ import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
-import useScrollToHash from "../../utils/useScrollToHash";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 
 function Adventuring() {
-  useScrollToHash();
+  useCollectionTarget();
 
   return (
     <div className="general">
       <div className="general-content">
         <RulesHeader />
-        <h1>Adventuring Rules</h1>
+        <h1 id="rules">Adventuring Rules</h1>
         <p>
           This section covers information relevant to difficulties you might
           face during your adventures.
@@ -71,7 +71,7 @@ function Adventuring() {
           Crash damage is 1 physical damage for every 10 feet of distance you
           either fall or are shoved, for a maximum of 20 physical damage.
         </p>
-        <h3 className="header">Breaking Your Fall</h3>
+        <h3 id="rules/breaking-your-fall" className="header">Breaking Your Fall</h3>
         <p>
           You can attempt to catch yourself when falling from a great height.
           Make a{" "}
@@ -101,12 +101,12 @@ function Adventuring() {
             </span>
           </li>
         </ul>
-        <h4 className="header">Crashing Into Creatures</h4>
+        <h4 id="rules/crashing-into-creatures" className="header">Crashing Into Creatures</h4>
         <p>
           If you fall on a creature or crash into one, that creature takes
           physical damage equal to the damage you take from the crash.
         </p>
-        <h3 className="header">Crashing With Zones</h3>
+        <h3 id="rules/crashing-with-zones" className="header">Crashing With Zones</h3>
         <p>
           If you take crash damage during combat, then you take 1 physical
           damage for each zone you move through, including your starting zone.
@@ -122,13 +122,13 @@ function Adventuring() {
           lighting.
         </p>
         <ul>
-          <li>
+          <li id="rules/lighting/normal">
             <span>
               <b>Normal:</b> Daylight or bright enough anyone can see with
               little problem.
             </span>
           </li>
-          <li>
+          <li id="rules/lighting/darkness">
             <span>
               <b>Darkness:</b> There is no light. Creatures without night vision
               are blinded, and treat other creatures as being{" "}
@@ -137,7 +137,7 @@ function Adventuring() {
               </Link>
             </span>
           </li>
-          <li>
+          <li id="rules/lighting/magical-darkness">
             <span>
               <b>Magical Darkness:</b> Same as darkness, but even those with
               night vision are blinded. Areas in magical darkness can't be
@@ -145,25 +145,25 @@ function Adventuring() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Vision</h3>
+        <h3 id="rules/vision" className="header">Vision</h3>
         <p>
           There are different types of vision a hero can have, which affects
           their ability to see during adventures.
         </p>
         <ul>
-          <li>
+          <li id="rules/vision/normal-vision">
             <span>
               <b>Normal Vision:</b> Vision all creatures have to see in
               daylight.
             </span>
           </li>
-          <li>
+          <li id="rules/vision/night-vision">
             <span>
               <b>Night Vision:</b> You can see well enough in dark conditions,
               usually in shades of gray, so you aren't blinded in darkness.
             </span>
           </li>
-          <li>
+          <li id="rules/vision/blind-vision">
             <span>
               <b>Blind Vision:</b> You can sense your environment perfectly
               without sight.
@@ -195,25 +195,25 @@ function Adventuring() {
           affect what is possible. Only roll if the NPC’s willingness is unsure,
           and modify the roll depending on their attitude.
         </p>
-        <h3 className="header">Willingness</h3>
+        <h3 id="rules/willingness" className="header">Willingness</h3>
         <p>
           Nonplayer characters (NPC) can have three levels of willingness, with
           unsure being the default.
         </p>
         <ul>
-          <li>
+          <li id="rules/willingness/willing">
             <span>
               <b>Willing:</b> The NPC is likely to go along with your request
               without a skill roll, such a close friend.
             </span>
           </li>
-          <li>
+          <li id="rules/willingness/unsure">
             <span>
               <b>Unsure:</b> You need to make a skill roll to influence this
               NPC.
             </span>
           </li>
-          <li>
+          <li id="rules/willingness/unwilling">
             <span>
               <b>Unwilling:</b> No skill roll, even a critical success, will be
               enough to get this NPC to change their mind. You can’t convince a
@@ -221,25 +221,25 @@ function Adventuring() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Attitude</h3>
+        <h3 id="rules/attitude" className="header">Attitude</h3>
         <p>
           NPCs can have three types of attitudes, with neutral being the
           default.
         </p>
         <ul>
-          <li>
+          <li id="rules/attitude/friendly">
             <span>
               <b>Friendly:</b> The NPC trusts you, and any skill rolls use easy
               difficulty.
             </span>
           </li>
-          <li>
+          <li id="rules/attitude/neutral">
             <span>
               <b>Neutral:</b> The NPC neither trusts nor mistrusts you, and any
               skill rolls use normal difficulty.
             </span>
           </li>
-          <li>
+          <li id="rules/attitude/hostile">
             <span>
               <b>Hostile:</b> The NPC mistrusts you, and any skill rolls use
               hard difficulty.
@@ -312,7 +312,7 @@ function Adventuring() {
           </li>
         </ul>
 
-        <h3 className="header">Duration & Boundaries</h3>
+        <h3 id="rules/duration-boundaries" className="header">Duration & Boundaries</h3>
         <p>
           Scenes typically last 10–60 minutes of in-world time, with combat
           often being a chaotic minute, but the GM decides the exact boundaries.
@@ -321,7 +321,7 @@ function Adventuring() {
           new one begins.
         </p>
 
-        <h3 className="header">Rules Interactions</h3>
+        <h3 id="rules/rules-interactions" className="header">Rules Interactions</h3>
         <p>
           If an ability lasts “scene ends”, it ends when that scene concludes.
           If an ability can be used “once per scene”, you regain access to it at

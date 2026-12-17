@@ -25,7 +25,7 @@ function Collection() {
   return (
     <div className="ancestries">
       <div className="ancestries-content">
-        <h1>Ancestries</h1>
+        <h1 id="rules">Ancestries</h1>
         <p>
           Your ancestry represents who your hero’s people are, whether they be
           humans or elves. Ancestries give your hero starting features and
@@ -33,7 +33,7 @@ function Collection() {
           <b>primary trait</b> and one <b>secondary trait</b>.
         </p>
 
-        <h2>Languages</h2>
+        <h2 id="rules/languages">Languages</h2>
         <p>
           Legends Rise assumes everyone speaks the common language, and that
           sign language is widely understood throughout most communities.
@@ -49,7 +49,7 @@ function Collection() {
           You can choose from a large list of ancestries, including mixed
           ancestry (combination of two ancestries).
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/mixed-ancestry"
           title="Mixed Ancestry"
           content={
             <div>
@@ -101,7 +101,7 @@ function Collection() {
                 variant="info"
                 stacked
                 lazy
-                open={target === id}
+                target={target}
                 content={
                   <div className="choice-body ancestry-entry">
                     {description}

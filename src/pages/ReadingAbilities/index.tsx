@@ -1,17 +1,17 @@
 import AbilityCard from "../../components/AbilityCard";
 import "./index.scss";
 import { Sword } from "lucide-react";
-import useScrollToHash from "../../utils/useScrollToHash";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function ReadingAbilities() {
-  useScrollToHash();
+  useCollectionTarget();
 
   return (
     <div className="general">
       <div className="general-content">
-        <h1>Abilities and Keywords</h1>
+        <h1 id="rules">Abilities and Keywords</h1>
         <p>
           You will see special abilities and keywords presented throughout this
           document. Abilities are always presented in the form of a stat block
@@ -41,12 +41,12 @@ function ReadingAbilities() {
         </h2>
         <p>For frequency of an ability, there are three types:</p>
         <ul>
-          <li>
+          <li id="rules/frequency/at-will">
             <span>
               <b>At-will:</b> These abilities can be used without limit.
             </span>
           </li>
-          <li>
+          <li id="rules/frequency/encounter">
             <span>
               <b>Encounter:</b> These abilities can only be used once per{" "}
               <Link className="internal-link" to="/rules/adventuring#scene">
@@ -55,7 +55,7 @@ function ReadingAbilities() {
               .
             </span>
           </li>
-          <li>
+          <li id="rules/frequency/spell">
             <span>
               <b>Spell:</b> These abilities cost mana if the spell tier is 1 or
               higher. If the spell tier is 0, then the ability counts as an
@@ -72,7 +72,7 @@ function ReadingAbilities() {
           keywords:
         </p>
         <ul>
-          <li>
+          <li id="rules/keywords/aura">
             <span>
               <b>Aura:</b> A presence, sometimes magical, emanates from the
               person using this ability up to a certain range. When the user of
@@ -84,7 +84,7 @@ function ReadingAbilities() {
               ability’s duration.
             </span>
           </li>
-          <li>
+          <li id="rules/keywords/escalation">
             <span>
               <b>Escalation:</b> The ability becomes more powerful when used
               later in combat. When you use this ability on round 3 or later,
@@ -98,12 +98,12 @@ function ReadingAbilities() {
               to a critical success!
             </span>
           </li>
-          <li>
+          <li id="rules/keywords/magical">
             <span>
               <b>Magical:</b> The ability is magical.
             </span>
           </li>
-          <li>
+          <li id="rules/keywords/melee">
             <span>
               <b>Melee:</b> The ability requires being{" "}
               <Link className="internal-link" to="/rules/combat#engaged">
@@ -112,13 +112,13 @@ function ReadingAbilities() {
               to a target, such as swinging a sword.
             </span>
           </li>
-          <li>
+          <li id="rules/keywords/range">
             <span>
               <b>Range:</b> The ability can be used at a far range, such as
               shooting a ray of magic across the battlefield.
             </span>
           </li>
-          <li>
+          <li id="rules/keywords/recharge">
             <span>
               <b>Recharge:</b> The ability's frequency is encounter (once per{" "}
               <Link className="internal-link" to="/rules/adventuring#scene">
@@ -130,7 +130,7 @@ function ReadingAbilities() {
               reserved for monsters.
             </span>
           </li>
-          <li>
+          <li id="rules/keywords/shapeshift">
             <span>
               <b>Shapeshift:</b> The ability transforms a creature and their
               gear into another form.
@@ -167,7 +167,7 @@ function ReadingAbilities() {
               </li>
             </ul>
           </li>
-          <li>
+          <li id="rules/keywords/summon">
             <span>
               <b>Summon:</b> The ability conjures a creature loyal to you.
             </span>
@@ -212,7 +212,7 @@ function ReadingAbilities() {
               </li>
             </ul>
           </li>
-          <li>
+          <li id="rules/keywords/weapon">
             <span>
               <b>Weapon:</b> The ability requires use of a natural or material
               weapon such as attacking with a bow or claws.
@@ -220,26 +220,26 @@ function ReadingAbilities() {
           </li>
         </ul>
 
-        <h2 className="header">Effect Durations</h2>
+        <h2 id="rules/effect-durations" className="header">Effect Durations</h2>
         <p>
           Abilities can have different durations that are listed under duration
           or other effects.
         </p>
         <ul>
-          <li>
+          <li id="rules/effect-durations/scene-ends">
             <span>
               <b>Scene Ends:</b> The ability’s effect lasts until the end of the
               current scene, whether it be a combat encounter or skill encounter
               per the GM's discretion.
             </span>
           </li>
-          <li>
+          <li id="rules/effect-durations/next-turn-ends">
             <span>
               <b>Next Turn Ends:</b> The ability’s effect lasts until the end of
               the target’s next turn
             </span>
           </li>
-          <li>
+          <li id="rules/effect-durations/overcome-ends">
             <span>
               <b>Overcome Ends:</b> The target of the ability’s effect can make
               an{" "}

@@ -11,7 +11,7 @@ import useAccordionTarget from "../../utils/useAccordionTarget";
 function CombatActs() {
   const { target, key } = useAccordionTarget();
   // A new navigation starts in All so a previous filter cannot hide the target.
-  return <BasicAbilities key={key} target={target} />;
+  return <BasicAbilities key={key + target} target={target} />;
 }
 
 function BasicAbilities({ target }: { target: string }) {
@@ -355,34 +355,34 @@ function BasicAbilities({ target }: { target: string }) {
   return (
     <div className="acts">
       <div className="acts-content">
-        <h1>Basic Combat Abilities</h1>
+        <h1 id="rules">Basic Combat Abilities</h1>
         <p>
           All heroes and enemies have access to basic abilities. Each turn in
           combat, you can use <b>two maneuvers, or a maneuver and an action</b>.
           You also have <b>one reaction per round</b>.
         </p>
 
-        <InfoAccordion
+        <InfoAccordion id="rules/types-of-basic-abilities"
           title="Types of Basic Abilities"
           content={
             <div>
-              <h3 className="header">Actions</h3>
+              <h3 id="rules/types-of-basic-abilities/actions" className="header">Actions</h3>
               <p>
                 Your action is the main act you do during a turn, usually some
                 type of attack or other important ability. Actions often require
                 you to make a roll.
               </p>
-              <h3 className="header">Maneuvers</h3>
+              <h3 id="rules/types-of-basic-abilities/maneuvers" className="header">Maneuvers</h3>
               <p>
                 Maneuvers are minor acts that supplement your action. Most
                 maneuvers don’t require any roll.
               </p>
-              <h3 className="header">Reactions</h3>
+              <h3 id="rules/types-of-basic-abilities/reactions" className="header">Reactions</h3>
               <p>
                 A reaction is a special ability that is triggered by an event
                 and can be used anytime, even on other’s turns.
               </p>
-              <h3 className="header">Free Actions</h3>
+              <h3 id="rules/types-of-basic-abilities/free-actions" className="header">Free Actions</h3>
               <p>
                 Certain abilities are so minor or quick that they don’t take a
                 maneuver or action to do, such as speaking. Typically you can
@@ -390,7 +390,7 @@ function BasicAbilities({ target }: { target: string }) {
                 a feature indicates you can take the free action out of your
                 turn.
               </p>
-              <h3 className="header">Improvised Acts</h3>
+              <h3 id="rules/types-of-basic-abilities/improvised-acts" className="header">Improvised Acts</h3>
               <p>
                 If you want to try something not listed as an action or
                 maneuver, work with your GM to determine the effect. If the idea

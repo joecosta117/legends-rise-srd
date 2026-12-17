@@ -1,3 +1,4 @@
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import { Link, useNavigate } from "react-router-dom";
@@ -5,6 +6,7 @@ import ClassHeader from "../../components/ClassHeader";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function Classes() {
+  useCollectionTarget();
   const navigate = useNavigate();
   function handleLink(link: string) {
     navigate(`/${link}`);
@@ -14,12 +16,12 @@ function Classes() {
     <div className="classes">
       <div className="classes-content">
         <ClassHeader />
-        <h1>Classes</h1>
+        <h1 id="rules">Classes</h1>
         <p>
           Your Class represents your training and talents as an adventurer, as a
           hero. If you live long enough, your mighty deeds will become legend.
         </p>
-        <h2>Choosing a Class</h2>
+        <h2 id="rules/choosing-a-class">Choosing a Class</h2>
         <p>
           At 1st level, you choose a class that represents your profession and
           talents. Each class also has a subclass you choose at 1st level, which
@@ -214,7 +216,7 @@ function Classes() {
         >
           Theme Talents
         </button>
-        <h3 className="header" style={{ marginTop: "25px" }}>
+        <h3 id="rules/level-progression" className="header" style={{ marginTop: "25px" }}>
           Level Progression
         </h3>
         <p>
@@ -252,7 +254,7 @@ function Classes() {
             </div>
           }
         /> */}
-        <InfoAccordion
+        <InfoAccordion id="rules/leveling-up"
           title="Leveling Up"
           content={
             <div>
@@ -355,7 +357,7 @@ function Classes() {
             </tr>
           </tbody>
         </ScrollableTable>
-        <h3 className="header">Class Basics</h3>
+        <h3 id="rules/class-basics" className="header">Class Basics</h3>
         <p>
           Once you pick a class at 1st level, your class determines the
           following:
@@ -391,7 +393,7 @@ function Classes() {
             </span>
           </li>
         </ul>
-        <h3 className="header">Advancing Tiers</h3>
+        <h3 id="rules/advancing-tiers" className="header">Advancing Tiers</h3>
         <p>When your hero's tier increases, remember to:</p>
         <ul>
           <li>Update your proficiency bonus and defenses.</li>
@@ -405,7 +407,7 @@ function Classes() {
           <li>Update your available spell tiers and mana, if applicable.</li>
         </ul>
 
-        <h3 className="header">Optional Rule: Mythic Levels</h3>
+        <h3 id="rules/optional-rule-mythic-levels" className="header">Optional Rule: Mythic Levels</h3>
         <p>
           Most adventures end at 10th level, but with GM's permission, heroes
           can continue to grow in power beyond this point. Starting at 11th
@@ -413,7 +415,7 @@ function Classes() {
           you gain a mythical talent. Your tier does not increase at these
           levels, and your proficiency bonus does not automatically increase.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/mythical-talents"
           title="Mythical Talents"
           content={
             <div>
@@ -423,37 +425,37 @@ function Classes() {
                 You can choose each mythical talent only once unless otherwise
                 specified.
               </p>
-              <h3 className="header">Mythical Flight</h3>
+              <h3 id="rules/mythical-talents/mythical-flight" className="header">Mythical Flight</h3>
               <p>You gain a fly speed equal to your land speed.</p>
 
-              <h3 className="header">Mythical Fortitude</h3>
+              <h3 id="rules/mythical-talents/mythical-fortitude" className="header">Mythical Fortitude</h3>
               <p>Your hit points increase by +12 and recoveries by +1.</p>
 
-              <h3 className="header">Mythical Hero</h3>
+              <h3 id="rules/mythical-talents/mythical-hero" className="header">Mythical Hero</h3>
               <p>
                 You gain a class talent or theme talent. You can take this
                 mythical talent multiple times.
               </p>
 
-              <h3 className="header">Mythical Luck</h3>
+              <h3 id="rules/mythical-talents/mythical-luck" className="header">Mythical Luck</h3>
               <p>
                 You start off each game session with two additional hero points.
               </p>
 
-              <h3 className="header">Mythical Magic</h3>
+              <h3 id="rules/mythical-talents/mythical-magic" className="header">Mythical Magic</h3>
               <p>
                 You learn a battle spell from any magic tradition. Once per
                 scene, you can cast this spell at spell tier equal to your tier
                 without spending mana.
               </p>
 
-              <h3 className="header">Mythical Mana</h3>
+              <h3 id="rules/mythical-talents/mythical-mana" className="header">Mythical Mana</h3>
               <p>Your mana increases by +1.</p>
 
-              <h3 className="header">Mythical Proficiency</h3>
+              <h3 id="rules/mythical-talents/mythical-proficiency" className="header">Mythical Proficiency</h3>
               <p>Your proficiency bonus increases by +1.</p>
 
-              <h3 className="header">Mythical Relic User</h3>
+              <h3 id="rules/mythical-talents/mythical-relic-user" className="header">Mythical Relic User</h3>
               <p>
                 Your{" "}
                 <Link className="internal-link" to="/relics">
@@ -463,19 +465,19 @@ function Classes() {
                 multiple times.
               </p>
 
-              <h3 className="header">Mythical Resistance</h3>
+              <h3 id="rules/mythical-talents/mythical-resistance" className="header">Mythical Resistance</h3>
               <p>
                 You gain resistance to two damage types of your choice (except
                 for physical). You can take this mythical talent multiple times.
               </p>
 
-              <h3 className="header">Mythical Sight</h3>
+              <h3 id="rules/mythical-talents/mythical-sight" className="header">Mythical Sight</h3>
               <p>
                 You gain night vision and can see through magical darkness. You
                 can also see any invisible creatures or objects.
               </p>
 
-              <h3 className="header">Mythical Speed</h3>
+              <h3 id="rules/mythical-talents/mythical-speed" className="header">Mythical Speed</h3>
               <p>Increase all of your speeds by +1.</p>
             </div>
           }

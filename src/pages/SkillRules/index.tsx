@@ -3,17 +3,17 @@ import "./index.scss";
 import Modifier from "../../components/Modifier";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import RulesHeader from "../../components/RulesHeader";
-import useScrollToHash from "../../utils/useScrollToHash";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import { Link } from "react-router-dom";
 
 function SkillRules() {
-  useScrollToHash();
+  useCollectionTarget();
 
   return (
     <div className="general">
       <div className="general-content">
         <RulesHeader />
-        <h1>Skill Rules</h1>
+        <h1 id="rules">Skill Rules</h1>
         <p>
           Skill rolls represent your hero’s attempts to succeed at usually a
           non-combat challenge. When you make a skill roll to see if you succeed
@@ -75,7 +75,7 @@ function SkillRules() {
         <h2 id="making-skill-rolls">Making Skill Rolls</h2>
         <b style={{ textAlign: "left" }}>1d20 + Experience vs TN 10</b>
         <p>Follow the below three steps for every skill roll.</p>
-        <h3 className="header">Step 1: GM Sets the Skill Difficulty</h3>
+        <h3 id="rules/step-1-gm-sets-the-skill-difficulty" className="header">Step 1: GM Sets the Skill Difficulty</h3>
         <p>
           When a hero attempts a skill roll, the GM sets the{" "}
           <b>skill difficulty</b> of the challenge. This determines how easy or
@@ -83,24 +83,24 @@ function SkillRules() {
           difficulty depending on the severity of the challenge, the hero's
           capabilities, or their approach to solving the problem.
         </p>
-        <h4 className="header">Difficulty Levels</h4>
+        <h4 id="rules/difficulty-levels" className="header">Difficulty Levels</h4>
         <p>There are three difficulty levels for skill rolls:</p>
         <ul>
-          <li>
+          <li id="rules/difficulty-levels/easy">
             <span>
               <b>Easy: </b>The challenge is well within reach or the heroes have
               a strong advantage. Typically if the hero's tier is higher than
               the challenge, it is considered easy.
             </span>
           </li>
-          <li>
+          <li id="rules/difficulty-levels/normal">
             <span>
               <b>Normal: </b>The challenge is appropriately risky or uncertain
               for the hero's tier. This is the default difficulty for skill
               rolls.
             </span>
           </li>
-          <li>
+          <li id="rules/difficulty-levels/hard">
             <span>
               <b>Hard: </b>The challenge is well above the heroes’ abilities, or
               the situation is highly unfavorable. Typically if the hero's tier
@@ -114,7 +114,7 @@ function SkillRules() {
           the hero automatically fails without a roll.
         </p>
 
-        <h4 className="header">Appropriate Challenges</h4>
+        <h4 id="rules/appropriate-challenges" className="header">Appropriate Challenges</h4>
         <p>
           Heroes grow in skill as they level up and jump to new tiers. The
           following are examples of normal difficulty challenges a hero of that
@@ -165,7 +165,7 @@ function SkillRules() {
             </tr>
           </tbody>
         </ScrollableTable>
-        <h4 className="header">Different Tier Challenges</h4>
+        <h4 id="rules/different-tier-challenges" className="header">Different Tier Challenges</h4>
         <p>
           If the heroes are facing a challenge that is a higher tier than them,
           the GM should make any skill rolls have a hard difficulty. If the
@@ -183,7 +183,7 @@ function SkillRules() {
           2 hero, then the GM should treat the skill roll as hard.
         </p>
 
-        <h4 className="header">Minor Difficulty Adjustments</h4>
+        <h4 id="rules/minor-difficulty-adjustments" className="header">Minor Difficulty Adjustments</h4>
         <p>
           A GM might want to grant a hero a small bonus or penalty on a skill
           roll without changing the skill difficulty. You can easily give a hero
@@ -192,7 +192,7 @@ function SkillRules() {
           old and less sturdy than normal. The GM gives the hero{" "}
           <Modifier type="f" count="1" /> on their skill roll.
         </p>
-        <h3 className="header">Step 2: Invoking Experiences</h3>
+        <h3 id="rules/step-2-invoking-experiences" className="header">Step 2: Invoking Experiences</h3>
         <p>
           If a player has an appropriate experience, they can invoke it to add
           their proficiency bonus to their skill roll. You can only invoke one
@@ -200,30 +200,30 @@ function SkillRules() {
           experience fits the challenge or not.
         </p>
 
-        <h3 className="header">Step 3: Roll and Interpret the Result</h3>
+        <h3 id="rules/step-3-roll-and-interpret-the-result" className="header">Step 3: Roll and Interpret the Result</h3>
         <p>
           The hero rolls their dice and checks their result. Normal difficulty
           challenges have three roll results:
         </p>
         <ul>
-          <li>
+          <li id="rules/success">
             <span>
               <b>Success (15+): </b> You achieve your goal.
             </span>
           </li>
-          <li>
+          <li id="rules/partial-success">
             <span>
               <b>Partial Success (10-14): </b> You achieve your goal, but with a
               consequence or complication.
             </span>
           </li>
-          <li>
+          <li id="rules/failure">
             <span>
               <b>Failure (9 or Lower): </b> You do not achieve your goal.
             </span>
           </li>
         </ul>
-        <h4 className="header">Adjusting Results for Difficulty</h4>
+        <h4 id="rules/adjusting-results-for-difficulty" className="header">Adjusting Results for Difficulty</h4>
         <p>If the difficulty is easy or hard, you adjust the roll results:</p>
         <ul>
           <li>
@@ -242,7 +242,7 @@ function SkillRules() {
           </li>
         </ul>
 
-        <ScrollableTable label="Difficulty adjustments">
+        <ScrollableTable id="rules/difficulty-adjustments" label="Difficulty adjustments">
           <thead>
             <tr>
               <th style={{ padding: "0 10px" }}>Roll Result</th>
@@ -273,7 +273,7 @@ function SkillRules() {
           </tbody>
         </ScrollableTable>
 
-        <h4 className="header">Extra Benefit Guidelines</h4>
+        <h4 id="rules/extra-benefit-guidelines" className="header">Extra Benefit Guidelines</h4>
         <p>
           For an extra benefit from a critical success, the heroes earn a reward
           beyond achieving their goal. Possible benefits include:
@@ -310,7 +310,7 @@ function SkillRules() {
             </span>
           </li>
         </ul>
-        <h4 className="header">Extra Complication Guidelines</h4>
+        <h4 id="rules/extra-complication-guidelines" className="header">Extra Complication Guidelines</h4>
         <p>
           For a complication or consequence from a partial success or critical
           failure, the heroes suffer a setback as the scene becomes more tense
@@ -613,7 +613,7 @@ function SkillRules() {
           However, for complex or long term challenges, countdowns are a useful
           tool.
         </p>
-        <h3 className="header">Countdown Die</h3>
+        <h3 id="rules/countdown-die" className="header">Countdown Die</h3>
         <p>
           <b>Countdown die</b> help track the progression, usually represented
           by a die set to its highest number. The GM sets the die size needed to
@@ -663,12 +663,12 @@ function SkillRules() {
           They are four heroes, so the GM places a d8 set at 8 on the table.
         </p> */}
 
-        <h3 className="header">Types of Countdowns</h3>
+        <h3 id="rules/types-of-countdowns" className="header">Types of Countdowns</h3>
         <p>
           There are four types of countdowns: positive, negative, dual, and
           simple.{" "}
         </p>
-        <h4 className="header">Positive Countdowns</h4>
+        <h4 id="rules/positive-countdowns" className="header">Positive Countdowns</h4>
         <p>
           Positive countdowns are ones that represent a hero or group of heroes’
           goal, and each success ticks the countdown closer to completion. The
@@ -694,7 +694,7 @@ function SkillRules() {
             No change to the countdown die
           </li>
         </ul>
-        <h4 className="header">Negative Countdowns</h4>
+        <h4 id="rules/negative-countdowns" className="header">Negative Countdowns</h4>
         <p>
           Negative countdowns are ones that represent a threat to the heroes,
           which if the heroes aren’t careful might occur. Through a hero’s
@@ -722,7 +722,7 @@ function SkillRules() {
             The countdown die lowers by 1.
           </li>
         </ul>
-        <h4 className="header">Dual Countdowns</h4>
+        <h4 id="rules/dual-countdowns" className="header">Dual Countdowns</h4>
         <p>
           Sometimes you want both a positive and negative countdown running at
           the same time. For example, the heroes have a positive countdown to
@@ -752,7 +752,7 @@ function SkillRules() {
             The negative countdown die lowers by 1.
           </li>
         </ul>
-        <h4 className="header">Simple Countdowns</h4>
+        <h4 id="rules/simple-countdowns" className="header">Simple Countdowns</h4>
         <p>
           Simple countdowns are used to keep track of time, and usually tick
           down after certain time has passed. For example, the heroes have to
@@ -793,7 +793,7 @@ function SkillRules() {
           spend their downtime freely, such as visiting locations, socializing,
           or purchasing goods.
         </p>
-        <h3 className="header">Additional Downtime Activities</h3>
+        <h3 id="rules/additional-downtime-activities" className="header">Additional Downtime Activities</h3>
         <p>
           Normally, heroes can only attempt one downtime activity per downtime.
           However, you can attempt additional downtime activities at a cost.
@@ -806,7 +806,7 @@ function SkillRules() {
         <p>
           Below is a list of all activities heroes can perform during downtime.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/craft"
           title="Craft"
           content={
             <div>
@@ -840,7 +840,7 @@ function SkillRules() {
                   </span>
                 </li>
               </ul>
-              <h4 className="header">Upgrading Relics</h4>
+              <h4 id="rules/craft/upgrading-relics" className="header">Upgrading Relics</h4>
               <p>
                 You can upgrade a relic's tier to make the item’s power
                 stronger. This process is the same as crafting a relic with the
@@ -858,7 +858,7 @@ function SkillRules() {
             </div>
           }
         />
-        <InfoAccordion
+        <InfoAccordion id="rules/earn-gold"
           title="Earn Gold"
           content={
             <div>
@@ -890,7 +890,7 @@ function SkillRules() {
             </div>
           }
         />
-        <InfoAccordion
+        <InfoAccordion id="rules/leisure"
           title="Leisure"
           content={
             <div>
@@ -909,7 +909,7 @@ function SkillRules() {
             </div>
           }
         />
-        <InfoAccordion
+        <InfoAccordion id="rules/long-term-project"
           title="Long Term Project"
           content={
             <div>
@@ -925,7 +925,7 @@ function SkillRules() {
             </div>
           }
         />
-        <InfoAccordion
+        <InfoAccordion id="rules/retrain"
           title="Retrain"
           content={
             <div>
@@ -950,7 +950,7 @@ function SkillRules() {
             </div>
           }
         />
-        <InfoAccordion
+        <InfoAccordion id="rules/train"
           title="Train"
           content={
             <div>

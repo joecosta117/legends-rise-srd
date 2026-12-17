@@ -55,7 +55,131 @@ assert.equal(search("magesmith", "class")[0].theme, "Arcane");
 assert.ok(search("dazed", "classTalent").length);
 assert.deepEqual(search("spellstrike"), []);
 assert.match(search("commanding presence")[0].mechanics, /3 fortune/);
+assert.equal(search("primal connection", "ancestry")[0].name, "Beastkin");
+assert.equal(search("time", "spell")[0].name, "Time Stop");
+assert.equal(
+  search("rapid downtime", "themeTalent").filter(
+    (e) => e.name === "Rapid Downtime",
+  ).length,
+  5,
+);
+assert.equal(
+  search("assassinate").filter((e) => e.name === "Assassinate").length,
+  1,
+);
+assert.ok(
+  search("archery")
+    .slice(1, 6)
+    .every((e) => e.category === "technique" && e.parent === "Archery"),
+);
+assert.ok(
+  byCategory.ritual.every((e) => e.cast && e.tier === 3 && !e.tradition),
+);
+assert.deepEqual(
+  search("greatsword").map((e) => e.name),
+  ["Blades", "Heavy Melee"],
+);
+assert.equal(search("longsword", "equipment")[0].name, "Standard Melee");
+assert.equal(
+  search("staff", "property").filter((e) => e.aliases.includes("Staff")).length,
+  2,
+);
+assert.ok(
+  search("weapon type", "equipment").some((e) => e.name === "Thrown Ranged"),
+);
+assert.ok(
+  search("4 physical damage", "equipment").some(
+    (e) => e.name === "Heavy Melee",
+  ),
+);
+assert.equal(search("major hazard", "hazard").length, 3);
+assert.equal(search("poison", "hazard")[0].name, "Sporespawn Fungus");
+assert.ok(
+  search("dazed", "hazard").some(
+    (e) => e.name === "Temporal Flux" && e.excerpt?.includes("dazed"),
+  ),
+);
+assert.ok(
+  search("fire damage", "hazard").some((e) => e.name === "Raging Fire"),
+);
+assert.equal(
+  search("tier 2 relic shield", "magicItem")[0].name,
+  "Animate Shield",
+);
+assert.equal(
+  search("revealing dust").filter((e) => e.name === "Revealing Dust").length,
+  1,
+);
+assert.deepEqual(
+  search("animated weapon")
+    .filter((e) => e.name === "Animated Weapon")
+    .map((e) => e.category),
+  ["magicItem", "monster"],
+);
+assert.equal(
+  search("dimensional jaunt", "magicItem")[0].parent,
+  "Dimensional Armor",
+);
+for (const category of ["condition", "keyword", "generalAction"]) {
+  for (const entry of byCategory[category])
+    assert.equal(search(entry.name)[0].href, entry.href);
+}
+assert.equal(search("dazed")[0].category, "condition");
+assert.ok(search("dazed").some((e) => e.category === "hazard"));
+assert.equal(search("fire", "rule")[0].name, "Fire Damage");
+assert.equal(search("death", "tradition")[0].name, "Death");
+assert.equal(
+  search("leveling up", "rule")[0].href,
+  "/classes#rules/leveling-up",
+);
+assert.equal(
+  search("artillery", "gmRule").filter((e) => e.name === "Artillery").length,
+  2,
+);
+assert.equal(
+  search("mystical archetypes")[0].href,
+  "/heroic-archetypes#rules/mystical",
+);
+assert.ok(
+  !search("prepare", "generalAction").some((e) => e.name === "Prepare"),
+);
+assert.ok(
+  !search("momentum die", "rule").some((e) => e.name === "Momentum Die"),
+);
+assert.ok(!byCategory.rule.some((e) => e.name === "Table of Contents"));
+assert.equal(search("upgrading relics")[0].parent, "Skill Rules");
+assert.ok(!search("craft", "rule")[0].mechanics.includes("Upgrading Relics"));
+assert.ok(!search("combat rules", "rule")[0].mechanics?.includes("Drowning"));
 const cases = {
+  dazed: "/conditions#dazed",
+  dazedd: "/conditions#dazed",
+  rechrge: "/abilities-and-keywords#rules/keywords/recharge",
+  charge: "/combat-abilities#charge",
+  "fortunes and misfortunes": "/rules/rolling#rules/fortunes-and-misfortunes",
+  "critical success": "/rules/combat#rules/critical-success",
+  "combat turns": "/rules/combat#rules/turns",
+  "zones and movement": "/rules/combat#zones",
+  "safe rest": "/rules/adventuring#resting",
+  "character advancement": "/classes#rules/leveling-up",
+  guard: "/hero-creation-steps#rules/guard",
+  downtime: "/rules/skills#downtime-activities",
+  "upgrading relics": "/rules/skills#rules/craft/upgrading-relics",
+  "encounter difficulty": "/encounters#encounter-points",
+  "monster tiers": "/building-threats#rules/monster-tiers",
+  "building hazards": "/building-threats#hazards",
+  "paladin dual class":
+    "/optional-rules#dual-class/paladin-dual-class-features",
+  "gm principles": "/gm-advice#rules/gm-principles",
+  "heavy melee": "/weapons#item/heavy-melee",
+  blades: "/weapons#item/blades",
+  shield: "/armor#item/shield",
+  "hevy armor": "/armor#item/heavy-armor",
+  warhrse: "/mounts#mount/warhorse-tier-1-mount",
+  "fancy lodgings": "/other-goods#item/fancy-lodgings",
+  "potion of healing": "/consumables#tier-1/potion-of-healing",
+  "animated shield": "/relics#armor/animated-shield",
+  "animate shield": "/relics#armor/animated-shield/animate-shield",
+  "raging fire": "/hazards#raging-fire",
   paladin: "/classes/paladin#details",
   warrior: "/classes/warrior#details",
   swordmage: "/classes/swordmage#details",
@@ -70,12 +194,27 @@ const cases = {
   "performance of dread": "/classes/bard#reference/performance-of-dread",
   "enspell weapon": "/classes/swordmage#details/enspell-weapon",
   gust: "/battle-spells#air-gust",
-  time: "/battle-spells#time-time-stop",
+  time: "/battle-spells#time",
+  fire: "/battle-spells#fire",
+  "fire tradition": "/battle-spells#fire",
+  archery: "/fighting-styles#archery",
+  "assisting shot": "/fighting-styles#archery/assisting-shot",
+  drakkin: "/ancestries#drakkin",
+  "drakkin breath weapon": "/ancestries#drakkin/drakkin-breath-weapon",
+  "draconic resistance": "/ancestries#drakkin/draconic-resistance",
+  "draconic heritage": "/ancestries#drakkin/draconic-heritage",
+  ambusher: "/heroic-archetypes#ambusher",
+  assassinate: "/heroic-archetypes#ambusher/assassinate-5th-level-feature",
+  "legendary hero": "/legendary-archetypes#legendary-hero",
+  "magic hero": "/legendary-archetypes#legendary-hero/magic-hero",
+  "nature rapid downtime": "/theme-talents#nature/rapid-downtime",
+  wish: "/rules/magic#ritual-wish",
+  "divine smite": "/classes/paladin#details/divine-smite",
   "time stop": "/battle-spells#time-time-stop",
   firebal: "/battle-spells#fire-fireball",
   firebll: "/battle-spells#fire-fireball",
   beastkin: "/ancestries#beastkin",
-  "primal connection": "/ancestries#beastkin",
+  "primal connection": "/ancestries#beastkin/primal-connection",
   "Gust (Action)": "/battle-spells#air-gust",
   "air gust": "/battle-spells#air-gust",
   BEASTKN: "/ancestries#beastkin",
@@ -202,4 +341,35 @@ assert.throws(
 assert.throws(
   () => change('name: "Beastkin"', 'name: "missing#fragment"'),
   /invalid destination/,
+);
+
+assert.throws(
+  () => change('name="Assisting Shot"', 'name="Hail of Arrows"'),
+  /duplicate ID/,
+);
+assert.throws(
+  () => change('title: "Arcane Improviser"', "title: dynamicName"),
+  /expected static string/,
+);
+
+assert.throws(
+  () =>
+    change(
+      '<EquipmentRow name="Heavy Melee">',
+      '<EquipmentRow name="Standard Melee">',
+    ),
+  /duplicate ID/,
+);
+assert.throws(
+  () => change('name: "Storm Altar"', "name: dynamicName"),
+  /expected static string/,
+);
+
+assert.throws(
+  () => change('id="rules/keywords/aura"', 'id="rules/keywords/recharge"'),
+  /duplicate ID/,
+);
+assert.throws(
+  () => change('id="rules/keywords/aura"', ""),
+  /missing definition id/,
 );

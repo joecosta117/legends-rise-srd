@@ -2,7 +2,12 @@ import type { Plugin } from "vite";
 import ts from "typescript";
 import { generateIndex } from "./extract";
 
-const modules = ["virtual:search-index", "virtual:search-classes"];
+const modules = [
+  "virtual:search-index",
+  "virtual:search-classes",
+  "virtual:search-options",
+  "virtual:search-rules",
+];
 
 export function searchIndex(): Plugin {
   const inputs = new Set<string>();
@@ -20,11 +25,26 @@ export function searchIndex(): Plugin {
         return ts.sys.readFile(absolute);
       });
       for (const file of inputs) this.addWatchFile(file);
-      const classes = id === "\0virtual:search-classes";
+      const chunk = modules.indexOf(id.slice(1));
       return (
         "export default " +
         JSON.stringify(
-          entries.filter((e) => e.href.startsWith("/classes/") === classes),
+          entries.filter((e) => {
+            if (
+              [
+                "rule",
+                "gmRule",
+                "condition",
+                "keyword",
+                "generalAction",
+              ].includes(e.category)
+            )
+              return chunk === 3;
+            if (e.href.startsWith("/classes/")) return chunk === 1;
+            if (["spell", "ancestry", "monster"].includes(e.category))
+              return chunk === 0;
+            return chunk === 2;
+          }),
         )
       );
     },

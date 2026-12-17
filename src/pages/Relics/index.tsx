@@ -1,7 +1,6 @@
-import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
+import { EquipmentTab, EquipmentTabs } from "../../components/EquipmentHeader/EquipmentTabs";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
-import { useState } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
 import Modifier from "../../components/Modifier";
@@ -9,36 +8,6 @@ import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Relics() {
-  const [isArmor, setArmor] = useState(true);
-  const [isWeapons, setWeapons] = useState(false);
-  const [isImplement, setImplement] = useState(false);
-  const [isOther, setOther] = useState(false);
-
-  function handleArmor() {
-    setArmor(true);
-    setWeapons(false);
-    setImplement(false);
-    setOther(false);
-  }
-  function handleWeapon() {
-    setArmor(false);
-    setWeapons(true);
-    setImplement(false);
-    setOther(false);
-  }
-  function handleImplement() {
-    setArmor(false);
-    setWeapons(false);
-    setImplement(true);
-    setOther(false);
-  }
-  function handleOther() {
-    setArmor(false);
-    setWeapons(false);
-    setImplement(false);
-    setOther(true);
-  }
-
   const armor = [
     [
       {
@@ -1510,17 +1479,17 @@ function Relics() {
     <div className="equipment">
       <div className="equipment-content">
         <EquipmentHeader />
-        <h1>Relics</h1>
+        <h1 id="rules">Relics</h1>
         <p>
           Magic armor, weapons, wands, and other items of power with reliable
           magical effects are all relics. You must align yourself to a relics
           before you can properly use it.
         </p>
-        <InfoAccordion
+        <InfoAccordion id="rules/rules-on-relics"
           title="Rules on Relics"
           content={
             <div>
-              <h3 className="header">Aligning Relics</h3>
+              <h3 id="rules/rules-on-relics/aligning-relics" className="header">Aligning Relics</h3>
               <p>
                 Relics require heroes to align their energy to the item before
                 they can properly use it. You can align to a relic by spending
@@ -1537,7 +1506,7 @@ function Relics() {
                 naturally breaks if the person aligned to the relic dies or
                 voluntarily ends their connection.
               </p>
-              <h3 className="header">Equipping Relics</h3>
+              <h3 id="rules/rules-on-relics/equipping-relics" className="header">Equipping Relics</h3>
               <p>
                 Relics that require to be worn or wielded usually change size to
                 fit whoever aligns to them. A giant flaming sword used by a
@@ -1545,7 +1514,7 @@ function Relics() {
                 The GM can rule that a relic doesn’t change size if it fits the
                 story, such as magical dragon armor only fitting a dragon.
               </p>
-              <h3 className="header">Transferring Magic</h3>
+              <h3 id="rules/rules-on-relics/transferring-magic" className="header">Transferring Magic</h3>
               <p>
                 You can transfer the magic of a relic to a compatible mundane
                 item by spending 10 minutes with both items. You must be aligned
@@ -1556,7 +1525,7 @@ function Relics() {
             </div>
           }
         />
-        <InfoAccordion
+        <InfoAccordion id="rules/buying-and-selling-relics"
           title="Buying and Selling Relics"
           content={
             <div>
@@ -1592,15 +1561,8 @@ function Relics() {
           }
         />
 
-        <SegmentedTabs label="Relic category" options={[
-          { label: "Armor", selected: isArmor, onSelect: handleArmor },
-          { label: "Implements", selected: isImplement, onSelect: handleImplement },
-          { label: "Weapons", selected: isWeapons, onSelect: handleWeapon },
-          { label: "Other Items", selected: isOther, onSelect: handleOther },
-        ]} />
-
-        {isArmor && (
-          <div>
+        <EquipmentTabs label="Relic category">
+          <EquipmentTab label="Armor">
             <h2>Relic Armor</h2>
             {armor.map((armor, index) => (
               <div key={index}>
@@ -1615,28 +1577,8 @@ function Relics() {
                 ))}
               </div>
             ))}
-          </div>
-        )}
-        {isWeapons && (
-          <div>
-            <h2>Relic Weapons</h2>
-            {weapons.map((weapon, index) => (
-              <div key={index}>
-                <h3>Tier {index + 1} Weapons</h3>
-                {weapon.map(({ title, content }, index) => (
-                  <InfoAccordion
-                    key={index}
-                    stacked
-                    title={title}
-                    content={content}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {isImplement && (
-          <div>
+          </EquipmentTab>
+          <EquipmentTab label="Implements">
             <h2>Relic Implements</h2>
             {magicImplements.map((implement, index) => (
               <div key={index}>
@@ -1651,10 +1593,24 @@ function Relics() {
                 ))}
               </div>
             ))}
-          </div>
-        )}
-        {isOther && (
-          <div>
+          </EquipmentTab>
+          <EquipmentTab label="Weapons">
+            <h2>Relic Weapons</h2>
+            {weapons.map((weapon, index) => (
+              <div key={index}>
+                <h3>Tier {index + 1} Weapons</h3>
+                {weapon.map(({ title, content }, index) => (
+                  <InfoAccordion
+                    key={index}
+                    stacked
+                    title={title}
+                    content={content}
+                  />
+                ))}
+              </div>
+            ))}
+          </EquipmentTab>
+          <EquipmentTab label="Other Items">
             <h2>Other Relic Items</h2>
             {other.map((item, index) => (
               <div key={index}>
@@ -1669,8 +1625,8 @@ function Relics() {
                 ))}
               </div>
             ))}
-          </div>
-        )}
+          </EquipmentTab>
+        </EquipmentTabs>
       </div>
     </div>
   );

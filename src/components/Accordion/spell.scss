@@ -1,5 +1,6 @@
 .spell-accordion {
-  &[id] {
+  &[id],
+  & [id*="/"] {
     scroll-margin-top: 4.5rem;
   }
 

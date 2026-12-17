@@ -1,3 +1,4 @@
+import { FeatureHeading } from "../../components/FeatureHeading";
 import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
@@ -25,7 +26,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Ambusher Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Ambusher Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#lurking">
@@ -35,7 +36,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Ambusher Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Ambusher Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -54,7 +55,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Assassinate (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Assassinate (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Assassinate"
           actType="Action"
@@ -79,7 +80,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Dread Lurker (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dread Lurker (7th-Level Feature)</FeatureHeading>
         <p>
           You have mastered fighting when unseen. The bonus to your attack rolls
           from being{" "}
@@ -138,7 +139,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Archer Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Archer Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#archery">
@@ -148,7 +149,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Archer Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Archer Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -167,7 +168,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Volley (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Volley (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Volley"
           actType="Action"
@@ -184,7 +185,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Heroic Aim (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Heroic Aim (7th-Level Feature)</FeatureHeading>
         <p>
           You have mastered the bow. When you{" "}
           <Link className="internal-link" to="/combat-abilities#aim">
@@ -247,7 +248,7 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <h4 className="header">Brawler Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Brawler Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#brawling">
@@ -257,7 +258,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Brawler Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Brawler Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -267,7 +268,7 @@ const entries = [
             <span>Your natural melee weapon base damage increases by +1</span>
           </li>
         </ul>
-        <h4 className="header">Stunning Knockout (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Stunning Knockout (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Stunning Knockout"
           actType="Action"
@@ -304,7 +305,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Brawling Technique (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Brawling Technique (7th-Level Feature)</FeatureHeading>
         <p>
           You know how to best use your body despite your size. You ignore any
           penalties from being smaller for{" "}
@@ -329,7 +330,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Time Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Time Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel dangerous time magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#time">
@@ -342,7 +343,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Time Dilation (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Time Dilation (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the chronal adjustment battle spell, or another tier 0
           battle spell from the time tradition if you already know this spell.
@@ -350,7 +351,7 @@ const entries = [
           cast chronal adjustment as a free action.
         </p>
 
-        <h4 className="header">Echo Spell (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Echo Spell (7th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Echo Spell"
           actType="Reaction"
@@ -414,7 +415,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Medic Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Medic Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#medic">
@@ -424,7 +425,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Medic Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Medic Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -442,7 +443,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Emergency Visit (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Emergency Visit (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the doctor visit technique or another technique from the{" "}
           <Link className="internal-link" to="/fighting-styles#medic">
@@ -451,7 +452,7 @@ const entries = [
           fighting style if you already know it. Once per scene, you can use
           doctor visit as a free action on your turn.
         </p>
-        <h4 className="header">Resuscitation Training (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Resuscitation Training (7th-Level Feature)</FeatureHeading>
         <p>
           Your abilities <ToolTip preset="heal" /> can heal a creature
           unconscious from the{" "}
@@ -507,7 +508,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Winter Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Winter Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You command icy magic to disrupt your enemies. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#ice">
@@ -520,7 +521,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Frozen Soul (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Frozen Soul (5th-Level Feature)</FeatureHeading>
         <p>
           Your cold magic protects you from the harshness of winter. When you
           deal damage, you ignore a creature's{" "}
@@ -533,7 +534,7 @@ const entries = [
           to cold damage. You also gain resistance to cold damage.
         </p>
 
-        <h4 className="header">Winter’s Grasp (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Winter’s Grasp (7th-Level Feature)</FeatureHeading>
         <p>
           Your magic covers a foe in frost. When you get a success or higher on
           an{" "}
@@ -558,7 +559,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Demonic Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Demonic Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel infernal magic to curse others. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#unholy">
@@ -571,7 +572,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Infernal Heart (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Infernal Heart (5th-Level Feature)</FeatureHeading>
         <p>
           Your heart is as dark as the fiends whose power you channel. When you
           deal damage, you ignore a creature's{" "}
@@ -584,7 +585,7 @@ const entries = [
           to unholy damage. You also gain resistance to unholy damage.
         </p>
 
-        <h4 className="header">Profane Transformation (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Profane Transformation (7th-Level Feature)</FeatureHeading>
         <p>
           Your physical appearance begins to match that of the demons you
           channel. You gain a fly speed of 1 and <ToolTip preset="night" />.
@@ -605,7 +606,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Draconic Power (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Draconic Power (5th-Level Feature)</FeatureHeading>
         <p>
           As you tap into the might of dragons, your body begins to transform
           and gain the following benefits:
@@ -638,7 +639,7 @@ const entries = [
           </li>
         </ul>
 
-        <h4 className="header">Dragon Breath Weapon (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dragon Breath Weapon (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Dragon Breath Weapon"
           actType="Action"
@@ -659,7 +660,7 @@ const entries = [
           }
         />
 
-        <h4 className="header">Greater Dragon Power (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Greater Dragon Power (7th-Level Feature)</FeatureHeading>
         <p>
           You grow dragon wings that give you a fly speed of 1. Also, after you
           use dragon breath weapon, you regain a use of the ability when you
@@ -686,7 +687,7 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <h4 className="header">Dreadnought Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dreadnought Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#bastion">
@@ -696,7 +697,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Dreadnought Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dreadnought Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -712,7 +713,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Quick Bulwark (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Quick Bulwark (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Quick Bulwark"
           actType="Reaction"
@@ -730,7 +731,7 @@ const entries = [
           requirement="You’re wearing heavy armor"
           effect="Triggering enemy rerolls their attack roll, and uses the lowest result"
         />
-        <h4 className="header">Fortified Titan (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Fortified Titan (7th-Level Feature)</FeatureHeading>
         <p>
           Your armor fortifies your body and mind. While wearing heavy armor,
           you reduce all damage you take by your tier.
@@ -785,7 +786,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Dual Wielder Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dual Wielder Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#two-weapons">
@@ -795,7 +796,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Dual Wielder Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dual Wielder Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -810,7 +811,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Dance of Steel (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dance of Steel (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Dance of Steel"
           actType="Action"
@@ -832,7 +833,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Dual Laceration (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dual Laceration (7th-Level Feature)</FeatureHeading>
         <p>
           Your flurry of attacks leave a foe bleeding. When you damage a
           creature with a{" "}
@@ -862,7 +863,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Duelist Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Duelist Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#dueling">
@@ -872,7 +873,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Duelist Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Duelist Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -885,7 +886,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Duelist’s Challenge (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Duelist’s Challenge (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Duelist’s Challenge"
           actType="Maneuver"
@@ -908,7 +909,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Duelist Movement (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Duelist Movement (7th-Level Feature)</FeatureHeading>
         <p>
           When a creature is{" "}
           <Link className="internal-link" to="/conditions#taunted">
@@ -933,7 +934,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Enchantment Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Enchantment Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You begin to master beguiling magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#enchantment">
@@ -946,7 +947,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Potent Enchantments (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Potent Enchantments (5th-Level Feature)</FeatureHeading>
         <p>
           You have trained your mind in evading and forcing mental intrusion.
           When you deal damage, you ignore a creature's{" "}
@@ -959,7 +960,7 @@ const entries = [
           to psychic damage. You also gain resistance to psychic damage.
         </p>
 
-        <h4 className="header">Master Manipulator (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Master Manipulator (7th-Level Feature)</FeatureHeading>
         <p>
           All of your magic infects your foes’ minds. When you get a success or
           higher on an{" "}
@@ -988,7 +989,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Earth Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Earth Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You call upon the magic of mountains and other such terrain. You learn
           the{" "}
@@ -1002,16 +1003,16 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">One with the Earth (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">One with the Earth (5th-Level Feature)</FeatureHeading>
         <p>
           You are connected to the ground, stones, and metal. You ignore the
           movement penalty from difficult zones and your hit points increase by
           your proficiency bonus.
         </p>
 
-        <h4 className="header">
+        <FeatureHeading as="h4" className="header">
           Strength of the Mountains (7th-Level Feature)
-        </h4>
+        </FeatureHeading>
         <p>
           Your earthen magic slams foes back. When you get a success or higher
           on an{" "}
@@ -1038,7 +1039,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Gravity Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Gravity Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You use space magic to control gravity. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#gravity">
@@ -1051,7 +1052,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Astral Manipulations (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Astral Manipulations (5th-Level Feature)</FeatureHeading>
         <p>
           You take half damage from{" "}
           <Link className="internal-link" to="/rules/adventuring#crashing">
@@ -1061,7 +1062,7 @@ const entries = [
           doubled.
         </p>
 
-        <h4 className="header">Force Magic (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Force Magic (7th-Level Feature)</FeatureHeading>
         <p>
           Your gravational magic shoves enemies away from you. When you get a
           success or higher on an{" "}
@@ -1086,7 +1087,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Watery Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Watery Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel water magic to call upon the power of rivers and seas. You
           learn the{" "}
@@ -1100,7 +1101,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Aquatic Soul (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Aquatic Soul (5th-Level Feature)</FeatureHeading>
         <p>
           You gain the protection of the oceans. You can breathe underwater,
           gain a swim speed equal to your land speed, and gain{" "}
@@ -1113,7 +1114,7 @@ const entries = [
           to fire damage.
         </p>
 
-        <h4 className="header">Wave Magic (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Wave Magic (7th-Level Feature)</FeatureHeading>
         <p>
           You glide around like on water. Once per turn, when you cast a spell,
           you can
@@ -1138,7 +1139,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Illusion Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Illusion Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You begin to master illusion magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#illusion">
@@ -1151,7 +1152,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Illusory Mastery (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Illusory Mastery (5th-Level Feature)</FeatureHeading>
         <p>
           Your mind is trained against mental trickery while your own spells are
           extra slippery. When you deal damage, you ignore a creature's{" "}
@@ -1164,7 +1165,7 @@ const entries = [
           to psychic damage. You also gain resistance to psychic damage.
         </p>
 
-        <h4 className="header">Trickster's Cloak (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Trickster's Cloak (7th-Level Feature)</FeatureHeading>
         <p>
           Your illusions constantly hide you and your allies. Once per turn,
           when you cast a tier 1+ battle spell, choose a willing creature within
@@ -1190,7 +1191,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Dimensional Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dimensional Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You begin to learn dimensional hopping magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#teleportation">
@@ -1203,7 +1204,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Long Jumper (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Long Jumper (5th-Level Feature)</FeatureHeading>
         <p>
           When you{" "}
           <Link className="internal-link" to="/rules/combat#special-movement">
@@ -1214,7 +1215,7 @@ const entries = [
           normally.
         </p>
 
-        <h4 className="header">Dimensional Jaunt (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dimensional Jaunt (7th-Level Feature)</FeatureHeading>
         <p>
           You are constantly manipulating space around you. Once per turn, when
           you cast a tier 1+ battle spell, choose a willing creature within your
@@ -1240,7 +1241,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Knave Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Knave Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#dirty">
@@ -1250,7 +1251,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Knave Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Knave Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -1270,7 +1271,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Blinding Attack (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Blinding Attack (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Blinding Attack"
           actType="Action"
@@ -1303,7 +1304,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Vicious Hindrances (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Vicious Hindrances (7th-Level Feature)</FeatureHeading>
         <p>
           You cripple a foe better than most. When a creature takes{" "}
           <Modifier type="mf" /> from one of your abilities, increase the number
@@ -1322,7 +1323,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Vitality Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Vitality Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel healing magic to restore others. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#life">
@@ -1335,7 +1336,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Restorative Power (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Restorative Power (5th-Level Feature)</FeatureHeading>
         <p>
           When you use an ability that <ToolTip preset="heals" /> a creature,
           the healing amount increases by double the spell’s tier or your
@@ -1348,7 +1349,7 @@ const entries = [
           ends).
         </p>
 
-        <h4 className="header">Abundant Life (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Abundant Life (7th-Level Feature)</FeatureHeading>
         <p>
           When you use an ability to <ToolTip preset="heal" /> a single target,
           you can choose a second target within 1 zone of the original target to
@@ -1405,7 +1406,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Combat Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Combat Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You gain an understanding of battle magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#war">
@@ -1418,10 +1419,10 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Magic Warrior (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Magic Warrior (5th-Level Feature)</FeatureHeading>
         <p>You gain training in light armor, shields, and all weapons.</p>
 
-        <h4 className="header">Ward of War (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Ward of War (7th-Level Feature)</FeatureHeading>
         <p>
           At the start of each scene, you gain a magical ward with maximum hit
           points equal to your proficiency bonus. When you take damage, your
@@ -1450,7 +1451,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Necrotic Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Necrotic Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You command necrotic magic to drain your enemies. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#death">
@@ -1463,7 +1464,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Death’s Presence (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Death’s Presence (5th-Level Feature)</FeatureHeading>
         <p>
           You have grown accustomed to the negative energy of necromancy. When
           you deal damage, you ignore a creature's{" "}
@@ -1476,7 +1477,7 @@ const entries = [
           to necrotic damage. You also gain resistance to necrotic damage.
         </p>
 
-        <h4 className="header">Drain Life (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Drain Life (7th-Level Feature)</FeatureHeading>
         <p>
           When you get a success or higher on an{" "}
           <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -1568,7 +1569,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Toxic Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Toxic Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel corrosive and poisonous magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#toxic">
@@ -1581,7 +1582,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Potent Poison (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Potent Poison (5th-Level Feature)</FeatureHeading>
         <p>
           Your familiarity with poisons and acids is stronger than most. When
           you deal damage, you ignore a creature's{" "}
@@ -1594,7 +1595,7 @@ const entries = [
           to toxic damage. You also gain resistance to toxic damage.
         </p>
 
-        <h4 className="header">Venomous Magic (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Venomous Magic (7th-Level Feature)</FeatureHeading>
         <p>
           Your toxic magic spreads venoms through your enemies’ bodies. When you
           get a success or higher on an{" "}
@@ -1623,7 +1624,7 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <h4 className="header">Protector Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Protector Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#protective">
@@ -1633,7 +1634,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Protector Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Protector Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -1656,7 +1657,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Defender’s Challenge (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Defender’s Challenge (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Defender’s Challenge"
           actType="Maneuver"
@@ -1685,7 +1686,7 @@ const entries = [
           }
           partial="Taunted by you (next turn ends)"
         />
-        <h4 className="header">Inescapable Challenge (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Inescapable Challenge (7th-Level Feature)</FeatureHeading>
         <p>
           You best draw the ire of your foes. When a creature is{" "}
           <Link className="internal-link" to="/conditions#taunted">
@@ -1714,7 +1715,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Psychic Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Psychic Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel void magic to affect others with your mind. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#eldritch">
@@ -1727,7 +1728,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Touched by the Void (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Touched by the Void (5th-Level Feature)</FeatureHeading>
         <p>You gain the following benefits:</p>
         <ul>
           <li>
@@ -1749,7 +1750,7 @@ const entries = [
           </li>
         </ul>
 
-        <h4 className="header">Psychic Push (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Psychic Push (7th-Level Feature)</FeatureHeading>
         <p>
           When you get a success or higher on an{" "}
           <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -1773,7 +1774,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Flame Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Flame Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel fire magic to burn others. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#fire">
@@ -1786,7 +1787,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Fiery Soul (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Fiery Soul (5th-Level Feature)</FeatureHeading>
         <p>
           You welcome the touch of fire while knowing how to best burn even
           those familiar with flames. When you deal damage, you ignore a
@@ -1800,7 +1801,7 @@ const entries = [
           to fire damage. You also gain resistance to fire damage.
         </p>
 
-        <h4 className="header">Hungry Flames (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Hungry Flames (7th-Level Feature)</FeatureHeading>
         <p>
           When you get a success or higher on an{" "}
           <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -1924,7 +1925,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Celestial Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Celestial Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You begin to learn angelic magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#holy">
@@ -1937,7 +1938,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Seraph’s Grace (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Seraph’s Grace (5th-Level Feature)</FeatureHeading>
         <p>
           You provide the warm protection of the heavens. At the start of a
           scene, choose a number of creatures equal to your proficiency bonus.
@@ -1951,7 +1952,7 @@ const entries = [
           equal to your proficiency bonus (scene ends).
         </p>
 
-        <h4 className="header">Heavenly Aspect (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Heavenly Aspect (7th-Level Feature)</FeatureHeading>
         <p>
           You are granted the powers of angels. You gain a fly speed of 1 and{" "}
           <Link
@@ -1978,7 +1979,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Umbral Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Umbral Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel darkness magic to confuse and drain your enemies. You
           learn the{" "}
@@ -1992,7 +1993,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Child of Darkness (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Child of Darkness (5th-Level Feature)</FeatureHeading>
         <p>
           You are sheltered by shadows. You gain <ToolTip preset="night" /> and
           can also see through magical darkness. While in{" "}
@@ -2006,7 +2007,7 @@ const entries = [
           .
         </p>
 
-        <h4 className="header">Umbral Escape (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Umbral Escape (7th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Umbral Escape"
           actType="Reaction"
@@ -2045,7 +2046,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Skirmisher Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Skirmisher Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#skirmish">
@@ -2055,7 +2056,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Skirmisher Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Skirmisher Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -2068,7 +2069,7 @@ const entries = [
             <span>Your speeds increase by +1.</span>
           </li>
         </ul>
-        <h4 className="header">Dashing Flurry (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Dashing Flurry (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Dashing Flurry"
           actType="Action"
@@ -2089,7 +2090,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Opening Flurry (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Opening Flurry (7th-Level Feature)</FeatureHeading>
         <p>
           On your first turn of each combat encounter, you can{" "}
           <Link className="internal-link" to="/combat-abilities#strike">
@@ -2112,7 +2113,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Solar Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Solar Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel blinding magical light. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#light">
@@ -2125,7 +2126,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Radiant Soul (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Radiant Soul (5th-Level Feature)</FeatureHeading>
         <p>
           You are stronger in the light. When you spend a recovery in light from
           the sun, moon, or stars, you <ToolTip preset="heal" /> additional hit
@@ -2139,7 +2140,7 @@ const entries = [
           to fire damage.
         </p>
 
-        <h4 className="header">Blinding Magic (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Blinding Magic (7th-Level Feature)</FeatureHeading>
         <p>
           Your light magic is hard to witness. When you get a success or higher
           on an{" "}
@@ -2168,7 +2169,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Storm Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Storm Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You begin to learn storm magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#air">
@@ -2181,7 +2182,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Heart of the Storm (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Heart of the Storm (5th-Level Feature)</FeatureHeading>
         <p>
           You are fully attuned to the powers of air. When you deal damage, you
           ignore a creature's{" "}
@@ -2194,7 +2195,7 @@ const entries = [
           to lightning damage. You also gain resistance to lightning damage.
         </p>
 
-        <h4 className="header">Bouncing Lightning (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Bouncing Lightning (7th-Level Feature)</FeatureHeading>
         <p>
           Electricity crackles around you, easily redirected to your foes. When
           you get a success or higher on an{" "}
@@ -2301,7 +2302,7 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <h4 className="header">Thrower Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Thrower Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#throwing">
@@ -2311,7 +2312,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Thrower Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Thrower Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -2329,7 +2330,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Boomerang Throw (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Boomerang Throw (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Boomerang Throw"
           actType="Action"
@@ -2339,7 +2340,7 @@ const entries = [
           target="1d4+1 enemies within 1 zone"
           effect="Strike each target with a thrown ranged weapon"
         />
-        <h4 className="header">Master Thrower (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Master Thrower (7th-Level Feature)</FeatureHeading>
         <p>
           You excel at throwing your weapons. The range and base damage of your
           thrown ranged weapons both increase by +1.
@@ -2393,7 +2394,7 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <h4 className="header">Abjuration Magic (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Abjuration Magic (5th-Level Feature)</FeatureHeading>
         <p>
           You channel protective magic to shield others. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#protection">
@@ -2406,7 +2407,7 @@ const entries = [
           learn a magic tradition or battle spell.
         </p>
 
-        <h4 className="header">Arcane Shield (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Arcane Shield (5th-Level Feature)</FeatureHeading>
         <p>
           You have surrounded yourself in a constant state of protection. After
           a safe rest, you gain{" "}
@@ -2419,7 +2420,7 @@ const entries = [
           equal to double your proficiency bonus.
         </p>
 
-        <h4 className="header">Friendly Ward (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Friendly Ward (7th-Level Feature)</FeatureHeading>
         <p>
           You can split your magical energy to shield an ally. When you cast a
           tier 1+ battle spell, choose a creature within 1 zone of you to gain{" "}
@@ -2477,7 +2478,7 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <h4 className="header">Wrecker Tactics (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Wrecker Tactics (5th-Level Feature)</FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/fighting-styles#great-weapon">
@@ -2487,7 +2488,7 @@ const entries = [
           or another fighting style. When you pick a class talent, you can
           instead learn a technique or fighting style.
         </p>
-        <h4 className="header">Wrecker Training (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Wrecker Training (5th-Level Feature)</FeatureHeading>
         <p>You gain the following:</p>
         <ul>
           <li>
@@ -2499,7 +2500,7 @@ const entries = [
             </span>
           </li>
         </ul>
-        <h4 className="header">Avalanche Attack (5th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Avalanche Attack (5th-Level Feature)</FeatureHeading>
         <AbilityCard
           name="Avalanche Attack"
           actType="Action"
@@ -2524,7 +2525,7 @@ const entries = [
             </span>
           }
         />
-        <h4 className="header">Wrecker’s Reach (7th-Level Feature)</h4>
+        <FeatureHeading as="h4" className="header">Wrecker’s Reach (7th-Level Feature)</FeatureHeading>
         <p>
           When wielding a heavy melee weapon, you can{" "}
           <Link className="internal-link" to="/combat-abilities#strike">
@@ -2544,12 +2545,15 @@ export default function HeroicArchetypes() {
   const { key, hash } = useLocation();
   return <Collection key={key + hash} />;
 }
+const categories = ["All", "Combat Style", "Mystical", "Multiclass"];
+
 function Collection() {
   const target = useCollectionTarget();
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const [category, setCategory] = useState(
-    entries.find((entry) => collectionId(entry.title) === target)?.category ??
+    categories.find((item) => target === "rules/" + collectionId(item)) ??
+    entries.find((entry) => collectionId(entry.title) === target.split("/")[0])?.category ??
       "All",
   );
   const results = entries.filter(
@@ -2561,7 +2565,7 @@ function Collection() {
   return (
     <div className="archetypes">
       <div className="archetypes-content">
-        <h1>Heroic Archetypes</h1>
+        <h1 id="rules">Heroic Archetypes</h1>
         <p>
           At 5th level your hero picks a heroic archetype that represent
           specialized training your character acquires as they gain more heroic
@@ -2569,7 +2573,7 @@ function Collection() {
           wrecker, or more!
         </p>
 
-        <InfoAccordion
+        <InfoAccordion id="rules/heroic-archetype-rules"
           title="Heroic Archetype Rules"
           content={
             <div>
@@ -2586,7 +2590,7 @@ function Collection() {
                 level. Archetypes also increase your hit points.
               </p>
 
-              <h3>Multiclassing</h3>
+              <h3 id="rules/heroic-archetype-rules/multiclassing">Multiclassing</h3>
               <p>
                 Instead of choosing one of the previous heroic archetypes, you
                 can instead choose a second class as an archetype. Your theme
@@ -2598,10 +2602,10 @@ function Collection() {
           }
         />
 
-        <SegmentedTabs label="Archetype category" options={["All", "Combat Style", "Mystical", "Multiclass"].map(item => ({label: item, selected: category === item, onSelect: () => setCategory(item)}))} />
+        <SegmentedTabs label="Archetype category" options={categories.map(item => ({label: item, selected: category === item, onSelect: () => setCategory(item)}))} />
         {category === "Combat Style" && (
           <div>
-            <h2>Combat Style Archetypes</h2>
+            <h2 id="rules/combat-style">Combat Style Archetypes</h2>
             <p>
               These heroic archetypes focus on mastering a specific{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -2613,13 +2617,13 @@ function Collection() {
         )}
         {category === "Mystical" && (
           <div>
-            <h2>Mystical Archetypes</h2>
+            <h2 id="rules/mystical">Mystical Archetypes</h2>
             <p>These heroic archetypes focus on embracing magical power.</p>
           </div>
         )}
         {category === "Multiclass" && (
           <div>
-            <h2>Multiclass Archetypes</h2>
+            <h2 id="rules/multiclass">Multiclass Archetypes</h2>
             <p>
               These heroic archetypes let you gain features from another class.
             </p>
@@ -2653,7 +2657,7 @@ function Collection() {
               variant="style"
               stacked
               lazy
-              open={target === id}
+              target={target}
               content={entry.content}
             />
           );

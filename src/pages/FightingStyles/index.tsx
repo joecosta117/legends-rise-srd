@@ -1,5 +1,6 @@
+import { collectionId, useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
@@ -7,32 +8,24 @@ import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function FightingStyle({
+  target,
   title,
   children,
 }: {
+  target: string;
   title: string;
   children: ReactNode;
 }) {
-  const { hash, key } = useLocation();
-  const target =
-    hash.toLowerCase() === "#" + title.toLowerCase().replace(/ /g, "-");
-  const row = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!target) return;
-    // Scroll after ScrollToTop runs for this navigation.
-    const frame = requestAnimationFrame(() => row.current?.scrollIntoView());
-    return () => cancelAnimationFrame(frame);
-  }, [target, key]);
+  const id = collectionId(title);
 
   return (
-    <div ref={row} className="fighting-style">
+    <div className="fighting-style">
       <PowerAccordion
-        key={key + hash}
         variant="style"
         stacked
         title={title}
-        open={target}
+        id={id}
+        target={target}
         content={<div className="choice-body">{children}</div>}
       />
     </div>
@@ -40,10 +33,12 @@ function FightingStyle({
 }
 
 function FightingStyles() {
+  const { key } = useLocation();
+  const target = useCollectionTarget();
   return (
-    <div className="fighting-styles">
+    <div key={key + target} className="fighting-styles">
       <div className="fighting-styles-content">
-        <h1>Fighting Styles</h1>
+        <h1 id="rules">Fighting Styles</h1>
         <p>
           Those trained in the art of fighting are masters at using their
           weapons in deadly ways. Weapon focused classes can learn fighting
@@ -58,7 +53,7 @@ function FightingStyles() {
           already learned.
         </p>
 
-        <FightingStyle title="Archery">
+        <FightingStyle target={target} title="Archery">
           <p>You excel at shooting ranged weapons.</p>
           <div className="techniques">
             <AbilityTalent
@@ -162,7 +157,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Bastion">
+        <FightingStyle target={target} title="Bastion">
           <p>You have mastered using armor to best defend yourself.</p>
           <div className="techniques">
             <AbilityTalent
@@ -270,7 +265,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Brawling">
+        <FightingStyle target={target} title="Brawling">
           <p>You are deadly without weapons.</p>
           <div className="techniques">
             <AbilityTalent
@@ -388,7 +383,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Dueling">
+        <FightingStyle target={target} title="Dueling">
           <p>You focus on a single weapon, and wielding it with bravado.</p>
           <div className="techniques">
             <AbilityTalent
@@ -488,7 +483,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Dirty">
+        <FightingStyle target={target} title="Dirty">
           <p>You use cheap tricks to catch enemies off guard.</p>
           <div className="techniques">
             <AbilityTalent
@@ -584,7 +579,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Great Weapon">
+        <FightingStyle target={target} title="Great Weapon">
           <p>You wield heavier weapons to great devastation.</p>
           <div className="techniques">
             <AbilityTalent
@@ -684,7 +679,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Lurking">
+        <FightingStyle target={target} title="Lurking">
           <p>You prefer to strike from the shadows.</p>
           <div className="techniques">
             <AbilityTalent
@@ -790,7 +785,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Medic">
+        <FightingStyle target={target} title="Medic">
           <p>You focus on patching up allies in the heat of battle.</p>
           <div className="techniques">
             <AbilityTalent
@@ -891,7 +886,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Protective">
+        <FightingStyle target={target} title="Protective">
           <p>You know how to protect others and yourself.</p>
           <div className="techniques">
             <AbilityTalent
@@ -1005,7 +1000,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Skirmish">
+        <FightingStyle target={target} title="Skirmish">
           <p>You value speed and light weapons.</p>
           <div className="techniques">
             <AbilityTalent
@@ -1097,7 +1092,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Throwing">
+        <FightingStyle target={target} title="Throwing">
           <p>You prefer to throw light weapons at foes.</p>
           <div className="techniques">
             <AbilityTalent
@@ -1184,7 +1179,7 @@ function FightingStyles() {
             />
           </div>
         </FightingStyle>
-        <FightingStyle title="Two Weapons">
+        <FightingStyle target={target} title="Two Weapons">
           <p>You prefer to wield two weapons to devastating effect.</p>
           <div className="techniques">
             <AbilityTalent

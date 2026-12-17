@@ -10,7 +10,10 @@ export function useContentTarget(name?: string) {
   const scope = useContext(ContentScope);
   if (!scope || !name) return;
   const path = contentId(scope.path, name);
-  const target = scope.target;
+  return contentDestination(path, scope.target);
+}
+
+export function contentDestination(path: string, target: string) {
   return {
     path,
     target,
