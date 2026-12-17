@@ -1,3 +1,4 @@
+import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -2597,20 +2598,7 @@ function Collection() {
           }
         />
 
-        <div className="tab-items" role="group" aria-label="Archetype category">
-          {["All", "Combat Style", "Mystical", "Multiclass"].map((item) => (
-            <button
-              key={item}
-              type="button"
-              className="tab-items__tab"
-              data-selected={category === item}
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
+        <SegmentedTabs label="Archetype category" options={["All", "Combat Style", "Mystical", "Multiclass"].map(item => ({label: item, selected: category === item, onSelect: () => setCategory(item)}))} />
         {category === "Combat Style" && (
           <div>
             <h2>Combat Style Archetypes</h2>

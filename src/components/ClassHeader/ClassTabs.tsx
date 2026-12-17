@@ -1,3 +1,4 @@
+import SegmentedTabs from "../Navigation/SegmentedTabs";
 import { useLayoutEffect, useRef } from "react";
 
 export type ClassSection = "details" | "talents" | "reference";
@@ -30,40 +31,30 @@ export function ClassTabs({
   }, [section]);
 
   return (
-    <div className="tab-items class-sections" ref={tabs} tabIndex={-1}>
-      <button
-        type="button"
-        className="tab-items__tab"
-        data-selected={section === "details"}
-        aria-pressed={section === "details"}
-        onClick={() => onChange("details")}
-      >
-        {name} Details
-      </button>
-      <div className="tab-items__divider">|</div>
-      <button
-        type="button"
-        className="tab-items__tab"
-        data-selected={section === "talents"}
-        aria-pressed={section === "talents"}
-        onClick={() => onChange("talents")}
-      >
-        {name} Talents
-      </button>
-      {reference && (
-        <>
-          <div className="tab-items__divider">|</div>
-          <button
-            type="button"
-            className="tab-items__tab"
-            data-selected={section === "reference"}
-            aria-pressed={section === "reference"}
-            onClick={() => onChange("reference")}
-          >
-            {reference}
-          </button>
-        </>
-      )}
-    </div>
+    <SegmentedTabs
+      label={name}
+      ref={tabs}
+      options={[
+        {
+          label: name + " Details",
+          selected: section === "details",
+          onSelect: () => onChange("details"),
+        },
+        {
+          label: name + " Talents",
+          selected: section === "talents",
+          onSelect: () => onChange("talents"),
+        },
+        ...(reference
+          ? [
+              {
+                label: reference,
+                selected: section === "reference",
+                onSelect: () => onChange("reference"),
+              },
+            ]
+          : []),
+      ]}
+    />
   );
 }

@@ -1,3 +1,4 @@
+import SegmentedTabs from "../../components/Navigation/SegmentedTabs";
 import "./index.scss";
 import { useState } from "react";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
@@ -1168,55 +1169,14 @@ function ThemeTalents() {
   return (
     <div className="theme-talents">
       <div className="theme-talents-content">
-        <div className="tab-items">
-          <div
-            className="tab-items__tab"
-            onClick={handleOverview}
-            data-selected={isRules}
-          >
-            <p>Overview</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleArcane}
-            data-selected={isArcane}
-          >
-            <p>Arcane</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleCunning}
-            data-selected={isCunning}
-          >
-            <p>Cunning</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleDivine}
-            data-selected={isDivine}
-          >
-            <p>Divine</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleMartial}
-            data-selected={isMartial}
-          >
-            <p>Martial</p>
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            className="tab-items__tab"
-            onClick={handleNature}
-            data-selected={isNature}
-          >
-            <p>Nature</p>
-          </div>
-        </div>
+        <SegmentedTabs label="Talent theme" options={[
+          { label: "Overview", selected: isRules, onSelect: handleOverview },
+          { label: "Arcane", selected: isArcane, onSelect: handleArcane },
+          { label: "Cunning", selected: isCunning, onSelect: handleCunning },
+          { label: "Divine", selected: isDivine, onSelect: handleDivine },
+          { label: "Martial", selected: isMartial, onSelect: handleMartial },
+          { label: "Nature", selected: isNature, onSelect: handleNature },
+        ]} />
 
         {isRules && (
           <div>
