@@ -31,15 +31,14 @@ function CombatActs() {
   }
 
   useLayoutEffect(() => {
-    const hash = getHash().toLocaleLowerCase();
-    Object.entries(actRefs.current).forEach(([key, ref]) => {
-      if (ref && key === hash) {
-        setTimeout(() => {
-          ref.scrollIntoView({ behavior: "smooth", block: "center" });
-          removeHash();
-        }, 500);
-      }
-    });
+    const panel = actRefs.current[getHash().toLocaleLowerCase()];
+    if (!panel) return;
+
+    const timer = window.setTimeout(() => {
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+      removeHash();
+    }, 500);
+    return () => window.clearTimeout(timer);
   }, []);
 
   const isOpen = (name: string) => {

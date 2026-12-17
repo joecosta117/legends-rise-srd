@@ -1,3 +1,4 @@
+import "../AbilityCard/index.scss";
 import "./index.scss";
 import React, { JSX } from "react";
 import misfortune from "../../assets/misfortune-icon-v2.png";

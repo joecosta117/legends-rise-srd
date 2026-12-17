@@ -1,3 +1,4 @@
+import "./index.scss";
 import RulesHeader from "../../components/RulesHeader";
 import { Link } from "react-router-dom";
 
