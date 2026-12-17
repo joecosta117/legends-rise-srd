@@ -1,12 +1,9 @@
-import { Filter, RotateCcw } from "lucide-react";
+import Bestiary from "../../components/Bestiary";
 import "./index.scss";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import { cloneElement } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
-import Dropdown from "../../components/Dropdown";
-import { useState, JSX } from "react";
-import useSortedEntries from "../../utils/useSortedEntries";
-import Pagination from "../../components/Pagination";
+import { JSX } from "react";
 import HazardList from "./hazardList";
 import Hazard from "../../components/Hazard";
 import { Link } from "react-router-dom";
@@ -21,79 +18,6 @@ interface SortedHazardsProps {
 }
 
 function Hazards() {
-  const [sortNameOrder, setSortNameOrder] = useState<"asc" | "desc">("asc");
-  const [sortTierOrder, setSortTierOrder] = useState<"asc" | "desc" | "">("");
-  const [tierFilter, setTierFilter] = useState("");
-  const [threatFilter, setThreatFilter] = useState("");
-  const [filteredHazards, setFilteredHazards] =
-    useState<SortedHazardsProps[]>(HazardList);
-  const currentHazards = useSortedEntries(
-    filteredHazards,
-    sortNameOrder,
-    sortTierOrder,
-  );
-
-  const [currentPage, setCurrentPage] = useState(1);
-  const hazardsPerPage = 20;
-  // Calculate the hazards to display based on the current page
-  const indexOfLastHazard = currentPage * hazardsPerPage;
-  const indexOfFirstHazard = indexOfLastHazard - hazardsPerPage;
-  const currentHazardToDisplay = currentHazards.slice(
-    indexOfFirstHazard,
-    indexOfLastHazard,
-  );
-
-  // Tier Filter Logic
-  function handleTierFilter(label: string) {
-    setTierFilter(label);
-  }
-  const tierDropdownItems = [
-    { label: "-", onClick: handleTierFilter },
-    { label: "Tier 1", onClick: handleTierFilter },
-    { label: "Tier 2", onClick: handleTierFilter },
-    { label: "Tier 3", onClick: handleTierFilter },
-  ];
-
-  // Threat Filter Logic
-  function handleThreatFilter(label: string) {
-    setThreatFilter(label);
-  }
-  const threatDropdownItems = [
-    { label: "Standard", onClick: handleThreatFilter },
-    { label: "Major", onClick: handleThreatFilter },
-  ];
-
-  function handleNameSort() {
-    setSortNameOrder(sortNameOrder === "asc" ? "desc" : "asc");
-  }
-  function handleTierSort() {
-    setSortTierOrder(sortTierOrder === "asc" ? "desc" : "asc");
-  }
-
-  // FILTER functions
-  function filterHazards() {
-    const newHazardsList = HazardList.filter((hazard) => {
-      const matchesTierFilter =
-        !tierFilter ||
-        tierFilter === "-" ||
-        hazard.tier === tierFilter.charAt(tierFilter.length - 1);
-      const matchesThreatFilter =
-        !threatFilter || threatFilter === "-" || hazard.threat === threatFilter;
-
-      return matchesTierFilter && matchesThreatFilter;
-    });
-
-    setFilteredHazards(newHazardsList);
-    setSortNameOrder("asc");
-    setCurrentPage(1); // Reset to the first page after filtering
-  }
-
-  function resetFilters() {
-    setTierFilter("-");
-    setThreatFilter("-");
-    setCurrentPage(1); // Reset to the first page after filtering
-  }
-
   return (
     <div className="hazards">
       <div className="hazards-content">
@@ -186,129 +110,37 @@ function Hazards() {
           }
         />
 
-        <div className="filters">
-          <div className="filters__section">
-            <Dropdown
-              label="Tier"
-              items={tierDropdownItems}
-              startLabel="All"
-              type="tier"
-              selected={tierFilter}
+        <Bestiary<SortedHazardsProps> kind="hazards" entries={HazardList}>
+          {(
+            { name, statBlock, tier, threat, description, secondaryMonster },
+            link,
+          ) => (
+            <PowerAccordion
+              {...link}
+              variant="info"
+              lazy
+              subtitle={[
+                `Tier ${tier}`,
+                threat !== "Standard" && threat,
+                "Hazard",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              title={name}
+              content={
+                <div>
+                  <p className="bestiary__description">{description}</p>
+                  {cloneElement(statBlock, {
+                    embedded: statBlock.props.name === name,
+                  })}
+                  {secondaryMonster && (
+                    <div style={{ marginTop: "20px" }}>{secondaryMonster}</div>
+                  )}
+                </div>
+              }
             />
-          </div>
-          <div className="filters__section">
-            <Dropdown
-              label="Threat"
-              items={threatDropdownItems}
-              startLabel="All"
-              type="threat"
-              selected={threatFilter}
-            />
-          </div>
-
-          <div className="filters__button-container">
-            <button className="button button--primary" onClick={filterHazards}>
-              <Filter size={17} aria-hidden="true" /> Apply Filters
-            </button>
-            <button className="button button--tertiary" onClick={resetFilters}>
-              <RotateCcw size={17} aria-hidden="true" /> Reset Filters
-            </button>
-          </div>
-        </div>
-
-        <div className="bestiary-list">
-          <div className="sorters">
-            <button
-              className="button button--tertiary"
-              onClick={handleNameSort}
-            >
-              Name Sort
-              <span
-                className={`sort__arrow${sortNameOrder === "asc" ? "--active" : ""}`}
-              >
-                ▲
-              </span>
-              <span
-                className={`sort__arrow${sortNameOrder === "desc" ? "--active" : ""}`}
-              >
-                ▼
-              </span>
-            </button>
-
-            {!tierFilter || tierFilter === "-" ? (
-              <button
-                className="button button--tertiary"
-                onClick={handleTierSort}
-              >
-                Tier Sort
-                <span
-                  className={`sort__arrow${sortTierOrder === "asc" ? "--active" : ""}`}
-                >
-                  ▲
-                </span>
-                <span
-                  className={`sort__arrow${sortTierOrder === "desc" ? "--active" : ""}`}
-                >
-                  ▼
-                </span>
-              </button>
-            ) : (
-              <button className="button button--tertiary" disabled>
-                Tier Sort
-                <span className={`sort__arrow--active`}>▲</span>
-                <span className={`sort__arrow`}>▼</span>
-              </button>
-            )}
-          </div>
-
-          {currentHazardToDisplay.map(
-            ({
-              name,
-              statBlock,
-              tier,
-              threat,
-              description,
-              secondaryMonster,
-            }) => (
-              <div className="bestiary" key={name}>
-                <PowerAccordion
-                  variant="info"
-                  lazy
-                  subtitle={[
-                    `Tier ${tier}`,
-                    threat !== "Standard" && threat,
-                    "Hazard",
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  title={name}
-                  content={
-                    <div>
-                      <p className="bestiary__description">
-                        {description}
-                      </p>
-                      {cloneElement(statBlock, {
-                        embedded: statBlock.props.name === name,
-                      })}
-                      {secondaryMonster && (
-                        <div style={{ marginTop: "20px" }}>
-                          {secondaryMonster}
-                        </div>
-                      )}
-                    </div>
-                  }
-                />
-              </div>
-            ),
           )}
-        </div>
-
-        <Pagination
-          totalItems={currentHazards.length}
-          count={hazardsPerPage}
-          curPage={currentPage}
-          setPage={setCurrentPage}
-        />
+        </Bestiary>
       </div>
     </div>
   );

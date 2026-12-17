@@ -1,0 +1,42 @@
+@use "../../styles/variables/colors";
+
+.monsters-content > .spell-accordion[data-info],
+.hazards-content > .spell-accordion[data-info],
+.bestiary-list {
+  margin-inline: auto;
+}
+
+.bestiary-list {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0 0 8px;
+  }
+  .sorters [aria-pressed="true"] {
+    color: colors.$heading-gold;
+  }
+  .bestiary-results {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 14px;
+    color: #bbb;
+    .button {
+      font-size: 14px;
+      padding: 8px 4px;
+      gap: 4px;
+    }
+  }
+  @media (max-width: 359px) {
+    .filters {
+      grid-template-columns: 1fr;
+    }
+    .dropdown {
+      max-width: none;
+    }
+    .bestiary-results,
+    .bestiary-results .button {
+      font-size: 12px;
+    }
+  }
+}

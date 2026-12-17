@@ -1,4 +1,4 @@
-import { Filter, RotateCcw } from "lucide-react";
+import Bestiary from "../../components/Bestiary";
 import "./index.scss";
 import UndeadMonsters from "./AllMonsters/undead";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
@@ -9,7 +9,6 @@ import DragonMonsters from "./AllMonsters/dragons";
 import DemonMonsters from "./AllMonsters/demons";
 import ElementalMonsters from "./AllMonsters/elementals";
 import GiantMonsters from "./AllMonsters/giants";
-import Dropdown from "../../components/Dropdown";
 import ConstructMonsters from "./AllMonsters/constructs";
 import MonstrosityMonsters from "./AllMonsters/monstrosities";
 import OozeMonsters from "./AllMonsters/oozes";
@@ -18,9 +17,7 @@ import AberrationMonsters from "./AllMonsters/aberrations";
 import AngelMonsters from "./AllMonsters/angels";
 import FaerieMonsters from "./AllMonsters/faeries";
 import BeastMonsters from "./AllMonsters/beasts";
-import { useState, JSX } from "react";
-import useSortedEntries from "../../utils/useSortedEntries";
-import Pagination from "../../components/Pagination";
+import { JSX } from "react";
 import Monster from "../../components/Monster";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
@@ -56,133 +53,6 @@ const MonsterList = [
 ];
 
 function Monsters() {
-  const [sortNameOrder, setSortNameOrder] = useState<"asc" | "desc">("asc");
-  const [sortTierOrder, setSortTierOrder] = useState<"asc" | "desc" | "">("");
-  const [roleFilter, setRoleFilter] = useState("");
-  const [tierFilter, setTierFilter] = useState("");
-  const [typeFilter, setTypeFilter] = useState("");
-  const [threatFilter, setThreatFilter] = useState("");
-  const [filteredMonsters, setFilteredMonsters] =
-    useState<MonsterListProps[]>(MonsterList);
-  const currentMonsters = useSortedEntries(
-    filteredMonsters,
-    sortNameOrder,
-    sortTierOrder,
-  );
-
-  // Pagination State
-  const [currentPage, setCurrentPage] = useState(1);
-  const monstersPerPage = 20;
-
-  // Calculate the monsters to display based on the current page
-  const indexOfLastMonster = currentPage * monstersPerPage;
-  const indexOfFirstMonster = indexOfLastMonster - monstersPerPage;
-  const currentMonstersToDisplay = currentMonsters.slice(
-    indexOfFirstMonster,
-    indexOfLastMonster,
-  );
-
-  // Tier Filter Logic
-  function handleTierFilter(label: string) {
-    setTierFilter(label);
-  }
-  const tierDropdownItems = [
-    { label: "-", onClick: handleTierFilter },
-    { label: "Tier 1", onClick: handleTierFilter },
-    { label: "Tier 2", onClick: handleTierFilter },
-    { label: "Tier 3", onClick: handleTierFilter },
-  ];
-  // Role Filter Logic
-  function handleRoleFilter(label: string) {
-    setRoleFilter(label);
-  }
-  const roleDropdownItems = [
-    { label: "-", onClick: handleRoleFilter },
-    { label: "Artillery", onClick: handleRoleFilter },
-    { label: "Bruiser", onClick: handleRoleFilter },
-    { label: "Disabler", onClick: handleRoleFilter },
-    { label: "Skirmisher", onClick: handleRoleFilter },
-    { label: "Support", onClick: handleRoleFilter },
-    { label: "Tank", onClick: handleRoleFilter },
-  ];
-  // Type Filter Logic
-  function handleTypeFilter(label: string) {
-    setTypeFilter(label);
-  }
-  const typeDropdownItems = [
-    { label: "-", onClick: handleTypeFilter },
-    { label: "Aberration", onClick: handleTypeFilter },
-    { label: "Angel", onClick: handleTypeFilter },
-    { label: "Beast", onClick: handleTypeFilter },
-    { label: "Construct", onClick: handleTypeFilter },
-    { label: "Dragon", onClick: handleTypeFilter },
-    { label: "Elemental", onClick: handleTypeFilter },
-    { label: "Faerie", onClick: handleTypeFilter },
-    { label: "Fiend", onClick: handleTypeFilter },
-    { label: "Giant", onClick: handleTypeFilter },
-    { label: "Humanoid", onClick: handleTypeFilter },
-    { label: "Monstrosity", onClick: handleTypeFilter },
-    { label: "Ooze", onClick: handleTypeFilter },
-    { label: "Plant", onClick: handleTypeFilter },
-    { label: "Undead", onClick: handleTypeFilter },
-  ];
-  // Threat Filter Logic
-  function handleThreatFilter(label: string) {
-    setThreatFilter(label);
-  }
-  const threatDropdownItems = [
-    { label: "-", onClick: handleThreatFilter },
-    { label: "Minion", onClick: handleThreatFilter },
-    { label: "Minor", onClick: handleThreatFilter },
-    { label: "Standard", onClick: handleThreatFilter },
-    { label: "Major", onClick: handleThreatFilter },
-    { label: "Boss", onClick: handleThreatFilter },
-  ];
-
-  function handleNameSort() {
-    setSortNameOrder(sortNameOrder === "asc" ? "desc" : "asc");
-  }
-  function handleTierSort() {
-    setSortTierOrder(sortTierOrder === "asc" ? "desc" : "asc");
-  }
-
-  // FILTER functions
-  function filterMonsters() {
-    const newMonsterList = MonsterList.filter((monster) => {
-      const matchesRoleFilter =
-        !roleFilter || roleFilter === "-" || monster.role === roleFilter;
-      const matchesTierFilter =
-        !tierFilter ||
-        tierFilter === "-" ||
-        monster.tier === tierFilter.charAt(tierFilter.length - 1);
-      const matchesTypeFilter =
-        !typeFilter || typeFilter === "-" || monster.type.includes(typeFilter);
-      const matchesThreatFilter =
-        !threatFilter ||
-        threatFilter === "-" ||
-        monster.threat === threatFilter;
-
-      return (
-        matchesRoleFilter &&
-        matchesTierFilter &&
-        matchesTypeFilter &&
-        matchesThreatFilter
-      );
-    });
-
-    setFilteredMonsters(newMonsterList);
-    setSortNameOrder("asc");
-    setCurrentPage(1); // Reset to the first page after filtering
-  }
-
-  function resetFilters() {
-    setTierFilter("-");
-    setRoleFilter("-");
-    setThreatFilter("-");
-    setTypeFilter("-");
-    setCurrentPage(1); // Reset to the first page after filtering
-  }
-
   return (
     <div className="monsters">
       <div className="monsters-content">
@@ -344,101 +214,9 @@ function Monsters() {
           }
         />
 
-        <div className="filters">
-          <div className="filters__section">
-            <Dropdown
-              label="Tier"
-              items={tierDropdownItems}
-              startLabel="All"
-              type="tier"
-              selected={tierFilter}
-            />
-          </div>
-          <div className="filters__section">
-            <Dropdown
-              label="Role"
-              items={roleDropdownItems}
-              startLabel="All"
-              type="role"
-              selected={roleFilter}
-            />
-          </div>
-          <div className="filters__section">
-            <Dropdown
-              label="Threat"
-              items={threatDropdownItems}
-              startLabel="All"
-              type="threat"
-              selected={threatFilter}
-            />
-          </div>
-          <div className="filters__section">
-            <Dropdown
-              label="Creature Type"
-              items={typeDropdownItems}
-              startLabel="All"
-              type="type"
-              selected={typeFilter}
-            />
-          </div>
-
-          <div className="filters__button-container">
-            <button className="button button--primary" onClick={filterMonsters}>
-              <Filter size={17} aria-hidden="true" /> Apply Filters
-            </button>
-            <button className="button button--tertiary" onClick={resetFilters}>
-              <RotateCcw size={17} aria-hidden="true" /> Reset Filters
-            </button>
-          </div>
-        </div>
-
-        <div className="bestiary-list">
-          <div className="sorters">
-            <button
-              className="button button--tertiary"
-              onClick={handleNameSort}
-            >
-              Name Sort
-              <span
-                className={`sort__arrow${sortNameOrder === "asc" ? "--active" : ""}`}
-              >
-                ▲
-              </span>
-              <span
-                className={`sort__arrow${sortNameOrder === "desc" ? "--active" : ""}`}
-              >
-                ▼
-              </span>
-            </button>
-
-            {!tierFilter || tierFilter === "-" ? (
-              <button
-                className="button button--tertiary"
-                onClick={handleTierSort}
-              >
-                Tier Sort
-                <span
-                  className={`sort__arrow${sortTierOrder === "asc" ? "--active" : ""}`}
-                >
-                  ▲
-                </span>
-                <span
-                  className={`sort__arrow${sortTierOrder === "desc" ? "--active" : ""}`}
-                >
-                  ▼
-                </span>
-              </button>
-            ) : (
-              <button className="button button--tertiary" disabled>
-                Tier Sort
-                <span className={`sort__arrow--active`}>▲</span>
-                <span className={`sort__arrow`}>▼</span>
-              </button>
-            )}
-          </div>
-
-          {currentMonstersToDisplay.map(
-            ({
+        <Bestiary<MonsterListProps> kind="monsters" entries={MonsterList}>
+          {(
+            {
               name,
               statBlock,
               tier,
@@ -447,47 +225,32 @@ function Monsters() {
               description,
               tactics,
               secondaryMonster,
-            }) => (
-              <div className="bestiary" key={name}>
-                <PowerAccordion
-                  variant="info"
-                  lazy
-                  subtitle={[
-                    `Tier ${tier}`,
-                    threat !== "Standard" && threat,
-                    role,
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  title={name}
-                  content={
-                    <div>
-                      <p className="bestiary__description">
-                        {description}
-                      </p>
-                      <p className="monsters-content__tactics">{tactics}</p>
-                      {cloneElement(statBlock, {
-                        embedded: statBlock.props.name === name,
-                      })}
-                      {secondaryMonster && (
-                        <div style={{ marginTop: "20px" }}>
-                          {secondaryMonster}
-                        </div>
-                      )}
-                    </div>
-                  }
-                />
-              </div>
-            ),
+            },
+            link,
+          ) => (
+            <PowerAccordion
+              {...link}
+              variant="info"
+              lazy
+              subtitle={[`Tier ${tier}`, threat !== "Standard" && threat, role]
+                .filter(Boolean)
+                .join(" ")}
+              title={name}
+              content={
+                <div>
+                  <p className="bestiary__description">{description}</p>
+                  <p className="monsters-content__tactics">{tactics}</p>
+                  {cloneElement(statBlock, {
+                    embedded: statBlock.props.name === name,
+                  })}
+                  {secondaryMonster && (
+                    <div style={{ marginTop: "20px" }}>{secondaryMonster}</div>
+                  )}
+                </div>
+              }
+            />
           )}
-        </div>
-
-        <Pagination
-          totalItems={currentMonsters.length}
-          count={monstersPerPage}
-          curPage={currentPage}
-          setPage={setCurrentPage}
-        />
+        </Bestiary>
       </div>
     </div>
   );
