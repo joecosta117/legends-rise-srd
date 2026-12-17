@@ -3,6 +3,11 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
@@ -11,64 +16,14 @@ import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function Occultist() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="occultist">
       <div className="occultist-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Occultist Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Occultist Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Occultist Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Occultist" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Occultist</h1>
             <p>
@@ -245,11 +200,120 @@ function Occultist() {
               At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion
+              title="Warlock"
+              subtitle="Seeker of Forbidden Power"
+            >
+              <p>
+                Through dark deals and forbidden studies you unlock unnatural
+                pathways to power best left forgotten.
+              </p>
+              <h5>Dark Empowerment (1st-Level Feature)</h5>
+              <p>
+                When you make a roll, you can take direct damage equal to your
+                proficiency bonus to gain{" "}
+                <b>
+                  +1 <img className="icon" src={fortune} alt="fortune icon" />
+                </b>{" "}
+                to the roll.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Binder"
+              subtitle="Master of Bound Spirits"
+            >
+              <p>
+                You have bound a dark spirit to serve you, and can empower it in
+                battle.
+              </p>
+              <h5>Binder’s Familiar (1st-Level Feature)</h5>
+              <p>
+                You gain the familiar theme talent, but your familiar is either
+                an aberration, fiend, or undead. You also gain the following
+                ability:
+              </p>
+              <AbilityCard
+                name="Empower Familiar"
+                actType="Action"
+                descriptor="You use dark magic to grow and strengthen your familiar to fight alongside you."
+                frequency="At-will"
+                keywords="Magical, Summon"
+                duration="Focus until scene ends"
+                effect="You spend mana equal to your tier to transform your familiar, which then uses the empowered familiar stat block. When your empowered familiar is reduced to 0 hit points, it reverts to its normal form."
+              />
+              <Monster
+                name="Empowered Familiar"
+                type="Medium Aberration, Fiend, or Undead (same as your familiar)"
+                hp="8 per your tier"
+                evn="10 + your proficiency bonus (PB)"
+                // mgt="12 + PB"
+                res="8 + PB"
+                pb="PB"
+                resistances="unholy (fiend only), necrotic (undead only), psychic (aberration only)"
+                weaknesses="holy (fiend and undead only)"
+                traits={[
+                  {
+                    name: "Hex Challenger",
+                    description: (
+                      <span>
+                        The target of your hex is{" "}
+                        <Link
+                          className="internal-link"
+                          to="/conditions#taunted"
+                        >
+                          taunted
+                        </Link>{" "}
+                        by your familiar
+                      </span>
+                    ),
+                  },
+                ]}
+                summons
+                basicMelee="PB physical"
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Curseblade"
+              subtitle="Wielder of Cursed Steel"
+            >
+              <p>
+                Unlike other occultists, you prefer to cast dark magic alongside
+                your weapons.
+              </p>
+              <h5>Curseblade Training (1st-Level Feature)</h5>
+              <p>You gain the following benefits:</p>
+              <ul>
+                <li>
+                  <span>
+                    Your starting hit points increase to 12, and your recoveries
+                    increase to 7.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    You gain training in light armor, shields, and all weapons.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    You gain one armor, one weapon, and either another weapon or
+                    shield from your starting equipment.
+                  </span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Occultist Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -280,103 +344,7 @@ function Occultist() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Occultist Subclasses</h1>
-            <p>These are the subclass choices for the occultist.</p>
-
-            <h2>Warlock</h2>
-            <p>
-              Through dark deals and forbidden studies you unlock unnatural
-              pathways to power best left forgotten.
-            </p>
-            <h3 className="header">Dark Empowerment (1st-Level Feature)</h3>
-            <p>
-              When you make a roll, you can take direct damage equal to your
-              proficiency bonus to gain{" "}
-              <b>
-                +1 <img className="icon" src={fortune} alt="fortune icon" />
-              </b>{" "}
-              to the roll.
-            </p>
-
-            <h2>Binder</h2>
-            <p>
-              You have bound a dark spirit to serve you, and can empower it in
-              battle.
-            </p>
-            <h3 className="header">Binder’s Familiar (1st-Level Feature)</h3>
-            <p>
-              You gain the familiar theme talent, but your familiar is either an
-              aberration, fiend, or undead. You also gain the following ability:
-            </p>
-            <AbilityCard
-              name="Empower Familiar"
-              actType="Action"
-              descriptor="You use dark magic to grow and strengthen your familiar to fight alongside you."
-              frequency="At-will"
-              keywords="Magical, Summon"
-              duration="Focus until scene ends"
-              effect="You spend mana equal to your tier to transform your familiar, which then uses the empowered familiar stat block. When your empowered familiar is reduced to 0 hit points, it reverts to its normal form."
-            />
-            <Monster
-              name="Empowered Familiar"
-              type="Medium Aberration, Fiend, or Undead (same as your familiar)"
-              hp="8 per your tier"
-              evn="10 + your proficiency bonus (PB)"
-              // mgt="12 + PB"
-              res="8 + PB"
-              pb="PB"
-              resistances="unholy (fiend only), necrotic (undead only), psychic (aberration only)"
-              weaknesses="holy (fiend and undead only)"
-              traits={[
-                {
-                  name: "Hex Challenger",
-                  description: (
-                    <span>
-                      The target of your hex is{" "}
-                      <Link className="internal-link" to="/conditions#taunted">
-                        taunted
-                      </Link>{" "}
-                      by your familiar
-                    </span>
-                  ),
-                },
-              ]}
-              summons
-              basicMelee="PB physical"
-            />
-
-            <h2>Curseblade</h2>
-            <p>
-              Unlike other occultists, you prefer to cast dark magic alongside
-              your weapons.
-            </p>
-            <h3 className="header">Curseblade Training (1st-Level Feature)</h3>
-            <p>You gain the following benefits:</p>
-            <ul>
-              <li>
-                <span>
-                  Your starting hit points increase to 12, and your recoveries
-                  increase to 7.
-                </span>
-              </li>
-              <li>
-                <span>
-                  You gain training in light armor, shields, and all weapons.
-                </span>
-              </li>
-              <li>
-                <span>
-                  You gain one armor, one weapon, and either another weapon or
-                  shield from your starting equipment.
-                </span>
-              </li>
-            </ul>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Occultist Class Talents</h1>
             <p>

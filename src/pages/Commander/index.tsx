@@ -3,6 +3,11 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import ToolTip from "../../components/ToolTip";
 import ClassHeader from "../../components/ClassHeader";
@@ -10,64 +15,14 @@ import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 
 function Commander() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="commander">
       <div className="commander-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Commander Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Commander Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Commander Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Commander" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Commander</h1>
             <p>
@@ -233,11 +188,53 @@ function Commander() {
               At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Inspirer" subtitle="Beacon of Courage">
+              <p>You motivate your allies to victory.</p>
+              <h5>Uplifting Presence (1st-Level Feature)</h5>
+              <p>
+                You and allies within your zone that make a roll with{" "}
+                <Modifier type="f" />
+                increase the number of <Modifier type="f" /> by 1.{" "}
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Tactician"
+              subtitle="Battlefield Mastermind"
+            >
+              <p>
+                You focus on clever tactics and battle stratagems to befuddle
+                your foes.
+              </p>
+              <h5>Tactical Attack (1st-Level Feature)</h5>
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                or use an ability that requires you to strike, you can choose an
+                ally within 1 zone to strike instead.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion title="Warlord" subtitle="Harbinger of Dread">
+              <p>Your presence causes dread among your foes.</p>
+              <h5>Fearful Presence (1st-Level Feature)</h5>
+              <p>
+                Enemies that make a roll with <Modifier type="mf" /> in your
+                zone increase the number of <Modifier type="mf" /> by 1.{" "}
+              </p>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Commander Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -256,45 +253,7 @@ function Commander() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Commander Subclasses</h1>
-            <p>These are the subclass choices for the commander.</p>
-            <h2>Inspirer</h2>
-            <p>You motivate your allies to victory.</p>
-            <h3 className="header">Uplifting Presence (1st-Level Feature)</h3>
-            <p>
-              You and allies within your zone that make a roll with{" "}
-              <Modifier type="f" />
-              increase the number of <Modifier type="f" /> by 1.{" "}
-            </p>
-
-            <h2>Tactician</h2>
-            <p>
-              You focus on clever tactics and battle stratagems to befuddle your
-              foes.
-            </p>
-            <h3 className="header">Tactical Attack (1st-Level Feature)</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              or use an ability that requires you to strike, you can choose an
-              ally within 1 zone to strike instead.
-            </p>
-
-            <h2>Warlord</h2>
-            <p>Your presence causes dread among your foes.</p>
-            <h3 className="header">Fearful Presence (1st-Level Feature)</h3>
-            <p>
-              Enemies that make a roll with <Modifier type="mf" /> in your zone
-              increase the number of <Modifier type="mf" /> by 1.{" "}
-            </p>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Commander Class Talents</h1>
             <p>

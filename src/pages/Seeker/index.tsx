@@ -3,70 +3,25 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 
 function Seeker() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="seeker">
       <div className="seeker-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Seeker Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Seeker Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Seeker Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Seeker" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Seeker</h1>
             <p>
@@ -221,11 +176,111 @@ function Seeker() {
               At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion
+              title="Sentinel"
+              subtitle="Guardian of the Balance"
+            >
+              <p>
+                You protect the balance between your world and other realms, and
+                harness your inner essence to defend others.
+              </p>
+              <h5>Ally Deflection (1st-Level Feature)</h5>
+              <p>
+                Your mystic deflection ability gains the following trigger: "You
+                see an attack roll made against an ally within 1 zone." When
+                used in this way, apply the ability's <Modifier type="mf" /> on
+                the attack roll against your ally.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion title="Sage" subtitle="Master of Inner Essence">
+              <p>
+                You have dedicated your life to mastering the spiritual arts,
+                and have unlocked esoteric methods of channeling your essence.
+              </p>
+              <h5>1st-Level Feature</h5>
+              <AbilityCard
+                name="Manipulate Essence"
+                actType="Maneuver"
+                descriptor="You focus your inner essence on a target, aiding or disrupting their spiritual balance."
+                frequency="At-will"
+                target="1 creature within 1 zone"
+                keywords="Magical, Range"
+                duration="Focus until scene ends"
+                effect={
+                  <span>
+                    If the target is an ally, they gain{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#temporary-hit-points"
+                    >
+                      temporary hit points
+                    </Link>{" "}
+                    equal to your proficiency bonus at the start of their turns.
+                    If the target is an enemy, then once per turn when they take
+                    damage, they take additional damage equal to your tier.
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Echo Warrior"
+              subtitle="Warrior of Many Selves"
+            >
+              <p>
+                You have learned to harness your essence to manifest spiritual
+                echoes of yourself.
+              </p>
+              <h5>1st-Level Feature</h5>
+
+              <AbilityCard
+                name="Spirit Echo"
+                actType="Action"
+                descriptor="You leave behind an afterimage of yourself that you lashes out at your enemies."
+                frequency="At-will"
+                keywords="Magical, Range"
+                target="1 creature within 1 zone"
+                duration="Focus until scene ends"
+                defense="Spirit"
+                damage="2 psychic damage per your tier"
+                effect={
+                  <span>
+                    <span>
+                      When you focus on this ability, you can move your echo up
+                      to 1 zone to become{" "}
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#engaged"
+                      >
+                        engaged
+                      </Link>{" "}
+                      to a creature and then make this ability's{" "}
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#attack-roll"
+                      >
+                        attack roll
+                      </Link>{" "}
+                      against that creature. Your echo has defenses equal to
+                      yours. When your echo takes damage, you instead take the
+                      damage as direct damage. If you and your echo take damage
+                      from the same effect, only you take the damage.
+                    </span>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Seeker Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -241,97 +296,7 @@ function Seeker() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Seeker Subclasses</h1>
-            <p>These are the subclass choices for the seeker.</p>
-            <h2>Sentinel</h2>
-            <p>
-              You protect the balance between your world and other realms, and
-              harness your inner essence to defend others.
-            </p>
-            <h3 className="header">Ally Deflection (1st-Level Feature)</h3>
-            <p>
-              Your mystic deflection ability gains the following trigger: "You
-              see an attack roll made against an ally within 1 zone." When used
-              in this way, apply the ability's <Modifier type="mf" /> on the
-              attack roll against your ally.
-            </p>
-
-            <h2>Sage</h2>
-            <p>
-              You have dedicated your life to mastering the spiritual arts, and
-              have unlocked esoteric methods of channeling your essence.
-            </p>
-            <h3 className="header">Manipulate Essence (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Manipulate Essence"
-              actType="Maneuver"
-              descriptor="You focus your inner essence on a target, aiding or disrupting their spiritual balance."
-              frequency="At-will"
-              target="1 creature within 1 zone"
-              keywords="Magical, Range"
-              duration="Focus until scene ends"
-              effect={
-                <span>
-                  If the target is an ally, they gain{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#temporary-hit-points"
-                  >
-                    temporary hit points
-                  </Link>{" "}
-                  equal to your proficiency bonus at the start of their turns.
-                  If the target is an enemy, then once per turn when they take
-                  damage, they take additional damage equal to your tier.
-                </span>
-              }
-            />
-
-            <h2>Echo Warrior</h2>
-            <p>
-              You have learned to harness your essence to manifest spiritual
-              echoes of yourself.
-            </p>
-            <h3 className="header">Spirit Echo (1st-Level Feature)</h3>
-
-            <AbilityCard
-              name="Spirit Echo"
-              actType="Action"
-              descriptor="You leave behind an afterimage of yourself that you lashes out at your enemies."
-              frequency="At-will"
-              keywords="Magical, Range"
-              target="1 creature within 1 zone"
-              duration="Focus until scene ends"
-              defense="Spirit"
-              damage="2 psychic damage per your tier"
-              effect={
-                <span>
-                  <span>
-                    When you focus on this ability, you can move your echo up to
-                    1 zone to become{" "}
-                    <Link className="internal-link" to="/rules/combat#engaged">
-                      engaged
-                    </Link>{" "}
-                    to a creature and then make this ability's{" "}
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#attack-roll"
-                    >
-                      attack roll
-                    </Link>{" "}
-                    against that creature. Your echo has defenses equal to
-                    yours. When your echo takes damage, you instead take the
-                    damage as direct damage. If you and your echo take damage
-                    from the same effect, only you take the damage.
-                  </span>
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Seeker Class Talents</h1>
             <p>

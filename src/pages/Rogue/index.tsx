@@ -3,70 +3,25 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Rogue() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="rogue">
       <div className="rogue-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Rogue Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Rogue Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Rogue Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Rogue" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Rogue</h1>
             <p>
@@ -206,11 +161,109 @@ function Rogue() {
               1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Shadow" subtitle="Walker in Darkness">
+              <p>You have a magical affinity with darkness.</p>
+              <h5>Umbral Techniques (1st-Level Feature)</h5>
+              <p>
+                You gain <ToolTip preset="night" />, and you gain the following
+                ability:
+              </p>
+              <AbilityCard
+                name="Shadow Leap"
+                actType="Maneuver"
+                descriptor="You teleport through the darkness."
+                target="area in darkness within 1 zone, including another creature’s shadow"
+                frequency="At-will"
+                effect={
+                  <span>
+                    You{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#special-movement"
+                    >
+                      teleport
+                    </Link>{" "}
+                    to the targeted area, and you gain{" "}
+                    <Modifier type="f" count="1" /> to your next{" "}
+                    <Link
+                      className="internal-link"
+                      to="/combat-abilities#strike"
+                    >
+                      strike
+                    </Link>{" "}
+                    (next turn ends)
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Investigator"
+              subtitle="Master of Deduction"
+            >
+              <p>
+                You intently study your environment and foes, and can use any
+                minor detail to your advantage.
+              </p>
+              <h5>Eye for Detail (1st-Level Feature)</h5>
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#study">
+                  study
+                </Link>{" "}
+                a creature, you gain <Modifier type="f" count="1" /> on your
+                next{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                against them (next turn ends). At the start of combat, you can
+                study as a free action.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion title="Swashbuckler" subtitle="Daring Duelist">
+              <p>You fight with bravado and panache.</p>
+              <h5>Panache (1st-Level Feature)</h5>
+              <p>
+                Your stylish moves build your confidence. When you{" "}
+                <Link
+                  className="internal-link"
+                  to="/combat-abilities#overpower"
+                >
+                  overpower
+                </Link>
+                ,{" "}
+                <Link className="internal-link" to="/combat-abilities#help">
+                  help
+                </Link>
+                ,{" "}
+                <Link className="internal-link" to="/combat-abilities#hinder">
+                  hinder
+                </Link>
+                ,{" "}
+                <Link className="internal-link" to="/combat-abilities#taunt">
+                  taunt
+                </Link>
+                , or use another ability of significant style (GM’s discretion),
+                you gain panache (next turn ends). When you have panache, you
+                can benefit from cunning strike even without{" "}
+                <Modifier type="f" /> on your{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>
+                .
+              </p>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Rogue Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -233,94 +286,7 @@ function Rogue() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Rogue Subclasses</h1>
-            <p>These are the subclass choices for the rogue.</p>
-            <h2>Shadow</h2>
-            <p>You have a magical affinity with darkness.</p>
-            <h3 className="header">Umbral Techniques (1st-Level Feature)</h3>
-            <p>
-              You gain <ToolTip preset="night" />, and you gain the following
-              ability:
-            </p>
-            <AbilityCard
-              name="Shadow Leap"
-              actType="Maneuver"
-              descriptor="You teleport through the darkness."
-              target="area in darkness within 1 zone, including another creature’s shadow"
-              frequency="At-will"
-              effect={
-                <span>
-                  You{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#special-movement"
-                  >
-                    teleport
-                  </Link>{" "}
-                  to the targeted area, and you gain{" "}
-                  <Modifier type="f" count="1" /> to your next{" "}
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    strike
-                  </Link>{" "}
-                  (next turn ends)
-                </span>
-              }
-            />
-
-            <h2>Investigator</h2>
-            <p>
-              You intently study your environment and foes, and can use any
-              minor detail to your advantage.
-            </p>
-            <h3 className="header">Eye for Detail (1st-Level Feature)</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#study">
-                study
-              </Link>{" "}
-              a creature, you gain <Modifier type="f" count="1" /> on your next{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              against them (next turn ends). At the start of combat, you can
-              study as a free action.
-            </p>
-
-            <h2>Swashbuckler</h2>
-            <p>You fight with bravado and panache.</p>
-            <h3 className="header">Panache (1st-Level Feature)</h3>
-            <p>
-              Your stylish moves build your confidence. When you{" "}
-              <Link className="internal-link" to="/combat-abilities#overpower">
-                overpower
-              </Link>
-              ,{" "}
-              <Link className="internal-link" to="/combat-abilities#help">
-                help
-              </Link>
-              ,{" "}
-              <Link className="internal-link" to="/combat-abilities#hinder">
-                hinder
-              </Link>
-              ,{" "}
-              <Link className="internal-link" to="/combat-abilities#taunt">
-                taunt
-              </Link>
-              , or use another ability of significant style (GM’s discretion),
-              you gain panache (next turn ends). When you have panache, you can
-              benefit from cunning strike even without <Modifier type="f" /> on
-              your{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>
-              .
-            </p>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Rogue Class Talents</h1>
             <p>

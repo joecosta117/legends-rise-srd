@@ -3,69 +3,24 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 
 function Swordmage() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="swordmage">
       <div className="swordmage-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Swordmage Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Swordmage Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Swordmage Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Swordmage" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Swordmage</h1>
             <p>
@@ -310,11 +265,104 @@ function Swordmage() {
               choice. At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion
+              title="Chaos Knight"
+              subtitle="Wielder of Destructive Magic"
+            >
+              <p>
+                You manipulate chaotic magic from your weapon to wreak havoc.
+              </p>
+              <h5>1st-Level Feature</h5>
+              <AbilityCard
+                name="Destructive Enspell"
+                actType="Reaction"
+                descriptor="Chaotic magic lashes out from your weapon toward a foe."
+                trigger={<span>You use enspell weapon</span>}
+                keywords="Magical, Range"
+                frequency="At-will"
+                target="1 creature within 1 zone"
+                effect="Target takes arcane damage equal to your tier, or damage of the spell's damage type if the triggering spell deals damage."
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Aegis" subtitle="Arcane Protector">
+              <p>
+                You focus on protecting others from harm by channeling
+                abjuration magic through your weapon.
+              </p>
+              <AbilityCard
+                featureHeading
+                name="Aegis Shield"
+                actType="Reaction"
+                descriptor="You impose a magical shield to deflect incoming harm against a friend."
+                trigger={
+                  <span>
+                    You see a creature make an{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#attack-roll"
+                    >
+                      attack roll
+                    </Link>{" "}
+                    against your ally within 1 zone
+                  </span>
+                }
+                keywords="Magical, Range"
+                frequency="At-will"
+                effect="Triggering attack roll against only the ally takes +1 misfortune"
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Mage Hunter"
+              subtitle="Bane of Spellcasters"
+            >
+              <p>
+                You specialize in using magical fighting skills to hunt down
+                rogue spellcasters and other supernatural threats.
+              </p>
+              <AbilityCard
+                featureHeading
+                name="Dimensional Interrupt"
+                actType="Reaction"
+                descriptor="As you spot an enemy spellcaster using magic, you teleport to disrupt them."
+                trigger="You see a creature within 1 zone use or focus on a magical ability"
+                keywords="Magical, Range"
+                frequency="At-will"
+                effect={
+                  <span>
+                    <Link
+                      className="internal-link"
+                      to="/combat-abilities#strike"
+                    >
+                      Strike
+                    </Link>{" "}
+                    the triggering creature, and you can{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#special-movement"
+                    >
+                      teleport
+                    </Link>{" "}
+                    to become{" "}
+                    <Link className="internal-link" to="/rules/combat#engaged">
+                      engaged
+                    </Link>{" "}
+                    with them before your strike
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Swordmage Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -338,86 +386,7 @@ function Swordmage() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Swordmage Subclasses</h1>
-            <p>These are the subclass choices for the swordmage.</p>
-            <h2>Chaos Knight</h2>
-            <p>You manipulate chaotic magic from your weapon to wreak havoc.</p>
-            <h3 className="header">Destructive Enspell (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Destructive Enspell"
-              actType="Reaction"
-              descriptor="Chaotic magic lashes out from your weapon toward a foe."
-              trigger={<span>You use enspell weapon</span>}
-              keywords="Magical, Range"
-              frequency="At-will"
-              target="1 creature within 1 zone"
-              effect="Target takes arcane damage equal to your tier, or damage of the spell's damage type if the triggering spell deals damage."
-            />
-            <h2>Aegis</h2>
-            <p>
-              You focus on protecting others from harm by channeling abjuration
-              magic through your weapon.
-            </p>
-            <AbilityCard
-              featureHeading
-              name="Aegis Shield"
-              actType="Reaction"
-              descriptor="You impose a magical shield to deflect incoming harm against a friend."
-              trigger={
-                <span>
-                  You see a creature make an{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#attack-roll"
-                  >
-                    attack roll
-                  </Link>{" "}
-                  against your ally within 1 zone
-                </span>
-              }
-              keywords="Magical, Range"
-              frequency="At-will"
-              effect="Triggering attack roll against only the ally takes +1 misfortune"
-            />
-            <h2>Mage Hunter</h2>
-            <p>
-              You specialize in using magical fighting skills to hunt down rogue
-              spellcasters and other supernatural threats.
-            </p>
-            <AbilityCard
-              featureHeading
-              name="Dimensional Interrupt"
-              actType="Reaction"
-              descriptor="As you spot an enemy spellcaster using magic, you teleport to disrupt them."
-              trigger="You see a creature within 1 zone use or focus on a magical ability"
-              keywords="Magical, Range"
-              frequency="At-will"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    Strike
-                  </Link>{" "}
-                  the triggering creature, and you can{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#special-movement"
-                  >
-                    teleport
-                  </Link>{" "}
-                  to become{" "}
-                  <Link className="internal-link" to="/rules/combat#engaged">
-                    engaged
-                  </Link>{" "}
-                  with them before your strike
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Swordmage Class Talents</h1>
             <p>

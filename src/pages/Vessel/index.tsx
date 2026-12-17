@@ -2,70 +2,25 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import Modifier from "../../components/Modifier";
 import ClassHeader from "../../components/ClassHeader";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Vessel() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="vessel">
       <div className="vessel-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Furyspawn Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Furyspawn Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Furyspawn Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Furyspawn" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Furyspawn</h1>
             <p>
@@ -230,11 +185,158 @@ function Vessel() {
               1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Beast" subtitle="Savage Predator">
+              <p>
+                Either from a lycan curse, possession by a primal spirit, or
+                faerie curse, you can transform into a terrifying animal hybrid
+                monster.
+              </p>
+              <h5>Strength of the Hunter (1st-Level Feature)</h5>
+              <p>
+                While in your monstrous form, your natural melee weapon damage
+                increases to 4 and you gain one of the following depending on
+                your type of beast:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Air:</b> You gain a fly speed of 1.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Aquatic:</b> You can breathe underwater and gain a swim
+                    speed of 1.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Land:</b> Your land speed increases by 1.
+                  </span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+            <SubclassAccordion title="Calamity" subtitle="Living Catastrophe">
+              <p>
+                Either from a draconic gift, affinity to the elemental realms,
+                or giant heritage, you can transform into a destructive monster.
+              </p>
+              <h5>Chosen Calamity (1st-Level Feature)</h5>
+              <p>
+                Choose blizzard, inferno, plague, or storm. You gain the
+                following benefit depending on your choice:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Blizzard:</b> When you use monstrous form, the{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#temporary-hit-points"
+                    >
+                      temporary hit points
+                    </Link>{" "}
+                    gained increases to triple your proficiency bonus. On later
+                    turns while in your monstrous form, you can use a maneuver
+                    to gain temporary hit points equal to your tier.{" "}
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Inferno:</b> When you use monstrous form, flames erupt
+                    that deal fire damage equal to your tier to all{" "}
+                    <Link className="internal-link" to="/rules/combat#engaged">
+                      engaged
+                    </Link>{" "}
+                    enemies. On later turns while in your monstrous form, you
+                    can use a maneuver to deal this same damage again.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Plague:</b> When you use monstrous form, sickness spreads
+                    from you that makes all enemies within your zone{" "}
+                    <Link className="internal-link" to="/conditions#hindered">
+                      hindered
+                    </Link>{" "}
+                    (next turn ends). On later turns while in your monstrous
+                    form, you can use a maneuver to repeat this effect.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Storm:</b> When you use monstrous form, stormy winds or
+                    turbulent waters swirl around you. For each enemy within
+                    your zone, you can pull them to become engaged to you or
+                    push them within their zone. On later turns while in your
+                    monstrous form, you can use a maneuver to repeat this
+                    effect.
+                  </span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Divine"
+              subtitle="Wrath of Heaven or Hell"
+            >
+              <p>
+                Either from a heavenly blessing, demonic possession, or divine
+                heritage, you can transform into an angelic or demonic monster.
+              </p>
+              <h5>Divine Type (1st-Level Feature)</h5>
+              <p>
+                Choose angel or demon. While in your monstrous form, you gain
+                the following benefit depending on your choice:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Angel:</b> You gain a fury point whenever an ally within
+                    1 zone becomes <ToolTip preset="shaken" />.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Demon:</b> You gain a fury point whenever an enemy within
+                    1 zone is reduced to 0 hit points or takes damage from a
+                    critically successful attack roll.
+                  </span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+            <SubclassAccordion title="Undeath" subtitle="Death Incarnate">
+              <p>
+                Either from a necrotic curse, vampiric blood, or pact with a
+                lich, you can transform into an undead monster.
+              </p>
+              <h5>Drain Life (1st-Level Feature)</h5>
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with a melee weapon while in your monstrous form, you gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to half the damage dealt (scene ends).
+              </p>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Furyspawn Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -256,151 +358,7 @@ function Vessel() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Furyspawn Subclasses</h1>
-            <p>These are the subclass choices for the furyspawn.</p>
-            <h2>Beast</h2>
-            <p>
-              Either from a lycan curse, possession by a primal spirit, or
-              faerie curse, you can transform into a terrifying animal hybrid
-              monster.
-            </p>
-            <h3 className="header">
-              Strength of the Hunter (1st-Level Feature)
-            </h3>
-            <p>
-              While in your monstrous form, your natural melee weapon damage
-              increases to 4 and you gain one of the following depending on your
-              type of beast:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Air:</b> You gain a fly speed of 1.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Aquatic:</b> You can breathe underwater and gain a swim
-                  speed of 1.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Land:</b> Your land speed increases by 1.
-                </span>
-              </li>
-            </ul>
-
-            <h2>Calamity</h2>
-            <p>
-              Either from a draconic gift, affinity to the elemental realms, or
-              giant heritage, you can transform into a destructive monster.
-            </p>
-            <h3 className="header">Chosen Calamity (1st-Level Feature)</h3>
-            <p>
-              Choose blizzard, inferno, plague, or storm. You gain the following
-              benefit depending on your choice:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Blizzard:</b> When you use monstrous form, the{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#temporary-hit-points"
-                  >
-                    temporary hit points
-                  </Link>{" "}
-                  gained increases to triple your proficiency bonus. On later
-                  turns while in your monstrous form, you can use a maneuver to
-                  gain temporary hit points equal to your tier.{" "}
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Inferno:</b> When you use monstrous form, flames erupt that
-                  deal fire damage equal to your tier to all{" "}
-                  <Link className="internal-link" to="/rules/combat#engaged">
-                    engaged
-                  </Link>{" "}
-                  enemies. On later turns while in your monstrous form, you can
-                  use a maneuver to deal this same damage again.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Plague:</b> When you use monstrous form, sickness spreads
-                  from you that makes all enemies within your zone{" "}
-                  <Link className="internal-link" to="/conditions#hindered">
-                    hindered
-                  </Link>{" "}
-                  (next turn ends). On later turns while in your monstrous form,
-                  you can use a maneuver to repeat this effect.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Storm:</b> When you use monstrous form, stormy winds or
-                  turbulent waters swirl around you. For each enemy within your
-                  zone, you can pull them to become engaged to you or push them
-                  within their zone. On later turns while in your monstrous
-                  form, you can use a maneuver to repeat this effect.
-                </span>
-              </li>
-            </ul>
-
-            <h2>Divine</h2>
-            <p>
-              Either from a heavenly blessing, demonic possession, or divine
-              heritage, you can transform into an angelic or demonic monster.
-            </p>
-            <h3 className="header">Divine Type (1st-Level Feature)</h3>
-            <p>
-              Choose angel or demon. While in your monstrous form, you gain the
-              following benefit depending on your choice:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Angel:</b> You gain a fury point whenever an ally within 1
-                  zone becomes <ToolTip preset="shaken" />.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Demon:</b> You gain a fury point whenever an enemy within 1
-                  zone is reduced to 0 hit points or takes damage from a
-                  critically successful attack roll.
-                </span>
-              </li>
-            </ul>
-
-            <h2>Undeath</h2>
-            <p>
-              Either from a necrotic curse, vampiric blood, or pact with a lich,
-              you can transform into an undead monster.
-            </p>
-            <h3 className="header">Drain Life (1st-Level Feature)</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with a melee weapon while in your monstrous form, you gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to half the damage dealt (scene ends).
-            </p>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Furyspawn Class Talents</h1>
             <p>

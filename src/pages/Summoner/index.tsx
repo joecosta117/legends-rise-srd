@@ -3,6 +3,11 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import Monster from "../../components/Monster";
@@ -11,33 +16,7 @@ import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
 function Summoner() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   const minionRules = (
     <div>
@@ -85,32 +64,8 @@ function Summoner() {
     <div className="summoner">
       <div className="summoner-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Summoner Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Summoner Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Summoner Talents
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs name="Summoner" section={section} onChange={setSection} />
+        {section === "details" && (
           <div>
             <h1>Summoner</h1>
             <p>
@@ -252,7 +207,17 @@ function Summoner() {
             </p>
 
             <h3 className="header">Summon's Adaptation</h3>
-            <p>You gain a tier 1 class talent.</p>
+            <p>
+              You gain a tier 1{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                class talent
+              </button>
+              .
+            </p>
 
             <h3 className="header">Subclass</h3>
             <p>
@@ -260,11 +225,554 @@ function Summoner() {
               choice. At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion
+              title="Elementals"
+              subtitle="Herald of Primal Chaos"
+            >
+              <p>You conjure fierce elemental spirits to cause havoc.</p>
+              <h5>Elemental Alignment (1st-Level Feature)</h5>
+              <p>You gain the following features:</p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Magic Tradition:</b> For this class’s magic tradition,
+                    choose to learn{" "}
+                    <Link className="internal-link" to="/battle-spells#air">
+                      air
+                    </Link>{" "}
+                    ,{" "}
+                    <Link className="internal-link" to="/battle-spells#earth">
+                      earth
+                    </Link>{" "}
+                    ,{" "}
+                    <Link className="internal-link" to="/battle-spells#fire">
+                      fire
+                    </Link>{" "}
+                    ,{" "}
+                    <Link className="internal-link" to="/battle-spells#ice">
+                      ice
+                    </Link>{" "}
+                    , or{" "}
+                    <Link className="internal-link" to="/battle-spells#water">
+                      water
+                    </Link>
+                    .
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Theme:</b> Nature
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Summons:</b> Your minor and major summons are elemental
+                    creatures and gain the following modifications depending on
+                    the type of elemental you choose to summon:
+                  </span>
+                  <ul style={{ marginLeft: "10px", marginTop: "0" }}>
+                    <li>
+                      <span>
+                        <i>Air:</i>{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to lightning damage and a fly speed of 1.
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <i>Earth:</i>{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to physical damage, and your major summons’ hit points
+                        increase by your proficiency bonus.
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <i>Fire:</i>{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to fire damage,{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          weakness
+                        </Link>{" "}
+                        to cold damage, and their strike damage deals fire
+                        damage. On a critical successful strike from the major
+                        summons, the target takes{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#ongoing-damage"
+                        >
+                          ongoing
+                        </Link>{" "}
+                        fire damage equal to your tier.
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <i>Ice:</i>{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to cold damage,{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          weakness
+                        </Link>{" "}
+                        to fire damage, and their strike damage deals cold
+                        damage. On a critical successful strike from the major
+                        summons, the target is{" "}
+                        <Link className="internal-link" to="/conditions#seized">
+                          seized
+                        </Link>{" "}
+                        (next turn ends).
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <i>Water:</i> Swim speed of 1, can breathe underwater,
+                        and{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          resistance
+                        </Link>{" "}
+                        to fire damage but{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          weakness
+                        </Link>{" "}
+                        to cold damage.
+                      </span>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+
+              <h5>3rd-Level Feature</h5>
+              <AbilityCard
+                name="Elemental Burst"
+                actType="Action"
+                descriptor="Your elemental summons unleashes primal energy."
+                target="1d4+1 enemies within the zone of your major summons"
+                frequency="At-will"
+                keywords="Magical"
+                defense="Guard"
+                damage="1 physical (air, earth, or water) / fire (fire) / cold (ice) damage per your tier"
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Angels"
+              subtitle="Caller of the Heavenly Host"
+            >
+              <p>You conjure angelic warriors to fight with you.</p>
+              <h5>Celestial Alignment (1st-Level Feature)</h5>
+              <p>You gain the following features:</p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Magic Tradition:</b> For this class’s magic tradition,
+                    choose to learn{" "}
+                    <Link className="internal-link" to="/battle-spells#holy">
+                      holy
+                    </Link>{" "}
+                    ,{" "}
+                    <Link className="internal-link" to="/battle-spells#life">
+                      life
+                    </Link>{" "}
+                    , or{" "}
+                    <Link
+                      className="internal-link"
+                      to="/battle-spells#protection"
+                    >
+                      protection
+                    </Link>
+                    .
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Theme:</b> Divine
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Summons:</b> Your minor and major summons gain the
+                    following modifications:
+                  </span>
+                  <ul style={{ marginLeft: "10px", marginTop: "0" }}>
+                    <li>
+                      <span>Guard and Spirit increase by +1</span>
+                    </li>
+                    <li>
+                      <span>
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to holy damage, but,{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          weakness
+                        </Link>{" "}
+                        to unholy damage
+                      </span>
+                    </li>
+                    <li>
+                      <span>Strike damage deals holy damage</span>
+                    </li>
+                    <li>
+                      <span>Summons creature type is angel</span>
+                    </li>
+                    <li>
+                      <span>
+                        Allies within major summons’ zone gain{" "}
+                        <Modifier type="f" count="1" /> to{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#overcome"
+                        >
+                          overcome rolls
+                        </Link>
+                        .
+                      </span>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+
+              <h5>3rd-Level Feature</h5>
+              <AbilityCard
+                name="Celestial Challenge"
+                actType="Action"
+                descriptor="Your angelic warrior’s attack forces their foe’s attention on them."
+                frequency="At-will"
+                effect={
+                  <span>
+                    Your major summons can melee strike, and on a success or
+                    higher, the target becomes{" "}
+                    <Link className="internal-link" to="/conditions#taunted">
+                      taunted
+                    </Link>{" "}
+                    by your major summons (next turn ends)
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Constructs" subtitle="Architect of Order">
+              <p>
+                You conjure mechanical entities from the realm of law to impose
+                order upon your enemies.
+              </p>
+              <h5>Mechanical Alignment (1st-Level Feature)</h5>
+              <p>You gain the following features:</p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Magic Tradition:</b> For this class’s magic tradition,
+                    choose to learn{" "}
+                    <Link className="internal-link" to="/battle-spells#arcane">
+                      arcane
+                    </Link>{" "}
+                    ,{" "}
+                    <Link
+                      className="internal-link"
+                      to="/battle-spells#enchantment"
+                    >
+                      enchantment
+                    </Link>{" "}
+                    , or{" "}
+                    <Link
+                      className="internal-link"
+                      to="/battle-spells#protection"
+                    >
+                      protection
+                    </Link>
+                    .
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Theme:</b> Arcane
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Summons:</b> Your minor and major summons gain the
+                    following modifications:
+                  </span>
+
+                  <ul style={{ marginLeft: "10px", marginTop: "0" }}>
+                    <li>
+                      <span>Guard increases by +2</span>
+                    </li>
+                    <li>
+                      <span>
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to arcane
+                      </span>
+                    </li>
+                    <li>
+                      <span>Summons creature type is construct</span>
+                    </li>
+                    <li>
+                      <span>
+                        Major summons’ hit points increase by your proficiency
+                        bonus
+                      </span>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+
+              <h5>3rd-Level Feature</h5>
+              <AbilityCard
+                name="Sentry's Slam"
+                actType="Action"
+                descriptor="As your construct attacks, it wards an ally from the chaos of battle."
+                keywords="Magical"
+                frequency="At-will"
+                effect="Your major summons can melee strike, and on a success or higher, choose an ally within the same zone to gain temporary hit points equal to your tier (scene ends)."
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Fiends" subtitle="Herald of the Damned">
+              <p>
+                You conjure unholy fiendish monsters to ravage your enemies.
+              </p>
+              <h5>Fell Alignment (1st-Level Feature)</h5>
+              <p>You gain the following features:</p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Magic Tradition:</b> For this class’s magic tradition,
+                    choose to learn{" "}
+                    <Link className="internal-link" to="/battle-spells#fire">
+                      fire
+                    </Link>{" "}
+                    ,{" "}
+                    <Link className="internal-link" to="/battle-spells#toxic">
+                      toxic
+                    </Link>{" "}
+                    , or{" "}
+                    <Link className="internal-link" to="/battle-spells#unholy">
+                      unholy
+                    </Link>
+                    .
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Theme:</b> Divine
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Summons:</b> Your minor and major summons gain the
+                    following modifications:
+                  </span>
+                  <ul style={{ marginLeft: "10px", marginTop: "0" }}>
+                    <li>
+                      <span>
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to unholy damage, but{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          weakness
+                        </Link>{" "}
+                        to holy damage,
+                      </span>
+                    </li>
+                    <li>
+                      <span>Summons creature type is fiend</span>
+                    </li>
+                    <li>
+                      <span>
+                        Strike deals unholy damage, and major summons deals 3
+                        damage per your tier
+                      </span>
+                    </li>
+                    <li>
+                      <span>
+                        <ToolTip preset="night" />
+                      </span>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+
+              <h5>3rd-Level Feature</h5>
+              <AbilityCard
+                name="Corrupting Touch"
+                actType="Action"
+                descriptor="Your demon’s attack causes visions of sin."
+                frequency="At-will"
+                effect={
+                  <span>
+                    Your major summons can melee strike, and on a success or
+                    higher, the target becomes{" "}
+                    <Link className="internal-link" to="/conditions#hindered">
+                      hindered
+                    </Link>{" "}
+                    (next turn ends)
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Shadows"
+              subtitle="Caller of the Restless Dead"
+            >
+              <p>
+                You conjure shadowy undead from the underworld to hunt your
+                foes.
+              </p>
+              <h5>Umbral Alignment (1st-Level Feature)</h5>
+              <p>You gain the following features:</p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Magic Tradition:</b> For this class’s magic tradition,
+                    choose to learn{" "}
+                    <Link className="internal-link" to="/battle-spells#death">
+                      death
+                    </Link>{" "}
+                    ,{" "}
+                    <Link
+                      className="internal-link"
+                      to="/battle-spells#illusion"
+                    >
+                      illusion
+                    </Link>{" "}
+                    , or{" "}
+                    <Link className="internal-link" to="/battle-spells#shadow">
+                      shadow
+                    </Link>
+                    .
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Theme:</b> Arcane
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Summons:</b> Your minor and major summons gain the
+                    following modifications:
+                  </span>
+                  <ul style={{ marginLeft: "10px", marginTop: "0" }}>
+                    <li>
+                      <span>
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#resistances-and-weaknesses"
+                        >
+                          Resistance
+                        </Link>{" "}
+                        to necrotic damage
+                      </span>
+                    </li>
+                    <li>
+                      <span>Strike damage deals necrotic damage</span>
+                    </li>
+                    <li>
+                      <span>
+                        <ToolTip preset="night" />
+                      </span>
+                    </li>
+                    <li>
+                      <span>Summons creature type is undead</span>
+                    </li>
+                    <li>
+                      <span>
+                        While having{" "}
+                        <Link
+                          className="internal-link"
+                          to="/rules/combat#cover"
+                        >
+                          cover
+                        </Link>
+                        , the penalty to target the summons increases to{" "}
+                        <Modifier type="mf" count="2" />
+                      </span>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+
+              <h5>3rd-Level Feature</h5>
+              <AbilityCard
+                name="Draining Touch"
+                actType="Action"
+                descriptor="Your shadow creature’s claws drain their foe’s life force."
+                frequency="At-will"
+                effect={
+                  <span>
+                    Your major summons can melee strike, and on a success or
+                    higher, they gain{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#temporary-hit-points"
+                    >
+                      temporary hit points
+                    </Link>{" "}
+                    equal to your tier (scene ends).
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Summoner Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -277,530 +785,7 @@ function Summoner() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Summoner Subclasses</h1>
-            <p>These are the subclass choices for the summoner.</p>
-            <h2>Elementals</h2>
-            <p>You conjure fierce elemental spirits to cause havoc.</p>
-            <h3 className="header">Elemental Alignment (1st-Level Feature)</h3>
-            <p>You gain the following features:</p>
-            <ul>
-              <li>
-                <span>
-                  <b>Magic Tradition:</b> For this class’s magic tradition,
-                  choose to learn{" "}
-                  <Link className="internal-link" to="/battle-spells#air">
-                    air
-                  </Link>{" "}
-                  ,{" "}
-                  <Link className="internal-link" to="/battle-spells#earth">
-                    earth
-                  </Link>{" "}
-                  ,{" "}
-                  <Link className="internal-link" to="/battle-spells#fire">
-                    fire
-                  </Link>{" "}
-                  ,{" "}
-                  <Link className="internal-link" to="/battle-spells#ice">
-                    ice
-                  </Link>{" "}
-                  , or{" "}
-                  <Link className="internal-link" to="/battle-spells#water">
-                    water
-                  </Link>
-                  .
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Theme:</b> Nature
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Summons:</b> Your minor and major summons are elemental
-                  creatures and gain the following modifications depending on
-                  the type of elemental you choose to summon:
-                </span>
-                <ul style={{ marginLeft: "10px", marginTop: "0" }}>
-                  <li>
-                    <span>
-                      <i>Air:</i>{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to lightning damage and a fly speed of 1.
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <i>Earth:</i>{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to physical damage, and your major summons’ hit points
-                      increase by your proficiency bonus.
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <i>Fire:</i>{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to fire damage,{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        weakness
-                      </Link>{" "}
-                      to cold damage, and their strike damage deals fire damage.
-                      On a critical successful strike from the major summons,
-                      the target takes{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#ongoing-damage"
-                      >
-                        ongoing
-                      </Link>{" "}
-                      fire damage equal to your tier.
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <i>Ice:</i>{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to cold damage,{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        weakness
-                      </Link>{" "}
-                      to fire damage, and their strike damage deals cold damage.
-                      On a critical successful strike from the major summons,
-                      the target is{" "}
-                      <Link className="internal-link" to="/conditions#seized">
-                        seized
-                      </Link>{" "}
-                      (next turn ends).
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <i>Water:</i> Swim speed of 1, can breathe underwater, and{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        resistance
-                      </Link>{" "}
-                      to fire damage but{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        weakness
-                      </Link>{" "}
-                      to cold damage.
-                    </span>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-
-            <h3 className="header">Elemental Burst (3rd-Level Feature)</h3>
-            <AbilityCard
-              name="Elemental Burst"
-              actType="Action"
-              descriptor="Your elemental summons unleashes primal energy."
-              target="1d4+1 enemies within the zone of your major summons"
-              frequency="At-will"
-              keywords="Magical"
-              defense="Guard"
-              damage="1 physical (air, earth, or water) / fire (fire) / cold (ice) damage per your tier"
-            />
-
-            <h2>Angels</h2>
-            <p>You conjure angelic warriors to fight with you.</p>
-            <h3 className="header">Celestial Alignment (1st-Level Feature)</h3>
-            <p>You gain the following features:</p>
-            <ul>
-              <li>
-                <span>
-                  <b>Magic Tradition:</b> For this class’s magic tradition,
-                  choose to learn{" "}
-                  <Link className="internal-link" to="/battle-spells#holy">
-                    holy
-                  </Link>{" "}
-                  ,{" "}
-                  <Link className="internal-link" to="/battle-spells#life">
-                    life
-                  </Link>{" "}
-                  , or{" "}
-                  <Link
-                    className="internal-link"
-                    to="/battle-spells#protection"
-                  >
-                    protection
-                  </Link>
-                  .
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Theme:</b> Divine
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Summons:</b> Your minor and major summons gain the
-                  following modifications:
-                </span>
-                <ul style={{ marginLeft: "10px", marginTop: "0" }}>
-                  <li>
-                    <span>Guard and Spirit increase by +1</span>
-                  </li>
-                  <li>
-                    <span>
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to holy damage, but,{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        weakness
-                      </Link>{" "}
-                      to unholy damage
-                    </span>
-                  </li>
-                  <li>
-                    <span>Strike damage deals holy damage</span>
-                  </li>
-                  <li>
-                    <span>Summons creature type is angel</span>
-                  </li>
-                  <li>
-                    <span>
-                      Allies within major summons’ zone gain{" "}
-                      <Modifier type="f" count="1" /> to{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#overcome"
-                      >
-                        overcome rolls
-                      </Link>
-                      .
-                    </span>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-
-            <h3 className="header">Celestial Challenge (3rd-Level Feature)</h3>
-            <AbilityCard
-              name="Celestial Challenge"
-              actType="Action"
-              descriptor="Your angelic warrior’s attack forces their foe’s attention on them."
-              frequency="At-will"
-              effect={
-                <span>
-                  Your major summons can melee strike, and on a success or
-                  higher, the target becomes{" "}
-                  <Link className="internal-link" to="/conditions#taunted">
-                    taunted
-                  </Link>{" "}
-                  by your major summons (next turn ends)
-                </span>
-              }
-            />
-
-            <h2>Constructs</h2>
-            <p>
-              You conjure mechanical entities from the realm of law to impose
-              order upon your enemies.
-            </p>
-            <h3 className="header">Mechanical Alignment (1st-Level Feature)</h3>
-            <p>You gain the following features:</p>
-            <ul>
-              <li>
-                <span>
-                  <b>Magic Tradition:</b> For this class’s magic tradition,
-                  choose to learn{" "}
-                  <Link className="internal-link" to="/battle-spells#arcane">
-                    arcane
-                  </Link>{" "}
-                  ,{" "}
-                  <Link
-                    className="internal-link"
-                    to="/battle-spells#enchantment"
-                  >
-                    enchantment
-                  </Link>{" "}
-                  , or{" "}
-                  <Link
-                    className="internal-link"
-                    to="/battle-spells#protection"
-                  >
-                    protection
-                  </Link>
-                  .
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Theme:</b> Arcane
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Summons:</b> Your minor and major summons gain the
-                  following modifications:
-                </span>
-
-                <ul style={{ marginLeft: "10px", marginTop: "0" }}>
-                  <li>
-                    <span>Guard increases by +2</span>
-                  </li>
-                  <li>
-                    <span>
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to arcane
-                    </span>
-                  </li>
-                  <li>
-                    <span>Summons creature type is construct</span>
-                  </li>
-                  <li>
-                    <span>
-                      Major summons’ hit points increase by your proficiency
-                      bonus
-                    </span>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-
-            <h3 className="header">Sentry's Slam (3rd-Level Feature)</h3>
-            <AbilityCard
-              name="Sentry's Slam"
-              actType="Action"
-              descriptor="As your construct attacks, it wards an ally from the chaos of battle."
-              keywords="Magical"
-              frequency="At-will"
-              effect="Your major summons can melee strike, and on a success or higher, choose an ally within the same zone to gain temporary hit points equal to your tier (scene ends)."
-            />
-
-            <h2>Fiends</h2>
-            <p>You conjure unholy fiendish monsters to ravage your enemies.</p>
-            <h3 className="header">Fell Alignment (1st-Level Feature)</h3>
-            <p>You gain the following features:</p>
-            <ul>
-              <li>
-                <span>
-                  <b>Magic Tradition:</b> For this class’s magic tradition,
-                  choose to learn{" "}
-                  <Link className="internal-link" to="/battle-spells#fire">
-                    fire
-                  </Link>{" "}
-                  ,{" "}
-                  <Link className="internal-link" to="/battle-spells#toxic">
-                    toxic
-                  </Link>{" "}
-                  , or{" "}
-                  <Link className="internal-link" to="/battle-spells#unholy">
-                    unholy
-                  </Link>
-                  .
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Theme:</b> Divine
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Summons:</b> Your minor and major summons gain the
-                  following modifications:
-                </span>
-                <ul style={{ marginLeft: "10px", marginTop: "0" }}>
-                  <li>
-                    <span>
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to unholy damage, but{" "}
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        weakness
-                      </Link>{" "}
-                      to holy damage,
-                    </span>
-                  </li>
-                  <li>
-                    <span>Summons creature type is fiend</span>
-                  </li>
-                  <li>
-                    <span>
-                      Strike deals unholy damage, and major summons deals 3
-                      damage per your tier
-                    </span>
-                  </li>
-                  <li>
-                    <span>
-                      <ToolTip preset="night" />
-                    </span>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-
-            <h3 className="header">Corrupting Touch (3rd-Level Feature)</h3>
-            <AbilityCard
-              name="Corrupting Touch"
-              actType="Action"
-              descriptor="Your demon’s attack causes visions of sin."
-              frequency="At-will"
-              effect={
-                <span>
-                  Your major summons can melee strike, and on a success or
-                  higher, the target becomes{" "}
-                  <Link className="internal-link" to="/conditions#hindered">
-                    hindered
-                  </Link>{" "}
-                  (next turn ends)
-                </span>
-              }
-            />
-
-            <h2>Shadows</h2>
-            <p>
-              You conjure shadowy undead from the underworld to hunt your foes.
-            </p>
-            <h3 className="header">Umbral Alignment (1st-Level Feature)</h3>
-            <p>You gain the following features:</p>
-            <ul>
-              <li>
-                <span>
-                  <b>Magic Tradition:</b> For this class’s magic tradition,
-                  choose to learn{" "}
-                  <Link className="internal-link" to="/battle-spells#death">
-                    death
-                  </Link>{" "}
-                  ,{" "}
-                  <Link className="internal-link" to="/battle-spells#illusion">
-                    illusion
-                  </Link>{" "}
-                  , or{" "}
-                  <Link className="internal-link" to="/battle-spells#shadow">
-                    shadow
-                  </Link>
-                  .
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Theme:</b> Arcane
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Summons:</b> Your minor and major summons gain the
-                  following modifications:
-                </span>
-                <ul style={{ marginLeft: "10px", marginTop: "0" }}>
-                  <li>
-                    <span>
-                      <Link
-                        className="internal-link"
-                        to="/rules/combat#resistances-and-weaknesses"
-                      >
-                        Resistance
-                      </Link>{" "}
-                      to necrotic damage
-                    </span>
-                  </li>
-                  <li>
-                    <span>Strike damage deals necrotic damage</span>
-                  </li>
-                  <li>
-                    <span>
-                      <ToolTip preset="night" />
-                    </span>
-                  </li>
-                  <li>
-                    <span>Summons creature type is undead</span>
-                  </li>
-                  <li>
-                    <span>
-                      While having{" "}
-                      <Link className="internal-link" to="/rules/combat#cover">
-                        cover
-                      </Link>
-                      , the penalty to target the summons increases to{" "}
-                      <Modifier type="mf" count="2" />
-                    </span>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-
-            <h3 className="header">Draining Touch (3rd-Level Feature)</h3>
-            <AbilityCard
-              name="Draining Touch"
-              actType="Action"
-              descriptor="Your shadow creature’s claws drain their foe’s life force."
-              frequency="At-will"
-              effect={
-                <span>
-                  Your major summons can melee strike, and on a success or
-                  higher, they gain{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#temporary-hit-points"
-                  >
-                    temporary hit points
-                  </Link>{" "}
-                  equal to your tier (scene ends).
-                </span>
-              }
-            />
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Summoner Class Talents</h1>
             <p>

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import PowerAccordion from "./PowerAccordion";
-import "./talent.scss";
+import "./choice.scss";
 
 interface TalentProps {
   title: string;
@@ -17,13 +17,13 @@ export function TalentAccordion({
 }: TalentProps) {
   return (
     <PowerAccordion
-      talent
+      variant="talent"
       stacked
       title={title}
       actType={actType}
       prerequisite={prerequisite}
       content={
-        actType ? children : <div className="talent-body">{children}</div>
+        actType ? children : <div className="choice-body">{children}</div>
       }
     />
   );

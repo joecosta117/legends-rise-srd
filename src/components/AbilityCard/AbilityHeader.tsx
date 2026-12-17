@@ -28,6 +28,7 @@ interface HeaderProps {
   actType?: string;
   expanded?: boolean;
   prerequisite?: string;
+  subtitle?: string;
 }
 
 export function AbilityHeader({
@@ -35,6 +36,7 @@ export function AbilityHeader({
   actType,
   expanded,
   prerequisite,
+  subtitle,
   featureHeading,
 }: HeaderProps) {
   const label = actType === "Free" ? "Free Action" : actType;
@@ -52,6 +54,9 @@ export function AbilityHeader({
         aria-level={featureHeading ? 3 : undefined}
       >
         {title}
+        {subtitle && (
+          <span className="power-header__subtitle">{subtitle}</span>
+        )}
         {prerequisite && (
           <span className="power-header__prerequisite">{prerequisite}</span>
         )}

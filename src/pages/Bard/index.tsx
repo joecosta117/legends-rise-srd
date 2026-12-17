@@ -3,6 +3,11 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
+import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
+import {
+  ClassTabs,
+  type ClassSection,
+} from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
 import misfortune from "../../assets/misfortune-icon-v2.png";
 import ClassHeader from "../../components/ClassHeader";
@@ -10,85 +15,19 @@ import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 
 function Bard() {
-  const [isDetails, setDetails] = useState(true);
-  const [isSubclasses, setSubclasses] = useState(false);
-  const [isTalents, setTalents] = useState(false);
-  const [isPerformances, setPerformances] = useState(false);
-
-  const toggleDetails = () => {
-    if (!isDetails) {
-      setDetails(true);
-      setSubclasses(false);
-      setTalents(false);
-      setPerformances(false);
-    }
-  };
-
-  const toggleSubclasses = () => {
-    if (!isSubclasses) {
-      setSubclasses(true);
-      setDetails(false);
-      setTalents(false);
-      setPerformances(false);
-    }
-  };
-
-  const toggleTalents = () => {
-    if (!isTalents) {
-      setTalents(true);
-      setSubclasses(false);
-      setDetails(false);
-      setPerformances(false);
-    }
-  };
-
-  const togglePerformances = () => {
-    if (!isPerformances) {
-      setPerformances(true);
-      setTalents(false);
-      setSubclasses(false);
-      setDetails(false);
-    }
-  };
+  const [section, setSection] = useState<ClassSection>("details");
 
   return (
     <div className="bard">
       <div className="bard-content">
         <ClassHeader />
-        <div className="tab-items">
-          <div
-            onClick={toggleDetails}
-            className="tab-items__tab"
-            data-selected={isDetails}
-          >
-            Bard Details
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleSubclasses}
-            className="tab-items__tab"
-            data-selected={isSubclasses}
-          >
-            Bard Subclasses
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={toggleTalents}
-            className="tab-items__tab"
-            data-selected={isTalents}
-          >
-            Bard Talents
-          </div>
-          <div className="tab-items__divider">|</div>
-          <div
-            onClick={togglePerformances}
-            className="tab-items__tab"
-            data-selected={isPerformances}
-          >
-            Bardic Performances
-          </div>
-        </div>
-        {isDetails && (
+        <ClassTabs
+          reference="Bardic Performances"
+          name="Bard"
+          section={section}
+          onChange={setSection}
+        />
+        {section === "details" && (
           <div>
             <h1>Bard</h1>
             <p>
@@ -213,7 +152,15 @@ function Bard() {
               You weave music, art, or dance to magically inspire allies or
               disrupt your foes with demonstrations called bardic performances.
               You learn the performance of courage bardic performance and one
-              other bardic performance.
+              other bardic performance. See{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("reference")}
+              >
+                Bardic Performances
+              </button>
+              .
             </p>
             <AbilityCard
               name="Performance of Courage"
@@ -244,11 +191,86 @@ function Bard() {
               choice. At 1st level, you gain features from your chosen subclass.
             </p>
 
+            <SubclassAccordion title="Muse of Drama" subtitle="Weaver of Fate">
+              <p>
+                Your creativity gains inspiration from the magic of narration
+                and storytelling. Your performances interject thrilling heroic
+                moments, but not without the risk of danger.
+              </p>
+              <h5>Plot Twist (1st-Level Feature)</h5>
+              <p>
+                You know how to change the narrative when a good story is
+                demanded. You start off each game session with an additional{" "}
+                <Link className="internal-link" to="/rules/rolling#hero-point">
+                  hero point
+                </Link>
+                . After you see a hostile creature make a roll, and see the
+                result, you can use a hero point for the GM to roll only the d20
+                again, and take the lower result.
+              </p>
+            </SubclassAccordion>
+            <SubclassAccordion
+              title="Muse of Lore"
+              subtitle="Keeper of Legends"
+            >
+              <p>
+                Unlike other bards, you focus your creativity on the history and
+                the lore of the world around you, and use it to weave grand
+                performances.
+              </p>
+              <h5>Student of Lore (1st-Level Feature)</h5>
+              <AbilityCard
+                name="Lore Drop"
+                actType="Reaction"
+                descriptor="You weave together a tale of knowledge."
+                frequency="At-will"
+                trigger="You use a bardic performance or start your turn with an active bardic performance"
+                effect={
+                  <span>
+                    <Link
+                      className="internal-link"
+                      to="/combat-abilities#study"
+                    >
+                      study
+                    </Link>
+                  </span>
+                }
+              />
+            </SubclassAccordion>
+            <SubclassAccordion title="Muse of Valor" subtitle="Battle Skald">
+              <p>
+                You find artistic inspiration from the sounds and thrill of
+                battle.
+              </p>
+              <h5>Bardic Warrior (1st-Level Feature)</h5>
+              <p>
+                You fight in the frontlines to support your allies and
+                debilitate your foes. You gain the following benefits:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    Your starting hit points increase to 14, and your recoveries
+                    increase to 8.
+                  </span>
+                </li>
+                <li>
+                  <span>You gain training in heavy armor.</span>
+                </li>
+              </ul>
+            </SubclassAccordion>
+
             <h2>2nd Level Features</h2>
             <p>
-              Starting at 2nd level, you gain one class talent from the list at
-              the end of this class description. You gain another class talent
-              at 4th, 6th, and 9th levels.
+              Starting at 2nd level, you gain one class talent from the{" "}
+              <button
+                type="button"
+                className="class-section-link"
+                onClick={() => setSection("talents")}
+              >
+                Bard Talents
+              </button>{" "}
+              tab. You gain another class talent at 4th, 6th, and 9th levels.
             </p>
             <p>
               You also gain a theme talent from your theme. You gain another
@@ -261,75 +283,7 @@ function Bard() {
           </div>
         )}
 
-        {isSubclasses && (
-          <div>
-            <h1>Bard Subclasses</h1>
-            <p>These are the subclass choices for the bard.</p>
-            <h2>Muse of Drama</h2>
-            <p>
-              Your creativity gains inspiration from the magic of narration and
-              storytelling. Your performances interject thrilling heroic
-              moments, but not without the risk of danger.
-            </p>
-            <h3 className="header">Plot Twist (1st-Level Feature)</h3>
-            <p>
-              You know how to change the narrative when a good story is
-              demanded. You start off each game session with an additional{" "}
-              <Link className="internal-link" to="/rules/rolling#hero-point">
-                hero point
-              </Link>
-              . After you see a hostile creature make a roll, and see the
-              result, you can use a hero point for the GM to roll only the d20
-              again, and take the lower result.
-            </p>
-
-            <h2>Muse of Lore</h2>
-            <p>
-              Unlike other bards, you focus your creativity on the history and
-              the lore of the world around you, and use it to weave grand
-              performances.
-            </p>
-            <h3 className="header">Student of Lore (1st-Level Feature)</h3>
-            <AbilityCard
-              name="Lore Drop"
-              actType="Reaction"
-              descriptor="You weave together a tale of knowledge."
-              frequency="At-will"
-              trigger="You use a bardic performance or start your turn with an active bardic performance"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#study">
-                    study
-                  </Link>
-                </span>
-              }
-            />
-
-            <h2>Muse of Valor</h2>
-            <p>
-              You find artistic inspiration from the sounds and thrill of
-              battle.
-            </p>
-            <h3 className="header">Bardic Warrior (1st-Level Feature)</h3>
-            <p>
-              You fight in the frontlines to support your allies and debilitate
-              your foes. You gain the following benefits:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  Your starting hit points increase to 14, and your recoveries
-                  increase to 8.
-                </span>
-              </li>
-              <li>
-                <span>You gain training in heavy armor.</span>
-              </li>
-            </ul>
-          </div>
-        )}
-
-        {isTalents && (
+        {section === "talents" && (
           <div>
             <h1>Bard Class Talents</h1>
             <p>
@@ -490,8 +444,8 @@ function Bard() {
             >
               <p>
                 When you use a bardic performance or your turn starts with an
-                active bardic performance, you and allies within your zone can add
-                your tier to initial damage from{" "}
+                active bardic performance, you and allies within your zone can
+                add your tier to initial damage from{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack rolls
                 </Link>{" "}
@@ -516,7 +470,11 @@ function Bard() {
                 , and any penalty from a bardic performance increases to{" "}
                 <b>
                   +2{" "}
-                  <img className="icon" src={misfortune} alt="misfortune icon" />
+                  <img
+                    className="icon"
+                    src={misfortune}
+                    alt="misfortune icon"
+                  />
                 </b>
                 . The{" "}
                 <Link
@@ -554,7 +512,7 @@ function Bard() {
           </div>
         )}
 
-        {isPerformances && (
+        {section === "reference" && (
           <div>
             <h1>Bardic Performances</h1>
             <p>
@@ -562,112 +520,110 @@ function Bard() {
               options:
             </p>
 
-            <div className="performances">
-              <AbilityCard
-                name="Performance of Alacrity"
-                actType="Action"
-                descriptor="With a hurried performance, you urge your allies to double time it."
-                frequency="At-will"
-                keywords="Aura, Magical"
-                duration="Scene ends or until you use another bardic performance"
-                effect="You and allies within your zone increase their speed by +1"
-              />
+            <AbilityTalent
+              name="Performance of Alacrity"
+              actType="Action"
+              descriptor="With a hurried performance, you urge your allies to double time it."
+              frequency="At-will"
+              keywords="Aura, Magical"
+              duration="Scene ends or until you use another bardic performance"
+              effect="You and allies within your zone increase their speed by +1"
+            />
 
-              <AbilityCard
-                name="Performance of Dread"
-                actType="Action"
-                descriptor="With an intimidating performance, you cause despair among your foes."
-                frequency="At-will"
-                duration="Scene ends or until you use another bardic performance"
-                keywords="Aura, Magical"
-                effect={
-                  <span>
-                    When you use this ability, all enemies within your zone are{" "}
-                    <Link className="internal-link" to="/conditions#hindered">
-                      hindered
-                    </Link>{" "}
-                    (next turn ends). An enemy that starts its turn within your
-                    zone while this ability is active also becomes hindered
-                    (next turn ends).
-                  </span>
-                }
-              />
+            <AbilityTalent
+              name="Performance of Dread"
+              actType="Action"
+              descriptor="With an intimidating performance, you cause despair among your foes."
+              frequency="At-will"
+              duration="Scene ends or until you use another bardic performance"
+              keywords="Aura, Magical"
+              effect={
+                <span>
+                  When you use this ability, all enemies within your zone are{" "}
+                  <Link className="internal-link" to="/conditions#hindered">
+                    hindered
+                  </Link>{" "}
+                  (next turn ends). An enemy that starts its turn within your
+                  zone while this ability is active also becomes hindered (next
+                  turn ends).
+                </span>
+              }
+            />
 
-              <AbilityCard
-                name="Performance of Discord"
-                actType="Action"
-                descriptor="With a chaotic performance, you cause foes' feet to move erratically and slow them down."
-                frequency="At-will"
-                duration="Scene ends or until you use another bardic performance"
-                keywords="Aura, Magical"
-                effect={
-                  <span>
-                    When you use this ability, all enemies within your zone have
-                    their speeds halved (next turn ends). An enemy that starts
-                    its turn within your zone while this ability is active also
-                    has its speed halved (next turn ends).
-                  </span>
-                }
-              />
+            <AbilityTalent
+              name="Performance of Discord"
+              actType="Action"
+              descriptor="With a chaotic performance, you cause foes' feet to move erratically and slow them down."
+              frequency="At-will"
+              duration="Scene ends or until you use another bardic performance"
+              keywords="Aura, Magical"
+              effect={
+                <span>
+                  When you use this ability, all enemies within your zone have
+                  their speeds halved (next turn ends). An enemy that starts its
+                  turn within your zone while this ability is active also has
+                  its speed halved (next turn ends).
+                </span>
+              }
+            />
 
-              <AbilityCard
-                name="Performance of Harmony"
-                actType="Action"
-                descriptor="With a harmonious performance, you call upon your allies to find clarity."
-                frequency="At-will"
-                keywords="Aura, Magical"
-                duration="Scene ends or until you use another bardic performance"
-                effect={
-                  <span>
-                    You and allies within your zone gain{" "}
-                    <Modifier type="f" count="1" /> to{" "}
-                    <Link className="internal-link" to="/rules/combat#overcome">
-                      overcome rolls
-                    </Link>
-                    .
-                  </span>
-                }
-              />
+            <AbilityTalent
+              name="Performance of Harmony"
+              actType="Action"
+              descriptor="With a harmonious performance, you call upon your allies to find clarity."
+              frequency="At-will"
+              keywords="Aura, Magical"
+              duration="Scene ends or until you use another bardic performance"
+              effect={
+                <span>
+                  You and allies within your zone gain{" "}
+                  <Modifier type="f" count="1" /> to{" "}
+                  <Link className="internal-link" to="/rules/combat#overcome">
+                    overcome rolls
+                  </Link>
+                  .
+                </span>
+              }
+            />
 
-              <AbilityCard
-                name="Performance of Restoration"
-                actType="Action"
-                descriptor="With an uplifting performance, you soothe your allies."
-                frequency="At-will"
-                keywords="Aura, Magical"
-                duration="Scene ends or until you use another bardic performance"
-                effect={
-                  <span>
-                    When you use this ability and at the start of your
-                    subsequent turns while this ability is active, you and
-                    allies within your zone gain{" "}
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#temporary-hit-points"
-                    >
-                      temporary hit points
-                    </Link>{" "}
-                    equal to your tier (scene ends).
-                  </span>
-                }
-              />
+            <AbilityTalent
+              name="Performance of Restoration"
+              actType="Action"
+              descriptor="With an uplifting performance, you soothe your allies."
+              frequency="At-will"
+              keywords="Aura, Magical"
+              duration="Scene ends or until you use another bardic performance"
+              effect={
+                <span>
+                  When you use this ability and at the start of your subsequent
+                  turns while this ability is active, you and allies within your
+                  zone gain{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#temporary-hit-points"
+                  >
+                    temporary hit points
+                  </Link>{" "}
+                  equal to your tier (scene ends).
+                </span>
+              }
+            />
 
-              <AbilityCard
-                name="Performance of Rock"
-                actType="Action"
-                descriptor="With a loud song or echoing instrumental beat, you blast nearby foes with sonic force."
-                frequency="At-will"
-                keywords="Aura, Magical"
-                duration="Scene ends or until you use another bardic performance"
-                effect={
-                  <span>
-                    When you use this ability and at the start of your
-                    subsequent turns while it is active, choose 1d4+1 enemies
-                    within your zone to take 1 physical damage per your tier.
-                  </span>
-                }
-              />
-            </div>
+            <AbilityTalent
+              name="Performance of Rock"
+              actType="Action"
+              descriptor="With a loud song or echoing instrumental beat, you blast nearby foes with sonic force."
+              frequency="At-will"
+              keywords="Aura, Magical"
+              duration="Scene ends or until you use another bardic performance"
+              effect={
+                <span>
+                  When you use this ability and at the start of your subsequent
+                  turns while it is active, choose 1d4+1 enemies within your
+                  zone to take 1 physical damage per your tier.
+                </span>
+              }
+            />
           </div>
         )}
       </div>

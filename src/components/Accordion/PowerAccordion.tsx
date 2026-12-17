@@ -4,7 +4,8 @@ import "./spell.scss";
 
 interface PowerAccordionProps {
   title: string;
-  talent?: boolean;
+  variant?: "talent" | "subclass";
+  subtitle?: string;
   prerequisite?: string;
   actType?: string;
   content: ReactNode;
@@ -14,7 +15,7 @@ interface PowerAccordionProps {
 
 const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
   function PowerAccordion(
-    { title, actType, content, open, stacked, talent, prerequisite },
+    { title, actType, content, open, stacked, variant, subtitle, prerequisite },
     ref,
   ) {
     const [expanded, setExpanded] = useState(Boolean(open));
@@ -24,6 +25,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       if (open) setExpanded(true);
     }, [open]);
 
+    const Heading = variant === "subclass" ? "h4" : "h3";
     const button = (
       <button
         className="spell-accordion__button"
@@ -37,6 +39,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
           actType={actType}
           expanded={expanded}
           prerequisite={prerequisite}
+          subtitle={subtitle}
         />
       </button>
     );
@@ -44,11 +47,12 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
     return (
       <div
         className="power-frame spell-accordion"
-        data-talent={talent}
+        data-talent={variant === "talent" || undefined}
+        data-subclass={variant === "subclass" || undefined}
         data-type={actType}
         data-stacked={stacked}
       >
-        {talent ? <h3>{button}</h3> : button}
+        {variant ? <Heading>{button}</Heading> : button}
         <div
           ref={ref}
           id={panelId}
