@@ -1,6 +1,7 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import ScrollableTable from "../../components/ScrollableTable";
-import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
 import fortune from "../../assets/fortune-icon-v2.png";
 import ClassHeader from "../../components/ClassHeader";
@@ -378,35 +379,36 @@ function Cleric() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Cleansing Prayer</h3>
-            <p>
-              When you cast{" "}
-              <Link
-                className="internal-link"
-                to="/battle-spells#life-quick-heal"
-              >
-                quick heal
-              </Link>{" "}
-              , the target can make an{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome roll
-              </Link>{" "}
-              against an effect or end an effect with a duration of (next turn
-              ends).
-            </p>
+            <TalentAccordion title="Cleansing Prayer">
+              <p>
+                When you cast{" "}
+                <Link
+                  className="internal-link"
+                  to="/battle-spells#life-quick-heal"
+                >
+                  quick heal
+                </Link>{" "}
+                , the target can make an{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome roll
+                </Link>{" "}
+                against an effect or end an effect with a duration of (next turn
+                ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Cleric Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              related to your faith. You can take this class talent multiple
-              times.
-            </p>
+            <TalentAccordion title="Expanded Cleric Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                related to your faith. You can take this class talent multiple
+                times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Guiding Spell"
               actType="Reaction"
               descriptor="You bless an ally as you use magic."
@@ -416,23 +418,23 @@ function Cleric() {
               effect=" Choose a creature within your zone to gain +1 fortune on their next roll before the end of their next turn."
             />
 
-            <h3 className="header">Sanctified Energy</h3>
-            <p>
-              Choose a damage type associated with your deity, such as lightning
-              for a storm god. When you deal holy or unholy damage from a
-              magical ability, you can change the damage to the chosen damage
-              type. You also gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#resistances-and-weaknesses"
-              >
-                resistance
-              </Link>{" "}
-              to the chosen damage type.
-            </p>
+            <TalentAccordion title="Sanctified Energy">
+              <p>
+                Choose a damage type associated with your deity, such as lightning
+                for a storm god. When you deal holy or unholy damage from a
+                magical ability, you can change the damage to the chosen damage
+                type. You also gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#resistances-and-weaknesses"
+                >
+                  resistance
+                </Link>{" "}
+                to the chosen damage type.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Vitality Spell"
               actType="Reaction"
               descriptor="Your magic better heals an ally’s wounds."
@@ -448,31 +450,32 @@ function Cleric() {
             />
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Invigorating Prayer</h3>
-            <p>
-              When you use opening prayer, choose one creature benefiting from
-              it to gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your proficiency bonus (scene ends).
-            </p>
+            <TalentAccordion title="Invigorating Prayer">
+              <p>
+                When you use opening prayer, choose one creature benefiting from
+                it to gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your proficiency bonus (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Mass Inspiration</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> Shepherd subclass
-            </p>
-            <p>
-              When you use divine inspiration, you can choose a second creature
-              within 1 zone that’s not the target of your spell to gain the same
-              temporary hit points.
-            </p>
+            <TalentAccordion
+              title="Mass Inspiration"
+              prerequisite="Requirement: Shepherd subclass"
+            >
+              <p>
+                When you use divine inspiration, you can choose a second creature
+                within 1 zone that’s not the target of your spell to gain the same
+                temporary hit points.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Purifying Spell"
               actType="Reaction"
               descriptor="As you wield divine magic, you cleanse an ally of affliction."
@@ -491,100 +494,107 @@ function Cleric() {
               }
             />
 
-            <h3 className="header">Wartime Healing</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> champion subclass
-            </p>
-            <p>
-              When you use{" "}
-              <Link
-                className="internal-link"
-                to="/battle-spells#life-quick-heal"
-              >
-                quick heal
-              </Link>{" "}
-              on a target other than you, you also <ToolTip preset="heal" />{" "}
-              equal to your proficiency bonus.
-            </p>
+            <TalentAccordion
+              title="Wartime Healing"
+              prerequisite="Requirement: champion subclass"
+            >
+              <p>
+                When you use{" "}
+                <Link
+                  className="internal-link"
+                  to="/battle-spells#life-quick-heal"
+                >
+                  quick heal
+                </Link>{" "}
+                on a target other than you, you also <ToolTip preset="heal" />{" "}
+                equal to your proficiency bonus.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Wrathful Healing</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> invoker subclass
-            </p>
-            <p>
-              When you use{" "}
-              <Link
-                className="internal-link"
-                to="/battle-spells#life-quick-heal"
-              >
-                quick heal
-              </Link>{" "}
-              , choose 1 enemy per spell tier within the spell target’s zone.
-              Chosen enemies take 1 holy or unholy damage (your choice) per your
-              tier.
-            </p>
+            <TalentAccordion
+              title="Wrathful Healing"
+              prerequisite="Requirement: invoker subclass"
+            >
+              <p>
+                When you use{" "}
+                <Link
+                  className="internal-link"
+                  to="/battle-spells#life-quick-heal"
+                >
+                  quick heal
+                </Link>{" "}
+                , choose 1 enemy per spell tier within the spell target’s zone.
+                Chosen enemies take 1 holy or unholy damage (your choice) per your
+                tier.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Battle Blessings</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> champion subclass
-            </p>
-            <p>
-              When you target an ally with a magical ability, they are empowered
-              with divine energy until the end of their next turn. While
-              empowered, any damage they deal from{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack rolls
-              </Link>{" "}
-              deals additional damage equal to your tier.
-            </p>
+            <TalentAccordion
+              title="Battle Blessings"
+              prerequisite="Requirement: champion subclass"
+            >
+              <p>
+                When you target an ally with a magical ability, they are empowered
+                with divine energy until the end of their next turn. While
+                empowered, any damage they deal from{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack rolls
+                </Link>{" "}
+                deals additional damage equal to your tier.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Inspiration</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shepherd subclass
-            </p>
-            <p>
-              When you use divine inspiration, the{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              gained equals 3 per spell tier.
-            </p>
+            <TalentAccordion
+              title="Greater Inspiration"
+              prerequisite="Requirement: shepherd subclass"
+            >
+              <p>
+                When you use divine inspiration, the{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                gained equals 3 per spell tier.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Opening Prayer</h3>
-            <p>
-              For opening prayer, the bonus increases to{" "}
-              <b>
-                +2 <img className="icon" src={fortune} alt="fortune icon" />
-              </b>
-              .
-            </p>
+            <TalentAccordion title="Greater Opening Prayer">
+              <p>
+                For opening prayer, the bonus increases to{" "}
+                <b>
+                  +2 <img className="icon" src={fortune} alt="fortune icon" />
+                </b>
+                .
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Opening Condemnation</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> invoker subclass
-            </p>
-            <p>
-              When you use opening prayer, you can choose one enemy within
-              sight. Make an{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              against the target's Spirit, dealing holy or unholy damage (your
-              choice) equal to double your proficiency bonus.
-            </p>
+            <TalentAccordion
+              title="Opening Condemnation"
+              prerequisite="Requirement: invoker subclass"
+            >
+              <p>
+                When you use opening prayer, you can choose one enemy within
+                sight. Make an{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                against the target's Spirit, dealing holy or unholy damage (your
+                choice) equal to double your proficiency bonus.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Plentiful Prayers</h3>
-            <p>
-              You can use prayer of healing a second time per{" "}
-              <Link className="internal-link" to="/rules/adventuring#scene">
-                scene
-              </Link>
-              .
-            </p>
+            <TalentAccordion title="Plentiful Prayers">
+              <p>
+                You can use prayer of healing a second time per{" "}
+                <Link className="internal-link" to="/rules/adventuring#scene">
+                  scene
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

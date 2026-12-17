@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -427,17 +429,17 @@ function Ranger() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Hunter’s Aim"
               actType="Maneuver"
               descriptor="As you discover your prey, you find their weak spot."
@@ -452,17 +454,17 @@ function Ranger() {
               }
             />
 
-            <h3 className="header">Nature's Magic</h3>
-            <p>
-              You learn the{" "}
-              <Link className="internal-link" to="/battle-spells#nature">
-                nature
-              </Link>{" "}
-              tradition.
-            </p>
+            <TalentAccordion title="Nature's Magic">
+              <p>
+                You learn the{" "}
+                <Link className="internal-link" to="/battle-spells#nature">
+                  nature
+                </Link>{" "}
+                tradition.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Spring the Trap"
               actType="Reaction"
               descriptor="When your prey is distracted, you bring them down."
@@ -486,8 +488,7 @@ function Ranger() {
               }
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Study Prey"
               actType="Maneuver"
               descriptor="As you find your prey, you quickly recall any information to help best defeat them."
@@ -504,62 +505,63 @@ function Ranger() {
             />
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Diverse Pathfinder</h3>
-            <p>
-              Choose another environment for favored environment or two creature
-              types for monster bestiary. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Diverse Pathfinder">
+              <p>
+                Choose another environment for favored environment or two creature
+                types for monster bestiary. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Dual Predators</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> beastheart subclass
-            </p>
-            <p>
-              When you use mark prey, you can command your primal beast. Your
-              primal beast also gains the mark prey damage bonus to{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              your prey.
-            </p>
+            <TalentAccordion
+              title="Dual Predators"
+              prerequisite="Requirement: beastheart subclass"
+            >
+              <p>
+                When you use mark prey, you can command your primal beast. Your
+                primal beast also gains the mark prey damage bonus to{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                your prey.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Hunter’s Defenses</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> hunter subclass
-            </p>
-            <p>
-              You gain <Modifier type="f" count="1" /> to{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome rolls
-              </Link>{" "}
-              against effects caused by the target of your mark prey. Your
-              marked prey also takes <Modifier type="mf" count="1" /> to{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack rolls
-              </Link>{" "}
-              against you.
-            </p>
+            <TalentAccordion
+              title="Hunter’s Defenses"
+              prerequisite="Requirement: hunter subclass"
+            >
+              <p>
+                You gain <Modifier type="f" count="1" /> to{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome rolls
+                </Link>{" "}
+                against effects caused by the target of your mark prey. Your
+                marked prey also takes <Modifier type="mf" count="1" /> to{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack rolls
+                </Link>{" "}
+                against you.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Studious Slayer</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#study">
-                study
-              </Link>{" "}
-              a creature, you gain <Modifier type="f" count="1" /> to your next{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              against the creature (next turn ends).{" "}
-            </p>
+            <TalentAccordion title="Studious Slayer">
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#study">
+                  study
+                </Link>{" "}
+                a creature, you gain <Modifier type="f" count="1" /> to your next{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                against the creature (next turn ends).{" "}
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Warden’s Grasp</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> warden subclass
-            </p>
-            <AbilityCard
-              name="Warden's Grasp"
+            <AbilityTalent
+              prerequisite="Requirement: warden subclass"
+              name="Warden’s Grasp"
               actType="Reaction"
               descriptor="As your prey escapes or harms your friend, you use the powers of nature to pull them back."
               frequency="At-will"
@@ -585,23 +587,22 @@ function Ranger() {
             />
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Double Prey</h3>
-            <p>When you mark prey, choose two creatures.</p>
+            <TalentAccordion title="Double Prey">
+              <p>When you mark prey, choose two creatures.</p>
+            </TalentAccordion>
 
-            <h3 className="header">Predator Sight</h3>
-            <p>
-              You are supernaturally aware of the target of your mark prey. You
-              always know their location, even if they’re{" "}
-              <Link className="internal-link" to="/rules/combat#stealth">
-                hidden, invisible, or have cover.
-              </Link>
-            </p>
+            <TalentAccordion title="Predator Sight">
+              <p>
+                You are supernaturally aware of the target of your mark prey. You
+                always know their location, even if they’re{" "}
+                <Link className="internal-link" to="/rules/combat#stealth">
+                  hidden, invisible, or have cover.
+                </Link>
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Undying Companion</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> beastheart subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: beastheart subclass"
               name="Undying Companion"
               actType="Free"
               descriptor="You call upon your spirit ally to stay in the fight."
@@ -616,33 +617,35 @@ function Ranger() {
               }
             />
 
-            <h3 className="header">Predator's Camouflage</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> hunter subclass
-            </p>
-            <p>
-              When you use mark prey, you become{" "}
-              <Link className="internal-link" to="/rules/combat#stealth">
-                invisible
-              </Link>{" "}
-              (next turn ends).
-            </p>
+            <TalentAccordion
+              title="Predator's Camouflage"
+              prerequisite="Requirement: hunter subclass"
+            >
+              <p>
+                When you use mark prey, you become{" "}
+                <Link className="internal-link" to="/rules/combat#stealth">
+                  invisible
+                </Link>{" "}
+                (next turn ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Warden's Vigor</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warden subclass
-            </p>
-            <p>
-              When you use mark prey you gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your tier. While you have a prey, you regain these same
-              temporary hit points at the start of each turn.
-            </p>
+            <TalentAccordion
+              title="Warden's Vigor"
+              prerequisite="Requirement: warden subclass"
+            >
+              <p>
+                When you use mark prey you gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your tier. While you have a prey, you regain these same
+                temporary hit points at the start of each turn.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

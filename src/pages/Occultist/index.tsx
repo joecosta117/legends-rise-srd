@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -384,8 +386,7 @@ function Occultist() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Curse Spell"
               actType="Reaction"
               descriptor="You siphon spell energy to place a minor hex on an enemy."
@@ -395,24 +396,25 @@ function Occultist() {
               effect="Choose one target within your zone. The target takes +1 misfortune to their next roll (next turn ends)."
             />
 
-            <h3 className="header">Dark Favor</h3>
-            <p>
-              When you see the target of your hex die, you gain temporary hit
-              points equal to your proficiency bonus (scene ends).
-            </p>
+            <TalentAccordion title="Dark Favor">
+              <p>
+                When you see the target of your hex die, you gain temporary hit
+                points equal to your proficiency bonus (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Occultist Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in occultist magic. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Expanded Occultist Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in occultist magic. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Punishing Spell"
               actType="Reaction"
               descriptor="Your spell punishes a foe's resilience."
@@ -422,8 +424,7 @@ function Occultist() {
               effect="Choose one target of the triggering spell, and extend the duration of the condition on that target to the end of the scene"
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Rapid Hex"
               actType="Reaction"
               descriptor="As your cursed foe falls, you curse another."
@@ -434,8 +435,7 @@ function Occultist() {
 
             <h2>Tier 2 Class Talents</h2>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Blinding Spell"
               actType="Reaction"
               descriptor="You weave a blinding hex on a spell."
@@ -464,22 +464,20 @@ function Occultist() {
               }
             />
 
-            <h3 className="header">Burning Hex</h3>
-            <p>
-              The target of your hex takes necrotic, psychic, or unholy (your
-              choice){" "}
-              <Link className="internal-link" to="/rules/combat#ongoing-damage">
-                ongoing
-              </Link>{" "}
-              damage equal to your tier. This ongoing damage only ends when the
-              creature is no longer the target of your hex or the scene ends.
-            </p>
+            <TalentAccordion title="Burning Hex">
+              <p>
+                The target of your hex takes necrotic, psychic, or unholy (your
+                choice){" "}
+                <Link className="internal-link" to="/rules/combat#ongoing-damage">
+                  ongoing
+                </Link>{" "}
+                damage equal to your tier. This ongoing damage only ends when the
+                creature is no longer the target of your hex or the scene ends.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Defensive Sacrifice</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> binder subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: binder subclass"
               name="Defensive Sacrifice"
               actType="Reaction"
               descriptor="You transfer the incoming pain of an ally onto your familiar."
@@ -489,117 +487,124 @@ function Occultist() {
               effect="Your familiar instead takes the triggering damage. If the damage reduces your familiar to 0 hit points, remaining damage is dealt to the original target."
             />
 
-            <h3 className="header">Dimensional Hex</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> curseblade subclass
-            </p>
-            <p>
-              When you use hex, you can{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#special-movement"
-              >
-                teleport
-              </Link>{" "}
-              to become{" "}
-              <Link className="internal-link" to="/rules/combat#engaged">
-                engaged
-              </Link>{" "}
-              to the target. On subsequent turns as a maneuver, you can teleport
-              to become engaged to the target of your hex as long as they are
-              within 1 zone.
-            </p>
+            <TalentAccordion
+              title="Dimensional Hex"
+              prerequisite="Requirement: curseblade subclass"
+            >
+              <p>
+                When you use hex, you can{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#special-movement"
+                >
+                  teleport
+                </Link>{" "}
+                to become{" "}
+                <Link className="internal-link" to="/rules/combat#engaged">
+                  engaged
+                </Link>{" "}
+                to the target. On subsequent turns as a maneuver, you can teleport
+                to become engaged to the target of your hex as long as they are
+                within 1 zone.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Risky Exchange</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warlock subclass
-            </p>
-            <p>
-              When you cast a spell, you can take direct damage equal to your{" "}
-              <ToolTip preset="shakenVal" /> to increase the spell’s tier by
-              one.
-            </p>
+            <TalentAccordion
+              title="Risky Exchange"
+              prerequisite="Requirement: warlock subclass"
+            >
+              <p>
+                When you cast a spell, you can take direct damage equal to your{" "}
+                <ToolTip preset="shakenVal" /> to increase the spell’s tier by
+                one.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Constant Curse</h3>
-            <p>
-              You get a second reaction that you can only use on weakening
-              curse.
-            </p>
+            <TalentAccordion title="Constant Curse">
+              <p>
+                You get a second reaction that you can only use on weakening
+                curse.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Dark Link</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warlock subclass
-            </p>
-            <p>
-              You create a bond between you and your hex target. When you take
-              damage, your hex target takes the same amount of direct damage.
-            </p>
+            <TalentAccordion
+              title="Dark Link"
+              prerequisite="Requirement: warlock subclass"
+            >
+              <p>
+                You create a bond between you and your hex target. When you take
+                damage, your hex target takes the same amount of direct damage.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Familiar</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> binder subclass
-            </p>
-            <p>
-              Your empowered familiar gains a benefit depending on its creature
-              type:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <i>Aberration:</i> On a successful{" "}
-                  <Link className="internal-link" to="/combat-abilities#strike">
-                    strike
-                  </Link>{" "}
-                  against your hex target, the target becomes{" "}
-                  <Link className="internal-link" to="/conditions#dazed">
-                    dazed
-                  </Link>{" "}
-                  (next turn ends).
-                </span>
-              </li>
-              <li>
-                <span>
-                  <i>Fiend:</i> Your familiar gains a fly speed of 1 and deals
-                  additional damage equal to your tier when it strikes the
-                  target of your hex.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <i>Undead:</i> When your familiar is reduced to 0 hit points,
-                  make an{" "}
-                  <Link className="internal-link" to="/rules/combat#overcome">
-                    overcome roll
-                  </Link>
-                  . On a success, your familiar is instead reduced to 1 hit
-                  point. Any damage from a critical success or holy damage
-                  ignores this feature.
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion
+              title="Greater Familiar"
+              prerequisite="Requirement: binder subclass"
+            >
+              <p>
+                Your empowered familiar gains a benefit depending on its creature
+                type:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <i>Aberration:</i> On a successful{" "}
+                    <Link className="internal-link" to="/combat-abilities#strike">
+                      strike
+                    </Link>{" "}
+                    against your hex target, the target becomes{" "}
+                    <Link className="internal-link" to="/conditions#dazed">
+                      dazed
+                    </Link>{" "}
+                    (next turn ends).
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <i>Fiend:</i> Your familiar gains a fly speed of 1 and deals
+                    additional damage equal to your tier when it strikes the
+                    target of your hex.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <i>Undead:</i> When your familiar is reduced to 0 hit points,
+                    make an{" "}
+                    <Link className="internal-link" to="/rules/combat#overcome">
+                      overcome roll
+                    </Link>
+                    . On a success, your familiar is instead reduced to 1 hit
+                    point. Any damage from a critical success or holy damage
+                    ignores this feature.
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
-            <h3 className="header">Lifedrinker</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> curseblade subclass
-            </p>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              the target of your hex, you gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your proficiency bonus (scene ends).
-            </p>
+            <TalentAccordion
+              title="Lifedrinker"
+              prerequisite="Requirement: curseblade subclass"
+            >
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                the target of your hex, you gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your proficiency bonus (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Twin Hex</h3>
-            <p>When you use hex, choose two targets.</p>
+            <TalentAccordion title="Twin Hex">
+              <p>When you use hex, choose two targets.</p>
+            </TalentAccordion>
           </div>
         )}
       </div>

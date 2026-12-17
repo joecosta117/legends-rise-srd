@@ -1,3 +1,4 @@
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -289,158 +290,173 @@ function Warrior() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Interrupt</h3>
-            <p>
-              When you get a critical success on interrupt attack, you disrupt
-              the triggering ability.
-            </p>
+            <TalentAccordion title="Greater Interrupt">
+              <p>
+                When you get a critical success on interrupt attack, you disrupt
+                the triggering ability.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Tough</h3>
-            <p>
-              Your maximum hit points increase by your proficiency bonus and
-              your recoveries increase by +1.
-            </p>
+            <TalentAccordion title="Tough">
+              <p>
+                Your maximum hit points increase by your proficiency bonus and
+                your recoveries increase by +1.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Unmatched Precision</h3>
-            <p>
-              When you roll a <Modifier type="f" /> on an{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>
-              , you can reroll the <Modifier type="f" /> and take the highest
-              result.
-            </p>
+            <TalentAccordion title="Unmatched Precision">
+              <p>
+                When you roll a <Modifier type="f" /> on an{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>
+                , you can reroll the <Modifier type="f" /> and take the highest
+                result.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Warrior's Charge</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#charge">
-                charge
-              </Link>
-              , instead of a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              you can use comeback attack, precision attack, or a technique from
-              your fighting styles that takes an action, but doesn’t include the
-              charge action.
-            </p>
+            <TalentAccordion title="Warrior's Charge">
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#charge">
+                  charge
+                </Link>
+                , instead of a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                you can use comeback attack, precision attack, or a technique from
+                your fighting styles that takes an action, but doesn’t include the
+                charge action.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Comeback Technique</h3>
-            <p>
-              When you use comeback attack, you can use a technique that takes
-              an action instead of a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              .
-            </p>
+            <TalentAccordion title="Comeback Technique">
+              <p>
+                When you use comeback attack, you can use a technique that takes
+                an action instead of a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Techniques</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> weapon master subclass
-            </p>
-            <p>
-              Learn two{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting styles
-              </Link>{" "}
-              or techniques, in any combination.
-            </p>
+            <TalentAccordion
+              title="Expanded Techniques"
+              prerequisite="Requirement: weapon master subclass"
+            >
+              <p>
+                Learn two{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting styles
+                </Link>{" "}
+                or techniques, in any combination.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Undying</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> juggernaut subclass
-            </p>
-            <p>
-              When you are <ToolTip preset="shaken" />, but not unconscious, you
-              gain <ToolTip preset="regen" /> equal to your tier.
-            </p>
+            <TalentAccordion
+              title="Undying"
+              prerequisite="Requirement: juggernaut subclass"
+            >
+              <p>
+                When you are <ToolTip preset="shaken" />, but not unconscious, you
+                gain <ToolTip preset="regen" /> equal to your tier.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Unerring Accuracy</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> slayer subclass
-            </p>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with <Modifier type="f" />, increase the number of{" "}
-              <Modifier type="f" /> by +1.{" "}
-            </p>
+            <TalentAccordion
+              title="Unerring Accuracy"
+              prerequisite="Requirement: slayer subclass"
+            >
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with <Modifier type="f" />, increase the number of{" "}
+                <Modifier type="f" /> by +1.{" "}
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Unyielding</h3>
-            <p>
-              When you make an{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome roll
-              </Link>{" "}
-              to end an effect on yourself, add your proficiency bonus to the
-              roll.
-            </p>
+            <TalentAccordion title="Unyielding">
+              <p>
+                When you make an{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome roll
+                </Link>{" "}
+                to end an effect on yourself, add your proficiency bonus to the
+                roll.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Greater Technique</h3>
-            <p>
-              When you use a technique ability that has an effect on a success,
-              you still get the effect on a failure.
-            </p>
+            <TalentAccordion title="Greater Technique">
+              <p>
+                When you use a technique ability that has an effect on a success,
+                you still get the effect on a failure.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Juggernaut's Comeback</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> juggernaut subclass
-            </p>
-            <p>
-              When you use comeback attack, you end all negative conditions on
-              yourself.
-            </p>
+            <TalentAccordion
+              title="Juggernaut's Comeback"
+              prerequisite="Requirement: juggernaut subclass"
+            >
+              <p>
+                When you use comeback attack, you end all negative conditions on
+                yourself.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Mega Critical</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> slayer subclass
-            </p>
-            <p>
-              Once per{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              , you can change the result of a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              into a super critical.
-            </p>
+            <TalentAccordion
+              title="Mega Critical"
+              prerequisite="Requirement: slayer subclass"
+            >
+              <p>
+                Once per{" "}
+                <Link className="internal-link" to="/rules/adventuring#resting">
+                  safe rest
+                </Link>
+                , you can change the result of a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                into a super critical.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Swift Interrupt</h3>
-            <p>
-              You gain a second reaction that you can only use to interrupt
-              attack.
-            </p>
+            <TalentAccordion title="Swift Interrupt">
+              <p>
+                You gain a second reaction that you can only use to interrupt
+                attack.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Weapon Flexibility</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> weapon master subclass
-            </p>
-            <p>
-              Choose a critical effect from a weapon group. When you apply a
-              critical effect on a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              , you can choose the weapon’s normal weapon group critical effect
-              or the chosen critical effect.
-            </p>
+            <TalentAccordion
+              title="Weapon Flexibility"
+              prerequisite="Requirement: weapon master subclass"
+            >
+              <p>
+                Choose a critical effect from a weapon group. When you apply a
+                critical effect on a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                , you can choose the weapon’s normal weapon group critical effect
+                or the chosen critical effect.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

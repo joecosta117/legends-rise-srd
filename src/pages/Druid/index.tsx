@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -481,19 +483,19 @@ function Druid() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Dangerous Terrain</h3>
-            <p>
-              When you use shape terrain, you can choose for the targeted zone
-              to instead become a{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                dangerous zone
-              </Link>{" "}
-              (damage equal to your tier). Choose the damage type from cold,
-              fire, lightning, physical, or toxic.
-            </p>
+            <TalentAccordion title="Dangerous Terrain">
+              <p>
+                When you use shape terrain, you can choose for the targeted zone
+                to instead become a{" "}
+                <Link className="internal-link" to="/rules/combat#zone-types">
+                  dangerous zone
+                </Link>{" "}
+                (damage equal to your tier). Choose the damage type from cold,
+                fire, lightning, physical, or toxic.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Elemental Spell"
               actType="Reaction"
               descriptor="You shift the elements of your magic."
@@ -503,18 +505,18 @@ function Druid() {
               effect="Change the triggering spell’s damage type to cold, fire, lightning, physical, or toxic."
             />
 
-            <h3 className="header">Expanded Druid Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in druid magic. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Expanded Druid Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in druid magic. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Grasping Spell"
               actType="Reaction"
               descriptor="Your magic conjures vines that enwrap your foe."
@@ -544,52 +546,54 @@ function Druid() {
               }
             />
 
-            <h3 className="header">Safe Terrain</h3>
-            <p>
-              Your magic rarely harms your friends. You and your allies are
-              unaffected by difficult zones and have{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#resistances-and-weaknesses"
-              >
-                resistance
-              </Link>{" "}
-              to{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                dangerous zones
-              </Link>{" "}
-              created by your abilities.
-            </p>
+            <TalentAccordion title="Safe Terrain">
+              <p>
+                Your magic rarely harms your friends. You and your allies are
+                unaffected by difficult zones and have{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#resistances-and-weaknesses"
+                >
+                  resistance
+                </Link>{" "}
+                to{" "}
+                <Link className="internal-link" to="/rules/combat#zone-types">
+                  dangerous zones
+                </Link>{" "}
+                created by your abilities.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Behemoth Form</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shifter subclass
-            </p>
-            <p>
-              When you use primal form, your size can become large, or huge
-              starting at 8th level. While large, you can melee{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with <Modifier type="mf" count="1" /> a creature not{" "}
-              <Link className="internal-link" to="/rules/combat#engaged">
-                engaged
-              </Link>{" "}
-              with you, but still in your zone.{" "}
-            </p>
+            <TalentAccordion
+              title="Behemoth Form"
+              prerequisite="Requirement: shifter subclass"
+            >
+              <p>
+                When you use primal form, your size can become large, or huge
+                starting at 8th level. While large, you can melee{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with <Modifier type="mf" count="1" /> a creature not{" "}
+                <Link className="internal-link" to="/rules/combat#engaged">
+                  engaged
+                </Link>{" "}
+                with you, but still in your zone.{" "}
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Dual Attunement</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> elementalist subclass
-            </p>
-            <p>
-              Choose two elements to be attuned to from your elemental
-              attunement feature.
-            </p>
+            <TalentAccordion
+              title="Dual Attunement"
+              prerequisite="Requirement: elementalist subclass"
+            >
+              <p>
+                Choose two elements to be attuned to from your elemental
+                attunement feature.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Nature's Shield"
               actType="Reaction"
               descriptor="You ward off an ally from elemental harm."
@@ -610,12 +614,9 @@ function Druid() {
               }
             />
 
-            <h3 className="header">Spirit’s Aid</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> shaman subclass
-            </p>
-            <AbilityCard
-              name="Spirit's Aid"
+            <AbilityTalent
+              prerequisite="Requirement: shaman subclass"
+              name="Spirit’s Aid"
               actType="Reaction"
               descriptor="You call upon your animal spirit to help an ally."
               frequency="At-will"
@@ -669,18 +670,16 @@ function Druid() {
               }
             />
 
-            <h3 className="header">Wider Terrain</h3>
-            <p>
-              When you use shape terrain, you can choose to target a number of
-              zones up to your tier.
-            </p>
+            <TalentAccordion title="Wider Terrain">
+              <p>
+                When you use shape terrain, you can choose to target a number of
+                zones up to your tier.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Elemental Rage</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> elementalist subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: elementalist subclass"
               name="Elemental Rage"
               actType="Reaction"
               descriptor="You unleash elemental fury around you as you use your magic."
@@ -689,42 +688,46 @@ function Druid() {
               effect="Enemies within your zone take 1 damage per triggering spell tier. The damage type matches the damage type of your elemental attunement. If you have dual attunement class talent, then choose one of your attuned elements’ damage types."
             />
 
-            <h3 className="header">Nature's Respite</h3>
-            <p>
-              Allies benefit from your nature’s ally feature regardless of which
-              zone they occupy.
-            </p>
+            <TalentAccordion title="Nature's Respite">
+              <p>
+                Allies benefit from your nature’s ally feature regardless of which
+                zone they occupy.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Perfect Transformation</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shifter subclass
-            </p>
-            <p>
-              While you are in primal form, you can cast spells, and as a
-              maneuver, you can spend mana equal to your tier to gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your <ToolTip preset="shakenVal" />.
-            </p>
+            <TalentAccordion
+              title="Perfect Transformation"
+              prerequisite="Requirement: shifter subclass"
+            >
+              <p>
+                While you are in primal form, you can cast spells, and as a
+                maneuver, you can spend mana equal to your tier to gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your <ToolTip preset="shakenVal" />.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Spirit Shift</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shaman subclass
-            </p>
-            <p>
-              When you focus on call spirit animal, you can move the spirit up
-              to one zone away and also change the type of spirit.
-            </p>
+            <TalentAccordion
+              title="Spirit Shift"
+              prerequisite="Requirement: shaman subclass"
+            >
+              <p>
+                When you focus on call spirit animal, you can move the spirit up
+                to one zone away and also change the type of spirit.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Terrain Manipulator</h3>
-            <p>
-              When you use shape terrain, you can spend 1 mana for the ability
-              to last for the scene without focusing.
-            </p>
+            <TalentAccordion title="Terrain Manipulator">
+              <p>
+                When you use shape terrain, you can spend 1 mana for the ability
+                to last for the scene without focusing.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

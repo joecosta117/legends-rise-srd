@@ -1,3 +1,4 @@
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -408,277 +409,294 @@ function Vessel() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Accelerated Fury</h3>
-            <p>
-              You reach greater fury at 3 fury points, and apex fury at 7 fury
-              points.
-            </p>
+            <TalentAccordion title="Accelerated Fury">
+              <p>
+                You reach greater fury at 3 fury points, and apex fury at 7 fury
+                points.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Origin Magic</h3>
-            <p>
-              You learn a magic tradition associated with your subclass:{" "}
-              <Link className="internal-link" to="/battle-spells#nature">
-                nature
-              </Link>{" "}
-              (beast),{" "}
-              <Link className="internal-link" to="/battle-spells#ice">
-                ice
-              </Link>{" "}
-              (calamity - blizzard),{" "}
-              <Link className="internal-link" to="/battle-spells#fire">
-                fire
-              </Link>{" "}
-              (calamity - inferno),{" "}
-              <Link className="internal-link" to="/battle-spells#toxic">
-                toxic
-              </Link>{" "}
-              (calamity - plague),{" "}
-              <Link className="internal-link" to="/battle-spells#air">
-                air
-              </Link>{" "}
-              (calamity - storm),{" "}
-              <Link className="internal-link" to="/battle-spells#holy">
-                holy
-              </Link>{" "}
-              (divine - angel),{" "}
-              <Link className="internal-link" to="/battle-spells#unholy">
-                unholy
-              </Link>{" "}
-              (divine - demon) and{" "}
-              <Link className="internal-link" to="/battle-spells#death">
-                death
-              </Link>{" "}
-              (undeath).
-            </p>
+            <TalentAccordion title="Origin Magic">
+              <p>
+                You learn a magic tradition associated with your subclass:{" "}
+                <Link className="internal-link" to="/battle-spells#nature">
+                  nature
+                </Link>{" "}
+                (beast),{" "}
+                <Link className="internal-link" to="/battle-spells#ice">
+                  ice
+                </Link>{" "}
+                (calamity - blizzard),{" "}
+                <Link className="internal-link" to="/battle-spells#fire">
+                  fire
+                </Link>{" "}
+                (calamity - inferno),{" "}
+                <Link className="internal-link" to="/battle-spells#toxic">
+                  toxic
+                </Link>{" "}
+                (calamity - plague),{" "}
+                <Link className="internal-link" to="/battle-spells#air">
+                  air
+                </Link>{" "}
+                (calamity - storm),{" "}
+                <Link className="internal-link" to="/battle-spells#holy">
+                  holy
+                </Link>{" "}
+                (divine - angel),{" "}
+                <Link className="internal-link" to="/battle-spells#unholy">
+                  unholy
+                </Link>{" "}
+                (divine - demon) and{" "}
+                <Link className="internal-link" to="/battle-spells#death">
+                  death
+                </Link>{" "}
+                (undeath).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Origin Theme</h3>
-            <p>
-              You gain the{" "}
-              <Link className="internal-link" to="/theme-talents">
-                theme
-              </Link>{" "}
-              associated with your subclass and a theme talent from that theme:
-              nature (beast), nature (calamity), divine (divine), and arcane
-              (undeath).
-            </p>
+            <TalentAccordion title="Origin Theme">
+              <p>
+                You gain the{" "}
+                <Link className="internal-link" to="/theme-talents">
+                  theme
+                </Link>{" "}
+                associated with your subclass and a theme talent from that theme:
+                nature (beast), nature (calamity), divine (divine), and arcane
+                (undeath).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Rapid Transformation</h3>
-            <p>
-              At the start of an encounter, you can use monstrous form as a free
-              action.
-            </p>
+            <TalentAccordion title="Rapid Transformation">
+              <p>
+                At the start of an encounter, you can use monstrous form as a free
+                action.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Divine Fury</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> divine subclass
-            </p>
-            <p>
-              You radiate divine energy as you grow stronger. While you have
-              greater fury, your zone becomes a{" "}
-              <Link className="internal-link" to="/rules/combat#zone-types">
-                dangerous zone
-              </Link>{" "}
-              (damage equal to your tier) only for your enemies, and the damage
-              doubles when you reach apex fury. The damage type is either holy
-              (angel) or unholy (demon).
-            </p>
+            <TalentAccordion
+              title="Divine Fury"
+              prerequisite="Requirement: divine subclass"
+            >
+              <p>
+                You radiate divine energy as you grow stronger. While you have
+                greater fury, your zone becomes a{" "}
+                <Link className="internal-link" to="/rules/combat#zone-types">
+                  dangerous zone
+                </Link>{" "}
+                (damage equal to your tier) only for your enemies, and the damage
+                doubles when you reach apex fury. The damage type is either holy
+                (angel) or unholy (demon).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Dual Calamity</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> calamity subclass
-            </p>
-            <p>
-              Choose a second type of calamity and you gain the benefits of both
-              chosen calamities. When you spend a maneuver on later turns to
-              repeat your chosen calamity's effect, you can get the benefits of
-              both calamity types.
-            </p>
+            <TalentAccordion
+              title="Dual Calamity"
+              prerequisite="Requirement: calamity subclass"
+            >
+              <p>
+                Choose a second type of calamity and you gain the benefits of both
+                chosen calamities. When you spend a maneuver on later turns to
+                repeat your chosen calamity's effect, you can get the benefits of
+                both calamity types.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Explosive Fury</h3>
-            <p>
-              When you reach greater fury or apex fury, magic explodes from you
-              to harm each enemy within your zone, dealing arcane damage equal
-              to your tier, or your proficiency bonus for apex fury.
-            </p>
+            <TalentAccordion title="Explosive Fury">
+              <p>
+                When you reach greater fury or apex fury, magic explodes from you
+                to harm each enemy within your zone, dealing arcane damage equal
+                to your tier, or your proficiency bonus for apex fury.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Monstrous Titan</h3>
-            <p>
-              When you use monstrous form, you can become large, or huge
-              starting at 8th level. While large, you can melee{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with <Modifier type="mf" count="1" /> a creature not{" "}
-              <Link className="internal-link" to="/rules/combat#engaged">
-                engaged
-              </Link>{" "}
-              with you, but still in your zone.
-            </p>
+            <TalentAccordion title="Monstrous Titan">
+              <p>
+                When you use monstrous form, you can become large, or huge
+                starting at 8th level. While large, you can melee{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with <Modifier type="mf" count="1" /> a creature not{" "}
+                <Link className="internal-link" to="/rules/combat#engaged">
+                  engaged
+                </Link>{" "}
+                with you, but still in your zone.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Savage Rend</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> beast subclass
-            </p>
-            <p>
-              While in your monstrous form, when you get a success or higher on
-              a{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>{" "}
-              with a natural melee weapon, the target takes ongoing physical
-              damage equal to your tier.
-            </p>
+            <TalentAccordion
+              title="Savage Rend"
+              prerequisite="Requirement: beast subclass"
+            >
+              <p>
+                While in your monstrous form, when you get a success or higher on
+                a{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with a natural melee weapon, the target takes ongoing physical
+                damage equal to your tier.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Wraith Form</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> undeath subclass
-            </p>
-            <p>
-              While in your monstrous form, you have phasing and have a fly
-              speed of 1.
-            </p>
+            <TalentAccordion
+              title="Wraith Form"
+              prerequisite="Requirement: undeath subclass"
+            >
+              <p>
+                While in your monstrous form, you have phasing and have a fly
+                speed of 1.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Always Angry</h3>
-            <p>When you enter an encounter, you gain 1d4 fury points.</p>
+            <TalentAccordion title="Always Angry">
+              <p>When you enter an encounter, you gain 1d4 fury points.</p>
+            </TalentAccordion>
 
-            <h3 className="header">Divine Transformation</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> divine subclass
-            </p>
-            <p>
-              Your angelic or demonic form grows stronger, and you gain the
-              following benefit while in your monstrous form:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Angel:</b> Allies that start their turn within your zone
-                  gain the benefits of your monstrous regeneration feature if
-                  you aren't unconscious.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Demon:</b> When you take damage, hellfire explodes from
-                  your body at all enemies within your zone, dealing unholy
-                  damage equal to your tier. This damage can only happen once
-                  per turn.
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion
+              title="Divine Transformation"
+              prerequisite="Requirement: divine subclass"
+            >
+              <p>
+                Your angelic or demonic form grows stronger, and you gain the
+                following benefit while in your monstrous form:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Angel:</b> Allies that start their turn within your zone
+                    gain the benefits of your monstrous regeneration feature if
+                    you aren't unconscious.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Demon:</b> When you take damage, hellfire explodes from
+                    your body at all enemies within your zone, dealing unholy
+                    damage equal to your tier. This damage can only happen once
+                    per turn.
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Calamity</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> calamity subclass
-            </p>
-            <p>Depending on your chosen calamity, you gain the following:</p>
-            <ul>
-              <li>
-                <span>
-                  <b>Blizzard:</b> When you gain{" "}
-                  <Link
-                    className="internal-link"
-                    to="/rules/combat#temporary-hit-points"
-                  >
-                    temporary hit points
-                  </Link>{" "}
-                  from this chosen calamity, all allies within your zone also
-                  gain temporary hit points equal to your tier.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Inferno:</b> When enemies take damage from this chosen
-                  calamity, they also take ongoing fire damage equal to your
-                  tier.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Plague:</b> The penalty from this chosen calamity's
-                  hindered condition increases to{" "}
-                  <Modifier type="mf" count="2" />.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Storm:</b> Pulled or pushed enemies from this chosen
-                  calamity are also knocked prone.
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion
+              title="Greater Calamity"
+              prerequisite="Requirement: calamity subclass"
+            >
+              <p>Depending on your chosen calamity, you gain the following:</p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Blizzard:</b> When you gain{" "}
+                    <Link
+                      className="internal-link"
+                      to="/rules/combat#temporary-hit-points"
+                    >
+                      temporary hit points
+                    </Link>{" "}
+                    from this chosen calamity, all allies within your zone also
+                    gain temporary hit points equal to your tier.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Inferno:</b> When enemies take damage from this chosen
+                    calamity, they also take ongoing fire damage equal to your
+                    tier.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Plague:</b> The penalty from this chosen calamity's
+                    hindered condition increases to{" "}
+                    <Modifier type="mf" count="2" />.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Storm:</b> Pulled or pushed enemies from this chosen
+                    calamity are also knocked prone.
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Drain</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> undeath subclass
-            </p>
-            <p>
-              When you see a creature take damage within your zone, you gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your tier (scene ends).
-            </p>
+            <TalentAccordion
+              title="Greater Drain"
+              prerequisite="Requirement: undeath subclass"
+            >
+              <p>
+                When you see a creature take damage within your zone, you gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your tier (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Frightening Howl</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> beast subclass
-            </p>
-            <p>
-              When you use monstrous form, reach greater fury, or reach apex
-              fury, make an attack roll against the Spirit of each enemy within
-              1 zone.
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Critical: </b>
-                  <Link className="internal-link" to="/conditions#hindered">
-                    hindered
-                  </Link>{" "}
-                  (scene ends) or{" "}
-                  <Link className="internal-link" to="/conditions#dazed">
-                    dazed
-                  </Link>{" "}
-                  (scene ends) if already hindered
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Success: </b>
-                  <Link className="internal-link" to="/conditions#hindered">
-                    hindered
-                  </Link>{" "}
-                  (next turn ends) or{" "}
-                  <Link className="internal-link" to="/conditions#dazed">
-                    dazed
-                  </Link>{" "}
-                  (next turn ends) if already hindered
-                </span>
-              </li>
-            </ul>
+            <TalentAccordion
+              title="Frightening Howl"
+              prerequisite="Requirement: beast subclass"
+            >
+              <p>
+                When you use monstrous form, reach greater fury, or reach apex
+                fury, make an attack roll against the Spirit of each enemy within
+                1 zone.
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Critical: </b>
+                    <Link className="internal-link" to="/conditions#hindered">
+                      hindered
+                    </Link>{" "}
+                    (scene ends) or{" "}
+                    <Link className="internal-link" to="/conditions#dazed">
+                      dazed
+                    </Link>{" "}
+                    (scene ends) if already hindered
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Success: </b>
+                    <Link className="internal-link" to="/conditions#hindered">
+                      hindered
+                    </Link>{" "}
+                    (next turn ends) or{" "}
+                    <Link className="internal-link" to="/conditions#dazed">
+                      dazed
+                    </Link>{" "}
+                    (next turn ends) if already hindered
+                  </span>
+                </li>
+              </ul>
+            </TalentAccordion>
 
-            <h3 className="header">Unkillable Monster</h3>
-            <p>
-              When you would be reduced to 0 hit points while in monstrous form
-              and have at least 4 fury points, you can instead lose all your
-              fury points and <ToolTip preset="heal" /> equal to your shaken
-              value without spending a recovery.
-            </p>
+            <TalentAccordion title="Unkillable Monster">
+              <p>
+                When you would be reduced to 0 hit points while in monstrous form
+                and have at least 4 fury points, you can instead lose all your
+                fury points and <ToolTip preset="heal" /> equal to your shaken
+                value without spending a recovery.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

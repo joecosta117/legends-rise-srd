@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -349,18 +351,18 @@ function Arcanist() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Expanded Arcanist Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in arcanist magic. You can take this class talent
-              multiple times.
-            </p>
+            <TalentAccordion title="Expanded Arcanist Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in arcanist magic. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Far Spell"
               actType="Reaction"
               descriptor="You extend your magic further than possible."
@@ -370,8 +372,7 @@ function Arcanist() {
               effect="For a range spell, increase the range by 1 zone, or for a melee spell, you can instead target a creature within your zone."
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Powerful Spell"
               actType="Reaction"
               descriptor="You amplify your dangerous magic."
@@ -381,8 +382,7 @@ function Arcanist() {
               effect="Increase the triggering spell’s initial damage by the spell tier."
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Safe Spell"
               actType="Reaction"
               descriptor="You shield your allies from your magic."
@@ -392,38 +392,37 @@ function Arcanist() {
               effect="Choose a number of creatures equal to your proficiency bonus to be unaffected by the triggering spell."
             />
 
-            <h3 className="header">Substitute Spell</h3>
-            <p>
-              During a{" "}
-              <Link className="internal-link" to="/rules/adventuring#resting">
-                safe rest
-              </Link>
-              , you can replace one of your known battle spells with another
-              battle spell of the same tier and from the same{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>
-              .
-            </p>
+            <TalentAccordion title="Substitute Spell">
+              <p>
+                During a{" "}
+                <Link className="internal-link" to="/rules/adventuring#resting">
+                  safe rest
+                </Link>
+                , you can replace one of your known battle spells with another
+                battle spell of the same tier and from the same{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Advanced Learning</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> wizard subclass
-            </p>
-            <p>
-              You learn a battle spell from one of your known{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic traditions
-              </Link>{" "}
-              of a spell tier no higher than your tier. Make this choice again.
-            </p>
+            <TalentAccordion
+              title="Advanced Learning"
+              prerequisite="Requirement: wizard subclass"
+            >
+              <p>
+                You learn a battle spell from one of your known{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic traditions
+                </Link>{" "}
+                of a spell tier no higher than your tier. Make this choice again.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Arcane Vitality</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> sorcerer subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: sorcerer subclass"
               name="Arcane Vitality"
               actType="Free"
               descriptor="You transmute some of your life force into magical essence."
@@ -432,8 +431,7 @@ function Arcanist() {
               effect="Spend a recovery, but instead of regaining hit points, you regain mana equal to your tier."
             />
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Effortless Spell"
               actType="Reaction"
               descriptor="With little strain, you cast a familiar spell."
@@ -443,18 +441,18 @@ function Arcanist() {
               effect="You don’t spend mana on the triggering spell."
             />
 
-            <h3 className="header">Magic Surge</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warmage subclass
-            </p>
-            <p>
-              When you use high magic, arcane energy leaps out from you at a
-              number of creatures equal to the spell’s tier within 1 zone.
-              Target creatures take arcane damage equal to the spell’s tier.
-            </p>
+            <TalentAccordion
+              title="Magic Surge"
+              prerequisite="Requirement: warmage subclass"
+            >
+              <p>
+                When you use high magic, arcane energy leaps out from you at a
+                number of creatures equal to the spell’s tier within 1 zone.
+                Target creatures take arcane damage equal to the spell’s tier.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Immediate Spell"
               actType="Reaction"
               descriptor="With great effort, you quickly cast a spell."
@@ -465,48 +463,53 @@ function Arcanist() {
             />
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">All Knowing</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> wizard subclass
-            </p>
-            <p>
-              On your turn, you can{" "}
-              <Link className="internal-link" to="/combat-abilities#study">
-                study
-              </Link>{" "}
-              as a free action, but only once per turn.
-            </p>
+            <TalentAccordion
+              title="All Knowing"
+              prerequisite="Requirement: wizard subclass"
+            >
+              <p>
+                On your turn, you can{" "}
+                <Link className="internal-link" to="/combat-abilities#study">
+                  study
+                </Link>{" "}
+                as a free action, but only once per turn.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Arcane Ascension</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> sorcerer subclass
-            </p>
-            <p>
-              During unleash arcane, you gain a fly speed equal to your land
-              speed and when you start your turn without mana, you regain 2
-              mana.
-            </p>
+            <TalentAccordion
+              title="Arcane Ascension"
+              prerequisite="Requirement: sorcerer subclass"
+            >
+              <p>
+                During unleash arcane, you gain a fly speed equal to your land
+                speed and when you start your turn without mana, you regain 2
+                mana.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Master Arcanist</h3>
-            <p>
-              You gain a second reaction that you can only use on features from
-              this class such as countermagic.
-            </p>
+            <TalentAccordion title="Master Arcanist">
+              <p>
+                You gain a second reaction that you can only use on features from
+                this class such as countermagic.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Overpower Magic</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warmage subclass
-            </p>
-            <p>All your magical abilities ignore damage resistances.</p>
+            <TalentAccordion
+              title="Overpower Magic"
+              prerequisite="Requirement: warmage subclass"
+            >
+              <p>All your magical abilities ignore damage resistances.</p>
+            </TalentAccordion>
 
-            <h3 className="header">Unparalleled Magic</h3>
-            <p>
-              You can use high magic a second time per{" "}
-              <Link className="internal-link" to="/rules/adventuring#scene">
-                scene
-              </Link>
-              .
-            </p>
+            <TalentAccordion title="Unparalleled Magic">
+              <p>
+                You can use high magic a second time per{" "}
+                <Link className="internal-link" to="/rules/adventuring#scene">
+                  scene
+                </Link>
+                .
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -302,8 +304,7 @@ function Commander() {
             </p>
             <h2>Tier 1 Class Talents</h2>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Debilitate Command"
               actType="Action"
               descriptor="As you attack, you urge your ally to debilitate a foe."
@@ -333,69 +334,73 @@ function Commander() {
               }
             />
 
-            <h3 className="header">Inspiring Command</h3>
-            <p>
-              When you target an ally with an ability, they gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your tier (scene ends).
-            </p>
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Inspiring Command">
+              <p>
+                When you target an ally with an ability, they gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your tier (scene ends).
+              </p>
+            </TalentAccordion>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expert Helper</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#help">
-                help
-              </Link>{" "}
-              an ally, the bonus increases to{" "}
-              <b>
-                +2 <img className="icon" src={fortune} alt="fortune icon" />
-              </b>
-              .
-            </p>
+            <TalentAccordion title="Expert Helper">
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#help">
+                  help
+                </Link>{" "}
+                an ally, the bonus increases to{" "}
+                <b>
+                  +2 <img className="icon" src={fortune} alt="fortune icon" />
+                </b>
+                .
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Greater Inspiration</h3>
-            <p>
-              When you use inspiring attack, the chosen ally can{" "}
-              <Link className="internal-link" to="/combat-abilities#move">
-                move
-              </Link>
-              ,{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              , or cast a tier 0 Battle spell as a free action.
-            </p>
+            <TalentAccordion title="Greater Inspiration">
+              <p>
+                When you use inspiring attack, the chosen ally can{" "}
+                <Link className="internal-link" to="/combat-abilities#move">
+                  move
+                </Link>
+                ,{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                , or cast a tier 0 Battle spell as a free action.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Dread Presence</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warlord subclass
-            </p>
-            <p>
-              At the start of a combat encounter, choose a number of enemies
-              that you can see up to your proficiency bonus. Targeted enemies
-              become{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              until the end of their first turn.
-            </p>
+            <TalentAccordion
+              title="Dread Presence"
+              prerequisite="Requirement: warlord subclass"
+            >
+              <p>
+                At the start of a combat encounter, choose a number of enemies
+                that you can see up to your proficiency bonus. Targeted enemies
+                become{" "}
+                <Link className="internal-link" to="/conditions#hindered">
+                  hindered
+                </Link>{" "}
+                until the end of their first turn.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Final Gambit"
               actType="Action"
               descriptor="With a rallying cry, you urge your allies to take a heroic stand."
@@ -416,110 +421,118 @@ function Commander() {
               }
             />
 
-            <h3 className="header">Inspiring Presence</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> inspirer subclass
-            </p>
-            <p>
-              At the start of a combat encounter, you and all allies gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your proficiency bonus (scene ends).
-            </p>
+            <TalentAccordion
+              title="Inspiring Presence"
+              prerequisite="Requirement: inspirer subclass"
+            >
+              <p>
+                At the start of a combat encounter, you and all allies gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your proficiency bonus (scene ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Tactical Presence</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tactician subclass
-            </p>
-            <p>
-              At the start of a combat encounter, choose an ally to{" "}
-              <Link className="internal-link" to="/combat-abilities#charge">
-                charge
-              </Link>
-              ,{" "}
-              <Link className="internal-link" to="/combat-abilities#strike">
-                strike
-              </Link>
-              , or cast a tier 0 Battle spell as a free action.
-            </p>
+            <TalentAccordion
+              title="Tactical Presence"
+              prerequisite="Requirement: tactician subclass"
+            >
+              <p>
+                At the start of a combat encounter, choose an ally to{" "}
+                <Link className="internal-link" to="/combat-abilities#charge">
+                  charge
+                </Link>
+                ,{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>
+                , or cast a tier 0 Battle spell as a free action.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Uplifting Aid</h3>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#help">
-                help
-              </Link>{" "}
-              an ally, they can make an{" "}
-              <Link className="internal-link" to="/rules/combat#overcome">
-                overcome roll
-              </Link>{" "}
-              against an effect or end an effect with a duration of (next turn
-              ends).
-            </p>
+            <TalentAccordion title="Uplifting Aid">
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#help">
+                  help
+                </Link>{" "}
+                an ally, they can make an{" "}
+                <Link className="internal-link" to="/rules/combat#overcome">
+                  overcome roll
+                </Link>{" "}
+                against an effect or end an effect with a duration of (next turn
+                ends).
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Constant Helper</h3>
-            <p>
-              You get a second reaction that you can only use for quick aid.
-            </p>
+            <TalentAccordion title="Constant Helper">
+              <p>
+                You get a second reaction that you can only use for quick aid.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Tactical Stratagem</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> tactician subclass
-            </p>
-            <p>
-              When you use inspiring attack, you and all allies within 1 zone
-              can{" "}
-              <Link className="internal-link" to="/combat-abilities#move">
-                move
-              </Link>{" "}
-              as a free action.
-            </p>
+            <TalentAccordion
+              title="Tactical Stratagem"
+              prerequisite="Requirement: tactician subclass"
+            >
+              <p>
+                When you use inspiring attack, you and all allies within 1 zone
+                can{" "}
+                <Link className="internal-link" to="/combat-abilities#move">
+                  move
+                </Link>{" "}
+                as a free action.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Terrifying Attack</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> warlord subclass
-            </p>
-            <p>
-              When you use inspiring attack, make an{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              against the Spirit of each enemy within 1 zone. On a success, a
-              target is{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              (next turn ends), or for the scene (scene ends) on a critical
-              success.
-            </p>
+            <TalentAccordion
+              title="Terrifying Attack"
+              prerequisite="Requirement: warlord subclass"
+            >
+              <p>
+                When you use inspiring attack, make an{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                against the Spirit of each enemy within 1 zone. On a success, a
+                target is{" "}
+                <Link className="internal-link" to="/conditions#hindered">
+                  hindered
+                </Link>{" "}
+                (next turn ends), or for the scene (scene ends) on a critical
+                success.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Twin Command</h3>
-            <p>
-              When you use an action ability from this class that lets you
-              target a single ally, such as commanding attack, you can choose a
-              second ally to gain the same benefits.
-            </p>
+            <TalentAccordion title="Twin Command">
+              <p>
+                When you use an action ability from this class that lets you
+                target a single ally, such as commanding attack, you can choose a
+                second ally to gain the same benefits.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Uplifting Attack</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> inspirer subclass
-            </p>
-            <p>
-              When you use inspiring attack, you and all allies within 1 zone
-              gain{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your proficiency bonus (scene ends).
-            </p>
+            <TalentAccordion
+              title="Uplifting Attack"
+              prerequisite="Requirement: inspirer subclass"
+            >
+              <p>
+                When you use inspiring attack, you and all allies within 1 zone
+                gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your proficiency bonus (scene ends).
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -336,17 +338,17 @@ function Bard() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Expanded Bardic Magic</h3>
-            <p>
-              Learn a battle spell or{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>{" "}
-              from one listed in bardic magic. You can take this class talent
-              multiple times.
-            </p>
-            <AbilityCard
-              featureHeading
+            <TalentAccordion title="Expanded Bardic Magic">
+              <p>
+                Learn a battle spell or{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>{" "}
+                from one listed in bardic magic. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
+            <AbilityTalent
               name="Inspiring Spell"
               actType="Reaction"
               descriptor="Your spell inspires your ally with courage."
@@ -366,13 +368,13 @@ function Bard() {
                 </span>
               }
             />
-            <h3 className="header">Many Performances</h3>
-            <p>
-              Learn a new bardic performance. You can take this class talent
-              multiple times.
-            </p>
-            <AbilityCard
-              featureHeading
+            <TalentAccordion title="Many Performances">
+              <p>
+                Learn a new bardic performance. You can take this class talent
+                multiple times.
+              </p>
+            </TalentAccordion>
+            <AbilityTalent
               name="Running Performance"
               actType="Reaction"
               descriptor="You have mastered the art of moving and performing."
@@ -386,8 +388,7 @@ function Bard() {
                 </span>
               }
             />
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Vicious Performance"
               actType="Reaction"
               descriptor="As you begin your performance, you viciously taunt a foe."
@@ -397,20 +398,20 @@ function Bard() {
               effect="Deal psychic damage equal to your tier"
             />
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Arcane Secrets</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> muse of lore subclass
-            </p>
-            <p>
-              You learn a battle spell from any{" "}
-              <Link className="internal-link" to="/battle-spells">
-                magic tradition
-              </Link>
-              , even if you don’t know the tradition. You can take this class
-              talent multiple times.
-            </p>
-            <AbilityCard
-              featureHeading
+            <TalentAccordion
+              title="Arcane Secrets"
+              prerequisite="Requirement: muse of lore subclass"
+            >
+              <p>
+                You learn a battle spell from any{" "}
+                <Link className="internal-link" to="/battle-spells">
+                  magic tradition
+                </Link>
+                , even if you don’t know the tradition. You can take this class
+                talent multiple times.
+              </p>
+            </TalentAccordion>
+            <AbilityTalent
               name="Aggressive Performance"
               actType="Reaction"
               descriptor="You begin your performance with an explosive attack."
@@ -426,8 +427,7 @@ function Bard() {
                 </span>
               }
             />
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Next Song"
               actType="Reaction"
               descriptor="Time to switch up the music."
@@ -442,30 +442,28 @@ function Bard() {
                 </span>
               }
             />
-            <h3 className="header">Inspiring Drama</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> muse of drama subclass
-            </p>
-            <p>
-              When you or an ally uses a{" "}
-              <Link className="internal-link" to="/rules/rolling#hero-point">
-                hero point
-              </Link>
-              , the user gains{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              equal to your proficiency bonus that last until the end of the
-              session.
-            </p>
-            <h3 className="header">Violent Rewards</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> muse of valor subclass
-            </p>
-            <AbilityCard
+            <TalentAccordion
+              title="Inspiring Drama"
+              prerequisite="Requirement: muse of drama subclass"
+            >
+              <p>
+                When you or an ally uses a{" "}
+                <Link className="internal-link" to="/rules/rolling#hero-point">
+                  hero point
+                </Link>
+                , the user gains{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                equal to your proficiency bonus that last until the end of the
+                session.
+              </p>
+            </TalentAccordion>
+            <AbilityTalent
+              prerequisite="Requirement: muse of valor subclass"
               name="Violent Rewards"
               actType="Reaction"
               descriptor="You reward your newest muse."
@@ -486,68 +484,73 @@ function Bard() {
               }
             />
             <h2>Tier 3 Class Talents</h2>
-            <h3 className="header">Bloodlust Performance</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> muse of valor subclass
-            </p>
-            <p>
-              When you use a bardic performance or your turn starts with an
-              active bardic performance, you and allies within your zone can add
-              your tier to initial damage from{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack rolls
-              </Link>{" "}
-              until the start of your next turn.
-            </p>
-            <h3 className="header">Favorite Performance</h3>
-            <p>
-              Choose one bardic performance you know to be your favorite.
-              Starting another bardic performance doesn't end your favorite
-              performance, and starting your favorite performance doesn't end
-              another active bardic performance. You can have up to two bardic
-              performances active at once, one of which must be your favorite.
-            </p>
-            <h3 className="header">Greater Performance</h3>
-            <p>
-              Any bonus granted by a bardic performance increases to{" "}
-              <b>
-                +2 <img className="icon" src={fortune} alt="fortune icon" />
-              </b>
-              , and any penalty from a bardic performance increases to{" "}
-              <b>
-                +2{" "}
-                <img className="icon" src={misfortune} alt="misfortune icon" />
-              </b>
-              . The{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#temporary-hit-points"
-              >
-                temporary hit points
-              </Link>{" "}
-              gained by performance of restoration equals your proficiency
-              bonus, and the speed boost gained by performance of alacrity
-              increases to +2.
-            </p>
-            <h3 className="header">Heroic Encore</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> muse of drama subclass
-            </p>
-            <p>
-              Once per session, when you or an ally spends a hero point, the
-              spender immediately regains the hero point.
-            </p>
-            <h3 className="header">Loremaster</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> muse of lore subclass
-            </p>
-            <p>
-              When you{" "}
-              <Link className="internal-link" to="/combat-abilities#study">
-                study
-              </Link>
-              , you can target a number of targets equal to your tier.
-            </p>
+            <TalentAccordion
+              title="Bloodlust Performance"
+              prerequisite="Requirement: muse of valor subclass"
+            >
+              <p>
+                When you use a bardic performance or your turn starts with an
+                active bardic performance, you and allies within your zone can add
+                your tier to initial damage from{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack rolls
+                </Link>{" "}
+                until the start of your next turn.
+              </p>
+            </TalentAccordion>
+            <TalentAccordion title="Favorite Performance">
+              <p>
+                Choose one bardic performance you know to be your favorite.
+                Starting another bardic performance doesn't end your favorite
+                performance, and starting your favorite performance doesn't end
+                another active bardic performance. You can have up to two bardic
+                performances active at once, one of which must be your favorite.
+              </p>
+            </TalentAccordion>
+            <TalentAccordion title="Greater Performance">
+              <p>
+                Any bonus granted by a bardic performance increases to{" "}
+                <b>
+                  +2 <img className="icon" src={fortune} alt="fortune icon" />
+                </b>
+                , and any penalty from a bardic performance increases to{" "}
+                <b>
+                  +2{" "}
+                  <img className="icon" src={misfortune} alt="misfortune icon" />
+                </b>
+                . The{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#temporary-hit-points"
+                >
+                  temporary hit points
+                </Link>{" "}
+                gained by performance of restoration equals your proficiency
+                bonus, and the speed boost gained by performance of alacrity
+                increases to +2.
+              </p>
+            </TalentAccordion>
+            <TalentAccordion
+              title="Heroic Encore"
+              prerequisite="Requirement: muse of drama subclass"
+            >
+              <p>
+                Once per session, when you or an ally spends a hero point, the
+                spender immediately regains the hero point.
+              </p>
+            </TalentAccordion>
+            <TalentAccordion
+              title="Loremaster"
+              prerequisite="Requirement: muse of lore subclass"
+            >
+              <p>
+                When you{" "}
+                <Link className="internal-link" to="/combat-abilities#study">
+                  study
+                </Link>
+                , you can target a number of targets equal to your tier.
+              </p>
+            </TalentAccordion>
           </div>
         )}
 

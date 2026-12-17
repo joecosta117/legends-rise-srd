@@ -1,3 +1,5 @@
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useState } from "react";
@@ -327,30 +329,31 @@ function Rogue() {
               lower.
             </p>
             <h2>Tier 1 Class Talents</h2>
-            <h3 className="header">Cull the Weak</h3>
-            <p>
-              A{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              creature is also{" "}
-              <Link className="internal-link" to="/conditions#vulnerable">
-                vulnerable
-              </Link>{" "}
-              to you.
-            </p>
+            <TalentAccordion title="Cull the Weak">
+              <p>
+                A{" "}
+                <Link className="internal-link" to="/conditions#hindered">
+                  hindered
+                </Link>{" "}
+                creature is also{" "}
+                <Link className="internal-link" to="/conditions#vulnerable">
+                  vulnerable
+                </Link>{" "}
+                to you.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Expanded Training</h3>
-            <p>
-              You learn a technique or{" "}
-              <Link className="internal-link" to="/fighting-styles">
-                fighting style
-              </Link>
-              . You can take this class talent multiple times.
-            </p>
+            <TalentAccordion title="Expanded Training">
+              <p>
+                You learn a technique or{" "}
+                <Link className="internal-link" to="/fighting-styles">
+                  fighting style
+                </Link>
+                . You can take this class talent multiple times.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Feint Attack"
               actType="Action"
               descriptor="With a clever trick, you open your foe up for a deadly attack."
@@ -372,14 +375,14 @@ function Rogue() {
               }
             />
 
-            <h3 className="header">Finish the Wounded</h3>
-            <p>
-              You gain <Modifier type="f" count="1" /> to strike{" "}
-              <ToolTip preset="shaken" /> targets.
-            </p>
+            <TalentAccordion title="Finish the Wounded">
+              <p>
+                You gain <Modifier type="f" count="1" /> to strike{" "}
+                <ToolTip preset="shaken" /> targets.
+              </p>
+            </TalentAccordion>
 
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Poisonous Attack"
               actType="Action"
               descriptor="You quickly coat your weapon in debilitating poison as you strike."
@@ -400,11 +403,8 @@ function Rogue() {
             />
 
             <h2>Tier 2 Class Talents</h2>
-            <h3 className="header">Insightful Movement</h3>
-            <p style={{ marginBottom: 6 }}>
-              <b>Requirement:</b> investigator subclass
-            </p>
-            <AbilityCard
+            <AbilityTalent
+              prerequisite="Requirement: investigator subclass"
               name="Insightful Movement"
               actType="Maneuver"
               descriptor="As you dart around the battlefield, you carefully examine your surroundings."
@@ -422,49 +422,52 @@ function Rogue() {
               }
             />
 
-            <h3 className="header">Low Blow</h3>
-            <p>
-              When you get a success or higher on your strike from cheap shot,
-              the target is{" "}
-              <Link className="internal-link" to="/conditions#dazed">
-                dazed
-              </Link>{" "}
-              (next turn ends).
-            </p>
+            <TalentAccordion title="Low Blow">
+              <p>
+                When you get a success or higher on your strike from cheap shot,
+                the target is{" "}
+                <Link className="internal-link" to="/conditions#dazed">
+                  dazed
+                </Link>{" "}
+                (next turn ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Meld the Shadows</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shadow subclass
-            </p>
-            <p>
-              When you use shadow leap, you become{" "}
-              <Link className="internal-link" to="/rules/combat#stealth">
-                invisible
-              </Link>{" "}
-              (next turn ends) or until you use a hostile ability.
-            </p>
+            <TalentAccordion
+              title="Meld the Shadows"
+              prerequisite="Requirement: shadow subclass"
+            >
+              <p>
+                When you use shadow leap, you become{" "}
+                <Link className="internal-link" to="/rules/combat#stealth">
+                  invisible
+                </Link>{" "}
+                (next turn ends) or until you use a hostile ability.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Start with Style</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> swashbuckler subclass
-            </p>
-            <p>
-              You gain panache at the start of each combat encounter (next turn
-              ends).
-            </p>
+            <TalentAccordion
+              title="Start with Style"
+              prerequisite="Requirement: swashbuckler subclass"
+            >
+              <p>
+                You gain panache at the start of each combat encounter (next turn
+                ends).
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Vanish</h3>
-            <p>
-              For your slippery feature, you can{" "}
-              <Link className="internal-link" to="/combat-abilities#hide">
-                hide
-              </Link>{" "}
-              after you move as part of the same free action.
-            </p>
+            <TalentAccordion title="Vanish">
+              <p>
+                For your slippery feature, you can{" "}
+                <Link className="internal-link" to="/combat-abilities#hide">
+                  hide
+                </Link>{" "}
+                after you move as part of the same free action.
+              </p>
+            </TalentAccordion>
 
             <h2>Tier 3 Class Talents</h2>
-            <AbilityCard
-              featureHeading
+            <AbilityTalent
               name="Cunning Precision"
               actType="Reaction"
               descriptor="With near supernatural skill, you turn a fumble into a deadly strike."
@@ -488,42 +491,46 @@ function Rogue() {
               }
             />
 
-            <h3 className="header">Investigator's Sight</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> investigator subclass
-            </p>
-            <p>
-              You are always aware of your surroundings. You gain{" "}
-              <ToolTip preset="blind" /> within 1 zone.
-            </p>
+            <TalentAccordion
+              title="Investigator's Sight"
+              prerequisite="Requirement: investigator subclass"
+            >
+              <p>
+                You are always aware of your surroundings. You gain{" "}
+                <ToolTip preset="blind" /> within 1 zone.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Mobile Panache</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> swashbuckler subclass
-            </p>
-            <p>
-              While you have panache, you gain an extra maneuver on your turn.
-            </p>
+            <TalentAccordion
+              title="Mobile Panache"
+              prerequisite="Requirement: swashbuckler subclass"
+            >
+              <p>
+                While you have panache, you gain an extra maneuver on your turn.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Shadow Afterimage</h3>
-            <p style={{ marginBottom: 0 }}>
-              <b>Requirement:</b> shadow subclass
-            </p>
-            <p>
-              When you shadow leap, you leave behind a shadowy duplicate of
-              yourself (next turn ends). The duplicate has the same defenses as
-              you, but disappears if it takes any damage. While the duplicate
-              exists, creatures take <Modifier type="mf" count="1" /> to{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack rolls
-              </Link>{" "}
-              against you.
-            </p>
+            <TalentAccordion
+              title="Shadow Afterimage"
+              prerequisite="Requirement: shadow subclass"
+            >
+              <p>
+                When you shadow leap, you leave behind a shadowy duplicate of
+                yourself (next turn ends). The duplicate has the same defenses as
+                you, but disappears if it takes any damage. While the duplicate
+                exists, creatures take <Modifier type="mf" count="1" /> to{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack rolls
+                </Link>{" "}
+                against you.
+              </p>
+            </TalentAccordion>
 
-            <h3 className="header">Vicious Rhythm</h3>
-            <p>
-              You gain a second reaction that you can only use for cheap shot.
-            </p>
+            <TalentAccordion title="Vicious Rhythm">
+              <p>
+                You gain a second reaction that you can only use for cheap shot.
+              </p>
+            </TalentAccordion>
           </div>
         )}
       </div>

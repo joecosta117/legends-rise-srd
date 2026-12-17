@@ -1,6 +1,6 @@
 import "./index.scss";
 import { useState } from "react";
-import Accordion from "../../components/Accordion";
+import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
@@ -1272,16 +1272,22 @@ function ThemeTalents() {
               magic, usually arcane in nature.
             </p>
             <h2>Tier 1 Theme Talents</h2>
-            {arcaneT1Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {arcaneT1Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 2 Theme Talents</h2>
-            {arcaneT2Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {arcaneT2Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 3 Theme Talents</h2>
-            {arcaneT3Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {arcaneT3Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
           </div>
         )}
@@ -1293,16 +1299,22 @@ function ThemeTalents() {
               out of combat.
             </p>
             <h2>Tier 1 Theme Talents</h2>
-            {cunningT1Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {cunningT1Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 2 Theme Talents</h2>
-            {cunningT2Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {cunningT2Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 3 Theme Talents</h2>
-            {cunningT3Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {cunningT3Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
           </div>
         )}
@@ -1314,16 +1326,22 @@ function ThemeTalents() {
               higher power, such as a deity or the heavens.
             </p>
             <h2>Tier 1 Theme Talents</h2>
-            {divineT1Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {divineT1Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 2 Theme Talents</h2>
-            {divineT2Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {divineT2Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 3 Theme Talents</h2>
-            {divineT3Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {divineT3Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
           </div>
         )}
@@ -1335,16 +1353,22 @@ function ThemeTalents() {
               to surpass any challenge you face.
             </p>
             <h2>Tier 1 Theme Talents</h2>
-            {martialT1Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {martialT1Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 2 Theme Talents</h2>
-            {martialT2Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {martialT2Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 3 Theme Talents</h2>
-            {martialT3Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {martialT3Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
           </div>
         )}
@@ -1356,16 +1380,22 @@ function ThemeTalents() {
               the dangers of nature, as well as tap into ancient, primal magic.
             </p>
             <h2>Tier 1 Theme Talents</h2>
-            {natureT1Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {natureT1Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 2 Theme Talents</h2>
-            {natureT2Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {natureT2Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
             <h2>Tier 3 Theme Talents</h2>
-            {natureT3Talents.map(({ title, content }, index) => (
-              <Accordion key={index} stacked title={title} content={content} />
+            {natureT3Talents.map(({ title, content }) => (
+              <TalentAccordion key={title} title={title}>
+                {content}
+              </TalentAccordion>
             ))}
           </div>
         )}
