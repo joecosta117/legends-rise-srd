@@ -73,9 +73,15 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
       const center = anchor.left + (anchor.width - width) / 2;
       const maxLeft = viewport.clientWidth - width - inset;
       const maxTop = viewport.clientHeight - height - inset;
-      const top = anchor.bottom <= maxTop ? anchor.bottom : anchor.top - height;
+      const gap = 8;
+      const below = anchor.bottom + gap <= maxTop;
+      const top = below ? anchor.bottom + gap : anchor.top - height - gap;
+      const left = Math.max(inset, Math.min(center, maxLeft));
+      const pointerX = anchor.left + anchor.width / 2 - left;
 
-      tooltip.style.left = Math.max(inset, Math.min(center, maxLeft)) + "px";
+      tooltip.dataset.placement = below ? "below" : "above";
+      tooltip.style.setProperty("--pointer-x", pointerX + "px");
+      tooltip.style.left = left + "px";
       tooltip.style.top = Math.max(inset, Math.min(top, maxTop)) + "px";
       tooltip.style.visibility = "visible";
     };
@@ -115,8 +121,7 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
             role="tooltip"
             className="tooltip"
           >
-            {toolText}
-            {/* <div className="tooltip-arrow" /> */}
+            <div className="tooltip__content">{toolText}</div>
           </div>
         </Portal>
       )}
