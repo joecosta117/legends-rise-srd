@@ -1,9 +1,11 @@
+@use "sass:map";
+
 /// Mixins that relate to responsive design.
 
 // returns pre-defined breakpoint from map, or else custom value passed in
 @function breakpoint($breakpoint) {
-    @if (map-has-key($mq-breakpoints, $breakpoint)) {
-      @return map-get($mq-breakpoints, $breakpoint);
+    @if (map.has-key($mq-breakpoints, $breakpoint)) {
+      @return map.get($mq-breakpoints, $breakpoint);
     } @else {
       @return $breakpoint;
     }

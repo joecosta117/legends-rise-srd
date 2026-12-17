@@ -105,8 +105,8 @@
 }
 
 @mixin class-page-content {
-  @include page-content();
   display: grid;
+  @include page-content();
 
   // Grid item margins add together. Let the heading own the gap after prose.
   > :is(p, ul, ol):has(+ :is(h2, h3, h4)) {
