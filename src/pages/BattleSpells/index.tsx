@@ -1,9 +1,15 @@
 import "./index.scss";
-import { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { useState } from "react";
 import SpellAccordion from "../../components/Accordion/SpellAccordion";
-import Dropdown from "../../components/Dropdown";
-import { useNavigate } from "react-router-dom";
-import { getHash, removeHash } from "../../utils/getPath";
+import CollectionSearch from "../../components/CollectionSearch";
+import {
+  collectionId,
+  useCollectionTarget,
+} from "../../utils/useCollectionTarget";
+import PowerAccordion from "../../components/Accordion/PowerAccordion";
+import "../../components/Accordion/choice.scss";
+import { useNavigate, useLocation } from "react-router-dom";
+
 import removeParenthesisPart from "../../utils/removeParenthesisPart";
 import {
   airSpells,
@@ -30,81 +36,261 @@ import {
   waterSpells,
 } from "./battle-spells";
 
-function BattleSpells() {
-  const [selectedTradition, setSelectedTradition] = useState("");
-  const [selectedSpell, setSelectedSpell] = useState("");
-  const spellRefs = useRef<{
-    [key: string]: HTMLDivElement | null | undefined;
-  }>({});
-
-  function handleMagicTradition(label: string) {
-    setSelectedTradition(label);
-  }
-
-  useEffect(() => {
-    const hash = getHash();
-    const hashArr = hash.trim().split("-");
-
-    if (hashArr.length === 1) {
-      setSelectedTradition(`${hash} Tradition`);
-    } else if (hashArr.length > 1) {
-      setSelectedTradition(`${hashArr[0]} Tradition`);
-      hashArr.shift();
-      const spellName = hashArr.join(" ");
-      setSelectedSpell(spellName);
-    }
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!selectedSpell) return;
-    const panel = Object.entries(spellRefs.current).find(
-      ([title, ref]) => ref && removeParenthesisPart(title) === selectedSpell,
-    )?.[1];
-    if (!panel) return;
-
-    const timer = window.setTimeout(() => {
-      panel.scrollIntoView({ behavior: "smooth", block: "center" });
-      removeHash();
-    }, 500);
-    return () => window.clearTimeout(timer);
-  }, [selectedSpell]);
-
-  const isOpen = (name: string) => {
-    if (selectedSpell) {
-      const spellName = removeParenthesisPart(name).toLocaleLowerCase();
-      return selectedSpell === spellName;
-    }
-  };
-
-  const dropdownItems = [
-    { label: "Air Tradition", onClick: handleMagicTradition },
-    { label: "Arcane Tradition", onClick: handleMagicTradition },
-    { label: "Death Tradition", onClick: handleMagicTradition },
-    { label: "Earth Tradition", onClick: handleMagicTradition },
-    { label: "Eldritch Tradition", onClick: handleMagicTradition },
-    { label: "Enchantment Tradition", onClick: handleMagicTradition },
-    { label: "Fire Tradition", onClick: handleMagicTradition },
-    { label: "Gravity Tradition", onClick: handleMagicTradition },
-    { label: "Holy Tradition", onClick: handleMagicTradition },
-    { label: "Ice Tradition", onClick: handleMagicTradition },
-    { label: "Illusion Tradition", onClick: handleMagicTradition },
-    { label: "Life Tradition", onClick: handleMagicTradition },
-    { label: "Light Tradition", onClick: handleMagicTradition },
-    { label: "Nature Tradition", onClick: handleMagicTradition },
-    { label: "Protection Tradition", onClick: handleMagicTradition },
-    { label: "Shadow Tradition", onClick: handleMagicTradition },
-    { label: "Teleportation Tradition", onClick: handleMagicTradition },
-    { label: "Time Tradition", onClick: handleMagicTradition },
-    { label: "Toxic Tradition", onClick: handleMagicTradition },
-    { label: "Unholy Tradition", onClick: handleMagicTradition },
-    { label: "War Tradition", onClick: handleMagicTradition },
-    { label: "Water Tradition", onClick: handleMagicTradition },
-  ];
-
+const entries = [
+  {
+    id: "air",
+    title: "Air Tradition",
+    description: (
+      <p>
+        Practitioners of the air tradition channel the primordial magic of skies
+        and storms.
+      </p>
+    ),
+    tiers: airSpells,
+  },
+  {
+    id: "arcane",
+    title: "Arcane Tradition",
+    description: (
+      <p>
+        Students of the arcane tradition manipulate the raw essence of magic,
+        sometimes with unpredictable results.
+      </p>
+    ),
+    tiers: arcaneSpells,
+  },
+  {
+    id: "death",
+    title: "Death Tradition",
+    description: (
+      <p>
+        Those that study the death tradition are reviled as fearsome
+        necromancers.
+      </p>
+    ),
+    tiers: deathSpells,
+  },
+  {
+    id: "earth",
+    title: "Earth Tradition",
+    description: (
+      <p>The earth tradition channels the power of the ground and mountains.</p>
+    ),
+    tiers: earthSpells,
+  },
+  {
+    id: "eldritch",
+    title: "Eldritch Tradition",
+    description: (
+      <p>
+        The eldritch tradition focuses on otherworldly psychic magic that can
+        induce madness in others.
+      </p>
+    ),
+    tiers: eldritchSpells,
+  },
+  {
+    id: "enchantment",
+    title: "Enchantment Tradition",
+    description: (
+      <p>
+        The enchantment tradition is subtle magic that manipulates others’
+        emotions or mind.
+      </p>
+    ),
+    tiers: enchantmentSpells,
+  },
+  {
+    id: "fire",
+    title: "Fire Tradition",
+    description: (
+      <p>
+        Of the elemental traditions, fire is considered the most destructive and
+        dangerous.
+      </p>
+    ),
+    tiers: fireSpells,
+  },
+  {
+    id: "gravity",
+    title: "Gravity Tradition",
+    description: (
+      <p>
+        The gravity tradition calls upon the esoteric magic of gravity to crush
+        foes.
+      </p>
+    ),
+    tiers: gravitySpells,
+  },
+  {
+    id: "holy",
+    title: "Holy Tradition",
+    description: (
+      <p>
+        Acolytes of the holy tradition channel the raw power of heavens and
+        their servitors.
+      </p>
+    ),
+    tiers: holySpells,
+  },
+  {
+    id: "ice",
+    title: "Ice Tradition",
+    description: (
+      <p>
+        Practitioners of the ice tradition freeze their foes and make the
+        environment hazardous.
+      </p>
+    ),
+    tiers: iceSpells,
+  },
+  {
+    id: "illusion",
+    title: "Illusion Tradition",
+    description: (
+      <p>
+        The illusion tradition is cunning magic that uses deceitful illusions to
+        trick others.
+      </p>
+    ),
+    tiers: illusionSpells,
+  },
+  {
+    id: "life",
+    title: "Life Tradition",
+    description: (
+      <p>
+        Those that specialize in the life tradition restore wounds and keep
+        others alive.
+      </p>
+    ),
+    tiers: lifeSpells,
+  },
+  {
+    id: "light",
+    title: "Light Tradition",
+    description: (
+      <p>The light tradition channels the power of stars and sun.</p>
+    ),
+    tiers: lightSpells,
+  },
+  {
+    id: "nature",
+    title: "Nature Tradition",
+    description: (
+      <p>
+        Practitioners of the nature tradition learn to manipulate the earth and
+        animals around them.
+      </p>
+    ),
+    tiers: natureSpells,
+  },
+  {
+    id: "protection",
+    title: "Protection Tradition",
+    description: (
+      <p>
+        The protection tradition focuses on magic to shield yourself and others
+        from harm.
+      </p>
+    ),
+    tiers: protectionSpells,
+  },
+  {
+    id: "shadow",
+    title: "Shadow Tradition",
+    description: (
+      <p>
+        The shadow tradition channels life draining darkness that lives within
+        the shadow realm.
+      </p>
+    ),
+    tiers: shadowSpells,
+  },
+  {
+    id: "teleportation",
+    title: "Teleportation Tradition",
+    description: (
+      <p>Students of the teleportation tradition prefer to travel in style.</p>
+    ),
+    tiers: teleportationSpells,
+  },
+  {
+    id: "time",
+    title: "Time Tradition",
+    description: (
+      <p>
+        The time tradition taps into the esoteric and dangerous magic of
+        chronomancy.
+      </p>
+    ),
+    tiers: timeSpells,
+  },
+  {
+    id: "toxic",
+    title: "Toxic Tradition",
+    description: (
+      <p>
+        The toxic tradition manipulates the dangerous power of poison and acid.
+      </p>
+    ),
+    tiers: toxicSpells,
+  },
+  {
+    id: "unholy",
+    title: "Unholy Tradition",
+    description: (
+      <p>
+        The unholy tradition calls upon the dark powers of the lower realms.
+      </p>
+    ),
+    tiers: unholySpells,
+  },
+  {
+    id: "war",
+    title: "War Tradition",
+    description: (
+      <p>
+        Developed as a way for magic to be utilized in battle, the war tradition
+        is well practiced by mages that wield weapons.
+      </p>
+    ),
+    tiers: warSpells,
+  },
+  {
+    id: "water",
+    title: "Water Tradition",
+    description: (
+      <p>The water tradition channels the power of the rivers and oceans.</p>
+    ),
+    tiers: waterSpells,
+  },
+];
+export default function BattleSpells() {
+  const { key, hash } = useLocation();
+  return <Collection key={key + hash} />;
+}
+function Collection() {
+  const target = useCollectionTarget();
+  const [search, setSearch] = useState("");
+  const query = search.trim().toLowerCase();
   const navigate = useNavigate();
   function handleRules() {
     navigate("/rules/magic");
   }
+
+  const [manual, setManual] = useState(() => new Set([target.split("-")[0]]));
+  const results = entries.flatMap((entry) => {
+    const all = entry.title.toLowerCase().includes(query);
+    const tiers = entry.tiers.map((tier) =>
+      all
+        ? tier
+        : tier.filter(({ title }) =>
+            removeParenthesisPart(title).toLowerCase().includes(query),
+          ),
+    );
+    return tiers.some((tier) => tier.length) ? [{ ...entry, tiers }] : [];
+  });
 
   return (
     <div className="spells">
@@ -124,605 +310,64 @@ function BattleSpells() {
         >
           Magic Rules
         </button>
-        <Dropdown
-          selected={selectedTradition}
-          items={dropdownItems}
-          startLabel="Select a magic tradition"
-          type="battle-spells"
+        <CollectionSearch
+          label="Search spells or traditions"
+          value={search}
+          onChange={setSearch}
+          empty={!results.length}
         />
-
-        {selectedTradition === "Air Tradition" && (
-          <div>
-            <h2>Air Tradition</h2>
-            <p>
-              Practitioners of the air tradition channel the primordial magic of
-              skies and storms.
-            </p>
-            {airSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
+        <h2>Magic Traditions</h2>
+        {results.map(({ id, title, description, tiers }) => (
+          <PowerAccordion
+            key={id + ":" + query}
+            id={id}
+            title={title}
+            variant="style"
+            stacked
+            lazy
+            open={!!query || manual.has(id)}
+            onToggle={(expanded) => {
+              if (query) return;
+              setManual((previous) => {
+                const next = new Set(previous);
+                if (expanded) next.add(id);
+                else next.delete(id);
+                return next;
+              });
+            }}
+            content={
+              <div className="choice-body tradition">
+                {description}
+                {tiers.map(
+                  (tier, index) =>
+                    tier.length > 0 && (
+                      <div key={index}>
+                        <h3>Tier {index} Battle Spells</h3>
+                        {tier.map(({ title, spell, actType }) => {
+                          const spellId =
+                            id +
+                            "-" +
+                            collectionId(removeParenthesisPart(title));
+                          return (
+                            <SpellAccordion
+                              key={spellId}
+                              id={spellId}
+                              open={!query && target === spellId}
+                              stacked
+                              title={title}
+                              content={spell}
+                              actType={actType}
+                            />
+                          );
+                        })}
+                      </div>
+                    ),
+                )}
               </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Arcane Tradition" && (
-          <div>
-            <h2>Arcane Tradition</h2>
-            <p>
-              Students of the arcane tradition manipulate the raw essence of
-              magic, sometimes with unpredictable results.
-            </p>
-            {arcaneSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Death Tradition" && (
-          <div>
-            <h2>Death Tradition</h2>
-            <p>
-              Those that study the death tradition are reviled as fearsome
-              necromancers.
-            </p>
-            {deathSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Earth Tradition" && (
-          <div>
-            <h2>Earth Tradition</h2>
-            <p>
-              The earth tradition channels the power of the ground and
-              mountains.
-            </p>
-            {earthSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Eldritch Tradition" && (
-          <div>
-            <h2>Eldritch Tradition</h2>
-            <p>
-              The eldritch tradition focuses on otherworldly psychic magic that
-              can induce madness in others.
-            </p>
-            {eldritchSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Enchantment Tradition" && (
-          <div>
-            <h2>Enchantment Tradition</h2>
-            <p>
-              The enchantment tradition is subtle magic that manipulates others’
-              emotions or mind.
-            </p>
-            {enchantmentSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Fire Tradition" && (
-          <div>
-            <h2>Fire Tradition</h2>
-            <p>
-              Of the elemental traditions, fire is considered the most
-              destructive and dangerous.
-            </p>
-            {fireSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Gravity Tradition" && (
-          <div>
-            <h2>Gravity Tradition</h2>
-            <p>
-              The gravity tradition calls upon the esoteric magic of gravity to
-              crush foes.
-            </p>
-            {gravitySpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Holy Tradition" && (
-          <div>
-            <h2>Holy Tradition</h2>
-            <p>
-              Acolytes of the holy tradition channel the raw power of heavens
-              and their servitors.
-            </p>
-            {holySpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Ice Tradition" && (
-          <div>
-            <h2>Ice Tradition</h2>
-            <p>
-              Practitioners of the ice tradition freeze their foes and make the
-              environment hazardous.
-            </p>
-            {iceSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Illusion Tradition" && (
-          <div id="illusion">
-            <h2>Illusion Tradition</h2>
-            <p>
-              The illusion tradition is cunning magic that uses deceitful
-              illusions to trick others.
-            </p>
-            {illusionSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Life Tradition" && (
-          <div>
-            <h2>Life Tradition</h2>
-            <p>
-              Those that specialize in the life tradition restore wounds and
-              keep others alive.
-            </p>
-            {lifeSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Light Tradition" && (
-          <div>
-            <h2>Light Tradition</h2>
-            <p>The light tradition channels the power of stars and sun.</p>
-            {lightSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Nature Tradition" && (
-          <div>
-            <h2>Nature Tradition</h2>
-            <p>
-              Practitioners of the nature tradition learn to manipulate the
-              earth and animals around them.
-            </p>
-            {natureSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Protection Tradition" && (
-          <div>
-            <h2>Protection Tradition</h2>
-            <p>
-              The protection tradition focuses on magic to shield yourself and
-              others from harm.
-            </p>
-            {protectionSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Shadow Tradition" && (
-          <div>
-            <h2>Shadow Tradition</h2>
-            <p>
-              The shadow tradition channels life draining darkness that lives
-              within the shadow realm.
-            </p>
-            {shadowSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Teleportation Tradition" && (
-          <div>
-            <h2>Teleportation Tradition</h2>
-            <p>
-              Students of the teleportation tradition prefer to travel in style.
-            </p>
-            {teleportationSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Time Tradition" && (
-          <div>
-            <h2>Time Tradition</h2>
-            <p>
-              The time tradition taps into the esoteric and dangerous magic of
-              chronomancy.
-            </p>
-            {timeSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Toxic Tradition" && (
-          <div>
-            <h2>Toxic Tradition</h2>
-            <p>
-              The toxic tradition manipulates the dangerous power of poison and
-              acid.
-            </p>
-            {toxicSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Unholy Tradition" && (
-          <div>
-            <h2>Unholy Tradition</h2>
-            <p>
-              The unholy tradition calls upon the dark powers of the lower
-              realms.
-            </p>
-            {unholySpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "War Tradition" && (
-          <div>
-            <h2>War Tradition</h2>
-            <p>
-              Developed as a way for magic to be utilized in battle, the war
-              tradition is well practiced by mages that wield weapons.
-            </p>
-            {warSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
-        {selectedTradition === "Water Tradition" && (
-          <div>
-            <h2>Water Tradition</h2>
-            <p>
-              The water tradition channels the power of the rivers and oceans.
-            </p>
-            {waterSpells.map((spells, index) => (
-              <div key={index}>
-                <h3>Tier {index} Battle Spells</h3>
-                {spells.map(({ title, spell, actType }, index) => (
-                  <SpellAccordion
-                    open={isOpen(title)}
-                    key={index}
-                    stacked
-                    title={title}
-                    content={spell}
-                    actType={actType}
-                    ref={(panel) => {
-                      spellRefs.current[title.toLowerCase()] = panel;
-                    }}
-                  />
-                ))}
-              </div>
-            ))}
-          </div>
-        )}
+            }
+          />
+        ))}
       </div>
     </div>
   );
 }
-
-export default BattleSpells;

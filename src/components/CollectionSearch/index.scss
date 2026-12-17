@@ -1,0 +1,26 @@
+.collection-search {
+  position: relative;
+  max-width: 600px;
+  width: 100%;
+  margin-bottom: 12px;
+  > svg,
+  > button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+  > svg {
+    left: 12px;
+    color: #bbb;
+    pointer-events: none;
+  }
+  > button {
+    right: 0;
+    padding: 0;
+    width: 44px;
+    height: 44px;
+  }
+  .field-control {
+    padding-inline: 40px 44px;
+  }
+}

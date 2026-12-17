@@ -11,6 +11,8 @@ interface PowerAccordionProps {
   actType?: string;
   content: ReactNode;
   open?: boolean;
+  lazy?: boolean;
+  onToggle?: (expanded: boolean) => void;
   stacked?: boolean;
 }
 
@@ -23,6 +25,8 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       content,
       open,
       stacked,
+      lazy,
+      onToggle,
       variant,
       subtitle,
       prerequisite,
@@ -30,10 +34,14 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
     ref,
   ) {
     const [expanded, setExpanded] = useState(Boolean(open));
+    const [visited, setVisited] = useState(Boolean(open));
     const panelId = useId();
 
     useEffect(() => {
-      if (open) setExpanded(true);
+      if (open) {
+        setExpanded(true);
+        setVisited(true);
+      }
     }, [open]);
 
     const Heading =
@@ -44,7 +52,11 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
         type="button"
         aria-expanded={expanded}
         aria-controls={panelId}
-        onClick={() => setExpanded((value) => !value)}
+        onClick={() => {
+          if (lazy) setVisited(true);
+          setExpanded(!expanded);
+          onToggle?.(!expanded);
+        }}
       >
         <AbilityHeader
           name={title}
@@ -74,7 +86,9 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
           className="spell-accordion__panel"
           inert={!expanded}
         >
-          <div className="spell-accordion__inner">{content}</div>
+          <div className="spell-accordion__inner">
+            {(!lazy || visited) && content}
+          </div>
         </div>
       </div>
     );
