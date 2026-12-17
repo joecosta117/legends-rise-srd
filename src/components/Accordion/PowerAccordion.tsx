@@ -4,7 +4,7 @@ import "./spell.scss";
 
 interface PowerAccordionProps {
   title: string;
-  variant?: "talent" | "subclass" | "info";
+  variant?: "talent" | "subclass" | "info" | "style";
   subtitle?: string;
   prerequisite?: string;
   actType?: string;
@@ -25,7 +25,8 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       if (open) setExpanded(true);
     }, [open]);
 
-    const Heading = variant === "talent" ? "h3" : "h4";
+    const Heading =
+      variant === "style" ? "h2" : variant === "talent" ? "h3" : "h4";
     const button = (
       <button
         className="spell-accordion__button"
@@ -49,6 +50,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
         className="power-frame spell-accordion"
         data-talent={variant === "talent" || undefined}
         data-subclass={variant === "subclass" || undefined}
+        data-style={variant === "style" || undefined}
         data-info={variant === "info" || undefined}
         data-type={actType}
         data-stacked={stacked}
