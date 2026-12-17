@@ -7,61 +7,51 @@
 .ancestries-content {
   @include page-content();
 
-  hr {
-    margin-top: 25px;
-    margin-bottom: 25px;
-    border-color: $gold;
-    border-width: 2px;
-
-    @include mq(s) {
-      margin-top: 30px;
-      margin-bottom: 30px;
-      margin-left: 50px;
-      margin-right: 50px;
-    }
-    @include mq(m) {
-      margin-top: 40px;
-      margin-bottom: 40px;
-      margin-left: 100px;
-      margin-right: 100px;
-    }
-    @include mq(xl) {
-      margin-left: 150px;
-      margin-right: 150px;
-    }
+  .ancestry-count {
+    margin: 0 0 10px;
+    color: #bbb;
+    font-size: 14px;
   }
 
-  .ancestries-list {
-    padding-bottom: 10px;
-
-    @include mq(s) {
-      padding-bottom: 20px;
+  .ancestry-entry {
+    > p:first-child {
+      color: #ccc;
+      font-style: italic;
+      margin-bottom: 8px;
     }
 
-    li {
-      list-style-type: none;
-
-      span {
-        padding-left: 8px;
-      }
-    }
-  }
-
-  .beastkin-characteristics {
-    margin-top: 0;
-    padding-left: 5px;
-
-    li {
-      @include mq(s) {
-        padding-left: 10px;
-        padding-right: 0;
-      }
-    }
-  }
-
-  ul {
-    li {
+    p,
+    ul,
+    .power-frame {
       margin-bottom: 0;
+    }
+
+    > div {
+      border-top: 1px solid #484848;
+      margin-top: 12px;
+      padding-top: 12px;
+    }
+
+    h5,
+    h6 {
+      margin: 0 0 4px;
+      color: $heading-gold;
+      font-size: 1em;
+      font-weight: 600;
+    }
+
+    .trait-label {
+      color: #bbb;
+      font-size: 13px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    p + h6,
+    ul {
+      margin-top: 8px;
     }
   }
 }
