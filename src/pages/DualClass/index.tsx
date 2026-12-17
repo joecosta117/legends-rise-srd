@@ -1,6 +1,6 @@
 import "./index.scss";
 import ClassHeader from "../../components/ClassHeader";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function DualClass() {
   const dualClassText = [
@@ -441,7 +441,7 @@ function DualClass() {
         </p>
 
         {dualClassText.map(({ title, content }) => (
-          <Accordion title={title} content={content} />
+          <InfoAccordion key={title} title={title} content={content} />
         ))}
       </div>
     </div>

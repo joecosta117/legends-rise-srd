@@ -252,7 +252,7 @@ function Cleric() {
                 You focus your divine powers to nourish and support the
                 faithful.
               </p>
-              <h5>Divine Inspiration (1st-Level Feature)</h5>
+              <h5>Divine Inspiration</h5>
               <p>
                 When you target an ally with a tier 1+ battle spell, they gain 2{" "}
                 <Link
@@ -266,7 +266,7 @@ function Cleric() {
             </SubclassAccordion>
             <SubclassAccordion title="Champion" subtitle="Sacred Warrior">
               <p>You emphasize martial prowess to serve a higher purpose.</p>
-              <h5>Sacred Armaments (1st-Level Feature)</h5>
+              <h5>Sacred Armaments</h5>
               <p>
                 You are trained for battle. You gain the following benefits:
               </p>
@@ -292,7 +292,7 @@ function Cleric() {
             </SubclassAccordion>
             <SubclassAccordion title="Invoker" subtitle="Voice of Divine Wrath">
               <p>You bring down the wrath of your deity upon your foes.</p>
-              <h5>Divine Wrath (1st-Level Feature)</h5>
+              <h5>Divine Wrath</h5>
               <p>
                 When you deal damage on an{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">

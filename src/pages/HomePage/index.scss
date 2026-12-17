@@ -7,6 +7,10 @@
 .homepage-content {
   @include class-page-content();
 
+  .section__content > [data-info] {
+    max-width: none;
+  }
+
   .title {
     font-size: 3.5em;
     margin-bottom: 0;

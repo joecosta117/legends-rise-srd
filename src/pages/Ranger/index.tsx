@@ -196,7 +196,7 @@ function Ranger() {
               <p>
                 You are a stalker of the wilds, the one that even monsters fear.
               </p>
-              <h5>Stalker’s Fury (1st-Level Feature)</h5>
+              <h5>Stalker’s Fury</h5>
               <p>
                 You gain <Modifier type="f" count="1" /> to{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -210,7 +210,7 @@ function Ranger() {
                 You call upon a primordial beast spirit to assist you in your
                 hunt.
               </p>
-              <h5>Primal Beast (1st-Level Feature)</h5>
+              <h5>Primal Beast</h5>
               <p>
                 You have formed a connection with a single primal spirit (air,
                 water, or land based animal) in the shape of a beast that
@@ -260,7 +260,7 @@ function Ranger() {
                 Unlike other rangers that stalk their prey, you focus on
                 protecting others from wilderness threats.
               </p>
-              <h5>Warden Training (1st-Level Feature)</h5>
+              <h5>Warden Training</h5>
               <p>You gain the following benefits:</p>
               <ul>
                 <li>

@@ -2,6 +2,7 @@ import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { useState } from "react";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
@@ -35,7 +36,7 @@ function Consumables() {
           Potions, scrolls, talismans, and other small trinkets with limited,
           one-time magical effects are all consumables.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Buying and Selling Consumables"
           content={
             <div>

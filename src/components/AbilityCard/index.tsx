@@ -10,7 +10,7 @@ import { Link } from "react-router-dom";
 interface AbilityCardProps {
   name?: string;
   /** The card title serves as the feature's level-three heading. */
-  featureHeading?: boolean;
+  featureHeading?: true | 5;
   actType?: string;
   accordion?: boolean;
   descriptor: string;

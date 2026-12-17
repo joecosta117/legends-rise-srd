@@ -11,7 +11,7 @@ import {
 import ClassHeader from "../../components/ClassHeader";
 import Modifier from "../../components/Modifier";
 import Monster from "../../components/Monster";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 
@@ -169,8 +169,7 @@ function Summoner() {
               summons
             />
 
-            <Accordion
-              style={{ marginTop: "20px" }}
+            <InfoAccordion
               title="Minion Rules"
               content={minionRules}
             />
@@ -230,7 +229,7 @@ function Summoner() {
               subtitle="Herald of Primal Chaos"
             >
               <p>You conjure fierce elemental spirits to cause havoc.</p>
-              <h5>Elemental Alignment (1st-Level Feature)</h5>
+              <h5>Elemental Alignment</h5>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -390,7 +389,7 @@ function Summoner() {
               subtitle="Caller of the Heavenly Host"
             >
               <p>You conjure angelic warriors to fight with you.</p>
-              <h5>Celestial Alignment (1st-Level Feature)</h5>
+              <h5>Celestial Alignment</h5>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -492,7 +491,7 @@ function Summoner() {
                 You conjure mechanical entities from the realm of law to impose
                 order upon your enemies.
               </p>
-              <h5>Mechanical Alignment (1st-Level Feature)</h5>
+              <h5>Mechanical Alignment</h5>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -572,7 +571,7 @@ function Summoner() {
               <p>
                 You conjure unholy fiendish monsters to ravage your enemies.
               </p>
-              <h5>Fell Alignment (1st-Level Feature)</h5>
+              <h5>Fell Alignment</h5>
               <p>You gain the following features:</p>
               <ul>
                 <li>
@@ -666,7 +665,7 @@ function Summoner() {
                 You conjure shadowy undead from the underworld to hunt your
                 foes.
               </p>
-              <h5>Umbral Alignment (1st-Level Feature)</h5>
+              <h5>Umbral Alignment</h5>
               <p>You gain the following features:</p>
               <ul>
                 <li>

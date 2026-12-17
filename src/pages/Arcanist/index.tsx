@@ -164,8 +164,8 @@ function Arcanist() {
               <p>
                 Wizards take a studious approach in learning all forms of magic.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Studious Spell"
                 actType="Reaction"
                 descriptor="You analyze your surroundings as you unleash your magic."
@@ -192,8 +192,8 @@ function Arcanist() {
                 with magic. Some are born this way, while others achieve this
                 state through dangerous magical experiments.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Unleash Arcane"
                 actType="Maneuver"
                 descriptor="You enter an unstable state of heightened magic that leaves your physical body exposed"
@@ -248,7 +248,7 @@ function Arcanist() {
                 You specialize in casting from the frontlines of battle, using
                 magic to bolster your defenses and destruction.
               </p>
-              <h5>War Magic (1st-Level Feature)</h5>
+              <h5>War Magic</h5>
               <p>
                 While wearing mystic robes, you gain +1 to Guard. Also, when you
                 deal damage on an{" "}

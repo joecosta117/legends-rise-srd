@@ -24,7 +24,7 @@ const icons = new Map<string, LucideIcon>([
 
 interface HeaderProps {
   name?: string;
-  featureHeading?: boolean;
+  featureHeading?: true | 5;
   actType?: string;
   expanded?: boolean;
   prerequisite?: string;
@@ -51,7 +51,7 @@ export function AbilityHeader({
       <span
         className="power-header__name"
         role={featureHeading ? "heading" : undefined}
-        aria-level={featureHeading ? 3 : undefined}
+        aria-level={featureHeading === true ? 3 : featureHeading}
       >
         {title}
         {subtitle && (

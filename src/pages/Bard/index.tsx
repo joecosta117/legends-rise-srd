@@ -197,7 +197,7 @@ function Bard() {
                 and storytelling. Your performances interject thrilling heroic
                 moments, but not without the risk of danger.
               </p>
-              <h5>Plot Twist (1st-Level Feature)</h5>
+              <h5>Plot Twist</h5>
               <p>
                 You know how to change the narrative when a good story is
                 demanded. You start off each game session with an additional{" "}
@@ -218,7 +218,7 @@ function Bard() {
                 the lore of the world around you, and use it to weave grand
                 performances.
               </p>
-              <h5>Student of Lore (1st-Level Feature)</h5>
+              <h5>Student of Lore</h5>
               <AbilityCard
                 name="Lore Drop"
                 actType="Reaction"
@@ -242,7 +242,7 @@ function Bard() {
                 You find artistic inspiration from the sounds and thrill of
                 battle.
               </p>
-              <h5>Bardic Warrior (1st-Level Feature)</h5>
+              <h5>Bardic Warrior</h5>
               <p>
                 You fight in the frontlines to support your allies and
                 debilitate your foes. You gain the following benefits:

@@ -208,7 +208,7 @@ function Occultist() {
                 Through dark deals and forbidden studies you unlock unnatural
                 pathways to power best left forgotten.
               </p>
-              <h5>Dark Empowerment (1st-Level Feature)</h5>
+              <h5>Dark Empowerment</h5>
               <p>
                 When you make a roll, you can take direct damage equal to your
                 proficiency bonus to gain{" "}
@@ -226,7 +226,7 @@ function Occultist() {
                 You have bound a dark spirit to serve you, and can empower it in
                 battle.
               </p>
-              <h5>Binder’s Familiar (1st-Level Feature)</h5>
+              <h5>Binder’s Familiar</h5>
               <p>
                 You gain the familiar theme talent, but your familiar is either
                 an aberration, fiend, or undead. You also gain the following
@@ -280,7 +280,7 @@ function Occultist() {
                 Unlike other occultists, you prefer to cast dark magic alongside
                 your weapons.
               </p>
-              <h5>Curseblade Training (1st-Level Feature)</h5>
+              <h5>Curseblade Training</h5>
               <p>You gain the following benefits:</p>
               <ul>
                 <li>

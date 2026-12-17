@@ -7,3 +7,6 @@
 .summoner-content {
   @include class-page-content();
 }
+.summoner-content [data-info] {
+  margin-top: 20px;
+}

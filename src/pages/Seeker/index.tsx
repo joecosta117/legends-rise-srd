@@ -184,7 +184,7 @@ function Seeker() {
                 You protect the balance between your world and other realms, and
                 harness your inner essence to defend others.
               </p>
-              <h5>Ally Deflection (1st-Level Feature)</h5>
+              <h5>Ally Deflection</h5>
               <p>
                 Your mystic deflection ability gains the following trigger: "You
                 see an attack roll made against an ally within 1 zone." When
@@ -197,8 +197,8 @@ function Seeker() {
                 You have dedicated your life to mastering the spiritual arts,
                 and have unlocked esoteric methods of channeling your essence.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Manipulate Essence"
                 actType="Maneuver"
                 descriptor="You focus your inner essence on a target, aiding or disrupting their spiritual balance."
@@ -230,9 +230,8 @@ function Seeker() {
                 You have learned to harness your essence to manifest spiritual
                 echoes of yourself.
               </p>
-              <h5>1st-Level Feature</h5>
-
               <AbilityCard
+                featureHeading={5}
                 name="Spirit Echo"
                 actType="Action"
                 descriptor="You leave behind an afterimage of yourself that you lashes out at your enemies."

@@ -190,7 +190,7 @@ function Commander() {
 
             <SubclassAccordion title="Inspirer" subtitle="Beacon of Courage">
               <p>You motivate your allies to victory.</p>
-              <h5>Uplifting Presence (1st-Level Feature)</h5>
+              <h5>Uplifting Presence</h5>
               <p>
                 You and allies within your zone that make a roll with{" "}
                 <Modifier type="f" />
@@ -205,7 +205,7 @@ function Commander() {
                 You focus on clever tactics and battle stratagems to befuddle
                 your foes.
               </p>
-              <h5>Tactical Attack (1st-Level Feature)</h5>
+              <h5>Tactical Attack</h5>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -217,7 +217,7 @@ function Commander() {
             </SubclassAccordion>
             <SubclassAccordion title="Warlord" subtitle="Harbinger of Dread">
               <p>Your presence causes dread among your foes.</p>
-              <h5>Fearful Presence (1st-Level Feature)</h5>
+              <h5>Fearful Presence</h5>
               <p>
                 Enemies that make a roll with <Modifier type="mf" /> in your
                 zone increase the number of <Modifier type="mf" /> by 1.{" "}

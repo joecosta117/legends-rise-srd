@@ -272,8 +272,8 @@ function Swordmage() {
               <p>
                 You manipulate chaotic magic from your weapon to wreak havoc.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Destructive Enspell"
                 actType="Reaction"
                 descriptor="Chaotic magic lashes out from your weapon toward a foe."
@@ -290,7 +290,7 @@ function Swordmage() {
                 abjuration magic through your weapon.
               </p>
               <AbilityCard
-                featureHeading
+                featureHeading={5}
                 name="Aegis Shield"
                 actType="Reaction"
                 descriptor="You impose a magical shield to deflect incoming harm against a friend."
@@ -320,7 +320,7 @@ function Swordmage() {
                 rogue spellcasters and other supernatural threats.
               </p>
               <AbilityCard
-                featureHeading
+                featureHeading={5}
                 name="Dimensional Interrupt"
                 actType="Reaction"
                 descriptor="As you spot an enemy spellcaster using magic, you teleport to disrupt them."

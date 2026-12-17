@@ -2,6 +2,7 @@ import "./index.scss";
 import { CombatAbilityCard as AbilityCard } from "../../components/AbilityCard";
 import { useState, useRef, useLayoutEffect } from "react";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import { getHash, removeHash } from "../../utils/getPath";
@@ -412,7 +413,7 @@ function CombatActs() {
           You also have <b>one reaction per round</b>.
         </p>
 
-        <Accordion
+        <InfoAccordion
           title="Types of Basic Abilities"
           content={
             <div>

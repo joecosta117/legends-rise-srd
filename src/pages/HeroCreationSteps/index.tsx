@@ -1,5 +1,5 @@
 import "./index.scss";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 // import Modifier from "../../components/Modifier";
 import { useNavigate, Link } from "react-router-dom";
 
@@ -341,7 +341,7 @@ function HeroCreationSteps() {
           this experience to add their proficiency bonus on their skill roll to
           track a dragon in the forest.
         </p>
-        <Accordion title="Creating Your Experiences" content={backgroundInfo} />
+        <InfoAccordion title="Creating Your Experiences" content={backgroundInfo} />
         <button
           style={{ marginBottom: "16px" }}
           className="link-button"

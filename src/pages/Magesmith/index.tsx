@@ -184,8 +184,8 @@ function Magesmith() {
                 You create arcane machines that blast your foes or protect your
                 allies.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Arcane Turret"
                 actType="Action"
                 descriptor="You quickly assemble a magical cannon that scurries away and becomes activated."
@@ -249,7 +249,7 @@ function Magesmith() {
                 You have created a magical suit of armor that encases your body
                 in premier protection.{" "}
               </p>
-              <h5>Mech Suit (1st-Level Feature)</h5>
+              <h5>Mech Suit</h5>
               <p>
                 You design a mech suit that only you can wear, which takes an
                 action to equip on or off. Choose the type of suit you’ve
@@ -316,8 +316,8 @@ function Magesmith() {
                 You have studied the magic of runes, and have learned to apply
                 arcane runes to armor of allies and enemies.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Etch Rune"
                 actType="Action"
                 descriptor="You trace the outline of a rune in the air, which then appears on an ally or foe."

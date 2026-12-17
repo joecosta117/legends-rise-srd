@@ -191,7 +191,7 @@ function Vessel() {
                 faerie curse, you can transform into a terrifying animal hybrid
                 monster.
               </p>
-              <h5>Strength of the Hunter (1st-Level Feature)</h5>
+              <h5>Strength of the Hunter</h5>
               <p>
                 While in your monstrous form, your natural melee weapon damage
                 increases to 4 and you gain one of the following depending on
@@ -221,7 +221,7 @@ function Vessel() {
                 Either from a draconic gift, affinity to the elemental realms,
                 or giant heritage, you can transform into a destructive monster.
               </p>
-              <h5>Chosen Calamity (1st-Level Feature)</h5>
+              <h5>Chosen Calamity</h5>
               <p>
                 Choose blizzard, inferno, plague, or storm. You gain the
                 following benefit depending on your choice:
@@ -283,7 +283,7 @@ function Vessel() {
                 Either from a heavenly blessing, demonic possession, or divine
                 heritage, you can transform into an angelic or demonic monster.
               </p>
-              <h5>Divine Type (1st-Level Feature)</h5>
+              <h5>Divine Type</h5>
               <p>
                 Choose angel or demon. While in your monstrous form, you gain
                 the following benefit depending on your choice:
@@ -309,7 +309,7 @@ function Vessel() {
                 Either from a necrotic curse, vampiric blood, or pact with a
                 lich, you can transform into an undead monster.
               </p>
-              <h5>Drain Life (1st-Level Feature)</h5>
+              <h5>Drain Life</h5>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">

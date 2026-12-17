@@ -2,6 +2,7 @@ import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { useState } from "react";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
@@ -1515,7 +1516,7 @@ function Relics() {
           magical effects are all relics. You must align yourself to a relics
           before you can properly use it.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Rules on Relics"
           content={
             <div>
@@ -1555,7 +1556,7 @@ function Relics() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Buying and Selling Relics"
           content={
             <div>

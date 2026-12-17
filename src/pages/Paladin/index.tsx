@@ -175,8 +175,8 @@ function Paladin() {
 
             <SubclassAccordion title="Guardian" subtitle="Divine Protector">
               <p>You have sworn to protect others from harm.</p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Divine Shield"
                 actType="Reaction"
                 descriptor="You ward an ally with your divine powers."
@@ -195,8 +195,8 @@ function Paladin() {
                 You are empowered by an oath to destroy your sworn enemies or
                 foes of your god.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Oath of Vengeance"
                 actType="Maneuver"
                 descriptor="You declare a foe the target of your divine wrath."
@@ -220,8 +220,8 @@ function Paladin() {
             </SubclassAccordion>
             <SubclassAccordion title="Censor" subtitle="Judge of the Unworthy">
               <p>You have sworn to carry out judgement against the unworthy.</p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Gaze of Judgement"
                 actType="Reaction"
                 descriptor="Your eyes radiate divine condemnation."

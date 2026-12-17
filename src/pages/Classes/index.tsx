@@ -2,6 +2,7 @@ import "./index.scss";
 import { Link, useNavigate } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
 import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function Classes() {
   const navigate = useNavigate();
@@ -26,7 +27,7 @@ function Classes() {
           class, and then choose the guardian subclass to focus on protecting
           their friends.
         </p>
-        <Accordion
+        <InfoAccordion
           title="All Classes"
           content={
             <ul style={{ marginTop: "0" }}>
@@ -251,7 +252,7 @@ function Classes() {
             </div>
           }
         /> */}
-        <Accordion
+        <InfoAccordion
           title="Leveling Up"
           content={
             <div>

@@ -1,6 +1,6 @@
 import "./index.scss";
 import { Link } from "react-router-dom";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import ToolTip from "../../components/ToolTip";
 
 function EncounterDesign() {
@@ -140,7 +140,7 @@ function EncounterDesign() {
               </span>
             </li>
           </ul>
-          <Accordion
+          <InfoAccordion
             title="Minion Rules"
             content={
               <div>
@@ -227,7 +227,7 @@ function EncounterDesign() {
           half damage even on a failure. Boss monsters are meant to be a hard
           encounter for a group of heroes.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Bosses for Different Sized Parties"
           content={
             <div>
@@ -359,7 +359,7 @@ function EncounterDesign() {
           Below are several objective types you can use to keep combat fresh and
           meaningful:
         </p>
-        <Accordion
+        <InfoAccordion
           title="Defeat All Enemies"
           content={
             <div>
@@ -373,7 +373,7 @@ function EncounterDesign() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Reduce Their Numbers"
           content={
             <div>
@@ -390,7 +390,7 @@ function EncounterDesign() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Defeat a Specific Foe"
           content={
             <div>
@@ -406,7 +406,7 @@ function EncounterDesign() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Retrieve Something"
           content={
             <div>
@@ -421,7 +421,7 @@ function EncounterDesign() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Destroy or Stop Something"
           content={
             <div>
@@ -437,7 +437,7 @@ function EncounterDesign() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Protect or Save Something"
           content={
             <div>
@@ -455,7 +455,7 @@ function EncounterDesign() {
             </div>
           }
         />
-        <Accordion
+        <InfoAccordion
           title="Hold Them Off"
           content={
             <div>

@@ -200,7 +200,7 @@ function Druid() {
               subtitle="Master of the Elements"
             >
               <p>You are one with the elemental realms.</p>
-              <h5>Elemental Attunement (1st-Level Feature)</h5>
+              <h5>Elemental Attunement</h5>
               <p>
                 Attune to an elemental realm. You gain a utility benefit
                 depending on the chosen realm, and when you deal damage of the
@@ -285,8 +285,8 @@ function Druid() {
             </SubclassAccordion>
             <SubclassAccordion title="Shaman" subtitle="Caller of Wild Spirits">
               <p>You call upon animal spirits to aid you.</p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Call Spirit Animal"
                 actType="Action"
                 descriptor="You summon a primal spirit: the sturdy bear, wise owl, and hungry wolf."
@@ -354,8 +354,8 @@ function Druid() {
                 You worship the primal spirits, and call upon them to transform
                 into a terrifying beast.
               </p>
-              <h5>1st-Level Feature</h5>
               <AbilityCard
+                featureHeading={5}
                 name="Primal Form"
                 actType="Maneuver"
                 descriptor="You transform into a powerful animal."

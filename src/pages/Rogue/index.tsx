@@ -163,7 +163,7 @@ function Rogue() {
 
             <SubclassAccordion title="Shadow" subtitle="Walker in Darkness">
               <p>You have a magical affinity with darkness.</p>
-              <h5>Umbral Techniques (1st-Level Feature)</h5>
+              <h5>Umbral Techniques</h5>
               <p>
                 You gain <ToolTip preset="night" />, and you gain the following
                 ability:
@@ -204,7 +204,7 @@ function Rogue() {
                 You intently study your environment and foes, and can use any
                 minor detail to your advantage.
               </p>
-              <h5>Eye for Detail (1st-Level Feature)</h5>
+              <h5>Eye for Detail</h5>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#study">
@@ -221,7 +221,7 @@ function Rogue() {
             </SubclassAccordion>
             <SubclassAccordion title="Swashbuckler" subtitle="Daring Duelist">
               <p>You fight with bravado and panache.</p>
-              <h5>Panache (1st-Level Feature)</h5>
+              <h5>Panache</h5>
               <p>
                 Your stylish moves build your confidence. When you{" "}
                 <Link

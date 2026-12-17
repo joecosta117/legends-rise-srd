@@ -1,6 +1,6 @@
 import "./index.scss";
 import ScrollableTable from "../../components/ScrollableTable";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 function GMGuidance() {
   return (
@@ -180,7 +180,7 @@ function GMGuidance() {
           personal connections, lay the groundwork for future villains, and let
           players discover who their characters are.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Tier 1 Adventure Ideas"
           content={
             <div>
@@ -243,7 +243,7 @@ function GMGuidance() {
           enemies with complex goals. The world is watching, and the choices the
           heroes make can reshape entire nations.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Tier 2 Adventure Ideas"
           content={
             <div>
@@ -308,7 +308,7 @@ function GMGuidance() {
           sun. Every choice carries massive weight, and every victory reshapes
           the fate of existence.
         </p>
-        <Accordion
+        <InfoAccordion
           title="Tier 3 Adventure Ideas"
           content={
             <div>

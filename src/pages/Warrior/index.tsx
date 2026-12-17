@@ -168,7 +168,7 @@ function Warrior() {
                 You focus your fighting tactics on pure offense, hoping to
                 finish off foes as quickly as possible.
               </p>
-              <h5>Super Critical (1st-Level Feature)</h5>
+              <h5>Super Critical</h5>
               <p>
                 When you{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
@@ -186,7 +186,7 @@ function Warrior() {
             </SubclassAccordion>
             <SubclassAccordion title="Juggernaut" subtitle="Unstoppable Force">
               <p>You are a nearly invincible force on the battlefield.</p>
-              <h5>Unstoppable (1st-Level Feature)</h5>
+              <h5>Unstoppable</h5>
               <p>
                 You gain <Modifier type="f" count="1" /> to{" "}
                 <Link className="internal-link" to="/rules/combat#overcome">
@@ -200,7 +200,7 @@ function Warrior() {
               subtitle="Peerless Combatant"
             >
               <p>You use well practiced maneuvers to throw off your foes.</p>
-              <h5>Extraordinary Technique (1st-Level Feature)</h5>
+              <h5>Extraordinary Technique</h5>
               <p>
                 When you get a success on a{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">

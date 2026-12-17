@@ -1,7 +1,7 @@
 import "./index.scss";
 import RulesHeader from "../../components/RulesHeader";
 import Modifier from "../../components/Modifier";
-import Accordion from "../../components/Accordion";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import useScrollToHash from "../../utils/useScrollToHash";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
@@ -525,7 +525,7 @@ function CombatRules() {
             </span>
           </li>
         </ul>
-        <Accordion
+        <InfoAccordion
           title="Damage Types in Detail"
           content={
             <div>

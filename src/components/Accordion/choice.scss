@@ -1,6 +1,6 @@
 @use "../../styles/variables/colors";
 
-.power-frame:is([data-talent], [data-subclass]) {
+.power-frame:is([data-talent], [data-subclass], [data-info]) {
   width: 100%;
 
   > :is(h3, h4) {
