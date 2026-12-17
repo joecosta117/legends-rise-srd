@@ -392,7 +392,7 @@ function Monsters() {
           </div>
         </div>
 
-        <div className="monsters-content__monster-section">
+        <div className="bestiary-list">
           <div className="sorters">
             <button
               className="button button--tertiary"
@@ -462,7 +462,7 @@ function Monsters() {
                   title={name}
                   content={
                     <div>
-                      <p className="monsters-content__description">
+                      <p className="bestiary__description">
                         {description}
                       </p>
                       <p className="monsters-content__tactics">{tactics}</p>

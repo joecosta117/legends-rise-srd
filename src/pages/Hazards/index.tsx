@@ -216,7 +216,7 @@ function Hazards() {
           </div>
         </div>
 
-        <div className="monsters-content__monster-section">
+        <div className="bestiary-list">
           <div className="sorters">
             <button
               className="button button--tertiary"
@@ -284,7 +284,7 @@ function Hazards() {
                   title={name}
                   content={
                     <div>
-                      <p className="monsters-content__description">
+                      <p className="bestiary__description">
                         {description}
                       </p>
                       {cloneElement(statBlock, {

@@ -6,13 +6,4 @@
 
 .hazards-content {
   @include class-page-content();
-
-  &__description {
-    font-style: italic;
-  }
-
-  &__monster-section {
-    display: grid;
-    justify-content: center;
-  }
 }
