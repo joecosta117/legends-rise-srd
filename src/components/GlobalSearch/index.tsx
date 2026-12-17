@@ -25,66 +25,155 @@ import type { SearchCategory, SearchResult } from "../../search/model";
 import "./index.scss";
 
 const categories = {
-  ancestry: { label: "Ancestries", singular: "Ancestry", Icon: Dna },
-  spell: { label: "Battle Spells", singular: "Battle Spell", Icon: Sparkles },
-  class: { label: "Classes", singular: "Class", Icon: Shield },
-  subclass: { label: "Subclasses", singular: "Subclass", Icon: ShieldCheck },
+  ancestry: {
+    group: "Hero Options",
+    label: "Ancestries",
+    singular: "Ancestry",
+    Icon: Dna,
+  },
+  ancestryTrait: {
+    group: "Hero Options",
+    label: "Ancestry Traits",
+    singular: "Ancestry Trait",
+    Icon: Dna,
+  },
+  class: {
+    group: "Hero Options",
+    label: "Classes",
+    singular: "Class",
+    Icon: Shield,
+  },
+  subclass: {
+    group: "Hero Options",
+    label: "Subclasses",
+    singular: "Subclass",
+    Icon: ShieldCheck,
+  },
   classFeature: {
+    group: "Hero Options",
     label: "Class Features",
     singular: "Class Feature",
     Icon: Swords,
   },
   classTalent: {
+    group: "Hero Options",
     label: "Class Talents",
     singular: "Class Talent",
     Icon: Award,
   },
-  ancestryTrait: {
-    label: "Ancestry Traits",
-    singular: "Ancestry Trait",
-    Icon: Dna,
+  archetype: {
+    group: "Hero Options",
+    label: "Archetypes",
+    singular: "Archetype",
+    Icon: ShieldCheck,
   },
-  style: { label: "Fighting Styles", singular: "Fighting Style", Icon: Swords },
-  technique: { label: "Techniques", singular: "Technique", Icon: Swords },
-  archetype: { label: "Archetypes", singular: "Archetype", Icon: ShieldCheck },
   archetypeFeature: {
+    group: "Hero Options",
     label: "Archetype Features",
     singular: "Archetype Feature",
     Icon: Award,
   },
   themeTalent: {
+    group: "Hero Options",
     label: "Theme Talents",
     singular: "Theme Talent",
     Icon: Award,
   },
+  style: {
+    group: "Combat and Magic",
+    label: "Fighting Styles",
+    singular: "Fighting Style",
+    Icon: Swords,
+  },
+  technique: {
+    group: "Combat and Magic",
+    label: "Techniques",
+    singular: "Technique",
+    Icon: Swords,
+  },
   tradition: {
+    group: "Combat and Magic",
     label: "Magic Traditions",
     singular: "Magic Tradition",
     Icon: Sparkles,
   },
-  ritual: { label: "Rituals", singular: "Ritual", Icon: Sparkles },
-  equipment: { label: "Equipment", singular: "Equipment", Icon: Backpack },
+  spell: {
+    group: "Combat and Magic",
+    label: "Battle Spells",
+    singular: "Battle Spell",
+    Icon: Sparkles,
+  },
+  ritual: {
+    group: "Combat and Magic",
+    label: "Rituals",
+    singular: "Ritual",
+    Icon: Sparkles,
+  },
+  equipment: {
+    group: "Equipment",
+    label: "Equipment",
+    singular: "Equipment",
+    Icon: Backpack,
+  },
   property: {
+    group: "Equipment",
     label: "Equipment Properties",
     singular: "Equipment Property",
     Icon: Swords,
   },
-  magicItem: { label: "Magic Items", singular: "Magic Item", Icon: Gem },
-  hazard: { label: "Hazards", singular: "Hazard", Icon: TriangleAlert },
-  rule: { label: "Rules", singular: "Rule", Icon: BookOpen },
-  condition: { label: "Conditions", singular: "Condition", Icon: Activity },
-  keyword: { label: "Keywords", singular: "Keyword", Icon: Tags },
+  magicItem: {
+    group: "Equipment",
+    label: "Magic Items",
+    singular: "Magic Item",
+    Icon: Gem,
+  },
+  rule: {
+    group: "Rules and Reference",
+    label: "Rules",
+    singular: "Rule",
+    Icon: BookOpen,
+  },
+  condition: {
+    group: "Rules and Reference",
+    label: "Conditions",
+    singular: "Condition",
+    Icon: Activity,
+  },
   generalAction: {
+    group: "Rules and Reference",
     label: "General Actions",
     singular: "General Action",
     Icon: Swords,
   },
-  gmRule: { label: "GM Rules", singular: "GM Rule", Icon: ScrollText },
-  monster: { label: "Monsters", singular: "Monster", Icon: PawPrint },
+  keyword: {
+    group: "Rules and Reference",
+    label: "Keywords",
+    singular: "Keyword",
+    Icon: Tags,
+  },
+  gmRule: {
+    group: "Game Master",
+    label: "GM Rules",
+    singular: "GM Rule",
+    Icon: ScrollText,
+  },
+  monster: {
+    group: "Game Master",
+    label: "Monsters",
+    singular: "Monster",
+    Icon: PawPrint,
+  },
+  hazard: {
+    group: "Game Master",
+    label: "Hazards",
+    singular: "Hazard",
+    Icon: TriangleAlert,
+  },
 } satisfies Record<
   SearchCategory,
-  { label: string; singular: string; Icon: typeof Dna }
+  { group: string; label: string; singular: string; Icon: typeof Dna }
 >;
+const categoryKeys = Object.keys(categories) as SearchCategory[];
 const limit = 40;
 
 // Only literal letters and digits enter the pattern. React escapes every text node.
@@ -108,14 +197,8 @@ function Result({ entry, pattern }: { entry: SearchResult; pattern?: RegExp }) {
         index % 2 ? <mark key={index}>{part}</mark> : part,
       );
   }
-  let summary =
+  const summary =
     entry.excerpt || entry.description || entry.mechanics?.slice(0, 240) || "";
-  // Keep a rules match near the start of the existing ellipsized line.
-  if (entry.excerpt && pattern) {
-    const offset = summary.search(pattern);
-    if (offset > 26)
-      summary = "…" + summary.slice(summary.lastIndexOf(" ", offset - 14) + 1);
-  }
   const { Icon, singular } = categories[entry.category];
   const context = [
     entry.subclass ? "Subclass Feature" : (entry.kind ?? singular),
@@ -309,7 +392,12 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
             selected={category ? categories[category].label : "All Categories"}
             items={[
               { label: "All Categories", onClick: () => filter() },
-              ...(Object.keys(categories) as SearchCategory[]).map((key) => ({
+              ...categoryKeys.map((key, i) => ({
+                heading:
+                  categories[key].group !==
+                  categories[categoryKeys[i - 1]]?.group
+                    ? categories[key].group
+                    : undefined,
                 label: categories[key].label,
                 onClick: () => filter(key),
               })),

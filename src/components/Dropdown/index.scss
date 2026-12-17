@@ -33,6 +33,14 @@
     background: #363636;
   }
 
+  &-heading {
+    padding: 7px 10px;
+    background: #242424;
+    color: $heading-gold;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
   &-item {
     display: block;
     width: 100%;

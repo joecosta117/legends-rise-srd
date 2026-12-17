@@ -276,7 +276,40 @@ assert.ok(dragons.indexOf("Flame Drake") < dragons.indexOf("Chimera"));
 assert.equal(search("dragon", "spell")[0].name, "Dragon Transformation");
 assert.ok(search("magical range", "spell").some((x) => x.name === "Gust"));
 
+for (const name of [
+  "Death",
+  "Teleportation",
+  "Darkness",
+  "Regeneration",
+  "Leveling Up",
+  "Artillery",
+]) {
+  const pair = search(name).slice(0, 2);
+  assert.deepEqual(
+    pair.map((entry) => entry.name),
+    [name, name],
+  );
+  assert.notEqual(pair[0].href, pair[1].href);
+  assert.notEqual(pair[0].parent, pair[1].parent);
+}
+
 const gust = search("gust")[0];
+const excerptSearch = createSearch([
+  {
+    ...gust,
+    description: "",
+    mechanics:
+      "Spend a recovery.\nYou may move first. You gain fortune on this roll.\nYou can spend a recovery to heal.",
+  },
+]);
+assert.equal(
+  excerptSearch("fortune")[0].excerpt,
+  "You gain fortune on this roll.",
+);
+assert.equal(
+  excerptSearch("recovery to heal")[0].excerpt,
+  "You can spend a recovery to heal.",
+);
 const duplicate = { ...gust, id: "other", href: "/other#gust" };
 const alias = {
   ...gust,

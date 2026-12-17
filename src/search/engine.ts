@@ -6,6 +6,17 @@ import {
   type SearchResult,
 } from "./model.ts";
 
+// Keep the match visible in the single-line preview. Prefer a nearby
+// sentence start, otherwise keep a few words of context and signal omission.
+function preview(line: string, offset: number) {
+  if (offset < 0) return line;
+  const before = line.slice(0, offset);
+  const start = before.search(/(?<=[.!?])\s+[^.!?]*$/);
+  if (start >= 0 && offset - start <= 26) return line.slice(start).trimStart();
+  if (offset <= 26) return line;
+  return "…" + line.slice(before.lastIndexOf(" ", offset - 14) + 1);
+}
+
 export function createSearch(entries: SearchEntry[]) {
   const rows = entries.map((entry) => ({
     entry,
@@ -119,16 +130,35 @@ export function createSearch(entries: SearchEntry[]) {
       .map(({ entry, rank, ruleTerm }) => {
         // Explain hidden matches in the existing one-line summary.
         if (ruleTerm) {
-          const excerpt = entry.mechanics
-            ?.split("\n")
-            .find((line) => normalize(line).split(" ").includes(ruleTerm));
-          return { ...entry, excerpt };
+          const lines = entry.mechanics?.split("\n") ?? [];
+          // Normalized terms contain only letters and digits.
+          const phrase =
+            terms.length > 1 &&
+            lines.find((line) =>
+              (" " + normalize(line) + " ").includes(" " + query + " "),
+            );
+          const line =
+            phrase ||
+            lines.find((line) => normalize(line).split(" ").includes(ruleTerm));
+          if (line) {
+            const match = phrase ? terms.join("[^\\p{L}\\p{N}]+") : ruleTerm;
+            const offset = line.search(
+              new RegExp(
+                "(?<![\\p{L}\\p{N}])" + match + "(?![\\p{L}\\p{N}])",
+                "iu",
+              ),
+            );
+            return { ...entry, excerpt: preview(line, offset) };
+          }
         }
         if (rank === 3 && entry.traits) {
-          const excerpt = entry.traits.find((trait) =>
-            terms.some((term) => normalize(trait).includes(term)),
+          const trait = entry.traits.find((text) =>
+            terms.some((term) => normalize(text).includes(term)),
           );
-          return { ...entry, excerpt };
+          if (trait) {
+            const offset = trait.search(new RegExp(terms.join("|"), "iu"));
+            return { ...entry, excerpt: preview(trait, offset) };
+          }
         }
         return entry;
       });
