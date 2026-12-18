@@ -1,0 +1,1 @@
+import{u as a,r as s}from"./index-bPBY2y5j.js";function i(){const{hash:o,key:t}=a(),e=o.slice(1).toLowerCase();return s.useEffect(()=>{if(!e)return;const n=requestAnimationFrame(()=>{var r;return(r=document.getElementById(e))==null?void 0:r.scrollIntoView()});return()=>cancelAnimationFrame(n)},[e,t]),{target:e,key:t}}export{i as u};

@@ -1,1 +1,0 @@
-import{j as o}from"./index-DlkeTOB1.js";import{S as s}from"./SectionNav-DU0ALEV0.js";function n(){return o.jsx(s,{label:"Equipment",links:[["/armor","Armor"],["/consumables","Consumables"],["/mounts","Mounts"],["/other-goods","Other Goods"],["/relics","Relics"],["/weapons","Weapons"]]})}export{n as E};

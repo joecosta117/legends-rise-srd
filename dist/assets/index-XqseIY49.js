@@ -1,0 +1,1 @@
+import{j as e}from"./index-bPBY2y5j.js";function s({id:r,label:a,className:l,children:o}){return e.jsx("div",{className:l?`table-scroll ${l}`:"table-scroll",id:r,role:"region","aria-label":a,tabIndex:0,children:e.jsx("table",{children:o})})}export{s as S};

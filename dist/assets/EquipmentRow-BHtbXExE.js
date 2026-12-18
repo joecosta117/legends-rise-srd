@@ -1,1 +1,0 @@
-import{j as r}from"./index-DlkeTOB1.js";import{c as o}from"./contentId-C77FMChm.js";function e({name:t,children:i}){return r.jsxs("tr",{id:o("item",t),children:[r.jsx("td",{children:t}),i]})}export{e as E};
