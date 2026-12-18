@@ -196,14 +196,10 @@ const HumanoidMonsters = [
       <span>
         Berserkers prefer to get close to the heroes. On each turn, a berserker
         uses{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>{" "}
-        or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>{" "}
-        as a maneuver, then use{" "}
+        </Link>
+        , then use{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
@@ -250,12 +246,8 @@ const HumanoidMonsters = [
       <span>
         Knights prefer to stay near their allies so they can use knightly
         punishment. On each turn, a knight uses{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>{" "}
-        or{" "}
-        <Link className="internal-link" to="/combat-abilities#defend">
-          defend
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
         </Link>{" "}
         as a maneuver, then{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
@@ -312,11 +304,8 @@ const HumanoidMonsters = [
       "Mages have learned the basics of arcane magic to use against their foes.",
     tactics: (
       <span>
-        Mages prefer to fight from afar. On each turn, a mage uses{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then arcane bolt or arcane burst if available.
+        Mages prefer to fight from afar. On each turn, a mage uses arcane bolt
+        or arcane burst if available.
       </span>
     ),
     statBlock: (
@@ -429,11 +418,7 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Hunters prefer to fight from afar. On each turn, at range, a hunter uses
-        mark foe or{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        if they already used mark foe, then attacks with{" "}
+        mark foe then attacks with{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
@@ -787,8 +772,7 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Grunts work together to take down one or two foes and follow orders from
-        whoever is in charge. On each turn, they can strike or use a maneuver to
-        move, overpower, or taunt.
+        whoever is in charge.
       </span>
     ),
     statBlock: (
@@ -930,11 +914,7 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Elementalists prefer to fight from afar. On each turn, an elementalist
-        uses{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then elemental ray or elemental burst if available.
+        uses elemental ray or elemental burst if available.
       </span>
     ),
     statBlock: (
@@ -999,8 +979,8 @@ const HumanoidMonsters = [
           strike
         </Link>
         , then uses{" "}
-        <Link className="internal-link" to="/combat-abilities#defend">
-          defend
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
         </Link>{" "}
         or shake it off.
       </span>
@@ -1251,10 +1231,6 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Archers prefer to fight from afar. On each turn, an archer uses{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
@@ -1297,12 +1273,9 @@ const HumanoidMonsters = [
     description: "Master mages are advanced spellcasters of the arcane arts.",
     tactics: (
       <span>
-        Master mages prefer to fight from afar. On each turn, a master mage uses{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then arcane bolt or arcane burst if available. They prefer to use magic
-        wall to protect themselves from harm or split heroes up.
+        Master mages prefer to fight from afar. On each turn, a master mage uses
+        arcane bolt or arcane burst if available. They prefer to use magic wall
+        to protect themselves from harm or split heroes up.
       </span>
     ),
     statBlock: (
@@ -1936,8 +1909,8 @@ const HumanoidMonsters = [
       <span>
         Grand knights prefer to stay near their allies so they can use knightly
         punishment. On each turn, a grand knight uses knightly challenge or{" "}
-        <Link className="internal-link" to="/combat-abilities#defend">
-          defend
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
         </Link>{" "}
         as a maneuver, then{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
@@ -2012,14 +1985,10 @@ const HumanoidMonsters = [
       <span>
         Undying berserkers prefer to get close to the heroes. On each turn, an
         undying berserker uses{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>{" "}
-        or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>{" "}
-        as a maneuver, then{" "}
+        </Link>
+        , then{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>
@@ -2088,10 +2057,6 @@ const HumanoidMonsters = [
       <span>
         Sharpshooters prefer to fight from afar. On each turn, a sharpshooter
         uses{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then{" "}
         <Link className="internal-link" to="/combat-abilities#strike">
           strike
         </Link>{" "}
@@ -2112,17 +2077,6 @@ const HumanoidMonsters = [
         role="Artillery"
         basicMelee="6 physical"
         basicRanged="6 physical (3 zones)"
-        traits={[
-          {
-            name: "Expert Aim",
-            description: (
-              <span>
-                When the sharpshooter uses aim, the bonus increases to{" "}
-                <Modifier type="f" count="2" />.
-              </span>
-            ),
-          },
-        ]}
         actions={[
           {
             // basic: false,
@@ -2131,6 +2085,21 @@ const HumanoidMonsters = [
             target: <span>1d4 creatures in 1 zone within 3 zones</span>,
             defense: "Guard",
             damage: "4 physical damage",
+          },
+        ]}
+        maneuvers={[
+          {
+            // basic: false,
+            name: "Sniper's Aim",
+            effect: (
+              <span>
+                Sharpshooter gains <Modifier type="f" count="1" /> on their next{" "}
+                <Link className="internal-link" to="/combat-abilities#strike">
+                  strike
+                </Link>{" "}
+                with a ranged weapon this turn.
+              </span>
+            ),
           },
         ]}
       />
@@ -2232,13 +2201,9 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Legendary mages prefer to fight from afar. On each turn, a legendary
-        mage uses{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then arcane bolt or arcane burst if available. They prefer to use magic
-        wall to protect themselves from harm or split heroes up. If heroes get
-        too close, the legendary mage will use dimensional jaunt.
+        mage uses arcane bolt or arcane burst if available. They prefer to use
+        magic wall to protect themselves from harm or split heroes up. If heroes
+        get too close, the legendary mage will use dimensional jaunt.
       </span>
     ),
     statBlock: (

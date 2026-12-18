@@ -203,10 +203,6 @@ const UndeadMonsters = [
         <Link className="internal-link" to="/combat-abilities#hinder">
           hinder
         </Link>{" "}
-        or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>{" "}
         as a maneuver.
       </span>
     ),
@@ -364,12 +360,8 @@ const UndeadMonsters = [
       <span>
         Doomskulls prefer to stay far away from heroes. On its turn, the
         doomskull will use necrotic blast on a group of heroes whenever
-        possible. Otherwise, the doomskull will{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use doom ray. If the doomskull is near death, it will fly to the
-        nearest heroes for death burst.
+        possible. Otherwise, the doomskull will use doom ray. If the doomskull
+        is near death, it will fly to the nearest heroes for death burst.
       </span>
     ),
     statBlock: (
@@ -566,12 +558,8 @@ const UndeadMonsters = [
           strike
         </Link>{" "}
         nearby heroes and{" "}
-        <Link className="internal-link" to="/combat-abilities#defend">
-          defend
-        </Link>{" "}
-        or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
         </Link>{" "}
         as their maneuver.
       </span>
@@ -1165,12 +1153,9 @@ const UndeadMonsters = [
       "Once living creatures, vampire cabalists are vampires that have learned dark magic to manipulate their prey.",
     tactics: (
       <span>
-        Vampire cabalists prefer to fight from afar, using{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then taint blood or vampiric domination if available. If heroes get too
-        close, then the vampire cabalist uses bite before trying to escape.
+        Vampire cabalists prefer to fight from afar, using taint blood or
+        vampiric domination if available. If heroes get too close, then the
+        vampire cabalist uses bite before trying to escape.
       </span>
     ),
     statBlock: (
@@ -2018,19 +2003,7 @@ const UndeadMonsters = [
       <span>
         Death knights prefer to fight up close to heroes to get them within
         their warrior's aura. Each turn, the death knight uses death blade or
-        necrotic wave if available. For maneuvers, the death knight uses{" "}
-        <Link className="internal-link" to="/combat-abilities#defend">
-          defend
-        </Link>
-        ,{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>
-        , or{" "}
-        <Link className="internal-link" to="/combat-abilities#overpower">
-          overpower
-        </Link>
-        .
+        necrotic wave if available.
       </span>
     ),
     statBlock: (

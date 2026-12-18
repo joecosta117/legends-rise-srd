@@ -3,7 +3,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
@@ -74,7 +77,9 @@ function Rogue() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -114,7 +119,9 @@ function Rogue() {
               }
             />
 
-            <FeatureHeading as="h3" className="header">Cunning Strike</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Cunning Strike
+            </FeatureHeading>
             <p>
               You know how to best hurt an off-guard foe. When you{" "}
               <Link className="internal-link" to="/combat-abilities#strike">
@@ -150,7 +157,9 @@ function Rogue() {
               }
             />
 
-            <FeatureHeading as="h3" className="header">Expertise</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Expertise
+            </FeatureHeading>
             <p>You gain a theme talent from the cunning theme.</p>
 
             <h3 className="header">Subclass</h3>
@@ -236,10 +245,6 @@ function Rogue() {
                 <Link className="internal-link" to="/combat-abilities#hinder">
                   hinder
                 </Link>
-                ,{" "}
-                <Link className="internal-link" to="/combat-abilities#taunt">
-                  taunt
-                </Link>
                 , or use another ability of significant style (GM’s discretion),
                 you gain panache (next turn ends). When you have panache, you
                 can benefit from cunning strike even without{" "}
@@ -269,7 +274,9 @@ function Rogue() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Slippery</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Slippery
+            </FeatureHeading>
             <p>
               When a creature gets a failure on an{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -415,8 +422,8 @@ function Rogue() {
               prerequisite="Requirement: swashbuckler subclass"
             >
               <p>
-                You gain panache at the start of each combat encounter (next turn
-                ends).
+                You gain panache at the start of each combat encounter (next
+                turn ends).
               </p>
             </TalentAccordion>
 
@@ -480,9 +487,10 @@ function Rogue() {
             >
               <p>
                 When you shadow leap, you leave behind a shadowy duplicate of
-                yourself (next turn ends). The duplicate has the same defenses as
-                you, but disappears if it takes any damage. While the duplicate
-                exists, creatures take <Modifier type="mf" count="1" /> to{" "}
+                yourself (next turn ends). The duplicate has the same defenses
+                as you, but disappears if it takes any damage. While the
+                duplicate exists, creatures take{" "}
+                <Modifier type="mf" count="1" /> to{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack rolls
                 </Link>{" "}

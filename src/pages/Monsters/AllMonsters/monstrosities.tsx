@@ -919,8 +919,8 @@ const MonstrosityMonsters = [
       <span>
         Serpentfolk abominations prefer to fight near heroes to use poison
         scimitar and constrict, and use{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
         </Link>{" "}
         as a maneuver.
       </span>
@@ -1607,11 +1607,8 @@ const MonstrosityMonsters = [
       "Storm Eagles are huge blue feathered eagles that command the weather around them. They call lightning down upon their prey to fry it before swooping down to claim their prize.",
     tactics: (
       <span>
-        Storm Eagles prefer to fight afar from heroes to use{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then either call lightning or cyclone.
+        Storm Eagles prefer to fight afar from heroes to use call lightning or
+        cyclone.
       </span>
     ),
     statBlock: (

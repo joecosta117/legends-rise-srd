@@ -4,6 +4,7 @@ import { Sword } from "lucide-react";
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
+import Modifier from "../../components/Modifier";
 
 function ReadingAbilities() {
   useCollectionTarget();
@@ -176,11 +177,16 @@ function ReadingAbilities() {
                 <span>
                   When you use this ability and on later turns as a maneuver,
                   you can command the summoned creature to use a maneuver or
-                  action, otherwise it uses{" "}
-                  <Link className="internal-link" to="/combat-abilities#defend">
-                    defend
-                  </Link>
-                  . You can only command a summoned creature once per your turn.
+                  action, otherwise it takes a defensive position and{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#attack-roll"
+                  >
+                    attack rolls
+                  </Link>{" "}
+                  against the summoned creature take{" "}
+                  <Modifier type="mf" count="1" /> (next turn ends). You can
+                  only command a summoned creature once per your turn.
                 </span>
               </li>
               <li>
@@ -220,7 +226,9 @@ function ReadingAbilities() {
           </li>
         </ul>
 
-        <h2 id="rules/effect-durations" className="header">Effect Durations</h2>
+        <h2 id="rules/effect-durations" className="header">
+          Effect Durations
+        </h2>
         <p>
           Abilities can have different durations that are listed under duration
           or other effects.

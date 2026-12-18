@@ -502,12 +502,9 @@ const FaerieMonsters = [
       "Sprites are tiny faeries with butterfly-like wings. They enjoy observing mortals but are flighty creatures that prefer to fly away than fight.",
     tactics: (
       <span>
-        Sprites prefer to fight afar from heroes to use{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use a ranged strike, but if they need to fight nearby, they use
-        tiny rapier to dart in and out of combat.
+        Sprites prefer to fight afar from heroes to use a ranged strike, but if
+        they need to fight nearby, they use tiny rapier to dart in and out of
+        combat.
       </span>
     ),
     statBlock: (

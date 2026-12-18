@@ -14,11 +14,8 @@ const AngelMonsters = [
       "Lantern angels are the most basic of celestials and appear as small balls of warm light. When provoked, they glow angrily before shooting beams of holy light. Lantern angels serve as watchers and caretakers of mortals, and often act as a guide to the devout.",
     tactics: (
       <span>
-        Lantern angels prefer to fight at range from the heroes to use{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then revealing beam.
+        Lantern angels prefer to fight at range from the heroes to use revealing
+        beam.
       </span>
     ),
     statBlock: (
@@ -170,10 +167,6 @@ const AngelMonsters = [
         or holyfire breath if available, as well as{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>
-        , or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
         </Link>{" "}
         as their maneuver.
       </span>
@@ -259,10 +252,6 @@ const AngelMonsters = [
         or holyfire breath if available, as well as{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>
-        , or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
         </Link>{" "}
         as their maneuver.
       </span>
@@ -415,10 +404,6 @@ const AngelMonsters = [
         holyfire breath if available, as well as{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>
-        , or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
         </Link>{" "}
         as their maneuver.
       </span>
@@ -926,10 +911,6 @@ const AngelMonsters = [
         angelic step,{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>
-        , or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
         </Link>{" "}
         as their maneuver.
       </span>

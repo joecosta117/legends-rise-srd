@@ -3,7 +3,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
@@ -74,7 +77,9 @@ function Ranger() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -140,7 +145,9 @@ function Ranger() {
               }
             />
 
-            <FeatureHeading as="h3" className="header">Monster Bestiary</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Monster Bestiary
+            </FeatureHeading>
             <p>
               You have studied certain monsters and added your notes in a
               growing bestiary. Choose two from aberration, angel, beast,
@@ -181,7 +188,9 @@ function Ranger() {
               and 8th level.
             </p>
 
-            <FeatureHeading as="h3" className="header">Survivalist</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Survivalist
+            </FeatureHeading>
             <p>You gain a theme talent from the nature theme.</p>
 
             <h3 className="header">Subclass</h3>
@@ -300,7 +309,9 @@ function Ranger() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Favored Environment</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Favored Environment
+            </FeatureHeading>
             <p>
               You have learned how to adapt to certain environments. Choose one
               of the following as your favored environment. You gain{" "}
@@ -394,21 +405,6 @@ function Ranger() {
               </p>
             </TalentAccordion>
 
-            <AbilityTalent
-              name="Hunter’s Aim"
-              actType="Maneuver"
-              descriptor="As you discover your prey, you find their weak spot."
-              frequency="At-will"
-              effect={
-                <span>
-                  Mark prey, then{" "}
-                  <Link className="internal-link" to="/combat-abilities#aim">
-                    aim
-                  </Link>
-                </span>
-              }
-            />
-
             <TalentAccordion title="Nature's Magic">
               <p>
                 You learn the{" "}
@@ -416,6 +412,13 @@ function Ranger() {
                   nature
                 </Link>{" "}
                 tradition.
+              </p>
+            </TalentAccordion>
+
+            <TalentAccordion title="Relentless Hunter">
+              <p>
+                When you see the target of your mark prey die or surrender, you
+                can use mark prey as a free action.
               </p>
             </TalentAccordion>
 
@@ -462,9 +465,9 @@ function Ranger() {
             <h2>Tier 2 Class Talents</h2>
             <TalentAccordion title="Diverse Pathfinder">
               <p>
-                Choose another environment for favored environment or two creature
-                types for monster bestiary. You can take this class talent
-                multiple times.
+                Choose another environment for favored environment or two
+                creature types for monster bestiary. You can take this class
+                talent multiple times.
               </p>
             </TalentAccordion>
 
@@ -506,7 +509,8 @@ function Ranger() {
                 <Link className="internal-link" to="/combat-abilities#study">
                   study
                 </Link>{" "}
-                a creature, you gain <Modifier type="f" count="1" /> to your next{" "}
+                a creature, you gain <Modifier type="f" count="1" /> to your
+                next{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
                 </Link>{" "}
@@ -548,8 +552,8 @@ function Ranger() {
 
             <TalentAccordion title="Predator Sight">
               <p>
-                You are supernaturally aware of the target of your mark prey. You
-                always know their location, even if they’re{" "}
+                You are supernaturally aware of the target of your mark prey.
+                You always know their location, even if they’re{" "}
                 <Link className="internal-link" to="/rules/combat#stealth">
                   hidden, invisible, or have cover.
                 </Link>

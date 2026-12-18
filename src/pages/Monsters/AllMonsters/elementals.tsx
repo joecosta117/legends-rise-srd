@@ -66,11 +66,8 @@ const ElementalMonsters = [
       "Air elementals are powerful creatures from the air realm that resemble vaguely humanoid shaped swirling wind.",
     tactics: (
       <span>
-        Air elementals like to fight far from heroes by using{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then electrical zap to hurt multiple heroes.
+        Air elementals like to fight far from heroes by using electrical zap to
+        hurt multiple heroes.
       </span>
     ),
     statBlock: (
@@ -441,11 +438,8 @@ const ElementalMonsters = [
       "Storm elementals are powerful creatures from the air realm that resemble vaguely humanoid shaped thunderstorms and swirling air.",
     tactics: (
       <span>
-        Storm elementals like to fight far from heroes by using{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then Electrocuting bolt or storm's vengeance if available.
+        Storm elementals like to fight far from heroes by using electrocuting
+        bolt or storm's vengeance if available.
       </span>
     ),
     statBlock: (
@@ -1141,11 +1135,8 @@ const ElementalMonsters = [
       "Fire genies are powerful nobles of the fire realm that command lesser elementals and resemble humanoids with noble attire.",
     tactics: (
       <span>
-        Fire genies like to fight far from heroes by using{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        into flaming orb or incinerating blast if available.
+        Fire genies like to fight far from heroes by using flaming orb or
+        incinerating blast if available.
       </span>
     ),
     statBlock: (
@@ -1435,12 +1426,9 @@ const ElementalMonsters = [
       "The fire primordial is the ruler of the fire realm with only one such primordial existing at a time. If the current primordial dies, another primordial is eventually created by the realm to seize control. The current fire primordial is a colossal phoenix whose mere presence can create sweltering heat for miles.",
     tactics: (
       <span>
-        The fire primordial likes to fight from afar by using{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        into scorching orb or inferno burst if available. When near death, the
-        fire primordial will fly near the heroes to trigger explosive death.
+        The fire primordial likes to fight from afar by using scorching orb or
+        inferno burst if available. When near death, the fire primordial will
+        fly near the heroes to trigger explosive death.
       </span>
     ),
     statBlock: (

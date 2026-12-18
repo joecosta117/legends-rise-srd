@@ -133,11 +133,7 @@ const PlantMonsters = [
       "Rot needlers are medium sized sentient plant creatures animated by dark magic to hate the living that shoot barbed needles at foes.",
     tactics: (
       <span>
-        Rot needlers prefer to fight afar from heroes to use{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then bleeding needle.
+        Rot needlers prefer to fight afar from heroes to use bleeding needle.
       </span>
     ),
     statBlock: (

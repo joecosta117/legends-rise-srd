@@ -3,7 +3,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
@@ -79,7 +82,9 @@ function Magesmith() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Magesmith Magic</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Magesmith Magic
+            </FeatureHeading>
             <p>You invoke magic through items.</p>
             <ul>
               <li>
@@ -138,7 +143,9 @@ function Magesmith() {
               </li>
             </ul>
 
-            <FeatureHeading as="h3" className="header">Talented Artificer</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Talented Artificer
+            </FeatureHeading>
             <p>
               You gain the artificer theme talent, and the bonus from this
               talent increases to{" "}
@@ -148,7 +155,9 @@ function Magesmith() {
               .
             </p>
 
-            <FeatureHeading as="h3" className="header">Arcane Upgrades</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Arcane Upgrades
+            </FeatureHeading>
             <p>
               You can infuse items with magical power. You can spend 10 minutes
               to infuse a single item in your possession with an upgrade. The
@@ -293,17 +302,16 @@ function Magesmith() {
                   actType="Maneuver"
                   descriptor="You unleash a pulse of energy that shields your mech suit while drawing a foe’s attention."
                   frequency="At-will"
+                  target="1 creature within 1 zone"
                   keywords="Magical"
                   effect={
                     <span>
                       You gain 1 temporary hit point per your tier (scene ends)
-                      and you can{" "}
-                      <Link
-                        className="internal-link"
-                        to="/combat-abilities#taunt"
-                      >
-                        taunt
-                      </Link>
+                      and the target becomes{" "}
+                      <Link className="internal-link" to="/conditions#taunted">
+                        taunted
+                      </Link>{" "}
+                      by you (next turn ends).
                     </span>
                   }
                 />
@@ -391,7 +399,9 @@ function Magesmith() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Expert Relic User</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Expert Relic User
+            </FeatureHeading>
             <p>
               Your{" "}
               <Link className="internal-link" to="/relics">
