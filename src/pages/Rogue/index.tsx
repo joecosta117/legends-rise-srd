@@ -243,8 +243,8 @@ function Rogue() {
                   help
                 </Link>
                 ,{" "}
-                <Link className="internal-link" to="/combat-abilities#hinder">
-                  hinder
+                <Link className="internal-link" to="/combat-abilities#disrupt">
+                  disrupt
                 </Link>
                 , or use another ability of significant style (GM’s discretion),
                 you gain panache (next turn ends). When you have panache, you

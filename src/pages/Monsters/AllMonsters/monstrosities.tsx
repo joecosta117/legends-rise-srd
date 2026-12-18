@@ -1470,8 +1470,8 @@ const MonstrosityMonsters = [
       <span>
         Sphinxes prefer to fight close enough to heroes to use distortion claw
         and each turn use{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         or infinite knowledge as a maneuver.
       </span>

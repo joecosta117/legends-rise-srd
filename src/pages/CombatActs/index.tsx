@@ -31,22 +31,6 @@ function BasicAbilities({ target }: { target: string }) {
         />
       ),
     },
-    // {
-    //   title: "Prepare (Action)",
-    //   id: "prepare",
-    //   actType: "Action",
-    //   content: (
-    //     <div>
-    //       <AbilityCard
-    //         accordion
-    //         descriptor="You prepare to react to an incoming danger."
-    //         frequency="At-will"
-    //         duration="Start of your next turn"
-    //         effect="Choose an ability that takes a maneuver or action. Assign a trigger. When the trigger occurs, you can use a reaction to do your prepared ability."
-    //       />
-    //     </div>
-    //   ),
-    // },
     {
       title: "Rally",
       id: "rally",
@@ -58,12 +42,12 @@ function BasicAbilities({ target }: { target: string }) {
           frequency="At-will"
           effect={
             <span>
-              Spend a recovery and creatures take{" "}
-              <Modifier type="mf" count="1" /> on{" "}
+              Spend a recovery and{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack rolls
               </Link>{" "}
-              against you (next turn ends). Only heroes can use this ability.
+              against you take <Modifier type="mf" count="1" /> (next turn
+              ends). Only heroes can use this ability.
             </span>
           }
         />
@@ -88,6 +72,30 @@ function BasicAbilities({ target }: { target: string }) {
   ];
   const maneuversContent = [
     {
+      title: "Disrupt",
+      id: "disrupt",
+      actType: "Maneuver",
+      content: (
+        <AbilityCard
+          accordion
+          descriptor="You attempt to disrupt a foe's focus or composure through deception, intimidation, distraction, or other mundane or magical means."
+          frequency="At-will"
+          keywords="Range"
+          target="1 creature within your zone"
+          defense="Spirit"
+          critical="hindered (overcome ends)"
+          success={
+            <span>
+              <Link className="internal-link" to="/conditions#hindered">
+                hindered
+              </Link>{" "}
+              (next turn ends)
+            </span>
+          }
+        />
+      ),
+    },
+    {
       title: "Help",
       id: "help",
       actType: "Maneuver",
@@ -97,18 +105,18 @@ function BasicAbilities({ target }: { target: string }) {
           descriptor="You aid an ally through encouraging words, a clever insight, magic, or a well timed distraction."
           frequency="At-will"
           keywords="Range"
-          target="1 ally within 1 zone"
+          target="1 ally within your zone"
           effect={
             <span>
-              Target gains <Modifier type="f" count="1" /> to{" "}
+              Target gains <Modifier type="f" count="1" /> to their next{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack rolls
+                attack roll
               </Link>{" "}
-              and{" "}
+              or{" "}
               <Link className="internal-link" to="/rules/combat#overcome">
                 overcome roll
               </Link>{" "}
-              (next turn ends)
+              (next turn ends).
             </span>
           }
         />
@@ -137,29 +145,6 @@ function BasicAbilities({ target }: { target: string }) {
               <Link className="internal-link" to="/rules/combat#hidden">
                 hidden
               </Link>
-            </span>
-          }
-        />
-      ),
-    },
-    {
-      title: "Hinder",
-      id: "hinder",
-      actType: "Maneuver",
-      content: (
-        <AbilityCard
-          accordion
-          descriptor="With a skillful move you debilitate a foe."
-          frequency="At-will"
-          keywords="Range"
-          target="1 creature within 1 zone"
-          effect={
-            <span>
-              Target becomes{" "}
-              <Link className="internal-link" to="/conditions#hindered">
-                hindered
-              </Link>{" "}
-              (next turn ends)
             </span>
           }
         />

@@ -18,7 +18,8 @@ const themes = ["Overview", "Arcane", "Cunning", "Divine", "Martial", "Nature"];
 
 function Themes({ target }: { target: string }) {
   const [selected, select] = useState(
-    themes.find(theme => theme.toLowerCase() === target.split("/")[0]) ?? "Overview",
+    themes.find((theme) => theme.toLowerCase() === target.split("/")[0]) ??
+      "Overview",
   );
 
   const arcaneT1Talents = [
@@ -501,7 +502,8 @@ function Themes({ target }: { target: string }) {
           <Link className="internal-link" to="/rules/skills">
             skill roll
           </Link>
-          , you can ask a higher power to upgrade the roll result.
+          , you can ask a higher power to intervene. Treat the roll result as
+          one result higher.
         </span>
       ),
     },
@@ -1122,191 +1124,197 @@ function Themes({ target }: { target: string }) {
   return (
     <div className="theme-talents">
       <div className="theme-talents-content">
-        <SegmentedTabs label="Talent theme" options={themes.map(label => ({
-          label, selected: selected === label, onSelect: () => select(label),
-        }))} />
+        <SegmentedTabs
+          label="Talent theme"
+          options={themes.map((label) => ({
+            label,
+            selected: selected === label,
+            onSelect: () => select(label),
+          }))}
+        />
         <ContentScope.Provider value={{ path: selected.toLowerCase(), target }}>
-        {selected === "Overview" && (
-          <div>
-            <h1 id="overview/rules">Themes</h1>
-            <p>
-              Each class is categorized by Themes, which determines what theme
-              talents you can choose at later levels. There are five themes:
-            </p>
-            <ul>
-              <li>
-                <span>
-                  <b>Arcane:</b> You use arcane magic to manifest creative
-                  solutions.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Cunning:</b> You excel at subterfuge and employ cunning.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Divine:</b> You pray to your faith for aid to handle
-                  challenges.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Martial:</b> You rely on your physical prowess and presence
-                  outside of fighting.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>Nature:</b> You are an expert in navigating beyond
-                  civilization.
-                </span>
-              </li>
-            </ul>
-            <p>
-              At 2nd, 4th, 6th, and 9th level, choose a theme talent from your
-              class’s theme. You can only pick a theme talent of your tier or
-              lower.
-            </p>
-          </div>
-        )}
+          {selected === "Overview" && (
+            <div>
+              <h1 id="overview/rules">Themes</h1>
+              <p>
+                Each class is categorized by Themes, which determines what theme
+                talents you can choose at later levels. There are five themes:
+              </p>
+              <ul>
+                <li>
+                  <span>
+                    <b>Arcane:</b> You use arcane magic to manifest creative
+                    solutions.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Cunning:</b> You excel at subterfuge and employ cunning.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Divine:</b> You pray to your faith for aid to handle
+                    challenges.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Martial:</b> You rely on your physical prowess and
+                    presence outside of fighting.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Nature:</b> You are an expert in navigating beyond
+                    civilization.
+                  </span>
+                </li>
+              </ul>
+              <p>
+                At 2nd, 4th, 6th, and 9th level, choose a theme talent from your
+                class’s theme. You can only pick a theme talent of your tier or
+                lower.
+              </p>
+            </div>
+          )}
 
-        {selected === "Arcane" && (
-          <div>
-            <h1 id="arcane/overview">Arcane Theme</h1>
-            <p>
-              You see challenges as puzzles to solve through clever use of
-              magic, usually arcane in nature.
-            </p>
-            <h2>Tier 1 Theme Talents</h2>
-            {arcaneT1Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 2 Theme Talents</h2>
-            {arcaneT2Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 3 Theme Talents</h2>
-            {arcaneT3Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-          </div>
-        )}
-        {selected === "Cunning" && (
-          <div>
-            <h1 id="cunning/overview">Cunning Theme</h1>
-            <p>
-              With clever tricks and expert knowledge, you navigate challenges
-              out of combat.
-            </p>
-            <h2>Tier 1 Theme Talents</h2>
-            {cunningT1Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 2 Theme Talents</h2>
-            {cunningT2Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 3 Theme Talents</h2>
-            {cunningT3Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-          </div>
-        )}
-        {selected === "Divine" && (
-          <div>
-            <h1 id="divine/overview">Divine Theme</h1>
-            <p>
-              You resolve challenges through prayer or magic you channel from a
-              higher power, such as a deity or the heavens.
-            </p>
-            <h2>Tier 1 Theme Talents</h2>
-            {divineT1Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 2 Theme Talents</h2>
-            {divineT2Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 3 Theme Talents</h2>
-            {divineT3Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-          </div>
-        )}
-        {selected === "Martial" && (
-          <div>
-            <h1 id="martial/overview">Martial Theme</h1>
-            <p>
-              You rely on your warrior training as well as your physical prowess
-              to surpass any challenge you face.
-            </p>
-            <h2>Tier 1 Theme Talents</h2>
-            {martialT1Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 2 Theme Talents</h2>
-            {martialT2Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 3 Theme Talents</h2>
-            {martialT3Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-          </div>
-        )}
-        {selected === "Nature" && (
-          <div>
-            <h1 id="nature/overview">Nature Theme</h1>
-            <p>
-              You feel at home in the wilds. You understand how to best navigate
-              the dangers of nature, as well as tap into ancient, primal magic.
-            </p>
-            <h2>Tier 1 Theme Talents</h2>
-            {natureT1Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 2 Theme Talents</h2>
-            {natureT2Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-            <h2>Tier 3 Theme Talents</h2>
-            {natureT3Talents.map(({ title, content }) => (
-              <TalentAccordion key={title} title={title}>
-                {content}
-              </TalentAccordion>
-            ))}
-          </div>
-        )}
+          {selected === "Arcane" && (
+            <div>
+              <h1 id="arcane/overview">Arcane Theme</h1>
+              <p>
+                You see challenges as puzzles to solve through clever use of
+                magic, usually arcane in nature.
+              </p>
+              <h2>Tier 1 Theme Talents</h2>
+              {arcaneT1Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 2 Theme Talents</h2>
+              {arcaneT2Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 3 Theme Talents</h2>
+              {arcaneT3Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+            </div>
+          )}
+          {selected === "Cunning" && (
+            <div>
+              <h1 id="cunning/overview">Cunning Theme</h1>
+              <p>
+                With clever tricks and expert knowledge, you navigate challenges
+                out of combat.
+              </p>
+              <h2>Tier 1 Theme Talents</h2>
+              {cunningT1Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 2 Theme Talents</h2>
+              {cunningT2Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 3 Theme Talents</h2>
+              {cunningT3Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+            </div>
+          )}
+          {selected === "Divine" && (
+            <div>
+              <h1 id="divine/overview">Divine Theme</h1>
+              <p>
+                You resolve challenges through prayer or magic you channel from
+                a higher power, such as a deity or the heavens.
+              </p>
+              <h2>Tier 1 Theme Talents</h2>
+              {divineT1Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 2 Theme Talents</h2>
+              {divineT2Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 3 Theme Talents</h2>
+              {divineT3Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+            </div>
+          )}
+          {selected === "Martial" && (
+            <div>
+              <h1 id="martial/overview">Martial Theme</h1>
+              <p>
+                You rely on your warrior training as well as your physical
+                prowess to surpass any challenge you face.
+              </p>
+              <h2>Tier 1 Theme Talents</h2>
+              {martialT1Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 2 Theme Talents</h2>
+              {martialT2Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 3 Theme Talents</h2>
+              {martialT3Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+            </div>
+          )}
+          {selected === "Nature" && (
+            <div>
+              <h1 id="nature/overview">Nature Theme</h1>
+              <p>
+                You feel at home in the wilds. You understand how to best
+                navigate the dangers of nature, as well as tap into ancient,
+                primal magic.
+              </p>
+              <h2>Tier 1 Theme Talents</h2>
+              {natureT1Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 2 Theme Talents</h2>
+              {natureT2Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+              <h2>Tier 3 Theme Talents</h2>
+              {natureT3Talents.map(({ title, content }) => (
+                <TalentAccordion key={title} title={title}>
+                  {content}
+                </TalentAccordion>
+              ))}
+            </div>
+          )}
         </ContentScope.Provider>
       </div>
     </div>

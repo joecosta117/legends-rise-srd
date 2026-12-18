@@ -216,7 +216,7 @@ function AbilityCard({
               <Flame size={16} aria-hidden="true" />
               Escalation · Round 3+
             </Link>
-            <div>Upgrade the attack outcome by one degree.</div>
+            <div>Treat the attack roll result as one result higher.</div>
           </div>
         )}
       </div>

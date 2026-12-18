@@ -189,8 +189,8 @@ const AberrationMonsters = [
         Deep Lurkers prefer to fight near heroes to use tentacle or eldritch
         domination if available, or Psychic Probe against distant heroes, and
         use{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">

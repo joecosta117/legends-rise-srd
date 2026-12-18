@@ -2334,8 +2334,8 @@ const DragonMonsters = [
           strike
         </Link>{" "}
         or hellfire breath if available, as well as{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>
         , or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">

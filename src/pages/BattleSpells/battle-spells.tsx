@@ -1446,7 +1446,7 @@ export const eldritchSpells = [
 export const enchantmentSpells = [
   [
     {
-      title: "Disrupt Thoughts (Action)",
+      title: "Confound Thoughts (Action)",
       actType: "Action",
       spell: (
         <AbilityCard
@@ -1636,7 +1636,7 @@ export const enchantmentSpells = [
         <div>
           <AbilityCard
             accordion
-            descriptor="You disrupt the minds of many, turning them against one another."
+            descriptor="You confuse the minds of many, turning them against one another."
             frequency="Spell 2 (Enchantment)"
             target="All creatures in 1 zone within 3 zones"
             keywords="Escalation, Magical, Range"

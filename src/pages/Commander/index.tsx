@@ -145,8 +145,19 @@ function Commander() {
               }
             />
 
+            <FeatureHeading as="h3" className="header">
+              Tactical Assistance
+            </FeatureHeading>
+            <p>
+              When you use{" "}
+              <Link className="internal-link" to="/combat-abilities#help">
+                help
+              </Link>
+              , you can target an ally within 1 zone. You also gain the
+              following ability.
+            </p>
             <AbilityCard
-              featureHeading
+              // featureHeading
               name="Quick Aid"
               actType="Reaction"
               descriptor="Your encouraging words inspire an ally in their moment of need."
@@ -174,8 +185,7 @@ function Commander() {
                   <Link className="internal-link" to="/combat-abilities#help">
                     help
                   </Link>{" "}
-                  the ally, with the ally adding the bonus from help to the
-                  triggering roll.
+                  the ally, applying the bonus to the triggering roll instead.
                 </span>
               }
             />
@@ -282,8 +292,11 @@ function Commander() {
                     Strike
                   </Link>
                   , and choose an ally within 1 zone. The chosen ally can{" "}
-                  <Link className="internal-link" to="/combat-abilities#hinder">
-                    hinder
+                  <Link
+                    className="internal-link"
+                    to="/combat-abilities#disrupt"
+                  >
+                    disrupt
                   </Link>{" "}
                   or{" "}
                   <Link
