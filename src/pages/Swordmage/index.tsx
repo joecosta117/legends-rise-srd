@@ -4,7 +4,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
@@ -73,7 +76,9 @@ function Swordmage() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -96,7 +101,9 @@ function Swordmage() {
               </li>
             </ul>
 
-            <FeatureHeading as="h3" className="header">Swordmage Magic</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Swordmage Magic
+            </FeatureHeading>
             <p>You channel elemental and battle magic through your weapon.</p>
             <ul>
               <li>
@@ -111,45 +118,45 @@ function Swordmage() {
                   following list:{" "}
                   <Link className="internal-link" to="/battle-spells#air">
                     air
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link className="internal-link" to="/battle-spells#arcane">
                     arcane
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link className="internal-link" to="/battle-spells#earth">
                     earth
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link className="internal-link" to="/battle-spells#fire">
                     fire
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link className="internal-link" to="/battle-spells#ice">
                     ice
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link
                     className="internal-link"
                     to="/battle-spells#protection"
                   >
                     protection
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link
                     className="internal-link"
                     to="/battle-spells#teleportation"
                   >
                     teleportation
-                  </Link>{" "}
+                  </Link>
                   ,{" "}
                   <Link className="internal-link" to="/battle-spells#war">
                     war
-                  </Link>{" "}
+                  </Link>
                   , or{" "}
                   <Link className="internal-link" to="/battle-spells#water">
                     water
-                  </Link>{" "}
+                  </Link>
                   . You learn a battle spell from your chosen tradition.
                 </span>
               </li>
@@ -162,7 +169,9 @@ function Swordmage() {
               </li>
             </ul>
 
-            <FeatureHeading as="h3" className="header">Arcane Weapon</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Arcane Weapon
+            </FeatureHeading>
             <p>
               You have attuned yourself to a weapon that typically serves as
               your implement. Choose one weapon to become your arcane weapon.
@@ -322,7 +331,7 @@ function Swordmage() {
                 featureHeading={5}
                 name="Dimensional Interrupt"
                 actType="Reaction"
-                descriptor="As you spot an enemy spellcaster using magic, you teleport to disrupt them."
+                descriptor="As you spot an enemy spellcaster using magic, you teleport to interrupt them."
                 trigger="You see a creature within 1 zone use or focus on a magical ability"
                 keywords="Magical, Range"
                 frequency="At-will"
@@ -369,7 +378,9 @@ function Swordmage() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Dimensional Enspell</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Dimensional Enspell
+            </FeatureHeading>
             <p>
               You can siphon some of your spell energy to travel across the
               battlefield. When you enspell weapon with a tier 1+ battle spell,
@@ -401,8 +412,8 @@ function Swordmage() {
                 <Link className="internal-link" to="/battle-spells">
                   magic tradition
                 </Link>{" "}
-                from one listed in swordmage magic. You can take this class talent
-                multiple times.
+                from one listed in swordmage magic. You can take this class
+                talent multiple times.
               </p>
             </TalentAccordion>
 
@@ -457,7 +468,7 @@ function Swordmage() {
             >
               <p>
                 When you get a critical success on dimensional interrupt, you
-                disrupt the triggering ability.
+                negate the triggering ability.
               </p>
             </TalentAccordion>
 
@@ -482,13 +493,14 @@ function Swordmage() {
               prerequisite="Requirement: aegis subclass"
             >
               <p>
-                When you use aegis shield, you can magically swap places with your
-                ally if they are willing. You become the target of the triggering{" "}
+                When you use aegis shield, you can magically swap places with
+                your ally if they are willing. You become the target of the
+                triggering{" "}
                 <Link className="internal-link" to="/rules/combat#attack-roll">
                   attack roll
                 </Link>{" "}
-                with aegis shield's misfortune penalty applying to the attack roll
-                only against you.
+                with aegis shield's misfortune penalty applying to the attack
+                roll only against you.
               </p>
             </TalentAccordion>
 
@@ -502,7 +514,10 @@ function Swordmage() {
                   strike
                 </Link>{" "}
                 empowered by enspell weapon, the target takes{" "}
-                <Link className="internal-link" to="/rules/combat#ongoing-damage">
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#ongoing-damage"
+                >
                   ongoing
                 </Link>{" "}
                 damage equal to your tier of the same damage type your strike
@@ -582,7 +597,9 @@ function Swordmage() {
               title="Rapid Aegis"
               prerequisite="Requirement: aegis subclass"
             >
-              <p>You gain a second reaction you can use only for aegis shield.</p>
+              <p>
+                You gain a second reaction you can use only for aegis shield.
+              </p>
             </TalentAccordion>
 
             <TalentAccordion title="Supreme Swordmage">
@@ -597,8 +614,8 @@ function Swordmage() {
               prerequisite="Requirement: chaos knight subclass"
             >
               <p>
-                When you use destructive enspell, you can instead target a number
-                of creatures up to your proficiency bonus within 1 zone.
+                When you use destructive enspell, you can instead target a
+                number of creatures up to your proficiency bonus within 1 zone.
               </p>
             </TalentAccordion>
           </div>

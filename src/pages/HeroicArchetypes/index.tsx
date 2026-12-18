@@ -536,7 +536,7 @@ const entries = [
             <span>You gain the inspiring attack feature.</span>
           </li>
           <li>
-            <span>You gain the quick aid feature.</span>
+            <span>You gain the tactical assistance feature.</span>
           </li>
         </ul>
         <h3 className="header">7th-Level Features</h3>
@@ -558,7 +558,7 @@ const entries = [
           Winter Magic (5th-Level Feature)
         </FeatureHeading>
         <p>
-          You command icy magic to disrupt your enemies. You learn the{" "}
+          You command icy magic to hinder your enemies. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#ice">
             ice
           </Link>{" "}
@@ -2075,7 +2075,7 @@ const entries = [
             <span>You gain the spirit strike feature.</span>
           </li>
           <li>
-            <span>You gain the disrupt essence feature.</span>
+            <span>You gain the shatter essence feature.</span>
           </li>
           <li>
             <span>You gain the mystic deflection feature.</span>

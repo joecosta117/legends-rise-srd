@@ -4,7 +4,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
@@ -97,7 +100,9 @@ function Arcanist() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Arcanist Magic</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Arcanist Magic
+            </FeatureHeading>
             <p>You begin untapping the power of arcane magic.</p>
             <ul>
               <li>
@@ -281,7 +286,7 @@ function Arcanist() {
               featureHeading
               name="Countermagic"
               actType="Reaction"
-              descriptor="You utilize your knowledge of the arcane to disrupt another caster’s magic."
+              descriptor="You utilize your knowledge of the arcane to interrupt another caster’s magic."
               frequency="At-will"
               keywords="Magical, Range"
               trigger="You see a creature within 1 zone use a magical ability"
@@ -318,8 +323,8 @@ function Arcanist() {
                 <Link className="internal-link" to="/battle-spells">
                   magic tradition
                 </Link>{" "}
-                from one listed in arcanist magic. You can take this class talent
-                multiple times.
+                from one listed in arcanist magic. You can take this class
+                talent multiple times.
               </p>
             </TalentAccordion>
 
@@ -378,7 +383,8 @@ function Arcanist() {
                 <Link className="internal-link" to="/battle-spells">
                   magic traditions
                 </Link>{" "}
-                of a spell tier no higher than your tier. Make this choice again.
+                of a spell tier no higher than your tier. Make this choice
+                again.
               </p>
             </TalentAccordion>
 
@@ -450,8 +456,8 @@ function Arcanist() {
 
             <TalentAccordion title="Master Arcanist">
               <p>
-                You gain a second reaction that you can only use on features from
-                this class such as countermagic.
+                You gain a second reaction that you can only use on features
+                from this class such as countermagic.
               </p>
             </TalentAccordion>
 

@@ -285,7 +285,7 @@ function OptionalRules() {
               <span>You gain the seeker’s spirit strike feature.</span>
             </li>
             <li>
-              <span>You gain the seeker’s disrupt essence feature.</span>
+              <span>You gain the seeker’s shatter essence feature.</span>
             </li>
           </ul>
         </div>
@@ -370,7 +370,9 @@ function OptionalRules() {
   return (
     <div className="optional-rules">
       <div className="optional-rules-content">
-        <h1 id="rules" className="optional-rules__title">Optional Rules</h1>
+        <h1 id="rules" className="optional-rules__title">
+          Optional Rules
+        </h1>
         <p>
           The rest of this website details the core rules of the game, but this
           page has optional rules you as the GM can implement into your
@@ -475,7 +477,9 @@ function OptionalRules() {
           1st level. Avoid using this optional rule if you have new players, as
           dual classing adds complexity to hero creation and gameplay.
         </p>
-        <h3 id="rules/dual-class-rules" className="header">Dual Class Rules</h3>
+        <h3 id="rules/dual-class-rules" className="header">
+          Dual Class Rules
+        </h3>
         <p>For all dual class heroes, you follow the same rules:</p>
         <ul>
           <li>
@@ -538,14 +542,21 @@ function OptionalRules() {
             </span>
           </li>
         </ul>
-        <h3 id="rules/dual-class-features" className="header">Dual Class Features</h3>
+        <h3 id="rules/dual-class-features" className="header">
+          Dual Class Features
+        </h3>
         <p>
           See what features you gain from each class if the class is one of your
           two classes:
         </p>
 
         {dualClassText.map(({ title, content }) => (
-          <InfoAccordion id={contentId("dual-class", title)} key={title} title={title} content={content} />
+          <InfoAccordion
+            id={contentId("dual-class", title)}
+            key={title}
+            title={title}
+            content={content}
+          />
         ))}
 
         <h2 id="xp">Experience Points (XP) Leveling</h2>
@@ -590,7 +601,9 @@ function OptionalRules() {
           normal. A level 0 hero's hit points start at 6 and begin with 4
           recoveries. They don't have training in armor or weapons.
         </p>
-        <h3 id="rules/starting-equipment" className="header">Starting Equipment</h3>
+        <h3 id="rules/starting-equipment" className="header">
+          Starting Equipment
+        </h3>
         <p>
           Depending on the GM's story, level 0 heroes can start with little to
           no starting equipment. Remember that level 0 heroes aren't trained in
@@ -601,7 +614,9 @@ function OptionalRules() {
           with a weapon other than a natural melee weapon, they don't add their
           proficiency bonus to the attack roll.
         </p>
-        <h3 id="rules/humans" className="header">Humans</h3>
+        <h3 id="rules/humans" className="header">
+          Humans
+        </h3>
         <p>
           Since level 0 heroes don't have a class, heroes that choose the human
           ancestry can't benefit from their <i>ambitious</i> primary trait.
@@ -617,7 +632,9 @@ function OptionalRules() {
           When level 0 human heroes level up, they lose this trait and regain
           the <i>ambitious</i> primary trait.
         </p>
-        <h3 id="rules/balancing-combat-encounters" className="header">Balancing Combat Encounters</h3>
+        <h3 id="rules/balancing-combat-encounters" className="header">
+          Balancing Combat Encounters
+        </h3>
         <p>
           Level 0 heroes are significantly weaker than level 1 heroes with less
           hit points, low defenses, low accuracy, and no class abilities. Level
@@ -625,7 +642,9 @@ function OptionalRules() {
           calculating the EPs for a combat encounter. For example, if there are
           four level 0 heroes, treat them as 2 heroes.
         </p>
-        <h3 id="rules/leveling-up" className="header">Leveling Up</h3>
+        <h3 id="rules/leveling-up" className="header">
+          Leveling Up
+        </h3>
         <p>
           When the heroes level up to 1st level, they choose a class, which
           increases their starting hit points and recoveries to match their

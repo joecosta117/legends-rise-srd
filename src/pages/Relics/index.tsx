@@ -265,7 +265,7 @@ function Relics() {
               </i>
             </p>
             <p>
-              Critical successes on attack rolls against you are downgraded to
+              Critical successes on attack rolls against you are treated as
               successes.
             </p>
           </div>

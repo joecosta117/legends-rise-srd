@@ -4,7 +4,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import ClassHeader from "../../components/ClassHeader";
@@ -75,7 +78,9 @@ function Seeker() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -119,7 +124,7 @@ function Seeker() {
 
             <AbilityCard
               featureHeading
-              name="Disrupt Essence"
+              name="Shatter Essence"
               actType="Action"
               descriptor="You strike at the very essence of a foe, throwing their spirit into turmoil."
               frequency="Encounter"
@@ -286,7 +291,9 @@ function Seeker() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Seeker Speed</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Seeker Speed
+            </FeatureHeading>
             <p>
               You can draw upon your inner essence to move incredibly fast. Your
               speeds increase by +1.
@@ -352,10 +359,10 @@ function Seeker() {
               success="Target is pulled to become engaged with you or shoved within their zone"
             />
 
-            <TalentAccordion title="Greater Disruption">
+            <TalentAccordion title="Greater Shatter">
               <p>
-                When you get a success on your disrupt essence ability, the target
-                is also{" "}
+                When you get a success on your shatter essence ability, the
+                target is also{" "}
                 <Link className="internal-link" to="/conditions#hindered">
                   hindered
                 </Link>{" "}
@@ -409,15 +416,18 @@ function Seeker() {
               prerequisite="Requirement: sage subclass"
             >
               <p>
-                If the target of your manipulate essence ability is within 1 zone
-                of you, then you don't need to focus on this ability.
+                If the target of your manipulate essence ability is within 1
+                zone of you, then you don't need to focus on this ability.
               </p>
             </TalentAccordion>
 
             <TalentAccordion title="Expanded Telekinesis">
               <p>
                 You can{" "}
-                <Link className="internal-link" to="/combat-abilities#overpower">
+                <Link
+                  className="internal-link"
+                  to="/combat-abilities#overpower"
+                >
                   overpower
                 </Link>{" "}
                 with a range of 1 zone, and it gains the magical and range

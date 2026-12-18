@@ -265,8 +265,8 @@ const DemonMonsters = [
           strike
         </Link>{" "}
         and{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         for their maneuver.
       </span>
@@ -374,11 +374,11 @@ const DemonMonsters = [
             effect: (
               <span>
                 The nightmare demon uses{" "}
-                <Link className="internal-link" to="/combat-abilities#hinder">
-                  hinder
+                <Link className="internal-link" to="/combat-abilities#disrupt">
+                  disrupt
                 </Link>{" "}
                 against each enemy within 1 zone, and <ToolTip preset="heals" />{" "}
-                3 for each enemy they hinder.
+                3 for each enemy they disrupt.
               </span>
             ),
           },
@@ -640,8 +640,8 @@ const DemonMonsters = [
     tactics: (
       <span>
         Greed demons get close to the heroes to use hungry maw and often uses{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
@@ -799,7 +799,7 @@ const DemonMonsters = [
             keywords: "melee, weapon",
             target: <span>1d4+1 enemies within the demon's zone</span>,
             effect:
-              "The wrath demon uses claw against each target, but the roll result is downgraded by one degree",
+              "The wrath demon uses claw against each target, but the roll result is treated as one result lower",
           },
         ]}
         maneuvers={[
@@ -900,8 +900,8 @@ const DemonMonsters = [
         Envy demons get close to the heroes to keep them within range of stolen
         precision, then they use strike or siphon identity if available. For
         maneuvers, the envy demon uses{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>
         .
       </span>

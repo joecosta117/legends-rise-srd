@@ -89,14 +89,13 @@ function ReadingAbilities() {
             <span>
               <b>Escalation:</b> The ability becomes more powerful when used
               later in combat. When you use this ability on round 3 or later,
-              any{" "}
+              treat each{" "}
               <Link className="internal-link" to="/rules/combat#attack-roll">
                 attack roll
               </Link>{" "}
-              rolled from this ability treats the result as one roll result
-              higher. For example, if an arcanist casts fireball at round 3 and
-              rolls a success on their attack roll, then the attack is upgraded
-              to a critical success!
+              from this ability as one result higher. For example, if an
+              arcanist casts fireball at round 3 and rolls a success, treat the
+              result as a critical success.
             </span>
           </li>
           <li id="rules/keywords/magical">

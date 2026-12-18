@@ -29,7 +29,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Empyreal Soul (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Empyreal Soul (8th-Level Feature)
+        </FeatureHeading>
         <p>
           Your mortal body begins its ascension and you gain the following
           benefits:
@@ -63,7 +65,9 @@ const entries = [
             </span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Grace of the Heavens (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Grace of the Heavens (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Grace of the Heavens"
           actType="Action"
@@ -88,7 +92,9 @@ const entries = [
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Aura of Revelation (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Aura of Revelation (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your presence banishes the darkness and surrounds your foes in
           revealing light. Your zone always has normal lighting and while in
@@ -98,7 +104,9 @@ const entries = [
           </Link>
           .
         </p>
-        <FeatureHeading as="h4" className="header">Celestial Ascension (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Celestial Ascension (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your soul becomes fully angelic. Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -138,7 +146,9 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Magical Knowledge (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Magical Knowledge (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You seek to understand all magic. You learn a{" "}
           <Link className="internal-link" to="/battle-spells">
@@ -149,18 +159,24 @@ const entries = [
           When you gain a class talent, you can instead learn a magic tradition
           or battle spell.
         </p>
-        <FeatureHeading as="h4" className="header">Magical Breadth (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Magical Breadth (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn a battle spell, even if you don’t know the magic tradition.
         </p>
 
-        <FeatureHeading as="h4" className="header">Master of Magic (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Master of Magic (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You can tap into magical energies better than most. Your mana
           increases by +1.
         </p>
 
-        <FeatureHeading as="h4" className="header">Arcane Immortality (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Arcane Immortality (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You have unlocked the greatest magical secret of all: immortality. You
           are unaffected by diseases and can’t die of old age. If you are
@@ -187,7 +203,9 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Training in Violence (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Training in Violence (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn a{" "}
           <Link className="internal-link" to="/fighting-styles">
@@ -197,7 +215,9 @@ const entries = [
           fighting style or technique. You also gain training in all armor and
           weapons.
         </p>
-        <FeatureHeading as="h4" className="header">War Never Ends (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          War Never Ends (8th-Level Feature)
+        </FeatureHeading>
         <p>You cannot be stopped and gain the following benefits:</p>
         <ul>
           <li>
@@ -216,11 +236,15 @@ const entries = [
           </li>
         </ul>
 
-        <FeatureHeading as="h4" className="header">Unerring Accuracy (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Unerring Accuracy (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You gain <Modifier type="f" count="1" /> to attack rolls.
         </p>
-        <FeatureHeading as="h4" className="header">Finish the Fight (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Finish the Fight (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Whether you realize it or not, the aspect of war has chosen you as its
           undying soldier. If you are killed, you return to life after 1d10 days
@@ -253,7 +277,9 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Divine Body (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Divine Body (8th-Level Feature)
+        </FeatureHeading>
         <p>
           As you begin your ascent to divinity, you gain the following benefits:
         </p>
@@ -268,7 +294,9 @@ const entries = [
             <span>Your proficiency bonus increases by +1.</span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Godly Luck (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Godly Luck (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Godly Luck"
           actType="Free"
@@ -278,7 +306,9 @@ const entries = [
           trigger="You see the result of your roll"
           effect="Treat the triggering result as one roll result higher"
         />
-        <FeatureHeading as="h4" className="header">Miracle (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Miracle (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You can manifest divine miracles. You learn the{" "}
           <Link className="internal-link" to="/rules/magic#ritual-wish">
@@ -288,7 +318,9 @@ const entries = [
           add your proficiency bonus to the ritual’s skill roll even if you
           don’t know magic.
         </p>
-        <FeatureHeading as="h4" className="header">Divine Ascension (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Divine Ascension (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You shed your mortal shackles and become a fully fledged minor deity.
           If you die, you return to life after 1d10 days. At the end of your
@@ -312,7 +344,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Devil Soul (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Devil Soul (8th-Level Feature)
+        </FeatureHeading>
         <p>
           Your mortal body begins its fell transformation and you gain the
           following benefits:
@@ -345,7 +379,9 @@ const entries = [
             </span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Aura of Damnation (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Aura of Damnation (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Aura of Damnation"
           actType="Action"
@@ -375,7 +411,9 @@ const entries = [
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Summon Underlings (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Summon Underlings (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link
@@ -388,7 +426,9 @@ const entries = [
           scene, you can cast this spell at a spell tier equal to your tier
           without spending mana.
         </p>
-        <FeatureHeading as="h4" className="header">Hellish Descent (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Hellish Descent (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your soul becomes fully demonic. Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -428,7 +468,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Dragon Soul (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Dragon Soul (8th-Level Feature)
+        </FeatureHeading>
         <p>
           Your mortal body begins to transform into a dragon and you gain the
           following benefits:
@@ -461,7 +503,9 @@ const entries = [
             </span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Dragon Form (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Dragon Form (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link
@@ -479,7 +523,9 @@ const entries = [
           spending mana.
         </p>
 
-        <FeatureHeading as="h4" className="header">Greater Dragon Form (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Greater Dragon Form (10th-Level Feature)
+        </FeatureHeading>
         <p>
           When you cast the dragon transformation battle spell, the spell’s
           benefits improve in the following ways:
@@ -501,7 +547,9 @@ const entries = [
             </span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Draconic Apotheosis (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Draconic Apotheosis (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your body and soul have fully become a dragon’s. Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -542,7 +590,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Elemental Body (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Elemental Body (8th-Level Feature)
+        </FeatureHeading>
         <p>
           Your mortal body begins its transformation and you gain the following
           benefits:
@@ -629,7 +679,9 @@ const entries = [
             </ul>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Unleash Primordial Fury (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Unleash Primordial Fury (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Unleash Primordial Fury"
           actType="Action"
@@ -660,7 +712,9 @@ const entries = [
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Primordial Aura (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Primordial Aura (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your zone becomes a{" "}
           <Link className="internal-link" to="/rules/combat#zone-types">
@@ -697,7 +751,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Supernatural Cunning (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Supernatural Cunning (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You add <Modifier type="f" count="1" /> to{" "}
           <Link className="internal-link" to="/rules/skills">
@@ -706,7 +762,9 @@ const entries = [
           .
         </p>
 
-        <FeatureHeading as="h4" className="header">Disappearing Trick (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Disappearing Trick (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Disappearing Trick"
           actType="Reaction"
@@ -739,7 +797,9 @@ const entries = [
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Supernaturally Slippery (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Supernaturally Slippery (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Results of{" "}
           <Link className="internal-link" to="/rules/combat#attack-roll">
@@ -748,7 +808,9 @@ const entries = [
           against you need to be 10 or higher than your defense to be considered
           a critical success.
         </p>
-        <FeatureHeading as="h4" className="header">Legendary Infamy (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Legendary Infamy (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your exploits have both earned the respect and ire of many across the
           realms. If you are killed, you return to life after 1d10 days in a
@@ -773,7 +835,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Green Body (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Green Body (8th-Level Feature)
+        </FeatureHeading>
         <p>
           As your body becomes changed by faerie magic, you gain the following
           benefits:
@@ -806,7 +870,9 @@ const entries = [
             </span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Dreams of the Green (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Dreams of the Green (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Dreams of the Green"
           actType="Action"
@@ -830,7 +896,9 @@ const entries = [
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Faerie Aura (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Faerie Aura (10th-Level Feature)
+        </FeatureHeading>
         <p>
           At the start of your turn, you can call upon faerie spirits to
           distract your foes. When an enemy starts their turn in your zone or
@@ -845,7 +913,9 @@ const entries = [
           (next turn ends). You can only make this attack roll against the same
           target once per turn.
         </p>
-        <FeatureHeading as="h4" className="header">Ruler of the Green (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Ruler of the Green (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your soul has been claimed by the green realm. If you are killed, you
           return to life after 1d10 days in the green realm and can easily
@@ -872,7 +942,9 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Machine Knowledge (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Machine Knowledge (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You delve into the magic of the arcane. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#arcane">
@@ -883,7 +955,9 @@ const entries = [
           battle spell. When you gain a class talent, you can instead learn a
           magic tradition or battle spell.
         </p>
-        <FeatureHeading as="h4" className="header">Forged Ascension (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Forged Ascension (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You transfer your essence into a construct body and you gain the
           following benefits:
@@ -948,7 +1022,9 @@ const entries = [
           }
         />
 
-        <FeatureHeading as="h4" className="header">Immortal Machine (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Immortal Machine (10th-Level Feature)
+        </FeatureHeading>
         <p>
           If you are killed, your essence transfers to a backup construct body
           after 1d10 days. When your adventures end, it is not death that greets
@@ -976,7 +1052,9 @@ const entries = [
         <p>
           Your hit points increase by +14, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Slayer's Training (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Slayer's Training (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn a{" "}
           <Link className="internal-link" to="/fighting-styles">
@@ -986,13 +1064,17 @@ const entries = [
           fighting style or technique. You also gain training in all armor and
           weapons.
         </p>
-        <FeatureHeading as="h4" className="header">Legendary Sense (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Legendary Sense (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You sense the general location of any major or boss monster within
           your realm.
         </p>
 
-        <FeatureHeading as="h4" className="header">Execution of Myth (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Execution of Myth (8th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Execution of Myth"
           actType="Action"
@@ -1004,7 +1086,9 @@ const entries = [
           }
         />
 
-        <FeatureHeading as="h4" className="header">Titan Ender (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Titan Ender (10th-Level Feature)
+        </FeatureHeading>
         <p>You gain the following benefits:</p>
         <ul>
           <li>
@@ -1021,7 +1105,9 @@ const entries = [
           </li>
         </ul>
 
-        <FeatureHeading as="h4" className="header">Godslayer Never Rests (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Godslayer Never Rests (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your role in the cosmos is to end reality warping threats, and you
           never stop. If you are killed, you return to life after 1d10 days in
@@ -1054,7 +1140,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Worldly Jaunt (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Worldly Jaunt (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link
@@ -1072,7 +1160,9 @@ const entries = [
           even if you don’t know magic.
         </p>
 
-        <FeatureHeading as="h4" className="header">Wanderer’s Step (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Wanderer’s Step (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You move across space with every step. Your speeds increase by +1.
           Whenever you{" "}
@@ -1086,7 +1176,9 @@ const entries = [
           the distance instead.
         </p>
 
-        <FeatureHeading as="h4" className="header">Otherworldly Wanderer (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Otherworldly Wanderer (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/rules/magic#ritual-realm-shift">
@@ -1099,7 +1191,9 @@ const entries = [
           </Link>{" "}
           even if you don’t know magic.
         </p>
-        <FeatureHeading as="h4" className="header">Travelling Legend (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Travelling Legend (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your travels across the realms have changed your body beyond that of a
           normal mortal. If you are killed, you return to life after 1d10 days
@@ -1120,7 +1214,9 @@ const entries = [
           the multiverse.
         </p>
         <h3 className="header">Archetype Features</h3>
-        <FeatureHeading as="h4" className="header">Legendary Champion (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Legendary Champion (8th-Level Feature)
+        </FeatureHeading>
         <p>Choose what type of hero you are: magic or martial.</p>
         <FeatureHeading as="h5">Magic Hero</FeatureHeading>
         <p>
@@ -1144,7 +1240,9 @@ const entries = [
           shields, and all weapons.
         </p>
 
-        <FeatureHeading as="h4" className="header">Heroes Never Fail (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Heroes Never Fail (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You gain a{" "}
           <Link className="internal-link" to="/rules/rolling#hero-point">
@@ -1154,10 +1252,14 @@ const entries = [
           roll a natural 20.
         </p>
 
-        <FeatureHeading as="h4" className="header">Incredible Achievements (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Incredible Achievements (10th-Level Feature)
+        </FeatureHeading>
         <p>You gain a theme talent and class talent.</p>
 
-        <FeatureHeading as="h4" className="header">Heroic Fable (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Heroic Fable (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your heroic deeds transcend you into a legend of folklore. If you are
           killed, you return to life after 1d10 days in a safe location as the
@@ -1182,7 +1284,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Rally to Me! (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Rally to Me! (8th-Level Feature)
+        </FeatureHeading>
         <p>
           When you{" "}
           <Link className="internal-link" to="/combat-abilities#rally">
@@ -1196,7 +1300,9 @@ const entries = [
           as part of their rally.
         </p>
 
-        <FeatureHeading as="h4" className="header">Domain (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Domain (8th-Level Feature)
+        </FeatureHeading>
         <p>
           Work with your GM to establish a land as your domain, typically your
           homeland. You become the ruler of that land along with owning an
@@ -1215,28 +1321,31 @@ const entries = [
           </Link>{" "}
           when you can leverage your newfound status and resources.
         </p>
-        <FeatureHeading as="h4" className="header">Voice of Authority (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Voice of Authority (10th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Voice of Authority"
           actType="Maneuver"
-          descriptor="You command with near supernatural authority to inspire your allies or frighten your foes."
+          descriptor="You command with near supernatural authority to inspire your allies and frighten your foes."
           frequency="At-will"
           keywords="Magical"
           effect={
             <span>
-              Choose to{" "}
               <Link className="internal-link" to="/combat-abilities#help">
-                help
+                Help
               </Link>{" "}
-              1d4+1 allies or{" "}
-              <Link className="internal-link" to="/combat-abilities#hinder">
-                hinder
+              all allies and{" "}
+              <Link className="internal-link" to="/combat-abilities#disrupt">
+                disrupt
               </Link>{" "}
-              1d4+1 enemies
+              all enemies within your zone.
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Golden Age (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Golden Age (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -1266,7 +1375,9 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Forbidden Knowledge (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Forbidden Knowledge (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You tap into forbidden magic. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#death">
@@ -1277,7 +1388,9 @@ const entries = [
           battle spell. When you gain a class talent, you can instead learn a
           magic tradition or battle spell.
         </p>
-        <FeatureHeading as="h4" className="header">Soulprison (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Soulprison (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You construct a soulprison that holds your soul in an inanimate object
           as you transform into a protolich. Your soulprison can be any object,
@@ -1313,7 +1426,9 @@ const entries = [
           </li>
         </ul>
 
-        <FeatureHeading as="h4" className="header">Dread Presence (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Dread Presence (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your very presence invokes terror in lesser mortals. When a creature
           starts their turn in your zone or enters your zone on their turn, you
@@ -1329,7 +1444,9 @@ const entries = [
           target once per turn.
         </p>
 
-        <FeatureHeading as="h4" className="header">True Lichdom (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          True Lichdom (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your soulprison has been completed as you finish your transformation
           into a lich. If you are killed, you return to life after 1d10 days
@@ -1355,7 +1472,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Void Body (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Void Body (8th-Level Feature)
+        </FeatureHeading>
         <p>
           Your mortal body begins its aberrant transformation and you gain the
           following benefits:
@@ -1389,7 +1508,9 @@ const entries = [
             </span>
           </li>
         </ul>
-        <FeatureHeading as="h4" className="header">Strange Mutation (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Strange Mutation (8th-Level Feature)
+        </FeatureHeading>
         <p>Choose one of the following mutations:</p>
         <ul>
           <li>
@@ -1416,7 +1537,9 @@ const entries = [
           </li>
         </ul>
 
-        <FeatureHeading as="h4" className="header">Distort Reality (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Distort Reality (10th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link
@@ -1429,7 +1552,9 @@ const entries = [
           can cast the spell without spending mana.
         </p>
 
-        <FeatureHeading as="h4" className="header">Eldritch Ascendancy (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Eldritch Ascendancy (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your soul and body transform into a terribly unknown aberration. Once
           per{" "}
@@ -1470,7 +1595,9 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Nature Power (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Nature Power (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You have the magic of nature. You learn the{" "}
           <Link className="internal-link" to="/battle-spells#nature">
@@ -1482,7 +1609,9 @@ const entries = [
           magic tradition or battle spell.
         </p>
 
-        <FeatureHeading as="h4" className="header">One with the Elements (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          One with the Elements (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You gain{" "}
           <Link
@@ -1494,14 +1623,18 @@ const entries = [
           to cold, fire, lightning, and toxic damage.
         </p>
 
-        <FeatureHeading as="h4" className="header">Primal Spirits Aura (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Primal Spirits Aura (10th-Level Feature)
+        </FeatureHeading>
         <p>
           At the start of your turn, you can call upon nature spirits to angrily
           swirl around you until you dismiss them as a free action. While the
           spirits swirl around you, enemies treat your zone as a difficult zone
           while you and your allies within your zone ignore difficult zones.
         </p>
-        <FeatureHeading as="h4" className="header">Avatar of Nature (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Avatar of Nature (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Nature spirits guard your life. If you are killed, you return to life
           after 1d10 days in a location of natural tranquility. At the end of
@@ -1526,7 +1659,9 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Divine Power (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Divine Power (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/battle-spells#holy">
@@ -1542,7 +1677,9 @@ const entries = [
           magic tradition or battle spell.
         </p>
 
-        <FeatureHeading as="h4" className="header">Saintly Grace (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Saintly Grace (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You are imbued with your deity’s blessing. You gain the following
           benefits:
@@ -1567,7 +1704,9 @@ const entries = [
           </li>
         </ul>
 
-        <FeatureHeading as="h4" className="header">Blessing of the Divine (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Blessing of the Divine (10th-Level Feature)
+        </FeatureHeading>
         <AbilityCard
           name="Blessing of the Divine"
           actType="Action"
@@ -1588,7 +1727,9 @@ const entries = [
             </span>
           }
         />
-        <FeatureHeading as="h4" className="header">Immortal Saint (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Immortal Saint (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Your deity has a greater purpose for you and will protect you even if
           you fall. If you are killed, you return to life after 1d10 days in a
@@ -1614,7 +1755,9 @@ const entries = [
         <p>
           Your hit points increase by +10, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Timeless Knowledge (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Timeless Knowledge (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You delve into the time bending magic beyond most mortals. You learn
           the{" "}
@@ -1626,7 +1769,9 @@ const entries = [
           battle spell. When you gain a class talent, you can instead learn a
           magic tradition or battle spell.
         </p>
-        <FeatureHeading as="h4" className="header">Fate Dice (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Fate Dice (8th-Level Feature)
+        </FeatureHeading>
         <p>
           After a{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -1638,7 +1783,9 @@ const entries = [
           with that die's result.
         </p>
 
-        <FeatureHeading as="h4" className="header">Prophetic Knowledge (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Prophetic Knowledge (10th-Level Feature)
+        </FeatureHeading>
         <p>
           At the start of an encounter, you can use free actions to{" "}
           <Link className="internal-link" to="/combat-abilities#study">
@@ -1647,7 +1794,9 @@ const entries = [
           a number of times equal to your proficiency bonus.
         </p>
 
-        <FeatureHeading as="h4" className="header">Eternal Seer (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Eternal Seer (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -1686,7 +1835,9 @@ const entries = [
         <p>
           Your hit points increase by +12, and you gain the following features.
         </p>
-        <FeatureHeading as="h4" className="header">Warden's Training (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Warden's Training (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn a{" "}
           <Link className="internal-link" to="/fighting-styles">
@@ -1696,7 +1847,9 @@ const entries = [
           fighting style or technique. You also gain training in light armor and
           all weapons.
         </p>
-        <FeatureHeading as="h4" className="header">Exile to the Beyond (8th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Exile to the Beyond (8th-Level Feature)
+        </FeatureHeading>
         <p>
           You learn the{" "}
           <Link className="internal-link" to="/battle-spells#holy-banish">
@@ -1707,7 +1860,9 @@ const entries = [
           without spending mana.
         </p>
 
-        <FeatureHeading as="h4" className="header">Dimensional Anchor Aura (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Dimensional Anchor Aura (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Tears in reality have little effect near you. You and allies within
           your zone can't be{" "}
@@ -1717,7 +1872,9 @@ const entries = [
           against their will. Enemies within your zone can't teleport except
           from an ability from you or an ally.
         </p>
-        <FeatureHeading as="h4" className="header">Eternal Guardian (10th-Level Feature)</FeatureHeading>
+        <FeatureHeading as="h4" className="header">
+          Eternal Guardian (10th-Level Feature)
+        </FeatureHeading>
         <p>
           Once per{" "}
           <Link className="internal-link" to="/rules/adventuring#resting">
@@ -1763,7 +1920,8 @@ function Collection() {
           arcanist might become a demigod, lich, or warden of the veil!
         </p>
 
-        <InfoAccordion id="rules/legendary-archetype-rules"
+        <InfoAccordion
+          id="rules/legendary-archetype-rules"
           title="Legendary Archetype Rules"
           content={
             <div>
@@ -1780,7 +1938,9 @@ function Collection() {
                 level. Archetypes also increase your hit points.
               </p>
 
-              <h3 id="rules/legendary-archetype-rules/legendary-sacrifices">Legendary Sacrifices</h3>
+              <h3 id="rules/legendary-archetype-rules/legendary-sacrifices">
+                Legendary Sacrifices
+              </h3>
               <p>
                 Legendary heroes don't die easily. Each legendary archetype
                 grants a feature at 10th level that enables the hero to return

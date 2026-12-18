@@ -3,7 +3,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import Modifier from "../../components/Modifier";
@@ -73,7 +76,9 @@ function Warrior() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -228,7 +233,9 @@ function Warrior() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Indomitable</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Indomitable
+            </FeatureHeading>
             <p>
               You shrug off harmful effects more easily than most. You make{" "}
               <Link className="internal-link" to="/rules/combat#overcome">
@@ -260,7 +267,7 @@ function Warrior() {
 
             <TalentAccordion title="Greater Interrupt">
               <p>
-                When you get a critical success on interrupt attack, you disrupt
+                When you get a critical success on interrupt attack, you negate
                 the triggering ability.
               </p>
             </TalentAccordion>
@@ -293,9 +300,9 @@ function Warrior() {
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>{" "}
-                you can use comeback attack, precision attack, or a technique from
-                your fighting styles that takes an action, but doesn’t include the
-                charge action.
+                you can use comeback attack, precision attack, or a technique
+                from your fighting styles that takes an action, but doesn’t
+                include the charge action.
               </p>
             </TalentAccordion>
 
@@ -329,8 +336,8 @@ function Warrior() {
               prerequisite="Requirement: juggernaut subclass"
             >
               <p>
-                When you are <ToolTip preset="shaken" />, but not unconscious, you
-                gain <ToolTip preset="regen" /> equal to your tier.
+                When you are <ToolTip preset="shaken" />, but not unconscious,
+                you gain <ToolTip preset="regen" /> equal to your tier.
               </p>
             </TalentAccordion>
 
@@ -362,8 +369,8 @@ function Warrior() {
             <h2>Tier 3 Class Talents</h2>
             <TalentAccordion title="Greater Technique">
               <p>
-                When you use a technique ability that has an effect on a success,
-                you still get the effect on a failure.
+                When you use a technique ability that has an effect on a
+                success, you still get the effect on a failure.
               </p>
             </TalentAccordion>
 
@@ -411,8 +418,8 @@ function Warrior() {
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , you can choose the weapon’s normal weapon group critical effect
-                or the chosen critical effect.
+                , you can choose the weapon’s normal weapon group critical
+                effect or the chosen critical effect.
               </p>
             </TalentAccordion>
           </div>

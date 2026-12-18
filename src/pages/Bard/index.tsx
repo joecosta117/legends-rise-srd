@@ -4,7 +4,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
@@ -87,7 +90,9 @@ function Bard() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Bardic Magic</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Bardic Magic
+            </FeatureHeading>
             <p>You weave magic through words, dance, or music.</p>
             <ul>
               <li>
@@ -132,7 +137,7 @@ function Bard() {
                     <span>
                       <i>Suggestion:</i> You learn the enchantment magic
                       tradition. From the enchantment tradition, you learn the
-                      disrupt thoughts and charm battle spells.
+                      confound thoughts and charm battle spells.
                     </span>
                   </li>
                 </ul>
@@ -146,10 +151,12 @@ function Bard() {
               </li>
             </ul>
 
-            <FeatureHeading as="h3" className="header">Bardic Performance</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Bardic Performance
+            </FeatureHeading>
             <p>
               You weave music, art, or dance to magically inspire allies or
-              disrupt your foes with demonstrations called bardic performances.
+              hinder your foes with demonstrations called bardic performances.
               You learn the performance of courage bardic performance and one
               other bardic performance. See{" "}
               <button
@@ -277,7 +284,9 @@ function Bard() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Expanded Performances</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Expanded Performances
+            </FeatureHeading>
             <p>You learn another bardic performance.</p>
           </div>
         )}

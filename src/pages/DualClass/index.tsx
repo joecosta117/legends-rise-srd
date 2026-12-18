@@ -279,7 +279,7 @@ function DualClass() {
               <span>You gain the seeker’s spirit strike feature.</span>
             </li>
             <li>
-              <span>You gain the seeker’s disrupt essence feature.</span>
+              <span>You gain the seeker’s shatter essence feature.</span>
             </li>
           </ul>
         </div>

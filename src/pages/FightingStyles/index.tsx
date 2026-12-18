@@ -399,14 +399,17 @@ function FightingStyles() {
               frequency="At-will"
               effect={
                 <span>
-                  <Link className="internal-link" to="/combat-abilities#hinder">
-                    Hinder
+                  <Link
+                    className="internal-link"
+                    to="/combat-abilities#disrupt"
+                  >
+                    Disrupt
                   </Link>{" "}
-                  and the target is also{" "}
+                  and on a success or higher, the target is also{" "}
                   <Link className="internal-link" to="/conditions#taunted">
                     taunted
                   </Link>{" "}
-                  by you (next turn ends).
+                  by you while hindered from disrupt.
                 </span>
               }
             />
@@ -516,8 +519,11 @@ function FightingStyles() {
               frequency="At-will"
               effect={
                 <span>
-                  <Link className="internal-link" to="/combat-abilities#hinder">
-                    Hinder
+                  <Link
+                    className="internal-link"
+                    to="/combat-abilities#disrupt"
+                  >
+                    Disrupt
                   </Link>{" "}
                   then{" "}
                   <Link className="internal-link" to="/combat-abilities#move">
@@ -568,15 +574,18 @@ function FightingStyles() {
               }
             />
             <AbilityTalent
-              name="Mass Hinder"
+              name="Mass Disrupt"
               actType="Action"
               descriptor="With a cunning move you debilitate multiple foes at once."
               target="1d4+1 enemies within your zone"
               frequency="At-will"
               effect={
                 <span>
-                  <Link className="internal-link" to="/combat-abilities#hinder">
-                    Hinder
+                  <Link
+                    className="internal-link"
+                    to="/combat-abilities#disrupt"
+                  >
+                    Disrupt
                   </Link>{" "}
                   each target
                 </span>

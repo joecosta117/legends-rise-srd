@@ -578,8 +578,8 @@ const HumanoidMonsters = [
     tactics: (
       <span>
         Thugs prefer to get close to the heroes. On each turn, a thug uses{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
@@ -1451,7 +1451,8 @@ const HumanoidMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , but the attack roll's roll result is downgraded by one.
+                , but the attack roll's roll result is treated as one result
+                lower.
               </span>
             ),
           },
@@ -2404,7 +2405,8 @@ const HumanoidMonsters = [
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>
-                , but the attack roll's roll result is downgraded by one.
+                , but the attack roll's roll result is treated as one result
+                lower.
               </span>
             ),
           },

@@ -349,8 +349,8 @@ function EncounterDesign() {
           <li id="rules/monster-roles/tank">
             <span>
               <b>Tank: </b> These monsters are hard to hit creatures often with
-              ways to disrupt the heroes and protect other enemies. Heavily
-              armored knights or defensive golems are examples of tanks.
+              ways to stop the heroes and protect other enemies. Heavily armored
+              knights or defensive golems are examples of tanks.
             </span>
           </li>
         </ul>
@@ -397,8 +397,8 @@ function EncounterDesign() {
         <p>
           Use other maneuvers when they complement a monster's role, nature, or
           tactics. A disabler might{" "}
-          <Link className="internal-link" to="/combat-abilities#hinder">
-            hinder
+          <Link className="internal-link" to="/combat-abilities#disrupt">
+            disrupt
           </Link>{" "}
           a hero, or a dragon might{" "}
           <Link className="internal-link" to="/combat-abilities#overpower">

@@ -87,12 +87,13 @@ function Conditions() {
                 <Link className="internal-link" to="/combat-abilities#move">
                   move
                 </Link>
+                .
               </span>
             </li>
             <li>
               <span>
-                You can use a maneuver to escape by making an overcome roll, and
-                ending this condition on a success.
+                You can attempt to escape by using a maneuver to make an
+                overcome roll, and ending this condition on a success.
               </span>
             </li>
           </ul>

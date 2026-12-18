@@ -200,8 +200,8 @@ const UndeadMonsters = [
         Wraith minions harass the nearest heroes, staying close to use weakening
         touch and vengeful death. Instead of using weakening touch, a wraith
         minion can use{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         as a maneuver.
       </span>
@@ -615,8 +615,8 @@ const UndeadMonsters = [
         possession, or their later boss actions. Telekinetic aura keeps nearby
         heroes from easily escaping. On its turns, the poltergeist uses
         possession whenever possible. Otherwise it uses draining touch and{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>
         .
       </span>
@@ -2273,8 +2273,8 @@ const UndeadMonsters = [
       <span>
         Dream wraiths prefer to fight up close to heroes to use nightmare touch
         and{" "}
-        <Link className="internal-link" to="/combat-abilities#hinder">
-          hinder
+        <Link className="internal-link" to="/combat-abilities#disrupt">
+          disrupt
         </Link>{" "}
         as a maneuver.
       </span>
