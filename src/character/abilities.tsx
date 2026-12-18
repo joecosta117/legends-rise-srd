@@ -1,107 +1,84 @@
-import { airSpells } from "../content/spells/air";
-import { Link } from "react-router-dom";
-import type { ComponentProps } from "react";
-import type AbilityCard from "../components/AbilityCard";
-import type { AbilityDefinition } from "./model";
+import type {
+  AbilityContent,
+  CardFeature,
+  TextFeature,
+} from "../content/abilities";
+import type { BattleSpell } from "../content/spells/types";
+import type { AbilityDefinition, LearnedAbility } from "./model";
 
-// Existing sheet summaries keyed by the SRD's canonical destinations.
-// Rulebook pages still own their inline JSX for the search index.
-export type SheetAbility = Omit<AbilityDefinition, "body"> & {
-  supplement?: React.ReactElement;
-  body: string | ComponentProps<typeof AbilityCard>;
+// Keep each source behind its own import. A character's selections determine
+// which modules load, independent of the tabs or groups showing the powers.
+const sources = {
+  "technique.skirmish": async () =>
+    Object.values(await import("../content/styles/skirmish")),
+  "ancestry.cambion": async () =>
+    Object.values(await import("../content/ancestries/cambion")),
+  "class.swordmage": async () =>
+    Object.values(await import("../content/classes/swordmage")),
+  "subclass.swordmage.chaos-knight": async () =>
+    Object.values(await import("../content/classes/swordmage")),
+  "spell.air": async () => (await import("../content/spells/air")).airSpells,
 };
-export const sheetAbilities = {
-  "/fighting-styles#skirmish/double-charge": {
-    name: "Double Charge",
-    type: "Action",
-    body: {
-      frequency: "At-will",
-      descriptor: "You dash across the battlefield before foes can react.",
-      requirement:
-        "Wield a standard melee, thrown ranged, or short ranged weapon",
-      effect: (
-        <span>
-          <Link className="internal-link" to="/combat-abilities#charge">
-            Charge
-          </Link>
-          , moving twice as part of the charge.
-        </span>
-      ),
-    },
-  },
-  "/classes/swordmage#details/enspell-weapon": {
-    name: "Enspell Weapon",
-    type: "Maneuver",
-    body: {
-      frequency: "At-will",
-      descriptor:
-        "You channel a spell into your blade to unleash as you swing.",
-      requirement:
-        "Wield your arcane weapon, which must not already be enspelled",
-      duration: "Next turn ends",
-      effect: (
-        <span>
-          Cast a targeted action or maneuver battle spell. Its effect triggers
-          only on the target of your next{" "}
-          <Link className="internal-link" to="/combat-abilities#strike">
-            Strike
-          </Link>{" "}
-          before this ability ends. Use the Strike attack roll if required. If
-          the spell deals damage, change the Strike damage type to match. For
-          multiple targets, zones or zone borders, the Strike target must be a
-          target, in a targeted zone or next to a targeted border.
-        </span>
-      ),
-    },
-  },
-  "/ancestries#cambion/fiend-form": {
-    name: "Fiend Form",
-    type: "Maneuver",
-    encounter: true,
-    body: {
-      frequency: "Encounter",
-      descriptor:
-        "You unleash the power of the lower realms to transform into a fiend.",
-      keywords: "Magical",
-      duration: "Scene ends",
-      effect:
-        "Gain temporary HP equal to your proficiency bonus. When you deal damage from an attack roll, deal additional damage equal to your tier.",
-    },
-  },
-  "/classes/swordmage#details/chaos-knight/destructive-enspell": {
-    name: "Destructive Enspell",
-    type: "Reaction",
-    body: {
-      frequency: "At-will",
-      descriptor: "Chaotic magic lashes out from your weapon toward a foe.",
-      trigger: "You use Enspell Weapon",
-      keywords: "Magical, Range",
-      target: "1 creature within 1 zone",
-      effect:
-        "Deal arcane damage equal to your tier, or use the triggering spell’s damage type if it deals damage.",
-    },
-  },
-  "/classes/swordmage#details/arcane-weapon": {
-    name: "Arcane Weapon",
-    type: "Free Action",
-    body: "Teleport your arcane weapon to your hand if it is within 1 mile of you.",
-  },
-  "/ancestries#cambion/infernal-heart": {
-    name: "Infernal Heart",
-    body: "You gain resistance to unholy damage.",
-  },
-} satisfies Record<string, SheetAbility>;
+export type OfficialAbilityId = Awaited<
+  ReturnType<(typeof sources)[keyof typeof sources]>
+>[number]["id"];
 
-export type AirSpellId = (typeof airSpells)[number]["id"];
+export type SheetAbility = Omit<AbilityDefinition, "body"> & {
+  body: string | AbilityContent | React.ReactElement;
+  supplement?: React.ReactElement;
+};
 
-export function sheetSpell(id: AirSpellId): SheetAbility {
-  const spell = airSpells.find((entry) => entry.id === id);
-  if (!spell) throw new Error("Unknown Air spell " + id);
+function present(
+  feature: CardFeature | TextFeature | BattleSpell,
+): SheetAbility {
+  if ("tier" in feature)
+    return {
+      name: feature.name,
+      type: feature.actionType,
+      detail: feature.tier + " mana",
+      body: feature.card,
+      supplement: feature.supplement,
+    };
+  if ("card" in feature) {
+    const { name, actType, ...body } = feature.card;
+    return {
+      name,
+      type: actType,
+      encounter: body.frequency === "Encounter",
+      body,
+    };
+  }
   return {
-    name: spell.name,
-    type: spell.actionType,
-    detail: spell.tier + " mana",
-    body: spell.card,
-    supplement: "supplement" in spell ? spell.supplement : undefined,
+    name: feature.name,
+    type: feature.grant?.actType,
+    body: (
+      <p>
+        {feature.body}
+        {feature.grant && <> {feature.grant.body}</>}
+      </p>
+    ),
   };
+}
+
+async function resolve(entry: LearnedAbility): Promise<SheetAbility> {
+  if ("custom" in entry) return entry.custom;
+  const prefix = entry.contentId.slice(0, entry.contentId.lastIndexOf("."));
+  const loader = Object.entries(sources).find(([key]) => key === prefix)?.[1];
+  const feature = (await loader?.())?.find(
+    (item) => item.id === entry.contentId,
+  );
+  if (!feature) throw new Error("Unknown official ability " + entry.contentId);
+  return present(feature);
+}
+
+// Both views suspend on the same promise. Replacing the learned list reloads
+// its definitions, while encounter updates reuse the existing selection.
+const selections = new WeakMap<LearnedAbility[], Promise<SheetAbility[]>>();
+export function loadAbilities(entries: LearnedAbility[]) {
+  let pending = selections.get(entries);
+  if (!pending) {
+    pending = Promise.all(entries.map(resolve));
+    selections.set(entries, pending);
+  }
+  return pending;
 }

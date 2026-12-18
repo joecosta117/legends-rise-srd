@@ -339,6 +339,11 @@ html:has(.sheet dialog:modal) {
     position: relative;
     margin-bottom: 5px;
   }
+  .sheetPower .spell-accordion__inner > p .internal-link {
+    color: inherit;
+    text-decoration: underline solid;
+    text-underline-offset: 2px;
+  }
   .sheetPower[data-used="true"] .power-frame {
     --power-accent: #303530;
   }

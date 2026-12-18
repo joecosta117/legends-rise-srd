@@ -1,3 +1,4 @@
+import { fiendForm, infernalHeart } from "../../content/ancestries/cambion";
 import { FeatureHeading } from "../../components/FeatureHeading";
 import fortune from "../../assets/fortune-icon-v2.png";
 import AbilityCard from "../../components/AbilityCard";
@@ -98,44 +99,12 @@ export const ancestries = [
     size: "Small or medium depending on the cambion’s parents. An cambion born to gnomish parents would likely be small, while one born among humans is likely medium.",
     secondary: (
       <>
-        <FeatureHeading as="h6">Infernal Heart</FeatureHeading>
-        <p>
-          You gain{" "}
-          <Link
-            className="internal-link"
-            to="/rules/combat#resistances-and-weaknesses"
-          >
-            resistance
-          </Link>{" "}
-          to unholy damage.
-        </p>
+        <FeatureHeading as="h6">{infernalHeart.name}</FeatureHeading>
+        <p>{infernalHeart.body}</p>
       </>
     ),
     primary: (
-      <AbilityCard
-        name="Fiend Form"
-        actType="Maneuver"
-        descriptor="You unleash the power of the lower realms to transform into a fiend."
-        frequency="Encounter"
-        keywords="Magical"
-        duration="Scene ends"
-        effect={
-          <span>
-            You gain{" "}
-            <Link
-              className="internal-link"
-              to="/rules/combat#temporary-hit-points"
-            >
-              temporary hit points
-            </Link>{" "}
-            equal to your proficiency bonus. When you deal damage from an{" "}
-            <Link className="internal-link" to="/rules/combat#attack-roll">
-              attack roll
-            </Link>
-            , you deal additional damage equal to your tier.
-          </span>
-        }
-      />
+      <AbilityCard {...fiendForm.card} />
     ),
   },
   {

@@ -1,6 +1,7 @@
 # Universal search authoring
 
-Edit Air spells in [the shared module](../../src/content/spells/air.tsx). Other published content still lives under `src/pages`. Vite runs `generateIndex()` in
+Edit migrated spells and features under `src/content`. Other published
+content still lives under `src/pages`. Vite runs `generateIndex()` in
 `extract.ts` through `plugin.ts`. It reads TypeScript syntax without rendering
 pages. Four virtual data modules and the engine load on first search.
 `src/search/load.ts` caches the promise. During development a watched source
@@ -26,6 +27,36 @@ array entries and supported JSX props statically readable.
 The adapters recognize specific structures. A new file, component wrapper,
 spread, computed label or mapped JSX expression may require adapter support.
 Check `syntax.ts` before relying on a new pattern. Keep prose in the page.
+
+## Shared features
+
+See [Skirmish](../../src/content/styles/skirmish.tsx),
+[Cambion](../../src/content/ancestries/cambion.tsx) and
+[Swordmage](../../src/content/classes/swordmage.tsx).
+
+- Export each record as a named constant with `as const satisfies CardFeature`
+  or `as const satisfies TextFeature`. Keep a permanent dotted ID. The part
+  before the final dot selects the source in `src/character/abilities.tsx`.
+  Register a dynamic import there for a new source. These modules should
+  export only feature records as runtime values.
+- Use named imports from `../../content/styles/`, `../../content/ancestries/`
+  or `../../content/classes/` in the owning page. Keep the existing parent
+  and position. Spread an explicit card literal through a direct reference
+  like `<AbilityTalent {...doubleCharge.card} />`. Keep layout props such as
+  `featureHeading` on the page. Avoid local aliases for record fields,
+  computed values and overriding card fields.
+- For passive text, use `{infernalHeart.name}` inside the existing
+  `FeatureHeading` and `{infernalHeart.body}` inside the paragraph. For a
+  feature with a separate usable benefit, follow Arcane Weapon. Its
+  `grant.body` follows the parent text and `grant.actType` groups it on the
+  sheet. Both belong to the same published feature and search result.
+- The existing pages derive these anchors from names and parent headings.
+  Keep those labels stable. A rename requires explicit URL compatibility
+  work even when the official ID stays unchanged.
+- `bindFeatures` in `syntax.ts` connects the page references to literal
+  definitions before the ancestry, options and class adapters read them.
+  Check both parent and child records after edits. For new shapes, add a
+  mechanical text substitution check in `check.mjs`.
 
 ## Shared Air spells
 

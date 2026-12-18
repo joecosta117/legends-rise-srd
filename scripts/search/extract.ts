@@ -11,6 +11,7 @@ import { collectionId } from "../../src/utils/collectionId.ts";
 import stripAction from "../../src/utils/removeParenthesisPart.ts";
 
 import {
+  bindFeatures,
   fail,
   literal,
   description,
@@ -61,10 +62,17 @@ export type AddEntry = (
 ) => void;
 
 export function generateIndex(read = ts.sys.readFile) {
-  function source(path: string) {
+  const featureIds = new Map<string, ts.Node>();
+  const files = new Map<string, ts.SourceFile>();
+  function source(path: string): ts.SourceFile {
+    const cached = files.get(path);
+    if (cached) return cached;
     const text = read(path);
     if (text === undefined) throw new Error("Search: cannot read " + path);
-    return ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    files.set(path, file);
+    if (path.startsWith("src/pages/")) bindFeatures(file, source, featureIds);
+    return file;
   }
   // Use the rendered tooltip trigger labels without copying their definitions.
   const presets = new Map<string, string>();

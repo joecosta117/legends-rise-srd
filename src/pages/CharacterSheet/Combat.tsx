@@ -1,5 +1,5 @@
 import { rollDice, modifiers, reroll, breakdown, type Roll } from "./dice";
-import { useState, type ReactNode } from "react";
+import { isValidElement, use, useState, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
@@ -8,11 +8,7 @@ import type {
   Attack,
   GameplayState,
 } from "../../character/model";
-import {
-  sheetSpell,
-  sheetAbilities,
-  type SheetAbility,
-} from "../../character/abilities";
+import { loadAbilities, type SheetAbility } from "../../character/abilities";
 function StrikeCard({ attack, weapon }: { attack: Attack; weapon?: string }) {
   const [die, roll] = useState<Roll>();
   const requirement = [weapon, attack.properties, attack.card.requirement]
@@ -59,7 +55,8 @@ const groups = [
   { heading: "Traits & Passives", type: undefined },
   { heading: "Rituals", type: "Ritual" },
 ];
-function powersFor(hero: CharacterConfig): Power[] {
+function usePowers(hero: CharacterConfig): Power[] {
+  const definitions = use(loadAbilities(hero.abilities));
   const attacks = hero.attacks.map((attack): Power => {
     const weapon = hero.equipment.weapons.find(
       (item) => item.id === attack.weaponId,
@@ -72,33 +69,28 @@ function powersFor(hero: CharacterConfig): Power[] {
       body: <StrikeCard attack={attack} weapon={weapon} />,
     };
   });
-  const learned = hero.abilities.map(
-    ({ id, sourceId, ...reference }): Power => {
-      const definition: SheetAbility =
-        "custom" in reference
-          ? reference.custom
-          : "contentId" in reference
-            ? sheetSpell(reference.contentId)
-            : sheetAbilities[reference.href];
-      const source = hero.sources.find((group) => group.id === sourceId);
-      const { body, supplement, ...info } = definition;
-      return {
-        ...info,
-        id,
-        sourceId,
-        source: source?.name ?? source?.kind ?? "",
-        body:
-          typeof body === "string" ? (
-            <p>{body}</p>
-          ) : (
-            <>
-              <AbilityCard accordion {...body} />
-              {supplement}
-            </>
-          ),
-      };
-    },
-  );
+  const learned = hero.abilities.map(({ id, sourceId }, index): Power => {
+    const definition = definitions[index];
+    const source = hero.sources.find((group) => group.id === sourceId);
+    const { body, supplement, ...info } = definition;
+    return {
+      ...info,
+      id,
+      sourceId,
+      source: source?.name ?? source?.kind ?? "",
+      body:
+        typeof body === "string" ? (
+          <p>{body}</p>
+        ) : isValidElement(body) ? (
+          body
+        ) : (
+          <>
+            <AbilityCard accordion {...body} />
+            {supplement}
+          </>
+        ),
+    };
+  });
   return [...attacks, ...learned];
 }
 export type EncounterState = {
@@ -147,7 +139,7 @@ function ExpandablePower({
 }
 type Props = { hero: CharacterConfig; encounter: EncounterState };
 export function HeroFeatures({ hero, encounter }: Props) {
-  const powers = powersFor(hero);
+  const powers = usePowers(hero);
   return (
     <>
       {hero.sources.map(({ id, kind, name, features = [] }) => {
@@ -181,7 +173,7 @@ export function HeroFeatures({ hero, encounter }: Props) {
   );
 }
 export function Combat({ hero, encounter }: Props) {
-  const powers = powersFor(hero);
+  const powers = usePowers(hero);
   const sections = groups
     .map((group) => ({
       ...group,

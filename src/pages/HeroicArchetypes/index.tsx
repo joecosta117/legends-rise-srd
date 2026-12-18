@@ -627,7 +627,7 @@ const entries = [
         </p>
 
         <FeatureHeading as="h4" className="header">
-          Infernal Heart (5th-Level Feature)
+          Infernal Soul (5th-Level Feature)
         </FeatureHeading>
         <p>
           Your heart is as dark as the fiends whose power you channel. When you

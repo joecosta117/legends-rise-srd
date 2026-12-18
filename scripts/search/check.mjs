@@ -428,3 +428,39 @@ assert.throws(
   () => change('id: "spell.air.zap"', 'id: "spell.air.gust"'),
   /duplicate official spell ID/,
 );
+
+// Follow shared cards, passive text and the usable part of a larger feature
+// through the existing hierarchy, including the combined ancestry record.
+const features = generateIndex((path) => {
+  const text = readFileSync(path, "utf8");
+  if (!path.startsWith("src/content/")) return text;
+  return text
+    .replace("twice as part of your charge", "techniquemarker")
+    .replace("to unholy damage", "passivemarker")
+    .replace("equal to your proficiency bonus", "encountermarker")
+    .replace("anywhere at tier 3", "grantmarker")
+    .replace("You cast a battle spell", "maneuvermarker")
+    .replace("Target takes arcane damage", "reactionmarker");
+});
+for (const [href, marker] of [
+  ["/fighting-styles#skirmish/double-charge", "techniquemarker"],
+  ["/ancestries#cambion/infernal-heart", "passivemarker"],
+  ["/ancestries#cambion/fiend-form", "encountermarker"],
+  ["/ancestries#cambion", "passivemarker"],
+  ["/ancestries#cambion", "encountermarker"],
+  ["/classes/swordmage#details/arcane-weapon", "grantmarker"],
+  ["/classes/swordmage#details/enspell-weapon", "maneuvermarker"],
+  [
+    "/classes/swordmage#details/chaos-knight/destructive-enspell",
+    "reactionmarker",
+  ],
+])
+  assert.ok(
+    features.find((e) => e.href === href)?.mechanics.includes(marker),
+    href,
+  );
+assert.throws(
+  () =>
+    change("ancestry.cambion.fiend-form", "ancestry.cambion.infernal-heart"),
+  /duplicate feature ID/,
+);

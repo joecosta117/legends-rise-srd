@@ -1,3 +1,4 @@
+import { enspellWeapon, arcaneWeapon, destructiveEnspell } from "../../content/classes/swordmage";
 import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
@@ -170,102 +171,11 @@ function Swordmage() {
             </ul>
 
             <FeatureHeading as="h3" className="header">
-              Arcane Weapon
+              {arcaneWeapon.name}
             </FeatureHeading>
-            <p>
-              You have attuned yourself to a weapon that typically serves as
-              your implement. Choose one weapon to become your arcane weapon.
-              You can change your arcane weapon to a different weapon with an
-              action. As a free action, you can{" "}
-              <Link
-                className="internal-link"
-                to="/rules/combat#special-movement"
-              >
-                teleport
-              </Link>{" "}
-              your arcane weapon to your hand if it is within 1 mile of you, the
-              same realm as you at tier 2, or anywhere at tier 3.
-            </p>
+            <p>{arcaneWeapon.body}{" "}{arcaneWeapon.grant.body}</p>
 
-            <AbilityCard
-              featureHeading
-              name="Enspell Weapon"
-              actType="Maneuver"
-              descriptor="You channel a spell into your blade to unleash as you swing."
-              requirement="You’re wielding your arcane weapon and your weapon isn't already enspelled."
-              duration="Next turn ends"
-              frequency="At-will"
-              effect={
-                <span>
-                  <span>
-                    <span>
-                      You cast a battle spell that takes a maneuver or action,
-                      has a target, but the effect only triggers on the target
-                      of your next{" "}
-                      <Link
-                        className="internal-link"
-                        to="/combat-abilities#strike"
-                      >
-                        strike
-                      </Link>{" "}
-                      before this ability ends.
-                    </span>
-                    <ul>
-                      <li>
-                        <span>
-                          If the spell deals damage, change your strike's damage
-                          type to match the spell's damage type.
-                        </span>
-                      </li>
-                      <li>
-                        <span>
-                          Use your strike's{" "}
-                          <Link
-                            className="internal-link"
-                            to="/rules/combat#attack-roll"
-                          >
-                            attack roll
-                          </Link>{" "}
-                          for spells requiring one.
-                        </span>
-                      </li>
-                      <li>
-                        <span>
-                          If the spell targets multiple creatures, zones, or
-                          zone borders, then your strike's target must be one of
-                          the targets, in a targeted zone, or next to a targeted
-                          zone border.
-                        </span>
-                      </li>
-                    </ul>
-                  </span>
-                  {/* <span>
-                    You cast a battle spell that takes a maneuver or action, has
-                    a target, but the effect triggers only against the target of
-                    your next{" "}
-                    <Link
-                      className="internal-link"
-                      to="/combat-abilities#strike"
-                    >
-                      strike
-                    </Link>
-                    . If you don’t strike before this ability's duration, then
-                    the spell fades. If the spell deals damage, change your
-                    strike's damage type to match. Use your strike's{" "}
-                    <Link
-                      className="internal-link"
-                      to="/rules/combat#attack-roll"
-                    >
-                      attack roll
-                    </Link>{" "}
-                    for spells requiring one. If the spell targets multiple
-                    creatures, zones, or zone borders, then your strike's target
-                    must be one of the targeted creatures, in a targeted zone,
-                    or next to a targeted zone border.
-                  </span> */}
-                </span>
-              }
-            />
+            <AbilityCard featureHeading {...enspellWeapon.card} />
 
             <h3 className="header">Subclass</h3>
             <p>
@@ -280,17 +190,7 @@ function Swordmage() {
               <p>
                 You manipulate chaotic magic from your weapon to wreak havoc.
               </p>
-              <AbilityCard
-                featureHeading={5}
-                name="Destructive Enspell"
-                actType="Reaction"
-                descriptor="Chaotic magic lashes out from your weapon toward a foe."
-                trigger={<span>You use enspell weapon</span>}
-                keywords="Magical, Range"
-                frequency="At-will"
-                target="1 creature within 1 zone"
-                effect="Target takes arcane damage equal to your tier, or damage of the spell's damage type if the triggering spell deals damage."
-              />
+              <AbilityCard featureHeading={5} {...destructiveEnspell.card} />
             </SubclassAccordion>
             <SubclassAccordion title="Aegis" subtitle="Arcane Protector">
               <p>

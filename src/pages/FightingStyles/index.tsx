@@ -1,3 +1,4 @@
+import { doubleCharge } from "../../content/styles/skirmish";
 import {
   collectionId,
   useCollectionTarget,
@@ -1039,25 +1040,7 @@ function FightingStyles() {
                 </span>
               }
             />
-            <AbilityTalent
-              name="Double Charge"
-              actType="Action"
-              descriptor="You dash across the battlefield before foes can react."
-              requirement="You’re wielding a standard melee weapon, thrown ranged weapon, or short ranged weapon"
-              frequency="At-will"
-              effect={
-                <span>
-                  <Link className="internal-link" to="/combat-abilities#charge">
-                    Charge
-                  </Link>
-                  , but you{" "}
-                  <Link className="internal-link" to="/combat-abilities#move">
-                    move
-                  </Link>{" "}
-                  twice as part of your charge
-                </span>
-              }
-            />
+            <AbilityTalent {...doubleCharge.card} />
 
             <AbilityTalent
               name="Knife's Edge"

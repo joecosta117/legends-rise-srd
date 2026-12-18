@@ -1,21 +1,11 @@
-import type { ComponentProps } from "react";
-import type AbilityCard from "../components/AbilityCard";
-import type { AirSpellId, sheetAbilities } from "./abilities";
+import type { AbilityAction, AbilityContent } from "../content/abilities";
+import type { OfficialAbilityId } from "./abilities";
 
 // Keep character records plain. Rich SRD content is resolved at display time.
-type CardFields = Omit<
-  ComponentProps<typeof AbilityCard>,
-  "accordion" | "featureHeading" | "name" | "actType"
->;
 export type CardData = {
-  [K in keyof CardFields]: Exclude<CardFields[K], object>;
+  [K in keyof AbilityContent]: Exclude<AbilityContent[K], object>;
 };
-export type ActionType =
-  | "Action"
-  | "Maneuver"
-  | "Reaction"
-  | "Free Action"
-  | "Ritual";
+export type ActionType = AbilityAction;
 
 export interface AbilityDefinition {
   name: string;
@@ -30,11 +20,7 @@ export interface AbilityDefinition {
 export type LearnedAbility = {
   id: string;
   sourceId: string;
-} & (
-  | { contentId: AirSpellId }
-  | { href: keyof typeof sheetAbilities }
-  | { custom: AbilityDefinition }
-);
+} & ({ contentId: OfficialAbilityId } | { custom: AbilityDefinition });
 
 export type FeatureSource = {
   id: string;

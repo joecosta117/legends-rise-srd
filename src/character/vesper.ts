@@ -35,7 +35,7 @@ export const vesper: Character = {
       {
         id: "double-charge",
         sourceId: "style-skirmish",
-        href: "/fighting-styles#skirmish/double-charge",
+        contentId: "technique.skirmish.double-charge",
       },
       {
         id: "gust",
@@ -45,27 +45,27 @@ export const vesper: Character = {
       {
         id: "enspell-weapon",
         sourceId: "class",
-        href: "/classes/swordmage#details/enspell-weapon",
+        contentId: "class.swordmage.enspell-weapon",
       },
       {
         id: "fiend-form",
         sourceId: "ancestry",
-        href: "/ancestries#cambion/fiend-form",
+        contentId: "ancestry.cambion.fiend-form",
       },
       {
         id: "destructive-enspell",
         sourceId: "subclass",
-        href: "/classes/swordmage#details/chaos-knight/destructive-enspell",
+        contentId: "subclass.swordmage.chaos-knight.destructive-enspell",
       },
       {
         id: "arcane-weapon",
         sourceId: "class",
-        href: "/classes/swordmage#details/arcane-weapon",
+        contentId: "class.swordmage.arcane-weapon",
       },
       {
         id: "infernal-heart",
         sourceId: "ancestry",
-        href: "/ancestries#cambion/infernal-heart",
+        contentId: "ancestry.cambion.infernal-heart",
       },
     ],
     attacks: [

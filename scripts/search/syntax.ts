@@ -57,7 +57,7 @@ export function description(node: ts.Node): string {
     return node.children.map(description).join("");
   if (ts.isJsxText(node)) return node.text;
   if (ts.isJsxExpression(node) && node.expression)
-    return literal(node.expression);
+    return literal(shared.get(node) ?? node.expression);
   return literal(node);
 }
 
@@ -102,7 +102,19 @@ export function rules(
   const traits: string[] = [];
   const keywords = new Set<string>();
   const parts: string[] = [];
-  function visit(node: ts.Node) {
+  function visit(node: ts.Node, cardField = false): void {
+    const target = shared.get(node);
+    if (target) {
+      if (!ts.isJsxSpreadAttribute(node)) return visit(target);
+      if (!ts.isObjectLiteralExpression(target))
+        fail(target, "expected card fields");
+      for (const prop of target.properties) {
+        if (!ts.isPropertyAssignment(prop))
+          fail(prop, "expected explicit card field");
+        visit(prop, true);
+      }
+      return;
+    }
     if (
       ts.isJsxElement(node) &&
       ancestry &&
@@ -146,11 +158,15 @@ export function rules(
           keywords.add(keyword.trim());
         return;
       }
-      if (ancestry && key === "name" && ts.isJsxAttribute(node)) {
+      if (
+        ancestry &&
+        key === "name" &&
+        (cardField || ts.isJsxAttribute(node))
+      ) {
         traits.push(literal(node.initializer));
         return;
       }
-      if (ts.isJsxAttribute(node) && !ruleProps.has(key)) return;
+      if ((cardField || ts.isJsxAttribute(node)) && !ruleProps.has(key)) return;
       parts.push("\n");
       visit(node.initializer);
       parts.push("\n");
@@ -190,6 +206,8 @@ export function children(node: Element) {
 }
 export function prop(node: Element, key: string) {
   for (const attribute of opening(node).attributes.properties) {
+    const card = shared.get(attribute);
+    if (card) return optionalField(card, key);
     if (ts.isJsxAttribute(attribute) && attribute.name.getText() === key)
       return attribute.initializer;
   }
@@ -204,4 +222,65 @@ export function text(node: Element) {
 export function walk(node: ts.Node, visit: (node: ts.Node) => void) {
   visit(node);
   ts.forEachChild(node, (child) => walk(child, visit));
+}
+
+// Resolve only explicitly imported feature records. Keep the page nodes for
+// hierarchy and the definition nodes for text, links and source diagnostics.
+const shared = new WeakMap<ts.Node, ts.Node>();
+export function bindFeatures(
+  page: ts.SourceFile,
+  source: (path: string) => ts.SourceFile,
+  ids: Map<string, ts.Node>,
+) {
+  const records = new Map<string, ts.Node>();
+  for (const statement of page.statements) {
+    if (!ts.isImportDeclaration(statement)) continue;
+    const path = literal(statement.moduleSpecifier);
+    if (!/^\.\.\/\.\.\/content\/(styles|ancestries|classes)\//.test(path))
+      continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings))
+      fail(statement, "expected named feature imports");
+    const file = source("src/" + path.slice(6) + ".tsx");
+    for (const binding of bindings.elements) {
+      const name = (binding.propertyName ?? binding.name).text;
+      const declaration = file.statements
+        .filter(ts.isVariableStatement)
+        .flatMap((s) => [...s.declarationList.declarations])
+        .find((d) => d.name.getText() === name);
+      const value = declaration?.initializer;
+      if (
+        !value ||
+        !ts.isSatisfiesExpression(value) ||
+        !ts.isAsExpression(value.expression)
+      )
+        fail(binding, "expected a shared feature with as const satisfies");
+      const record = value.expression.expression;
+      const id = literal(field(record, "id"));
+      if (
+        !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(id) ||
+        (ids.has(id) && ids.get(id) !== record)
+      )
+        fail(record, "invalid or duplicate feature ID " + id);
+      ids.set(id, record);
+      records.set(binding.name.text, record);
+    }
+  }
+  if (!records.size) return;
+  function resolve(node: ts.Expression): ts.Node | undefined {
+    if (ts.isIdentifier(node)) return records.get(node.text);
+    if (ts.isPropertyAccessExpression(node)) {
+      const parent = resolve(node.expression);
+      if (parent) return field(parent, node.name.text);
+    }
+  }
+  walk(page, (node) => {
+    if (
+      !(ts.isJsxSpreadAttribute(node) || ts.isJsxExpression(node)) ||
+      !node.expression
+    )
+      return;
+    const target = resolve(node.expression);
+    if (target) shared.set(node, target);
+  });
 }
