@@ -3,14 +3,14 @@ import { Minus, Plus } from "lucide-react";
 
 type Props = {
   label: string;
-  start?: number;
+  value: number;
   max?: number;
   health?: boolean;
-  onChange?: (value: number) => void;
+  onChange: (value: number) => void;
 };
-export function Counter({ label, start = 0, max, health, onChange }: Props) {
-  const [text, setText] = useState(String(start));
-  const value = Number(text);
+export function Counter({ label, value, max, health, onChange }: Props) {
+  const [blank, setBlank] = useState(false);
+  const text = blank && value === 0 ? "" : String(value);
   const threshold = Math.floor((max ?? 0) / 2);
   const shaken = health && value <= threshold;
   function update(raw: string) {
@@ -18,8 +18,8 @@ export function Counter({ label, start = 0, max, health, onChange }: Props) {
       0,
       Math.min(max ?? Number.MAX_SAFE_INTEGER, Math.trunc(Number(raw))),
     );
-    setText(raw === "" ? "" : String(next));
-    onChange?.(next);
+    setBlank(raw === "");
+    onChange(next);
   }
   return (
     <div className="counter" data-resource={label} data-shaken={shaken}>
@@ -54,9 +54,7 @@ export function Counter({ label, start = 0, max, health, onChange }: Props) {
             value={text}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => update(e.target.value)}
-            onBlur={() => {
-              if (!text) update("0");
-            }}
+            onBlur={() => setBlank(false)}
           />
           {max !== undefined && <span>/{max}</span>}
         </label>

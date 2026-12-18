@@ -1,12 +1,28 @@
 import { Counter } from "./Counter";
 import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
+import type {
+  CharacterConfig,
+  GameplayState,
+  Character,
+} from "../../character/model";
+import { vesper } from "../../character/vesper";
 import { Dashboard } from "./Dashboard";
 import { Combat, HeroFeatures, type EncounterState } from "./Combat";
 import "./sheet.scss";
 
-const bonus = 2;
-function HeroHeader({ portrait }: { portrait?: string }) {
+export type SheetProps = {
+  hero: CharacterConfig;
+  state: GameplayState;
+  setState: Dispatch<SetStateAction<GameplayState>>;
+};
+
+function HeroHeader({ hero }: { hero: CharacterConfig }) {
+  const { portrait, progression } = hero;
+  const identity = ["Ancestry", "Class", "Subclass"]
+    .map((kind) => hero.sources.find((source) => source.kind === kind)?.name)
+    .filter(Boolean)
+    .join(" · ");
   return (
     <header>
       {portrait ? (
@@ -15,51 +31,25 @@ function HeroHeader({ portrait }: { portrait?: string }) {
         <UserRound className="portrait" aria-hidden />
       )}
       <div>
-        <h1>Vesper Vale</h1>Cambion · Swordmage · Chaos Knight
+        <h1>{hero.name}</h1>
+        {identity}
       </div>
       <div className="stats">
         <span>
-          Level<strong>1</strong>
+          Level<strong>{progression.level}</strong>
         </span>
         <span>
-          Tier<strong>1</strong>
+          Tier<strong>{progression.tier}</strong>
         </span>
         <span>
           <abbr title="Proficiency Bonus">PB</abbr>
-          <strong>+{bonus}</strong>
+          <strong>+{progression.proficiencyBonus}</strong>
         </span>
       </div>
     </header>
   );
 }
-const hero = {
-  experiences: ["Knight", "Historian"],
-  alignmentCapacity: 1,
-  movement: [{ type: "Land", speed: 1 }],
-  size: "Medium",
-  vision: "Normal",
-  resistances: ["Unholy"],
-  weaknesses: [] as string[],
-  weapons: ["All weapons"],
-  armor: ["Light armor", "Mystic robes"],
-  sources: [
-    { heading: "Ancestry", source: "Cambion" },
-    {
-      heading: "Class",
-      source: "Swordmage",
-      features: ["Fighting Style", "Swordmage Magic"],
-    },
-    { heading: "Subclass", source: "Chaos Knight" },
-    { heading: "Class Talents", source: "", features: [] },
-    { heading: "Heroic Archetype", source: "", features: [] },
-    { heading: "Legendary Archetype", source: "", features: [] },
-    { heading: "Theme", source: "", features: ["Arcane"] },
-    { heading: "Theme Talents", source: "", features: [] },
-    { heading: "Fighting Style", source: "Skirmish" },
-    { heading: "Magic Tradition", source: "Air" },
-  ],
-};
-function HeroStatistics() {
+function HeroStatistics({ hero }: { hero: CharacterConfig["statistics"] }) {
   return (
     <div className="heroStats">
       <section>
@@ -105,76 +95,119 @@ function HeroStatistics() {
         <h3>Training</h3>
         <div>
           <b>Weapons</b>
-          <span>{hero.weapons.join(", ")}</span>
+          <span>{hero.weaponTraining.join(", ")}</span>
           <b>Armor</b>
-          <span>{hero.armor.join(", ")}</span>
+          <span>{hero.armorTraining.join(", ")}</span>
         </div>
       </section>
     </div>
   );
 }
-function Overview({ encounter }: { encounter: EncounterState }) {
+function Overview({
+  hero,
+  encounter,
+}: {
+  hero: CharacterConfig;
+  encounter: EncounterState;
+}) {
   return (
     <div className="overview">
       <div className="sectionTitle">
         <h2>Hero Statistics</h2>
       </div>
-      <HeroStatistics />
-      <div className="sectionTitle">
-        <h2>Experiences</h2>
-      </div>
-      <div className="chips">
-        {hero.experiences.map((name) => (
-          <span key={name}>{name}</span>
-        ))}
-      </div>
+      <HeroStatistics hero={hero.statistics} />
+      {hero.experiences.length > 0 && (
+        <>
+          <div className="sectionTitle">
+            <h2>Experiences</h2>
+          </div>
+          <div className="chips">
+            {hero.experiences.map((name) => (
+              <span key={name}>{name}</span>
+            ))}
+          </div>
+        </>
+      )}
       <div className="sectionTitle">
         <h2>Hero Features</h2>
       </div>
-      <HeroFeatures sources={hero.sources} encounter={encounter} />
+      <HeroFeatures hero={hero} encounter={encounter} />
     </div>
   );
 }
-const gear = [
-  ["Weapons", "Scimitar (arcane weapon and implement), long ranged bow"],
-  ["Armor", "Light armor"],
-  ["Items", "Rope, lantern, journal"],
-];
-function Gear({ capacity }: { capacity: number }) {
+function toggleEntry<T>(entries: T[], value: T) {
+  return entries.includes(value)
+    ? entries.filter((entry) => entry !== value)
+    : [...entries, value];
+}
+function Gear({ hero, state, setState }: SheetProps) {
+  const { equipment } = hero;
+  const capacity = equipment.alignmentCapacity;
+  const gear = [
+    ["Weapons", equipment.weapons],
+    ["Armor", equipment.armor],
+    ["Items", equipment.items],
+  ] as const;
   return (
     <div className="inventory">
-      <Counter label="Gold" start={12} />
-      <div className="slots">
-        Relic Alignment
-        {Array.from({ length: capacity }, (_, i) => (
-          <label key={i}>
-            <input type="checkbox" aria-label={"Relic slot " + (i + 1)} />
-            <span>{i + 1}</span>
-          </label>
-        ))}
-      </div>
+      <Counter
+        label="Gold"
+        value={state.gold}
+        onChange={(gold) => setState((prev) => ({ ...prev, gold }))}
+      />
+      {capacity > 0 && (
+        <div className="slots">
+          Relic Alignment
+          {Array.from({ length: capacity }, (_, i) => (
+            <label key={i}>
+              <input
+                type="checkbox"
+                aria-label={"Relic slot " + (i + 1)}
+                checked={state.aligned.includes(i)}
+                onChange={() =>
+                  setState((prev) => ({
+                    ...prev,
+                    aligned: toggleEntry(prev.aligned, i),
+                  }))
+                }
+              />
+              <span>{i + 1}</span>
+            </label>
+          ))}
+        </div>
+      )}
       <dl>
-        {gear.map(([name, value]) => (
-          <div key={name}>
-            <dt>{name}</dt>
-            <dd>{value}</dd>
-          </div>
-        ))}
+        {gear.map(
+          ([name, items]) =>
+            items.length > 0 && (
+              <div key={name}>
+                <dt>{name}</dt>
+                <dd>
+                  {items
+                    .map((item) =>
+                      item.description
+                        ? item.name + " (" + item.description + ")"
+                        : item.name,
+                    )
+                    .join(", ")}
+                </dd>
+              </div>
+            ),
+        )}
       </dl>
     </div>
   );
 }
-function useEncounter() {
-  const [used, set] = useState<Record<string, boolean>>({});
-  return {
-    used,
-    toggle: (name: string) =>
-      set((current) => ({ ...current, [name]: !current[name] })),
-    reset: () => set({}),
+function CharacterTabs({ hero, state, setState }: SheetProps) {
+  const encounter: EncounterState = {
+    expended: state.expended,
+    toggle: (id) =>
+      setState((prev) => ({
+        ...prev,
+        expended: toggleEntry(prev.expended, id),
+      })),
+    reset: () => setState((prev) => ({ ...prev, expended: [] })),
   };
-}
-function CharacterTabs() {
-  const encounter = useEncounter();
   const [active, set] = useState("Combat");
   return (
     <div>
@@ -193,30 +226,54 @@ function CharacterTabs() {
         ))}
       </nav>
       <div hidden={active !== "Combat"}>
-        <Combat encounter={encounter} />
+        <Combat hero={hero} encounter={encounter} />
       </div>
-      {active === "Hero" && <Overview encounter={encounter} />}
+      {active === "Hero" && <Overview hero={hero} encounter={encounter} />}
       <div hidden={active !== "Gear"}>
-        <Gear capacity={hero.alignmentCapacity} />
+        <Gear hero={hero} state={state} setState={setState} />
       </div>
       <div hidden={active !== "Notes"} className="notes">
-        {["Backstory", "Campaign Notes"].map((name) => (
+        {(
+          [
+            ["backstory", "Backstory"],
+            ["campaignNotes", "Campaign Notes"],
+          ] as const
+        ).map(([field, name]) => (
           <label key={name}>
             {name}
-            <textarea className="field-control" rows={6} />
+            <textarea
+              aria-label={name}
+              className="field-control"
+              rows={6}
+              value={state[field]}
+              onChange={(event) => {
+                const text = event.target.value;
+                setState((prev) => ({ ...prev, [field]: text }));
+              }}
+            />
           </label>
         ))}
       </div>
     </div>
   );
 }
-export default function CharacterSheet() {
+export default function CharacterSheet({
+  character = vesper,
+}: {
+  character?: Character;
+}) {
+  return <PlaySheet key={character.config.id} character={character} />;
+}
+function PlaySheet({ character }: { character: Character }) {
+  const [state, setState] = useState(character.state);
+  const props = { hero: character.config, state, setState };
+
   return (
     <main className="sheet">
-      <HeroHeader />
+      <HeroHeader hero={character.config} />
       <div className="sheetLayout">
-        <Dashboard bonus={bonus} mana={1} />
-        <CharacterTabs />
+        <Dashboard {...props} />
+        <CharacterTabs {...props} />
       </div>
       <p>Sample hero · Changes last until you leave or reload this page.</p>
     </main>

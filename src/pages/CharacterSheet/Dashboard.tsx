@@ -1,3 +1,4 @@
+import type { SheetProps } from "./index";
 import { Counter } from "./Counter";
 import {
   modifiers,
@@ -40,14 +41,17 @@ function Die() {
   );
 }
 
-function Defenses() {
+function Defenses({
+  guard,
+  spirit,
+}: Pick<SheetProps["hero"]["statistics"], "guard" | "spirit">) {
   return (
     <div className="defenses">
       <span className="guard">
-        <Shield aria-hidden size={18} /> Guard <strong>12</strong>
+        <Shield aria-hidden size={18} /> Guard <strong>{guard}</strong>
       </span>
       <span className="spirit">
-        <Sparkles aria-hidden size={18} /> Spirit <strong>11</strong>
+        <Sparkles aria-hidden size={18} /> Spirit <strong>{spirit}</strong>
       </span>
     </div>
   );
@@ -97,20 +101,18 @@ function DiceRoller({ bonus }: { bonus: number }) {
         <Check size={17} aria-hidden />
         Proficient (+{bonus})
       </button>
-      <Counter label="Fortune" onChange={setFortune} />
-      <Counter label="Misfortune" onChange={setMisfortune} />
+      <Counter label="Fortune" value={fortune} onChange={setFortune} />
+      <Counter label="Misfortune" value={misfortune} onChange={setMisfortune} />
     </div>
   );
 }
-export function Dashboard({
-  bonus,
-  mana,
-  extras = [],
-}: {
-  bonus: number;
-  mana?: number;
-  extras?: { label: string; start: number }[];
-}) {
+export function Dashboard({ hero, state, setState }: SheetProps) {
+  const { maxHP, recoveries, mana, extras = [] } = hero.resources;
+  function adjust(
+    key: "hp" | "temporaryHP" | "recoveries" | "mana" | "heroPoints",
+  ) {
+    return (value: number) => setState((prev) => ({ ...prev, [key]: value }));
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   const [mobile, setMobile] = useState(
     () => matchMedia("(max-width: 899px)").matches,
@@ -156,18 +158,58 @@ export function Dashboard({
               </button>
             </form>
           )}
-          <DiceRoller bonus={bonus} />
+          <DiceRoller bonus={hero.progression.proficiencyBonus} />
         </div>
       </dialog>
       <div className="resources">
-        <Counter label="HP" start={12} max={12} health />
-        <Counter label="Temporary HP" />
-        <Defenses />
-        <Counter label="Recoveries" start={7} max={7} />
-        {mana !== undefined && <Counter label="Mana" start={mana} max={mana} />}
-        <Counter label="Hero Points" start={1} />
-        {extras.map((resource) => (
-          <Counter key={resource.label} {...resource} />
+        <Counter
+          label="HP"
+          value={state.hp}
+          onChange={adjust("hp")}
+          max={maxHP}
+          health
+        />
+        <Counter
+          label="Temporary HP"
+          value={state.temporaryHP}
+          onChange={adjust("temporaryHP")}
+        />
+        <Defenses
+          guard={hero.statistics.guard}
+          spirit={hero.statistics.spirit}
+        />
+        <Counter
+          label="Recoveries"
+          value={state.recoveries}
+          onChange={adjust("recoveries")}
+          max={recoveries}
+        />
+        {mana !== undefined && (
+          <Counter
+            label="Mana"
+            value={state.mana ?? 0}
+            onChange={adjust("mana")}
+            max={mana}
+          />
+        )}
+        <Counter
+          label="Hero Points"
+          value={state.heroPoints}
+          onChange={adjust("heroPoints")}
+        />
+        {extras.map(({ id, label, max }) => (
+          <Counter
+            key={id}
+            label={label}
+            max={max}
+            value={state.extras[id] ?? 0}
+            onChange={(value) =>
+              setState((prev) => ({
+                ...prev,
+                extras: { ...prev.extras, [id]: value },
+              }))
+            }
+          />
         ))}
       </div>
     </aside>
