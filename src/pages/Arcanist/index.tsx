@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -20,7 +21,7 @@ function Arcanist() {
         <ClassTabs name="Arcanist" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Arcanist</h1>
+            <ClassHeading name="Arcanist" />
             <p>
               Arcanists focus on manipulating the arcane, the purest form of
               magic. Play an arcanist if you want to cast diverse magic in

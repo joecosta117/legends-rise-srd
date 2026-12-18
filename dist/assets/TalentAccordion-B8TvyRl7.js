@@ -1,0 +1,1 @@
+import{j as r}from"./index-DlkeTOB1.js";import{P as a}from"./PowerAccordion-DNOZmLFU.js";/* empty css               */function m({title:n,actType:o,prerequisite:s,children:t}){return r.jsx(a,{variant:"talent",stacked:!0,title:n,actType:o,prerequisite:s,content:o?t:r.jsx("div",{className:"choice-body",children:t})})}export{m as T};

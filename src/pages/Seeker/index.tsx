@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -21,7 +22,7 @@ function Seeker() {
         <ClassTabs name="Seeker" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Seeker</h1>
+            <ClassHeading name="Seeker" />
             <p>
               Seekers are mystical warriors who draw upon spirit and discipline
               to fight with supernatural precision. Ever striving for harmony

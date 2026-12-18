@@ -1,9 +1,58 @@
+import {
+  ClassComplexity,
+  ComplexityInfo,
+  type ClassName,
+} from "../../components/ClassComplexity";
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import ScrollableTable from "../../components/ScrollableTable";
 import "./index.scss";
 import { Link, useNavigate } from "react-router-dom";
 import ClassHeader from "../../components/ClassHeader";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
+
+const classes: { name: ClassName; description: string }[] = [
+  {
+    name: "Arcanist",
+    description: "You are a mage that has learned arcane magic.",
+  },
+  {
+    name: "Bard",
+    description: "You are a performer that weaves magic through art.",
+  },
+  {
+    name: "Cleric",
+    description: "You are a priest blessed with divine magic from your faith.",
+  },
+  {
+    name: "Commander",
+    description: "You marshall your allies to victory in battle.",
+  },
+  {
+    name: "Druid",
+    description: "You are attuned to the magic of the natural world.",
+  },
+  { name: "Furyspawn", description: "Unleash the monster within yourself." },
+  { name: "Magesmith", description: "You tinker with magical items." },
+  { name: "Occultist", description: "You tap into dark and forbidden magic." },
+  { name: "Paladin", description: "You are a divinely empowered warrior." },
+  {
+    name: "Ranger",
+    description: "You are a survivalist that stalks monsters.",
+  },
+  { name: "Rogue", description: "You are a skillful and cunning combatant." },
+  {
+    name: "Seeker",
+    description:
+      "You are a mystical warrior that seeks harmony within themselves and the world.",
+  },
+  {
+    name: "Summoner",
+    description:
+      "By binding yourself to the outer realms, you can summon creatures to aid you.",
+  },
+  { name: "Swordmage", description: "You blend magic with fighting." },
+  { name: "Warrior", description: "You are tough and deadly in combat." },
+];
 
 function Classes() {
   useCollectionTarget();
@@ -32,177 +81,37 @@ function Classes() {
         <InfoAccordion
           title="All Classes"
           content={
-            <ul style={{ marginTop: "0" }}>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/arcanist">
-                      Arcanist
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a mage that has learned arcane magic.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/bard">
-                      Bard
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a performer that weaves magic through art.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/cleric">
-                      Cleric
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a priest blessed with divine magic from your faith.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/commander">
-                      Commander
-                    </Link>
-                    :
-                  </b>{" "}
-                  You marshall your allies to victory in battle.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/druid">
-                      Druid
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are attuned to the magic of the natural world.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/furyspawn">
-                      Furyspawn
-                    </Link>
-                    :
-                  </b>{" "}
-                  Unleash the monster within yourself.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/magesmith">
-                      Magesmith
-                    </Link>
-                    :
-                  </b>{" "}
-                  You tinker with magical items.
-                </span>
-              </li>
-
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/occultist">
-                      Occultist
-                    </Link>
-                    :
-                  </b>{" "}
-                  You tap into dark and forbidden magic.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/paladin">
-                      Paladin
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a divinely empowered warrior.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/ranger">
-                      Ranger
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a survivalist that stalks monsters.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/rogue">
-                      Rogue
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a skillful and cunning combatant.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/seeker">
-                      Seeker
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are a mystical warrior that seeks harmony within
-                  themselves and the world.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/summoner">
-                      Summoner
-                    </Link>
-                    :
-                  </b>{" "}
-                  By binding yourself to the outer realms, you can summon
-                  creatures to aid you.
-                </span>
-              </li>
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/swordmage">
-                      Swordmage
-                    </Link>
-                    :
-                  </b>{" "}
-                  You blend magic with fighting.
-                </span>
-              </li>
-
-              <li>
-                <span>
-                  <b>
-                    <Link className="internal-link" to="/classes/warrior">
-                      Warrior
-                    </Link>
-                    :
-                  </b>{" "}
-                  You are tough and deadly in combat.
-                </span>
-              </li>
-            </ul>
+            <ScrollableTable label="All Classes" className="class-list">
+              <thead>
+                <tr>
+                  <th scope="col">Class</th>
+                  <th scope="col">
+                    Complexity <ComplexityInfo />
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {classes.map(({ name, description }) => (
+                  <tr key={name}>
+                    <td>
+                      <b>
+                        <Link
+                          className="internal-link"
+                          to={`/classes/${name.toLowerCase()}`}
+                        >
+                          {name}
+                        </Link>
+                        :
+                      </b>{" "}
+                      {description}
+                    </td>
+                    <td>
+                      <ClassComplexity name={name} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </ScrollableTable>
           }
         />
         <h3 className="header">Themes</h3>

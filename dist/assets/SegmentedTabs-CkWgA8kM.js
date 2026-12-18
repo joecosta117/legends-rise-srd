@@ -1,0 +1,1 @@
+import{j as t}from"./index-DlkeTOB1.js";/* empty css                 */function p({label:r,options:s,ref:a}){return t.jsx("div",{className:"segments",role:"group","aria-label":r,ref:a,tabIndex:-1,children:s.map(({label:e,selected:n,onSelect:o})=>t.jsx("button",{type:"button","aria-pressed":n,onClick:o,children:e},e))})}export{p as S};

@@ -107,9 +107,10 @@ export function classEntries(
       fail(page, "missing class sections or theme");
     const blocks = children(details);
     const heading = blocks[0];
-    if (!heading || tag(heading) !== "h1" || attr(heading, "id") !== "details")
+    if (!heading || tag(heading) !== "ClassHeading")
       fail(details, "missing class heading anchor");
-    const className = text(heading);
+    const className = attr(heading, "name");
+    if (!className) fail(heading, "missing class name");
     const intro = blocks.slice(
       1,
       blocks.findIndex((n) => tag(n) === "h2" && text(n).startsWith("1st")),

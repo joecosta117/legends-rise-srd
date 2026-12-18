@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -24,7 +25,7 @@ function Rogue() {
         <ClassTabs name="Rogue" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Rogue</h1>
+            <ClassHeading name="Rogue" />
             <p>
               Assassins, thieves, diplomats, scouts, explorers, and other
               talented and cunning heroes can all be Rogues. You rely on your

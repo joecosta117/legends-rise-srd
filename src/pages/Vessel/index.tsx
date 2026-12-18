@@ -1,8 +1,12 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import Modifier from "../../components/Modifier";
@@ -20,7 +24,7 @@ function Vessel() {
         <ClassTabs name="Furyspawn" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Furyspawn</h1>
+            <ClassHeading name="Furyspawn" />
             <p>
               Furyspawn are supernatural warriors driven by wrath and
               transformation. Whether cursed, chosen, or born of unnatural
@@ -75,7 +79,9 @@ function Vessel() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -114,7 +120,7 @@ function Vessel() {
                   <Link className="internal-link" to="/conditions#vulnerable">
                     vulnerable
                   </Link>{" "}
-                  until the end of your next turn.
+                  (next turn ends).
                 </span>
               }
             />
@@ -155,7 +161,9 @@ function Vessel() {
               }
             />
 
-            <FeatureHeading as="h3" className="header">Fury</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fury
+            </FeatureHeading>
             <p>
               Your power grows as combat continues. When you take damage or deal
               damage, you gain 1 fury point that lasts until the scene ends. You
@@ -342,7 +350,9 @@ function Vessel() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Monstrous Regeneration</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Monstrous Regeneration
+            </FeatureHeading>
             <p>
               Your monstrous powers shrug off wounds that would fell mortals.
               When you have greater fury, you have <ToolTip preset="regen" />{" "}
@@ -426,16 +436,16 @@ function Vessel() {
                 <Link className="internal-link" to="/theme-talents">
                   theme
                 </Link>{" "}
-                associated with your subclass and a theme talent from that theme:
-                nature (beast), nature (calamity), divine (divine), and arcane
-                (undeath).
+                associated with your subclass and a theme talent from that
+                theme: nature (beast), nature (calamity), divine (divine), and
+                arcane (undeath).
               </p>
             </TalentAccordion>
 
             <TalentAccordion title="Rapid Transformation">
               <p>
-                At the start of an encounter, you can use monstrous form as a free
-                action.
+                At the start of an encounter, you can use monstrous form as a
+                free action.
               </p>
             </TalentAccordion>
 
@@ -450,9 +460,9 @@ function Vessel() {
                 <Link className="internal-link" to="/rules/combat#zone-types">
                   dangerous zone
                 </Link>{" "}
-                (damage equal to your tier) only for your enemies, and the damage
-                doubles when you reach apex fury. The damage type is either holy
-                (angel) or unholy (demon).
+                (damage equal to your tier) only for your enemies, and the
+                damage doubles when you reach apex fury. The damage type is
+                either holy (angel) or unholy (demon).
               </p>
             </TalentAccordion>
 
@@ -461,18 +471,18 @@ function Vessel() {
               prerequisite="Requirement: calamity subclass"
             >
               <p>
-                Choose a second type of calamity and you gain the benefits of both
-                chosen calamities. When you spend a maneuver on later turns to
-                repeat your chosen calamity's effect, you can get the benefits of
-                both calamity types.
+                Choose a second type of calamity and you gain the benefits of
+                both chosen calamities. When you spend a maneuver on later turns
+                to repeat your chosen calamity's effect, you can get the
+                benefits of both calamity types.
               </p>
             </TalentAccordion>
 
             <TalentAccordion title="Explosive Fury">
               <p>
-                When you reach greater fury or apex fury, magic explodes from you
-                to harm each enemy within your zone, dealing arcane damage equal
-                to your tier, or your proficiency bonus for apex fury.
+                When you reach greater fury or apex fury, magic explodes from
+                you to harm each enemy within your zone, dealing arcane damage
+                equal to your tier, or your proficiency bonus for apex fury.
               </p>
             </TalentAccordion>
 
@@ -496,8 +506,8 @@ function Vessel() {
               prerequisite="Requirement: beast subclass"
             >
               <p>
-                While in your monstrous form, when you get a success or higher on
-                a{" "}
+                While in your monstrous form, when you get a success or higher
+                on a{" "}
                 <Link className="internal-link" to="/combat-abilities#strike">
                   strike
                 </Link>{" "}
@@ -612,8 +622,8 @@ function Vessel() {
             >
               <p>
                 When you use monstrous form, reach greater fury, or reach apex
-                fury, make an attack roll against the Spirit of each enemy within
-                1 zone.
+                fury, make an attack roll against the Spirit of each enemy
+                within 1 zone.
               </p>
               <ul>
                 <li>
@@ -647,10 +657,10 @@ function Vessel() {
 
             <TalentAccordion title="Unkillable Monster">
               <p>
-                When you would be reduced to 0 hit points while in monstrous form
-                and have at least 4 fury points, you can instead lose all your
-                fury points and <ToolTip preset="heal" /> equal to your shaken
-                value without spending a recovery.
+                When you would be reduced to 0 hit points while in monstrous
+                form and have at least 4 fury points, you can instead lose all
+                your fury points and <ToolTip preset="heal" /> equal to your
+                shaken value without spending a recovery.
               </p>
             </TalentAccordion>
           </div>

@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -21,7 +22,7 @@ function Paladin() {
         <ClassTabs name="Paladin" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Paladin</h1>
+            <ClassHeading name="Paladin" />
             <p>
               Paladins are warriors empowered by the divine to serve as militant
               champions of a specific god or oath. Devoted to their cause,

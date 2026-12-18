@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -27,7 +28,7 @@ function Bard() {
         />
         {section === "details" && (
           <div>
-            <h1 id="details">Bard</h1>
+            <ClassHeading name="Bard" />
             <p>
               Bards are performers who weave magic through words, music, and art
               to inspire allies, bewitch foes, and shape the battlefield. A bard

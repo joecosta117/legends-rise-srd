@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -25,7 +26,7 @@ function Ranger() {
         <ClassTabs name="Ranger" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Ranger</h1>
+            <ClassHeading name="Ranger" />
             <p>
               Rangers are hunters that thrive at the edges of civilization where
               dangerous monsters roam. Rangers typically serve as monster

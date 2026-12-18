@@ -1,0 +1,1 @@
+import{j as t}from"./index-DlkeTOB1.js";import{A as e}from"./index-BhyBvcps.js";import{T as n}from"./TalentAccordion-B8TvyRl7.js";function m({prerequisite:o,...r}){return t.jsx(n,{title:r.name,actType:r.actType,prerequisite:o,children:t.jsx(e,{...r,accordion:!0})})}export{m as A};

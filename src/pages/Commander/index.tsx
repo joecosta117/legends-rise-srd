@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -25,7 +26,7 @@ function Commander() {
         <ClassTabs name="Commander" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Commander</h1>
+            <ClassHeading name="Commander" />
             <p>
               At home on the battlefield, Commanders use cunning strategy and
               encouraging words to best support their allies. Play a Commander

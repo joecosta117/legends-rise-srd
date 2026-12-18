@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import ScrollableTable from "../../components/ScrollableTable";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
@@ -22,7 +23,7 @@ function Druid() {
         <ClassTabs name="Druid" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Druid</h1>
+            <ClassHeading name="Druid" />
             <p>
               Druids commune with nature itself and channel ancient, primordial
               magic. Some Druids use this green gift to protect the natural
