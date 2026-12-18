@@ -18,6 +18,42 @@ const sources = {
   "subclass.swordmage.chaos-knight": async () =>
     Object.values(await import("../content/classes/swordmage")),
   "spell.air": async () => (await import("../content/spells/air")).airSpells,
+  "spell.arcane": async () =>
+    (await import("../content/spells/arcane")).arcaneSpells,
+  "spell.death": async () =>
+    (await import("../content/spells/death")).deathSpells,
+  "spell.earth": async () =>
+    (await import("../content/spells/earth")).earthSpells,
+  "spell.eldritch": async () =>
+    (await import("../content/spells/eldritch")).eldritchSpells,
+  "spell.enchantment": async () =>
+    (await import("../content/spells/enchantment")).enchantmentSpells,
+  "spell.fire": async () => (await import("../content/spells/fire")).fireSpells,
+  "spell.gravity": async () =>
+    (await import("../content/spells/gravity")).gravitySpells,
+  "spell.holy": async () => (await import("../content/spells/holy")).holySpells,
+  "spell.ice": async () => (await import("../content/spells/ice")).iceSpells,
+  "spell.illusion": async () =>
+    (await import("../content/spells/illusion")).illusionSpells,
+  "spell.life": async () => (await import("../content/spells/life")).lifeSpells,
+  "spell.light": async () =>
+    (await import("../content/spells/light")).lightSpells,
+  "spell.nature": async () =>
+    (await import("../content/spells/nature")).natureSpells,
+  "spell.protection": async () =>
+    (await import("../content/spells/protection")).protectionSpells,
+  "spell.shadow": async () =>
+    (await import("../content/spells/shadow")).shadowSpells,
+  "spell.teleportation": async () =>
+    (await import("../content/spells/teleportation")).teleportationSpells,
+  "spell.time": async () => (await import("../content/spells/time")).timeSpells,
+  "spell.toxic": async () =>
+    (await import("../content/spells/toxic")).toxicSpells,
+  "spell.unholy": async () =>
+    (await import("../content/spells/unholy")).unholySpells,
+  "spell.war": async () => (await import("../content/spells/war")).warSpells,
+  "spell.water": async () =>
+    (await import("../content/spells/water")).waterSpells,
 };
 export type OfficialAbilityId = Awaited<
   ReturnType<(typeof sources)[keyof typeof sources]>

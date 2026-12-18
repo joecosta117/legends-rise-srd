@@ -407,6 +407,19 @@ assert.throws(
   /missing definition id/,
 );
 
+// Every tradition is now a shared collection with an established public prefix.
+assert.equal(byCategory.tradition.length, 22);
+for (const tradition of byCategory.tradition) {
+  const spells = byCategory.spell.filter(
+    (e) => e.tradition === tradition.fullName,
+  );
+  assert.equal(spells.length, 9, tradition.name);
+  for (const spell of spells) {
+    assert.ok(spell.href.startsWith(tradition.href + "-"), spell.href);
+    assert.equal(spell.id, "spell:" + spell.href.split("#")[1]);
+  }
+}
+
 // Shared Air definitions supply mechanics without changing public identities.
 const air = entries.filter((e) => e.href.startsWith("/battle-spells#air-"));
 assert.equal(air.length, 9);
@@ -427,6 +440,33 @@ assert.equal(
 assert.throws(
   () => change('id: "spell.air.zap"', 'id: "spell.air.gust"'),
   /duplicate official spell ID/,
+);
+
+// Shared traditions must retain links' visible text, outcomes and summons.
+const water = entries.filter((e) => e.tradition === "Water Tradition");
+assert.equal(water.length, 9);
+const waterSpell = (slug) => water.find((e) => e.id === "spell:water-" + slug);
+assert.equal(waterSpell("caught-in-the-current").actionType, "Reaction");
+assert.match(waterSpell("caught-in-the-current").mechanics, /move or teleport/);
+assert.match(
+  waterSpell("watery-cage").mechanics,
+  /ongoing physical damage.*\n.*seized.*\n.*drowning while seized/,
+);
+assert.match(
+  waterSpell("summon-water-elemental").mechanics,
+  /Aquatic\nelemental can breathe underwater\nSlam/,
+);
+assert.throws(
+  () => change("spellTiers(waterSpells)", "spellTiers(airSpells)"),
+  /expected spellTiers/,
+);
+assert.throws(
+  () => change("spell.water.splash", "spell.air.splash"),
+  /invalid or duplicate official spell ID/,
+);
+assert.throws(
+  () => change("Spell 2 (Water)", "Spell 2 (Air)"),
+  /frequency must match/,
 );
 
 // Follow shared cards, passive text and the usable part of a larger feature

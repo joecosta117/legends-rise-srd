@@ -58,15 +58,15 @@ See [Skirmish](../../src/content/styles/skirmish.tsx),
   Check both parent and child records after edits. For new shapes, add a
   mechanical text substitution check in `check.mjs`.
 
-## Shared Air spells
+## Shared battle spells
 
 Edit the spell's `card` once. The rulebook and sheet pass these fields to
 `AbilityCard`. Search reads the same source through `generateIndex` without
-loading React. The Air introduction remains in `BattleSpells/index.tsx`.
+loading React. Each tradition introduction remains in `BattleSpells/index.tsx`.
 
-- For a new spell, copy a nearby record into `airSpells` in display order
+- For a new spell, copy a nearby record into the tradition array in display order
   within its tier. Keep the literal array and its `as const satisfies` suffix.
-- Assign a permanent, unique `spell.air.<slug>` ID and a unique `air-<slug>`
+- Assign a permanent, unique `spell.<tradition>.<slug>` ID and a unique `<tradition>-<slug>`
   anchor. Keep both when renaming a spell. Characters use `contentId` for
   the official ID and retain their own instance and source IDs.
 - Write the plain name without an action suffix, literal `actionType`, numeric
@@ -79,9 +79,18 @@ loading React. The Air introduction remains in `BattleSpells/index.tsx`.
   syntax and cannot follow arbitrary references.
 - Run the checks below. Inspect the generated record and test its direct link.
   In a running Vite session, open search before editing. After the automatic
-  reload, reopen search and check the edited phrase. A new tradition needs
-  explicit registration in both the page and extractor. Remove its legacy
-  input in the same change and compare the entire index before and after.
+  reload, reopen search and check the edited phrase.
+
+For a new tradition, follow [Water](../../src/content/spells/water.tsx). Use
+the existing tradition ID as the filename under `src/content/spells/`.
+Export `waterSpells` for `water`, import it on the Battle Spells page and
+set `tiers: spellTiers(waterSpells)`. The search adapter uses that call to
+read the matching file and validate IDs, anchors and frequencies. Keep
+`spell.water.<slug>` and `water-<slug>` independent of display names.
+Use one dynamic import under `spell.water` in `src/character/abilities.tsx`.
+All spell IDs in the exported array are inferred automatically. No per-tradition
+search branch is needed. Check the complete index against the previous
+version before updating any expected counts.
 
 ## Rules and links
 

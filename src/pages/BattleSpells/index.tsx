@@ -2,41 +2,34 @@ import "./index.scss";
 import { useState } from "react";
 import SpellAccordion from "../../components/Accordion/SpellAccordion";
 import CollectionSearch from "../../components/CollectionSearch";
-import {
-  collectionId,
-  useCollectionTarget,
-} from "../../utils/useCollectionTarget";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
 import { useNavigate, useLocation } from "react-router-dom";
 
-import removeParenthesisPart from "../../utils/removeParenthesisPart";
-import {
-  arcaneSpells,
-  deathSpells,
-  earthSpells,
-  enchantmentSpells,
-  eldritchSpells,
-  fireSpells,
-  gravitySpells,
-  lightSpells,
-  holySpells,
-  iceSpells,
-  illusionSpells,
-  lifeSpells,
-  natureSpells,
-  protectionSpells,
-  shadowSpells,
-  teleportationSpells,
-  timeSpells,
-  toxicSpells,
-  unholySpells,
-  warSpells,
-  waterSpells,
-} from "./battle-spells";
-
 import AbilityCard from "../../components/AbilityCard";
 import { airSpells } from "../../content/spells/air";
+import { arcaneSpells } from "../../content/spells/arcane";
+import { deathSpells } from "../../content/spells/death";
+import { earthSpells } from "../../content/spells/earth";
+import { eldritchSpells } from "../../content/spells/eldritch";
+import { enchantmentSpells } from "../../content/spells/enchantment";
+import { fireSpells } from "../../content/spells/fire";
+import { gravitySpells } from "../../content/spells/gravity";
+import { holySpells } from "../../content/spells/holy";
+import { iceSpells } from "../../content/spells/ice";
+import { illusionSpells } from "../../content/spells/illusion";
+import { lifeSpells } from "../../content/spells/life";
+import { lightSpells } from "../../content/spells/light";
+import { natureSpells } from "../../content/spells/nature";
+import { protectionSpells } from "../../content/spells/protection";
+import { shadowSpells } from "../../content/spells/shadow";
+import { teleportationSpells } from "../../content/spells/teleportation";
+import { timeSpells } from "../../content/spells/time";
+import { toxicSpells } from "../../content/spells/toxic";
+import { unholySpells } from "../../content/spells/unholy";
+import { warSpells } from "../../content/spells/war";
+import { waterSpells } from "../../content/spells/water";
 import type { BattleSpell } from "../../content/spells/types";
 
 function spellTiers(spells: readonly BattleSpell[]) {
@@ -48,7 +41,7 @@ function spellTiers(spells: readonly BattleSpell[]) {
         .map(({ name, actionType, anchor, card, supplement }) => {
           const ability = <AbilityCard accordion {...card} />;
           return {
-            title: name + " (" + actionType + ")",
+            name,
             actType: actionType,
             anchor,
             spell: supplement ? (
@@ -85,7 +78,7 @@ const entries = [
         sometimes with unpredictable results.
       </p>
     ),
-    tiers: arcaneSpells,
+    tiers: spellTiers(arcaneSpells),
   },
   {
     id: "death",
@@ -96,7 +89,7 @@ const entries = [
         necromancers.
       </p>
     ),
-    tiers: deathSpells,
+    tiers: spellTiers(deathSpells),
   },
   {
     id: "earth",
@@ -104,7 +97,7 @@ const entries = [
     description: (
       <p>The earth tradition channels the power of the ground and mountains.</p>
     ),
-    tiers: earthSpells,
+    tiers: spellTiers(earthSpells),
   },
   {
     id: "eldritch",
@@ -115,7 +108,7 @@ const entries = [
         induce madness in others.
       </p>
     ),
-    tiers: eldritchSpells,
+    tiers: spellTiers(eldritchSpells),
   },
   {
     id: "enchantment",
@@ -126,7 +119,7 @@ const entries = [
         emotions or mind.
       </p>
     ),
-    tiers: enchantmentSpells,
+    tiers: spellTiers(enchantmentSpells),
   },
   {
     id: "fire",
@@ -137,7 +130,7 @@ const entries = [
         dangerous.
       </p>
     ),
-    tiers: fireSpells,
+    tiers: spellTiers(fireSpells),
   },
   {
     id: "gravity",
@@ -148,7 +141,7 @@ const entries = [
         foes.
       </p>
     ),
-    tiers: gravitySpells,
+    tiers: spellTiers(gravitySpells),
   },
   {
     id: "holy",
@@ -159,7 +152,7 @@ const entries = [
         their servitors.
       </p>
     ),
-    tiers: holySpells,
+    tiers: spellTiers(holySpells),
   },
   {
     id: "ice",
@@ -170,7 +163,7 @@ const entries = [
         environment hazardous.
       </p>
     ),
-    tiers: iceSpells,
+    tiers: spellTiers(iceSpells),
   },
   {
     id: "illusion",
@@ -181,7 +174,7 @@ const entries = [
         trick others.
       </p>
     ),
-    tiers: illusionSpells,
+    tiers: spellTiers(illusionSpells),
   },
   {
     id: "life",
@@ -192,7 +185,7 @@ const entries = [
         others alive.
       </p>
     ),
-    tiers: lifeSpells,
+    tiers: spellTiers(lifeSpells),
   },
   {
     id: "light",
@@ -200,7 +193,7 @@ const entries = [
     description: (
       <p>The light tradition channels the power of stars and sun.</p>
     ),
-    tiers: lightSpells,
+    tiers: spellTiers(lightSpells),
   },
   {
     id: "nature",
@@ -211,7 +204,7 @@ const entries = [
         animals around them.
       </p>
     ),
-    tiers: natureSpells,
+    tiers: spellTiers(natureSpells),
   },
   {
     id: "protection",
@@ -222,7 +215,7 @@ const entries = [
         from harm.
       </p>
     ),
-    tiers: protectionSpells,
+    tiers: spellTiers(protectionSpells),
   },
   {
     id: "shadow",
@@ -233,7 +226,7 @@ const entries = [
         the shadow realm.
       </p>
     ),
-    tiers: shadowSpells,
+    tiers: spellTiers(shadowSpells),
   },
   {
     id: "teleportation",
@@ -241,7 +234,7 @@ const entries = [
     description: (
       <p>Students of the teleportation tradition prefer to travel in style.</p>
     ),
-    tiers: teleportationSpells,
+    tiers: spellTiers(teleportationSpells),
   },
   {
     id: "time",
@@ -252,7 +245,7 @@ const entries = [
         chronomancy.
       </p>
     ),
-    tiers: timeSpells,
+    tiers: spellTiers(timeSpells),
   },
   {
     id: "toxic",
@@ -262,7 +255,7 @@ const entries = [
         The toxic tradition manipulates the dangerous power of poison and acid.
       </p>
     ),
-    tiers: toxicSpells,
+    tiers: spellTiers(toxicSpells),
   },
   {
     id: "unholy",
@@ -272,7 +265,7 @@ const entries = [
         The unholy tradition calls upon the dark powers of the lower realms.
       </p>
     ),
-    tiers: unholySpells,
+    tiers: spellTiers(unholySpells),
   },
   {
     id: "war",
@@ -283,7 +276,7 @@ const entries = [
         is well practiced by mages that wield weapons.
       </p>
     ),
-    tiers: warSpells,
+    tiers: spellTiers(warSpells),
   },
   {
     id: "water",
@@ -291,7 +284,7 @@ const entries = [
     description: (
       <p>The water tradition channels the power of the rivers and oceans.</p>
     ),
-    tiers: waterSpells,
+    tiers: spellTiers(waterSpells),
   },
 ];
 export default function BattleSpells() {
@@ -313,9 +306,7 @@ function Collection() {
     const tiers = entry.tiers.map((tier) =>
       all
         ? tier
-        : tier.filter(({ title }) =>
-            removeParenthesisPart(title).toLowerCase().includes(query),
-          ),
+        : tier.filter(({ name }) => name.toLowerCase().includes(query)),
     );
     return tiers.some((tier) => tier.length) ? [{ ...entry, tiers }] : [];
   });
@@ -371,26 +362,17 @@ function Collection() {
                     tier.length > 0 && (
                       <div key={index}>
                         <h3>Tier {index} Battle Spells</h3>
-                        {tier.map((row) => {
-                          const { title, spell, actType } = row;
-                          const spellId =
-                            "anchor" in row && typeof row.anchor === "string"
-                              ? row.anchor
-                              : id +
-                                "-" +
-                                collectionId(removeParenthesisPart(title));
-                          return (
-                            <SpellAccordion
-                              key={spellId}
-                              id={spellId}
-                              open={!query && target === spellId}
-                              stacked
-                              title={title}
-                              content={spell}
-                              actType={actType}
-                            />
-                          );
-                        })}
+                        {tier.map(({ name, anchor, spell, actType }) => (
+                          <SpellAccordion
+                            key={anchor}
+                            id={anchor}
+                            open={!query && target === anchor}
+                            stacked
+                            title={name + " (" + actType + ")"}
+                            content={spell}
+                            actType={actType}
+                          />
+                        ))}
                       </div>
                     ),
                 )}

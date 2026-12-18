@@ -8,7 +8,6 @@ import {
   type SearchCategory,
 } from "../../src/search/model.ts";
 import { collectionId } from "../../src/utils/collectionId.ts";
-import stripAction from "../../src/utils/removeParenthesisPart.ts";
 
 import {
   bindFeatures,
@@ -17,37 +16,11 @@ import {
   description,
   rules,
   field,
-  array,
   list,
   optionalField,
 } from "./syntax.ts";
 import { optionEntries } from "./options.ts";
 import { classEntries } from "./classes.ts";
-
-function spellMetadata(node: ts.Node, presets: Map<string, string>) {
-  const children =
-    ts.isJsxElement(node) || ts.isJsxFragment(node) ? node.children : [node];
-  const cards = children.filter(
-    (child) =>
-      ts.isJsxSelfClosingElement(child) &&
-      child.tagName.getText() === "AbilityCard",
-  );
-  const card = cards[0];
-  if (cards.length !== 1 || !ts.isJsxSelfClosingElement(card))
-    fail(node, "expected AbilityCard spell");
-  const attribute = (key: string) => {
-    const prop = card.attributes.properties.find(
-      (p) => ts.isJsxAttribute(p) && p.name.getText() === key,
-    );
-    if (!prop || !ts.isJsxAttribute(prop) || !prop.initializer)
-      fail(node, "missing " + key);
-    return literal(prop.initializer);
-  };
-  return {
-    description: attribute("descriptor"),
-    ...rules([node], presets),
-  };
-}
 
 export type AddEntry = (
   node: ts.Node,
@@ -167,7 +140,6 @@ export function generateIndex(read = ts.sys.readFile) {
       ),
     });
   }
-  const spells = source("src/pages/BattleSpells/battle-spells.tsx");
   const traditions = source("src/pages/BattleSpells/index.tsx");
   for (const group of list(traditions, "entries")) {
     const parent = literal(field(group, "id"));
@@ -187,69 +159,61 @@ export function generateIndex(read = ts.sys.readFile) {
       "",
       { path: routes.tradition, fragment: parent },
     );
-    if (parent === "air") {
-      const air = source("src/content/spells/air.tsx");
-      const officialIds = new Set<string>();
-      for (const row of list(air, "airSpells")) {
-        const id = literal(field(row, "id"));
-        if (!/^spell\.air\.[a-z0-9-]+$/.test(id) || officialIds.has(id))
-          fail(row, "invalid or duplicate official spell ID " + id);
-        officialIds.add(id);
-        const anchor = literal(field(row, "anchor"));
-        if (!anchor.startsWith(parent + "-")) fail(row, "invalid Air anchor");
-        const name = literal(field(row, "name"));
-        const actionType = literal(field(row, "actionType"));
-        const tierNode = field(row, "tier");
-        if (!ts.isNumericLiteral(tierNode))
-          fail(row, "expected literal spell tier");
-        const tier = Number(tierNode.text);
-        const card = field(row, "card");
-        if (!ts.isObjectLiteralExpression(card))
-          fail(card, "expected spell fields");
-        if (literal(field(card, "frequency")) !== `Spell ${tier} (Air)`)
-          fail(card, "frequency must match Air spell tier");
-        const mechanics = card.properties.filter((prop) => {
-          if (!ts.isPropertyAssignment(prop))
-            fail(prop, "expected explicit spell field");
-          return prop.name.getText() !== "descriptor";
-        });
-        add(
-          row,
-          "spell",
-          name,
-          {
-            tradition,
-            tier,
-            actionType,
-            aliases: [name + " (" + actionType + ")"],
-            description: literal(field(card, "descriptor")),
-            ...rules([...mechanics, optionalField(row, "supplement")], presets),
-          },
-          "",
-          { fragment: anchor },
-        );
-      }
-      continue;
+    const tiers = field(group, "tiers");
+    if (!ts.isCallExpression(tiers)) fail(tiers, "expected shared spell tiers");
+    const binding = parent + "Spells";
+    if (
+      tiers.expression.getText() !== "spellTiers" ||
+      tiers.arguments.length !== 1 ||
+      tiers.arguments[0].getText() !== binding
+    )
+      fail(tiers, "expected spellTiers(" + binding + ")");
+    const shared = source("src/content/spells/" + parent + ".tsx");
+    const label = tradition.replace(/ Tradition$/, "");
+    const officialIds = new Set<string>();
+    for (const row of list(shared, binding)) {
+      const id = literal(field(row, "id"));
+      if (
+        !id.startsWith("spell." + parent + ".") ||
+        !/^spell\.[a-z0-9]+\.[a-z0-9-]+$/.test(id) ||
+        officialIds.has(id)
+      )
+        fail(row, "invalid or duplicate official spell ID " + id);
+      officialIds.add(id);
+      const anchor = literal(field(row, "anchor"));
+      if (!anchor.startsWith(parent + "-")) fail(row, "invalid spell anchor");
+      const name = literal(field(row, "name"));
+      const actionType = literal(field(row, "actionType"));
+      const tierNode = field(row, "tier");
+      if (!ts.isNumericLiteral(tierNode))
+        fail(row, "expected literal spell tier");
+      const tier = Number(tierNode.text);
+      const card = field(row, "card");
+      if (!ts.isObjectLiteralExpression(card))
+        fail(card, "expected spell fields");
+      if (literal(field(card, "frequency")) !== `Spell ${tier} (${label})`)
+        fail(card, "frequency must match spell tier and tradition");
+      const mechanics = card.properties.filter((prop) => {
+        if (!ts.isPropertyAssignment(prop))
+          fail(prop, "expected explicit spell field");
+        return prop.name.getText() !== "descriptor";
+      });
+      add(
+        row,
+        "spell",
+        name,
+        {
+          tradition,
+          tier,
+          actionType,
+          aliases: [name + " (" + actionType + ")"],
+          description: literal(field(card, "descriptor")),
+          ...rules([...mechanics, optionalField(row, "supplement")], presets),
+        },
+        "",
+        { fragment: anchor },
+      );
     }
-    list(spells, field(group, "tiers").getText()).forEach((tierRows, tier) => {
-      for (const row of array(tierRows)) {
-        const title = literal(field(row, "title"));
-        const name = stripAction(title);
-        add(
-          row,
-          "spell",
-          name,
-          {
-            tradition,
-            tier,
-            actionType: literal(field(row, "actType")),
-            aliases: title === name ? undefined : [title],
-            ...spellMetadata(field(row, "spell"), presets),
-          },
-          parent + "-",
-        );
-      }
-    });
   }
   const monsters = source("src/pages/Monsters/index.tsx");
   for (const item of list(monsters, "MonsterList")) {
