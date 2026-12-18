@@ -8,7 +8,11 @@ import type {
   Attack,
   GameplayState,
 } from "../../character/model";
-import { sheetAbilities, type SheetAbility } from "../../character/abilities";
+import {
+  sheetSpell,
+  sheetAbilities,
+  type SheetAbility,
+} from "../../character/abilities";
 function StrikeCard({ attack, weapon }: { attack: Attack; weapon?: string }) {
   const [die, roll] = useState<Roll>();
   const requirement = [weapon, attack.properties, attack.card.requirement]
@@ -73,9 +77,11 @@ function powersFor(hero: CharacterConfig): Power[] {
       const definition: SheetAbility =
         "custom" in reference
           ? reference.custom
-          : sheetAbilities[reference.href];
+          : "contentId" in reference
+            ? sheetSpell(reference.contentId)
+            : sheetAbilities[reference.href];
       const source = hero.sources.find((group) => group.id === sourceId);
-      const { body, ...info } = definition;
+      const { body, supplement, ...info } = definition;
       return {
         ...info,
         id,
@@ -85,7 +91,10 @@ function powersFor(hero: CharacterConfig): Power[] {
           typeof body === "string" ? (
             <p>{body}</p>
           ) : (
-            <AbilityCard accordion {...body} />
+            <>
+              <AbilityCard accordion {...body} />
+              {supplement}
+            </>
           ),
       };
     },

@@ -57,7 +57,7 @@ export type AddEntry = (
     "category" | "href" | "name" | "id" | "normalizedName"
   >,
   prefix?: string,
-  destination?: { path: string; fragment: string },
+  destination?: { path?: string; fragment: string },
 ) => void;
 
 export function generateIndex(read = ts.sys.readFile) {
@@ -117,7 +117,8 @@ export function generateIndex(read = ts.sys.readFile) {
     const path = destination?.path ?? routes[category];
     const fragment = destination?.fragment ?? prefix + collectionId(name);
     const href = path + "#" + fragment;
-    const id = category + ":" + (destination ? path + "#" : "") + fragment;
+    const id =
+      category + ":" + (destination?.path ? path + "#" : "") + fragment;
     const normalizedName = normalize(name);
     if (
       !normalizedName ||
@@ -178,6 +179,50 @@ export function generateIndex(read = ts.sys.readFile) {
       "",
       { path: routes.tradition, fragment: parent },
     );
+    if (parent === "air") {
+      const air = source("src/content/spells/air.tsx");
+      const officialIds = new Set<string>();
+      for (const row of list(air, "airSpells")) {
+        const id = literal(field(row, "id"));
+        if (!/^spell\.air\.[a-z0-9-]+$/.test(id) || officialIds.has(id))
+          fail(row, "invalid or duplicate official spell ID " + id);
+        officialIds.add(id);
+        const anchor = literal(field(row, "anchor"));
+        if (!anchor.startsWith(parent + "-")) fail(row, "invalid Air anchor");
+        const name = literal(field(row, "name"));
+        const actionType = literal(field(row, "actionType"));
+        const tierNode = field(row, "tier");
+        if (!ts.isNumericLiteral(tierNode))
+          fail(row, "expected literal spell tier");
+        const tier = Number(tierNode.text);
+        const card = field(row, "card");
+        if (!ts.isObjectLiteralExpression(card))
+          fail(card, "expected spell fields");
+        if (literal(field(card, "frequency")) !== `Spell ${tier} (Air)`)
+          fail(card, "frequency must match Air spell tier");
+        const mechanics = card.properties.filter((prop) => {
+          if (!ts.isPropertyAssignment(prop))
+            fail(prop, "expected explicit spell field");
+          return prop.name.getText() !== "descriptor";
+        });
+        add(
+          row,
+          "spell",
+          name,
+          {
+            tradition,
+            tier,
+            actionType,
+            aliases: [name + " (" + actionType + ")"],
+            description: literal(field(card, "descriptor")),
+            ...rules([...mechanics, optionalField(row, "supplement")], presets),
+          },
+          "",
+          { fragment: anchor },
+        );
+      }
+      continue;
+    }
     list(spells, field(group, "tiers").getText()).forEach((tierRows, tier) => {
       for (const row of array(tierRows)) {
         const title = literal(field(row, "title"));

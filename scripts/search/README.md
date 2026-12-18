@@ -1,6 +1,6 @@
 # Universal search authoring
 
-Edit the published source under `src/pages`. Vite runs `generateIndex()` in
+Edit Air spells in [the shared module](../../src/content/spells/air.tsx). Other published content still lives under `src/pages`. Vite runs `generateIndex()` in
 `extract.ts` through `plugin.ts`. It reads TypeScript syntax without rendering
 pages. Four virtual data modules and the engine load on first search.
 `src/search/load.ts` caches the promise. During development a watched source
@@ -26,6 +26,31 @@ array entries and supported JSX props statically readable.
 The adapters recognize specific structures. A new file, component wrapper,
 spread, computed label or mapped JSX expression may require adapter support.
 Check `syntax.ts` before relying on a new pattern. Keep prose in the page.
+
+## Shared Air spells
+
+Edit the spell's `card` once. The rulebook and sheet pass these fields to
+`AbilityCard`. Search reads the same source through `generateIndex` without
+loading React. The Air introduction remains in `BattleSpells/index.tsx`.
+
+- For a new spell, copy a nearby record into `airSpells` in display order
+  within its tier. Keep the literal array and its `as const satisfies` suffix.
+- Assign a permanent, unique `spell.air.<slug>` ID and a unique `air-<slug>`
+  anchor. Keep both when renaming a spell. Characters use `contentId` for
+  the official ID and retain their own instance and source IDs.
+- Write the plain name without an action suffix, literal `actionType`, numeric
+  tier and matching frequency (for example `Spell 0 (Air)`). Keep fields in
+  reading order because it determines the order of search excerpts.
+- Use literal strings for descriptors and comma-separated keywords. Write
+  rich rules directly as JSX, including links, tooltip presets and modifiers.
+  Use `supplement` for accompanying JSX such as the Air Elemental stat block.
+  Avoid spreads, computed text and imported fragments. The extractor reads
+  syntax and cannot follow arbitrary references.
+- Run the checks below. Inspect the generated record and test its direct link.
+  In a running Vite session, open search before editing. After the automatic
+  reload, reopen search and check the edited phrase. A new tradition needs
+  explicit registration in both the page and extractor. Remove its legacy
+  input in the same change and compare the entire index before and after.
 
 ## Rules and links
 

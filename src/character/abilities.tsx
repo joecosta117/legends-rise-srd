@@ -1,3 +1,4 @@
+import { airSpells } from "../content/spells/air";
 import { Link } from "react-router-dom";
 import type { ComponentProps } from "react";
 import type AbilityCard from "../components/AbilityCard";
@@ -6,6 +7,7 @@ import type { AbilityDefinition } from "./model";
 // Existing sheet summaries keyed by the SRD's canonical destinations.
 // Rulebook pages still own their inline JSX for the search index.
 export type SheetAbility = Omit<AbilityDefinition, "body"> & {
+  supplement?: React.ReactElement;
   body: string | ComponentProps<typeof AbilityCard>;
 };
 export const sheetAbilities = {
@@ -25,20 +27,6 @@ export const sheetAbilities = {
           , moving twice as part of the charge.
         </span>
       ),
-    },
-  },
-  "/battle-spells#air-gust": {
-    name: "Gust",
-    type: "Action",
-    detail: "0 mana",
-    body: {
-      descriptor: "You conjure a small blast of air.",
-      frequency: "Spell 0 (Air)",
-      target: "1 creature within 3 zones",
-      defense: "Guard",
-      keywords: "Magical, Range",
-      damage: "2 physical damage per your tier",
-      critical: "Pushed within their zone",
     },
   },
   "/classes/swordmage#details/enspell-weapon": {
@@ -103,3 +91,17 @@ export const sheetAbilities = {
     body: "You gain resistance to unholy damage.",
   },
 } satisfies Record<string, SheetAbility>;
+
+export type AirSpellId = (typeof airSpells)[number]["id"];
+
+export function sheetSpell(id: AirSpellId): SheetAbility {
+  const spell = airSpells.find((entry) => entry.id === id);
+  if (!spell) throw new Error("Unknown Air spell " + id);
+  return {
+    name: spell.name,
+    type: spell.actionType,
+    detail: spell.tier + " mana",
+    body: spell.card,
+    supplement: "supplement" in spell ? spell.supplement : undefined,
+  };
+}

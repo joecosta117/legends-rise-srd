@@ -24,7 +24,12 @@ export function list(file: ts.SourceFile, name: string) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const d of statement.declarationList.declarations) {
       if (d.name.getText() === name && d.initializer)
-        return array(d.initializer);
+        return array(
+          ts.isSatisfiesExpression(d.initializer) &&
+            ts.isAsExpression(d.initializer.expression)
+            ? d.initializer.expression.expression
+            : d.initializer,
+        );
     }
   }
   return fail(file, "missing collection " + name);

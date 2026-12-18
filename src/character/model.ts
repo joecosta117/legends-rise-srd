@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import type AbilityCard from "../components/AbilityCard";
-import type { sheetAbilities } from "./abilities";
+import type { AirSpellId, sheetAbilities } from "./abilities";
 
 // Keep character records plain. Rich SRD content is resolved at display time.
 type CardFields = Omit<
@@ -30,7 +30,11 @@ export interface AbilityDefinition {
 export type LearnedAbility = {
   id: string;
   sourceId: string;
-} & ({ href: keyof typeof sheetAbilities } | { custom: AbilityDefinition });
+} & (
+  | { contentId: AirSpellId }
+  | { href: keyof typeof sheetAbilities }
+  | { custom: AbilityDefinition }
+);
 
 export type FeatureSource = {
   id: string;

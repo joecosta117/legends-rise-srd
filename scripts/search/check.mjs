@@ -406,3 +406,25 @@ assert.throws(
   () => change('id="rules/keywords/aura"', ""),
   /missing definition id/,
 );
+
+// Shared Air definitions supply mechanics without changing public identities.
+const air = entries.filter((e) => e.href.startsWith("/battle-spells#air-"));
+assert.equal(air.length, 9);
+const revised = change(
+  'damage: "2 physical damage per your tier",',
+  'damage: "pilotmarker",',
+);
+assert.match(
+  revised.find((e) => e.id === "spell:air-gust").mechanics,
+  /pilotmarker/,
+);
+assert.equal(
+  change('name: "Gust",', 'name: "Renamed Gust",').find(
+    (e) => e.name === "Renamed Gust",
+  ).href,
+  "/battle-spells#air-gust",
+);
+assert.throws(
+  () => change('id: "spell.air.zap"', 'id: "spell.air.gust"'),
+  /duplicate official spell ID/,
+);

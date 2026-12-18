@@ -12,7 +12,6 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 import removeParenthesisPart from "../../utils/removeParenthesisPart";
 import {
-  airSpells,
   arcaneSpells,
   deathSpells,
   earthSpells,
@@ -36,6 +35,35 @@ import {
   waterSpells,
 } from "./battle-spells";
 
+import AbilityCard from "../../components/AbilityCard";
+import { airSpells } from "../../content/spells/air";
+import type { BattleSpell } from "../../content/spells/types";
+
+function spellTiers(spells: readonly BattleSpell[]) {
+  return Array.from(
+    { length: Math.max(...spells.map((s) => s.tier)) + 1 },
+    (_, tier) =>
+      spells
+        .filter((s) => s.tier === tier)
+        .map(({ name, actionType, anchor, card, supplement }) => {
+          const ability = <AbilityCard accordion {...card} />;
+          return {
+            title: name + " (" + actionType + ")",
+            actType: actionType,
+            anchor,
+            spell: supplement ? (
+              <div>
+                {ability}
+                {supplement}
+              </div>
+            ) : (
+              ability
+            ),
+          };
+        }),
+  );
+}
+
 const entries = [
   {
     id: "air",
@@ -46,7 +74,7 @@ const entries = [
         and storms.
       </p>
     ),
-    tiers: airSpells,
+    tiers: spellTiers(airSpells),
   },
   {
     id: "arcane",
@@ -343,11 +371,14 @@ function Collection() {
                     tier.length > 0 && (
                       <div key={index}>
                         <h3>Tier {index} Battle Spells</h3>
-                        {tier.map(({ title, spell, actType }) => {
+                        {tier.map((row) => {
+                          const { title, spell, actType } = row;
                           const spellId =
-                            id +
-                            "-" +
-                            collectionId(removeParenthesisPart(title));
+                            "anchor" in row && typeof row.anchor === "string"
+                              ? row.anchor
+                              : id +
+                                "-" +
+                                collectionId(removeParenthesisPart(title));
                           return (
                             <SpellAccordion
                               key={spellId}

@@ -40,7 +40,7 @@ export const vesper: Character = {
       {
         id: "gust",
         sourceId: "tradition-air",
-        href: "/battle-spells#air-gust",
+        contentId: "spell.air.gust",
       },
       {
         id: "enspell-weapon",
