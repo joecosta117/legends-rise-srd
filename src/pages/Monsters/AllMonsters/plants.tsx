@@ -906,7 +906,7 @@ const PlantMonsters = [
           {
             name: "Quick Vine",
             effect:
-              "The green man can use vine, but treats the attack roll as one roll result lower",
+              "The green man can use vine, but treats the attack roll as one result lower",
           },
         ]}
       />

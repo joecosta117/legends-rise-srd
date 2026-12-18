@@ -2851,8 +2851,8 @@ export const illusionSpells = [
                 attack roll
               </Link>{" "}
               against the target, destroy a duplicate and treat the attack roll
-              as one roll result lower. The spell ends when all three duplicates
-              are destroyed.
+              as one result lower. The spell ends when all three duplicates are
+              destroyed.
             </span>
           }
         />
