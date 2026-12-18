@@ -74,11 +74,7 @@ const GiantMonsters = [
       "Ogres are the most brutish and dim-witted of giants, with many other giants not even considering ogres as true giants. Ogre throwers heft giant spears that they throw at foes to impale them, and are usually led by a cruel warlord. An ogre stands around 10 feet tall.",
     tactics: (
       <span>
-        Ogre throwers tend to stay far from heroes to{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use thrown spear.
+        Ogre throwers tend to stay far from heroes to use thrown spear.
       </span>
     ),
     statBlock: (
@@ -1047,11 +1043,8 @@ const GiantMonsters = [
       "Frost giants are true giants that live in the coldest regions of the world. Frost giants fight for survival from other apex predators that thrive in the tundras. A frost giant cryomancer stands nearly 20 feet tall with mystic robes and commands powerful ice magic.",
     tactics: (
       <span>
-        Frost giant cryomancers prefer to fight from afar to use{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then ice spike or winter's chill if available.
+        Frost giant cryomancers prefer to fight from afar to use ice spike or
+        winter's chill if available.
       </span>
     ),
     statBlock: (

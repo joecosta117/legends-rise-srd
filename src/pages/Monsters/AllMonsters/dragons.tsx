@@ -67,12 +67,8 @@ const DragonMonsters = [
     description: "Flame drakes are wingless draconic beasts that radiate heat.",
     tactics: (
       <span>
-        Flame drakes tend to stay far away to{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use fire spit. If they are near death, they charge the nearest
-        enemy to explode near them.
+        Flame drakes tend to stay far away to use fire spit. If they are near
+        death, they charge the nearest enemy to explode near them.
       </span>
     ),
     statBlock: (
@@ -1053,11 +1049,8 @@ const DragonMonsters = [
       "The impetuous storm dragons live high up in mountains and the clouds. As their name suggests, storm dragons are chaotic in temperament and often a symbol of fear in the skies for smaller mortals.",
     tactics: (
       <span>
-        Young storm dragons tend to fly far from the heroes to{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use lightning spit or lightning breath if available.
+        Young storm dragons tend to fly far from the heroes to use lightning
+        spit or lightning breath if available.
       </span>
     ),
     statBlock: (
@@ -1121,12 +1114,9 @@ const DragonMonsters = [
       "The impetuous storm dragons live high up in mountains and the clouds. As their name suggests, storm dragons are chaotic in temperament and often a symbol of fear in the skies for smaller mortals.",
     tactics: (
       <span>
-        Adult storm dragons tend to fly far from the heroes to{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use lightning spit or lightning breath if available. Smarter than
-        young dragons, the adult storm dragon will fly away to escape harm.
+        Adult storm dragons tend to fly far from the heroes to use lightning
+        spit or lightning breath if available. Smarter than young dragons, the
+        adult storm dragon will fly away to escape harm.
       </span>
     ),
     statBlock: (
@@ -1267,12 +1257,9 @@ const DragonMonsters = [
       "The impetuous storm dragons live high up in mountains and the clouds. As their name suggests, storm dragons are chaotic in temperament and often a symbol of fear in the skies for smaller mortals.",
     tactics: (
       <span>
-        Ancient storm dragons tend to fly far from the heroes to{" "}
-        <Link className="internal-link" to="/combat-abilities#aim">
-          aim
-        </Link>{" "}
-        then use lightning spit or lightning breath if available. Smarter than
-        young dragons, the ancient storm dragon will fly away to escape harm.
+        Ancient storm dragons tend to fly far from the heroes to use lightning
+        spit or lightning breath if available. Smarter than young dragons, the
+        ancient storm dragon will fly away to escape harm.
       </span>
     ),
     statBlock: (

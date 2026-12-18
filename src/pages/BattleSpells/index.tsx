@@ -298,9 +298,9 @@ function Collection() {
         <h1 id="rules">Battle Spells</h1>
         <p>
           Exploding fireballs to decimate foes or healing a fallen foe after
-          they take a mortal blow are all examples of battle spells. battle
+          they take a mortal blow are all examples of battle spells. Battle
           spells tend to be powerful effects used primarily in combat to cause
-          harm to enemies or protect allies. battle spells are tiered by spell
+          harm to enemies or protect allies. Battle spells are tiered by spell
           tier and categorized by magic traditions.
         </p>
         <button

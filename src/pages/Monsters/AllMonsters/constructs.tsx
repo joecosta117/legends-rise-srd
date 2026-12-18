@@ -164,12 +164,8 @@ const ConstructMonsters = [
           strike
         </Link>{" "}
         then{" "}
-        <Link className="internal-link" to="/combat-abilities#defend">
-          defend
-        </Link>{" "}
-        or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
+        <Link className="internal-link" to="/combat-abilities#overpower">
+          overpower
         </Link>{" "}
         as a maneuver.
       </span>

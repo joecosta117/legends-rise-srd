@@ -3,7 +3,10 @@ import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
 import { useClassSection } from "../../components/ClassHeader/useClassSection";
-import { ClassContent, FeatureHeading } from "../../components/ClassHeader/ClassContent";
+import {
+  ClassContent,
+  FeatureHeading,
+} from "../../components/ClassHeader/ClassContent";
 import { SubclassAccordion } from "../../components/Accordion/SubclassAccordion";
 import { ClassTabs } from "../../components/ClassHeader/ClassTabs";
 import fortune from "../../assets/fortune-icon-v2.png";
@@ -76,7 +79,9 @@ function Commander() {
             </ul>
 
             <h2>1st Level Features</h2>
-            <FeatureHeading as="h3" className="header">Fighting Style</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Fighting Style
+            </FeatureHeading>
             <p>
               You have mastered a certain way of fighting. Learn a{" "}
               <Link className="internal-link" to="/fighting-styles">
@@ -174,7 +179,9 @@ function Commander() {
               }
             />
 
-            <FeatureHeading as="h3" className="header">Commanding Presence</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Commanding Presence
+            </FeatureHeading>
             <p>
               You gain the natural leader martial theme talent, but your bonus
               from the talent increases to <Modifier type="f" count="3" />.
@@ -240,7 +247,9 @@ function Commander() {
             </p>
 
             <h2>3rd Level Features</h2>
-            <FeatureHeading as="h3" className="header">Strategic Start</FeatureHeading>
+            <FeatureHeading as="h3" className="header">
+              Strategic Start
+            </FeatureHeading>
             <p>
               At the start of a combat encounter, you and all allies can{" "}
               <Link className="internal-link" to="/combat-abilities#move">
@@ -274,17 +283,13 @@ function Commander() {
                   , and choose an ally within 1 zone. The chosen ally can{" "}
                   <Link className="internal-link" to="/combat-abilities#hinder">
                     hinder
-                  </Link>
-                  ,{" "}
+                  </Link>{" "}
+                  or{" "}
                   <Link
                     className="internal-link"
                     to="/combat-abilities#overpower"
                   >
                     overpower
-                  </Link>
-                  , or{" "}
-                  <Link className="internal-link" to="/combat-abilities#taunt">
-                    taunt
                   </Link>{" "}
                   as a reaction.
                 </span>
@@ -469,8 +474,8 @@ function Commander() {
             <TalentAccordion title="Twin Command">
               <p>
                 When you use an action ability from this class that lets you
-                target a single ally, such as commanding attack, you can choose a
-                second ally to gain the same benefits.
+                target a single ally, such as commanding attack, you can choose
+                a second ally to gain the same benefits.
               </p>
             </TalentAccordion>
 

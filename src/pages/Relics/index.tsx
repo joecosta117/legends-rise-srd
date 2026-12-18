@@ -1,4 +1,7 @@
-import { EquipmentTab, EquipmentTabs } from "../../components/EquipmentHeader/EquipmentTabs";
+import {
+  EquipmentTab,
+  EquipmentTabs,
+} from "../../components/EquipmentHeader/EquipmentTabs";
 import "./index.scss";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
@@ -955,10 +958,10 @@ function Relics() {
             </p>
             <p>
               While wearing the boots, you can{" "}
-              <Link className="internal-link" to="/combat-abilities#stand">
-                stand
+              <Link className="internal-link" to="/combat-abilities#move">
+                move
               </Link>{" "}
-              as a free action on your turn.
+              to stand up as a free action on your turn.
             </p>
           </div>
         ),
@@ -1485,11 +1488,14 @@ function Relics() {
           magical effects are all relics. You must align yourself to a relics
           before you can properly use it.
         </p>
-        <InfoAccordion id="rules/rules-on-relics"
+        <InfoAccordion
+          id="rules/rules-on-relics"
           title="Rules on Relics"
           content={
             <div>
-              <h3 id="rules/rules-on-relics/aligning-relics" className="header">Aligning Relics</h3>
+              <h3 id="rules/rules-on-relics/aligning-relics" className="header">
+                Aligning Relics
+              </h3>
               <p>
                 Relics require heroes to align their energy to the item before
                 they can properly use it. You can align to a relic by spending
@@ -1506,7 +1512,12 @@ function Relics() {
                 naturally breaks if the person aligned to the relic dies or
                 voluntarily ends their connection.
               </p>
-              <h3 id="rules/rules-on-relics/equipping-relics" className="header">Equipping Relics</h3>
+              <h3
+                id="rules/rules-on-relics/equipping-relics"
+                className="header"
+              >
+                Equipping Relics
+              </h3>
               <p>
                 Relics that require to be worn or wielded usually change size to
                 fit whoever aligns to them. A giant flaming sword used by a
@@ -1514,7 +1525,12 @@ function Relics() {
                 The GM can rule that a relic doesn’t change size if it fits the
                 story, such as magical dragon armor only fitting a dragon.
               </p>
-              <h3 id="rules/rules-on-relics/transferring-magic" className="header">Transferring Magic</h3>
+              <h3
+                id="rules/rules-on-relics/transferring-magic"
+                className="header"
+              >
+                Transferring Magic
+              </h3>
               <p>
                 You can transfer the magic of a relic to a compatible mundane
                 item by spending 10 minutes with both items. You must be aligned
@@ -1525,7 +1541,8 @@ function Relics() {
             </div>
           }
         />
-        <InfoAccordion id="rules/buying-and-selling-relics"
+        <InfoAccordion
+          id="rules/buying-and-selling-relics"
           title="Buying and Selling Relics"
           content={
             <div>

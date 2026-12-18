@@ -1,4 +1,7 @@
-import { collectionId, useCollectionTarget } from "../../utils/useCollectionTarget";
+import {
+  collectionId,
+  useCollectionTarget,
+} from "../../utils/useCollectionTarget";
 import "./index.scss";
 import { type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -168,17 +171,14 @@ function FightingStyles() {
               frequency="At-will"
               effect={
                 <span>
-                  <Link className="internal-link" to="/combat-abilities#defend">
-                    Defend
-                  </Link>
-                  , and the penalty to{" "}
                   <Link
                     className="internal-link"
                     to="/rules/combat#attack-roll"
                   >
-                    attack rolls
+                    Attack rolls
                   </Link>{" "}
-                  against you take <Modifier type="mf" count="2" />
+                  against you take <Modifier type="mf" count="1" /> (next turn
+                  ends).
                 </span>
               }
             />
@@ -193,10 +193,15 @@ function FightingStyles() {
                   <Link className="internal-link" to="/combat-abilities#strike">
                     Strike
                   </Link>{" "}
-                  with a melee weapon, and on a success or higher, you{" "}
-                  <Link className="internal-link" to="/combat-abilities#defend">
-                    defend
-                  </Link>
+                  with a melee weapon, and on a success or higher,{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#attack-roll"
+                  >
+                    attack rolls
+                  </Link>{" "}
+                  against you take <Modifier type="mf" count="1" /> (next turn
+                  ends).
                 </span>
               }
             />
@@ -397,11 +402,11 @@ function FightingStyles() {
                   <Link className="internal-link" to="/combat-abilities#hinder">
                     Hinder
                   </Link>{" "}
-                  then{" "}
-                  <Link className="internal-link" to="/combat-abilities#taunt">
-                    taunt
+                  and the target is also{" "}
+                  <Link className="internal-link" to="/conditions#taunted">
+                    taunted
                   </Link>{" "}
-                  the same target
+                  by you (next turn ends).
                 </span>
               }
             />
@@ -956,15 +961,22 @@ function FightingStyles() {
               actType="Maneuver"
               descriptor="As you challenge a foe to battle, you take a defensive stance."
               frequency="At-will"
+              target="1 creature within 1 zone"
               effect={
                 <span>
-                  <Link className="internal-link" to="/combat-abilities#taunt">
-                    Taunt
+                  Target becomes{" "}
+                  <Link className="internal-link" to="/conditions#taunted">
+                    taunted
                   </Link>{" "}
-                  then{" "}
-                  <Link className="internal-link" to="/combat-abilities#defend">
-                    defend
-                  </Link>
+                  by you, and{" "}
+                  <Link
+                    className="internal-link"
+                    to="/rules/combat#attack-roll"
+                  >
+                    attack rolls
+                  </Link>{" "}
+                  against you take <Modifier type="mf" count="1" /> (both next
+                  turn ends).
                 </span>
               }
             />

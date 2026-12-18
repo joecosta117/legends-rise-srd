@@ -833,12 +833,7 @@ const DemonMonsters = [
     tactics: (
       <span>
         Pride demons get close to the heroes to keep them within their prideful
-        aura, then use strike or blinding majesty if available. For maneuvers,
-        the pride demon uses{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>
-        .
+        aura, then use strike or blinding majesty if available.
       </span>
     ),
     statBlock: (
@@ -1129,10 +1124,6 @@ const DemonMonsters = [
       <span>
         Winged demons fight in groups and rush heroes in hopes to prove their
         worth. Each turn they use grasping claw and{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
-        </Link>{" "}
-        or{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
         </Link>{" "}
@@ -1808,10 +1799,6 @@ const DemonMonsters = [
         use{" "}
         <Link className="internal-link" to="/combat-abilities#overpower">
           overpower
-        </Link>{" "}
-        or{" "}
-        <Link className="internal-link" to="/combat-abilities#taunt">
-          taunt
         </Link>
         .
       </span>

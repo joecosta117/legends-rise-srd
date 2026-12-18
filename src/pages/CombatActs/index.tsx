@@ -58,11 +58,12 @@ function BasicAbilities({ target }: { target: string }) {
           frequency="At-will"
           effect={
             <span>
-              Spend a recovery and{" "}
-              <Link className="internal-link" to="/combat-abilities#defend">
-                defend
-              </Link>
-              . Only heroes can use this ability.
+              Spend a recovery and creatures take{" "}
+              <Modifier type="mf" count="1" /> on{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack rolls
+              </Link>{" "}
+              against you (next turn ends). Only heroes can use this ability.
             </span>
           }
         />
@@ -86,49 +87,6 @@ function BasicAbilities({ target }: { target: string }) {
     },
   ];
   const maneuversContent = [
-    {
-      title: "Aim",
-      id: "aim",
-      actType: "Maneuver",
-      content: (
-        <AbilityCard
-          accordion
-          descriptor="You steady yourself to better land an attack."
-          frequency="At-will"
-          duration="End of your current turn"
-          effect={
-            <span>
-              You gain <Modifier type="f" count="1" /> on your next{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>
-            </span>
-          }
-        />
-      ),
-    },
-    {
-      title: "Defend",
-      id: "defend",
-      actType: "Maneuver",
-      content: (
-        <AbilityCard
-          accordion
-          descriptor="You take a guarded stance."
-          frequency="At-will"
-          duration="Start of your next turn"
-          effect={
-            <span>
-              Creatures take <Modifier type="mf" count="1" /> on{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack rolls
-              </Link>{" "}
-              against you
-            </span>
-          }
-        />
-      ),
-    },
     {
       title: "Help",
       id: "help",
@@ -227,9 +185,18 @@ function BasicAbilities({ target }: { target: string }) {
       content: (
         <AbilityCard
           accordion
-          descriptor="You stride forward."
+          descriptor="You reposition yourself or regain your footing."
           frequency="At-will"
-          effect="You stride up a number of zones equal to your speed."
+          effect={
+            <span>
+              You stride up to a number of zones equal to your speed or stand up
+              from{" "}
+              <Link className="internal-link" to="/conditions#prone">
+                prone
+              </Link>
+              .
+            </span>
+          }
         />
       ),
     },
@@ -273,27 +240,6 @@ function BasicAbilities({ target }: { target: string }) {
       ),
     },
     {
-      title: "Stand",
-      id: "stand",
-      actType: "Maneuver",
-      content: (
-        <AbilityCard
-          accordion
-          descriptor="You pull yourself up from the ground."
-          requirement={
-            <span>
-              You are{" "}
-              <Link className="internal-link" to="/conditions#prone">
-                prone
-              </Link>
-            </span>
-          }
-          frequency="At-will"
-          effect={<span>You are no longer prone</span>}
-        />
-      ),
-    },
-    {
       title: "Study",
       id: "study",
       actType: "Maneuver",
@@ -312,29 +258,6 @@ function BasicAbilities({ target }: { target: string }) {
                 hit points, defenses, resistances or weaknesses, traits, or
                 abilities.
               </span>
-            </span>
-          }
-        />
-      ),
-    },
-    {
-      title: "Taunt",
-      id: "taunt",
-      actType: "Maneuver",
-      content: (
-        <AbilityCard
-          accordion
-          descriptor="You goad a foe to attack only you."
-          frequency="At-will"
-          keywords="Range"
-          target="1 creature within 1 zone"
-          effect={
-            <span>
-              Target becomes{" "}
-              <Link className="internal-link" to="/conditions#taunted">
-                taunted
-              </Link>{" "}
-              by you (next turn ends)
             </span>
           }
         />
@@ -362,27 +285,48 @@ function BasicAbilities({ target }: { target: string }) {
           You also have <b>one reaction per round</b>.
         </p>
 
-        <InfoAccordion id="rules/types-of-basic-abilities"
+        <InfoAccordion
+          id="rules/types-of-basic-abilities"
           title="Types of Basic Abilities"
           content={
             <div>
-              <h3 id="rules/types-of-basic-abilities/actions" className="header">Actions</h3>
+              <h3
+                id="rules/types-of-basic-abilities/actions"
+                className="header"
+              >
+                Actions
+              </h3>
               <p>
                 Your action is the main act you do during a turn, usually some
                 type of attack or other important ability. Actions often require
                 you to make a roll.
               </p>
-              <h3 id="rules/types-of-basic-abilities/maneuvers" className="header">Maneuvers</h3>
+              <h3
+                id="rules/types-of-basic-abilities/maneuvers"
+                className="header"
+              >
+                Maneuvers
+              </h3>
               <p>
                 Maneuvers are minor acts that supplement your action. Most
                 maneuvers don’t require any roll.
               </p>
-              <h3 id="rules/types-of-basic-abilities/reactions" className="header">Reactions</h3>
+              <h3
+                id="rules/types-of-basic-abilities/reactions"
+                className="header"
+              >
+                Reactions
+              </h3>
               <p>
                 A reaction is a special ability that is triggered by an event
                 and can be used anytime, even on other’s turns.
               </p>
-              <h3 id="rules/types-of-basic-abilities/free-actions" className="header">Free Actions</h3>
+              <h3
+                id="rules/types-of-basic-abilities/free-actions"
+                className="header"
+              >
+                Free Actions
+              </h3>
               <p>
                 Certain abilities are so minor or quick that they don’t take a
                 maneuver or action to do, such as speaking. Typically you can
@@ -390,7 +334,12 @@ function BasicAbilities({ target }: { target: string }) {
                 a feature indicates you can take the free action out of your
                 turn.
               </p>
-              <h3 id="rules/types-of-basic-abilities/improvised-acts" className="header">Improvised Acts</h3>
+              <h3
+                id="rules/types-of-basic-abilities/improvised-acts"
+                className="header"
+              >
+                Improvised Acts
+              </h3>
               <p>
                 If you want to try something not listed as an action or
                 maneuver, work with your GM to determine the effect. If the idea
@@ -405,11 +354,26 @@ function BasicAbilities({ target }: { target: string }) {
           }
         />
 
-        <SegmentedTabs label="Ability type" options={[
-          { label: "All", selected: filter === "all", onSelect: () => setFilter("all") },
-          { label: "Actions", selected: filter === "actions", onSelect: () => setFilter("actions") },
-          { label: "Maneuvers", selected: filter === "maneuvers", onSelect: () => setFilter("maneuvers") },
-        ]} />
+        <SegmentedTabs
+          label="Ability type"
+          options={[
+            {
+              label: "All",
+              selected: filter === "all",
+              onSelect: () => setFilter("all"),
+            },
+            {
+              label: "Actions",
+              selected: filter === "actions",
+              onSelect: () => setFilter("actions"),
+            },
+            {
+              label: "Maneuvers",
+              selected: filter === "maneuvers",
+              onSelect: () => setFilter("maneuvers"),
+            },
+          ]}
+        />
 
         <div key={filter}>
           {filter === "all" && (

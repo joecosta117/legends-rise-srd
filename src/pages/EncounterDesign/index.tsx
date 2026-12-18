@@ -110,7 +110,9 @@ function EncounterDesign() {
             </span>
           </li>
         </ul>
-        <h3 id="rules/adversary-threat-level" className="header">Adversary Threat Level</h3>
+        <h3 id="rules/adversary-threat-level" className="header">
+          Adversary Threat Level
+        </h3>
         <p>
           A standard monster or hazard equals one adversary, so a medium
           encounter for four heroes is four standard monsters.
@@ -120,7 +122,9 @@ function EncounterDesign() {
           considered part of that threat and do not count separately toward the
           number of adversaries.
         </p>
-        <h4 id="rules/minion-threats" className="header">Minion Threats</h4>
+        <h4 id="rules/minion-threats" className="header">
+          Minion Threats
+        </h4>
         <p>
           Minion foes easily dispatched by the heroes, such as stormtroopers in
           Star Wars. Only monsters can be minions. Minions come in groups, with
@@ -142,7 +146,8 @@ function EncounterDesign() {
               </span>
             </li>
           </ul>
-          <InfoAccordion id="rules/minion-rules"
+          <InfoAccordion
+            id="rules/minion-rules"
             title="Minion Rules"
             content={
               <div>
@@ -150,13 +155,17 @@ function EncounterDesign() {
                   Minions follow different rules from regular monsters. Minions
                   of the same type are part of a <b>minion group</b>.
                 </p>
-                <h3 id="rules/minion-rules/one-turn-one-act" className="header">One Turn, One Act</h3>
+                <h3 id="rules/minion-rules/one-turn-one-act" className="header">
+                  One Turn, One Act
+                </h3>
                 <p>
                   All minions of a minion group act on the same turn in combat.
                   On a minion's turn, they can use a maneuver or action, but not
                   both.
                 </p>
-                <h3 id="rules/minion-rules/easy-to-kill" className="header">Easy to Kill</h3>
+                <h3 id="rules/minion-rules/easy-to-kill" className="header">
+                  Easy to Kill
+                </h3>
                 <p>
                   When a minion takes damage, if the damage is less than the
                   minion’s maximum hit points, then the minion becomes{" "}
@@ -164,7 +173,9 @@ function EncounterDesign() {
                   then any damage kills it.
                 </p>
 
-                <h3 id="rules/minion-rules/overkill" className="header">Overkill</h3>
+                <h3 id="rules/minion-rules/overkill" className="header">
+                  Overkill
+                </h3>
                 <p>
                   When a minion dies from an ability that targets only it with
                   an attack roll, any leftover damage beyond the minion’s
@@ -174,7 +185,9 @@ function EncounterDesign() {
                   carried over to a third minion, and so on!
                 </p>
 
-                <h3 id="rules/minion-rules/group-attack" className="header">Group Attack</h3>
+                <h3 id="rules/minion-rules/group-attack" className="header">
+                  Group Attack
+                </h3>
                 <p>
                   Minions within the same group and zone can{" "}
                   <Link className="internal-link" to="/combat-abilities#strike">
@@ -203,7 +216,9 @@ function EncounterDesign() {
           />
         </p>
 
-        <h4 id="rules/minor-threats" className="header">Minor Threats</h4>
+        <h4 id="rules/minor-threats" className="header">
+          Minor Threats
+        </h4>
         <b className="encounter-content__subtitle">½ Adversary</b>
         <p>
           Minor monsters are weaker than standard threats, but stronger than
@@ -212,7 +227,9 @@ function EncounterDesign() {
           combat.
         </p>
 
-        <h4 id="rules/major-threats" className="header">Major Threats</h4>
+        <h4 id="rules/major-threats" className="header">
+          Major Threats
+        </h4>
         <b className="encounter-content__subtitle">2 Adversaries</b>
         <p>
           Major monsters and hazards are stronger than standard threats, but
@@ -220,7 +237,9 @@ function EncounterDesign() {
           can't take these turns in a row. On attack rolls, they deal half
           damage even on a failure.
         </p>
-        <h4 id="rules/boss-threats" className="header">Boss Threats</h4>
+        <h4 id="rules/boss-threats" className="header">
+          Boss Threats
+        </h4>
         <b className="encounter-content__subtitle">6 Adversaries</b>
         <p>
           Boss threats are the strongest monster heroes can face. Only monsters
@@ -229,7 +248,8 @@ function EncounterDesign() {
           half damage even on a failure. Boss monsters are meant to be a hard
           encounter for a group of heroes.
         </p>
-        <InfoAccordion id="rules/bosses-for-different-sized-parties"
+        <InfoAccordion
+          id="rules/bosses-for-different-sized-parties"
           title="Bosses for Different Sized Parties"
           content={
             <div>
@@ -238,12 +258,22 @@ function EncounterDesign() {
                 heroes, and provide a hard encounter. However, for smaller or
                 larger groups of heroes, you can make some adjustments.
               </p>
-              <h3 id="rules/bosses-for-different-sized-parties/smaller-number-of-heroes" className="header">Smaller Number of Heroes</h3>
+              <h3
+                id="rules/bosses-for-different-sized-parties/smaller-number-of-heroes"
+                className="header"
+              >
+                Smaller Number of Heroes
+              </h3>
               <p>
                 If you have 3 heroes, then remove a fourth of the boss's hit
                 points. For 2 heroes, instead remove half the boss's hit points.
               </p>
-              <h3 id="rules/bosses-for-different-sized-parties/larger-number-of-heroes" className="header">Larger Number of Heroes</h3>
+              <h3
+                id="rules/bosses-for-different-sized-parties/larger-number-of-heroes"
+                className="header"
+              >
+                Larger Number of Heroes
+              </h3>
               <p>
                 If you have 6-7 heroes, then add the boss's hit points by a
                 third, and give it a third turn per round. For 8 or more heroes,
@@ -256,7 +286,9 @@ function EncounterDesign() {
           }
         />
 
-        <h3 id="rules/different-tier-threats" className="header">Different Tier Threats</h3>
+        <h3 id="rules/different-tier-threats" className="header">
+          Different Tier Threats
+        </h3>
         <p>
           The above guidelines per threat assumes the heroes are facing monsters
           and hazards of their tier. In general, you should only use monsters
@@ -266,7 +298,9 @@ function EncounterDesign() {
           higher tier threats.
         </p>
 
-        <h3 id="rules/monster-roles" className="header">Monster Roles</h3>
+        <h3 id="rules/monster-roles" className="header">
+          Monster Roles
+        </h3>
         <p>
           Each monster has a threat level, but also a <b>role</b>, which is
           similar to hero classes. Roles are broard enemy archetypes that help
@@ -320,7 +354,9 @@ function EncounterDesign() {
             </span>
           </li>
         </ul>
-        <h4 id="rules/using-roles-to-build-encounters" className="header">Using Roles to Build Encounters</h4>
+        <h4 id="rules/using-roles-to-build-encounters" className="header">
+          Using Roles to Build Encounters
+        </h4>
         <p>
           It is best to mix and match monsters with different roles when
           building encounters. This creates more tactically interesting combats.
@@ -332,11 +368,43 @@ function EncounterDesign() {
           afar. Now the heroes have to deal with the frontline bruiser and tank,
           while also struggling against the more ranged disabler and artillery.
         </p>
-        <h4 id="rules/minion-roles" className="header">Minion Roles</h4>
+        <h4 id="rules/minion-roles" className="header">
+          Minion Roles
+        </h4>
         <p>
           Minion monsters are the only monsters without a role. Minions are very
           simple to keep their turns quick as they are many of them at
           once.{" "}
+        </p>
+        <h3 id="rules/playing-monsters" className="header">
+          Playing Monsters
+        </h3>
+        <p>
+          Most monsters have tactical advice in their statblock, but prioritize
+          keeping monster turns simple so the spotlight quickly returns to the
+          heroes. Most monsters should use their maneuver to{" "}
+          <Link className="internal-link" to="/combat-abilities#move">
+            move
+          </Link>{" "}
+          into an advantageous position and their action to{" "}
+          <Link className="internal-link" to="/combat-abilities#strike">
+            strike
+          </Link>{" "}
+          or use one of their special abilities. If a monster is already in a
+          favorable position and has no compelling reason to use another
+          maneuver, simply skip it.
+        </p>
+        <p>
+          Use other maneuvers when they complement a monster's role, nature, or
+          tactics. A disabler might{" "}
+          <Link className="internal-link" to="/combat-abilities#hinder">
+            hinder
+          </Link>{" "}
+          a hero, or a dragon might{" "}
+          <Link className="internal-link" to="/combat-abilities#overpower">
+            overpower
+          </Link>{" "}
+          a hero to grab them and carry them into the air.
         </p>
 
         <h2 id="combat-encounter-objectives">Combat Objectives</h2>
@@ -361,7 +429,8 @@ function EncounterDesign() {
           Below are several objective types you can use to keep combat fresh and
           meaningful:
         </p>
-        <InfoAccordion id="rules/defeat-all-enemies"
+        <InfoAccordion
+          id="rules/defeat-all-enemies"
           title="Defeat All Enemies"
           content={
             <div>
@@ -375,7 +444,8 @@ function EncounterDesign() {
             </div>
           }
         />
-        <InfoAccordion id="rules/reduce-their-numbers"
+        <InfoAccordion
+          id="rules/reduce-their-numbers"
           title="Reduce Their Numbers"
           content={
             <div>
@@ -392,7 +462,8 @@ function EncounterDesign() {
             </div>
           }
         />
-        <InfoAccordion id="rules/defeat-a-specific-foe"
+        <InfoAccordion
+          id="rules/defeat-a-specific-foe"
           title="Defeat a Specific Foe"
           content={
             <div>
@@ -408,7 +479,8 @@ function EncounterDesign() {
             </div>
           }
         />
-        <InfoAccordion id="rules/retrieve-something"
+        <InfoAccordion
+          id="rules/retrieve-something"
           title="Retrieve Something"
           content={
             <div>
@@ -423,7 +495,8 @@ function EncounterDesign() {
             </div>
           }
         />
-        <InfoAccordion id="rules/destroy-or-stop-something"
+        <InfoAccordion
+          id="rules/destroy-or-stop-something"
           title="Destroy or Stop Something"
           content={
             <div>
@@ -439,7 +512,8 @@ function EncounterDesign() {
             </div>
           }
         />
-        <InfoAccordion id="rules/protect-or-save-something"
+        <InfoAccordion
+          id="rules/protect-or-save-something"
           title="Protect or Save Something"
           content={
             <div>
@@ -457,7 +531,8 @@ function EncounterDesign() {
             </div>
           }
         />
-        <InfoAccordion id="rules/hold-them-off"
+        <InfoAccordion
+          id="rules/hold-them-off"
           title="Hold Them Off"
           content={
             <div>
@@ -494,7 +569,9 @@ function EncounterDesign() {
           effect.{" "}
         </p>
 
-        <h3 id="rules/countdowns" className="header">Countdowns</h3>
+        <h3 id="rules/countdowns" className="header">
+          Countdowns
+        </h3>
         <p>
           Skill encounters utilize{" "}
           <Link
@@ -529,7 +606,9 @@ function EncounterDesign() {
           </li>
         </ul>
 
-        <h4 id="rules/complications" className="header">Complications</h4>
+        <h4 id="rules/complications" className="header">
+          Complications
+        </h4>
         <p>
           During skill encounters, the consequences on a failure or partial
           success skill roll should be significant. Taking damage is the
