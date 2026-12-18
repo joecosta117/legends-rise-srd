@@ -371,7 +371,7 @@ function Commander() {
               target="You and allies within 1 zone"
               effect={
                 <span>
-                  Targets can spend a recovery and use their reaction to
+                  Targets can spend a recovery and use their reaction to{" "}
                   <Link className="internal-link" to="/combat-abilities#move">
                     move
                   </Link>
