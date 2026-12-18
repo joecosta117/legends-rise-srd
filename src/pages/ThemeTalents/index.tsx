@@ -811,7 +811,7 @@ function Themes({ target }: { target: string }) {
           <Link className="internal-link" to="/rules/skills">
             skill roll
           </Link>{" "}
-          as one roll result higher.
+          as one result higher.
         </span>
       ),
     },

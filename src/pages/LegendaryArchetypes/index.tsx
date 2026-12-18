@@ -304,7 +304,7 @@ const entries = [
           frequency="Encounter"
           keywords="Magical"
           trigger="You see the result of your roll"
-          effect="Treat the triggering result as one roll result higher"
+          effect="Treat the triggering roll result as one result higher"
         />
         <FeatureHeading as="h4" className="header">
           Miracle (10th-Level Feature)

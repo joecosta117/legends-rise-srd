@@ -99,7 +99,7 @@ function FightingStyles() {
                   >
                     attack roll
                   </Link>{" "}
-                  as one roll result lower.
+                  as one result lower.
                 </span>
               }
             />
@@ -1237,7 +1237,7 @@ function FightingStyles() {
                   >
                     attack roll
                   </Link>{" "}
-                  as one roll result lower
+                  as one result lower
                 </span>
               }
             />
@@ -1288,7 +1288,7 @@ function FightingStyles() {
                   >
                     attack roll
                   </Link>{" "}
-                  as one roll result lower
+                  as one result lower
                 </span>
               }
             />
