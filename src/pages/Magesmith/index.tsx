@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -28,7 +29,7 @@ function Magesmith() {
         />
         {section === "details" && (
           <div>
-            <h1 id="details">Magesmith</h1>
+            <ClassHeading name="Magesmith" />
             <p>
               Magesmiths approach magic with an engineering mind, eager to
               create wondrous magical tools. Magesmiths might be magical

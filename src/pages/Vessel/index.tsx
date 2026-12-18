@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
@@ -23,7 +24,7 @@ function Vessel() {
         <ClassTabs name="Furyspawn" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Furyspawn</h1>
+            <ClassHeading name="Furyspawn" />
             <p>
               Furyspawn are supernatural warriors driven by wrath and
               transformation. Whether cursed, chosen, or born of unnatural

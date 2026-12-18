@@ -1,0 +1,62 @@
+@use "../../styles/variables/colors";
+
+.class-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 12px;
+
+  &__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 400;
+    padding-block: 3px;
+  }
+}
+
+.class-complexity {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 500;
+
+  &[data-rating="Low"] { --accent: #89b491; }
+  &[data-rating="Moderate"] { --accent: #{colors.$heading-gold}; }
+  &[data-rating="High"] { --accent: #ce8975; }
+
+  > span {
+    display: flex;
+    gap: 2px;
+  }
+
+  [data-filled] {
+    width: 11px;
+    height: 7px;
+    border-radius: 2px;
+    background: #585858;
+  }
+
+  [data-filled="true"] {
+    background: var(--accent);
+  }
+}
+
+[data-theme="light"] {
+  .class-heading__rating, .class-complexity {
+    background: colors.$offwhite;
+    color: colors.$bkgdblack;
+    border-radius: 5px;
+    padding: 3px 5px;
+  }
+
+  .class-complexity {
+    &[data-rating="Low"] { --accent: #497c55; }
+    &[data-rating="Moderate"] { --accent: #{colors.$bkgdgolddark}; }
+    &[data-rating="High"] { --accent: #a55c49; }
+    [data-filled="false"] { background: #ceccc6; }
+  }
+}

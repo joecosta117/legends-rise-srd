@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -65,7 +66,7 @@ function Summoner() {
         <ClassTabs name="Summoner" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Summoner</h1>
+            <ClassHeading name="Summoner" />
             <p>
               You have aligned your essence with the outer realms, and have
               learned to conjure creatures from these realities to aid you.

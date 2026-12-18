@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -20,7 +21,7 @@ function Swordmage() {
         <ClassTabs name="Swordmage" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Swordmage</h1>
+            <ClassHeading name="Swordmage" />
             <p>
               Swordmages are unique warriors that learn magic and how to wield
               weapons. Swordmages might be elite bodyguards, members of a mystic

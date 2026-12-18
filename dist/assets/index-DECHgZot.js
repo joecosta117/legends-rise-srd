@@ -1,0 +1,1 @@
+import{j as l}from"./index-DlkeTOB1.js";import{S as e}from"./SectionNav-DU0ALEV0.js";function i(){return l.jsx(e,{label:"Rules",links:[["/rules","General"],["/rules/rolling","Rolling"],["/rules/adventuring","Adventuring"],["/rules/combat","Combat"],["/rules/gold","Gold & Wealth"],["/rules/magic","Magic"],["/rules/skills","Skills"]]})}export{i as R};

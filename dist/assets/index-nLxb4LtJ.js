@@ -1,0 +1,1 @@
+import{j as i}from"./index-DlkeTOB1.js";import{f as n,m as e}from"./misfortune-icon-v2-yROjA6KD.js";const f=({type:r,count:s})=>{const o=s?`+${s} `:"";return i.jsx("span",{id:"modifier",children:i.jsxs("b",{children:[o,i.jsx("img",{className:"icon",src:r==="f"?n:e,alt:"modifier icon"})]})})};export{f as M};

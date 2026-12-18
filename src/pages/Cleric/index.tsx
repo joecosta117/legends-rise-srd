@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -21,7 +22,7 @@ function Cleric() {
         <ClassTabs name="Cleric" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Cleric</h1>
+            <ClassHeading name="Cleric" />
             <p>
               Clerics channel the magic of the gods to help their allies and
               banish their enemies. Play a cleric if you want to channel divine

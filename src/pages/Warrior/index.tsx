@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
 import AbilityCard from "../../components/AbilityCard";
@@ -20,7 +21,7 @@ function Warrior() {
         <ClassTabs name="Warrior" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Warrior</h1>
+            <ClassHeading name="Warrior" />
             <p>
               Soldiers, gladiators, mercenaries, noble knights, and more can all
               be Warriors. You rely on martial prowess to eliminate any dangers

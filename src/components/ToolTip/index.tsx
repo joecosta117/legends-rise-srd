@@ -1,14 +1,21 @@
+import { Info } from "lucide-react";
 import React, { useState, useEffect, useRef, useId, JSX } from "react";
 import "./index.scss";
 import { Portal } from "../Portal";
 
 interface TooltipProps {
+  infoLabel?: string;
   text?: string;
   tooltipText?: string;
   preset?: string;
 }
 
-const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
+const Tooltip: React.FC<TooltipProps> = ({
+  text,
+  tooltipText,
+  preset,
+  infoLabel,
+}) => {
   const [visible, setVisible] = useState(false);
   const [initText, setInitText] = useState<string | JSX.Element>(text || "");
   const [toolText, setToolText] = useState<string | JSX.Element>(
@@ -99,8 +106,8 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
     <span
       ref={triggerRef}
       className="tooltip-container"
-      tabIndex={0}
-      aria-describedby={visible ? tooltipId : undefined}
+      tabIndex={infoLabel ? undefined : 0}
+      aria-describedby={!infoLabel && visible ? tooltipId : undefined}
       onFocus={showToolTip}
       onBlur={hideToolTip}
       onKeyDown={(event) => {
@@ -109,10 +116,25 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
       onMouseEnter={showToolTip}
       onMouseLeave={hideToolTip}
       onTouchStart={showToolTip}
-      onTouchEnd={hideToolTip}
+      onTouchEnd={infoLabel ? undefined : hideToolTip}
       onTouchCancel={hideToolTip}
     >
-      <span className="initial-text">{initText}</span>
+      {infoLabel ? (
+        <button
+          type="button"
+          className="tooltip-info"
+          aria-label={infoLabel}
+          aria-describedby={visible ? tooltipId : undefined}
+          onClick={(event) => {
+            event.currentTarget.focus();
+            showToolTip();
+          }}
+        >
+          <Info size={16} aria-hidden="true" />
+        </button>
+      ) : (
+        <span className="initial-text">{initText}</span>
+      )}
       {visible && (
         <Portal>
           <div
@@ -121,7 +143,15 @@ const Tooltip: React.FC<TooltipProps> = ({ text, tooltipText, preset }) => {
             role="tooltip"
             className="tooltip"
           >
-            <div className="tooltip__content">{toolText}</div>
+            <div className="tooltip__content">
+              {infoLabel && (
+                <>
+                  <strong>{infoLabel}</strong>
+                  <br />
+                </>
+              )}
+              {toolText}
+            </div>
           </div>
         </Portal>
       )}

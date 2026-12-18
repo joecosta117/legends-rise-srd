@@ -1,0 +1,1 @@
+import{j as a}from"./index-DlkeTOB1.js";import{u as e}from"./AbilityHeader-Cq0z3ohL.js";function n({as:o,children:r,...s}){const t=e(r);return a.jsx(o,{...s,id:t==null?void 0:t.path,children:r})}export{n as F};

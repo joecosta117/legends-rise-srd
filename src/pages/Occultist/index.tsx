@@ -1,3 +1,4 @@
+import { ClassHeading } from "../../components/ClassComplexity";
 import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import "./index.scss";
@@ -23,7 +24,7 @@ function Occultist() {
         <ClassTabs name="Occultist" section={section} onChange={setSection} />
         {section === "details" && (
           <div>
-            <h1 id="details">Occultist</h1>
+            <ClassHeading name="Occultist" />
             <p>
               Occultists employ strange, forbidden, and often dangerous magic
               that other spellcasters shy away from. Play an occultist if you
