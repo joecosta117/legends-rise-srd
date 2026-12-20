@@ -171,7 +171,8 @@ function publishedEntries(
   ) {
     const card = optionalField(row, "card");
     const name = literal(field(card ?? row, "name"));
-    const fragment = contentId(prefix, name);
+    const anchor = optionalField(row, "anchor");
+    const fragment = anchor ? literal(anchor) : contentId(prefix, name);
     const children = optionalField(row, "features");
     const subtitle =
       optionalField(row, "subtitle") ?? optionalField(row, "heading");

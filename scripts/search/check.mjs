@@ -45,6 +45,11 @@ for (const owner of archetypes) {
   }
 }
 const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+const touchHref = "/classes/paladin#talents/purifying-touch";
+const touch = byHref.get(touchHref);
+assert.equal(touch.name, "Cleansing Touch");
+assert.equal(touch.id, "classTalent:" + touchHref);
+assert.ok(!byHref.has("/classes/paladin#talents/cleansing-touch"));
 const mech = "/classes/magesmith#details/magemech/";
 assert.match(byHref.get(mech + "stalker-mode").mechanics, /hostile ability\.$/);
 assert.match(byHref.get(mech + "mech-suit").mechanics, /Vanguard: This model/);
@@ -622,6 +627,7 @@ const features = generateIndex((path) => {
   const text = readFileSync(path, "utf8");
   if (!path.startsWith("src/content/")) return text;
   return text
+    .replace('name: "Cleansing Touch"', 'name: "Renamed Touch"')
     .replace(
       "You can breathe underwater and gain a swim speed of 1.",
       "choiceprobe",
@@ -665,6 +671,9 @@ const features = generateIndex((path) => {
     .replace("You trace the outline of a rune", "runeprobe")
     .replace("Target takes arcane damage", "reactionmarker");
 });
+const renamedTouch = features.find((e) => e.id === touch.id);
+assert.equal(renamedTouch.href, touchHref);
+assert.equal(renamedTouch.name, "Renamed Touch");
 for (const [href, marker] of [
   ["/heroic-archetypes#ambusher/assassinate-5th-level-feature", "ambushprobe"],
   ["/heroic-archetypes#arcanist-multiclass", "multiclassprobe"],

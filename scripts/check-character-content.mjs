@@ -119,6 +119,17 @@ try {
   available.forEach((result, i) =>
     assert.equal(result.name, library[i].name ?? library[i].card.name),
   );
+  for (const id of [
+    "spell.shadow.animate-shadow",
+    "spell.illusion.illusionary-creature",
+    "spell.death.word-of-death",
+  ]) {
+    const { evn, res, pb } =
+      available[library.findIndex((f) => f.id === id)].supplement.props;
+    assert.equal(evn, "10 + double ST");
+    assert.equal(res, "8 + double ST");
+    assert.equal(pb, "double ST");
+  }
   const { talentLevels } = await server.ssrLoadModule(
     "/src/content/classes/types.ts",
   );
@@ -329,6 +340,13 @@ try {
     }
     assert.equal(owner.id, prefix);
     assert.equal(owner.subclassLevel, 1);
+    if (slug === "paladin") {
+      const touch = owner.talents.find(
+        (t) => t.id === "class.paladin.purifying-touch",
+      );
+      assert.equal(touch.name, "Cleansing Touch");
+      assert.equal(touch.anchor, "talents/purifying-touch");
+    }
     assert.deepEqual(
       owner.features.map((f) => f.level),
       snapshot.levels,
@@ -805,6 +823,11 @@ try {
       }
     }
   }
+  const grace = records.find(
+    (f) => f.id === "archetype.archangel.grace-of-the-heavens",
+  );
+  assert.equal(grace.card.actType, "Maneuver");
+  assert.equal(grace.freeActions, undefined);
   const grantIds = records.flatMap((f) =>
     [
       ...(f.spellGrants ?? []).map((g) => g.contentId),

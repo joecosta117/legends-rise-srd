@@ -124,7 +124,16 @@ follows the lazy route and the owner binding. The class ID must match the
 route slug. Furyspawn uses the legacy Vessel folder and CSS class.
 
 - Keep separate permanent IDs for class, subclass and each feature or option.
-  The public fragment still derives from the section, parent and display name.
+  Most public fragments derive from the section, parent and display name.
+  Before renaming a class talent, preserve its official ID and record its
+  established fragment in the optional `anchor` field, without the hash.
+  For example, [Cleansing Touch](../../src/content/classes/paladin.tsx)
+  keeps `class.paladin.purifying-touch` and `anchor: "talents/purifying-touch"`.
+  Both the accordion and the search adapter use that fragment. The search ID
+  includes the route and fragment, so preserving the official ID alone is
+  insufficient. Check the old URL and the renamed result. If another URL
+  has already circulated, follow the [Paladin route](../../src/pages/Paladin/index.tsx)
+  for a redirect without a second search entry.
   Use literal ordered arrays. Core JSX includes the Theme label and value.
   The class introduction supplies the description. Progression instructions
   stay outside search. Core features use numeric level 1 or 3, subclass

@@ -5,9 +5,17 @@ Legends Rise 1.5 (Action + Maneuver). Preserve its mechanics, wording, order,
 links, tooltips, public routes and approved UI. Report discrepancies to the
 owner. Do not commit, push or deploy without instruction.
 
-## Status through Phase 9B
+## Status through Phase 9C
 
-See [Phase 9B verification](#phase-9b-verification) for the current grants,
+Phase 9C is approved. The [localized corrections](#localized-corrections)
+resolve its remaining findings and establish the current search digest.
+The shared library is ready for Hero Editor development when authorized.
+Retain the existing content architecture, owner-level loading and production
+bundling strategy.
+
+### Earlier checkpoints
+
+See [Phase 9B verification](#phase-9b-verification) for the multiclass grants,
 anchor exception and reviewed search differences. Earlier phase measurements
 and digests are historical. See the [Phase 9A assessment](#phase-9a-assessment)
 for architecture and editor readiness.
@@ -206,8 +214,8 @@ post-migration review. Keep mechanical and search parity during migration.
 
 ## Remaining roadmap
 
-Stop after Phase 9B for owner review. Defer further cleanup, loading changes and
-Hero Editor work until explicitly requested.
+Phase 9C and its follow-up corrections are complete. Defer Hero Editor work
+until explicitly requested.
 Preserve the existing shared Swordmage records. Defer monsters and hazards
 until a GM-facing feature needs them. Reassess scope with the owner before
 beginning new phases.
@@ -766,3 +774,145 @@ the subclass description in search (CR-24). Revealing Dust reflects the
 owner’s revised object clause. All five Summoner subclass joins now have
 regression coverage. The owner confirmed CR-16 complete on 2026-12-20, closing
 all 24 findings. No performance or editor work was undertaken.
+
+## Phase 9C assessment
+
+**Retain the current loading architecture.** The shared definitions remain
+suitable for a guided Hero Editor. No performance or architectural change
+is required before resuming after owner approval. The audit left application
+code, content, bundling and tests unchanged.
+
+### Content baseline and verification
+
+Commit `dc6cf63` was the Phase 9C review baseline. The complete serialized
+index has 1,975 entries in 24 categories. Two runs of the migration
+checkpoint command matched byte for byte. SHA-256 including the newline
+is `2765c4ecf626e0cf38665cc1640f65e000289319705113765d8bd38d549befc4`.
+All 1,317 official IDs match the parent commit. The retained Phase 9B file
+with its final Revealing Dust row restored matched the recorded Phase 9B
+digest. Twelve records changed, with no additions or removals. Only the
+Paladin row changed search identity and destination.
+
+- Long Term Project shows 3/2/1 countdown progress on success/partial
+  success/failure with no complications or consequences. It is a general
+  rule, with no learned power. Chrome and search confirmed the new text.
+- Blessed Aegis, Bloodlust Performance and both revised Arcane Turret
+  effects use “next turn ends”. Floating Shield and Infuse Armor use
+  “end of your next turn”. These timings reached the rulebook, resolver
+  and index. The latter two retain different phrasing.
+- All 17 spell creature supplements matched their resolved definitions and
+  rendered Guard and Spirit. Fourteen now show double ST, including Summon
+  Undead which already used it. Search locates the spells but its JSX
+  field list omits creature defenses. It indexes neither the old nor the
+  new formulas. Follow the result to see the stat block.
+
+**Findings at the time of review, resolved in the follow-up below**
+
+1. [Cleansing Touch](../src/content/classes/paladin.tsx) retains
+   `class.paladin.purifying-touch`, tier 2 and the same effect. The title
+   generates a new search ID and `/classes/paladin#talents/cleansing-touch`.
+   Chrome confirmed that `#talents/purifying-touch` has no target and leaves
+   the talent closed. Preserve the historical fragment explicitly in the
+   renderer and search if restoring shared links. The Divine theme talent
+   Purifying Touch has a separate ID and destination.
+2. [Grace of the Heavens](../src/content/archetypes/archangel.tsx) is a
+   level 8 Encounter Maneuver in the card, book, search and resolver.
+   The parent commit labeled it Action and separately permitted free
+   movement. The revised effect omits movement but the record retains
+   `freeActions: ["combat.move"]`. Reconcile that grant before consuming
+   it in the editor. The existing test verifies the reference resolves.
+3. [Animate Shadow](../src/content/spells/shadow.tsx),
+   [Illusionary Creature](../src/content/spells/illusion.tsx) and the
+   conditional Death Wraith in [Word of Death](../src/content/spells/death.tsx)
+   still show Guard 10 + PB and Spirit 8 + PB. Each lists PB as double ST.
+   Confirm whether these should use the explicit ST notation as well.
+4. Chaotic Whimsy says “an ecounter” and Seraph’s Grace says “a encounter”.
+   Both appear in search. The historical class and archetype inventories
+   still list the old Paladin name and Archangel action label.
+
+Both permanent suites, zero-warning lint, TypeScript, Vite production build
+and Git whitespace checks passed. The build emitted only existing Sass
+import deprecations. Temporary checks covered the revised power resolutions,
+published targets, the legacy Paladin URL and global search navigation to
+Cleansing Touch, Grace of the Heavens, Long Term Project and Summon Air
+Elemental. Permanent suites alone did not detect the lost fragment or the
+stale free movement grant.
+
+### HTTP/2 production comparison
+
+Retained pre-Phase 7 archetypes and pre-Air-pilot spells were served
+alongside the current production build on local TLS HTTP/2 with precompressed
+gzip assets. Chrome 159 used one verified HTTP/2 session for all JS per
+visit. Each route had nine cold visits per build, rotating route and build
+order, with fresh contexts, disabled cache, no-store, 390 × 844 mobile
+viewport, 100 ms latency, 1.6 Mbps down, 750 kbps up and 4× CPU slowdown.
+Readiness measures navigation through two animation frames after the filter
+and a collection accordion appear. This is a local display proxy. It differs
+from the Phase 9A heading probe and does not measure deployed CDN behavior.
+
+Pairs show retained → current. Times are medians in milliseconds.
+Gzip bytes sum actual encoded JavaScript bodies before global search,
+excluding protocol headers. Filtering measures a local input event through
+two frames for Ambusher, Archangel or Fireball, followed by clearing the
+field. Each run checked narrowing and restoration of the list.
+
+| Route | JS requests | Gzip bytes | Ready | Change | Filter | Clear |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Heroic Archetypes | 15 → 65 | 102,790 → 133,252 | 1,143 → 1,450 | +307 | 26.7 → 25.1 | 33.6 → 33.5 |
+| Legendary Archetypes | 14 → 36 | 102,872 → 119,807 | 1,116 → 1,227 | +111 | 28.0 → 26.2 | 33.4 → 33.4 |
+| Battle Spells | 15 → 36 | 112,388 → 134,340 | 1,191 → 1,365 | +173 | 28.9 → 27.7 | 32.4 → 33.0 |
+
+Changes are calculated before rounding. Excluding the initial app script,
+Resource Timing showed the following scheduling behavior. Dispatch spans
+the first to last request start. Fetch spans first resource initiation
+through last response end. The tail runs from there to readiness.
+
+| Route | Peak concurrent JS | Dispatch ms | Fetch ms | Tail ms |
+| --- | ---: | ---: | ---: | ---: |
+| Heroic | 14 → 64 | 3.6 → 10.5 | 354 → 639 | 54 → 67 |
+| Legendary | 13 → 35 | 3.3 → 6.3 | 348 → 444 | 33 → 37 |
+| Battle Spells | 14 → 35 | 3.4 → 6.6 | 420 → 583 | 39 → 37 |
+
+Heroic’s increase is repeatable (1,138–1,212 ms before and 1,442–1,464 ms
+now). Its 64 follow-up requests overlapped. The median of each run’s
+longest initiation-to-request delay stayed below 1 ms across all groups.
+The extra 30,462 gzip bytes alone represent about 152 ms at the configured
+throughput. The remaining difference cannot be attributed solely to request
+count. Heroic displayed about 86 ms later than current Battle Spells with
+similar payloads. Filtering showed no measurable regression.
+
+The extra cold-load time is real, but there is little serial queuing and
+no evidence that more preloads would help. Keep the existing chunks and
+individual owner imports. Revisit only if deployed traces show material
+queuing or a user-visible delay. Any future experiment should compare the
+full collection and a sheet loading a single owner before approval.
+
+## Localized corrections
+
+All approved Phase 9C findings are resolved. No editor work, loading
+changes or bundling changes were made.
+
+- Cleansing Touch retains `class.paladin.purifying-touch`. Its explicit
+  `talents/purifying-touch` anchor restores the original public destination
+  and search ID `classTalent:/classes/paladin#talents/purifying-touch`.
+  The Paladin route redirects `#talents/cleansing-touch` with history
+  replacement. Keep the anchor stable across display-name edits. See the
+  [class authoring guide](../scripts/search/README.md#shared-classes).
+- Grace of the Heavens remains an Encounter Maneuver with the same effect.
+  The obsolete free Move reference was removed. Other features still
+  reference Move, so the distinct external reference count remains 67.
+- Animate Shadow, Illusionary Creature and the Death Wraith now use double
+  ST in the defense formulas. Their PB already equaled double ST. Only
+  the two approved encounter wording corrections changed published prose.
+
+The full index retains 1,975 records across 24 categories. Four records
+differ from the Phase 9C review baseline. The Paladin record changed only
+its ID and URL. The Gnome, Chaotic Whimsy and Seraph’s Grace records
+changed only their mechanics text. The SHA-256 including the newline is
+`7c908a0e1a3b251fcbf17ba08a0b42e3b3e7436832a891778b9814d96ca55eb4`.
+
+Permanent character and search suites passed, including a simulated talent
+rename. Chrome verified both URLs, scrolling, keyboard and touch toggles at
+320, 360, 375, 390, 768 and 1280 px, plus search navigation, the corrected
+entries and neighboring talents. Strict lint, TypeScript, Vite and Git
+whitespace checks passed. Only legacy Sass import warnings remain.

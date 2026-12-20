@@ -143,7 +143,7 @@ Smites modify Strike, including damage-type choice and conditional benefits. Dis
 - Avenger · Oath of Vengeance (Maneuver)
 - Censor · Gaze of Judgement (Reaction)
 - Tier 1 · Burning Smite, Communal Restoration, Divine Magic, Expanded Training (repeatable), Punishing Smite (Action)
-- Tier 2 · Blinding Smite [censor subclass], Divine Martyr [guardian subclass], Purifying Touch, Triumphant Blessing, Vengeful Reprisal (Reaction) [avenger subclass]
+- Tier 2 · Blinding Smite [censor subclass], Divine Martyr [guardian subclass], Cleansing Touch, Triumphant Blessing, Vengeful Reprisal (Reaction) [avenger subclass]
 - Tier 3 · Avenger's Aura [avenger subclass], Banishing Smite, Omnipresent Shield [guardian subclass], Rejuvenating Touch, Relentless Judgement [censor subclass]
 
 ## Seeker (Martial)

@@ -44,7 +44,7 @@ export const seraph = {
       name: "Seraph\u2019s Grace",
       body: (
         <p>
-          You provide the warm protection of the heavens. At the start of a
+          You provide the warm protection of the heavens. At the start of an
           encounter, choose a number of creatures equal to your proficiency
           bonus. Chosen creatures gain{" "}
           <Link

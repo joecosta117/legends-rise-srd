@@ -407,6 +407,7 @@ export const paladin = {
     {
       id: "class.paladin.purifying-touch",
       tier: 2,
+      anchor: "talents/purifying-touch",
       name: "Cleansing Touch",
       body: (
         <>

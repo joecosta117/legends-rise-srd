@@ -1,8 +1,10 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
+import { ContentScope } from "../../utils/contentTarget";
 import PowerAccordion from "./PowerAccordion";
 import "./choice.scss";
 
 interface TalentProps {
+  anchor?: string;
   title: string;
   actType?: string;
   prerequisite?: string;
@@ -10,13 +12,17 @@ interface TalentProps {
 }
 
 export function TalentAccordion({
+  anchor,
   title,
   actType,
   prerequisite,
   children,
 }: TalentProps) {
+  const scope = useContext(ContentScope);
   return (
     <PowerAccordion
+      id={anchor}
+      target={scope?.target}
       variant="talent"
       stacked
       title={title}

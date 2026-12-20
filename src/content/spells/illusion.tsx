@@ -126,9 +126,9 @@ export const illusionSpells = [
         name="Illusionary Creature"
         type="Medium Construct"
         hp="8 per spell tier (ST)"
-        evn="10 + PB"
-        mgt="12 + PB"
-        res="8 + PB"
+        evn="10 + double ST"
+        mgt="12 + double ST"
+        res="8 + double ST"
         pb="double ST"
         resistances="psychic"
         summons

@@ -64,7 +64,6 @@ export const archangel = {
     {
       id: "archetype.archangel.grace-of-the-heavens",
       level: 8,
-      freeActions: ["combat.move"],
       card: {
         name: "Grace of the Heavens",
         actType: "Maneuver",

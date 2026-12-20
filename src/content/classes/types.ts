@@ -64,6 +64,7 @@ export type ClassFeature = (CardFeature | TextFeature) & {
   training?: Training;
 };
 export type ClassTalent = (CardFeature | TextFeature) & {
+  anchor?: `talents/${string}`;
   tier: 1 | 2 | 3;
   prerequisite?: string;
   requiresSubclass?: `subclass.${string}.${string}`;

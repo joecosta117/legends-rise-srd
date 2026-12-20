@@ -140,12 +140,14 @@ export default function PublishedClassPage({
                     "card" in t ? (
                       <AbilityTalent
                         key={t.id}
+                        anchor={t.anchor}
                         prerequisite={t.prerequisite}
                         {...t.card}
                       />
                     ) : (
                       <TalentAccordion
                         key={t.id}
+                        anchor={t.anchor}
                         title={t.name}
                         prerequisite={t.prerequisite}
                       >

@@ -92,7 +92,7 @@ At level 10 the player decides whether a sacrifice is final or the hero returns 
 
 | Owner | HP | Level 8 | Level 10 |
 | --- | ---: | --- | --- |
-| [Archangel](../src/content/archetypes/archangel.tsx) | 12 | Empyreal Soul, Grace of the Heavens (Action) | Aura of Revelation, Celestial Ascension |
+| [Archangel](../src/content/archetypes/archangel.tsx) | 12 | Empyreal Soul, Grace of the Heavens (Maneuver) | Aura of Revelation, Celestial Ascension |
 | [Archmage](../src/content/archetypes/archmage.tsx) | 10 | Magical Knowledge, Magical Breadth | Master of Magic, Arcane Immortality |
 | [Avatar of War](../src/content/archetypes/avatar-of-war.tsx) | 14 | Training in Violence, War Never Ends | Unerring Accuracy, Finish the Fight |
 | [Demigod](../src/content/archetypes/demigod.tsx) | 14 | Divine Body, Godly Luck (Free) | Miracle, Divine Ascension |
