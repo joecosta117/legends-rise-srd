@@ -1,0 +1,199 @@
+# Writing and revising Legends Rise content
+
+**Changing a rule?** Find its name in [src/content](../src/content/), edit the existing record, and keep its IDs and anchors. **Adding a new option?** Copy a neighbor in the same list, give it a fresh ID and public destination, then replace all borrowed rules and selection details. **Letting another feature use an existing power?** Reference that power instead of copying it.
+
+Run `npm run check:content` from the repository root. For a rename, save the old URL **before** editing.
+
+## Balance changes at a glance
+
+| Change | Edit | Also check |
+| --- | --- | --- |
+| Action cost | Battle spell → outer `actionType`. Other named cards → `card.actType`. | Use Action, Maneuver, Reaction or Free Action. Keep Ritual for rituals. The sheet normalizes legacy Free. Move a basic combat card between the arrays in `src/pages/CombatActs/index.tsx` if its group changes. |
+| Damage or results | `card.damage`, `defense`, `critical`, `success`, `partial`, `partialOrLower`, `failure`, or the actual sentence in `effect` or `body` | Read each outcome, scaling clause, linked condition and accompanying stat block. Changing one string never recalculates another. |
+| Uses or duration | `card.frequency`, `card.duration` and any exceptions in the text | Exact `"Encounter"` enables encounter tracking on ordinary cards. A battle spell uses its numeric tier for the sheet's mana label. |
+| Spell tier | Outer `tier` **and** `card.frequency` | Match the tradition label exactly, e.g. `"Spell 0 (Shadow)"`. Move the record into reading order and review fixed grants. |
+| When or how to use it | `card.trigger`, `requirement`, `target`, `keywords`, `effect` | Keep the requirement inside the card. A talent's selection prerequisite belongs outside it. |
+| Who can learn it | Talent `tier`, `prerequisite`, `requiresSubclass`, `repeatable` where applicable | Update the actual instructions and any choice counts. The sheet doesn't determine eligibility. |
+| Passive benefit | `body` or the imported shared passage | Check all uses of shared text before changing it for one option. |
+
+For example, a hypothetical [Shadow Dart](../src/content/spells/shadow.tsx) revision would change only the relevant lines of the existing record. These examples don't change the published game.
+
+```diff
+- actionType: "Action",
++ actionType: "Maneuver",
+```
+
+```diff
+- damage: "2 necrotic damage per your tier",
++ damage: "3 necrotic damage per your tier",
+```
+
+Keep the plain name, `spell.shadow.shadow-dart`, and `shadow-shadow-dart`. Check the action label in the book and search, the action group on a character that knows it, and the damage in the expanded card.
+
+## Where to write
+
+Paths below start in `src/content/`. An **owner** is the tradition, style, class or other group that publishes a list of options. For an existing registered owner, the book renders its list, search extracts supported fields from the source, and the sheet can resolve an explicitly selected entry by ID. You don't add a search row or a sheet copy. This does **not** teach anything to a character, assign an item, or apply a rule automatically.
+
+| Task | File and fields | What to expect |
+| --- | --- | --- |
+| Add a battle spell | `spells/shadow.tsx` → `shadowSpells`, or the matching tradition | Tier grouping, search result and lookup follow the array. Optional `supplement` holds a stat block. Tradition introductions live on the BattleSpells page. |
+| Add a ritual | `spells/rituals.tsx` → `rituals`. Use `ritual.<slug>`, `ritual-<slug>`, a Ritual card with `cast`, `success`, `partial`, `failure` and any `requirement`. | MagicRules, search and lookup share the entry. Learning rules stay on the page. No mana label. |
+| Add a technique | `styles/skirmish.tsx` → `techniques`, with ID and card | The style supplies the parent in the book and search. Lookup uses the style prefix. Tests currently expect five per style. |
+| Change a universal action | `combat/basic.tsx`, `combat/strike.tsx` or `combat/death.tsx` | New exports need placement in CombatActs or the CombatRules death list. Keep basic anchors and death list IDs. Configured Strike uses weapon outcomes, so also check `character/equipment.ts` under `src/`. |
+| Add a class talent | `classes/warrior.tsx` → `talents`. ID, tier 1–3 and either card or name and block body. | The talents tab groups by tier. Search and lookup follow the list. Keep ascending tier order. |
+| Add a theme talent | `themes/arcane.tsx` → `talents`. ID, name, tier 1–3, inline JSX body. | Neutral book and search presentation. Optional outer `actType` groups Rapid Construction on the sheet. Spell out its cost in the body. |
+| Add a subclass feature | In the class file, find the correct `subclasses[]` entry and append to its `features`. Use its full ID prefix, level and a card or named body. | Appears in that subclass in array order, with search and lookup. Level alone won't print a new heading. Follow Summoner for level 3. |
+| Add an ancestry trait | `ancestries/cambion.tsx` → `traits`. ID, `slot` of `features`, `secondary` or `primary`, then a card or named block body. | Book groups by slot. Search includes parent and trait. For named choices follow Beastkin's `choose`, `choices` and special loader. |
+| Add an archetype | New file in `archetypes/` plus registration below | Ordinary features have search destinations. Multiclass lists share one owner result but resolve individually. |
+| Add a consumable | `equipment/consumables.tsx` → `consumables`. ID, name, tier 1–3, string or JSX `body`. | Book, search and equipment lookup follow the array. A consumable isn't a learned card. |
+| Add a relic | `equipment/relicArmor.tsx`, `relicWeapons.tsx`, `relicImplements.tsx` or `relicOther.tsx`. ID, name, tier, optional flavor `description`, and `body` or `ability` or both. | Order both item lists by tier. Nested cards resolve separately. Search adds a child result only for a different name. |
+| Edit other gear | `equipment/{weapons,groups,armor,goods,mountCosts,mounts}.tsx` and `prices.ts` | Keep numeric fields numeric. Check book tables, search excerpts and equipment labels. Blade damage also affects configured attacks. |
+
+General rules, introductions, acquisition instructions, monsters and hazards still live under [src/pages](../src/pages/). See the [search guide](../scripts/search/README.md) for coverage outside the shared library.
+
+## Copyable entries
+
+Replace every placeholder. Insert **one object** into the matching array and keep the file's `as const satisfies` ending. Use literal strings and numbers, direct JSX, and the existing Link, ToolTip and Modifier patterns. Preserve field order for search excerpts. Avoid computed labels, spreads and new wrappers. Search reads the code without running React.
+
+```tsx
+// spells/shadow.tsx
+{
+  id: "spell.shadow.new-slug",
+  anchor: "shadow-new-slug",
+  name: "New Spell",
+  tier: 0,
+  actionType: "Action",
+  card: {
+    descriptor: "What the casting looks like.",
+    frequency: "Spell 0 (Shadow)",
+    effect: "What happens.",
+  },
+},
+```
+
+```tsx
+// styles/skirmish.tsx
+{
+  id: "technique.skirmish.new-slug",
+  card: {
+    name: "New Technique",
+    actType: "Maneuver",
+    descriptor: "What the hero does.",
+    frequency: "At-will",
+    effect: <span>What happens.</span>,
+  },
+},
+```
+
+Ordinary cards require name, actType and descriptor. Add the relevant mechanical fields from the quick reference. Frequency is optional on ordinary cards. A spell keeps name and action outside the card and requires frequency. A type-correct card can still lack a playable effect.
+
+```tsx
+// Separate examples for four different lists
+{ id: "class.warrior.new-slug", tier: 1, name: "New Talent", body: <p>Benefit.</p> },
+{ id: "subclass.warrior.slayer.new-slug", level: 1, name: "New Feature", body: <p>Benefit.</p> },
+{ id: "theme.arcane.new-slug", tier: 1, name: "New Talent", body: <span>Benefit.</span> },
+{ id: "ancestry.cambion.new-slug", slot: "secondary", name: "New Trait", body: <p>Benefit.</p> },
+```
+
+```tsx
+// equipment/consumables.tsx
+{ id: "item.consumables.new-slug", name: "New Item", tier: 1, body: "Use and effect." },
+// equipment/relicOther.tsx
+{
+  id: "item.relicother.new-slug",
+  name: "New Relic",
+  tier: 1,
+  body: <p>Benefit and restrictions.</p>,
+  ability: {
+    id: "item.relicother.new-slug.new-power",
+    card: {
+      name: "New Power", actType: "Action", descriptor: "What happens.",
+      frequency: "Encounter", effect: "Rules.",
+    },
+  },
+},
+```
+
+## Rename without breaking a character or bookmark
+
+1. Copy the current search result URL. Find references to the old name, official ID and URL fragment separately. Include parent names, child links, prerequisites, test fixtures and character source labels.
+2. Keep the official `id` forever for the same option. Use lowercase dotted segments with hyphens inside a segment for new IDs. Change `name`, `card.name` or the archetype's `title` and related prose.
+3. Preserve explicit `anchor` values on spells, rituals, basic cards, ancestries and themes. For class talents and relics, set the full old fragment without `#` if a rename would change it.
+4. Techniques, many features and nested choices derive destinations from labels and parents. Changing a parent or a level heading can move several results. Where there's no anchor field, arrange compatibility in the page and search adapter before publishing. Don't invent an unsupported field.
+5. Open the old URL directly, refresh, and search the new name. Verify the correct tab, expanded entry and scroll position. Search IDs include the destination.
+
+[Paladin](../src/content/classes/paladin.tsx) illustrates the change from Purifying Touch to Cleansing Touch.
+
+```diff
+  id: "class.paladin.purifying-touch",
+  tier: 2,
+- name: "Purifying Touch",
++ anchor: "talents/purifying-touch",
++ name: "Cleansing Touch",
+```
+
+The result still opens `/classes/paladin#talents/purifying-touch`. The [route](../src/pages/Paladin/index.tsx) also redirects the alternate URL that circulated.
+
+## Grants and progression
+
+- **Revise the power everywhere** by editing its original definition. For a change limited to one source, put the exception on that source. A free use of Move doesn't change Move's normal cost.
+- **Grant an existing power** by updating both the link and conditions in the body and the applicable ID field. Cleric uses `spellGrants: [{ contentId: "spell.life.quick-heal" }]`. Dimensional Boots uses `grants: ["spell.teleportation.dimensional-step"]`. Archetypes also support `techniqueGrant`, `ritualGrant` and `classGrants`. Don't assign a fixed spell when the player chooses one.
+- **Publish a distinct power** as a new card. A sibling class card can identify its parent with `grantedBy` as in Bard. For a usable clause within one feature, follow [Arcane Weapon](../src/content/classes/swordmage.tsx) with inline `body`, `grant.body` and `grant.actType`. Keep the written cost in sync. This remains one ID.
+- **Put it on a character** with a learned instance's own `id`, local `sourceId` and official `contentId`. See [Vesper](../src/character/vesper.ts). Use the owned item instance as the source for a relic power. Separate use pools need separate instance IDs. A grant declaration alone doesn't create these records.
+
+For a **selection change**, start with the written rule. Warrior's Expanded Techniques pairs `prerequisite: "Requirement: weapon master subclass"` with `requiresSubclass: "subclass.warrior.weapon-master"`. Its `training: { choose: 2, from: ["style", "technique"] }` mirrors “Learn two”. A change to three needs both edits. Use `repeatable: true` only when explicitly allowed. Check upgrades' `minimumTier` and `weaponOnly` alongside their prerequisites.
+
+For a **progression change**, review these together.
+
+| Scope | Where to edit |
+| --- | --- |
+| One class | `classes/<owner>.tsx` → `core`, feature text and `level`, subclass instructions, learning counts, fixed grants and eligibility. Review related multiclass exceptions. Core features group at 1 and 3. Subclass selection is at 1. |
+| Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
+| Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
+
+Search follows indexed text and supported fields, not every progression instruction. Changing levels doesn't rebuild existing heroes.
+
+## Register a new owner once
+
+Copy a complete neighboring module. Keep its named export and `as const satisfies` type. Make a new owner ID and fresh child IDs. Add it in publication order and register one **dynamic import** in [character/abilities.tsx](../src/character/abilities.tsx) unless it's equipment. This lets the sheet load only selected owners. Restart Vite and review both regression scripts.
+
+| Owner | Publication and lookup checklist |
+| --- | --- |
+| Tradition | Follow Water. Export `waterSpells` from `spells/water.tsx` with the new slug substituted throughout. In `src/pages/BattleSpells/index.tsx` import it and add `id`, `title`, `description` and `tiers: spellTiers(waterSpells)`. Register `spell.water` with the array. Review eligible magic lists. |
+| Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `.techniques`. |
+| Ancestry or theme | Add to the folder's `index.ts`. Both need ID, anchor, name and description. Include ancestry size and traits or theme summary and talents. Load traits or talents. Include nested choices explicitly and review overview prose. |
+| Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Load `.features` plus any named choices. |
+| Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Include extra reference cards explicitly as in Bard and Magesmith. |
+| Equipment source | Match filename and array export. Use a lowercase ID prefix, wire the page, [equipment loader](../src/character/equipment.ts), `scripts/search/equipment.ts` and character test inventory. |
+
+A genuinely new collection needs a page or section, typed records, lookup for selectable content and a search reader. Follow [Extending coverage](../scripts/search/README.md#extending-coverage) for category, navigation and index wiring. Existing list additions don't need that work.
+
+## Which metadata earns its upkeep?
+
+| Purpose | What to maintain |
+| --- | --- |
+| Book | Labels, order, slots, headings, prerequisites, rich bodies, cards, supplements and visible choice descriptions. Numeric metadata alone rarely writes the sentence. |
+| Search | Literal names, destinations, supported keywords, classifications, tiers, aliases and readable JSX. Reuse the definition. Don't maintain a second excerpt. |
+| Sheet today | Stable IDs, loader membership, action grouping, spell tier, encounter frequency, item identity and configured weapon data. The sheet displays most outcomes as written. |
+| Guided character creation | Keep levels, tiers, gates, repeat flags, choices and counts, option lists, fixed grants, substitutions, HP, mana and learning schedules. These can tell a future editor what to offer or save. |
+| Review before simplifying | Archetype `freeActions`, Summoner `minorSummonLimits`, Furyspawn `fury` thresholds and `hugeAtLevel` repeat in-play rules. Keep synchronized for now. Consider retiring them if there is no planned counter, prompt or selection that needs them. |
+
+Grace of the Heavens is an Encounter Maneuver. Its obsolete Move reference is gone. Opening Flurry still offers Strike **or** Move. Its two IDs cannot convey the choice or timing. Read the whole effect whenever removing or changing a clause. A valid reference can still be wrong.
+
+## Check and troubleshoot
+
+With dependencies installed and Node 22.6+ run from the root.
+
+```sh
+npm run check:content
+```
+
+The command stops at the first failed stage. Fix it and rerun.
+
+1. **TypeScript** checks required properties and allowed values on typed definitions. Check spelling, nesting and the copied type ending. Free-form strings, general numbers and missing optional mechanics can still pass.
+2. **Character checks** catch duplicate traversed IDs, missing loaders for exercised definitions, broken tested grants, unexpected order, levels, counts and selected prerequisite mismatches. Check the owner prefix, array placement, nested loader and target ID. A file omitted from both registration and traversal can escape.
+3. **Search checks** exercise extraction, unique URLs and search IDs, rankings, representative links, excerpts and rename behavior. If missing, check the named import, literal array and JSX shape. If present, clear filters and open the result. See the [index inspection command](../scripts/search/README.md#checking-changes).
+
+**An intentional addition can fail a snapshot.** For example, a sixth Skirmish technique changes the character library total, search total for techniques and five-per-style assertion. Verify the new ID, result and destination before updating the specific expectations in [character checks](../scripts/check-character-content.mjs) and [search checks](../scripts/search/check.mjs). Preserve coverage for unchanged styles. Exact wording used by a substitution test may also need updating.
+
+Finally, read the rendered rules, compare any mirrored values and test affected links with `npm run dev`. Check the sheet if the example hero has the option. The command can't verify prose meaning, every historical URL, browser behavior or a complete legal build. Run strict lint, production build and Git whitespace checks before release.
