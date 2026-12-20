@@ -2,10 +2,13 @@ import ts from "typescript";
 import { contentId } from "../../src/utils/contentId.ts";
 import type { SearchCategory, SearchEntry } from "../../src/search/model.ts";
 import {
-  type Element,
+  array,
+  field,
+  optionalField,
+  sharedRecord,
+  cardFields,
   element,
   tag,
-  children,
   prop,
   attr,
   text,
@@ -16,7 +19,7 @@ import {
 } from "./syntax.ts";
 
 type RecordSource = {
-  node: Element;
+  node: ts.Node;
   category: SearchCategory;
   name: string;
   path: string;
@@ -26,14 +29,6 @@ type RecordSource = {
     "name" | "normalizedName" | "href" | "category" | "id"
   >;
 };
-const options = new Set([
-  "SubclassAccordion",
-  "AbilityCard",
-  "AbilityTalent",
-  "TalentAccordion",
-  "FeatureHeading",
-  "InfoAccordion",
-]);
 
 export function classEntries(
   app: ts.SourceFile,
@@ -74,189 +69,174 @@ export function classEntries(
   });
   for (const [path, file] of pages) {
     const page = source(file);
-    const sections = new Map<string, Element>();
-    const variables = new Map<string, ts.Expression>();
-    let theme: string | undefined;
+    let published: ts.Node | undefined;
     walk(page, (node) => {
-      if (ts.isVariableDeclaration(node) && node.initializer)
-        variables.set(node.name.getText(), node.initializer);
-      if (
-        ts.isBinaryExpression(node) &&
-        node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
-        ts.isBinaryExpression(node.left) &&
-        node.left.left.getText() === "section"
-      ) {
-        const section = literal(node.left.right);
-        const body = ts.isParenthesizedExpression(node.right)
-          ? node.right.expression
-          : node.right;
-        if (!element(body)) fail(body, "expected class section");
-        sections.set(section, body);
+      if (element(node) && tag(node) === "PublishedClassPage") {
+        const owner = prop(node, "owner");
+        if (!owner) fail(node, "missing class owner");
+        published = sharedRecord(owner);
       }
-      if (
-        !theme &&
-        ts.isJsxElement(node) &&
-        tag(node) === "b" &&
-        text(node) === "Theme:" &&
-        ts.isJsxElement(node.parent)
-      )
-        theme = text(node.parent).slice(6).trim();
     });
-    const details = sections.get("details");
-    if (!details || !sections.has("talents") || !theme)
-      fail(page, "missing class sections or theme");
-    const blocks = children(details);
-    const heading = blocks[0];
-    if (!heading || tag(heading) !== "ClassHeading")
-      fail(details, "missing class heading anchor");
-    const className = attr(heading, "name");
-    if (!className) fail(heading, "missing class name");
-    const intro = blocks.slice(
-      1,
-      blocks.findIndex((n) => tag(n) === "h2" && text(n).startsWith("1st")),
-    );
-    function body(nodes: ts.Node[]) {
-      const data = rules(nodes, presets);
-      // Whitespace from line breaks around JSX links precedes punctuation.
-      return {
-        ...data,
-        mechanics: data.mechanics.replace(/ +([.,;:!?])/g, "$1"),
-      };
-    }
+    if (!published) fail(page, "missing published class owner");
+    if (
+      literal(field(published, "id")) !==
+      "class." + path.slice("/classes/".length)
+    )
+      fail(published, "class owner does not match route");
+    records.push(...publishedEntries(published, path, presets));
+  }
+  return records;
+}
+
+function publishedEntries(
+  owner: ts.Node,
+  path: string,
+  presets: Map<string, string>,
+) {
+  const records: RecordSource[] = [];
+  const className = literal(field(owner, "name"));
+  const core = field(owner, "core");
+  let theme: string | undefined;
+  walk(core, (node) => {
+    if (
+      ts.isJsxElement(node) &&
+      tag(node) === "b" &&
+      text(node) === "Theme:" &&
+      ts.isJsxElement(node.parent)
+    )
+      theme = text(node.parent).slice(6).trim();
+  });
+  if (!theme) fail(core, "missing theme");
+  records.push({
+    node: owner,
+    category: "class",
+    name: className,
+    path,
+    fragment: "details",
+    metadata: {
+      theme,
+      description: body([field(owner, "description")]).mechanics,
+      ...body(ts.isJsxFragment(core) ? core.children.filter(element) : [core]),
+    },
+  });
+  function body(nodes: ts.Node[]) {
+    const data = rules(nodes, presets);
+    return {
+      ...data,
+      mechanics: data.mechanics.replace(/ +([.,;:!?])/g, "$1"),
+    };
+  }
+  const collection = optionalField(owner, "reference");
+  function contents(row: ts.Node): ts.Node[] {
+    const creature = optionalField(row, "creature");
+    if (optionalField(row, "card"))
+      return [...cardFields(row, true), ...(creature ? [creature] : [])];
+    const children = optionalField(row, "features");
+    if (children)
+      return [
+        field(row, "description"),
+        ...array(children).flatMap((child) => {
+          if (!optionalField(child, "card")) return contents(child);
+          const block =
+            optionalField(child, "creature") ??
+            optionalField(child, "levelHeading");
+          return block ? [block] : [];
+        }),
+      ];
+    // The original adapter read sibling elements without indentation text.
+    const value = field(row, "body");
+    const nodes: ts.Node[] = ts.isJsxFragment(value)
+      ? value.children.filter((n) => !ts.isJsxText(n) || n.text.trim())
+      : [value];
+    if (creature) nodes.push(creature);
+    const grant = optionalField(row, "grant");
+    if (grant) nodes.push(field(grant, "body"));
+    const suits = optionalField(row, "suits");
+    if (suits)
+      for (const suit of array(suits))
+        nodes.push(
+          field(suit, "description"),
+          ...contents(field(suit, "ability")),
+        );
+    const ability = optionalField(row, "wielderAbility");
+    if (ability) nodes.push(...contents(ability));
+    return nodes;
+  }
+  function add(
+    row: ts.Node,
+    prefix: string,
+    subclass?: string,
+    parent?: string,
+    following?: ts.Node,
+  ) {
+    const card = optionalField(row, "card");
+    const name = literal(field(card ?? row, "name"));
+    const fragment = contentId(prefix, name);
+    const children = optionalField(row, "features");
+    const subtitle =
+      optionalField(row, "subtitle") ?? optionalField(row, "heading");
+    const alias = subtitle && literal(subtitle);
+    const gate = optionalField(row, "prerequisite");
+    const tier = optionalField(row, "tier");
+    const data = body([...contents(row), ...(following ? [following] : [])]);
+    const reference =
+      collection && prefix.startsWith("reference")
+        ? literal(field(collection, "name"))
+        : undefined;
     records.push({
-      node: heading,
-      category: "class",
-      name: className,
+      node: row,
+      category: children ? "subclass" : tier ? "classTalent" : "classFeature",
+      name,
       path,
-      fragment: "details",
+      fragment,
       metadata: {
-        theme,
-        description: body([blocks[1]]).mechanics,
-        ...body(intro.slice(1)),
+        className,
+        subclass,
+        parent,
+        reference,
+        tier: tier ? Number(tier.getText()) : undefined,
+        actionType: card ? literal(field(card, "actType")) : undefined,
+        description: card
+          ? literal(field(card, "descriptor"))
+          : (alias ?? data.mechanics.split("\n")[0]),
+        aliases: alias ? [alias] : undefined,
+        keywords: data.keywords,
+        mechanics: [gate && literal(gate), data.mechanics]
+          .filter(Boolean)
+          .join("\n"),
       },
     });
-    for (const [section, root] of sections) {
-      const reference =
-        section === "reference" ? text(children(root)[0]) : undefined;
-      let tier: number | undefined;
-      function scan(
-        container: Element,
-        prefix: string,
-        subclass?: string,
-        parent?: string,
-      ) {
-        const siblings = children(container);
-        let featureAlias: string | undefined;
-        siblings.forEach((node, i) => {
-          const kind = tag(node);
-          if (kind === "h2") {
-            const match = text(node).match(/^Tier (\d+) Class Talents$/);
-            tier = match ? Number(match[1]) : undefined;
-            return;
-          }
-          if (
-            (kind === "h3" || kind === "h5") &&
-            text(node) !== "Subclass" &&
-            !/^\d+(st|nd|rd|th)-Level Feature$/.test(text(node)) &&
-            !(
-              siblings[i + 1] &&
-              tag(siblings[i + 1]) === "AbilityCard" &&
-              attr(siblings[i + 1], "name") === text(node)
-            )
-          ) {
-            fail(node, "use FeatureHeading for a named class feature");
-          }
-          if (!options.has(kind)) {
-            scan(node, prefix, subclass, parent);
-            return;
-          }
-          const name =
-            kind === "FeatureHeading"
-              ? text(node)
-              : (attr(node, "title") ?? attr(node, "name"));
-          if (!name) fail(node, "missing class option name");
-          // A heading immediately introducing a card has no separate body.
-          if (
-            kind === "FeatureHeading" &&
-            siblings[i + 1] &&
-            tag(siblings[i + 1]) === "AbilityCard"
-          ) {
-            featureAlias = name;
-            return;
-          }
-          const fragment = contentId(prefix, name);
-          const isSubclass = kind === "SubclassAccordion";
-          const talent = kind === "TalentAccordion" || kind === "AbilityTalent";
-          const category = isSubclass
-            ? "subclass"
-            : talent && section === "talents"
-              ? "classTalent"
-              : "classFeature";
-          if (category === "classTalent" && !tier)
-            fail(node, "missing talent tier");
-          let content: ts.Node[] = children(node);
-          if (kind === "FeatureHeading" || kind === "AbilityCard") {
-            // Include associated prose/stat blocks up to the next feature boundary.
-            content = [];
-            for (const next of siblings.slice(i + 1)) {
-              if (options.has(tag(next)) || /^h[1-5]$/.test(tag(next))) break;
-              content.push(next);
-            }
-          }
-          if (kind === "InfoAccordion") {
-            const value = prop(node, "content");
-            const binding =
-              value &&
-              ts.isJsxExpression(value) &&
-              value.expression &&
-              variables.get(value.expression.getText());
-            if (!binding) fail(node, "unresolved class information panel");
-            content = [binding];
-          }
-          if (isSubclass)
-            content = content.filter(
-              (n) => !element(n) || !options.has(tag(n)),
-            );
-          const descriptor = attr(node, "descriptor");
-          const subtitle = attr(node, "subtitle");
-          const prerequisite = attr(node, "prerequisite");
-          const data = body([...(descriptor ? [node] : []), ...content]);
-          const summary =
-            descriptor ?? subtitle ?? data.mechanics.split("\n")[0];
-          const alias = featureAlias ?? subtitle;
-          featureAlias = undefined;
-          records.push({
-            node,
-            category,
-            name,
-            path,
-            fragment,
-            metadata: {
-              className,
-              subclass,
-              parent,
-              reference,
-              tier,
-              actionType: attr(node, "actType"),
-              description: summary,
-              aliases: alias ? [alias] : undefined,
-              keywords: data.keywords,
-              mechanics: [prerequisite, data.mechanics]
-                .filter(Boolean)
-                .join("\n"),
-            },
-          });
-          if (isSubclass || talent)
-            scan(
-              node,
-              fragment,
-              isSubclass ? name : subclass,
-              talent ? name : undefined,
-            );
-        });
-      }
-      scan(root, section);
-    }
+    if (children)
+      for (const child of array(children)) add(child, fragment, name);
+    const suits = optionalField(row, "suits");
+    // The published list indexes each card with prose up to the next card.
+    // Suit cards are siblings of Mech Suit in the public fragment hierarchy.
+    if (suits)
+      array(suits).forEach((suit, i, all) => {
+        const next = all[i + 1];
+        add(
+          field(suit, "ability"),
+          prefix,
+          subclass,
+          undefined,
+          next && field(next, "description"),
+        );
+      });
+    const ability = optionalField(row, "wielderAbility");
+    if (ability) add(ability, fragment, undefined, name);
   }
+  const features = array(field(owner, "features"));
+  for (const f of features)
+    if (field(f, "level").getText() === "1") add(f, "details");
+  for (const s of array(field(owner, "subclasses"))) add(s, "details");
+  for (const f of features)
+    if (field(f, "level").getText() !== "1") add(f, "details");
+  for (const t of array(field(owner, "talents"))) add(t, "talents");
+  if (collection)
+    for (const u of array(
+      optionalField(collection, "upgrades") ??
+        field(collection, "performances"),
+    ))
+      add(u, "reference");
   return records;
 }

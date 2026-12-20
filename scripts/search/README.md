@@ -29,19 +29,62 @@ The adapters recognize specific structures. A new file, component wrapper,
 spread, computed label or mapped JSX expression may require adapter support.
 Check `syntax.ts` before relying on a new pattern. Keep prose in the page.
 
-## Shared class features
+## Shared classes
 
-Follow [Swordmage](../../src/content/classes/swordmage.tsx). Export each
-record as a named constant with `as const satisfies CardFeature` or
-`as const satisfies TextFeature`. Keep a permanent dotted ID. Register a
-dynamic import under its prefix in `src/character/abilities.tsx`.
+Follow [Warrior](../../src/content/classes/warrior.tsx),
+[Swordmage](../../src/content/classes/swordmage.tsx) and
+[Magesmith](../../src/content/classes/magesmith.tsx). Keep a named owner
+literal with `as const satisfies PublishedClass`. Import it by name in the
+routed page and pass it directly to `<PublishedClassPage owner={warrior} />`.
+Keep the page stylesheet. All 15 classes follow this convention. Search
+follows the lazy route and the owner binding. The class ID must match the
+route slug. Furyspawn uses the legacy Vessel folder and CSS class.
 
-Import records by name in the owning page. Use direct references such as
-`<AbilityCard featureHeading {...enspellWeapon.card} />`. Keep layout props
-on the page and mechanical fields in the definition. For a feature with a
-separate usable benefit, follow Arcane Weapon. Its `grant.body` follows the
-parent text and `grant.actType` groups it on the sheet. Both belong to the
-same published feature and search result.
+- Keep separate permanent IDs for class, subclass and each feature or option.
+  The public fragment still derives from the section, parent and display name.
+  Use literal ordered arrays. Core JSX includes the Theme label and value.
+  The class introduction supplies the description. Progression instructions
+  stay outside search. Core features use numeric level 1 or 3, subclass
+  features use 1 or, for Summoner advancements, 3. Keep talent tiers in ascending order.
+- Use `card` for an ability and `name` with block JSX in `body` for passive
+  features. For Arcane Weapon the inline body and inline `grant.body` share
+  a paragraph. Only the grant has an action cost. A card's `requirement`
+  governs activation. Keep a talent's verbatim `prerequisite` and its
+  `requiresSubclass` ID together. Use `repeatable` only where explicit.
+  Reuse identical JSX via a named import from `./shared` inside a fragment.
+- Keep a suit's list item in `description` and its nested card in `ability`.
+  Suit abilities are siblings of Mech Suit in the URL. The original Stalker
+  Mode search excerpt also includes the following Vanguard introduction.
+  Preserve that boundary. Upgrade cards live in `wielderAbility` and use
+  the upgrade as their URL parent. The upgrade's prerequisite stays visible.
+  Keep external grant IDs alongside their conditional rules.
+- A card following a named benefit can point back to its parent through
+  `grantedBy`. Its destination is a sibling. For Bard, `heading` keeps
+  Student of Lore as the visible heading and search alias for Lore Drop.
+  The separate `reference.performances` collection contains six cards.
+  Performance of Courage stays under details. Use `ClassReferenceLink`
+  inside the rules with a real fallback href and the correct destination
+  tab. The default is reference. Summon's Adaptation uses talents.
+- Put an embedded Monster element in `creature` on the owning feature.
+  Preserve all stat props, JSX arrays and summons flags. The block contributes
+  to the published search excerpt. The Cleric deity table uses `supplement`
+  because the original heading ended the indexed prose. The Druid table
+  remains inside its feature body. Keep Summoner's Minion Rules in
+  `information`, its stat block cards with `separateHeading`, and the five
+  level 3 abilities with `levelHeading`. Preserve whitespace in the original
+  subclass excerpts when formatting rich JSX.
+- In `ClassMagic`, list the chosen traditions separately from fixed or
+  excluded ones. Faith and subclass restrictions stay explicit. Keep
+  mechanical values and labels in the prose synchronized with selection
+  metadata. Fury thresholds, form options, adaptations and learning counts
+  describe the published choices. Save selected options on the character.
+- Register one dynamic owner loader in `src/character/abilities.tsx`.
+  Include nested cards when present. Test each ID, ownership, learning
+  schedule and order in `scripts/check-character-content.mjs`. Check
+  `scripts/search/classes.ts` and add substitution probes to `check.mjs`
+  for new shapes. Compare the complete serialized index, including keyword
+  order, parent excerpts, aliases and destinations. Recheck browser targets
+  and a live edit after restarting Vite.
 
 ## Ancestries and themes
 

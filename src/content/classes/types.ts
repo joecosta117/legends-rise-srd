@@ -1,0 +1,131 @@
+import type { ClassName } from "../../components/ClassComplexity";
+import type { BattleSpell } from "../spells/types";
+import type { CardFeature, TextFeature } from "../abilities";
+
+type FuryThresholds = { greater: number; apex: number };
+type Training = { choose: number; from: readonly ("style" | "technique")[] };
+
+// Starting spell counts are per tradition and additional to the general
+// tier 0 spell. Mana is a total at each breakpoint, not a gain.
+export interface ClassMagic {
+  mana: Readonly<Record<1 | 5 | 8, number>>;
+  traditions?: readonly string[];
+  fixedTradition?: string;
+  excludedTraditions?: readonly string[];
+  firstTraditions?: readonly string[];
+  fromSubclass?: true;
+  fromFaith?: true;
+  startingSpellTier?: 1;
+  startingTraditions: number;
+  startingSpellsFromTradition: number;
+  spellOrTraditionLevels: readonly number[];
+}
+
+export type ClassFeature = (CardFeature | TextFeature) & {
+  level: 1 | 3;
+  fury?: FuryThresholds;
+  // Origin options describe the subclass. Its talents unlock magic and theme picks.
+  origin?: { theme: `theme.${string}` } & (
+    | { tradition: string; forms?: readonly string[] }
+    | { byForm: Readonly<Record<string, string>> }
+  );
+  creature?: React.ReactElement;
+  companionTypes?: readonly string[];
+  bestiary?: {
+    picks: Readonly<Record<1 | 5 | 8, number>>;
+    types: readonly string[];
+  };
+  environments?: readonly string[];
+  learnPerformances?: number;
+  extraTalentTier?: 1;
+  minorSummonLimits?: Readonly<Record<1 | 2 | 3, number>>;
+  // Keep the published title hierarchy and the boundaries of search excerpts.
+  heading?: string;
+  separateHeading?: true;
+  levelHeading?: React.ReactElement;
+  information?: true;
+  headingStyle?: React.CSSProperties;
+  supplement?: React.ReactElement;
+  faithTraditions?: number;
+  attunements?: readonly string[];
+  spellGrants?: readonly { contentId: BattleSpell["id"] }[];
+  talentGrant?: `class.${string}.${string}`;
+  grantedBy?: string;
+  themeTalentChoice?: `theme.${string}`;
+  themeGrant?: `theme.${string}.${string}`;
+  upgradesLearned?: Readonly<Record<1 | 5 | 8, number>>;
+  choose?: 1;
+  suits?: readonly {
+    id: string;
+    description: React.ReactElement;
+    ability: CardFeature;
+  }[];
+  magic?: ClassMagic;
+  training?: Training;
+};
+export type ClassTalent = (CardFeature | TextFeature) & {
+  tier: 1 | 2 | 3;
+  prerequisite?: string;
+  requiresSubclass?: `subclass.${string}.${string}`;
+  repeatable?: true;
+  learnUpgrades?: number;
+  fury?: FuryThresholds;
+  originMagic?: true;
+  originThemeTalent?: true;
+  additionalCalamity?: true;
+  hugeAtLevel?: number;
+  adaptations?: readonly string[];
+  chooseDeityDamageType?: true;
+  attunementCount?: number;
+  additionalChoices?: { environments: number; creatureTypes: number };
+  learnPerformances?: number;
+  spellFromAnyTradition?: true;
+  chooseKnownPerformance?: true;
+  knownTraditionSpells?: number;
+  traditionChoice?: readonly string[];
+  spellOrTradition?: true;
+  training?: Training;
+};
+
+export interface Upgrade extends TextFeature {
+  prerequisite?: string;
+  minimumTier?: 2;
+  weaponOnly?: true;
+  wielderAbility?: CardFeature;
+  spellGrants?: readonly {
+    contentId: BattleSpell["id"];
+  }[];
+}
+
+export interface PublishedClass {
+  id: `class.${string}`;
+  name: ClassName;
+  description: React.ReactElement;
+  core: React.ReactElement;
+  features: readonly ClassFeature[];
+  subclassLevel: 1;
+  subclassIntro: React.ReactElement;
+  subclasses: readonly {
+    id: `subclass.${string}.${string}`;
+    name: string;
+    subtitle: string;
+    alignment?: {
+      theme: `theme.${string}`;
+      traditions: readonly string[];
+      summonTypes?: readonly string[];
+    };
+    description: React.ReactElement;
+    features: readonly ClassFeature[];
+  }[];
+  talents: readonly ClassTalent[];
+  reference?: {
+    name: string;
+    intro: React.ReactElement;
+  } & (
+    | { upgrades: readonly Upgrade[] }
+    | { performances: readonly CardFeature[] }
+  );
+}
+
+// Both class and theme talent selections use this schedule.
+export const talentLevels = [2, 4, 6, 9] as const;

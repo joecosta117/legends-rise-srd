@@ -1,5 +1,6 @@
 // Run from the repository root with node scripts/check-character-content.mjs.
 // Use Vite's TSX and asset loaders without opening a browser or HTTP server.
+import { readdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 
@@ -23,6 +24,7 @@ try {
   const { themes } = await server.ssrLoadModule("/src/content/themes/index.ts");
   const ids = new Set();
   function unique(id) {
+    assert.match(id, /^[a-z0-9-]+(\.[a-z0-9-]+)+$/);
     assert.ok(!ids.has(id), "Duplicate official ID " + id);
     ids.add(id);
   }
@@ -82,13 +84,569 @@ try {
       [undefined, "Darkness"],
     ],
   );
+  // Check the full set of powers available to class selections and grants.
+  const library = [];
+  for (const group of ["spells", "styles"]) {
+    for (const file of readdirSync("src/content/" + group).filter((name) =>
+      name.endsWith(".tsx"),
+    )) {
+      const module = await server.ssrLoadModule(
+        "/src/content/" + group + "/" + file,
+      );
+      for (const source of Object.values(module)) {
+        if (group === "styles") {
+          unique(source.id);
+          library.push(...source.techniques);
+        } else library.push(...source);
+      }
+    }
+  }
+  // Basic re-exports Strike, so collect its ID only through that module.
+  for (const group of ["basic", "death"]) {
+    library.push(
+      ...Object.values(
+        await server.ssrLoadModule("/src/content/combat/" + group + ".tsx"),
+      ),
+    );
+  }
+  assert.equal(library.length, 276);
+  const available = await loadAbilities(
+    library.map((f) => {
+      unique(f.id);
+      return { id: "library-" + f.id, sourceId: "library", contentId: f.id };
+    }),
+  );
+  available.forEach((result, i) =>
+    assert.equal(result.name, library[i].name ?? library[i].card.name),
+  );
+  const { talentLevels } = await server.ssrLoadModule(
+    "/src/content/classes/types.ts",
+  );
+  assert.deepEqual(talentLevels, [2, 4, 6, 9]);
+  const classes = {
+    summoner: {
+      levels: [1, 1, 1, 1, 1, 1, 3],
+      subclasses: ["elementals", "angels", "constructs", "fiends", "shadows"],
+      repeat: ["expanded-summoner-magic", "special-adaptations"],
+      talents:
+        "coordinated-movement expanded-summoner-magic explosive-sacrifice loyal-defender ranged-combatant special-adaptations spell-conduit summoner-warrior absorb-life damning-summons destructive-aura elemental-link invigorating-summons sentinels-sacrifice supernatural-growth double-conjuring elemental-throes endless-army greater-angels rapid-reconstruction umbral-entrance winged-terrors",
+    },
+    furyspawn: {
+      levels: [1, 1, 1, 1, 3],
+      subclasses: ["beast", "calamity", "divine", "undeath"],
+      repeat: ["expanded-training"],
+      talents:
+        "accelerated-fury expanded-training origin-magic origin-theme rapid-transformation divine-fury dual-calamity explosive-fury monstrous-titan savage-rend wraith-form always-angry divine-transformation greater-calamity greater-drain frightening-howl unkillable-monster",
+    },
+    bard: {
+      levels: [1, 1, 1, 3],
+      subclasses: ["muse-of-drama", "muse-of-lore", "muse-of-valor"],
+      repeat: ["expanded-bardic-magic", "many-performances", "arcane-secrets"],
+      talents:
+        "expanded-bardic-magic inspiring-spell many-performances running-performance vicious-performance arcane-secrets aggressive-performance next-song inspiring-drama violent-rewards bloodlust-performance favorite-performance greater-performance heroic-encore loremaster",
+    },
+    occultist: {
+      levels: [1, 1, 3],
+      subclasses: ["warlock", "binder", "curseblade"],
+      repeat: ["expanded-occultist-magic"],
+      talents:
+        "curse-spell dark-favor expanded-occultist-magic punishing-spell rapid-hex blinding-spell burning-hex defensive-sacrifice dimensional-hex risky-exchange constant-curse dark-link greater-familiar lifedrinker twin-hex",
+    },
+    ranger: {
+      levels: [1, 1, 1, 1, 1, 3],
+      subclasses: ["hunter", "beastheart", "warden"],
+      repeat: ["expanded-training", "diverse-pathfinder"],
+      talents:
+        "expanded-training natures-magic relentless-hunter spring-the-trap study-prey diverse-pathfinder dual-predators hunters-defenses studious-slayer wardens-grasp double-prey predator-sight undying-companion predators-camouflage wardens-vigor",
+    },
+    druid: {
+      levels: [1, 1, 3],
+      subclasses: ["elementalist", "shaman", "shifter"],
+      repeat: ["expanded-druid-magic"],
+      talents:
+        "dangerous-terrain elemental-spell expanded-druid-magic grasping-spell safe-terrain behemoth-form dual-attunement natures-shield spirits-aid wider-terrain elemental-rage natures-respite perfect-transformation spirit-shift terrain-manipulator",
+    },
+    cleric: {
+      levels: [1, 1, 1, 3],
+      subclasses: ["shepherd", "champion", "invoker"],
+      repeat: ["expanded-cleric-magic"],
+      talents:
+        "cleansing-prayer expanded-cleric-magic guiding-spell sanctified-energy vitality-spell invigorating-prayer mass-inspiration purifying-spell wartime-healing wrathful-healing battle-blessings greater-inspiration greater-opening-prayer opening-condemnation plentiful-prayers",
+    },
+    arcanist: {
+      levels: [1, 1, 3],
+      subclasses: ["wizard", "sorcerer", "warmage"],
+      repeat: ["expanded-arcanist-magic"],
+      talents:
+        "expanded-arcanist-magic far-spell powerful-spell safe-spell substitute-spell advanced-learning arcane-vitality effortless-spell magic-surge immediate-spell all-knowing arcane-ascension master-arcanist overpower-magic unparalleled-magic",
+    },
+    rogue: {
+      levels: [1, 1, 1, 1, 1, 3],
+      subclasses: ["shadow", "investigator", "swashbuckler"],
+      repeat: ["expanded-training"],
+      talents:
+        "cull-the-weak expanded-training feint-attack finish-the-wounded poisonous-attack insightful-movement low-blow meld-the-shadows start-with-style vanish cunning-precision investigators-sight mobile-panache shadow-afterimage vicious-rhythm",
+    },
+    seeker: {
+      levels: [1, 1, 1, 1, 3],
+      subclasses: ["sentinel", "sage", "echo-warrior"],
+      repeat: ["expanded-training"],
+      talents:
+        "essence-blast expanded-training force-shift greater-shatter phase-rush dimensional-echo effortless-manipulations expanded-telekinesis purge-essence spirit-jaunt dual-manipulations sacrifice-echo spirit-sight total-harmony vigilant-sentinel",
+    },
+    paladin: {
+      levels: [1, 1, 1, 1, 3],
+      subclasses: ["guardian", "avenger", "censor"],
+      repeat: ["expanded-training"],
+      talents:
+        "burning-smite communal-restoration divine-magic expanded-training punishing-smite blinding-smite divine-martyr purifying-touch triumphant-blessing vengeful-reprisal avengers-aura banishing-smite omnipresent-shield rejuvenating-touch relentless-judgement",
+    },
+    commander: {
+      levels: [1, 1, 1, 1, 1, 1, 3],
+      subclasses: ["inspirer", "tactician", "warlord"],
+      repeat: ["expanded-training"],
+      talents:
+        "debilitate-command inspiring-command expanded-training expert-helper greater-inspiration dread-presence final-gambit inspiring-presence tactical-presence uplifting-aid constant-helper tactical-stratagem terrifying-attack twin-command uplifting-attack",
+    },
+    magesmith: {
+      levels: [1, 1, 1, 3],
+      subclasses: ["machinist", "magemech", "runesmith"],
+      repeat: ["additional-upgrades", "expanded-magesmith-magic"],
+      talents:
+        "additional-upgrades expanded-magesmith-magic infuse-armor infuse-weapon rapid-upgrade advanced-mech mass-rune recharge-magic-item skittering-turret spell-store dual-functioning-turret legendary-relic-user master-upgrader signature-rune superior-mech",
+      traditions: ["arcane", "life", "protection", "teleportation", "war"],
+    },
+    swordmage: {
+      levels: [1, 1, 1, 1, 3],
+      subclasses: ["chaos-knight", "aegis", "mage-hunter"],
+      repeat: ["expanded-swordmage-magic", "expanded-training"],
+      talents:
+        "expanded-swordmage-magic expanded-training focused-enspell safe-enspell studious-enspell arcane-interrupt dimensional-lunge dimensional-switch greater-destructive-enspell spell-parry dimensional-assault frequent-interrupt rapid-aegis supreme-swordmage unleash-chaos",
+      traditions: [
+        "air",
+        "arcane",
+        "earth",
+        "fire",
+        "ice",
+        "protection",
+        "teleportation",
+        "war",
+        "water",
+      ],
+    },
+    warrior: {
+      levels: [1, 1, 1, 1, 3],
+      subclasses: ["slayer", "juggernaut", "weapon-master"],
+      repeat: ["expanded-training"],
+      talents:
+        "expanded-training greater-interrupt tough unmatched-precision warriors-charge comeback-technique expanded-techniques undying unerring-accuracy unyielding greater-technique juggernauts-comeback mega-critical swift-interrupt weapon-flexibility",
+    },
+  };
+  const classGrants = new Map();
+  let classEntries = 0;
+  assert.equal(Object.keys(classes).length, 15);
+  for (const [slug, snapshot] of Object.entries(classes)) {
+    const owner = (
+      await server.ssrLoadModule("/src/content/classes/" + slug + ".tsx")
+    )[slug];
+    const prefix = "class." + slug;
+    unique(owner.id);
+    for (const tradition of snapshot.traditions ?? []) {
+      assert.ok(
+        library.some((f) => f.id.startsWith("spell." + tradition + ".")),
+        tradition,
+      );
+    }
+    const magic = owner.features.find((f) => f.magic)?.magic;
+    if (["arcanist", "cleric", "druid", "occultist"].includes(slug)) {
+      assert.deepEqual(magic.mana, { 1: 2, 5: 5, 8: 8 });
+      assert.deepEqual(magic.spellOrTraditionLevels, [2, 4, 6, 9]);
+      assert.equal(magic.startingTraditions, 2);
+      assert.equal(magic.startingSpellsFromTradition, 1);
+      assert.equal(owner.talents.filter((t) => t.spellOrTradition).length, 1);
+      for (const id of [
+        magic.fixedTradition,
+        ...(magic.traditions ?? []),
+        ...(magic.firstTraditions ?? []),
+        ...(magic.excludedTraditions ?? []),
+      ].filter(Boolean))
+        assert.ok(library.some((f) => f.id.startsWith("spell." + id + ".")));
+      if (slug === "arcanist") {
+        assert.equal(magic.fixedTradition, "arcane");
+        assert.equal(magic.startingSpellTier, 1);
+        assert.deepEqual(magic.excludedTraditions, [
+          "eldritch",
+          "holy",
+          "nature",
+          "unholy",
+        ]);
+      }
+      if (slug === "cleric") {
+        assert.equal(
+          owner.talents.find((t) => t.chooseDeityDamageType).id,
+          "class.cleric.sanctified-energy",
+        );
+        assert.equal(owner.features[0].faithTraditions, 3);
+        assert.ok(magic.fromFaith);
+        assert.deepEqual(magic.firstTraditions, ["holy", "unholy"]);
+      }
+      if (slug === "druid") {
+        assert.equal(
+          owner.talents.find((t) => t.attunementCount).attunementCount,
+          2,
+        );
+        assert.equal(magic.fixedTradition, "nature");
+        assert.equal(magic.traditions.length, 9);
+      }
+      if (slug === "occultist") assert.equal(magic.traditions.length, 9);
+    }
+    if (snapshot.traditions) {
+      assert.deepEqual(magic, {
+        mana: { 1: 1, 5: 3, 8: 5 },
+        traditions: snapshot.traditions,
+        startingTraditions: 1,
+        startingSpellsFromTradition: 1,
+        spellOrTraditionLevels: [3, 6, 9],
+      });
+      assert.equal(owner.talents.filter((t) => t.spellOrTradition).length, 1);
+    }
+    if (["summoner", "bard"].includes(slug)) {
+      assert.deepEqual(magic.mana, { 1: 1, 5: 3, 8: 5 });
+      assert.deepEqual(magic.spellOrTraditionLevels, [3, 6, 9]);
+      assert.equal(magic.startingTraditions, 1);
+      assert.equal(magic.startingSpellsFromTradition, 1);
+      assert.equal(owner.talents.filter((t) => t.spellOrTradition).length, 1);
+    }
+    if (snapshot.repeat.includes("expanded-training")) {
+      assert.deepEqual(owner.features[0].training, {
+        choose: 1,
+        from: ["style"],
+      });
+      assert.deepEqual(
+        owner.talents.filter((t) => t.training).map((t) => t.training.choose),
+        slug === "warrior" ? [1, 2] : [1],
+      );
+    }
+    assert.equal(owner.id, prefix);
+    assert.equal(owner.subclassLevel, 1);
+    assert.deepEqual(
+      owner.features.map((f) => f.level),
+      snapshot.levels,
+    );
+    assert.deepEqual(
+      owner.subclasses.map((s) => s.id),
+      snapshot.subclasses.map((id) => "subclass." + slug + "." + id),
+    );
+    assert.deepEqual(
+      owner.talents.map((t) => t.id),
+      snapshot.talents.split(" ").map((id) => prefix + "." + id),
+    );
+    assert.deepEqual(
+      owner.talents.filter((t) => t.repeatable).map((t) => t.id),
+      snapshot.repeat.map((id) => prefix + "." + id),
+    );
+    const powers = [...owner.features, ...owner.talents];
+    for (const f of powers) assert.ok(f.id.startsWith(prefix + "."));
+    for (const sub of owner.subclasses) {
+      unique(sub.id);
+      assert.deepEqual(
+        sub.features.map((f) => f.level),
+        slug === "summoner"
+          ? [1, 3]
+          : ["subclass.rogue.shadow", "subclass.occultist.binder"].includes(
+                sub.id,
+              )
+            ? [1, 1]
+            : [1],
+      );
+      for (const f of sub.features) {
+        assert.ok(f.id.startsWith(sub.id + "."));
+        powers.push(f);
+      }
+      assert.deepEqual(
+        owner.talents
+          .filter((t) => t.requiresSubclass === sub.id)
+          .map((t) => t.tier),
+        [2, 3],
+      );
+    }
+    const counts =
+      slug === "furyspawn"
+        ? [5, 6, 6]
+        : slug === "summoner"
+          ? [8, 7, 7]
+          : [5, 5, 5];
+    assert.deepEqual(
+      owner.talents.map((t) => t.tier),
+      counts.flatMap((count, index) => Array(count).fill(index + 1)),
+    );
+    owner.talents.forEach((t) => {
+      const required = owner.subclasses.find(
+        (s) => s.id === t.requiresSubclass,
+      );
+      assert.equal(
+        t.prerequisite,
+        required
+          ? "Requirement: " +
+              (t.id === "class.cleric.mass-inspiration"
+                ? required.name
+                : required.name.toLowerCase()) +
+              " subclass"
+          : undefined,
+      );
+    });
+    if (slug === "summoner") {
+      assert.ok(magic.fromSubclass);
+      assert.deepEqual(magic.spellOrTraditionLevels, [3, 6, 9]);
+      assert.deepEqual(
+        owner.features
+          .filter((f) => f.extraTalentTier)
+          .map((f) => [f.level, f.extraTalentTier]),
+        [[1, 1]],
+      );
+      assert.deepEqual(
+        powers.filter((f) => f.creature).map((f) => f.creature.props.name),
+        ["Minor Summons", "Major Summons"],
+      );
+      assert.deepEqual(
+        powers.find((f) => f.minorSummonLimits).minorSummonLimits,
+        { 1: 4, 2: 5, 3: 6 },
+      );
+      assert.equal(powers.find((f) => f.adaptations).adaptations.length, 5);
+      assert.deepEqual(
+        owner.subclasses.map((s) => [
+          s.alignment.theme,
+          ...s.alignment.traditions,
+        ]),
+        [
+          ["theme.nature", "air", "earth", "fire", "ice", "water"],
+          ["theme.divine", "holy", "life", "protection"],
+          ["theme.arcane", "arcane", "enchantment", "protection"],
+          ["theme.divine", "fire", "toxic", "unholy"],
+          ["theme.arcane", "death", "illusion", "shadow"],
+        ],
+      );
+      for (const sub of owner.subclasses) {
+        assert.ok(ids.has(sub.alignment.theme));
+        for (const t of sub.alignment.traditions)
+          assert.ok(library.some((f) => f.id.startsWith("spell." + t + ".")));
+      }
+    }
+    if (slug === "furyspawn") {
+      assert.deepEqual(owner.features.find((f) => f.fury).fury, {
+        greater: 4,
+        apex: 8,
+      });
+      assert.deepEqual(owner.talents.find((t) => t.fury).fury, {
+        greater: 3,
+        apex: 7,
+      });
+      assert.equal(owner.talents.find((t) => t.hugeAtLevel).hugeAtLevel, 8);
+      for (const sub of owner.subclasses) {
+        const origin = sub.features[0].origin;
+        assert.ok(themes.some((t) => t.id === origin.theme));
+        for (const tradition of origin.tradition
+          ? [origin.tradition]
+          : Object.values(origin.byForm))
+          assert.ok(
+            library.some((f) => f.id.startsWith("spell." + tradition + ".")),
+          );
+      }
+    }
+    if (slug === "bard") {
+      const performances = owner.reference.performances;
+      assert.deepEqual(
+        performances.map((p) => p.id),
+        ["alacrity", "dread", "discord", "harmony", "restoration", "rock"].map(
+          (s) => "class.bard.performance-of-" + s,
+        ),
+      );
+      assert.deepEqual(
+        owner.features
+          .filter((f) => f.learnPerformances)
+          .map((f) => [f.level, f.learnPerformances]),
+        [
+          [1, 1],
+          [3, 1],
+        ],
+      );
+      assert.equal(
+        owner.features.find((f) => f.id === "class.bard.performance-of-courage")
+          .grantedBy,
+        "class.bard.bardic-performance",
+      );
+      assert.equal(
+        owner.talents.find((f) => f.learnPerformances).repeatable,
+        true,
+      );
+      assert.equal(magic.traditions.length, 5);
+      powers.push(...performances);
+    }
+    if (slug === "ranger") {
+      const bestiary = powers.find((f) => f.bestiary).bestiary;
+      assert.deepEqual(bestiary.picks, { 1: 2, 5: 1, 8: 1 });
+      assert.equal(new Set(bestiary.types).size, 14);
+      assert.equal(powers.find((f) => f.environments).environments.length, 7);
+      assert.equal(
+        powers.find((f) => f.creature).creature.props.name,
+        "Primal Beast",
+      );
+    }
+    if (slug === "occultist") {
+      assert.equal(
+        powers.find((f) => f.creature).creature.props.name,
+        "Empowered Familiar",
+      );
+      assert.ok(powers.some((f) => f.themeGrant === "theme.arcane.familiar"));
+    }
+    if (slug === "magesmith") {
+      const suit = powers.find((f) => f.suits);
+      assert.equal(suit.choose, 1);
+      assert.deepEqual(
+        suit.suits.map((s) => s.id),
+        [
+          "subclass.magesmith.magemech.stalker",
+          "subclass.magesmith.magemech.vanguard",
+        ],
+      );
+      for (const s of suit.suits) {
+        unique(s.id);
+        assert.equal(
+          s.ability.id,
+          s.id + (s.id.endsWith("stalker") ? "-mode" : "-challenge"),
+        );
+        powers.push(s.ability);
+      }
+      const upgrades = owner.reference.upgrades;
+      assert.deepEqual(
+        upgrades.map((u) => u.id),
+        "aegis aether awareness climb destruction dimensional elemental explosive fly fortitude gravity keen phase resistance shield sight water"
+          .split(" ")
+          .map((n) => prefix + "." + n + "-upgrade"),
+      );
+      assert.deepEqual(
+        owner.features.find((f) => f.upgradesLearned).upgradesLearned,
+        { 1: 4, 5: 1, 8: 1 },
+      );
+      assert.equal(owner.talents[0].learnUpgrades, 2);
+      assert.equal(upgrades.filter((u) => u.minimumTier === 2).length, 7);
+      assert.equal(upgrades.filter((u) => u.weaponOnly).length, 3);
+      for (const u of upgrades) {
+        assert.equal(
+          u.prerequisite,
+          u.weaponOnly
+            ? "Requirement: only on weapons"
+            : u.minimumTier
+              ? "Requirement: tier 2"
+              : undefined,
+        );
+        powers.push(u);
+        if (u.wielderAbility) powers.push(u.wielderAbility);
+      }
+      assert.deepEqual(
+        upgrades
+          .filter((u) => u.wielderAbility)
+          .map((u) => u.wielderAbility.id),
+        ["class.magesmith.destruction-field", "class.magesmith.gravity-field"],
+      );
+    }
+    classEntries += powers.length;
+    for (const f of powers) {
+      const grants = [
+        f.talentGrant,
+        f.themeGrant,
+        ...(f.spellGrants ?? []).map((g) => g.contentId),
+      ].filter(Boolean);
+      for (const grant of grants) {
+        assert.ok(
+          !classGrants.has(f.id),
+          "Unexpected additional grant from " + f.id,
+        );
+        classGrants.set(f.id, grant);
+      }
+      if (f.talentGrant)
+        assert.ok(owner.talents.some((t) => t.id === f.talentGrant));
+      for (const grant of f.spellGrants ?? [])
+        assert.ok(library.some((spell) => spell.id === grant.contentId));
+      if (f.grantedBy)
+        assert.ok(
+          powers.some((parent) => parent.id === f.grantedBy && !parent.card),
+        );
+      if (f.themeGrant) assert.ok(ids.has(f.themeGrant));
+      if (f.themeTalentChoice)
+        assert.ok(themes.some((t) => t.id === f.themeTalentChoice));
+      for (const choice of f.traditionChoice ?? [])
+        assert.ok(
+          library.some((spell) => spell.id.startsWith("spell." + choice + ".")),
+        );
+    }
+    const learned = powers.map((f) => {
+      unique(f.id);
+      return { id: "test-" + f.id, sourceId: prefix, contentId: f.id };
+    });
+    const actual = await loadAbilities(learned);
+    actual.forEach((result, i) => {
+      const f = powers[i],
+        card = f.card;
+      assert.equal(result.supplement, card ? f.creature : undefined);
+      assert.equal(result.name, card?.name ?? f.name);
+      assert.equal(
+        result.type,
+        card?.actType === "Free"
+          ? "Free Action"
+          : (card?.actType ?? f.grant?.actType),
+      );
+      assert.equal(result.detail, undefined);
+      if (card) {
+        assert.equal(result.body.effect, card.effect);
+        assert.equal(result.encounter, card.frequency === "Encounter");
+      } else if (f.creature || f.supplement || f.suits || f.wielderAbility)
+        assert.equal(result.body.props.entry, f);
+      else if (!f.grant) assert.equal(result.body, f.body);
+    });
+    console.log(
+      owner.name,
+      actual.length,
+      "class features and options resolved",
+    );
+  }
+  assert.equal(classEntries, 388);
+  assert.deepEqual(Object.fromEntries(classGrants), {
+    "class.commander.commanding-presence": "theme.martial.natural-leader",
+    "class.cleric.prayer-of-healing": "spell.life.quick-heal",
+    "subclass.cleric.invoker.divine-wrath": "class.cleric.sanctified-energy",
+    "subclass.occultist.binder.binders-familiar": "theme.arcane.familiar",
+    "class.magesmith.talented-artificer": "theme.arcane.artificer",
+    "class.magesmith.dimensional-upgrade":
+      "spell.teleportation.dimensional-step",
+  });
+  const grantRecords = Array.from(classGrants, ([sourceId, contentId]) => ({
+    id: "grant-" + sourceId,
+    sourceId,
+    contentId,
+  }));
+  const benefits = await loadAbilities(grantRecords);
+  assert.deepEqual(benefits.map((b) => b.name).sort(), [
+    "Artificer",
+    "Dimensional Step",
+    "Familiar",
+    "Natural Leader",
+    "Quick Heal",
+    "Sanctified Energy",
+  ]);
+  console.log(
+    classEntries,
+    "class entries and",
+    benefits.length,
+    "grants resolved",
+  );
   console.log(
     ids.size,
     "unique IDs,",
     resolved.length,
-    "features and",
-    spells.length,
-    "spell grants resolved",
+    "ancestry and theme entries,",
+    available.length,
+    "spell, ritual, technique and combat entries resolved",
   );
 } finally {
   await server.close();

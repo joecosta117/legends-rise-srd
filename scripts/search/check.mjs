@@ -70,7 +70,32 @@ assert.deepEqual(
 );
 assert.equal(new Set(entries.map((e) => e.href)).size, entries.length);
 assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
-assert.equal(byCategory.class.length, 15);
+assert.deepEqual(
+  [
+    byCategory.class.length,
+    byCategory.subclass.length,
+    byCategory.classTalent.length,
+    byCategory.classFeature.length,
+  ],
+  [15, 48, 234, 154],
+);
+assert.equal(
+  byCategory.classFeature.filter((e) => e.reference === "Bardic Performances")
+    .length,
+  6,
+);
+assert.equal(
+  byCategory.classFeature.filter(
+    (e) => e.reference === "Magesmith Upgrades" && !e.parent,
+  ).length,
+  17,
+);
+assert.equal(
+  byCategory.classFeature.filter(
+    (e) => e.reference === "Magesmith Upgrades" && e.parent,
+  ).length,
+  2,
+);
 for (const hero of byCategory.class) {
   assert.equal(search(hero.name)[0].href, hero.href);
   const options = entries.filter((e) => e.className === hero.name);
@@ -528,8 +553,32 @@ const features = generateIndex((path) => {
     .replace("equal to your proficiency bonus", "encountermarker")
     .replace("anywhere at tier 3", "grantmarker")
     .replace("You cast a battle spell", "maneuvermarker")
+    .replace("You learn a technique or", "trainingprobe")
+    .replace("The primal beast can breathe only underwater", "primalprobe")
+    .replace("Hex Challenger", "familiarprobe")
+    .replace("With an intimidating performance", "performprobe")
+    .replace("Greater Fury (4 fury points)", "furyprobe")
+    .replace("Minions follow different rules", "minionprobe")
+    .replace("Your elemental summons unleashes", "elementalprobe")
+    .replace("You attack with unerring accuracy", "precisionprobe")
+    .replace("You gain a second reaction that", "swiftprobe")
+    .replace("You unleash the power of your upgrade to dampen", "gravityprobe")
+    .replace("You trace the outline of a rune", "runeprobe")
     .replace("Target takes arcane damage", "reactionmarker");
 });
+for (const [href, marker] of [
+  ["bard#reference/performance-of-dread", "performprobe"],
+  ["summoner#details/elementals/elemental-burst", "elementalprobe"],
+  ["warrior#details/precision-attack", "precisionprobe"],
+  ["magesmith#reference/gravity-upgrade/gravity-field", "gravityprobe"],
+  ["magesmith#details/runesmith/etch-rune", "runeprobe"],
+])
+  assert.ok(
+    features
+      .find((e) => e.href === "/classes/" + href)
+      ?.description.includes(marker),
+    href,
+  );
 assert.ok(
   features
     .find((e) => e.href === "/combat-abilities#move")
@@ -564,6 +613,13 @@ for (const [href, marker] of [
   ["/ancestries#cambion/fiend-form", "encountermarker"],
   ["/ancestries#cambion", "passivemarker"],
   ["/ancestries#cambion", "encountermarker"],
+  ["/classes/ranger#details/beastheart/primal-beast", "primalprobe"],
+  ["/classes/occultist#details/binder/empower-familiar", "familiarprobe"],
+  ["/classes/occultist#details/binder", "familiarprobe"],
+  ["/classes/furyspawn#details/fury", "furyprobe"],
+  ["/classes/summoner#details/minion-rules", "minionprobe"],
+  ...training.map((e) => [e.href, "trainingprobe"]),
+  ["/classes/warrior#talents/swift-interrupt", "swiftprobe"],
   ["/classes/swordmage#details/arcane-weapon", "grantmarker"],
   ["/classes/swordmage#details/enspell-weapon", "maneuvermarker"],
   [

@@ -1,3 +1,9 @@
+import { ClassFeatureBody } from "../components/ClassHeader/ClassFeatureBody";
+import type {
+  ClassFeature,
+  Upgrade,
+  PublishedClass,
+} from "../content/classes/types";
 import { AncestryTraitBody } from "../components/AncestryTraitBody";
 import type { AncestryTrait } from "../content/ancestries/types";
 import type {
@@ -8,6 +14,16 @@ import type {
 import type { ThemeTalent } from "../content/themes/types";
 import type { BattleSpell } from "../content/spells/types";
 import type { AbilityDefinition, LearnedAbility } from "./model";
+
+function classFeatures<T extends PublishedClass>(owner: T) {
+  type Entry =
+    | T["features"][number]
+    | T["talents"][number]
+    | T["subclasses"][number]["features"][number];
+  const entries: Entry[] = [...owner.features, ...owner.talents];
+  for (const sub of owner.subclasses) entries.push(...sub.features);
+  return entries;
+}
 
 // Keep each source behind its own import. A character's selections determine
 // which modules load, independent of the tabs or groups showing the powers.
@@ -95,10 +111,51 @@ const sources = {
     (await import("../content/ancestries/umbraling")).umbraling.traits,
   "ancestry.wight": async () =>
     (await import("../content/ancestries/wight")).wight.traits,
+  "class.arcanist": async () =>
+    classFeatures((await import("../content/classes/arcanist")).arcanist),
+  "class.bard": async () => {
+    const { bard } = await import("../content/classes/bard");
+    return [...classFeatures(bard), ...bard.reference.performances];
+  },
+  "class.cleric": async () =>
+    classFeatures((await import("../content/classes/cleric")).cleric),
+  "class.commander": async () =>
+    classFeatures((await import("../content/classes/commander")).commander),
+  "class.druid": async () =>
+    classFeatures((await import("../content/classes/druid")).druid),
+  "class.furyspawn": async () =>
+    classFeatures((await import("../content/classes/furyspawn")).furyspawn),
+  "class.magesmith": async () => {
+    const { magesmith } = await import("../content/classes/magesmith");
+    const upgrades = magesmith.reference.upgrades;
+    return [
+      ...classFeatures(magesmith),
+      ...upgrades,
+      ...upgrades.flatMap((u) =>
+        "wielderAbility" in u ? [u.wielderAbility] : [],
+      ),
+      ...magesmith.subclasses
+        .map((s) => s.features)
+        .flat()
+        .flatMap((f) => ("suits" in f ? f.suits.map((s) => s.ability) : [])),
+    ];
+  },
+  "class.occultist": async () =>
+    classFeatures((await import("../content/classes/occultist")).occultist),
+  "class.paladin": async () =>
+    classFeatures((await import("../content/classes/paladin")).paladin),
+  "class.ranger": async () =>
+    classFeatures((await import("../content/classes/ranger")).ranger),
+  "class.rogue": async () =>
+    classFeatures((await import("../content/classes/rogue")).rogue),
+  "class.seeker": async () =>
+    classFeatures((await import("../content/classes/seeker")).seeker),
+  "class.summoner": async () =>
+    classFeatures((await import("../content/classes/summoner")).summoner),
   "class.swordmage": async () =>
-    Object.values(await import("../content/classes/swordmage")),
-  "subclass.swordmage.chaos-knight": async () =>
-    Object.values(await import("../content/classes/swordmage")),
+    classFeatures((await import("../content/classes/swordmage")).swordmage),
+  "class.warrior": async () =>
+    classFeatures((await import("../content/classes/warrior")).warrior),
   ritual: async () => (await import("../content/spells/rituals")).rituals,
   "spell.air": async () => (await import("../content/spells/air")).airSpells,
   "spell.arcane": async () =>
@@ -153,6 +210,8 @@ function present(
     | TextFeature
     | BattleSpell
     | AncestryTrait
+    | ClassFeature
+    | Upgrade
     | ThemeTalent,
 ): SheetAbility {
   if ("actionType" in feature)
@@ -168,10 +227,24 @@ function present(
     return {
       name,
       type: actType === "Free" ? "Free Action" : actType,
+      supplement: "creature" in feature ? feature.creature : undefined,
       encounter: body.frequency === "Encounter",
       body,
     };
   }
+  if (/^(class|subclass)\./.test(feature.id) && !feature.grant)
+    return {
+      name: feature.name,
+      body:
+        "creature" in feature ||
+        "supplement" in feature ||
+        "suits" in feature ||
+        "wielderAbility" in feature ? (
+          <ClassFeatureBody entry={feature} />
+        ) : (
+          feature.body
+        ),
+    };
   if ("slot" in feature)
     return { name: feature.name, body: <AncestryTraitBody trait={feature} /> };
   return {
@@ -188,7 +261,11 @@ function present(
 
 async function resolve(entry: LearnedAbility): Promise<SheetAbility> {
   if ("custom" in entry) return entry.custom;
-  const prefix = entry.contentId.slice(0, entry.contentId.lastIndexOf("."));
+  const [kind, owner] = entry.contentId.split(".");
+  const prefix =
+    kind === "subclass"
+      ? "class." + owner
+      : entry.contentId.slice(0, entry.contentId.lastIndexOf("."));
   const loader = Object.entries(sources).find(([key]) => key === prefix)?.[1];
   const feature = (await loader?.())?.find(
     (item) => item.id === entry.contentId,

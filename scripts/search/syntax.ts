@@ -242,7 +242,7 @@ export function bindFeatures(
         .flatMap((s) => [...s.declarationList.declarations])
         .find((d) => d.name.getText() === name);
       const value = declaration?.initializer;
-      // Identical rules can be embedded in more than one theme's talent.
+      // Identical rules can be embedded in more than one owner's talent.
       if (
         local &&
         value &&
@@ -295,14 +295,10 @@ export function sharedRecord(node: ts.Node) {
   return shared.get(node) ?? fail(node, "expected imported shared record");
 }
 
-export function cardRules(
-  row: ts.Node,
-  presets: Map<string, string>,
-  includeName = false,
-) {
+export function cardFields(row: ts.Node, includeName = false) {
   const card = field(row, "card");
   if (!ts.isObjectLiteralExpression(card)) fail(card, "expected card fields");
-  const mechanics = card.properties.filter((prop) => {
+  return card.properties.filter((prop) => {
     if (!ts.isPropertyAssignment(prop))
       fail(prop, "expected explicit card field");
     const key = prop.name.getText();
@@ -310,6 +306,14 @@ export function cardRules(
       ? includeName
       : !["descriptor", "actType"].includes(key);
   });
+}
+export function cardRules(
+  row: ts.Node,
+  presets: Map<string, string>,
+  includeName = false,
+) {
+  const card = field(row, "card");
+  const mechanics = cardFields(row, includeName);
   return {
     name: literal(field(card, "name")),
     data: {

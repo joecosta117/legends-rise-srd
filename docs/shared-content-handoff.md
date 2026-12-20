@@ -5,10 +5,10 @@ Legends Rise 1.5 (Action + Maneuver). Preserve its mechanics, wording, order,
 links, tooltips, public routes and approved UI. Report discrepancies to the
 owner. Do not commit, push or deploy without instruction.
 
-## Status after Phase 5
+## Status through Phase 6D
 
 - Phases 1–2 moved Vesper's seven official powers into shared definitions.
-  Swordmage still mixes shared features with page JSX.
+  Phase 6B folded the original Swordmage records into its published owner.
 - Phase 3 moved all 198 battle spells (22 traditions) and five rituals.
   The complete search baseline at this checkpoint is 1,975 records in 24
   categories. The published ritual destination is `/rules/magic#ritual-…`.
@@ -21,8 +21,10 @@ owner. Do not commit, push or deploy without instruction.
   five themes and 70 theme talent placements. All 149 affected destinations
   (including the general Themes overview) were checked in Chrome. The complete
   search index still matches the approved Phase 4 baseline byte for byte.
-- Stop here until the owner authorizes Phase 6. Keep the Hero Editor deferred
-  until character-facing content migration is complete.
+- Phase 6 moved all 15 classes, including their subclasses, talents, upgrades
+  and performances. See the [class inventory](class-inventory.md) for the
+  source modules and [final validation](#phase-6d-validation) below.
+  Stop pending owner review. Phase 7 and Hero Editor work remain deferred.
 
 ## Where content lives
 
@@ -173,8 +175,8 @@ destinations. Leave the ranking engine and UI intact.
    the baseline. Run `cmp /tmp/lr-before.json /tmp/lr-after.json` and
    `node --experimental-strip-types scripts/search/check.mjs`. Extend tests
    for new shapes. Run `node scripts/check-character-content.mjs` to exercise
-   official ancestry and theme IDs, choices, action grouping, resolver caching
-   and the six spell references. Investigate any parity failure before continuing.
+   the complete shared library, including class ownership, choices,
+   progression, grants, action grouping and resolver caching. Investigate any parity failure before continuing.
 3. Run `npm run lint -- --max-warnings 0`, `npm run build`,
    `git diff --check` and `git diff --cached --check`. Inspect new files and
    build warnings. Only legacy Sass import deprecations are expected.
@@ -188,8 +190,187 @@ destinations. Leave the ranking engine and UI intact.
 
 ## Remaining roadmap
 
-Phase 6 awaits owner approval. Remaining work covers classes and subclasses
-with talents and dedicated collections, archetypes, equipment and magic items.
+Remaining work includes archetypes, equipment and magic items.
 Preserve the existing shared Swordmage records. Defer monsters and hazards
 until a GM-facing feature needs them. Reassess scope with the owner before
 beginning new phases.
+
+## Phase 6 progress
+
+- 6A complete. [Published inventory](class-inventory.md) covers 15 classes,
+  48 subclasses, 234 class talents and 154 indexed feature destinations.
+- 6B Warrior complete. All 23 learnable records resolve. The full index,
+  search suite, lint, build, live edit, 27 destinations and expanded DOM
+  passed. Six-width screenshots showed intermittent rendering differences
+  on repeat runs. Keep the Phase 5 baseline for final comparisons.
+- 6B Swordmage complete. Passed full search parity and regression,
+  23 resolver entries, 27 Chrome destinations, expanded DOM comparisons,
+  Vesper interactions, live edit and restoration, lint, build and whitespace.
+  The owner module now includes all Swordmage options. The sheet loads
+  Swordmage without Warrior.
+- 6B Magesmith complete. All 43 resolver entries, two external grants,
+  47 destinations, expanded DOM, live edit and restoration, full search
+  comparison, regressions, lint, build and whitespace passed.
+
+### Class architecture and limits
+
+All 15 routes remain lazy. Each imports its stylesheet and passes a
+literal owner to `PublishedClassPage`. The owner supplies the introduction,
+core JSX, ordered features and subclasses, subclass introduction, talents
+and optional reference collection. The renderer keeps ClassTabs, contextual
+buttons, ability headings and accordion variants. The reference link uses
+the class tab callback in the rulebook and a direct link elsewhere.
+
+Read `src/content/classes/types.ts` and the [class authoring guide](../scripts/search/README.md#shared-classes).
+Use `talentLevels` for both class and theme picks. Features identify their
+level, including subclass features. Summoner has five level 3
+subclass abilities and an additional tier 1 class talent pick at level 1.
+Core stats, equipment, conditional
+benefits and usage restrictions remain rich rules text. Keep structured
+selection metadata and visible prose in sync when editing.
+
+- Training counts are picks. A style also teaches a technique under the
+  general Fighting Styles rules. A tradition similarly teaches a tier 0
+  battle spell under Magic Rules. The class's starting spell is additional.
+  The magic record gives the allowed traditions, starting counts, later
+  spell-or-tradition levels and mana totals at the three breakpoints.
+- Arcane Weapon retains its free action grant. Talented Artificer references
+  `theme.arcane.artificer`. Dimensional Upgrade references
+  `spell.teleportation.dimensional-step`. Its conditional casting permission
+  stays on the upgrade. Learning an upgrade does not give its inventor
+  the wielder's abilities. Upgrade learning counts are incremental. Active
+  capacity, item restrictions, suit selection and expenditure remain separate.
+- A learned instance references one official power. The resolver routes
+  subclass IDs to their class module and registers nested cards individually.
+  Class, subclass and suit IDs identify owners or choices. Do not resolve
+  those as learned abilities. No character schema, Vesper selection, derived
+  statistic, runtime state or editor behavior changed.
+- Swordmage suggests Hit and Run for Skirmish. The five published techniques
+  contain no such entry. Preserve the suggestion pending owner review.
+  Stalker Mode retains the following Vanguard introduction in search only.
+
+### Phase 6B validation and bundle measurements
+
+The 1,975-entry index matched the Phase 5 serialization byte for byte.
+The character regression covers 539 IDs, including 488 resolvable entries
+and 89 class powers and options. The browser harness checked 101 class
+destinations, expanded markup, keyboard, touch, contextual navigation,
+search, history, tooltip dismissal, sheet rolls and shared encounter state.
+All seven class tab views matched baseline screenshots at all six widths
+with animations disabled. Repeated resizing introduced intermittent pixel
+differences on the sheet. Fresh pages at each width matched the original
+sheet screenshots exactly, including computed styles and geometry of the
+315 checked power elements. Only legacy Sass import warnings appeared.
+
+Cold production JavaScript requested in Chrome before search, summed gzip
+bytes per file. The shared renderer and per-owner chunks increase requests.
+Vesper loads the whole Swordmage owner and shared Expanded Training JSX,
+with no Warrior or Magesmith owner, unrelated spell traditions or styles.
+
+| Route | Requests | Phase 5 gzip | Phase 6B gzip |
+| --- | ---: | ---: | ---: |
+| Warrior | 17 → 23 | 95,127 | 97,328 |
+| Swordmage | 19 → 23 | 96,778 | 98,284 |
+| Magesmith | 17 → 21 | 97,098 | 99,269 |
+| Character Sheet | 17 → 20 | 104,254 | 108,104 |
+| Entire build JS | 148 → 154 | 662,430 | 665,205 |
+
+## Phase 6C checkpoints
+
+Each owner passed a full serialized search comparison and resolver tests
+before the next migration. Each batch passed search, character, lint,
+production build, whitespace, live edits, browser checks and sheet isolation.
+All checkpoints are complete.
+
+| Batch | Completed in order | Class destinations |
+| --- | --- | ---: |
+| 6C-1 | Commander, Paladin, Seeker, Rogue | 112 |
+| 6C-2 | Arcanist, Cleric, Druid | 76 |
+| 6C-3 | Ranger, Occultist | 54 |
+| 6C-4 | Bard, Furyspawn | 63 |
+| 6C-5 | Summoner | 45 |
+
+### Class-specific authoring
+
+- One owner module per class includes its ordered class and subclass
+  features and talents. Shared Expanded Training prose is imported into
+  eight placements. The six optional Bard performances and 17 Magesmith
+  upgrades belong to their respective reference collections. Record the
+  initial Performance of Courage separately as a granted feature.
+- Read the class magic record alongside general Magic Rules. Arcanist has
+  a fixed tradition and exclusions. Cleric has an initial divine choice,
+  three faith traditions and an open-ended association with a divine source.
+  Druid has a fixed tradition and a list. Summoner gets a theme and eligible
+  traditions from its subclass alignment. Elemental summon type remains
+  a separate choice.
+- Ranger, Occultist and Summoner embed four creature blocks directly on
+  their owning features. The book and resolver reuse those elements. Keep
+  the creature's actions and attributes with the creature. Minion Rules
+  retains the information panel. Ranger bestiary additions and Magesmith
+  upgrade additions are counts learned at each level.
+- Furyspawn retains the Vessel folder, stylesheet and route. Greater and
+  Apex Fury have published thresholds and Accelerated Fury has its own
+  overrides. Origin choices, form-dependent traditions and associated
+  themes describe options. The character owns the choices. Current Fury,
+  active transformations and active summons remain gameplay concerns.
+- The resolver follows literal grant IDs. Commander references Natural
+  Leader, Cleric references Quick Heal and Sanctified Energy, Occultist
+  references Familiar, and Magesmith references Artificer and Dimensional
+  Step. Conditions, modifications and open-ended choices stay in the prose.
+  No automatic grant application, character editing or state mutation occurs.
+- The legacy class page scanner was removed after full migration.
+  The adapter follows lazy routes into named owners and checks route IDs.
+  Keep class definitions out of page files. Class-specific power IDs use
+  the class prefix, with a separate subclass prefix for nested features.
+  Keep the published aliases, sibling boundaries and rich JSX order intact.
+
+## Phase 6D validation
+
+The Phase 6B and 6D serialized indexes have the same 1,975 entries in 24
+categories, byte for byte. With the trailing newline the SHA-256 digest is
+`99e1bdb91f1262a2d04a9a44ace212f0ddd2906e098623b812d63c5437d344c1`.
+The character script checked 889 unique IDs and resolved 787 entries,
+including 388 class entries. Six fixed grant references were checked.
+Temporary edits to all 15 owners appeared in the rulebook, live search
+and resolver. All edits were restored and the full serialization compared
+again. Both permanent suites, zero-warning lint, TypeScript, Vite build
+and whitespace checks passed. Only legacy Sass import warnings remain.
+
+Chrome checked 451 class destinations and expanded markup for 32 tab views.
+Screenshots covered 320, 360, 375, 390, 768 and 1280 px. Three resized
+captures differed. Fresh comparisons of Arcanist talents and the sheet
+matched pixels, computed styles and geometry at all six widths. Browser
+checks included simultaneous expansions, keyboard and touch input, both
+reference tabs, Summon's Adaptation, global search, history, tooltips,
+rolls and cross-tab encounter expenditure. The browser harness is temporary.
+The permanent regression commands remain in the migration checklist above.
+
+Cold production JavaScript before opening search, gzip bytes summed per
+requested file. The last row measures all generated JS files.
+
+| Route | Requests | Phase 6B gzip | Phase 6D gzip |
+| --- | ---: | ---: | ---: |
+| Arcanist | 18 → 22 | 95,909 | 98,138 |
+| Bard | 18 → 23 | 96,649 | 99,257 |
+| Cleric | 18 → 22 | 96,563 | 98,869 |
+| Commander | 18 → 23 | 95,512 | 97,914 |
+| Druid | 19 → 23 | 96,856 | 99,119 |
+| Magesmith | 21 → 22 | 99,269 | 99,952 |
+| Occultist | 20 → 24 | 98,999 | 101,337 |
+| Paladin | 18 → 23 | 95,809 | 98,190 |
+| Seeker | 18 → 23 | 96,199 | 98,571 |
+| Ranger | 20 → 25 | 98,982 | 101,612 |
+| Rogue | 18 → 23 | 95,842 | 98,275 |
+| Summoner | 21 → 25 | 101,020 | 103,623 |
+| Swordmage | 23 → 23 | 98,284 | 98,779 |
+| Warrior | 23 → 23 | 97,328 | 97,820 |
+| Furyspawn | 17 → 23 | 96,627 | 99,447 |
+| Character Sheet | 20 → 20 | 108,104 | 108,930 |
+| Entire build JS | 154 → 166 | 665,205 | 669,940 |
+
+Vesper still requests only the Swordmage owner, shared training JSX,
+Cambion, Skirmish, Air and Strike among shared game content. Sheet requests
+stay at 20 and gzip increases by 826 bytes. The build adds 12 JS files and
+4,735 gzip bytes. Keep owner-level imports. Reassess only if measurements
+show a material cost. The two Phase 6B known issues remain documented in
+the [inventory](class-inventory.md#known-issues-carried-forward-from-phase-6b).
