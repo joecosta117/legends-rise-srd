@@ -103,6 +103,10 @@ export function rules(
   function visit(node: ts.Node, cardField = false): void {
     const target = shared.get(node);
     if (target) {
+      if (ts.isNumericLiteral(target)) {
+        parts.push(target.text);
+        return;
+      }
       if (!ts.isJsxSpreadAttribute(node)) return visit(target);
       if (!ts.isObjectLiteralExpression(target))
         fail(target, "expected card fields");
@@ -242,6 +246,15 @@ export function bindFeatures(
         .flatMap((s) => [...s.declarationList.declarations])
         .find((d) => d.name.getText() === name);
       const value = declaration?.initializer;
+      // Selection metadata does not contribute to indexed prose.
+      if (
+        local &&
+        path === "./shared" &&
+        value &&
+        ts.isAsExpression(value) &&
+        ts.isObjectLiteralExpression(value.expression)
+      )
+        continue;
       // Identical rules can be embedded in more than one owner's talent.
       if (
         local &&
@@ -322,4 +335,39 @@ export function cardRules(
       actionType: literal(field(card, "actType")),
     },
   };
+}
+
+// Bind the price expressions used in both general rules and item excerpts.
+export function bindPrices(page: ts.SourceFile, prices: ts.SourceFile) {
+  const values = new Map<string, ts.Node>();
+  walk(prices, (n) => {
+    if (!ts.isVariableDeclaration(n) || !n.initializer) return;
+    const key = n.name.getText(),
+      value = n.initializer;
+    if (
+      ts.isAsExpression(value) &&
+      ts.isObjectLiteralExpression(value.expression)
+    ) {
+      for (const entry of value.expression.properties) {
+        if (!ts.isPropertyAssignment(entry)) fail(entry, "expected tier price");
+        values.set(key + "[" + entry.name.getText() + "]", entry.initializer);
+      }
+    } else values.set(key, value);
+  });
+  walk(page, (n) => {
+    if (!ts.isJsxExpression(n) || !n.expression) return;
+    if (ts.isTemplateExpression(n.expression)) {
+      let text = n.expression.head.text;
+      for (const span of n.expression.templateSpans) {
+        const price = values.get(span.expression.getText());
+        if (!price || !ts.isNumericLiteral(price))
+          fail(span, "expected numeric equipment price or tier");
+        text += price.text + span.literal.text;
+      }
+      shared.set(n, ts.factory.createStringLiteral(text));
+      return;
+    }
+    const price = values.get(n.expression.getText());
+    if (price) shared.set(n, price);
+  });
 }

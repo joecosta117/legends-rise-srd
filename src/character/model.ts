@@ -1,3 +1,9 @@
+import type {
+  NamedItemId,
+  OfficialItemId,
+  WeaponId,
+  GroupId,
+} from "./equipment";
 import type { AbilityAction, AbilityContent } from "../content/abilities";
 import type { OfficialAbilityId } from "./abilities";
 
@@ -36,16 +42,22 @@ export type FeatureSource = {
     | "Fighting Style"
     | "Magic Tradition"
     | "Rituals"
+    | "Equipment"
     | "Custom";
   name?: string;
   features?: string[];
 };
 
-export interface Item {
+// An instance may have a personal label, a base weapon and a relic enchantment.
+export type Item = {
+  weaponType?: WeaponId;
+  weaponGroup?: GroupId;
   id: string;
-  name: string;
   description?: string;
-}
+} & (
+  | { name: string; contentId?: OfficialItemId }
+  | { contentId: NamedItemId; name?: never }
+);
 // Configured Strikes supply weapon details and outcomes instead of generic damage.
 export interface Attack {
   id: string;
@@ -87,7 +99,8 @@ export interface CharacterConfig {
   abilities: LearnedAbility[];
   attacks: Attack[];
   equipment: {
-    weapons: Item[];
+    equippedIds?: string[];
+    weapons: (Item & { name: string })[];
     armor: Item[];
     items: Item[];
     alignmentCapacity: number;
@@ -100,6 +113,7 @@ export interface GameplayState {
   mana?: number;
   heroPoints: number;
   extras: Record<string, number>;
+  quantities?: Record<string, number>;
   gold: number;
   aligned: number[];
   backstory: string;

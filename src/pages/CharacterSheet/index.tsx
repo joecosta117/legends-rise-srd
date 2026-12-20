@@ -1,6 +1,7 @@
+import { itemLabel } from "../../character/equipment";
 import { Counter } from "./Counter";
 import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { use, useState, type Dispatch, type SetStateAction } from "react";
 import type {
   CharacterConfig,
   GameplayState,
@@ -184,10 +185,10 @@ function Gear({ hero, state, setState }: SheetProps) {
                 <dt>{name}</dt>
                 <dd>
                   {items
-                    .map((item) =>
-                      item.description
-                        ? item.name + " (" + item.description + ")"
-                        : item.name,
+                    .map(
+                      (item) =>
+                        (item.name ?? use(itemLabel(item))) +
+                        (item.description ? " (" + item.description + ")" : ""),
                     )
                     .join(", ")}
                 </dd>

@@ -72,26 +72,32 @@ export const vesper: Character = {
       {
         id: "strike-scimitar",
         weaponId: "scimitar",
-        properties: "Standard melee blade · 1 hand",
-        card: {
-          keywords: "Weapon, Melee",
-          target: "1 engaged creature",
-          failure: "1 physical damage",
-          success: "3 physical damage",
-          critical: "6 physical damage including the blade critical effect",
-        },
+        card: {},
       },
     ],
     equipment: {
+      equippedIds: ["scimitar", "light"],
       weapons: [
         {
           id: "scimitar",
           name: "Scimitar",
+          weaponType: "item.weapons.standard-melee",
+          weaponGroup: "item.groups.blades",
           description: "arcane weapon and implement",
         },
-        { id: "bow", name: "long ranged bow" },
+        {
+          id: "bow",
+          name: "long ranged bow",
+          weaponType: "item.weapons.long-ranged",
+          weaponGroup: "item.groups.bows",
+        },
       ],
-      armor: [{ id: "light", name: "Light armor" }],
+      armor: [
+        {
+          id: "light",
+          contentId: "item.armor.light-armor",
+        },
+      ],
       items: [
         { id: "rope", name: "Rope" },
         { id: "lantern", name: "lantern" },

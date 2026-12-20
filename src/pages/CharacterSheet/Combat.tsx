@@ -1,3 +1,4 @@
+import { loadAttacks } from "../../character/equipment";
 import { strike } from "../../content/combat/strike";
 import { rollDice, modifiers, reroll, breakdown, type Roll } from "./dice";
 import { isValidElement, use, useState, type ReactNode } from "react";
@@ -64,8 +65,9 @@ const groups = [
   { heading: "Rituals", type: "Ritual" },
 ];
 function usePowers(hero: CharacterConfig): Power[] {
+  const configured = loadAttacks(hero);
   const definitions = use(loadAbilities(hero.abilities));
-  const attacks = hero.attacks.map((attack): Power => {
+  const attacks = use(configured).map((attack): Power => {
     const weapon = hero.equipment.weapons.find(
       (item) => item.id === attack.weaponId,
     )?.name;

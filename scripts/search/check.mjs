@@ -6,6 +6,52 @@ import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
 const entries = generateIndex();
+const archetypes = entries.filter((e) => e.category === "archetype");
+const archetypeFeatures = entries.filter(
+  (e) => e.category === "archetypeFeature",
+);
+assert.equal(archetypes.length, 68);
+assert.equal(archetypeFeatures.length, 194);
+assert.equal(archetypeFeatures.filter((e) => e.actionType).length, 25);
+assert.deepEqual(
+  ["Combat Style", "Mystical", "Multiclass", undefined].map(
+    (reference) => archetypes.filter((e) => e.reference === reference).length,
+  ),
+  [12, 21, 15, 20],
+);
+for (const owner of archetypes) {
+  const heroic = owner.classification === "Heroic";
+  assert.equal(owner.level, heroic ? 5 : 8);
+  const children = archetypeFeatures.filter((e) =>
+    e.href.startsWith(owner.href + "/"),
+  );
+  if (owner.reference === "Multiclass") {
+    assert.equal(children.length, 0);
+    // Retain the original paragraph boundary, including absent spaces.
+    const space = [
+      "Bard Multiclass",
+      "Summoner Multiclass",
+      "Furyspawn Multiclass",
+    ].includes(owner.name)
+      ? " "
+      : "";
+    assert.ok(
+      owner.mechanics.startsWith(
+        owner.description + space + "You gain the following features",
+      ),
+    );
+  } else {
+    assert.deepEqual(
+      [...new Set(children.map((e) => e.level))],
+      [owner.level, owner.level + 2],
+    );
+    for (const child of children) {
+      assert.equal(child.parent, owner.name);
+      assert.equal(child.classification, owner.classification);
+      assert.equal(child.reference, owner.reference);
+    }
+  }
+}
 const ancestryTraits = entries.filter((e) => e.category === "ancestryTrait");
 assert.equal(ancestryTraits.length, 53);
 assert.equal(
@@ -422,6 +468,22 @@ function change(from, to) {
   return generateIndex((path) => readFileSync(path, "utf8").replace(from, to));
 }
 assert.throws(
+  () =>
+    change(
+      'id: "archetype.ambusher.assassinate"',
+      'id: "archetype.archer.assassinate"',
+    ),
+  /invalid or duplicate archetype feature ID/,
+);
+assert.throws(
+  () =>
+    change(
+      'id: "archetype.ambusher.assassinate"',
+      'id: "archetype.ambusher.dread-lurker"',
+    ),
+  /invalid or duplicate archetype feature ID/,
+);
+assert.throws(
   () => change('anchor: "cambion"', 'anchor: "beastkin"'),
   /duplicate ID/,
 );
@@ -448,11 +510,7 @@ assert.throws(
 );
 
 assert.throws(
-  () =>
-    change(
-      '<EquipmentRow name="Heavy Melee">',
-      '<EquipmentRow name="Standard Melee">',
-    ),
+  () => change('name: "Heavy Melee"', 'name: "Standard Melee"'),
   /duplicate ID/,
 );
 assert.throws(
@@ -541,10 +599,24 @@ const features = generateIndex((path) => {
       "You can breathe underwater and gain a swim speed of 1.",
       "choiceprobe",
     )
+    .replace("Your surprise attack leaves", "ambushprobe")
+    .replace("You gain the arcanist’s countermagic", "multiclassprobe")
+    .replace("You have saved the land", "legendprobe")
+    .replace("Your hit points increase by +10. You learn", "championprobe")
+    .replace("and you immediately learn", "sharedmagicprobe")
     .replace("but you can't spend gold", "downtimeprobe")
     .replace("you can learn a", "learnerprobe")
     .replace("You are an expert in navigating", "natureprobe")
     .replace("You see challenges as puzzles", "arcaneprobe")
+    .replace("damagePerTier: 1,", "damagePerTier: 72,")
+    .replace("mundaneGold = 1;", "mundaneGold = 47;")
+    .replace("1: 5, 2: 15", "1: 83, 2: 15")
+    .replace("shield shatters to pieces", "shieldprobe")
+    .replace("warm red liquid", "potionprobe")
+    .replace(
+      "damage equal to your tier. On a critical successful",
+      "energyprobe",
+    )
     .replace("weapon damage per your tier", "strikemarker")
     .replace("You reposition yourself", "movemarker")
     .replace("You sacrifice your life", "deathmarker")
@@ -566,6 +638,23 @@ const features = generateIndex((path) => {
     .replace("You trace the outline of a rune", "runeprobe")
     .replace("Target takes arcane damage", "reactionmarker");
 });
+for (const [href, marker] of [
+  ["/heroic-archetypes#ambusher/assassinate-5th-level-feature", "ambushprobe"],
+  ["/heroic-archetypes#arcanist-multiclass", "multiclassprobe"],
+  ["/legendary-archetypes#legendary-hero", "legendprobe"],
+  ["/legendary-archetypes#legendary-hero/magic-hero", "championprobe"],
+  [
+    "/heroic-archetypes#chronomancer/time-magic-5th-level-feature",
+    "sharedmagicprobe",
+  ],
+  ["/heroic-archetypes#bard-multiclass", "sharedmagicprobe"],
+]) {
+  const entry = features.find((e) => e.href === href);
+  assert.ok(
+    entry?.description.includes(marker) || entry?.mechanics.includes(marker),
+    href,
+  );
+}
 for (const [href, marker] of [
   ["bard#reference/performance-of-dread", "performprobe"],
   ["summoner#details/elementals/elemental-burst", "elementalprobe"],
@@ -606,6 +695,16 @@ for (const [href, marker] of [
   ["/ancestries#beastkin", "choiceprobe"],
   ["/ancestries#beastkin/animal-characteristics", "choiceprobe"],
   ["/ancestries#beastkin/aquatic", "choiceprobe"],
+  ["/weapons#item/blades", "+72 damage per your tier"],
+  ["/weapons#item/standard-melee", "47 gold"],
+  ["/armor#item/shield", "47 gold"],
+  ["/relics#rules/buying-and-selling-relics", "83 gold"],
+  ["/relics#armor/sacrificial-shield", "83 gold"],
+  ["/relics#armor/sacrificial-shield", "shieldprobe"],
+  ["/relics#armor/sacrificial-shield/sacrifice-shield", "shieldprobe"],
+  ["/relics#weapons/greater-energy-weapon", "energyprobe"],
+  ["/relics#weapons/superior-energy-weapon", "energyprobe"],
+  ["/consumables#tier-1/potion-of-healing", "potionprobe"],
   ["/combat-abilities#strike", "strikemarker"],
   ["/rules/combat#rules/death/sacrifice", "deathmarker"],
   ["/fighting-styles#skirmish/double-charge", "techniquemarker"],

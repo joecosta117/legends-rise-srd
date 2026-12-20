@@ -1,3 +1,4 @@
+import { loadItemAbility, type ItemAbilityId } from "./equipment";
 import { ClassFeatureBody } from "../components/ClassHeader/ClassFeatureBody";
 import type {
   ClassFeature,
@@ -156,6 +157,170 @@ const sources = {
     classFeatures((await import("../content/classes/swordmage")).swordmage),
   "class.warrior": async () =>
     classFeatures((await import("../content/classes/warrior")).warrior),
+  "archetype.ambusher": async () =>
+    (await import("../content/archetypes/ambusher")).ambusher.features,
+  "archetype.arcanist-multiclass": async () =>
+    (await import("../content/archetypes/arcanist-multiclass"))
+      .arcanistMulticlass.features,
+  "archetype.archer": async () =>
+    (await import("../content/archetypes/archer")).archer.features,
+  "archetype.bard-multiclass": async () =>
+    (await import("../content/archetypes/bard-multiclass")).bardMulticlass
+      .features,
+  "archetype.brawler": async () =>
+    (await import("../content/archetypes/brawler")).brawler.features,
+  "archetype.chronomancer": async () =>
+    (await import("../content/archetypes/chronomancer")).chronomancer.features,
+  "archetype.cleric-multiclass": async () =>
+    (await import("../content/archetypes/cleric-multiclass")).clericMulticlass
+      .features,
+  "archetype.combat-medic": async () =>
+    (await import("../content/archetypes/combat-medic")).combatMedic.features,
+  "archetype.commander-multiclass": async () =>
+    (await import("../content/archetypes/commander-multiclass"))
+      .commanderMulticlass.features,
+  "archetype.cryomancer": async () =>
+    (await import("../content/archetypes/cryomancer")).cryomancer.features,
+  "archetype.demonologist": async () =>
+    (await import("../content/archetypes/demonologist")).demonologist.features,
+  "archetype.draconic-scion": async () =>
+    (await import("../content/archetypes/draconic-scion")).draconicScion
+      .features,
+  "archetype.dreadnought": async () =>
+    (await import("../content/archetypes/dreadnought")).dreadnought.features,
+  "archetype.druid-multiclass": async () =>
+    (await import("../content/archetypes/druid-multiclass")).druidMulticlass
+      .features,
+  "archetype.dual-wielder": async () =>
+    (await import("../content/archetypes/dual-wielder")).dualWielder.features,
+  "archetype.duelist": async () =>
+    (await import("../content/archetypes/duelist")).duelist.features,
+  "archetype.enchanter": async () =>
+    (await import("../content/archetypes/enchanter")).enchanter.features,
+  "archetype.geomancer": async () =>
+    (await import("../content/archetypes/geomancer")).geomancer.features,
+  "archetype.graviturgist": async () =>
+    (await import("../content/archetypes/graviturgist")).graviturgist.features,
+  "archetype.hydromancer": async () =>
+    (await import("../content/archetypes/hydromancer")).hydromancer.features,
+  "archetype.illusionist": async () =>
+    (await import("../content/archetypes/illusionist")).illusionist.features,
+  "archetype.jumper": async () =>
+    (await import("../content/archetypes/jumper")).jumper.features,
+  "archetype.knave": async () =>
+    (await import("../content/archetypes/knave")).knave.features,
+  "archetype.lifeweaver": async () =>
+    (await import("../content/archetypes/lifeweaver")).lifeweaver.features,
+  "archetype.magesmith-multiclass": async () =>
+    (await import("../content/archetypes/magesmith-multiclass"))
+      .magesmithMulticlass.features,
+  "archetype.mage-knight": async () =>
+    (await import("../content/archetypes/mage-knight")).mageKnight.features,
+  "archetype.necromancer": async () =>
+    (await import("../content/archetypes/necromancer")).necromancer.features,
+  "archetype.occultist-multiclass": async () =>
+    (await import("../content/archetypes/occultist-multiclass"))
+      .occultistMulticlass.features,
+  "archetype.paladin-multiclass": async () =>
+    (await import("../content/archetypes/paladin-multiclass")).paladinMulticlass
+      .features,
+  "archetype.poisoner": async () =>
+    (await import("../content/archetypes/poisoner")).poisoner.features,
+  "archetype.protector": async () =>
+    (await import("../content/archetypes/protector")).protector.features,
+  "archetype.psychic": async () =>
+    (await import("../content/archetypes/psychic")).psychic.features,
+  "archetype.pyromancer": async () =>
+    (await import("../content/archetypes/pyromancer")).pyromancer.features,
+  "archetype.ranger-multiclass": async () =>
+    (await import("../content/archetypes/ranger-multiclass")).rangerMulticlass
+      .features,
+  "archetype.rogue-multiclass": async () =>
+    (await import("../content/archetypes/rogue-multiclass")).rogueMulticlass
+      .features,
+  "archetype.seeker-multiclass": async () =>
+    (await import("../content/archetypes/seeker-multiclass")).seekerMulticlass
+      .features,
+  "archetype.seraph": async () =>
+    (await import("../content/archetypes/seraph")).seraph.features,
+  "archetype.shadowmancer": async () =>
+    (await import("../content/archetypes/shadowmancer")).shadowmancer.features,
+  "archetype.skirmisher": async () =>
+    (await import("../content/archetypes/skirmisher")).skirmisher.features,
+  "archetype.solarian": async () =>
+    (await import("../content/archetypes/solarian")).solarian.features,
+  "archetype.stormancer": async () =>
+    (await import("../content/archetypes/stormancer")).stormancer.features,
+  "archetype.summoner-multiclass": async () =>
+    (await import("../content/archetypes/summoner-multiclass"))
+      .summonerMulticlass.features,
+  "archetype.swordmage-multiclass": async () =>
+    (await import("../content/archetypes/swordmage-multiclass"))
+      .swordmageMulticlass.features,
+  "archetype.thrower": async () =>
+    (await import("../content/archetypes/thrower")).thrower.features,
+  "archetype.furyspawn-multiclass": async () =>
+    (await import("../content/archetypes/furyspawn-multiclass"))
+      .furyspawnMulticlass.features,
+  "archetype.warder": async () =>
+    (await import("../content/archetypes/warder")).warder.features,
+  "archetype.warrior-multiclass": async () =>
+    (await import("../content/archetypes/warrior-multiclass")).warriorMulticlass
+      .features,
+  "archetype.wrecker": async () =>
+    (await import("../content/archetypes/wrecker")).wrecker.features,
+  "archetype.archangel": async () =>
+    (await import("../content/archetypes/archangel")).archangel.features,
+  "archetype.archmage": async () =>
+    (await import("../content/archetypes/archmage")).archmage.features,
+  "archetype.avatar-of-war": async () =>
+    (await import("../content/archetypes/avatar-of-war")).avatarOfWar.features,
+  "archetype.demigod": async () =>
+    (await import("../content/archetypes/demigod")).demigod.features,
+  "archetype.demon-lord": async () =>
+    (await import("../content/archetypes/demon-lord")).demonLord.features,
+  "archetype.dragon-ascendant": async () =>
+    (await import("../content/archetypes/dragon-ascendant")).dragonAscendant
+      .features,
+  "archetype.emergent-primordial": async () =>
+    (await import("../content/archetypes/emergent-primordial"))
+      .emergentPrimordial.features,
+  "archetype.eternal-trickster": async () =>
+    (await import("../content/archetypes/eternal-trickster")).eternalTrickster
+      .features,
+  "archetype.faerie-lord": async () =>
+    (await import("../content/archetypes/faerie-lord")).faerieLord.features,
+  "archetype.forged-eternal": async () =>
+    (await import("../content/archetypes/forged-eternal")).forgedEternal
+      .features,
+  "archetype.godslayer": async () =>
+    (await import("../content/archetypes/godslayer")).godslayer.features,
+  "archetype.infinite-wanderer": async () =>
+    (await import("../content/archetypes/infinite-wanderer")).infiniteWanderer
+      .features,
+  "archetype.legendary-hero": async () => {
+    const { legendaryHero } = await import(
+      "../content/archetypes/legendary-hero"
+    );
+    return [...legendaryHero.features, ...legendaryHero.features[0].choices];
+  },
+  "archetype.legendary-sovereign": async () =>
+    (await import("../content/archetypes/legendary-sovereign"))
+      .legendarySovereign.features,
+  "archetype.lich": async () =>
+    (await import("../content/archetypes/lich")).lich.features,
+  "archetype.nameless-one": async () =>
+    (await import("../content/archetypes/nameless-one")).namelessOne.features,
+  "archetype.primal-aspect": async () =>
+    (await import("../content/archetypes/primal-aspect")).primalAspect.features,
+  "archetype.saint": async () =>
+    (await import("../content/archetypes/saint")).saint.features,
+  "archetype.timeless-oracle": async () =>
+    (await import("../content/archetypes/timeless-oracle")).timelessOracle
+      .features,
+  "archetype.warden-of-the-veil": async () =>
+    (await import("../content/archetypes/warden-of-the-veil")).wardenOfTheVeil
+      .features,
   ritual: async () => (await import("../content/spells/rituals")).rituals,
   "spell.air": async () => (await import("../content/spells/air")).airSpells,
   "spell.arcane": async () =>
@@ -195,9 +360,9 @@ const sources = {
   "spell.water": async () =>
     (await import("../content/spells/water")).waterSpells,
 };
-export type OfficialAbilityId = Awaited<
-  ReturnType<(typeof sources)[keyof typeof sources]>
->[number]["id"];
+export type OfficialAbilityId =
+  | ItemAbilityId
+  | Awaited<ReturnType<(typeof sources)[keyof typeof sources]>>[number]["id"];
 
 export type SheetAbility = Omit<AbilityDefinition, "body"> & {
   body: string | AbilityContent | React.ReactElement;
@@ -232,6 +397,8 @@ function present(
       body,
     };
   }
+  if (feature.id.startsWith("archetype."))
+    return { name: feature.name, body: feature.body };
   if (/^(class|subclass)\./.test(feature.id) && !feature.grant)
     return {
       name: feature.name,
@@ -261,6 +428,8 @@ function present(
 
 async function resolve(entry: LearnedAbility): Promise<SheetAbility> {
   if ("custom" in entry) return entry.custom;
+  if (entry.contentId.startsWith("item."))
+    return present(await loadItemAbility(entry.contentId));
   const [kind, owner] = entry.contentId.split(".");
   const prefix =
     kind === "subclass"

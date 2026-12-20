@@ -48,6 +48,7 @@ export function generateIndex(read = ts.sys.readFile) {
     if (
       path.startsWith("src/pages/") ||
       path === "src/content/ancestries/index.ts" ||
+      path.startsWith("src/content/archetypes/") ||
       path.startsWith("src/content/classes/") ||
       path.startsWith("src/content/themes/")
     )

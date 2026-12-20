@@ -1,5 +1,6 @@
-import type { ComponentProps } from "react";
-import { contentId } from "../../utils/contentId";
+import { Fragment } from "react";
+import { mountCosts } from "../../content/equipment/mountCosts";
+import { mounts } from "../../content/equipment/mounts";
 import { EquipmentRow } from "../../components/EquipmentHeader/EquipmentRow";
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import ScrollableTable from "../../components/ScrollableTable";
@@ -8,10 +9,6 @@ import Monster from "../../components/Monster";
 import EquipmentHeader from "../../components/EquipmentHeader";
 import { Link, useNavigate } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
-
-function Mount(props: ComponentProps<typeof Monster>) {
-  return <Monster {...props} id={contentId("mount", props.name)} />;
-}
 
 function Mounts() {
   useCollectionTarget();
@@ -44,30 +41,16 @@ function Mounts() {
             </tr>
           </thead>
           <tbody>
-            <EquipmentRow name="Barding">
-              <td>Special</td>
-              <td>1</td>
-            </EquipmentRow>
-            <EquipmentRow name="Tier 1 Mount">
-              <td>2</td>
-              <td>1</td>
-            </EquipmentRow>
-            <EquipmentRow name="Tier 2 Mount">
-              <td>6</td>
-              <td>2</td>
-            </EquipmentRow>
-            <EquipmentRow name="Tier 3 Mount">
-              <td>12</td>
-              <td>3</td>
-            </EquipmentRow>
+            {mountCosts.map((item) => (
+              <EquipmentRow key={item.id} name={item.name}>
+                <td>{item.gold}</td>
+                <td>{item.tier}</td>
+              </EquipmentRow>
+            ))}
           </tbody>
         </ScrollableTable>
         <h2>Mount Barding</h2>
-        <p>
-          Armor can help save a mount’s life. Worn barding increases the mount’s
-          Guard by +1. Barding costs more depending on the size of the mount: 1
-          for medium or smaller, 2 for large, 4 for huge, and 8 for colossal.
-        </p>
+        {mountCosts[0].description}
         <h2 id="rules/mount-rules">Mount Rules</h2>
         <p>
           Mounts can be anything such as giant lizards, elemental drakes,
@@ -87,7 +70,11 @@ function Mounts() {
           basicMelee="2 physical per T"
           summons
         />
-        <h3 id="rules/mount-traits" className="header" style={{ marginTop: "25px" }}>
+        <h3
+          id="rules/mount-traits"
+          className="header"
+          style={{ marginTop: "25px" }}
+        >
           Mount Traits
         </h3>
         <p>Mounts get a number of mount traits equal to their tier.</p>
@@ -172,100 +159,12 @@ function Mounts() {
         </ul>
         <h3 className="header">Mount Examples</h3>
         <p>Here are some examples of mounts:</p>
-        <Mount
-          name="Warhorse (Tier 1 Mount)"
-          type="Large Animal"
-          mount
-          hp="5"
-          evn="12"
-          mgt="14"
-          res="10"
-          pb="2"
-          basicMelee="2 physical"
-          actions={[
-            {
-              // basic: true,
-              name: "Slam",
-              keywords: "melee, weapon",
-              target: (
-                <span>
-                  1{" "}
-                  <Link className="internal-link" to="/rules/combat#engaged">
-                    engaged
-                  </Link>{" "}
-                  creature
-                </span>
-              ),
-              defense: "Guard",
-              damage: "2 physical damage",
-              success: (
-                <span>
-                  <Link className="internal-link" to="/conditions#prone">
-                    prone
-                  </Link>
-                </span>
-              ),
-            },
-          ]}
-        />
-        <div style={{ paddingTop: "25px" }}></div>
-
-        <Mount
-          name="Giant Eagle (Tier 2 Mount)"
-          mount
-          type="Large Animal"
-          hp="10"
-          evn="14"
-          mgt="16"
-          res="12"
-          pb="4"
-          speeds="fly 1"
-          basicMelee="4 physical"
-          actions={[
-            {
-              // basic: true,
-              name: "Slam",
-              keywords: "melee, weapon",
-              target: (
-                <span>
-                  1{" "}
-                  <Link className="internal-link" to="/rules/combat#engaged">
-                    engaged
-                  </Link>{" "}
-                  creature
-                </span>
-              ),
-              defense: "Guard",
-              damage: "4 physical damage",
-              success: "seized (overcome ends)",
-            },
-          ]}
-        />
-        <div style={{ paddingTop: "25px" }}></div>
-
-        <Mount
-          name="Riding Dragon (Tier 3 Mount)"
-          type="Large Dragon"
-          mount
-          hp="15"
-          evn="16"
-          mgt="18"
-          res="14"
-          pb="6"
-          resistances="fire"
-          speeds="fly 1"
-          basicMelee="6 physical"
-          actions={[
-            {
-              // basic: false,
-              name: "Fire Spit",
-              keywords: "ranged",
-              target: "1 creature within 3 zones",
-              defense: "Guard",
-              damage: "6 fire damage",
-            },
-          ]}
-        />
+        {mounts.map(({ id, creature }, index) => (
+          <Fragment key={id}>
+            {index > 0 && <div style={{ paddingTop: "25px" }} />}
+            {creature}
+          </Fragment>
+        ))}
       </div>
     </div>
   );

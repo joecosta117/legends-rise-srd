@@ -29,6 +29,86 @@ The adapters recognize specific structures. A new file, component wrapper,
 spread, computed label or mapped JSX expression may require adapter support.
 Check `syntax.ts` before relying on a new pattern. Keep prose in the page.
 
+## Shared equipment
+
+The [equipment modules](../../src/content/equipment/) export ordered arrays.
+Use the filename as the export name, a permanent `item.<source>.<slug>` ID
+with the lowercased source and a literal name. Use `as const satisfies` with
+the corresponding readonly array type from `types.ts`. Register a new source
+in [equipment.ts](../../src/character/equipment.ts), the search adapter
+and the character inventory test. No registration is needed per item.
+The book derives fragments from public names, mount labels and tab labels.
+Check those separately from the permanent ID.
+
+- Keep numeric damage, hands, prices and tiers numeric wherever applicable.
+  Retain the em dash, special prices and variable service text. Keep the
+  weapon examples in display order for search aliases. The blade bonus
+  supplies the book, search and configured Strike. Use rich JSX for linked
+  critical effects. Keep the engaged link on the page.
+- Keep default prices in `prices.ts`. Use the existing price templates for
+  mundane introductions and literal tier subscripts for magic price lists.
+  The search reader binds those expressions before indexing rules. Check both
+  the general excerpt and individual item results after editing prices.
+- Keep the three example mounts in `mounts.tsx` with the published tier in
+  the full name. Preserve the Mount wrapper, actions and props. Their costs
+  come from the matching tier in `mountCosts.tsx`. Barding has special prose.
+- Order consumables and each relic category by tier. Keep consumable strings
+  as strings so InfoAccordion supplies the original paragraph. Keep relic
+  flavor paragraphs in `description`, effects and restrictions in `body`,
+  and named cards in `ability` with the owner ID plus a final slug. A shared
+  effect can use a local JSX constant as in `relicWeapons.tsx`. Preserve card
+  field order. Search includes the card in its parent and adds a nested
+  result only for a different name. Revealing Dust has one public result.
+- Use `grants` for fixed references such as Dimensional Step. Retain the
+  conditions and exceptions on the item. Never infer a specific spell from
+  a tradition or scroll tier. Character equipment sources use the owned
+  instance ID as the source ID for explicitly selected powers. Keep a separate
+  learned ID for each use pool. See the [handoff](../../docs/shared-content-handoff.md#phase-8-equipment-and-magic-items)
+  for the sheet configuration and checks.
+
+## Shared archetypes
+
+Use [heroic.ts](../../src/content/archetypes/heroic.ts) and
+[legendary.ts](../../src/content/archetypes/legendary.ts) in publication
+order. Each imports a named owner from its own TSX module. Keep the
+classification, selection level, heroic category, title and permanent
+`archetype.<owner>` ID on the literal. Use `as const satisfies HeroicArchetype`
+or `LegendaryArchetype`. Register one dynamic owner import in
+`src/character/abilities.tsx`. Never import the collection there.
+
+- Follow [Ambusher](../../src/content/archetypes/ambusher.tsx) for a combat
+  style, named text features and a card. Keep the numeric hit point gain in
+  sync with the shared paragraph. Preserve the description and shared JSX
+  fragments, including whitespace. Put block JSX in `body` and keep card
+  properties in reading order. Preserve `requirement` for activation.
+  `ArchetypeBody` supplies the original level heading above each feature.
+  The heading and card share one public destination. Search indexes the card
+  name in mechanics as well as the action type and description.
+- Follow [Chronomancer](../../src/content/archetypes/chronomancer.tsx) for
+  magic. Use `withoutMana` only for the conditional mana totals and extra
+  spells. The initial tradition and its spell are separate. Keep alternative
+  class talent picks explicit. Reference existing powers by ID and preserve
+  conditions and modifications in the published body. A free use of an
+  existing ability does not change its official action type.
+- [Summoner Multiclass](../../src/content/archetypes/summoner-multiclass.tsx)
+  illustrates the two level lists. Each is a resolvable text feature.
+  Keep the entire list in its original order. Both lists contribute to the
+  single owner search result. Preserve the paragraph boundaries at the
+  description and fifth-level introduction, including the original missing
+  spaces. Check serialized parity after formatting. Reference the second
+  class, applicable magic list and individual granted features by ID.
+  Preserve exceptions to class progression. Do not infer unlisted features.
+- [Legendary Hero](../../src/content/archetypes/legendary-hero.tsx) places
+  two mutually exclusive choices on Legendary Champion. Keep their hit
+  points and benefits on the choices. Register both choices individually.
+  Their public fragments use their names directly under the owner, without
+  the level suffix or intermediate parent. Save selections on the character.
+- The adapters in `extract.ts`, `syntax.ts` and `options.ts` read the two
+  arrays, owner fields and imported shared JSX. Use direct named imports.
+  The nine general rules destinations remain in the pages. Run both
+  permanent suites, check the full serialization and test a live edit
+  across the book, resolver and search before accepting new entry shapes.
+
 ## Shared classes
 
 Follow [Warrior](../../src/content/classes/warrior.tsx),
@@ -126,7 +206,7 @@ Basic abilities use `combat.<entry>` and a separate literal anchor. Keep
 named imports from the defining modules in CombatActs and place each in
 `actionsContent` or `maneuversContent`. The resolver loads the exports of
 `combat/basic.tsx`, which also re-exports Strike. Edit Strike only in
-`combat/strike.tsx`. Configured sheet attacks supply their own outcomes.
+`combat/strike.tsx`. The equipment resolver supplies Vesper's configured blade outcomes.
 For death actions, keep the existing CombatRules list IDs and bind the
 name and body directly to the text features in `combat/death.tsx`.
 

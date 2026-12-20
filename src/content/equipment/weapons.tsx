@@ -1,0 +1,51 @@
+import type { Weapon } from "./types";
+export const weapons = [
+  {
+    id: "item.weapons.natural-melee",
+    name: "Natural Melee",
+    damage: 2,
+    range: "engaged",
+    hands: "—",
+    examples: "Claw, Kick, Punch, Headbutt",
+  },
+  {
+    id: "item.weapons.standard-melee",
+    name: "Standard Melee",
+    damage: 3,
+    range: "engaged",
+    hands: 1,
+    examples: "Battleaxe, Hammer, Flail, Scimitar, Staff, Sword",
+  },
+  {
+    id: "item.weapons.heavy-melee",
+    name: "Heavy Melee",
+    damage: 4,
+    range: "engaged",
+    hands: 2,
+    examples: "Greatsword, Spear, Maul, Greataxe",
+  },
+  {
+    id: "item.weapons.thrown-ranged",
+    name: "Thrown Ranged",
+    damage: 2,
+    range: "engaged or 1 zone",
+    hands: 1,
+    examples: "Dagger, Handaxe, Javelin, Shuriken",
+  },
+  {
+    id: "item.weapons.short-ranged",
+    name: "Short Ranged",
+    damage: 2,
+    range: "2 zones",
+    hands: 1,
+    examples: "Hand crossbow, Pistol, Sling",
+  },
+  {
+    id: "item.weapons.long-ranged",
+    name: "Long Ranged",
+    damage: 3,
+    range: "4 zones",
+    hands: 2,
+    examples: "Bow, Crossbow, Gun",
+  },
+] as const satisfies readonly Weapon[];

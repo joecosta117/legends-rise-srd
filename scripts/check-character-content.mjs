@@ -640,9 +640,351 @@ try {
     benefits.length,
     "grants resolved",
   );
+  const { heroicArchetypes } = await server.ssrLoadModule(
+    "/src/content/archetypes/heroic.ts",
+  );
+  const { legendaryArchetypes } = await server.ssrLoadModule(
+    "/src/content/archetypes/legendary.ts",
+  );
+  // Owners identify selections. Only their features and named choices resolve.
+  const owners = [...heroicArchetypes, ...legendaryArchetypes];
+  const records = [];
+  const references = new Set();
+  const training = { choose: 1, from: ["style", "technique"] };
+  const expectedClasses = {
+    arcanist: ["high-magic", "countermagic"],
+    bard: [
+      "bardic-performance performance-of-courage",
+      "expanded-performances",
+    ],
+    cleric: ["prayer-of-healing", "opening-prayer"],
+    commander: [
+      "commanding-attack inspiring-attack tactical-assistance quick-aid",
+      "strategic-start",
+    ],
+    druid: ["shape-terrain", "natures-ally"],
+    magesmith: ["arcane-upgrades", "expert-relic-user"],
+    // The published Disrupting Curse has no matching class record.
+    occultist: ["hex", ""],
+    paladin: [
+      "protective-smite divine-smite restorative-touch",
+      "blessed-aura",
+    ],
+    ranger: [
+      "studied-attack mark-prey monster-bestiary",
+      "favored-environment",
+    ],
+    rogue: ["cloak-and-dagger cunning-strike cheap-shot", "slippery"],
+    seeker: ["spirit-strike shatter-essence mystic-deflection", "seeker-speed"],
+    summoner: ["conjure-minions conjure-summons", "summons-enhancement"],
+    swordmage: ["enspell-weapon arcane-weapon", "dimensional-enspell"],
+    furyspawn: [
+      "reckless-attack monstrous-form fury",
+      "monstrous-regeneration",
+    ],
+    warrior: [
+      "precision-attack comeback-attack interrupt-attack",
+      "indomitable",
+    ],
+  };
+  const ownerSlugs = owners.map((o) => o.id.slice("archetype.".length));
+  assert.equal(heroicArchetypes.length, 48);
+  assert.equal(legendaryArchetypes.length, 20);
+  assert.deepEqual(
+    ownerSlugs,
+    "ambusher arcanist-multiclass archer bard-multiclass brawler chronomancer cleric-multiclass combat-medic commander-multiclass cryomancer demonologist draconic-scion dreadnought druid-multiclass dual-wielder duelist enchanter geomancer graviturgist hydromancer illusionist jumper knave lifeweaver magesmith-multiclass mage-knight necromancer occultist-multiclass paladin-multiclass poisoner protector psychic pyromancer ranger-multiclass rogue-multiclass seeker-multiclass seraph shadowmancer skirmisher solarian stormancer summoner-multiclass swordmage-multiclass thrower furyspawn-multiclass warder warrior-multiclass wrecker archangel archmage avatar-of-war demigod demon-lord dragon-ascendant emergent-primordial eternal-trickster faerie-lord forged-eternal godslayer infinite-wanderer legendary-hero legendary-sovereign lich nameless-one primal-aspect saint timeless-oracle warden-of-the-veil".split(
+      " ",
+    ),
+  );
+  for (const owner of owners) {
+    unique(owner.id);
+    const heroic = heroicArchetypes.includes(owner);
+    assert.equal(owner.classification, heroic ? "Heroic" : "Legendary");
+    assert.equal(owner.level, heroic ? 5 : 8);
+    const first = owner.features[0];
+    const levels = owner.features.map((f) => f.level);
+    if (!heroic) {
+      assert.equal(owner.category, undefined);
+      assert.deepEqual(
+        levels,
+        owner.id === "archetype.godslayer" ? [8, 8, 8, 10, 10] : [8, 8, 10, 10],
+      );
+    } else if (owner.category === "Multiclass") {
+      assert.deepEqual(levels, [5, 7]);
+      assert.ok(ids.has(owner.secondClass));
+      const slug = owner.secondClass.slice(6);
+      assert.equal(owner.id, "archetype." + slug + "-multiclass");
+      assert.deepEqual(
+        owner.features.map((f) =>
+          (f.classGrants ?? [])
+            .map((id) => {
+              assert.ok(id.startsWith(owner.secondClass + "."));
+              return id.split(".").at(-1);
+            })
+            .join(" "),
+        ),
+        expectedClasses[slug],
+      );
+      if (slug === "summoner") assert.equal(first.subclassFeatureLevel, 1);
+      if (slug === "ranger")
+        assert.deepEqual(first.excludedBestiaryLevels, [5, 8]);
+      if (slug === "magesmith")
+        assert.deepEqual(first.upgrades, { initial: 2, perClassTalent: 2 });
+      if (slug === "bard") assert.equal(first.learnPerformances, 0);
+    } else if (owner.category === "Combat Style") {
+      assert.deepEqual(levels, [5, 5, 5, 7]);
+      assert.ok(ids.has(first.style));
+      assert.deepEqual(first.ifStyleKnown, training);
+      assert.deepEqual(first.insteadOfClassTalent, training);
+    } else {
+      assert.equal(owner.category, "Mystical");
+      assert.deepEqual(levels, [5, 5, 7]);
+    }
+    if (owner.id === "archetype.legendary-hero") {
+      assert.equal(owner.hitPoints, undefined);
+      assert.equal(first.choose, 1);
+      assert.deepEqual(
+        first.choices.map((c) => [c.name, c.level, c.hitPoints]),
+        [
+          ["Magic Hero", 8, 10],
+          ["Martial Hero", 8, 14],
+        ],
+      );
+      assert.deepEqual(owner.features[2].talents, { class: 1, theme: 1 });
+    } else {
+      assert.ok([10, 12, 14].includes(owner.hitPoints));
+      assert.ok(
+        JSON.stringify(owner.introduction ?? first.body, (k, v) =>
+          k.startsWith("_") ? undefined : v,
+        ).includes("Your hit points increase by +" + owner.hitPoints),
+      );
+    }
+    for (const feature of owner.features.flatMap((f) => [
+      f,
+      ...(f.choices ?? []),
+    ])) {
+      unique(feature.id);
+      assert.equal(feature.id.slice(0, feature.id.lastIndexOf(".")), owner.id);
+      records.push(feature);
+      const magic = feature.magic;
+      if (magic) {
+        assert.equal(magic.startingTraditions, 1);
+        assert.equal(magic.startingSpellsFromTradition, 1);
+        assert.deepEqual(
+          magic.withoutMana,
+          heroic
+            ? { mana: { 5: 3, 8: 5 }, spellTiers: { 5: [1], 9: [3] } }
+            : { mana: { 8: 5 }, spellTiers: { 8: [1, 2] } },
+        );
+        assert.deepEqual(feature.insteadOfClassTalent, {
+          spellOrTradition: true,
+        });
+        for (const tradition of magic.traditions ??
+          [magic.fixedTradition].filter(Boolean))
+          assert.ok(
+            library.some((s) => s.id.startsWith("spell." + tradition + ".")),
+          );
+      }
+      if (feature.training) assert.deepEqual(feature.training, training);
+      if (feature.ifTechniqueKnown)
+        assert.ok(ids.has(feature.ifTechniqueKnown.style));
+      for (const ref of [
+        ...(feature.classGrants ?? []),
+        ...(feature.spellGrants ?? []).map((g) => g.contentId),
+        ...(feature.freeActions ?? []),
+        feature.ritualGrant,
+        feature.techniqueGrant,
+        feature.ifTechniqueKnown?.contentId,
+        magic?.traditionsFrom,
+      ]) {
+        if (ref) references.add(ref);
+      }
+    }
+  }
+  const grantIds = records.flatMap((f) =>
+    [
+      ...(f.spellGrants ?? []).map((g) => g.contentId),
+      f.ritualGrant,
+      f.techniqueGrant,
+    ].filter(Boolean),
+  );
+  assert.deepEqual(grantIds, [
+    "spell.time.chronal-adjustment",
+    "technique.medic.doctors-visit",
+    "ritual.wish",
+    "spell.unholy.summon-fiend",
+    "spell.arcane.dragon-transformation",
+    "ritual.dimensional-travel",
+    "ritual.realm-shift",
+    "spell.eldritch.twist-reality",
+    "spell.holy.banish",
+  ]);
+  assert.equal(references.size, 66);
+  assert.equal(records.length, 224);
+  assert.equal(records.filter((f) => f.card).length, 25);
+  assert.equal(records.filter((f) => f.magic).length, 35);
+  const learned = records.map((f) => ({
+    id: "test-" + f.id,
+    contentId: f.id,
+    sourceId: f.id.slice(0, f.id.lastIndexOf(".")),
+  }));
+  const powers = loadAbilities(learned);
+  assert.equal(loadAbilities(learned), powers);
+  const archetypePowers = await powers;
+  assert.equal(archetypePowers.length, records.length);
+  archetypePowers.forEach((power, i) => {
+    const feature = records[i];
+    if (feature.card) {
+      const { name, actType, ...body } = feature.card;
+      assert.equal(power.name, name);
+      assert.equal(power.type, actType === "Free" ? "Free Action" : actType);
+      assert.equal(power.encounter, body.frequency === "Encounter");
+      assert.deepEqual(power.body, body);
+    } else {
+      assert.equal(power.name, feature.name);
+      assert.equal(power.body, feature.body);
+      assert.equal(power.type, undefined);
+    }
+  });
+  await loadAbilities(
+    Array.from(references, (contentId) => ({
+      id: "reference-" + contentId,
+      sourceId: "archetype",
+      contentId,
+    })),
+  );
+  console.log(
+    owners.length,
+    "archetypes,",
+    records.length,
+    "features and",
+    references.size,
+    "distinct external references resolved",
+  );
+  const { loadEquipment, loadAttacks, itemLabel } = await server.ssrLoadModule(
+    "/src/character/equipment.ts",
+  );
+  const {
+    vesper: { config: hero },
+  } = await server.ssrLoadModule("/src/character/vesper.ts");
+  const inventory = {
+    weapons: 6,
+    groups: 11,
+    armor: 4,
+    goods: 5,
+    mountCosts: 4,
+    mounts: 3,
+    consumables: 23,
+    relicArmor: 13,
+    relicWeapons: 16,
+    relicImplements: 9,
+    relicOther: 27,
+  };
+  const beforeEquipment = ids.size;
+  const itemPowers = [];
+  const itemGrants = [];
+  for (const [source, count] of Object.entries(inventory)) {
+    const rows = (
+      await server.ssrLoadModule("/src/content/equipment/" + source + ".tsx")
+    )[source];
+    assert.equal(rows.length, count);
+    let tier = 1;
+    for (const row of rows) {
+      unique(row.id);
+      assert.ok(row.id.startsWith("item." + source.toLowerCase() + "."));
+      assert.equal(await loadEquipment(row.id), row);
+      if (source.startsWith("relic") || source === "consumables") {
+        assert.ok(row.tier >= tier && row.tier <= 3);
+        tier = row.tier;
+        assert.ok(row.body || row.ability);
+      }
+      if (row.creature)
+        assert.ok(
+          row.creature.props.name.endsWith("(Tier " + row.tier + " Mount)"),
+        );
+      if (row.grants) itemGrants.push([row.id, ...row.grants]);
+      if (!row.ability) continue;
+      const { id, card } = row.ability;
+      unique(id);
+      assert.ok(id.startsWith(row.id + "."));
+      itemPowers.push({ id: "test-" + id, sourceId: row.id, contentId: id });
+      const [power] = await loadAbilities([itemPowers.at(-1)]);
+      const { name, actType, ...body } = card;
+      assert.equal(power.name, name);
+      assert.equal(power.type, actType === "Free" ? "Free Action" : actType);
+      assert.equal(power.encounter, body.frequency === "Encounter");
+      assert.deepEqual(power.body, body);
+    }
+  }
+  assert.equal(itemPowers.length, 15);
+  assert.deepEqual(itemGrants, [
+    [
+      "item.relicother.dimensional-boots",
+      "spell.teleportation.dimensional-step",
+    ],
+  ]);
+  for (const [sourceId, contentId] of itemGrants)
+    await loadAbilities([{ sourceId, contentId, id: "boots" }]);
+  await assert.rejects(
+    loadEquipment("item.armor.missing"),
+    /Unknown official equipment/,
+  );
+  await assert.rejects(
+    loadAbilities([
+      { contentId: "item.relicarmor.energy-armor.sacrifice-shield" },
+    ]),
+    /Unknown official ability/,
+  );
+  const equipmentCount = ids.size - beforeEquipment;
+  assert.equal(equipmentCount, 136);
+  assert.deepEqual(hero.equipment.equippedIds, ["scimitar", "light"]);
+  assert.equal(await itemLabel(hero.equipment.armor[0]), "Light armor");
+  assert.equal(await itemLabel(hero.equipment.items[0]), "Rope");
+  for (const w of hero.equipment.weapons) {
+    assert.ok((await loadEquipment(w.weaponType)).damage);
+    assert.ok((await loadEquipment(w.weaponGroup)).examples);
+  }
+  assert.deepEqual(hero.attacks[0].card, {});
+  assert.equal(loadAttacks(hero), loadAttacks(hero));
+  const [scimitar] = await loadAttacks(hero);
+  assert.equal(scimitar.properties, "Standard melee blade · 1 hand");
+  assert.deepEqual(scimitar.card, {
+    keywords: "Weapon, Melee",
+    target: "1 engaged creature",
+    failure: "1 physical damage",
+    success: "3 physical damage",
+    critical: "6 physical damage including the blade critical effect",
+  });
+  const custom = {
+    id: "own",
+    weaponId: "custom",
+    properties: "own rules",
+    card: { success: "custom damage" },
+  };
+  const other = {
+    ...hero,
+    equipment: {
+      ...hero.equipment,
+      weapons: [{ id: "custom", name: "Custom" }],
+    },
+    attacks: [custom],
+  };
+  assert.deepEqual(await loadAttacks(other), [custom]);
+  console.log(
+    equipmentCount,
+    "equipment definitions including",
+    itemPowers.length,
+    "relic cards resolved",
+  );
   console.log(
     ids.size,
     "unique IDs,",
+    equipmentCount +
+      classEntries +
+      resolved.length +
+      available.length +
+      records.length,
+    "total resolved,",
     resolved.length,
     "ancestry and theme entries,",
     available.length,

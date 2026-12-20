@@ -1,5 +1,5 @@
 import ts from "typescript";
-import { normalize, routes } from "../../src/search/model.ts";
+import { routes } from "../../src/search/model.ts";
 import { collectionId } from "../../src/utils/collectionId.ts";
 import { contentId } from "../../src/utils/contentId.ts";
 import type { AddEntry } from "./extract.ts";
@@ -8,8 +8,6 @@ import {
   array,
   sharedRecord,
   cardRules,
-  attr,
-  children,
   element,
   fail,
   field,
@@ -18,13 +16,8 @@ import {
   optionalField,
   rules,
   tag,
-  text,
   walk,
 } from "./syntax.ts";
-
-function required(node: Element, key: string) {
-  return attr(node, key) ?? fail(node, "missing " + key);
-}
 
 export function optionEntries(
   source: (path: string) => ts.SourceFile,
@@ -33,15 +26,8 @@ export function optionEntries(
   addTraits: () => void,
 ) {
   const page = (name: string) => source("src/pages/" + name + "/index.tsx");
-  function body(nodes: ts.Node[], card?: Element) {
-    const data = rules(nodes, presets);
-    return {
-      ...data,
-      // Passive options have no separate flavor text. The dialog can preview
-      // mechanics directly without indexing rules twice as descriptions.
-      description: (card && attr(card, "descriptor")) ?? "",
-      actionType: card && attr(card, "actType"),
-    };
+  function body(nodes: ts.Node[]) {
+    return { ...rules(nodes, presets), description: "" };
   }
 
   const techniqueIds = new Set<string>();
@@ -70,85 +56,83 @@ export function optionEntries(
     }
   }
 
+  const archetypeIds = new Set<string>();
   for (const classification of ["Heroic", "Legendary"]) {
-    const path = "/" + classification.toLowerCase() + "-archetypes";
-    const file = page(classification + "Archetypes");
-    let entryLevel: number | undefined;
-    walk(file, (node) => {
-      if (!ts.isJsxText(node)) return;
-      const match = node.text.trim().match(/^At (\d+)th level your hero/);
-      if (match) entryLevel = Number(match[1]);
-    });
-    if (!entryLevel) fail(file, "missing archetype selection level");
-    for (const row of list(file, "entries")) {
-      const parent = literal(field(row, "title"));
+    const group = classification.toLowerCase();
+    const path = "/" + group + "-archetypes";
+    const collection = source("src/content/archetypes/" + group + ".ts");
+    for (const ref of list(collection, group + "Archetypes")) {
+      const owner = sharedRecord(ref);
+      const prefix = literal(field(owner, "id")) + ".";
+      const parent = literal(field(owner, "title"));
       const fragment = collectionId(parent);
-      const content = field(row, "content");
-      if (!element(content)) fail(content, "expected archetype body");
-      const blocks = children(content);
-      const group = optionalField(row, "category");
-      const context = { classification, reference: group && literal(group) };
-      if (!blocks.length || tag(blocks[0]) !== "p")
-        fail(content, "expected archetype introduction");
-      const general = blocks.filter((b) => tag(b) !== "h3");
-      const first = general.findIndex((b) => tag(b) === "FeatureHeading");
+      const category = optionalField(owner, "category");
+      const reference = category && literal(category);
+      const context = { classification, reference };
+      const entryLevel = Number(field(owner, "level").getText());
+      if (
+        literal(field(owner, "classification")) !== classification ||
+        entryLevel !== (classification === "Heroic" ? 5 : 8)
+      )
+        fail(owner, "incorrect archetype classification or selection level");
+      const description = field(owner, "description");
+      const features = array(field(owner, "features"));
+      const multiclass = reference === "Multiclass";
+      // Multiclass level lists have a single public destination.
+      const introduction = multiclass
+        ? features.flatMap((f) => {
+            const block = field(f, "body");
+            return ts.isJsxFragment(block)
+              ? block.children.filter(element)
+              : [block];
+          })
+        : [optionalField(owner, "introduction")];
       add(
-        row,
+        owner,
         "archetype",
         parent,
         {
           ...context,
           level: entryLevel,
-          ...body(first < 0 ? general : general.slice(0, first)),
-          description: body([blocks[0]]).mechanics,
+          ...rules([description, ...introduction], presets),
+          description: rules([description], presets).mechanics,
         },
         "",
         { path, fragment },
       );
-      let level: number | undefined;
-      for (const [i, heading] of blocks.entries()) {
-        if (["h4", "h5"].includes(tag(heading)))
-          fail(heading, "use FeatureHeading for named features");
-        if (tag(heading) !== "FeatureHeading") continue;
-        const title = text(heading);
-        const match = title.match(/^(.+) \((\d+)th-Level Feature\)$/);
-        if (match) level = Number(match[2]);
-        else if (attr(heading, "as") !== "h5")
-          fail(heading, "expected level in feature heading");
-        const name = match?.[1] ?? title;
-        let end = i + 1;
-        while (
-          end < blocks.length &&
-          !["FeatureHeading", "h3"].includes(tag(blocks[end]))
+      function addFeature(row: ts.Node, choice = false) {
+        const id = literal(field(row, "id"));
+        const level = Number(field(row, "level").getText());
+        if (
+          !id.startsWith(prefix) ||
+          !/^[a-z0-9-]+$/.test(id.slice(prefix.length)) ||
+          archetypeIds.has(id)
         )
-          end++;
-        const nodes = blocks.slice(i + 1, end);
-        const cards = nodes.filter((b) => tag(b) === "AbilityCard");
-        const same = cards.find(
-          (c) => normalize(required(c, "name")) === normalize(name),
-        );
-        const metadata = { parent, level, ...context };
+          fail(row, "invalid or duplicate archetype feature ID " + id);
+        archetypeIds.add(id);
+        if (level !== entryLevel && level !== entryLevel + 2)
+          fail(row, "invalid archetype progression");
+        if (multiclass) return;
+        const { name, data } = optionalField(row, "card")
+          ? cardRules(row, presets, true)
+          : {
+              name: literal(field(row, "name")),
+              data: body([field(row, "body")]),
+            };
+        const title = choice ? name : name + " (" + level + "th-Level Feature)";
         add(
-          heading,
+          row,
           "archetypeFeature",
           name,
-          { ...metadata, ...body(nodes, same) },
+          { parent, level, ...context, ...data },
           "",
           { path, fragment: contentId(fragment, title) },
         );
-        for (const card of cards) {
-          if (card === same) continue;
-          const ability = required(card, "name");
-          add(
-            card,
-            "archetypeFeature",
-            ability,
-            { ...metadata, kind: "Archetype Ability", ...body([card], card) },
-            "",
-            { path, fragment: contentId(fragment, ability) },
-          );
-        }
+        const choices = optionalField(row, "choices");
+        if (choices)
+          for (const option of array(choices)) addFeature(option, true);
       }
+      for (const feature of features) addFeature(feature);
     }
   }
 

@@ -5,7 +5,7 @@ Legends Rise 1.5 (Action + Maneuver). Preserve its mechanics, wording, order,
 links, tooltips, public routes and approved UI. Report discrepancies to the
 owner. Do not commit, push or deploy without instruction.
 
-## Status through Phase 6D
+## Status through Phase 8
 
 - Phases 1–2 moved Vesper's seven official powers into shared definitions.
   Phase 6B folded the original Swordmage records into its published owner.
@@ -24,7 +24,11 @@ owner. Do not commit, push or deploy without instruction.
 - Phase 6 moved all 15 classes, including their subclasses, talents, upgrades
   and performances. See the [class inventory](class-inventory.md) for the
   source modules and [final validation](#phase-6d-validation) below.
-  Stop pending owner review. Phase 7 and Hero Editor work remain deferred.
+- Phase 7 moved all 48 heroic and 20 legendary archetypes. See the
+  [archetype inventory](archetype-inventory.md) and
+  [Phase 7 validation](#phase-7-validation).
+- [Phase 8](#phase-8-equipment-and-magic-items) moved all six player equipment routes.
+  Hero Editor and later migrations remain deferred.
 
 ## Where content lives
 
@@ -63,7 +67,7 @@ name, action type, descriptor, frequency and defense. Weapon identity,
 properties, targeting, keywords and outcomes come from the character.
 The generic damage instruction stays on the universal card. Vesper has
 one configured attack and no separate collection of learned basic actions.
-Keep attack rolls and instance state in the sheet. Equipment remains local.
+Keep attack rolls and instance state in the sheet. Phase 8 supersedes the local equipment configuration described here.
 
 `combat/death.tsx` holds three text features shown in Combat Rules. Search
 retains the Death Action classification. These situational choices have no
@@ -162,6 +166,11 @@ destinations. Leave the ranking engine and UI intact.
 
 ## Migration checkpoint
 
+Before each phase, read the [content review checklist](content-review.md).
+Add or update findings there as they arise and reconcile the phase report
+with the checklist before sign-off. Leave corrections for the owner’s
+post-migration review. Keep mechanical and search parity during migration.
+
 1. Capture the published source, screenshots and production route sizes
    before editing. Save the full index outside the repository. From the root
    with Node 22.6+ run the following twice with different output filenames.
@@ -190,7 +199,8 @@ destinations. Leave the ranking engine and UI intact.
 
 ## Remaining roadmap
 
-Remaining work includes archetypes, equipment and magic items.
+Stop after Phase 8 for owner review. Defer the final architecture review,
+content cleanup and Hero Editor until explicitly requested.
 Preserve the existing shared Swordmage records. Defer monsters and hazards
 until a GM-facing feature needs them. Reassess scope with the owner before
 beginning new phases.
@@ -374,3 +384,168 @@ stay at 20 and gzip increases by 826 bytes. The build adds 12 JS files and
 4,735 gzip bytes. Keep owner-level imports. Reassess only if measurements
 show a material cost. The two Phase 6B known issues remain documented in
 the [inventory](class-inventory.md#known-issues-carried-forward-from-phase-6b).
+
+## Phase 7 architecture
+
+The [inventory](archetype-inventory.md) covers 12 Combat Style, 21 Mystical,
+15 Multiclass and 20 legendary owners. Use the ordered arrays in
+`src/content/archetypes/heroic.ts` and `legendary.ts` for future browsing.
+The two lazy pages retain the selection rules, filtering and accordions.
+`ArchetypeBody` renders the owner's introduction, headings, text features,
+cards and Legendary Champion choices. The published rulebook remains the
+authority for eligibility. Any class can choose at levels 5 and 8, with
+further features at 7 and 10. Neither collection has a talent catalog.
+
+- Archetypes have a separate identity from classes and subclasses. The
+  resolver infers feature IDs from one explicit dynamic loader per owner.
+  Keep owner IDs out of learned abilities. Use the existing character
+  model for chosen features and instances. The migration adds no editor,
+  automated grants, passive effects or changes to Vesper.
+- The metadata reuses training, spell grants and magic selection fields.
+  The conditional mana schedules in `shared.tsx` apply only when the hero
+  has no mana. Heroic magic gives 3 mana at 5 and 5 at 8, plus a tier 1
+  spell at 5 and tier 3 at 9. Legendary magic gives 5 mana and tier 1 and
+  tier 2 spells at 8. The initial tradition, spell and later substitutions
+  are independent. Keep the timing and other conditions in the JSX.
+- Each multiclass list resolves under its archetype at the published level.
+  References identify existing powers without importing their owners.
+  The hero retains their theme and cannot select second-class talents.
+  Preserve Bard's fixed performance, Ranger's bestiary exceptions,
+  Magesmith's upgrade limits and Summoner's subclass restriction.
+  No ID was inferred for the unpublished Disrupting Curse. See the
+  [reference notes](archetype-inventory.md#published-references-for-owner-review).
+- Legendary Hero's hit points depend on the chosen branch. Other personal
+  choices include draconic energy, elemental realm and mutation. The
+  player controls the legendary sacrifice decision. The raw text preserves
+  narrative decisions, conditions and alterations to referenced powers.
+  See the [authoring guide](../scripts/search/README.md#shared-archetypes).
+
+## Phase 7 validation
+
+The complete 1,975-entry index matched the Phase 6D digest above, including
+the final newline. The permanent character check covered 1,181 unique IDs,
+1,011 resolvable entries and 66 distinct external power references from
+archetypes. The 224 new entries include 25 cards, two named hero choices
+and 30 multiclass level lists. Search retains 68 owners and 194 feature
+destinations. Both permanent scripts, lint with zero warnings, TypeScript,
+Vite and whitespace checks passed. Only legacy Sass import warnings remain.
+
+Chrome verified 271 destinations including nine rules targets, expanded DOM,
+keyboard and touch activation, multiple open panels, filtering, tooltips,
+search, history, rolls and shared encounter expenditure. Fresh comparisons
+at 320, 360, 375, 390, 768 and 1280 px matched pixels, geometry and checked
+styles on both collections and the sheet. Use fresh pages without tap
+highlights for comparisons. Repeated resizing can give intermittent
+differences. Temporary edits to Assassinate, the Arcanist level 7 list,
+Magic Hero and shared heroic magic appeared in the book, development search
+and resolver. All edits were restored. Resolving Ambusher, Legendary Hero
+and Warrior Multiclass sequentially on the development sheet loaded only
+those owners and shared archetype content. The browser harness is temporary.
+
+Cold production JavaScript before search, summing gzip bytes per requested
+file in Chrome. The last row counts the entire generated JS build.
+
+| Route | Requests | Phase 6D gzip | Phase 7 gzip |
+| --- | ---: | ---: | ---: |
+| Heroic Archetypes | 15 → 65 | 102,790 | 132,969 |
+| Legendary Archetypes | 14 → 36 | 102,872 | 119,640 |
+| Character Sheet | 20 → 20 | 108,930 | 113,338 |
+| Entire build JS | 166 → 236 | 669,940 | 718,264 |
+
+The collection routes request each of their owners. Vesper still loads
+Swordmage, shared class training, Skirmish, Strike, Air and Cambion without
+any archetype owner. The larger registry and shared build changes add
+4,408 gzip bytes on the sheet. Retain explicit owner loaders and monitor
+the collection request cost on slower connections.
+
+## Phase 8 equipment and magic items
+
+The six lazy pages previously contained table rows, tiered accordion JSX,
+local relic arrays and mount examples. The sheet stored six personal item
+labels and one Strike with handwritten properties and outcomes. The new
+[shared sources](../src/content/equipment/) own 121 ordered records and 15
+nested cards. See [authoring](../scripts/search/README.md#shared-equipment).
+
+| Page | Modules | Records | Nested cards |
+| --- | --- | ---: | ---: |
+| Weapons | weapons, groups | 6 types and 11 groups | 0 |
+| Armor | armor | 4 including Shield | 0 |
+| Other Goods | goods | 5 goods and services | 0 |
+| Mounts | mountCosts, mounts | 4 price rows and 3 examples | 0 |
+| Consumables | consumables | 23 | 0 |
+| Relics | relicArmor, relicImplements, relicWeapons, relicOther | 13, 9, 16, 27 | 7, 1, 3, 4 |
+
+Pages keep general training, alignment, compatibility, mounting and purchase
+rules. The generic mount template and trait instructions remain with those
+rules. The three published examples reuse the Monster renderer and keep
+their creature actions. No monster or hazard library migration took place.
+Default pricing is shared in `prices.ts` with exceptions in published prose.
+The shield retains its own 2 damage exception. Goods retain special costs
+and tiers. Weapon examples remain aliases. The commented Launcher row was
+unpublished and has no record.
+
+The [equipment resolver](../src/character/equipment.ts) imports by source.
+Keep character data serializable. Owned items use local IDs and optional
+official IDs, including separate weapon type and group references. Preserve
+individual labels and notes. Personal equipment selections use instance
+IDs in `equippedIds`. Mutable `quantities` are optional and keyed by instance
+in gameplay state. Gold, alignment slots and encounter expenditure keep
+their existing controls. Replace configuration objects when changing
+choices so the cached labels and attacks are refreshed.
+
+Vesper's scimitar uses Standard Melee and Blades. The configured melee
+blade presentation combines base damage per tier, hero glancing damage,
+proficiency on critical success and the shared blade bonus. It preserves
+the 1, 3 and 6 damage outcomes. Other configurations can provide their
+own outcomes. The bow references Long Ranged and Bows and has no configured
+Strike. Light armor uses its official label in sentence case. The scimitar
+and armor are marked equipped based on the existing attack and loadout.
+Rope appears only as a minor good example. Rope, lantern and journal keep
+their local names. No derived defense, shopping, quantity UI or automatic
+benefit application was added.
+
+Relic cards resolve through the existing learned ability API. Use an
+Equipment source tied to the owned instance for an explicit selection.
+The parent retains any conditions on use. Dimensional Boots refer to
+`spell.teleportation.dimensional-step` with the once-per-scene permission
+in the body. Scrolls, wands and staves with open choices retain the choice
+in prose. No automatic grant or activation follows from ownership.
+
+### Phase 8 validation
+
+The full 1,975-entry, 24-category index matched the Phase 6D digest above.
+Search retains 22 equipment, 11 property and 102 magic item results. Fourteen
+cards have separate destinations. Revealing Dust shares its owner's result.
+Both permanent suites passed with 1,317 unique IDs and 1,147 resolved
+entries. Temporary edits to Sacrifice Shield, Potion of Healing and Standard
+Melee reached the book, live search and resolver. The damage edit also
+reached Strike. The original sources and serialization were restored.
+
+Chrome checked all 154 destinations including rules, expanded markup,
+keyboard, touch, tooltips, search, history, Gold, alignment, rolls and
+encounter expenditure across tabs. All 78 viewport comparisons matched
+pixels at 320, 360, 375, 390, 768 and 1280 px after restoring text node
+boundaries in the price paragraphs and thrown range. Fresh geometry and
+style checks passed for Armor, Weapons and Combat. The sheet generated
+different React control IDs with matching relationships. Lint, TypeScript,
+production build and whitespace checks passed. Only the known Sass import
+warnings remain. See [review items CR-12 through CR-18](content-review.md#phase-8-equipment-findings).
+
+Cold Chrome JavaScript before search, gzip bytes summed per requested file.
+The final row covers every generated JS file.
+
+| Route | Requests | Phase 7 gzip | Phase 8 gzip |
+| --- | ---: | ---: | ---: |
+| Weapons | 10 → 13 | 89,435 | 90,355 |
+| Armor | 8 → 10 | 87,894 | 88,467 |
+| Other Goods | 8 → 9 | 87,663 | 88,025 |
+| Mounts | 13 → 15 | 93,228 | 94,101 |
+| Consumables | 13 → 15 | 92,735 | 93,476 |
+| Relics | 16 → 21 | 100,245 | 103,517 |
+| Character Sheet | 20 → 23 | 113,338 | 116,468 |
+| Entire build JS | 236 → 248 | 718,264 | 724,879 |
+
+Vesper loaded only weapons, groups and armor among equipment modules.
+Resolving Sacrifice Shield in development added only relicArmor. The full
+Relics route requests all four categories. The extra requests allow the
+sheet to load a single category independently.
