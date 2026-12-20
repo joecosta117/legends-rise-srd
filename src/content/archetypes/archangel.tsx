@@ -67,7 +67,7 @@ export const archangel = {
       freeActions: ["combat.move"],
       card: {
         name: "Grace of the Heavens",
-        actType: "Action",
+        actType: "Maneuver",
         descriptor:
           "You bestow the powers of the celestial realms upon your allies.",
         frequency: "Encounter",
@@ -85,8 +85,7 @@ export const archangel = {
               temporary hit points
             </Link>{" "}
             equal to your proficiency bonus. If a creature already has temporary
-            hit points, instead increase them by this amount. You and each
-            targeted ally can also move as a free action.
+            hit points, instead increase them by this amount.
           </span>
         ),
       },

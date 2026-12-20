@@ -387,11 +387,7 @@ try {
       assert.equal(
         t.prerequisite,
         required
-          ? "Requirement: " +
-              (t.id === "class.cleric.mass-inspiration"
-                ? required.name
-                : required.name.toLowerCase()) +
-              " subclass"
+          ? "Requirement: " + required.name.toLowerCase() + " subclass"
           : undefined,
       );
     });
@@ -664,8 +660,7 @@ try {
     ],
     druid: ["shape-terrain", "natures-ally"],
     magesmith: ["arcane-upgrades", "expert-relic-user"],
-    // The published Disrupting Curse has no matching class record.
-    occultist: ["hex", ""],
+    occultist: ["hex", "weakening-curse"],
     paladin: [
       "protective-smite divine-smite restorative-touch",
       "blessed-aura",
@@ -725,7 +720,16 @@ try {
         ),
         expectedClasses[slug],
       );
-      if (slug === "summoner") assert.equal(first.subclassFeatureLevel, 1);
+      if (slug === "summoner") {
+        assert.equal(first.excludeSubclassTheme, true);
+        assert.deepEqual(
+          owner.features.map((f) => [f.level, f.subclassFeatureLevel]),
+          [
+            [5, 1],
+            [7, 3],
+          ],
+        );
+      }
       if (slug === "ranger")
         assert.deepEqual(first.excludedBestiaryLevels, [5, 8]);
       if (slug === "magesmith")
@@ -819,7 +823,7 @@ try {
     "spell.eldritch.twist-reality",
     "spell.holy.banish",
   ]);
-  assert.equal(references.size, 66);
+  assert.equal(references.size, 67);
   assert.equal(records.length, 224);
   assert.equal(records.filter((f) => f.card).length, 25);
   assert.equal(records.filter((f) => f.magic).length, 35);
@@ -916,6 +920,11 @@ try {
       assert.deepEqual(power.body, body);
     }
   }
+  const gauntlets = await loadEquipment(
+    "item.relicother.greater-gauntlets-of-giants-strength",
+  );
+  assert.equal(gauntlets.name, "Greater Gauntlets of Giant Strength");
+  assert.equal(gauntlets.ability.id, gauntlets.id + ".giant-form");
   assert.equal(itemPowers.length, 15);
   assert.deepEqual(itemGrants, [
     [

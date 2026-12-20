@@ -14,7 +14,7 @@ export const protectionSpells = [
       frequency: "Spell 0 (Protection)",
       target: "1 creature within 1 zone",
       keywords: "Magical, Range",
-      duration: "Start of your next turn",
+      duration: "End of your next turn",
       effect:
         "Target gains resistance to all damage, but the spell ends after the target takes damage.",
     },

@@ -519,7 +519,7 @@ export const bard = {
             <Link className="internal-link" to="/rules/combat#attack-roll">
               attack rolls
             </Link>{" "}
-            until the start of your next turn.
+            (next turn ends).
           </p>
         </>
       ),

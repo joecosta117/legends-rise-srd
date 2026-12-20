@@ -66,7 +66,7 @@ and share their owner's public destination.
 
 ## Heroic Multiclass
 
-A second class leaves the theme unchanged and does not grant access to its class talents. Summoner includes the chosen subclass’s first-level features. The Bard, Magesmith and Ranger limits remain in the owner records.
+A second class leaves the theme unchanged and does not grant access to its class talents. Summoner grants the chosen subclass’s first-level features at level 5 without its theme and its third-level feature at level 7. The Bard, Magesmith and Ranger limits remain in the owner records.
 
 | Owner | HP | Level 5 | Level 7 |
 | --- | ---: | --- | --- |
@@ -76,7 +76,7 @@ A second class leaves the theme unchanged and does not grant access to its class
 | [Commander Multiclass](../src/content/archetypes/commander-multiclass.tsx) | 12 | Commanding Attack, Inspiring Attack, Tactical Assistance, Quick Aid | Strategic Start |
 | [Druid Multiclass](../src/content/archetypes/druid-multiclass.tsx) | 10 | Shape Terrain | Nature’s Ally |
 | [Magesmith Multiclass](../src/content/archetypes/magesmith-multiclass.tsx) | 12 | Arcane Upgrades | Expert Relic User |
-| [Occultist Multiclass](../src/content/archetypes/occultist-multiclass.tsx) | 10 | Hex | Disrupting Curse |
+| [Occultist Multiclass](../src/content/archetypes/occultist-multiclass.tsx) | 10 | Hex | Weakening Curse |
 | [Paladin Multiclass](../src/content/archetypes/paladin-multiclass.tsx) | 14 | Protective Smite, Divine Smite, Restorative Touch | Blessed Aura |
 | [Ranger Multiclass](../src/content/archetypes/ranger-multiclass.tsx) | 12 | Studied Attack, Mark Prey, Monster Bestiary | Favored Environment |
 | [Rogue Multiclass](../src/content/archetypes/rogue-multiclass.tsx) | 12 | Cloak and Dagger, Cunning Strike, Cheap Shot | Slippery |
@@ -115,8 +115,5 @@ At level 10 the player decides whether a sacrifice is final or the hero returns 
 
 ## Published references for owner review
 
-- Occultist Multiclass grants “disrupting curse” at level 7. The published
-  Occultist has Weakening Curse and no Disrupting Curse record. The level
-  list resolves with the original wording. No replacement ID was assigned.
-- Emergency Visit says “doctor visit”. Its Medic reference uses the existing
-  Doctor's Visit technique. The wording and once-per-scene exception remain.
+- Phase 9B verified the level 7 Occultist Multiclass grant against `class.occultist.weakening-curse`.
+- Emergency Visit names Doctor's Visit in both clauses and retains its once-per-scene exception.

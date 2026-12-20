@@ -165,7 +165,7 @@ export const druid = {
                     <i>Suggestion:</i> You learn the nature and fire magic
                     traditions. From the nature tradition, you learn the vine
                     whip and entangle battle spells, and from the fire tradition
-                    you learn flamebolt and fireball battle spells.
+                    you learn flame bolt and fireball battle spells.
                   </span>
                 </li>
               </ul>

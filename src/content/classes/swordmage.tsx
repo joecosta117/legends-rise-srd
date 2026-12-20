@@ -82,7 +82,7 @@ export const swordmage = {
                 <Link className="internal-link" to="/fighting-styles#skirmish">
                   skirmish
                 </Link>{" "}
-                fighting style and hit and run technique.
+                fighting style and double charge technique.
               </span>
             </li>
           </ul>

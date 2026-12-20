@@ -19,6 +19,7 @@ export const summonerMulticlass = {
       id: "archetype.summoner-multiclass.5th-level-features",
       level: 5,
       subclassFeatureLevel: 1,
+      excludeSubclassTheme: true,
       classGrants: [
         "class.summoner.conjure-minions",
         "class.summoner.conjure-summons",
@@ -37,8 +38,9 @@ export const summonerMulticlass = {
           <ul>
             <li>
               <span>
-                Choose a summoner subclass, but only you gain the subclass’s
-                1st-level features.
+                Choose a summoner subclass, but you gain only the subclass's
+                1st-level features at this level. You don't gain your subclass's
+                theme.
               </span>
             </li>
             <li>
@@ -63,9 +65,15 @@ export const summonerMulticlass = {
     {
       id: "archetype.summoner-multiclass.7th-level-features",
       level: 7,
+      subclassFeatureLevel: 3,
       classGrants: ["class.summoner.summons-enhancement"],
       name: "7th-Level Features",
-      body: <p>You gain the summoner’s summons enhancement feature.</p>,
+      body: (
+        <p>
+          You gain the summoner's summons enhancement feature, granting you your
+          subclass's 3rd-level feature.
+        </p>
+      ),
     },
   ],
 } as const satisfies HeroicArchetype;

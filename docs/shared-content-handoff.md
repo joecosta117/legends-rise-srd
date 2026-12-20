@@ -5,7 +5,14 @@ Legends Rise 1.5 (Action + Maneuver). Preserve its mechanics, wording, order,
 links, tooltips, public routes and approved UI. Report discrepancies to the
 owner. Do not commit, push or deploy without instruction.
 
-## Status through Phase 8
+## Status through Phase 9B
+
+See [Phase 9B verification](#phase-9b-verification) for the current grants,
+anchor exception and reviewed search differences. Earlier phase measurements
+and digests are historical. See the [Phase 9A assessment](#phase-9a-assessment)
+for architecture and editor readiness.
+
+### Migration inventory
 
 - Phases 1–2 moved Vesper's seven official powers into shared definitions.
   Phase 6B folded the original Swordmage records into its published owner.
@@ -199,8 +206,8 @@ post-migration review. Keep mechanical and search parity during migration.
 
 ## Remaining roadmap
 
-Stop after Phase 8 for owner review. Defer the final architecture review,
-content cleanup and Hero Editor until explicitly requested.
+Stop after Phase 9B for owner review. Defer further cleanup, loading changes and
+Hero Editor work until explicitly requested.
 Preserve the existing shared Swordmage records. Defer monsters and hazards
 until a GM-facing feature needs them. Reassess scope with the owner before
 beginning new phases.
@@ -255,9 +262,8 @@ selection metadata and visible prose in sync when editing.
   Class, subclass and suit IDs identify owners or choices. Do not resolve
   those as learned abilities. No character schema, Vesper selection, derived
   statistic, runtime state or editor behavior changed.
-- Swordmage suggests Hit and Run for Skirmish. The five published techniques
-  contain no such entry. Preserve the suggestion pending owner review.
-  Stalker Mode retains the following Vanguard introduction in search only.
+- Phase 9B updated the Swordmage suggestion to Double Charge. Stalker Mode
+  now ends with its own effect in search.
 
 ### Phase 6B validation and bundle measurements
 
@@ -412,7 +418,7 @@ further features at 7 and 10. Neither collection has a talent catalog.
   The hero retains their theme and cannot select second-class talents.
   Preserve Bard's fixed performance, Ranger's bestiary exceptions,
   Magesmith's upgrade limits and Summoner's subclass restriction.
-  No ID was inferred for the unpublished Disrupting Curse. See the
+  Phase 9B linked Weakening Curse for Occultist Multiclass. See the
   [reference notes](archetype-inventory.md#published-references-for-owner-review).
 - Legendary Hero's hit points depend on the chosen branch. Other personal
   choices include draconic energy, elemental realm and mutation. The
@@ -549,3 +555,214 @@ Vesper loaded only weapons, groups and armor among equipment modules.
 Resolving Sacrifice Shield in development added only relicArmor. The full
 Relics route requests all four categories. The extra requests allow the
 sheet to load a single category independently.
+
+## Phase 9A assessment
+
+Reviewed the approved tree at `2f16ef1`. **The library is ready for a
+guided Hero Editor with player-confirmed choices.** No foundational
+blocker was found. An editor cannot recover every choice from the current
+sheet or calculate a complete legal build from metadata alone. It can
+present the official options and instructions, save explicit selections
+and reuse the existing sheet. No additional migration is needed to start
+that work once approved.
+
+### Ownership and readiness by collection
+
+| Published content | What an editor can use | What still needs player input or editor work |
+| --- | --- | --- |
+| 20 ancestries, 53 entries | Ordered feature slots, eight Beastkin options with two picks, six spell references | Record size, heritage, mixed ancestry, elemental soul and conditional choices. Show the printed conditions. |
+| Five themes, 70 talent placements | Ordered owners and numeric tiers | Read class themes from core JSX except where structured, including Summoner alignment. Preserve Bard’s two themes and Rogue’s extra Cunning choice. Repeat limits and restrictions can be prose. |
+| 15 classes, 48 subclasses, 234 talents, six optional performances, 17 upgrades | 388 resolvable entries with feature levels, tiers, subclass gates, repeat flags, learning counts, nested cards and exceptions | Capture starting stats, defense bonuses, training and loadouts from the core instructions. Save choices such as suit, faith, origin and summon type separately from active effects. |
+| 12 styles, 60 techniques, ten basic and three death options | Style membership, training counts and individual powers | Apply the general style-plus-technique instruction when guiding picks. Situational and universal actions need no learned copy. |
+| 22 traditions, 198 battle spells, five rituals | Spell IDs, anchors, tier, action, tradition grouping, class lists, mana schedules and ritual cards | Tradition introductions and grouping live on Battle Spells. Present the extra tier 0 pick and known-tradition exception. Ritual tier 3, experience and instruction requirements live in Magic Rules. |
+| 48 heroic and 20 legendary archetypes | 224 entries including 30 multiclass lists, 25 cards and two Legendary Champion branches | Save the branch and personal choices. Respect substitutions, conditional mana and exceptions to inherited features. |
+| Six equipment routes, 121 records and 15 relic cards | Item sources, prices, tiers, separate weapon type and group, custom names and notes | Create instances, track equipped IDs, configure attacks and associate explicit wielder powers with their item. Quantities have storage only. Alignment currently tracks slot numbers. |
+
+The level table agrees with class and theme picks at 2/4/6/9, subclass
+selection at 1, class advancement at 3, heroic features at 5/7 and
+legendary features at 8/10. Summoner adds a tier 1 class pick at 1 and
+subclass advancement at 3. The table gives tier/PB pairs 1/+2, 2/+4 and
+3/+6 starting at 1, 5 and 8. The table and general acquisition rules
+remain page content. Optional mythic advancement beyond 10 is also page
+prose. The reviewed inventory covers the migrated collections.
+
+**Limits on specific selections.** Phase 9B resolved the Summoner and
+Occultist Multiclass questions identified in Phase 9A. The CR-01 and CR-19
+changes affect suggestions only. Vesper is a presentation fixture. The Air selection contains Gust
+only, so it cannot serve as the complete starting-spell example for a
+Swordmage who also learns a spell in addition to the tradition benefit.
+
+### Character and authoring boundaries
+
+- The book and sheet share rich definitions. Search projects syntax into
+  excerpts. A scan for identical indexed mechanics longer than 60 characters
+  found shared Expanded Training, Rapid Downtime and Spell Learner placements,
+  plus identical training paragraphs under Avatar of War and Godslayer.
+  The last two have distinct names and ownership. Sharing that JSX is
+  optional if both change together. No competing mechanical catalog was found.
+- `FeatureSource.id` groups local entries. Names and feature labels alone
+  cannot reliably identify an owner after a rename. When editing is approved,
+  retain official owner IDs and choice values alongside local source IDs.
+  Keep a distinct learned or item ID for each instance, including repeats.
+  Validate source, weapon and equipped links when saving. Custom text and
+  card abilities bypass official lookup. Custom items and attacks can keep
+  their own labels and outcomes. Only engaged blade attacks currently get
+  the automatic damage profile.
+- Replace changed learned arrays, hero configs and item objects to refresh
+  identity-based caches. Keep HP, mana, quantities, notes and encounter use
+  in gameplay state. The sample sheet holds changes in memory and initializes
+  state on mount by character ID. Persistence and reconciling state after a
+  same-character edit or removal are ordinary editor tasks.
+- Literal owners and explicit dynamic imports keep the ID unions inferred
+  and the sheet selective. Adding an owner requires coordinating the
+  collection, resolver, tests and applicable syntax adapter. Nested exceptions
+  such as suits and upgrades require particular care. A file omitted from
+  both a collection and a registry can escape traversal. A future inventory
+  comparison could catch that omission. Keep the current registration model.
+- Preserve independent public fragments on rename. Name-derived paths,
+  syntax-dependent excerpts and parallel numeric/prose values are the main
+  maintenance risks. Compare both surfaces when editing. Passing lookup
+  tests establishes reference integrity, not the meaning of every condition.
+
+### Consolidated verification
+
+- `node scripts/check-character-content.mjs` passed with 1,317 unique IDs.
+  The 1,147 resolutions comprise 276 spell, ritual, technique and combat
+  entries, 123 ancestry and theme entries, 388 class entries, 224 archetype
+  entries and 136 equipment entries. The remaining 170 identify owners
+  and suits. The suite checked six ancestry spell references, six class
+  references, 66 distinct archetype references and the Dimensional Boots
+  grant, plus action grouping, caching, equipment labels and Strike.
+  Literal ID sets from `859fe14`, `45a42e9`, `cea9d94` and `48aa244`
+  are subsets of the current set.
+- Additional temporary probes checked 43 magic records for explicitly
+  listed tradition names in their prose, all eight class mana schedules and
+  spell-pick levels, 234 class repeat flags against “multiple times” and
+  custom text/card resolution. No mismatch appeared in those checks.
+  Permanent checks also compare subclass gates and upgrade restrictions
+  to their displayed prerequisites. This was a targeted prose review.
+- `node --experimental-strip-types scripts/search/check.mjs` passed.
+  The complete 1,975 records across 24 categories matched the retained
+  pre-Phase 8 serialization byte for byte and the Phase 6D SHA-256 above,
+  including the newline. This preserves known excerpt issues too.
+- Chrome visited 1,588 indexed destinations across player collections and
+  surrounding rules, checking one exact ID outside inert content and
+  expansion for accordion targets. This used successive hash visits,
+  excluding monsters, hazards, optional rules, GM advice, building threats
+  and encounters. At 320, 360, 375, 390, 768 and 1280 px, eight representative
+  deep links and the sheet passed visibility and page-width checks.
+  Strike showed Scimitar, one hand and 1/3/6 damage. Touch, Space, Enter,
+  roll/reroll, mana, shared Fiend Form expenditure, reset, six item labels,
+  gold and alignment passed. Additional checks covered filtering, simultaneous
+  panels, global search, history and tooltip dismissal. No page errors.
+  These browser checks were temporary, without a new pixel comparison.
+- Strict lint and `npm run build -- --outDir /tmp/p9a/dist` passed including
+  TypeScript. Only legacy Sass import warnings appeared in the build.
+  No large chunks or new suppressions. Both Git whitespace checks passed.
+
+### Cumulative production performance
+
+Each pair compares a retained local build before that collection's migration
+with Phase 9A. The sheet baseline predates Phase 2 and includes the Air pilot.
+No verified pre-Phase 1 sheet timing or deployed mobile trace was available.
+The figures are fresh measurements of existing artifacts. Baselines differ
+by row, so deltas include intervening build changes and cannot be added.
+
+Chrome 159, headless, 390 × 844 touch viewport, fresh context and disabled
+cache per navigation, local HTTP/1.1 with gzip, 100 ms latency, 1.6 Mbps
+down, 750 kbps up and 4× CPU slowdown. Three cold visits per build and
+route, alternating build order. Readiness is the median time from navigation
+to two animation frames after the route H1 or first sheet power appears.
+This approximates initial display. It does not measure full interactivity.
+Counts and gzip totals cover requested JavaScript files before opening
+search. Each row shows baseline → current.
+
+| Route | Retained build | JS requests | Gzip bytes | Ready ms | Change ms |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Battle Spells | Before Air pilot | 15 → 36 | 112,388 → 134,348 | 1,283 → 1,695 | +412 |
+| Fighting Styles | Before 4 | 14 → 25 | 94,957 → 103,009 | 1,300 → 1,485 | +185 |
+| Ancestries | Before 5 | 15 → 35 | 97,333 → 107,837 | 1,254 → 1,598 | +344 |
+| Theme Talents | Before 5 | 12 → 18 | 95,056 → 101,213 | 1,149 → 1,298 | +149 |
+| Warrior | Before 6B | 17 → 23 | 95,127 → 99,113 | 1,368 → 1,472 | +104 |
+| Magesmith | Before 6B | 17 → 22 | 97,098 → 101,245 | 1,301 → 1,422 | +121 |
+| Summoner | Before 6C | 21 → 25 | 101,020 → 104,921 | 1,448 → 1,521 | +73 |
+| Heroic Archetypes | Before 7 | 15 → 65 | 102,790 → 133,152 | 1,282 → 2,195 | +913 |
+| Legendary Archetypes | Before 7 | 14 → 36 | 102,872 → 119,781 | 1,249 → 1,695 | +446 |
+| Relics | Before 8 | 16 → 21 | 100,245 → 103,517 | 1,305 → 1,418 | +113 |
+| Character Sheet | Before 2 | 11 → 23 | 97,542 → 116,468 | 1,202 → 1,582 | +380 |
+
+Across all emitted JavaScript, the pre-Phase 2 build had 84 files and
+619,251 gzip bytes. The current build has 248 files and 724,879 bytes.
+Vesper requested only Strike, Skirmish, Air, Swordmage, shared training,
+Cambion, weapons, groups and armor among the official content. No other
+class, tradition, archetype, relic category or search data loaded.
+
+Heroic increased by 71% with 50 additional JS requests. Its three current
+runs took 2,165–2,197 ms versus 1,265–1,316 ms. Legendary increased by 36%
+with 22 additional requests, taking 1,663–1,695 ms versus 1,229–1,262 ms.
+Battle Spells transferred slightly more JS than Heroic yet displayed
+500 ms earlier. The request count merits investigation, though this test
+cannot isolate network scheduling from rendering and bundle changes.
+HTTP/1.1 can exaggerate request costs compared with multiplexed delivery.
+
+**Recommendation.** Prioritize a throttled trace of Heroic and Legendary
+over the production protocol before considering any grouping experiment.
+If request queuing remains significant, compare fewer requests against the
+cost to a sheet loading one archetype. Require separate approval for changes.
+Keep current interactions and loading intact.
+
+### Phase 9A review checkpoint
+
+Phase 9A recorded 23 open items, including five new findings. The
+[content checklist](content-review.md) tracks the decisions from Phase 9B.
+
+## Phase 9B verification
+
+On 2026-12-20 the owner’s published edits were checked against CR-01 through
+CR-23. The metadata and search changes preserve the owner’s wording.
+
+- Summoner Multiclass sets `subclassFeatureLevel` to 1 at level 5 and 3
+  at level 7. `excludeSubclassTheme` on the initial selection preserves
+  original theme eligibility. Subclass magic and Summons Enhancement remain.
+- Occultist Multiclass grants `class.occultist.weakening-curse` at level 7.
+  The character suite now resolves 67 distinct external archetype references.
+- Greater Gauntlets of Giant Strength keeps its official ID and full explicit
+  `anchor` of `other-items/greater-gauntlets-of-giants-strength`. The book
+  and search use this same path, including the nested `/giant-form` suffix.
+- The search adapters keep Vanguard prose on Mech Suit, separate all 15
+  multiclass introductions from their level lists and reserve the constructed
+  price for the five applicable weapon types. The Weapons rule is unchanged.
+
+### Search baseline for owner review
+
+The Phase 9A serialization matched the Phase 6D digest above. Comparing
+every field against it found 38 changed records and 1,937 unchanged.
+All 1,975 IDs, categories, positions and destinations match. Changes cover
+the owner’s text (including Keen Weapon and the revised Revealing Dust
+triggers), the Gauntlets name, normalized name and Giant Form parent, and
+CR-10, CR-11, CR-18 and CR-24. Twelve multiclass joins changed. The Ranger and
+Occultist records also include owner edits.
+
+After the owner confirmed CR-16, the migration checkpoint command produced
+the following Phase 9B candidate SHA-256 including the final newline
+`2986f9c5d8934d8777b80905b5d52ccd74275a2f3de493dc2cbab144150ea28e`.
+The comparisons and checks below preceded that final wording edit.
+
+### Checks and sign-off
+
+Both permanent suites, strict lint, TypeScript, Vite and Git whitespace
+checks passed. All 1,317 official IDs matched the approved tree and 1,147
+entries resolved. Only legacy Sass import deprecations appeared in the build.
+Chrome checked the initial 36 changed destinations, search navigation for the
+Gauntlets, Giant Form and Stalker Mode, and the published weapon pricing.
+At 320, 360, 375, 390, 768 and 1280 px the Gauntlets paths, Summoner
+Multiclass and Vesper passed. Sheet checks included configured Strike
+damage, roll and reroll, mana, cross-tab encounter use and reset, item
+labels, gold and alignment. The initial build matched the browser-tested files.
+
+The follow-up index comparison verified exactly three changes from the
+initial Phase 9B candidate. Elementals and Angels each gained a space after
+the subclass description in search (CR-24). Revealing Dust reflects the
+owner’s revised object clause. All five Summoner subclass joins now have
+regression coverage. The owner confirmed CR-16 complete on 2026-12-20, closing
+all 24 findings. No performance or editor work was undertaken.

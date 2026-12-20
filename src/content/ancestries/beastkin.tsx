@@ -21,7 +21,7 @@ export const beastkin = {
       name: "Primal Connection",
       body: (
         <p>
-          You can communicate with animals that resemble you, such a bird
+          You can communicate with animals that resemble you, such as a bird
           beastkin communicating with birds.
         </p>
       ),

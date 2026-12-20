@@ -8,7 +8,7 @@ export const elementalkin = {
   description: (
     <p>
       In some places, the barrier between the mortal realm and elemental realms
-      are thin, resulting in some being born with elemental power.
+      is thin, resulting in some being born with elemental power.
     </p>
   ),
   size: "Small or medium depending on the elementalkin’s parents. An elementalkin born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
@@ -39,7 +39,7 @@ export const elementalkin = {
             resistance
           </Link>{" "}
           to a damage type depending on your elemental soul: lightning (air),
-          fire (fire), or cold (ice). For water, you can breath underwater and
+          fire (fire), or cold (ice). For water, you can breathe underwater and
           gain a swim speed of 1. For earth, your starting hit points increase
           by your proficiency bonus.
         </p>

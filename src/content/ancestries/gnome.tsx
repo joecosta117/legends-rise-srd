@@ -35,8 +35,8 @@ export const gnome = {
       body: (
         <>
           <p>
-            At the start of a scene, you can choose to roll a d6 for one of the
-            following effects:
+            At the start of an ecounter, you can choose to roll a d6 for one of
+            the following effects:
           </p>
           <ul>
             <li>

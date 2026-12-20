@@ -14,10 +14,11 @@ import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
 
 const tiers = [1, 2, 3];
-function renderRelic({ id, name, description, body, ability }: Relic) {
+function renderRelic({ id, anchor, name, description, body, ability }: Relic) {
   return (
     <InfoAccordion
       key={id}
+      id={anchor}
       stacked
       title={name}
       content={

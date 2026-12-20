@@ -214,7 +214,7 @@ export const cleric = {
                       life
                     </Link>{" "}
                     traditions. From the holy tradition, you learn the sacred
-                    bolt and boon battle spells, and from the life tradition you
+                    fire and boon battle spells, and from the life tradition you
                     learn stabilize and mass heal battle spells.
                   </span>
                 </li>
@@ -497,7 +497,7 @@ export const cleric = {
     {
       id: "class.cleric.mass-inspiration",
       tier: 2,
-      prerequisite: "Requirement: Shepherd subclass",
+      prerequisite: "Requirement: shepherd subclass",
       requiresSubclass: "subclass.cleric.shepherd",
       name: "Mass Inspiration",
       body: (

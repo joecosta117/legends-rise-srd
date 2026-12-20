@@ -27,17 +27,9 @@ for (const owner of archetypes) {
   );
   if (owner.reference === "Multiclass") {
     assert.equal(children.length, 0);
-    // Retain the original paragraph boundary, including absent spaces.
-    const space = [
-      "Bard Multiclass",
-      "Summoner Multiclass",
-      "Furyspawn Multiclass",
-    ].includes(owner.name)
-      ? " "
-      : "";
     assert.ok(
       owner.mechanics.startsWith(
-        owner.description + space + "You gain the following features",
+        owner.description + " You gain the following features",
       ),
     );
   } else {
@@ -52,6 +44,41 @@ for (const owner of archetypes) {
     }
   }
 }
+const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+const mech = "/classes/magesmith#details/magemech/";
+assert.match(byHref.get(mech + "stalker-mode").mechanics, /hostile ability\.$/);
+assert.match(byHref.get(mech + "mech-suit").mechanics, /Vanguard: This model/);
+const gauntlets = "/relics#other-items/greater-gauntlets-of-giants-strength";
+assert.equal(byHref.get(gauntlets).name, "Greater Gauntlets of Giant Strength");
+assert.equal(
+  byHref.get(gauntlets + "/giant-form").parent,
+  byHref.get(gauntlets).name,
+);
+const weaponTypes = entries.filter((e) => e.classification === "Weapon Type");
+assert.equal(weaponTypes.length, 6);
+for (const weapon of weaponTypes)
+  assert.equal(
+    weapon.mechanics.includes("All constructed weapons"),
+    weapon.href !== "/weapons#item/natural-melee",
+  );
+for (const subclass of [
+  "elementals",
+  "angels",
+  "constructs",
+  "fiends",
+  "shadows",
+])
+  assert.match(
+    byHref.get("/classes/summoner#details/" + subclass).mechanics,
+    /\. You gain the following features:/,
+  );
+const summoner = byHref.get("/heroic-archetypes#summoner-multiclass").mechanics;
+assert.match(summoner, /You don't gain your subclass's theme/);
+assert.match(summoner, /subclass's 3rd-level feature/);
+assert.match(
+  byHref.get("/heroic-archetypes#occultist-multiclass").mechanics,
+  /weakening curse/,
+);
 const ancestryTraits = entries.filter((e) => e.category === "ancestryTrait");
 assert.equal(ancestryTraits.length, 53);
 assert.equal(
@@ -614,7 +641,7 @@ const features = generateIndex((path) => {
     .replace("shield shatters to pieces", "shieldprobe")
     .replace("warm red liquid", "potionprobe")
     .replace(
-      "damage equal to your tier. On a critical successful",
+      "damage equal to your tier. On a critically successful",
       "energyprobe",
     )
     .replace("weapon damage per your tier", "strikemarker")

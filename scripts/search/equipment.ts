@@ -95,6 +95,8 @@ export function equipmentEntries(
               ? illustration[2]
               : "";
           const type = table === "weapons";
+          const constructed =
+            type && value("id") !== "item.weapons.natural-melee";
           const details = type
             ? [
                 value("damage") + " physical damage",
@@ -113,7 +115,9 @@ export function equipmentEntries(
               classification: type ? "Weapon Type" : "Weapon Group",
               aliases: [...examples.split(/,\s*/), extra].filter(Boolean),
               description: [examples, extra].filter(Boolean).join(" · "),
-              mechanics: [details, type && base].filter(Boolean).join("\n"),
+              mechanics: [details, constructed && base]
+                .filter(Boolean)
+                .join("\n"),
             },
             "",
             destination,
@@ -249,7 +253,8 @@ export function equipmentEntries(
       for (const row of collection(key)) {
         const name = literal(field(row, "name")),
           tier = Number(field(row, "tier").getText());
-        const fragment = contentId(root, name);
+        const anchor = optionalField(row, "anchor");
+        const fragment = anchor ? literal(anchor) : contentId(root, name);
         const intro = optionalField(row, "description"),
           ability = optionalField(row, "ability");
         const card = ability && field(ability, "card");

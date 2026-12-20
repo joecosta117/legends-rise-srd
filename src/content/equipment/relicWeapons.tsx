@@ -5,7 +5,7 @@ const energyWeaponEffect = (
     <p>
       Each energy weapon is attuned to a damage type upon creation. All damage
       dealt by this weapon is the attuned damage type, and it deals additional
-      damage equal to your tier. On a critical successful{" "}
+      damage equal to your tier. On a critically successful{" "}
       <Link className="internal-link" to="/combat-abilities#strike">
         strike
       </Link>
@@ -34,7 +34,7 @@ export const relicWeapons = [
       <>
         <p>
           Each bane weapon is enchanted against a creature type from aberration,
-          angel, beast, construct, dragon, elemental, fairie, fiend, giant,
+          angel, beast, construct, dragon, elemental, faerie, fiend, giant,
           monstrosity, ooze, plant, or undead. This weapon deals additional
           damage equal to your tier against the item’s chosen creature type.
         </p>
@@ -80,11 +80,11 @@ export const relicWeapons = [
     body: (
       <>
         <p>
-          The extra damage on a critical success with a{" "}
+          The extra damage on a critically successful{" "}
           <Link className="internal-link" to="/combat-abilities#strike">
             strike
           </Link>{" "}
-          using this weapon increases to triple your tier.
+          with this weapon increases to triple your tier.
         </p>
       </>
     ),

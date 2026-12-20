@@ -135,6 +135,7 @@ function publishedEntries(
     if (children)
       return [
         field(row, "description"),
+        ts.factory.createStringLiteral(" "),
         ...array(children).flatMap((child) => {
           if (!optionalField(child, "card")) return contents(child);
           const block =
@@ -167,7 +168,6 @@ function publishedEntries(
     prefix: string,
     subclass?: string,
     parent?: string,
-    following?: ts.Node,
   ) {
     const card = optionalField(row, "card");
     const name = literal(field(card ?? row, "name"));
@@ -178,7 +178,7 @@ function publishedEntries(
     const alias = subtitle && literal(subtitle);
     const gate = optionalField(row, "prerequisite");
     const tier = optionalField(row, "tier");
-    const data = body([...contents(row), ...(following ? [following] : [])]);
+    const data = body(contents(row));
     const reference =
       collection && prefix.startsWith("reference")
         ? literal(field(collection, "name"))
@@ -209,19 +209,10 @@ function publishedEntries(
     if (children)
       for (const child of array(children)) add(child, fragment, name);
     const suits = optionalField(row, "suits");
-    // The published list indexes each card with prose up to the next card.
     // Suit cards are siblings of Mech Suit in the public fragment hierarchy.
     if (suits)
-      array(suits).forEach((suit, i, all) => {
-        const next = all[i + 1];
-        add(
-          field(suit, "ability"),
-          prefix,
-          subclass,
-          undefined,
-          next && field(next, "description"),
-        );
-      });
+      for (const suit of array(suits))
+        add(field(suit, "ability"), prefix, subclass);
     const ability = optionalField(row, "wielderAbility");
     if (ability) add(ability, fragment, undefined, name);
   }

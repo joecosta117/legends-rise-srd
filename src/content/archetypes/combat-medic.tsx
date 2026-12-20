@@ -72,12 +72,12 @@ export const combatMedic = {
       name: "Emergency Visit",
       body: (
         <p>
-          You learn the doctor visit technique or another technique from the{" "}
+          You learn the doctor's visit technique or another technique from the{" "}
           <Link className="internal-link" to="/fighting-styles#medic">
             medic
           </Link>{" "}
           fighting style if you already know it. Once per scene, you can use
-          doctor visit as a free action on your turn.
+          doctor's visit as a free action on your turn.
         </p>
       ),
     },

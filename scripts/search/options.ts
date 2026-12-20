@@ -94,7 +94,14 @@ export function optionEntries(
         {
           ...context,
           level: entryLevel,
-          ...rules([description, ...introduction], presets),
+          ...rules(
+            [
+              description,
+              multiclass ? ts.factory.createStringLiteral(" ") : undefined,
+              ...introduction,
+            ],
+            presets,
+          ),
           description: rules([description], presets).mechanics,
         },
         "",

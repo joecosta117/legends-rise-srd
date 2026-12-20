@@ -56,7 +56,7 @@ export const graviturgist = {
       name: "Force Magic",
       body: (
         <p>
-          Your gravational magic shoves enemies away from you. When you get a
+          Your gravitational magic shoves enemies away from you. When you get a
           success or higher on an{" "}
           <Link className="internal-link" to="/rules/combat#attack-roll">
             attack roll

@@ -45,8 +45,8 @@ export const seraph = {
       body: (
         <p>
           You provide the warm protection of the heavens. At the start of a
-          scene, choose a number of creatures equal to your proficiency bonus.
-          Chosen creatures gain{" "}
+          encounter, choose a number of creatures equal to your proficiency
+          bonus. Chosen creatures gain{" "}
           <Link
             className="internal-link"
             to="/rules/combat#temporary-hit-points"

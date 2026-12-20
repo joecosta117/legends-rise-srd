@@ -73,7 +73,7 @@ Holy or unholy plus a faith-appropriate tradition and a spell from each. Divine 
 - Champion · Sacred Armaments
 - Invoker · Divine Wrath
 - Tier 1 · Cleansing Prayer, Expanded Cleric Magic (repeatable), Guiding Spell (Reaction), Sanctified Energy, Vitality Spell (Reaction)
-- Tier 2 · Invigorating Prayer, Mass Inspiration [Shepherd subclass], Purifying Spell (Reaction), Wartime Healing [champion subclass], Wrathful Healing [invoker subclass]
+- Tier 2 · Invigorating Prayer, Mass Inspiration [shepherd subclass], Purifying Spell (Reaction), Wartime Healing [champion subclass], Wrathful Healing [invoker subclass]
 - Tier 3 · Battle Blessings [champion subclass], Greater Inspiration [shepherd subclass], Greater Opening Prayer, Opening Condemnation [invoker subclass], Plentiful Prayers
 - Mana · 2, increasing to 5 at 5th level, and 8 at 8th level. Further magic choices at 2, 4, 6, and 9.
 
@@ -213,7 +213,7 @@ Preserve the separate minion rules, minor and major summon blocks and encounter 
 
 ## Swordmage (Arcane)
 
-One style, one of nine traditions and a spell. The player selects the arcane weapon. Recall scales with tier. The suggested Hit and Run technique is absent from Skirmish.
+One style, one of nine traditions and a spell. The player selects the arcane weapon. Recall scales with tier. The suggested technique is Double Charge from Skirmish.
 
 - Level 1 · Fighting Style, Swordmage Magic, Arcane Weapon, Enspell Weapon (Maneuver)
 - Level 3 · Dimensional Enspell
@@ -254,5 +254,5 @@ The route uses the Vessel module. Beast and Calamity associate with Nature, Divi
 
 ## Known issues carried forward from Phase 6B
 
-- Swordmage suggests Hit and Run. There is no published Skirmish technique with this name. No substitute or new ID was assigned.
-- The Stalker Mode search excerpt includes the subsequent Vanguard introduction. The two suit options and their cards are separate in the owner. Search preserves the published excerpt pending review.
+- Phase 9B verified the Swordmage suggestion against Double Charge.
+- Phase 9B separated Stalker Mode from the Vanguard introduction in search. Mech Suit retains both suit descriptions.

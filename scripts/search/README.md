@@ -38,7 +38,9 @@ the corresponding readonly array type from `types.ts`. Register a new source
 in [equipment.ts](../../src/character/equipment.ts), the search adapter
 and the character inventory test. No registration is needed per item.
 The book derives fragments from public names, mount labels and tab labels.
-Check those separately from the permanent ID.
+Check those separately from the permanent ID. If a relic rename would break
+an existing path, retain the full previous fragment in `anchor`. Both the
+accordion and search use it, including for nested cards.
 
 - Keep numeric damage, hands, prices and tiers numeric wherever applicable.
   Retain the em dash, special prices and variable service text. Keep the
@@ -49,6 +51,7 @@ Check those separately from the permanent ID.
   mundane introductions and literal tier subscripts for magic price lists.
   The search reader binds those expressions before indexing rules. Check both
   the general excerpt and individual item results after editing prices.
+  Keep constructed weapon pricing off Natural Melee.
 - Keep the three example mounts in `mounts.tsx` with the published tier in
   the full name. Preserve the Mount wrapper, actions and props. Their costs
   come from the matching tier in `mountCosts.tsx`. Barding has special prose.
@@ -93,10 +96,10 @@ or `LegendaryArchetype`. Register one dynamic owner import in
 - [Summoner Multiclass](../../src/content/archetypes/summoner-multiclass.tsx)
   illustrates the two level lists. Each is a resolvable text feature.
   Keep the entire list in its original order. Both lists contribute to the
-  single owner search result. Preserve the paragraph boundaries at the
-  description and fifth-level introduction, including the original missing
-  spaces. Check serialized parity after formatting. Reference the second
-  class, applicable magic list and individual granted features by ID.
+  single owner search result. Separate the description and fifth-level
+  introduction with one space in search. Check serialized parity after formatting.
+  Reference the second class, applicable magic list and individual granted
+  features by ID.
   Preserve exceptions to class progression. Do not infer unlisted features.
 - [Legendary Hero](../../src/content/archetypes/legendary-hero.tsx) places
   two mutually exclusive choices on Legendary Champion. Keep their hit
@@ -133,10 +136,9 @@ route slug. Furyspawn uses the legacy Vessel folder and CSS class.
   `requiresSubclass` ID together. Use `repeatable` only where explicit.
   Reuse identical JSX via a named import from `./shared` inside a fragment.
 - Keep a suit's list item in `description` and its nested card in `ability`.
-  Suit abilities are siblings of Mech Suit in the URL. The original Stalker
-  Mode search excerpt also includes the following Vanguard introduction.
-  Preserve that boundary. Upgrade cards live in `wielderAbility` and use
-  the upgrade as their URL parent. The upgrade's prerequisite stays visible.
+  Suit abilities are siblings of Mech Suit in the URL. Keep each card excerpt
+  separate. Mech Suit includes both descriptions. Upgrade cards live in
+  `wielderAbility` and use the upgrade as their URL parent. The upgrade's prerequisite stays visible.
   Keep external grant IDs alongside their conditional rules.
 - A card following a named benefit can point back to its parent through
   `grantedBy`. Its destination is a sibling. For Bard, `heading` keeps
@@ -151,8 +153,8 @@ route slug. Furyspawn uses the legacy Vessel folder and CSS class.
   because the original heading ended the indexed prose. The Druid table
   remains inside its feature body. Keep Summoner's Minion Rules in
   `information`, its stat block cards with `separateHeading`, and the five
-  level 3 abilities with `levelHeading`. Preserve whitespace in the original
-  subclass excerpts when formatting rich JSX.
+  level 3 abilities with `levelHeading`. Search separates a subclass
+  description from its first feature with a space.
 - In `ClassMagic`, list the chosen traditions separately from fixed or
   excluded ones. Faith and subclass restrictions stay explicit. Keep
   mechanical values and labels in the prose synchronized with selection

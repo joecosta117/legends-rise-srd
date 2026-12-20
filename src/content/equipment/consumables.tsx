@@ -230,7 +230,7 @@ export const consumables = [
       <div>
         <p>
           A scroll with careful arcane instructions for one specific tier 3
-          battle. A creature that knows the battle spell’s{" "}
+          battle spell. A creature that knows the battle spell’s{" "}
           <Link className="internal-link" to="/battle-spells">
             magic tradition
           </Link>{" "}

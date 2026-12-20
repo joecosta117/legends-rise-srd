@@ -71,7 +71,9 @@ function Adventuring() {
           Crash damage is 1 physical damage for every 10 feet of distance you
           either fall or are shoved, for a maximum of 20 physical damage.
         </p>
-        <h3 id="rules/breaking-your-fall" className="header">Breaking Your Fall</h3>
+        <h3 id="rules/breaking-your-fall" className="header">
+          Breaking Your Fall
+        </h3>
         <p>
           You can attempt to catch yourself when falling from a great height.
           Make a{" "}
@@ -101,12 +103,16 @@ function Adventuring() {
             </span>
           </li>
         </ul>
-        <h4 id="rules/crashing-into-creatures" className="header">Crashing Into Creatures</h4>
+        <h4 id="rules/crashing-into-creatures" className="header">
+          Crashing Into Creatures
+        </h4>
         <p>
           If you fall on a creature or crash into one, that creature takes
           physical damage equal to the damage you take from the crash.
         </p>
-        <h3 id="rules/crashing-with-zones" className="header">Crashing With Zones</h3>
+        <h3 id="rules/crashing-with-zones" className="header">
+          Crashing With Zones
+        </h3>
         <p>
           If you take crash damage during combat, then you take 1 physical
           damage for each zone you move through, including your starting zone.
@@ -145,7 +151,9 @@ function Adventuring() {
             </span>
           </li>
         </ul>
-        <h3 id="rules/vision" className="header">Vision</h3>
+        <h3 id="rules/vision" className="header">
+          Vision
+        </h3>
         <p>
           There are different types of vision a hero can have, which affects
           their ability to see during adventures.
@@ -195,7 +203,9 @@ function Adventuring() {
           affect what is possible. Only roll if the NPC’s willingness is unsure,
           and modify the roll depending on their attitude.
         </p>
-        <h3 id="rules/willingness" className="header">Willingness</h3>
+        <h3 id="rules/willingness" className="header">
+          Willingness
+        </h3>
         <p>
           Nonplayer characters (NPC) can have three levels of willingness, with
           unsure being the default.
@@ -221,7 +231,9 @@ function Adventuring() {
             </span>
           </li>
         </ul>
-        <h3 id="rules/attitude" className="header">Attitude</h3>
+        <h3 id="rules/attitude" className="header">
+          Attitude
+        </h3>
         <p>
           NPCs can have three types of attitudes, with neutral being the
           default.
@@ -291,8 +303,9 @@ function Adventuring() {
         <ul>
           <li>
             <span>
-              <strong>Combat:</strong> From the moment blades are drawn until
-              the danger ends is a single scene.
+              <strong>Encounters:</strong> From the moment blades are drawn
+              until the danger ends is a single scene. For skill encounters, a
+              scene can be an entire chase sequence through a city.
             </span>
           </li>
           <li>
@@ -312,7 +325,9 @@ function Adventuring() {
           </li>
         </ul>
 
-        <h3 id="rules/duration-boundaries" className="header">Duration & Boundaries</h3>
+        <h3 id="rules/duration-boundaries" className="header">
+          Duration & Boundaries
+        </h3>
         <p>
           Scenes typically last 10–60 minutes of in-world time, with combat
           often being a chaotic minute, but the GM decides the exact boundaries.
@@ -321,7 +336,9 @@ function Adventuring() {
           new one begins.
         </p>
 
-        <h3 id="rules/rules-interactions" className="header">Rules Interactions</h3>
+        <h3 id="rules/rules-interactions" className="header">
+          Rules Interactions
+        </h3>
         <p>
           If an ability lasts “scene ends”, it ends when that scene concludes.
           If an ability can be used “once per scene”, you regain access to it at

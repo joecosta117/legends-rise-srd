@@ -407,7 +407,7 @@ export const paladin = {
     {
       id: "class.paladin.purifying-touch",
       tier: 2,
-      name: "Purifying Touch",
+      name: "Cleansing Touch",
       body: (
         <>
           <p>

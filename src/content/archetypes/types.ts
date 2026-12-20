@@ -37,7 +37,8 @@ type Benefits = Pick<
     classGrants?: readonly `class.${string}.${string}`[];
     // The archetype limits what transfers from the class.
     excludedBestiaryLevels?: readonly (5 | 8)[];
-    subclassFeatureLevel?: 1;
+    subclassFeatureLevel?: 1 | 3;
+    excludeSubclassTheme?: true;
     upgrades?: { initial: number; perClassTalent: number };
     talents?: { class: number; theme: number };
     energyTypes?: readonly string[];

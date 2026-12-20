@@ -271,7 +271,7 @@ export const relicOther = [
     body: (
       <>
         <p>
-          This relic come in a pair, but only one holder needs to be aligned to
+          This relic comes in a pair, but only one holder needs to be aligned to
           use this relic. While holding onto one stone, one can have a
           telepathic conversation with the holder of the other stone as long as
           both stones are in the same realm.
@@ -369,7 +369,8 @@ export const relicOther = [
   },
   {
     id: "item.relicother.greater-gauntlets-of-giants-strength",
-    name: "Greater Gauntlets of Giant’s Strength",
+    anchor: "other-items/greater-gauntlets-of-giants-strength",
+    name: "Greater Gauntlets of Giant Strength",
     tier: 2,
     description: (
       <p className="item__description">
@@ -487,8 +488,9 @@ export const relicOther = [
             <Link className="internal-link" to="/rules/combat#stealth">
               invisible
             </Link>{" "}
-            creature or objects that starts their turn in the affected zone or
-            enters the affected zone becomes visible (scene ends)
+            creature that starts their turn in or enters the affected zone
+            becomes visible (scene ends). Any invisible object within the
+            affected zone immediately becomes visible (scene ends).
           </span>
         ),
       },

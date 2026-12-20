@@ -242,8 +242,8 @@ export const magesmith = {
                       >
                         dangerous zone
                       </Link>{" "}
-                      (1 arcane damage per your tier) only for enemies until the
-                      start of your next turn.
+                      (1 arcane damage per your tier) only for enemies (next
+                      turn ends).
                     </span>
                   </li>
                   <li>
@@ -255,7 +255,7 @@ export const magesmith = {
                       >
                         difficult zone
                       </Link>{" "}
-                      only for enemies until the start of your next turn.
+                      only for enemies (next turn ends).
                     </span>
                   </li>
                   <li>
@@ -494,7 +494,7 @@ export const magesmith = {
         keywords: "Spellshape",
         trigger: "You cast a spell",
         effect:
-          "Choose a creature within 1 zone. The target’s Guard increases by +1 until the start of your next turn.",
+          "Choose a creature within 1 zone. The target’s Guard increases by +1 until the end of your next turn.",
       },
     },
     {

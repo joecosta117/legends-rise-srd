@@ -34,6 +34,8 @@ export type Good = Entry & {
 };
 export type Consumable = Entry & { tier: Tier; body: ReactElement | string };
 export type Relic = Entry & {
+  // Full public fragment when a rename would change an existing link.
+  anchor?: string;
   tier: Tier;
   description?: ReactElement;
   body?: ReactElement;

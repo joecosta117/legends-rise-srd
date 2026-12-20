@@ -15,14 +15,14 @@ export const holySpells = [
       frequency: "Spell 0 (Holy)",
       target: "1 creature within 1 zone",
       keywords: "Magical, Range",
-      duration: "Start of your next turn",
       effect: (
         <span>
           <span>
             <Link className="internal-link" to="/rules/combat#attack-roll">
               Attack rolls
             </Link>{" "}
-            against the target take <Modifier type="mf" count="1" />
+            against the target take <Modifier type="mf" count="1" /> (next turn
+            ends)
           </span>
         </span>
       ),
@@ -172,9 +172,9 @@ export const holySpells = [
         name="Angelic Warrior"
         type="Medium Angel"
         hp="10 per spell tier (ST)"
-        evn="11 + PB"
-        mgt="10 + PB"
-        res="9 + PB"
+        evn="11 + double ST"
+        mgt="10 + double ST"
+        res="9 + double ST"
         pb="double ST"
         speeds="fly 1"
         resistances="holy"

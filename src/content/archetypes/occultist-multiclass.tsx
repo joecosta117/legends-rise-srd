@@ -25,7 +25,9 @@ export const occultistMulticlass = {
       name: "5th-Level Features",
       body: (
         <>
-          <p>You gain the following features from the occultist at 5th level:</p>
+          <p>
+            You gain the following features from the occultist at 5th level:
+          </p>
           <ul>
             <li>
               <span>Your hit points increase by +10</span>
@@ -46,8 +48,9 @@ export const occultistMulticlass = {
     {
       id: "archetype.occultist-multiclass.7th-level-features",
       level: 7,
+      classGrants: ["class.occultist.weakening-curse"],
       name: "7th-Level Features",
-      body: <p>You gain the occultist’s disrupting curse feature.</p>,
+      body: <p>You gain the occultist’s weakening curse feature.</p>,
     },
   ],
 } as const satisfies HeroicArchetype;
