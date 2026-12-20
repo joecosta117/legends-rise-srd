@@ -1,14 +1,47 @@
 import "./index.scss";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useLocation } from "react-router-dom";
 import CollectionSearch from "../../components/CollectionSearch";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
-import {
-  collectionId,
-  useCollectionTarget,
-} from "../../utils/useCollectionTarget";
-import { ancestries } from "./ancestries";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
+import { ancestries } from "../../content/ancestries";
+import type { AncestryTrait } from "../../content/ancestries/types";
+import AbilityCard from "../../components/AbilityCard";
+import { FeatureHeading } from "../../components/FeatureHeading";
+import { AncestryTraitBody } from "../../components/AncestryTraitBody";
+
+function Traits({
+  traits,
+  slot,
+}: {
+  traits: readonly AncestryTrait[];
+  slot: AncestryTrait["slot"];
+}) {
+  const group = traits.filter((trait) => trait.slot === slot);
+  if (!group.length) return null;
+  return (
+    <div>
+      {slot !== "features" && (
+        <h5 className="trait-label">
+          {slot === "primary" ? "Primary Trait" : "Secondary Trait"}
+        </h5>
+      )}
+      {group.map((trait) =>
+        "card" in trait ? (
+          <AbilityCard key={trait.id} {...trait.card} />
+        ) : (
+          <Fragment key={trait.id}>
+            <FeatureHeading as={slot === "features" ? "h5" : "h6"}>
+              {trait.name}
+            </FeatureHeading>
+            <AncestryTraitBody trait={trait} />
+          </Fragment>
+        ),
+      )}
+    </div>
+  );
+}
 
 export default function Ancestries() {
   const { key, hash } = useLocation();
@@ -49,7 +82,8 @@ function Collection() {
           You can choose from a large list of ancestries, including mixed
           ancestry (combination of two ancestries).
         </p>
-        <InfoAccordion id="rules/mixed-ancestry"
+        <InfoAccordion
+          id="rules/mixed-ancestry"
           title="Mixed Ancestry"
           content={
             <div>
@@ -90,39 +124,30 @@ function Collection() {
           {matches.length} of {ancestries.length} ancestries.
           {!matches.length && " No matches found."}
         </p>
-        {matches.map(
-          ({ name, description, size, features, secondary, primary }) => {
-            const id = collectionId(name);
-            return (
-              <PowerAccordion
-                key={id}
-                id={id}
-                title={name}
-                variant="info"
-                stacked
-                lazy
-                target={target}
-                content={
-                  <div className="choice-body ancestry-entry">
-                    {description}
-                    <p>
-                      <strong>Size:</strong> {size}
-                    </p>
-                    {features && <div>{features}</div>}
-                    <div>
-                      <h5 className="trait-label">Secondary Trait</h5>
-                      {secondary}
-                    </div>
-                    <div>
-                      <h5 className="trait-label">Primary Trait</h5>
-                      {primary}
-                    </div>
-                  </div>
-                }
-              />
-            );
-          },
-        )}
+        {matches.map(({ anchor: id, name, description, size, traits }) => {
+          return (
+            <PowerAccordion
+              key={id}
+              id={id}
+              title={name}
+              variant="info"
+              stacked
+              lazy
+              target={target}
+              content={
+                <div className="choice-body ancestry-entry">
+                  {description}
+                  <p>
+                    <strong>Size:</strong> {size}
+                  </p>
+                  <Traits traits={traits} slot="features" />
+                  <Traits traits={traits} slot="secondary" />
+                  <Traits traits={traits} slot="primary" />
+                </div>
+              }
+            />
+          );
+        })}
       </div>
     </div>
   );

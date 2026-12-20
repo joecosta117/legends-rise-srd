@@ -30,7 +30,7 @@ export function optionEntries(
   source: (path: string) => ts.SourceFile,
   presets: Map<string, string>,
   add: AddEntry,
-  ancestries: ts.SourceFile,
+  addTraits: () => void,
 ) {
   const page = (name: string) => source("src/pages/" + name + "/index.tsx");
   function body(nodes: ts.Node[], card?: Element) {
@@ -152,93 +152,37 @@ export function optionEntries(
     }
   }
 
-  for (const row of list(ancestries, "ancestries")) {
-    const parent = literal(field(row, "name"));
-    function trait(
-      node: Element,
-      name: string,
-      classification: string | undefined,
-      nodes: ts.Node[],
-      card?: Element,
-    ) {
-      add(
-        node,
-        "ancestryTrait",
-        name.replace(/:$/, ""),
-        {
-          parent,
-          classification,
-          kind: classification ? undefined : "Ancestry Feature",
-          ...body(nodes, card),
-        },
-        "",
-        {
-          path: routes.ancestry,
-          fragment: contentId(collectionId(parent), name),
-        },
-      );
-    }
-    for (const key of ["primary", "secondary", "features"]) {
-      const part = optionalField(row, key);
-      if (!part) continue;
-      const classification =
-        key === "features"
-          ? undefined
-          : key === "primary"
-            ? "Primary Trait"
-            : "Secondary Trait";
-      if (element(part) && tag(part) === "AbilityCard") {
-        trait(part, required(part, "name"), classification, [part], part);
-        continue;
-      }
-      if (!ts.isJsxFragment(part))
-        fail(part, "expected trait fragment or ability");
-      const blocks = part.children.filter(element);
-      if (!blocks.length || tag(blocks[0]) !== "FeatureHeading")
-        fail(part, "expected named ancestry heading");
-      for (const [i, heading] of blocks.entries()) {
-        if (tag(heading) !== "FeatureHeading") continue;
-        let end = i + 1;
-        while (end < blocks.length && tag(blocks[end]) !== "FeatureHeading")
-          end++;
-        trait(heading, text(heading), classification, blocks.slice(i + 1, end));
-      }
-      walk(part, (n) => {
-        if (element(n) && tag(n) === "FeatureHeading" && attr(n, "as") === "b")
-          trait(n, text(n), "Trait Choice", [n.parent]);
-      });
-    }
-  }
+  addTraits();
 
-  // Follow only arrays mapped into the published theme tabs.
-  const arrays = new Map<string, ts.Expression>();
-  walk(page("ThemeTalents"), (node) => {
-    if (ts.isVariableDeclaration(node) && node.initializer)
-      arrays.set(node.name.getText(), node.initializer);
-    if (
-      !ts.isCallExpression(node) ||
-      !ts.isPropertyAccessExpression(node.expression) ||
-      node.expression.name.text !== "map"
-    )
-      return;
-    const key = node.expression.expression.getText();
-    if (key === "themes") return;
-    const match = key.match(/^([a-z]+)T([123])Talents$/);
-    const data = arrays.get(key);
-    if (!match || !data) fail(node, "expected themeT1Talents style binding");
-    const theme = match[1][0].toUpperCase() + match[1].slice(1);
-    for (const row of array(data)) {
-      const name = literal(field(row, "title"));
+  const talentIds = new Set<string>();
+  for (const ref of list(source("src/content/themes/index.ts"), "themes")) {
+    const owner = sharedRecord(ref);
+    const theme = literal(field(owner, "name"));
+    const anchor = literal(field(owner, "anchor"));
+    const prefix = literal(field(owner, "id")) + ".";
+    for (const row of array(field(owner, "talents"))) {
+      const name = literal(field(row, "name"));
+      const id = literal(field(row, "id"));
+      if (
+        !id.startsWith(prefix) ||
+        !/^[a-z0-9-]+$/.test(id.slice(prefix.length)) ||
+        talentIds.has(id)
+      )
+        fail(row, "invalid or duplicate theme talent ID " + id);
+      talentIds.add(id);
+      const tier = field(row, "tier");
+      if (!ts.isNumericLiteral(tier) || !/^[123]$/.test(tier.text))
+        fail(tier, "expected theme talent tier");
       add(
         row,
         "themeTalent",
         name,
-        { theme, tier: Number(match[2]), ...body([field(row, "content")]) },
+        { theme, tier: Number(tier.text), ...body([field(row, "body")]) },
         "",
-        { path: routes.themeTalent, fragment: contentId(match[1], name) },
+        { path: routes.themeTalent, fragment: contentId(anchor, name) },
       );
     }
-  });
+  }
 
   const magic = page("MagicRules");
   let publishesRituals = false;

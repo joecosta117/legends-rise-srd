@@ -19,6 +19,7 @@ import {
   list,
   optionalField,
 } from "./syntax.ts";
+import { ancestryEntries } from "./ancestries.ts";
 import { optionEntries } from "./options.ts";
 import { classEntries } from "./classes.ts";
 
@@ -44,7 +45,12 @@ export function generateIndex(read = ts.sys.readFile) {
     if (text === undefined) throw new Error("Search: cannot read " + path);
     const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
     files.set(path, file);
-    if (path.startsWith("src/pages/")) bindFeatures(file, source, featureIds);
+    if (
+      path.startsWith("src/pages/") ||
+      path === "src/content/ancestries/index.ts" ||
+      path.startsWith("src/content/themes/")
+    )
+      bindFeatures(file, source, featureIds);
     return file;
   }
   // Use the rendered tooltip trigger labels without copying their definitions.
@@ -125,21 +131,11 @@ export function generateIndex(read = ts.sys.readFile) {
           : summary.slice(0, 240).replace(/\s+\S*$/, "") + "…",
     });
   };
-  const ancestries = source("src/pages/Ancestries/ancestries.tsx");
-  for (const row of list(ancestries, "ancestries")) {
-    add(row, "ancestry", literal(field(row, "name")), {
-      description: description(field(row, "description")),
-      ...rules(
-        [
-          field(row, "primary"),
-          field(row, "secondary"),
-          optionalField(row, "features"),
-        ],
-        presets,
-        true,
-      ),
-    });
-  }
+  const addTraits = ancestryEntries(
+    source("src/content/ancestries/index.ts"),
+    presets,
+    add,
+  );
   const traditions = source("src/pages/BattleSpells/index.tsx");
   for (const group of list(traditions, "entries")) {
     const parent = literal(field(group, "id"));
@@ -256,7 +252,7 @@ export function generateIndex(read = ts.sys.readFile) {
   )) {
     add(node, category, name, metadata, "", { path, fragment });
   }
-  optionEntries(source, presets, add, ancestries);
+  optionEntries(source, presets, add, addTraits);
   equipmentEntries(source, presets, add);
   ruleEntries(source, presets, add);
   for (const category of Object.keys(routes)) {

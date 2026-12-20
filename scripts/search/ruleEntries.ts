@@ -11,6 +11,7 @@ import {
   element,
   fail,
   field,
+  list,
   literal,
   prop,
   rules,
@@ -127,6 +128,12 @@ export function ruleEntries(
       targets.find((n) => tag(n) === "h1") ??
       fail(file, "missing anchored page title");
     const title = text(titleNode);
+    const themes =
+      page === "ThemeTalents"
+        ? list(source("src/content/themes/index.ts"), "themes").map(
+            sharedRecord,
+          )
+        : [];
     const category = gm.has(page) ? "gmRule" : "rule";
     function records(key: string) {
       return array(bindings.get(key) ?? fail(file, "missing " + key));
@@ -172,6 +179,16 @@ export function ruleEntries(
           mechanics = body(
             blocks.filter((b) => b !== intro && tag(b) !== "ScrollableTable"),
           );
+          if (themes.length)
+            mechanics = [
+              ...themes.map(
+                (theme) =>
+                  literal(field(theme, "name")) +
+                  ": " +
+                  literal(field(theme, "summary")),
+              ),
+              mechanics,
+            ].join("\n");
           kind = gm.has(page) ? "GM Rules" : "Rules";
         } else mechanics = body(blocks);
         // The section defines the emphasized term, e.g. "safe rest" under Resting.
@@ -302,6 +319,20 @@ export function ruleEntries(
         },
         "",
         destination,
+      );
+    }
+    for (const theme of themes) {
+      add(
+        theme,
+        "rule",
+        literal(field(theme, "name")) + " Theme",
+        {
+          parent: title,
+          description: "",
+          mechanics: literal(field(theme, "description")),
+        },
+        "",
+        { path, fragment: literal(field(theme, "anchor")) + "/overview" },
       );
     }
     if (page === "OptionalRules") {

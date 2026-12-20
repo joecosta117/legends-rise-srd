@@ -13,10 +13,11 @@ Restart Vite after changing the plugin or registering a new source.
 Follow a neighboring entry in the same collection. Keep names, identifiers,
 array entries and supported JSX props statically readable.
 
-- `extract.ts` reads ancestry records, magic traditions, battle spells and monsters.
+- `extract.ts` reads magic traditions, battle spells and monsters.
+- `ancestries.ts` reads ancestry summaries, traits, features and nested choices.
 - `classes.ts` reads class pages, subclasses, features, talents and dedicated
   collections such as bardic performances and magesmith upgrades.
-- `options.ts` handles ancestry traits, archetypes and their features, theme
+- `options.ts` handles archetypes and their features, theme
   talents, fighting styles, techniques and rituals.
 - `equipment.ts` covers equipment, properties, magic items and hazards.
   Weapon examples are aliases for their rows. Monster and hazard abilities
@@ -28,35 +29,46 @@ The adapters recognize specific structures. A new file, component wrapper,
 spread, computed label or mapped JSX expression may require adapter support.
 Check `syntax.ts` before relying on a new pattern. Keep prose in the page.
 
-## Shared features
+## Shared class features
 
-See
-[Cambion](../../src/content/ancestries/cambion.tsx) and
-[Swordmage](../../src/content/classes/swordmage.tsx).
+Follow [Swordmage](../../src/content/classes/swordmage.tsx). Export each
+record as a named constant with `as const satisfies CardFeature` or
+`as const satisfies TextFeature`. Keep a permanent dotted ID. Register a
+dynamic import under its prefix in `src/character/abilities.tsx`.
 
-- Export each record as a named constant with `as const satisfies CardFeature`
-  or `as const satisfies TextFeature`. Keep a permanent dotted ID. The part
-  before the final dot selects the source in `src/character/abilities.tsx`.
-  Register a dynamic import there for a new source. These modules should
-  export only feature records as runtime values.
-- Use named imports from `../../content/ancestries/`
-  or `../../content/classes/` in the owning page. Keep the existing parent
-  and position. Spread an explicit card literal through a direct reference
-  like `<AbilityCard {...fiendForm.card} />`. Keep layout props such as
-  `featureHeading` on the page. Avoid local aliases for record fields,
-  computed values and overriding card fields.
-- For passive text, use `{infernalHeart.name}` inside the existing
-  `FeatureHeading` and `{infernalHeart.body}` inside the paragraph. For a
-  feature with a separate usable benefit, follow Arcane Weapon. Its
-  `grant.body` follows the parent text and `grant.actType` groups it on the
-  sheet. Both belong to the same published feature and search result.
-- The existing pages derive these anchors from names and parent headings.
-  Keep those labels stable. A rename requires explicit URL compatibility
-  work even when the official ID stays unchanged.
-- `bindFeatures` in `syntax.ts` connects the page references to literal
-  definitions before the ancestry, options and class adapters read them.
-  Check both parent and child records after edits. For new shapes, add a
-  mechanical text substitution check in `check.mjs`.
+Import records by name in the owning page. Use direct references such as
+`<AbilityCard featureHeading {...enspellWeapon.card} />`. Keep layout props
+on the page and mechanical fields in the definition. For a feature with a
+separate usable benefit, follow Arcane Weapon. Its `grant.body` follows the
+parent text and `grant.actType` groups it on the sheet. Both belong to the
+same published feature and search result.
+
+## Ancestries and themes
+
+Add one named literal owner per module under `src/content/ancestries/` or
+`src/content/themes/`. Include it in the directory's ordered `index.ts`
+array using a direct relative import. Use `as const satisfies Ancestry` or
+`as const satisfies Theme`. Keep the ID and public anchor permanent.
+Register the owner's individual module in `src/character/abilities.tsx`.
+
+- Follow [Cambion](../../src/content/ancestries/cambion.tsx) for a card
+  and block text. Preserve the `slot` and use `ancestry.<owner>.<entry>`.
+  For individually named options follow Beastkin. Keep the choice bodies
+  inline and register their IDs with the parent. The ancestry adapter
+  collects primary, secondary and additional features in search order.
+  Choice labels are included in the parent, trait and individual excerpts.
+  Size remains display text. Verify all three result levels when editing.
+- Follow [Arcane](../../src/content/themes/arcane.tsx) for a theme.
+  Use a literal name, anchor, overview summary and tab description.
+  Give each talent a permanent `theme.<owner>.<entry>` ID, name, numeric
+  tier and JSX body. `options.ts` indexes talents in array order.
+  `ruleEntries.ts` builds the overview and theme introductions. Neutral
+  talent headers have no search action label. Use direct JSX references
+  to named exports from `./shared` for identical repeated text.
+- `bindFeatures` resolves imported owner records and shared JSX. Keep
+  existing labels stable because nested anchors still derive from them.
+  Verify the full index and add mechanical substitution tests in `check.mjs`.
+  Run `node scripts/check-character-content.mjs` for resolver coverage.
 
 ## Fighting styles and combat abilities
 

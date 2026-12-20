@@ -6,6 +6,28 @@ import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
 const entries = generateIndex();
+const ancestryTraits = entries.filter((e) => e.category === "ancestryTrait");
+assert.equal(ancestryTraits.length, 53);
+assert.equal(
+  ancestryTraits.filter((e) => e.classification === "Trait Choice").length,
+  8,
+);
+assert.equal(ancestryTraits.filter((e) => e.actionType === "Free").length, 4);
+assert.equal(
+  ancestryTraits.filter(
+    (e) => e.parent === "Elf" && e.classification === "Secondary Trait",
+  ).length,
+  2,
+);
+const themeTalents = entries.filter((e) => e.category === "themeTalent");
+assert.equal(themeTalents.length, 70);
+for (const theme of ["Arcane", "Cunning", "Divine", "Martial", "Nature"]) {
+  const talents = themeTalents.filter((t) => t.theme === theme);
+  assert.deepEqual(
+    [1, 2, 3].map((tier) => talents.filter((t) => t.tier === tier).length),
+    [7, 4, 3],
+  );
+}
 const styles = entries.filter((e) => e.category === "style");
 const techniques = entries.filter((e) => e.category === "technique");
 assert.equal(styles.length, 12);
@@ -375,7 +397,7 @@ function change(from, to) {
   return generateIndex((path) => readFileSync(path, "utf8").replace(from, to));
 }
 assert.throws(
-  () => change('name: "Cambion"', 'name: "Beastkin"'),
+  () => change('anchor: "cambion"', 'anchor: "beastkin"'),
   /duplicate ID/,
 );
 assert.throws(
@@ -387,7 +409,7 @@ assert.throws(
   /invalid destination/,
 );
 assert.throws(
-  () => change('name: "Beastkin"', 'name: "missing#fragment"'),
+  () => change('anchor: "beastkin"', 'anchor: "missing#fragment"'),
   /invalid destination/,
 );
 
@@ -396,7 +418,7 @@ assert.throws(
   /duplicate ID/,
 );
 assert.throws(
-  () => change('title: "Arcane Improviser"', "title: dynamicName"),
+  () => change('name: "Arcane Improviser"', "name: dynamicName"),
   /expected static string/,
 );
 
@@ -490,6 +512,14 @@ const features = generateIndex((path) => {
   const text = readFileSync(path, "utf8");
   if (!path.startsWith("src/content/")) return text;
   return text
+    .replace(
+      "You can breathe underwater and gain a swim speed of 1.",
+      "choiceprobe",
+    )
+    .replace("but you can't spend gold", "downtimeprobe")
+    .replace("you can learn a", "learnerprobe")
+    .replace("You are an expert in navigating", "natureprobe")
+    .replace("You see challenges as puzzles", "arcaneprobe")
     .replace("weapon damage per your tier", "strikemarker")
     .replace("You reposition yourself", "movemarker")
     .replace("You sacrifice your life", "deathmarker")
@@ -522,6 +552,11 @@ assert.throws(
   /invalid or duplicate technique ID/,
 );
 for (const [href, marker] of [
+  ["/theme-talents#overview/rules", "natureprobe"],
+  ["/theme-talents#arcane/overview", "arcaneprobe"],
+  ["/ancestries#beastkin", "choiceprobe"],
+  ["/ancestries#beastkin/animal-characteristics", "choiceprobe"],
+  ["/ancestries#beastkin/aquatic", "choiceprobe"],
   ["/combat-abilities#strike", "strikemarker"],
   ["/rules/combat#rules/death/sacrifice", "deathmarker"],
   ["/fighting-styles#skirmish/double-charge", "techniquemarker"],
@@ -544,6 +579,19 @@ assert.throws(
   () =>
     change("ancestry.cambion.fiend-form", "ancestry.cambion.infernal-heart"),
   /duplicate feature ID/,
+);
+
+for (const e of features.filter((e) => e.category === "themeTalent")) {
+  if (e.name === "Rapid Downtime") assert.match(e.mechanics, /downtimeprobe/);
+  if (e.name === "Spell Learner") assert.match(e.mechanics, /learnerprobe/);
+}
+assert.throws(
+  () => change("theme.arcane.arcane-message", "theme.arcane.arcane-improviser"),
+  /duplicate theme talent ID/,
+);
+assert.throws(
+  () => change("theme.arcane.arcane-message", "theme.nature.arcane-message"),
+  /invalid or duplicate theme talent ID/,
 );
 
 // Rituals retain the Magic Rules learning text and separate casting metadata.

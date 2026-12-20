@@ -1,8 +1,11 @@
+import { AncestryTraitBody } from "../components/AncestryTraitBody";
+import type { AncestryTrait } from "../content/ancestries/types";
 import type {
   AbilityContent,
   CardFeature,
   TextFeature,
 } from "../content/abilities";
+import type { ThemeTalent } from "../content/themes/types";
 import type { BattleSpell } from "../content/spells/types";
 import type { AbilityDefinition, LearnedAbility } from "./model";
 
@@ -35,8 +38,63 @@ const sources = {
     (await import("../content/styles/throwing")).throwing.techniques,
   "technique.two-weapons": async () =>
     (await import("../content/styles/two-weapons")).twoWeapons.techniques,
+  "theme.arcane": async () =>
+    (await import("../content/themes/arcane")).arcane.talents,
+  "theme.cunning": async () =>
+    (await import("../content/themes/cunning")).cunning.talents,
+  "theme.divine": async () =>
+    (await import("../content/themes/divine")).divine.talents,
+  "theme.martial": async () =>
+    (await import("../content/themes/martial")).martial.talents,
+  "theme.nature": async () =>
+    (await import("../content/themes/nature")).nature.talents,
+  "ancestry.beastkin": async () => {
+    const { beastkin } = await import("../content/ancestries/beastkin");
+    return [
+      ...beastkin.traits,
+      ...beastkin.traits.flatMap((trait) =>
+        "choices" in trait ? trait.choices : [],
+      ),
+    ];
+  },
   "ancestry.cambion": async () =>
-    Object.values(await import("../content/ancestries/cambion")),
+    (await import("../content/ancestries/cambion")).cambion.traits,
+  "ancestry.dhampir": async () =>
+    (await import("../content/ancestries/dhampir")).dhampir.traits,
+  "ancestry.drakkin": async () =>
+    (await import("../content/ancestries/drakkin")).drakkin.traits,
+  "ancestry.dwarf": async () =>
+    (await import("../content/ancestries/dwarf")).dwarf.traits,
+  "ancestry.elementalkin": async () =>
+    (await import("../content/ancestries/elementalkin")).elementalkin.traits,
+  "ancestry.elf": async () =>
+    (await import("../content/ancestries/elf")).elf.traits,
+  "ancestry.forgeborn": async () =>
+    (await import("../content/ancestries/forgeborn")).forgeborn.traits,
+  "ancestry.giantkin": async () =>
+    (await import("../content/ancestries/giantkin")).giantkin.traits,
+  "ancestry.gnome": async () =>
+    (await import("../content/ancestries/gnome")).gnome.traits,
+  "ancestry.goblin": async () =>
+    (await import("../content/ancestries/goblin")).goblin.traits,
+  "ancestry.halfling": async () =>
+    (await import("../content/ancestries/halfling")).halfling.traits,
+  "ancestry.human": async () =>
+    (await import("../content/ancestries/human")).human.traits,
+  "ancestry.kobold": async () =>
+    (await import("../content/ancestries/kobold")).kobold.traits,
+  "ancestry.lycanblood": async () =>
+    (await import("../content/ancestries/lycanblood")).lycanblood.traits,
+  "ancestry.nephilim": async () =>
+    (await import("../content/ancestries/nephilim")).nephilim.traits,
+  "ancestry.orc": async () =>
+    (await import("../content/ancestries/orc")).orc.traits,
+  "ancestry.silvan": async () =>
+    (await import("../content/ancestries/silvan")).silvan.traits,
+  "ancestry.umbraling": async () =>
+    (await import("../content/ancestries/umbraling")).umbraling.traits,
+  "ancestry.wight": async () =>
+    (await import("../content/ancestries/wight")).wight.traits,
   "class.swordmage": async () =>
     Object.values(await import("../content/classes/swordmage")),
   "subclass.swordmage.chaos-knight": async () =>
@@ -90,9 +148,14 @@ export type SheetAbility = Omit<AbilityDefinition, "body"> & {
 };
 
 function present(
-  feature: CardFeature | TextFeature | BattleSpell,
+  feature:
+    | CardFeature
+    | TextFeature
+    | BattleSpell
+    | AncestryTrait
+    | ThemeTalent,
 ): SheetAbility {
-  if ("tier" in feature)
+  if ("actionType" in feature)
     return {
       name: feature.name,
       type: feature.actionType,
@@ -104,14 +167,16 @@ function present(
     const { name, actType, ...body } = feature.card;
     return {
       name,
-      type: actType,
+      type: actType === "Free" ? "Free Action" : actType,
       encounter: body.frequency === "Encounter",
       body,
     };
   }
+  if ("slot" in feature)
+    return { name: feature.name, body: <AncestryTraitBody trait={feature} /> };
   return {
     name: feature.name,
-    type: feature.grant?.actType,
+    type: "actType" in feature ? feature.actType : feature.grant?.actType,
     body: (
       <p>
         {feature.body}

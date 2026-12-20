@@ -15,7 +15,7 @@ export type AbilityAction =
 
 export interface CardFeature {
   readonly id: string;
-  card: AbilityContent & { name: string; actType: AbilityAction };
+  card: AbilityContent & { name: string; actType: AbilityAction | "Free" };
 }
 
 export interface TextFeature {

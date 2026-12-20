@@ -97,9 +97,7 @@ const ruleProps = new Set([
 export function rules(
   nodes: (ts.Node | undefined)[],
   presets: Map<string, string>,
-  ancestry = false,
 ) {
-  const traits: string[] = [];
   const keywords = new Set<string>();
   const parts: string[] = [];
   function visit(node: ts.Node, cardField = false): void {
@@ -113,15 +111,6 @@ export function rules(
           fail(prop, "expected explicit card field");
         visit(prop, true);
       }
-      return;
-    }
-    if (
-      ts.isJsxElement(node) &&
-      ancestry &&
-      (tag(node) === "h6" ||
-        (tag(node) === "FeatureHeading" && attr(node, "as") === "h6"))
-    ) {
-      traits.push(description(node).trim());
       return;
     }
     if (
@@ -158,14 +147,6 @@ export function rules(
           keywords.add(keyword.trim());
         return;
       }
-      if (
-        ancestry &&
-        key === "name" &&
-        (cardField || ts.isJsxAttribute(node))
-      ) {
-        traits.push(literal(node.initializer));
-        return;
-      }
       if ((cardField || ts.isJsxAttribute(node)) && !ruleProps.has(key)) return;
       parts.push("\n");
       visit(node.initializer);
@@ -180,7 +161,6 @@ export function rules(
   }
   for (const node of nodes) if (node) visit(node);
   return {
-    traits: traits.length ? traits : undefined,
     keywords: keywords.size ? [...keywords] : undefined,
     mechanics: parts
       .join("")
@@ -234,16 +214,27 @@ export function bindFeatures(
 ) {
   const records = new Map<string, ts.Node>();
   for (const statement of page.statements) {
-    if (!ts.isImportDeclaration(statement)) continue;
-    const path = literal(statement.moduleSpecifier);
     if (
+      !ts.isImportDeclaration(statement) ||
+      statement.importClause?.isTypeOnly
+    )
+      continue;
+    const path = literal(statement.moduleSpecifier);
+    const local =
+      page.fileName.startsWith("src/content/") && path.startsWith("./");
+    if (
+      !local &&
       !/^\.\.\/\.\.\/content\/(styles|ancestries|classes|combat)\//.test(path)
     )
       continue;
     const bindings = statement.importClause?.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings))
       fail(statement, "expected named feature imports");
-    const file = source("src/" + path.slice(6) + ".tsx");
+    const file = source(
+      local
+        ? page.fileName.replace(/[^/]+$/, path.slice(2) + ".tsx")
+        : "src/" + path.slice(6) + ".tsx",
+    );
     for (const binding of bindings.elements) {
       const name = (binding.propertyName ?? binding.name).text;
       const declaration = file.statements
@@ -251,6 +242,15 @@ export function bindFeatures(
         .flatMap((s) => [...s.declarationList.declarations])
         .find((d) => d.name.getText() === name);
       const value = declaration?.initializer;
+      // Identical rules can be embedded in more than one theme's talent.
+      if (
+        local &&
+        value &&
+        (element(unwrap(value)) || ts.isJsxFragment(unwrap(value)))
+      ) {
+        records.set(binding.name.text, unwrap(value));
+        continue;
+      }
       if (
         !value ||
         !ts.isSatisfiesExpression(value) ||
