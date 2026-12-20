@@ -71,15 +71,11 @@ export const vesper: Character = {
     attacks: [
       {
         id: "strike-scimitar",
-        name: "Strike",
         weaponId: "scimitar",
         properties: "Standard melee blade · 1 hand",
         card: {
-          descriptor: "You attack with a weapon.",
-          frequency: "At-will",
           keywords: "Weapon, Melee",
           target: "1 engaged creature",
-          defense: "Guard",
           failure: "1 physical damage",
           success: "3 physical damage",
           critical: "6 physical damage including the blade critical effect",

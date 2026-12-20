@@ -30,7 +30,7 @@ Check `syntax.ts` before relying on a new pattern. Keep prose in the page.
 
 ## Shared features
 
-See [Skirmish](../../src/content/styles/skirmish.tsx),
+See
 [Cambion](../../src/content/ancestries/cambion.tsx) and
 [Swordmage](../../src/content/classes/swordmage.tsx).
 
@@ -39,10 +39,10 @@ See [Skirmish](../../src/content/styles/skirmish.tsx),
   before the final dot selects the source in `src/character/abilities.tsx`.
   Register a dynamic import there for a new source. These modules should
   export only feature records as runtime values.
-- Use named imports from `../../content/styles/`, `../../content/ancestries/`
+- Use named imports from `../../content/ancestries/`
   or `../../content/classes/` in the owning page. Keep the existing parent
   and position. Spread an explicit card literal through a direct reference
-  like `<AbilityTalent {...doubleCharge.card} />`. Keep layout props such as
+  like `<AbilityCard {...fiendForm.card} />`. Keep layout props such as
   `featureHeading` on the page. Avoid local aliases for record fields,
   computed values and overriding card fields.
 - For passive text, use `{infernalHeart.name}` inside the existing
@@ -57,6 +57,27 @@ See [Skirmish](../../src/content/styles/skirmish.tsx),
   definitions before the ancestry, options and class adapters read them.
   Check both parent and child records after edits. For new shapes, add a
   mechanical text substitution check in `check.mjs`.
+
+## Fighting styles and combat abilities
+
+Follow [Skirmish](../../src/content/styles/skirmish.tsx). Keep a named style
+record with a literal ID, name, description and ordered technique records.
+Use permanent `style.<slug>` and `technique.<slug>.<entry>` IDs. Import the
+style directly into the FightingStyles page and include it in the literal
+`styles` array. Register the technique array under `technique.<slug>` in
+the character resolver. Public fragments still derive from both names.
+
+Basic abilities use `combat.<entry>` and a separate literal anchor. Keep
+named imports from the defining modules in CombatActs and place each in
+`actionsContent` or `maneuversContent`. The resolver loads the exports of
+`combat/basic.tsx`, which also re-exports Strike. Edit Strike only in
+`combat/strike.tsx`. Configured sheet attacks supply their own outcomes.
+For death actions, keep the existing CombatRules list IDs and bind the
+name and body directly to the text features in `combat/death.tsx`.
+
+`bindFeatures` resolves named imports inside literal page arrays.
+`options.ts` includes technique names in mechanics. `ruleEntries.ts` keeps
+basic ability names separate. Preserve both behaviors and field order.
 
 ## Shared battle spells
 
@@ -91,6 +112,22 @@ Use one dynamic import under `spell.water` in `src/character/abilities.tsx`.
 All spell IDs in the exported array are inferred automatically. No per-tradition
 search branch is needed. Check the complete index against the previous
 version before updating any expected counts.
+
+## Shared rituals
+
+Edit the ordered `rituals` array in [rituals.tsx](../../src/content/spells/rituals.tsx).
+Keep the literal `ritual.<slug>` ID, `ritual-<slug>` anchor and `Ritual` action
+type. The Magic Rules page maps this array directly. Its tier and learning
+paragraphs supply shared search context. Preserve those paragraphs and the
+`rituals.map` binding when editing the page, or adapt `options.ts` with it.
+
+Keep casting time in `card.cast` and the skill roll outcomes in `success`,
+`partial` and `failure`. Use rich JSX for conditional effects. If a published
+ritual specifies a requirement or material cost, preserve it verbatim in
+`card.requirement`. Do not infer costs from draft rituals. No mana frequency
+or tradition should be added. The character resolver loads this collection
+through the `ritual` source. Test the Magic Rules anchor, cast-time searches
+and mechanical text before updating inventory assertions.
 
 ## Rules and links
 

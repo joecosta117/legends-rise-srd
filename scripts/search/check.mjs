@@ -6,6 +6,21 @@ import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
 const entries = generateIndex();
+const styles = entries.filter((e) => e.category === "style");
+const techniques = entries.filter((e) => e.category === "technique");
+assert.equal(styles.length, 12);
+assert.equal(techniques.length, 60);
+for (const style of styles)
+  assert.equal(techniques.filter((t) => t.parent === style.name).length, 5);
+const basic = entries.filter(
+  (e) =>
+    e.category === "generalAction" && e.href.startsWith("/combat-abilities#"),
+);
+assert.deepEqual(
+  basic.map((e) => e.actionType),
+  [...Array(3).fill("Action"), ...Array(7).fill("Maneuver")],
+);
+assert.equal(entries.filter((e) => e.actionType === "Death Action").length, 3);
 const bytes = Buffer.from(JSON.stringify(entries));
 console.log(
   "Records",
@@ -377,7 +392,7 @@ assert.throws(
 );
 
 assert.throws(
-  () => change('name="Assisting Shot"', 'name="Hail of Arrows"'),
+  () => change('name: "Assisting Shot"', 'name: "Hail of Arrows"'),
   /duplicate ID/,
 );
 assert.throws(
@@ -475,6 +490,9 @@ const features = generateIndex((path) => {
   const text = readFileSync(path, "utf8");
   if (!path.startsWith("src/content/")) return text;
   return text
+    .replace("weapon damage per your tier", "strikemarker")
+    .replace("You reposition yourself", "movemarker")
+    .replace("You sacrifice your life", "deathmarker")
     .replace("twice as part of your charge", "techniquemarker")
     .replace("to unholy damage", "passivemarker")
     .replace("equal to your proficiency bonus", "encountermarker")
@@ -482,7 +500,30 @@ const features = generateIndex((path) => {
     .replace("You cast a battle spell", "maneuvermarker")
     .replace("Target takes arcane damage", "reactionmarker");
 });
+assert.ok(
+  features
+    .find((e) => e.href === "/combat-abilities#move")
+    ?.description.includes("movemarker"),
+);
+assert.throws(
+  () =>
+    change(
+      "technique.archery.assisting-shot",
+      "technique.archery.hail-of-arrows",
+    ),
+  /invalid or duplicate technique ID/,
+);
+assert.throws(
+  () =>
+    change(
+      "technique.archery.assisting-shot",
+      "technique.medic.assisting-shot",
+    ),
+  /invalid or duplicate technique ID/,
+);
 for (const [href, marker] of [
+  ["/combat-abilities#strike", "strikemarker"],
+  ["/rules/combat#rules/death/sacrifice", "deathmarker"],
   ["/fighting-styles#skirmish/double-charge", "techniquemarker"],
   ["/ancestries#cambion/infernal-heart", "passivemarker"],
   ["/ancestries#cambion/fiend-form", "encountermarker"],
@@ -503,4 +544,36 @@ assert.throws(
   () =>
     change("ancestry.cambion.fiend-form", "ancestry.cambion.infernal-heart"),
   /duplicate feature ID/,
+);
+
+// Rituals retain the Magic Rules learning text and separate casting metadata.
+assert.equal(byCategory.ritual.length, 5);
+for (const ritual of byCategory.ritual) {
+  assert.equal(ritual.actionType, "Ritual");
+  assert.match(ritual.mechanics, /can learn a ritual/);
+  assert.ok(ritual.href.startsWith("/rules/magic#ritual-"));
+}
+const revisedRituals = generateIndex((path) => {
+  const source = readFileSync(path, "utf8");
+  return path.endsWith("/spells/rituals.tsx")
+    ? source
+        .replace('name: "Create Sanctuary"', 'name: "Renamed Sanctuary"')
+        .replace(
+          'cast: "1 day"',
+          'cast: "2 days", requirement: "materialmarker"',
+        )
+        .replace("Structure can be as large as a tower", "outcomemarker")
+    : source;
+});
+const sanctuary = revisedRituals.find(
+  (e) => e.id === "ritual:ritual-create-sanctuary",
+);
+assert.equal(sanctuary.name, "Renamed Sanctuary");
+assert.equal(sanctuary.href, "/rules/magic#ritual-create-sanctuary");
+assert.equal(sanctuary.cast, "2 days");
+assert.match(sanctuary.mechanics, /materialmarker/);
+assert.match(sanctuary.mechanics, /outcomemarker/);
+assert.throws(
+  () => change('id: "ritual.wish"', 'id: "ritual.resurrect"'),
+  /duplicate ritual ID/,
 );

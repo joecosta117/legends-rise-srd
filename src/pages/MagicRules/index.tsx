@@ -3,10 +3,10 @@ import "./index.scss";
 import Modifier from "../../components/Modifier";
 import RulesHeader from "../../components/RulesHeader";
 import { Link, useLocation } from "react-router-dom";
-import { collectionId, useCollectionTarget } from "../../utils/useCollectionTarget";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import SpellAccordion from "../../components/Accordion/SpellAccordion";
-import { ritualSpells } from "../RitualSpells/ritual-spells";
-import removeParenthesisPart from "../../utils/removeParenthesisPart";
+import { rituals } from "../../content/spells/rituals";
+import AbilityCard from "../../components/AbilityCard";
 
 function MagicRules() {
   const { key } = useLocation();
@@ -286,20 +286,17 @@ function MagicRules() {
           Below are the currently known rituals. With GM permission, new rituals
           can be created.
         </p>
-        {ritualSpells[0].map(({ title, spell, actType }) => {
-          const id = "ritual-" + collectionId(removeParenthesisPart(title));
-          return (
-            <SpellAccordion
-              id={id}
-              open={target === id}
-              key={key + target + id}
-              stacked
-              title={title}
-              content={spell}
-              actType={actType}
-            />
-          );
-        })}
+        {rituals.map(({ anchor: id, card: { name, actType, ...card } }) => (
+          <SpellAccordion
+            id={id}
+            open={target === id}
+            key={key + target + id}
+            stacked
+            title={name}
+            content={<AbilityCard accordion {...card} />}
+            actType={actType}
+          />
+        ))}
       </div>
     </div>
   );

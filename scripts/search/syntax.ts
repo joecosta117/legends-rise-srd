@@ -236,7 +236,9 @@ export function bindFeatures(
   for (const statement of page.statements) {
     if (!ts.isImportDeclaration(statement)) continue;
     const path = literal(statement.moduleSpecifier);
-    if (!/^\.\.\/\.\.\/content\/(styles|ancestries|classes)\//.test(path))
+    if (
+      !/^\.\.\/\.\.\/content\/(styles|ancestries|classes|combat)\//.test(path)
+    )
       continue;
     const bindings = statement.importClause?.namedBindings;
     if (!bindings || !ts.isNamedImports(bindings))
@@ -275,6 +277,10 @@ export function bindFeatures(
     }
   }
   walk(page, (node) => {
+    if (ts.isIdentifier(node) && ts.isArrayLiteralExpression(node.parent)) {
+      const record = records.get(node.text);
+      if (record) shared.set(node, record);
+    }
     if (
       !(ts.isJsxSpreadAttribute(node) || ts.isJsxExpression(node)) ||
       !node.expression
@@ -283,4 +289,33 @@ export function bindFeatures(
     const target = resolve(node.expression);
     if (target) shared.set(node, target);
   });
+}
+
+export function sharedRecord(node: ts.Node) {
+  return shared.get(node) ?? fail(node, "expected imported shared record");
+}
+
+export function cardRules(
+  row: ts.Node,
+  presets: Map<string, string>,
+  includeName = false,
+) {
+  const card = field(row, "card");
+  if (!ts.isObjectLiteralExpression(card)) fail(card, "expected card fields");
+  const mechanics = card.properties.filter((prop) => {
+    if (!ts.isPropertyAssignment(prop))
+      fail(prop, "expected explicit card field");
+    const key = prop.name.getText();
+    return key === "name"
+      ? includeName
+      : !["descriptor", "actType"].includes(key);
+  });
+  return {
+    name: literal(field(card, "name")),
+    data: {
+      ...rules(mechanics, presets),
+      description: literal(field(card, "descriptor")),
+      actionType: literal(field(card, "actType")),
+    },
+  };
 }

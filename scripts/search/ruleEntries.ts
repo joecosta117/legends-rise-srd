@@ -4,6 +4,8 @@ import { contentId } from "../../src/utils/contentId.ts";
 import {
   type Element,
   array,
+  cardRules,
+  sharedRecord,
   attr,
   children,
   element,
@@ -320,32 +322,43 @@ export function ruleEntries(
         );
       }
     }
-    if (page === "Conditions" || page === "CombatActs") {
-      const condition = page === "Conditions";
-      for (const key of condition
-        ? ["conditionContent"]
-        : ["actionsContent", "maneuversContent"]) {
-        for (const row of records(key)) {
-          const name = literal(field(row, "title"));
-          const fragment = literal(field(row, "id"));
-          const content = field(row, "content");
-          if (!element(content)) fail(content, "expected rules content");
+    if (page === "CombatActs") {
+      for (const key of ["actionsContent", "maneuversContent"]) {
+        for (const ref of records(key)) {
+          const row = sharedRecord(ref);
+          const fragment = literal(field(row, "anchor"));
+          const {
+            name,
+            data: { actionType, description, ...mechanics },
+          } = cardRules(row, presets);
           add(
             row,
-            condition ? "condition" : "generalAction",
+            "generalAction",
             name,
-            {
-              parent: condition ? undefined : title,
-              actionType: condition
-                ? undefined
-                : literal(field(row, "actType")),
-              description: condition ? "" : need(content, "descriptor"),
-              ...rules([content], presets),
-            },
+            { parent: title, actionType, description, ...mechanics },
             "",
-            { path, fragment },
+            {
+              path,
+              fragment,
+            },
           );
         }
+      }
+    }
+    if (page === "Conditions") {
+      for (const row of records("conditionContent")) {
+        const name = literal(field(row, "title"));
+        const fragment = literal(field(row, "id"));
+        const content = field(row, "content");
+        if (!element(content)) fail(content, "expected rules content");
+        add(
+          row,
+          "condition",
+          name,
+          { description: "", ...rules([content], presets) },
+          "",
+          { path, fragment },
+        );
       }
     }
   }

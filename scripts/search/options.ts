@@ -2,11 +2,12 @@ import ts from "typescript";
 import { normalize, routes } from "../../src/search/model.ts";
 import { collectionId } from "../../src/utils/collectionId.ts";
 import { contentId } from "../../src/utils/contentId.ts";
-import stripAction from "../../src/utils/removeParenthesisPart.ts";
 import type { AddEntry } from "./extract.ts";
 import {
   type Element,
   array,
+  sharedRecord,
+  cardRules,
   attr,
   children,
   element,
@@ -43,22 +44,31 @@ export function optionEntries(
     };
   }
 
-  walk(page("FightingStyles"), (node) => {
-    if (!element(node) || tag(node) !== "FightingStyle") return;
-    const parent = required(node, "title");
-    const [intro, group] = children(node);
-    if (!group || tag(intro) !== "p" || !children(group).length)
-      fail(node, "expected style introduction and techniques");
-    add(node, "style", parent, { description: text(intro) });
-    for (const card of children(group)) {
-      if (tag(card) !== "AbilityTalent") fail(card, "expected technique");
-      const name = required(card, "name");
-      add(card, "technique", name, { parent, ...body([card], card) }, "", {
+  const techniqueIds = new Set<string>();
+  for (const ref of list(page("FightingStyles"), "styles")) {
+    const style = sharedRecord(ref);
+    const prefix =
+      literal(field(style, "id")).replace(/^style\./, "technique.") + ".";
+    const parent = literal(field(style, "name"));
+    add(style, "style", parent, {
+      description: literal(field(style, "description")),
+    });
+    for (const row of array(field(style, "techniques"))) {
+      const id = literal(field(row, "id"));
+      if (
+        !id.startsWith(prefix) ||
+        !/^[a-z0-9-]+$/.test(id.slice(prefix.length)) ||
+        techniqueIds.has(id)
+      )
+        fail(row, "invalid or duplicate technique ID " + id);
+      techniqueIds.add(id);
+      const { name, data } = cardRules(row, presets, true);
+      add(row, "technique", name, { parent, ...data }, "", {
         path: routes.style,
         fragment: contentId(collectionId(parent), name),
       });
     }
-  });
+  }
 
   for (const classification of ["Heroic", "Legendary"]) {
     const path = "/" + classification.toLowerCase() + "-archetypes";
@@ -231,21 +241,15 @@ export function optionEntries(
   });
 
   const magic = page("MagicRules");
-  let ritualGroup: number | undefined;
+  let publishesRituals = false;
   let learning: Element | undefined;
   let tier: number | undefined;
   walk(magic, (node) => {
     if (
-      ts.isElementAccessExpression(node) &&
-      node.expression.getText() === "ritualSpells"
-    ) {
-      if (
-        !ts.isNumericLiteral(node.argumentExpression) ||
-        ritualGroup !== undefined
-      )
-        fail(node, "expected a single published ritual group");
-      ritualGroup = Number(node.argumentExpression.text);
-    }
+      ts.isCallExpression(node) &&
+      node.expression.getText() === "rituals.map"
+    )
+      publishesRituals = true;
     if (!element(node) || tag(node) !== "p") return;
     const paragraph = rules([node], presets).mechanics;
     const match = paragraph.match(/All rituals are tier (\d+)/);
@@ -254,27 +258,40 @@ export function optionEntries(
   });
   if (!tier || !learning)
     fail(magic, "missing ritual tier or learning requirements");
-  const groups = list(
-    source("src/pages/RitualSpells/ritual-spells.tsx"),
-    "ritualSpells",
-  );
-  if (ritualGroup === undefined || !groups[ritualGroup])
-    fail(magic, "missing published ritual group");
-  for (const row of array(groups[ritualGroup])) {
-    const card = field(row, "spell");
-    if (!element(card) || tag(card) !== "AbilityCard")
-      fail(card, "expected ritual ability");
+  if (!publishesRituals) fail(magic, "missing published ritual collection");
+  const rituals = source("src/content/spells/rituals.tsx");
+  const ids = new Set<string>();
+  for (const row of list(rituals, "rituals")) {
+    const id = literal(field(row, "id"));
+    if (!/^ritual\.[a-z0-9-]+$/.test(id) || ids.has(id))
+      fail(row, "invalid or duplicate ritual ID " + id);
+    ids.add(id);
+    const anchor = literal(field(row, "anchor"));
+    if (!anchor.startsWith("ritual-")) fail(row, "invalid ritual anchor");
+    const card = field(row, "card");
+    if (!ts.isObjectLiteralExpression(card))
+      fail(card, "expected ritual fields");
+    // Preserve the existing distinction between metadata and searchable mechanics.
+    const mechanics = card.properties.filter((prop) => {
+      if (!ts.isPropertyAssignment(prop))
+        fail(prop, "expected explicit ritual field");
+      return !["name", "descriptor", "actType", "cast"].includes(
+        prop.name.getText(),
+      );
+    });
     add(
       row,
       "ritual",
-      stripAction(literal(field(row, "title"))),
+      literal(field(card, "name")),
       {
-        ...body([card, learning], card),
-        actionType: literal(field(row, "actType")),
+        ...rules([...mechanics, learning], presets),
+        description: literal(field(card, "descriptor")),
+        actionType: literal(field(card, "actType")),
         tier,
-        cast: required(card, "cast"),
+        cast: literal(field(card, "cast")),
       },
-      "ritual-",
+      "",
+      { fragment: anchor },
     );
   }
 }

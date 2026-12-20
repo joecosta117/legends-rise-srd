@@ -46,12 +46,12 @@ export interface Item {
   name: string;
   description?: string;
 }
+// Configured Strikes supply weapon details and outcomes instead of generic damage.
 export interface Attack {
   id: string;
-  name: string;
   weaponId?: string;
   properties?: string;
-  card: CardData;
+  card: Omit<CardData, "descriptor" | "frequency" | "defense" | "damage">;
 }
 export interface Resource {
   id: string;

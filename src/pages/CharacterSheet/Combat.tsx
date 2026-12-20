@@ -1,3 +1,4 @@
+import { strike } from "../../content/combat/strike";
 import { rollDice, modifiers, reroll, breakdown, type Roll } from "./dice";
 import { isValidElement, use, useState, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
@@ -16,7 +17,14 @@ function StrikeCard({ attack, weapon }: { attack: Attack; weapon?: string }) {
     .join(" · ");
   return (
     <>
-      <AbilityCard accordion {...attack.card} requirement={requirement} />
+      <AbilityCard
+        accordion
+        descriptor={strike.card.descriptor}
+        frequency={strike.card.frequency}
+        defense={strike.card.defense}
+        {...attack.card}
+        requirement={requirement}
+      />
       <div className="rollLine">
         <button
           className="button button--primary"
@@ -63,8 +71,8 @@ function usePowers(hero: CharacterConfig): Power[] {
     )?.name;
     return {
       id: attack.id,
-      name: attack.name,
-      type: "Action",
+      name: strike.card.name,
+      type: strike.card.actType,
       source: weapon ?? "",
       body: <StrikeCard attack={attack} weapon={weapon} />,
     };
