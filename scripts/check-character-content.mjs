@@ -1,5 +1,8 @@
+import { checkClassEditor } from "./check-class-editor.mjs";
 // Run from the repository root with node scripts/check-character-content.mjs.
 // Use Vite's TSX and asset loaders without opening a browser or HTTP server.
+import { checkAncestryEditor } from "./check-ancestry-editor.mjs";
+import { checkDrafts } from "./check-drafts.mjs";
 import { checkInventory } from "./check-inventory.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
@@ -15,6 +18,10 @@ const server = await createServer({
 });
 
 try {
+  const { GrantContext } = await server.ssrLoadModule(
+    "/src/components/ClassHeader/grantContext.ts",
+  );
+  await checkDrafts(server);
   const { files, published, indexed, complete } = await checkInventory(server);
   const { loadAbilities } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",
@@ -23,6 +30,7 @@ try {
     "/src/content/ancestries/index.ts",
   );
   const { themes } = await server.ssrLoadModule("/src/content/themes/index.ts");
+  await checkAncestryEditor(server, ancestries);
   await published("ancestries", ancestries);
   await published("themes", themes);
   const ids = new Set();
@@ -345,6 +353,7 @@ try {
     const owner = (
       await server.ssrLoadModule("/src/content/classes/" + slug + ".tsx")
     )[slug];
+    await checkClassEditor(server, owner);
     const prefix = "class." + slug;
     unique(owner.id);
     indexed("class", owner, { href: "/classes/" + slug + "#details" });
@@ -717,7 +726,11 @@ try {
           : (card?.actType ?? f.grant?.actType),
       );
       assert.equal(result.detail, undefined);
-      if (card) {
+      if (result.body?.type === GrantContext.Provider) {
+        const grant = powers.find((item) => item.grantedBy === f.id);
+        assert.equal(result.body.props.value, grant.card.name);
+        assert.equal(result.body.props.children, f.body);
+      } else if (card) {
         assert.equal(result.body.effect, card.effect);
         assert.equal(result.encounter, card.frequency === "Encounter");
       } else if (f.creature || f.supplement || f.suits || f.wielderAbility)

@@ -243,8 +243,9 @@ post-migration review. Keep mechanical and search parity during migration.
 
 ## Remaining roadmap
 
-Phase 9C and its follow-up corrections are complete. Defer Hero Editor work
-until explicitly requested.
+Phase 9C and its follow-up corrections are complete. See the
+[Phase 10A Hero Editor foundation](hero-editor.md) for draft storage,
+current scope and future selection work.
 Preserve the existing shared Swordmage records. Defer monsters and hazards
 until a GM-facing feature needs them. Reassess scope with the owner before
 beginning new phases.

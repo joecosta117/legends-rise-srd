@@ -14,7 +14,16 @@ export const cleric = {
       protect your allies and bring wrath upon your foes.
     </p>
   ),
-  core: (
+  stats: {
+    themes: ["theme.divine"],
+    defenses: ["Spirit"],
+    hp: 10,
+    recoveries: 6,
+    armor: ["Mystic robes"],
+    weapons: [],
+    linkTheme: true,
+  },
+  origins: (
     <>
       <h2>Cleric Origins</h2>
       <p>Here are some suggestions for the origins of your magic:</p>
@@ -39,51 +48,22 @@ export const cleric = {
           </span>
         </li>
       </ul>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+    </>
+  ),
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain mystic robes and an implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b>{" "}
-            <Link className="internal-link" to="/theme-talents">
-              Divine
-            </Link>{" "}
+            <i>Suggestion:</i> You gain mystic robes and a holy symbol as your
+            implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 10
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 6
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain mystic robes and an implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain mystic robes and a holy symbol as
-                your implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -318,6 +298,12 @@ export const cleric = {
       features: [
         {
           id: "subclass.cleric.champion.sacred-armaments",
+          benefit: {
+            hp: 12,
+            recoveries: 7,
+            armor: ["Light armor", "Shields"],
+            weapons: ["All weapons"],
+          },
           level: 1,
           name: "Sacred Armaments",
           body: (

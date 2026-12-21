@@ -1,0 +1,289 @@
+# Hero Editor through Phase 10B-2
+
+Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
+sections or jump directly to one. All sections stay available at every level.
+The sidebar stays in view on desktop and scrolls locally on shorter
+screens. The mobile section dropdown offers the same 13 destinations.
+Review links back to each section.
+
+Name, level, ancestry, class and subclass are editable. Unfinished sections have temporary
+planning fields. Replace these as each workflow arrives. Preserve prior
+entries for reference. Phase 10A Talents text remains under Class Talents
+(`notes.talents`). Themes and Theme Talents uses `notes.themes`. If an old
+draft has ancestry or class notes, its section shows them read-only.
+
+## Choosing ancestry
+
+1. Select an ancestry. For a single ancestry the hero gains both trait
+   slots. For mixed ancestry, select a different second parent. The first
+   supplies the primary trait and the second supplies the secondary trait.
+   Swap Traits reverses the roles. Select a size offered by either parent.
+2. Resolve the choices offered by the selected parents. These include
+   Elven Heritage, Draconic Heritage, Elemental Soul, Beastkin characteristics
+   and the category of Human’s Ambitious talent. A partial selection can
+   be saved. Other Traits shows the unselected alternatives.
+3. Check the summary and the printed benefits. GM-Approved Exceptions
+   supports size, creature type and one custom benefit shown as a passive
+   on the sheet. Clear an override to restore the default.
+
+The editor lazily reads [the published list](../src/content/ancestries/index.ts).
+The sheet loads only selected owners through the existing ability registry.
+[Ancestry choices](../src/character/model.ts) store parent IDs, choice
+values, characteristic IDs and expected grant IDs. The optional ancestry
+field extends the version 1 record. The public rules retain their JSX.
+Place structured options and unconditional benefits beside their printed
+rules. Use `sizeOptions` for size prose. Plain Small and Medium labels
+already supply a single size. Keep the actual sizes, trait slots, ancestry
+choices and spell references synchronized with the printed text.
+
+[Ancestry resolution](../src/character/ancestry.ts) includes both parents’
+`features` slots regardless of trait direction. This includes Wight’s
+Undead and both heritage and soul instructions. Elementalkin always chooses
+a soul, but only the primary grants the matching spell. Beastkin only
+chooses characteristics with the primary trait. The secondary Elf trait
+depends on heritage. Umbraling grants Darkness with its primary trait.
+Gnome’s secondary grants the Illusion tradition. Talent and tradition
+picks beyond these benefits await their own workflows.
+
+Each generated source and learned instance uses a stable `origin:` ID.
+Independent copies keep their own IDs and expenditure. Changing parents
+or swapping traits replaces automatic grants immediately. The optional
+`automaticSize` marker distinguishes a fixed size carried into mixed ancestry
+from a size the player picked. Older drafts use the available sizes to
+identify fixed defaults. The editor
+retains unrelated equipment, notes, overrides, custom abilities and gameplay
+state. Dependent groups can keep a previous source as Custom. On the first
+edit of a legacy sheet, matching inline ancestry powers move to the new
+source and matching ancestry resistance is removed from the stored base.
+Legacy sheets lack provenance for overlapping resistances, so review those
+values on conversion.
+
+For full sheets, apply fixed size, creature type, vision, resistances,
+movement, Guard and resource adjustments to base values, then apply
+overrides. Current counters remain player-controlled. Conditional effects
+such as Scales, transformations and scene-specific casting terms stay
+in the printed text. Incomplete sheets show granted powers and features
+without populating class statistics.
+
+## Choosing a class and subclass
+
+Choose Class and Subclass to load a published class. Compare Subclasses
+marks the active subclass and lets you preview alternatives without changing
+the draft. Upcoming Features lists the required level for future class and
+subclass features. Only acquired features appear on the sheet.
+
+You can leave the subclass and individual choices open. Choice needed or
+a remaining count identifies unfinished selections. The sheet displays
+the selection beside the feature on Combat and Hero. Where benefits share
+one block of published prose, as in Chosen Calamity, the complete text stays
+available for reference. Read it for conditions and exceptions.
+
+Class start shows the class and subclass starting values. Maximums include
+applicable ancestry adjustments and level-based mana. Base defenses exclude
+ancestry, equipment and overrides. The sheet uses current / maximum values
+for resources with a limit and groups the hero’s themes under Themes. Use GM-Approved
+Exceptions to override Guard or Spirit. Clearing a field restores calculation.
+
+- [Class choices](../src/character/model.ts) use an optional version 1
+  `classChoice` with class ID, optional subclass ID and `picks` keyed by
+  published feature ID or learned talent instance. Values include option
+  IDs, a weapon instance ID or
+  a free-form Cleric divine origin agreed with the GM. Other examples are
+  the Ranger bestiary, Druid attunement and Magemech suit. Choosing a suit
+  lists its action on the sheet. Equipping it is still a gameplay decision.
+- [Class resolution](../src/character/classes.ts) reads the same lazy owners
+  as the character sheet. Class, subclass, theme and fixed tradition sources
+  use stable local IDs prefixed with `grant:`. A subclass points to its class.
+  Each theme points to its grantor. Bard receives two Theme sources and
+  Summoner gets its theme through its subclass. A character can also have
+  independently acquired themes and traditions.
+- The saved sheet contains resolved base stats and learned IDs for play.
+  Class, subclass, feature choice and level edits refresh these defaults.
+  Class features unlock at levels 1 and 3. Tier, proficiency, defenses, mana
+  totals and relic capacity follow the published breakpoints. Starting HP
+  excludes later archetype gains until those selections exist. Conditional
+  effects, session resets, armor calculations and equipment acquisition
+  remain manual. Starting instructions and suggested loadouts are shown
+  verbatim. No inventory item is created or replaced by a class edit.
+- New playable drafts initialize counters including ancestry benefits.
+  Counters at their previous starting totals follow the new totals. Spent
+  counters remain player-controlled. Check them after a reduction in maximum.
+  Existing equipment, attacks, experiences, independent powers, overrides
+  and notes survive. Current uses of surviving powers retain their IDs.
+- Replacing automatic grants requires no confirmation. Removing picks asks
+  for confirmation with the affected values. Changing subclass preserves
+  class choices. Level reductions retain temporarily unavailable picks.
+  Dependent independent groups keep a previous source as Custom for review.
+  Opening a legacy sheet such as Vesper reads its existing groups. An explicit
+  class edit adopts matching official grants and carries forward existing
+  defense differences such as equipped armor. Legacy sheets lack complete
+  provenance, so review imported training and statistics after conversion.
+
+### Authoring and learning opportunities
+
+Edit `stats` in the [published class](../src/content/classes) to change
+core values. [Core lines](../src/content/classStats.ts) supply the same
+labels, list punctuation and values to the rulebook and search. Keep
+`equipment` as a list item including its suggestions and optional `origins`
+as a fragment. Where a feature has an unconditional adjustment, keep
+`benefit` beside its full text and check both when editing the rule.
+[PublishedFeature](../src/components/ClassHeader/PublishedFeature.tsx)
+renders the printed cards and rules in both views.
+
+Learning opportunities are computed from the granting feature IDs and
+progression, so a draft does not need to store another copy of the rules.
+A fighting style includes a technique from that style. Arcanist grants
+Arcane and restricts the other pick. Occultist offers two eligible picks.
+Cleric offers Holy or Unholy and a faith-associated choice. Its three
+faith associations are a separate pool agreed with the GM. Summoner
+uses its subclass pool and receives an extra tier 1 class talent at level 1.
+Magesmith upgrades use their own learning counts.
+
+### Class choices and linked grants
+
+- Bard grants Performance of Courage through the level 1 feature. The editor
+  uses the published performance collection for previews and choices at
+  levels 1 and 3. Each acquired Many Performances instance adds a choice.
+  Store the selected performance ID under its granting feature ID or
+  `talent:<learned instance ID>` in `classChoice.picks`. The sheet resolves
+  each active selection once. Independently learned performances remain owned.
+- Ranger's Monster Bestiary allows two creature types initially, three at
+  level 5 and four at level 8. Each acquired Diverse Pathfinder instance
+  lets the player add two types or one environment. Preserve over-limit picks
+  for review when the allowance drops. These controls read talents already
+  present on a character. Choosing new talents remains a later phase.
+- Elemental Alignment uses its published tradition IDs for one persistent
+  element. This grants the corresponding starting tradition from the
+  subclass and filters the sheet's summon modifications. The editor still
+  shows the full comparison. Existing saved choices work on first view.
+  Later spell-or-tradition opportunities retain the published subclass pool.
+- A subclass feature with a class-level `grantedBy` appears under its parent
+  in Upcoming Features. At level 3 the Summoner sheet shows the actual
+  subclass ability with Summons Enhancement as its origin.
+- Wrap only a generic introduction to a separate action in
+  [GrantReference](../src/components/ClassHeader/GrantReference.tsx).
+  The sheet substitutes the owned card's name while retaining the enclosing
+  conditions. The rulebook, editor and search keep the full wording.
+
+A future read-only view could calculate summon and companion statistics
+from the hero's level, tier and proficiency bonus. Defer those calculations.
+Summon management and combat resolution remain manual.
+
+Keep every editor section visible and show eligibility or an unavailable
+message in place. Heroic and Legendary Archetypes normally unlock at levels
+5 and 8 respectively. Show every theme with its source even when no talent
+is available. Additional themes expand the pool without adding picks.
+Ambitious gives a Human one shared tier 1 class-or-theme choice. Count it
+once across both sections. Honor GM exceptions and later sources of access.
+Talent, style, technique, tradition, spell and ritual pickers remain future work.
+
+## Confirming a change
+
+The editor uses a shared [confirmation dialog](../src/components/ConfirmationDialog/index.tsx)
+for ancestry, class, subclass and unsaved draft changes. Replacing automatic
+grants or directly editing a choice normally saves immediately. When a change
+would remove another selection, such as a Beastkin characteristic or a mech
+suit, the dialog lists the affected values. It also identifies lost expended
+uses and separately lists retained abilities or groups whose source will no
+longer apply. A custom ancestry benefit and GM overrides survive parent changes.
+
+Cancel receives focus first. Tab and Shift+Tab cycle through the actions.
+Escape or Cancel dismisses the dialog without writing to the draft. Confirm
+applies the proposed change. If local saving fails, switching drafts or
+importing a hero also asks before discarding unsaved edits.
+
+## Keeping a draft
+
+New Hero starts a blank level 1 draft. The first edit or Save Draft creates
+the browser copy. Further edits save immediately. Load Hero opens a saved
+copy, including an unnamed draft. Export JSON downloads the current draft
+even if saving failed. Import JSON reads a version 1 draft and saves a copy
+under a fresh hero ID, preserving local source IDs. Backups include personal
+notes, so review them before sharing.
+
+Open Sheet takes you to `/character-sheet?hero=<id>`. Edit Hero returns to
+the same saved record. A blank draft offers Gear and Notes, including free-form Miscellaneous
+Gear. Choosing ancestry adds Combat and Hero for its grants. Full characters retain
+Combat, Hero, structured equipment and the dashboard. Opening
+`/character-sheet` starts with Vesper. Save Hero or the first edit creates a
+local copy that this route reopens. The bundled fixture stays unchanged.
+Export JSON works from either view.
+
+Each draft uses a separate `legends-rise:hero:<id>` localStorage key.
+Storage is specific to the browser profile and site. Clearing site data loses
+local drafts. Keep exports for backup and transfers. If another tab changed
+the saved record, export the current changes before reloading. The comparison
+before writing can detect a stale copy. Simultaneous writes can still race.
+Malformed or newer records are skipped with a warning. Add a reader or migration before changing
+the version. Run `npm run check:content` for the draft and content regressions.
+
+## Version 1 and recovery
+
+- Identity, sources, planning notes, explicit overrides and mutable
+  gameplay state live once in the record. The optional `sheet` adds the rest
+  of CharacterConfig, including tier and proficiency bonus. A level edit
+  refreshes class defaults for drafts with `classChoice`. Older sheets keep
+  their stored values until the user makes a class selection.
+- `fromCharacter` converts an existing character to this format.
+  `sheetConfig` assembles the play view and overlays explicit defenses
+  without mutating stored base scores. Learned and equipped instances use
+  official IDs or character-owned custom data. Published JSX remains in the
+  book. Miscellaneous Gear is a single optional GameplayState string.
+- Import checks the version, field shapes, unique instance IDs and links to
+  local sources, equipped items and weapons. Invalid files leave the current
+  hero intact. Ability and equipment lookups use the existing lazy loaders.
+  Unavailable references remain in storage and backups. Both views warn and
+  the sheet still offers free-form Gear and Notes. Retry after restoring
+  access to the published content. Source group labels and owner IDs are
+  retained without checking eligibility or verifying every owner.
+- Early Phase 10A planning drafts without sheet or state receive empty
+  gameplay state. Later schema changes should use a new version and an
+  explicit migration.
+
+## Review checkpoint
+
+Run `npm run check:content` to include the permanent
+[ancestry regressions](../scripts/check-ancestry-editor.mjs). These
+exercise every ordered pair of distinct parents and test selection,
+serialization, source isolation and overrides. The approved mixed Wight
+clarification changes only the mechanics text in the Wight and Undead
+search records. The pre-revision 1,975-record digest including the newline was
+`fa6fe3f814bb968065054e94608a8b86bac56d2aa8a579f134db6824a096865d`.
+
+[Class regressions](../scripts/check-class-editor.mjs) cover all 15 classes
+and 48 subclasses at levels 1, 3, 5, 8 and 10. They check grants, source
+links, representative restrictions, counters, overrides, legacy data and
+JSON round trips. The approved Elementals revision changes only the text of
+Elementals, Elemental Alignment and Elemental Link. All 1,975 IDs and
+destinations are unchanged. The updated SHA-256 of the generated JSON
+including the newline is
+`f15aeebc3add79f09a34261e314cc9c78f32dc3c942baaa097699b6163d617b6`.
+
+Stop for visual and functional approval before the next section.
+
+## Adding choices in later phases
+
+- [HeroDraft](../src/character/drafts.ts) holds incomplete player input.
+  Keep legacy notes intact. Add typed selections as their controls arrive.
+  [FeatureSource](../src/character/model.ts) groups choices by stable local
+  ID. Use optional `contentId` for the published owner and `sourceId` for the
+  local granting source. A Bard can have two Theme entries pointing to one
+  Class entry. A further theme can point to another source. Treat styles and
+  traditions the same way. Keep repeated instances distinct. Resolve owner IDs through shared
+  content when selections become interactive.
+- Read published definitions lazily. Derive fixed themes, training, resources,
+  features and applicable starting equipment from class and progression.
+  Keep generated defaults separate from player choices. Reconcile generated
+  item instances by stable identity so edits don't duplicate gear. Some core
+  rules remain JSX and will need structured fields or player confirmation.
+- Collect learning opportunities from ancestry, class, subclass, talents,
+  archetypes and GM-approved custom sources. Use level, benefits and these
+  opportunities to guide section availability. Preserve access for recorded
+  choices and exceptions. Never infer magic or style access solely from the
+  starting class.
+- Apply explicit overrides last. An absent Guard or Spirit override inherits
+  the calculated value.
+  Materialize a complete CharacterConfig for play once sufficient data exists.
+  Keep learned instance IDs, owned item IDs and source links intact. Replace
+  edited arrays and objects for the sheet caches. Preserve GameplayState
+  separately when rebuilding, including current HP, mana and expended uses.

@@ -11,9 +11,11 @@ export const forgeborn = {
     </p>
   ),
   size: "Small or medium, depending on their construction with smaller models made for scouting.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.forgeborn.armored-core",
+      benefit: { guard: 1 },
       slot: "secondary",
       name: "Armored Core",
       body: <p>Your Guard increases by +1.</p>,

@@ -155,11 +155,11 @@ For a **progression change**, review these together.
 
 | Scope | Where to edit |
 | --- | --- |
-| One class | `classes/<owner>.tsx` → `core`, feature text and `level`, subclass instructions, learning counts, fixed grants and eligibility. Review related multiclass exceptions. Core features group at 1 and 3. Subclass selection is at 1. |
+| One class | `classes/<owner>.tsx` → `stats`, `equipment`, optional `origins`, feature text, `benefit` and `level`, subclass instructions, learning counts, fixed grants and eligibility. Review related multiclass exceptions. Core features group at 1 and 3. Subclass selection is at 1. |
 | Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
-Search follows indexed text and supported fields, not every progression instruction. Changing levels doesn't rebuild existing heroes.
+Search follows indexed text and supported fields, not every progression instruction. Existing saves refresh class defaults on the next class or level edit. See [Hero Editor](hero-editor.md#authoring-and-learning-opportunities).
 
 ## Register a new owner once
 

@@ -13,15 +13,24 @@ export const wight = {
     </p>
   ),
   size: "Small or medium, as wights are the same size as when they lived.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.wight.undead",
       slot: "features",
       name: "Undead",
-      body: <p>Your creature type becomes undead.</p>,
+      benefit: { creatureType: "Undead" },
+      body: (
+        <p>
+          Your creature type becomes undead. For mixed ancestries, you still
+          gain this feature whether you choose the wight’s primary or secondary
+          trait.
+        </p>
+      ),
     },
     {
       id: "ancestry.wight.undead-resilience",
+      benefit: { resistance: "Necrotic" },
       slot: "secondary",
       name: "Undead Resilience",
       body: (

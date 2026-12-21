@@ -15,7 +15,15 @@ export const druid = {
       command nature magic while being attuned to the wilderness.
     </p>
   ),
-  core: (
+  stats: {
+    themes: ["theme.nature"],
+    defenses: ["Spirit"],
+    hp: 10,
+    recoveries: 6,
+    armor: ["Mystic robes"],
+    weapons: [],
+  },
+  origins: (
     <>
       <h2>Druid Origins</h2>
       <p>Here are some suggestions for the origins of your magic:</p>
@@ -40,48 +48,22 @@ export const druid = {
           </span>
         </li>
       </ul>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+    </>
+  ),
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain mystic robes and an implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Nature
+            <i>Suggestion:</i> You gain mystic robes and a staff as your
+            implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 10
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 6
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain mystic robes and an implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain mystic robes and a staff as your
-                implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {

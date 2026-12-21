@@ -1,0 +1,48 @@
+@use "../../styles/variables/colors" as *;
+
+html:has(.confirmation-dialog[open]) {
+  overflow: hidden;
+}
+.confirmation-dialog {
+  box-sizing: border-box;
+  margin: auto;
+  width: min(440px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  padding: clamp(14px, 4vw, 20px);
+  background: #292929;
+  color: #dedede;
+  border: 1px solid #555;
+  border-radius: 7px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  &::backdrop {
+    background: #000a;
+  }
+  h2 {
+    color: $offwhite;
+    font-size: 1.25rem;
+    border-bottom: 1px solid $softred;
+    padding-bottom: 8px;
+    margin: 0 0 12px;
+  }
+  p {
+    margin: 10px 0 4px;
+  }
+  ul {
+    margin: 4px 0 12px;
+    padding-left: 22px;
+  }
+  li::marker {
+    color: $heading-gold;
+  }
+  footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 14px;
+    margin-top: 16px;
+    border-top: 1px solid #484848;
+  }
+}

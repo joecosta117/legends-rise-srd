@@ -1,7 +1,29 @@
+import { trainingValue } from "../../content/classStats";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  fromCharacter,
+  readDrafts,
+  saveDraft,
+  sheetConfig,
+  type HeroDraft,
+} from "../../character/drafts";
+import { download } from "../../character/download";
+import {
+  applyBenefits,
+  ancestrySummary,
+  type Details,
+} from "../../character/ancestry";
+import { checkAncestry, checkReferences } from "../../character/references";
 import { itemLabel } from "../../character/equipment";
 import { Counter } from "./Counter";
 import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
-import { use, useState, type Dispatch, type SetStateAction } from "react";
+import {
+  Suspense,
+  use,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
 import type {
   CharacterConfig,
   GameplayState,
@@ -9,7 +31,12 @@ import type {
 } from "../../character/model";
 import { vesper } from "../../character/vesper";
 import { Dashboard } from "./Dashboard";
-import { Combat, HeroFeatures, type EncounterState } from "./Combat";
+import {
+  Combat,
+  HeroFeatures,
+  type EncounterState,
+  type PowerConfig,
+} from "./Combat";
 import "./sheet.scss";
 
 export type SheetProps = {
@@ -21,7 +48,11 @@ export type SheetProps = {
 function HeroHeader({ hero }: { hero: CharacterConfig }) {
   const { portrait, progression } = hero;
   const identity = ["Ancestry", "Class", "Subclass"]
-    .map((kind) => hero.sources.find((source) => source.kind === kind)?.name)
+    .flatMap((kind) =>
+      hero.sources
+        .filter((source) => source.kind === kind)
+        .map((source) => source.name),
+    )
     .filter(Boolean)
     .join(" · ");
   return (
@@ -59,6 +90,7 @@ function HeroStatistics({ hero }: { hero: CharacterConfig["statistics"] }) {
           Size
         </h3>
         {hero.size}
+        {hero.creatureType && <div>{hero.creatureType}</div>}
       </section>
       <section>
         <h3>
@@ -96,9 +128,9 @@ function HeroStatistics({ hero }: { hero: CharacterConfig["statistics"] }) {
         <h3>Training</h3>
         <div>
           <b>Weapons</b>
-          <span>{hero.weaponTraining.join(", ")}</span>
+          <span>{trainingValue(hero.weaponTraining)}</span>
           <b>Armor</b>
-          <span>{hero.armorTraining.join(", ")}</span>
+          <span>{trainingValue(hero.armorTraining)}</span>
         </div>
       </section>
     </div>
@@ -199,7 +231,17 @@ function Gear({ hero, state, setState }: SheetProps) {
     </div>
   );
 }
-function CharacterTabs({ hero, state, setState }: SheetProps) {
+function CharacterTabs({
+  hero,
+  partial,
+  summary,
+  state,
+  setState,
+}: Omit<SheetProps, "hero"> & {
+  hero?: CharacterConfig;
+  partial?: PowerConfig;
+  summary?: string;
+}) {
   const encounter: EncounterState = {
     expended: state.expended,
     toggle: (id) =>
@@ -209,29 +251,55 @@ function CharacterTabs({ hero, state, setState }: SheetProps) {
       })),
     reset: () => setState((prev) => ({ ...prev, expended: [] })),
   };
-  const [active, set] = useState("Combat");
+  const powers = hero ?? partial;
+  const [active, set] = useState(powers ? "Combat" : "Gear");
   return (
     <div>
       <nav aria-label="Character sections">
-        {["Combat", "Hero", "Gear", "Notes"].map((name) => (
-          <button
-            key={name}
-            className={
-              "button button--" + (name === active ? "primary" : "secondary")
-            }
-            aria-pressed={name === active}
-            onClick={() => set(name)}
-          >
-            {name}
-          </button>
-        ))}
+        {(powers ? ["Combat", "Hero", "Gear", "Notes"] : ["Gear", "Notes"]).map(
+          (name) => (
+            <button
+              key={name}
+              className={
+                "button button--" + (name === active ? "primary" : "secondary")
+              }
+              aria-pressed={name === active}
+              onClick={() => set(name)}
+            >
+              {name}
+            </button>
+          ),
+        )}
       </nav>
       <div hidden={active !== "Combat"}>
-        <Combat hero={hero} encounter={encounter} />
+        {powers && <Combat hero={powers} encounter={encounter} />}
       </div>
-      {active === "Hero" && <Overview hero={hero} encounter={encounter} />}
+      {partial && active === "Hero" && (
+        <div className="overview">
+          <h2>Hero Features</h2>
+          <p>{summary}</p>
+          <HeroFeatures hero={partial} encounter={encounter} />
+        </div>
+      )}
+      {hero && active === "Hero" && (
+        <Overview hero={hero} encounter={encounter} />
+      )}
       <div hidden={active !== "Gear"}>
-        <Gear hero={hero} state={state} setState={setState} />
+        {hero && <Gear hero={hero} state={state} setState={setState} />}
+        <div className="notes">
+          <label>
+            Miscellaneous Gear
+            <textarea
+              className="field-control"
+              rows={6}
+              value={state.miscellaneousGear ?? ""}
+              onChange={(event) => {
+                const miscellaneousGear = event.target.value;
+                setState((prev) => ({ ...prev, miscellaneousGear }));
+              }}
+            />
+          </label>
+        </div>
       </div>
       <div hidden={active !== "Notes"} className="notes">
         {(
@@ -263,20 +331,172 @@ export default function CharacterSheet({
 }: {
   character?: Character;
 }) {
-  return <PlaySheet key={character.config.id} character={character} />;
+  const [params] = useSearchParams();
+  const id = params.get("hero") ?? character.config.id;
+  return <PlaySheet key={id} id={id} character={character} />;
 }
-function PlaySheet({ character }: { character: Character }) {
-  const [state, setState] = useState(character.state);
-  const props = { hero: character.config, state, setState };
 
+function PlaySheet({ id, character }: { id: string; character: Character }) {
+  const [library] = useState(readDrafts);
+  const [saved, setSaved] = useState(() =>
+    library.drafts.find((entry) => entry.id === id),
+  );
+  const [draft, setDraft] = useState<HeroDraft | undefined>(
+    () =>
+      saved ??
+      (id === character.config.id ? fromCharacter(character) : undefined),
+  );
+  const [error, setError] = useState("");
+  // Keep the config and its cached lookups stable across counter and text edits.
+  const [hero] = useState(() => draft && sheetConfig(draft));
+  const [ready] = useState(
+    () =>
+      draft?.ancestry &&
+      checkAncestry(draft.ancestry).then(({ details, missing }) => ({
+        details,
+        missing,
+        full:
+          hero && details
+            ? applyBenefits(hero, details, draft.overrides)
+            : undefined,
+        partial:
+          !hero && details
+            ? { sources: draft.sources, abilities: details.abilities }
+            : undefined,
+      })),
+  );
+  if (!draft)
+    return (
+      <main className="sheet">
+        <p role="alert">This hero couldn’t be loaded in this browser.</p>
+        <Link className="button button--secondary" to="/hero-editor">
+          Hero Editor
+        </Link>
+      </main>
+    );
+  const state = draft.state;
+  const save = (next: HeroDraft) => {
+    setDraft(next);
+    try {
+      saveDraft(next, saved);
+      setSaved(next);
+      setError("");
+    } catch {
+      setError("Changes couldn’t be saved. Export a backup before leaving.");
+    }
+  };
+  const setState: SheetProps["setState"] = (update) => {
+    save({
+      ...draft,
+      state: typeof update === "function" ? update(state) : update,
+    });
+  };
   return (
     <main className="sheet">
-      <HeroHeader hero={character.config} />
-      <div className="sheetLayout">
-        <Dashboard {...props} />
-        <CharacterTabs {...props} />
+      {hero ? (
+        <HeroHeader hero={hero} />
+      ) : (
+        <>
+          <h1>{draft.name || "Unnamed Hero"}</h1>
+          <p>
+            Level {draft.level} draft ·{" "}
+            {draft.ancestry
+              ? draft.sources
+                  .filter((s) => s.kind === "Ancestry")
+                  .map((s) => s.name)
+                  .join(" / ")
+              : "Gear and Notes are available while you plan your hero."}
+          </p>
+        </>
+      )}
+      {error && <p role="alert">{error}</p>}
+      <Suspense fallback={<p role="status">Loading sheet…</p>}>
+        <SheetBody
+          ready={ready}
+          hero={hero}
+          draft={draft}
+          setState={setState}
+        />
+      </Suspense>
+      <div className="sheetActions">
+        {saved === draft ? (
+          <>
+            <span>Saved in this browser</span>
+            <Link
+              className="button button--secondary"
+              to={"/hero-editor?hero=" + encodeURIComponent(id)}
+            >
+              Edit Hero
+            </Link>
+          </>
+        ) : (
+          <>
+            {!error && <span>Sample hero · Edits save a local copy.</span>}
+            <button
+              className="button button--secondary"
+              onClick={() => save(draft)}
+            >
+              Save Hero
+            </button>
+          </>
+        )}
+        <button
+          className="button button--tertiary"
+          onClick={() => download(draft)}
+        >
+          Export JSON
+        </button>
       </div>
-      <p>Sample hero · Changes last until you leave or reload this page.</p>
     </main>
+  );
+}
+
+function SheetBody({
+  ready,
+  hero,
+  draft,
+  setState,
+}: {
+  ready?: Promise<{
+    details?: Details;
+    missing: string[];
+    full?: CharacterConfig;
+    partial?: PowerConfig;
+  }>;
+  hero?: CharacterConfig;
+  draft: HeroDraft;
+  setState: SheetProps["setState"];
+}) {
+  const ancestry = ready ? use(ready) : undefined;
+  const missing = [
+    ...(draft.sheet ? use(checkReferences(draft.sheet)) : []),
+    ...(ancestry?.missing ?? []),
+  ];
+  const playable = missing.length ? undefined : (ancestry?.full ?? hero);
+  const d = ancestry?.details;
+  const summary = d ? ancestrySummary(d, draft.overrides) : undefined;
+  const state = draft.state;
+  return (
+    <>
+      {missing.length > 0 && (
+        <p role="alert">
+          Couldn’t load {missing.join(", ")}. References are preserved. Only
+          Gear and Notes are available.
+        </p>
+      )}
+
+      <div className={playable ? "sheetLayout" : undefined}>
+        {playable && (
+          <Dashboard hero={playable} state={state} setState={setState} />
+        )}
+        <CharacterTabs
+          partial={missing.length ? undefined : ancestry?.partial}
+          summary={summary}
+          hero={playable}
+          state={state}
+          setState={setState}
+        />
+      </div>
+    </>
   );
 }

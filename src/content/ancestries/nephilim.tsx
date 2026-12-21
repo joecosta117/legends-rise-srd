@@ -13,9 +13,11 @@ export const nephilim = {
     </p>
   ),
   size: "Small or medium depending on the nephilim's parents. A nephilim born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.nephilim.pure-of-heart",
+      benefit: { resistance: "Holy" },
       slot: "secondary",
       name: "Pure of Heart",
       body: (

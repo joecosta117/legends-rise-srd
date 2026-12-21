@@ -1,3 +1,4 @@
+import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { expandedTraining } from "./shared";
 import fortune from "../../assets/fortune-icon-v2.png";
 import ToolTip from "../../components/ToolTip";
@@ -16,54 +17,30 @@ export const commander = {
       in battle.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.martial"],
+    defenses: ["Guard"],
+    hp: 12,
+    recoveries: 7,
+    armor: ["All armor"],
+    weapons: ["Weapons"],
+    linkTheme: true,
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor, one weapon, and either a
+        shield or weapon.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b>{" "}
-            <Link className="internal-link" to="/theme-talents">
-              Martial
-            </Link>{" "}
+            <i>Suggestion:</i> You gain heavy armor, a standard melee blade, and
+            a long ranged bow.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 12
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 7
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> All armor and weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor, one weapon, and
-            either a shield or weapon.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain heavy armor, a standard melee blade,
-                and a long ranged bow.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -153,8 +130,8 @@ export const commander = {
             <Link className="internal-link" to="/combat-abilities#help">
               help
             </Link>
-            , you can target an ally within 1 zone. You also gain the following
-            ability.
+            , you can target an ally within 1 zone. You also gain{" "}
+            <GrantReference>the following ability.</GrantReference>
           </p>
         </>
       ),

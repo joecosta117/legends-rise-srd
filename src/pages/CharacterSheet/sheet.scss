@@ -1,3 +1,4 @@
+@use "../../styles/rich-rules";
 .sheet {
   padding: clamp(10px, 2vw, 24px) clamp(10px, 2vw, 24px) 90px;
   text-align: left;
@@ -148,7 +149,6 @@
     margin: 0;
     max-width: none;
   }
-  .spell-accordion__inner > p,
   .sheetPower .rollLine {
     margin: 12px;
   }
@@ -339,10 +339,33 @@ html:has(.sheet dialog:modal) {
     position: relative;
     margin-bottom: 5px;
   }
-  .sheetPower .spell-accordion__inner > p .internal-link {
+  a:where(:not(.button)) {
     color: inherit;
-    text-decoration: underline solid;
-    text-underline-offset: 2px;
+  }
+  @include rich-rules.links;
+  .sheet-rules {
+    @include rich-rules.prose;
+    padding: 10px 12px;
+  }
+  .resource-key {
+    margin: 6px 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #d8cbb2;
+    text-align: center;
+  }
+  .sheetPower[data-choice] .power-header__subtitle {
+    color: #f0dda9;
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .chips.theme-labels {
+    margin: 4px 0 10px;
+    span {
+      font-size: 14px;
+      font-weight: 600;
+      padding: 3px 10px;
+    }
   }
   .sheetPower[data-used="true"] .power-frame {
     --power-accent: #303530;
@@ -771,4 +794,13 @@ html:has(.sheet dialog:modal) {
       }
     }
   }
+}
+
+.sheet .sheetActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  color: #ccc;
 }

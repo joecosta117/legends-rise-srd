@@ -1,0 +1,538 @@
+import { Fragment, use } from "react";
+import { Check, ChevronDown, LockKeyhole, CircleDashed } from "lucide-react";
+import type { PublishedClass } from "../../content/classes/types";
+import { ancestryResources } from "../../character/ancestry";
+import { checkAncestry } from "../../character/references";
+import { classIds, loadClass } from "../../character/abilities";
+import {
+  applyClass,
+  classDetails,
+  currentClass,
+  featureName,
+  classPicks,
+  pickName,
+  opportunities,
+} from "../../character/classes";
+import type { HeroDraft } from "../../character/drafts";
+import type { ClassChoice } from "../../character/model";
+import { displayName, trainingValue } from "../../content/classStats";
+import {
+  ClassComplexity,
+  ComplexityInfo,
+} from "../../components/ClassComplexity";
+import { PublishedFeature } from "../../components/ClassHeader/PublishedFeature";
+import { AbilityTalent } from "../../components/Accordion/AbilityTalent";
+import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
+import Dropdown from "../../components/Dropdown";
+import "./class.scss";
+
+type Props = {
+  draft: HeroDraft;
+  select: (choice: ClassChoice) => void;
+  save: (hero: HeroDraft) => void;
+};
+function CompareSubclasses({
+  owner,
+  choice,
+  select,
+}: Pick<Props, "select"> & { owner: PublishedClass; choice: ClassChoice }) {
+  return (
+    <InfoAccordion
+      title="Compare Subclasses"
+      content={owner.subclasses.map((s) => {
+        const selected = s.id === choice.subclassId;
+        return (
+          <div
+            className="subclass-option"
+            key={s.id}
+            aria-current={selected ? "true" : undefined}
+          >
+            <div className="subclass-name">
+              <h4>
+                {s.name} · {s.subtitle}
+              </h4>
+              {selected && (
+                <span>
+                  <Check size={16} aria-hidden />
+                  Selected
+                </span>
+              )}
+            </div>
+            {s.description}
+            {!selected && (
+              <>
+                <div className="actions">
+                  <button
+                    type="button"
+                    className="button button--primary"
+                    onClick={() => select({ ...choice, subclassId: s.id })}
+                  >
+                    Choose {s.name}
+                  </button>
+                </div>
+                <details>
+                  <summary>
+                    <ChevronDown size={17} aria-hidden />
+                    Preview {s.name} Features
+                  </summary>
+                  <div className="class-rules">
+                    {s.features.map((f) => (
+                      <div key={f.id}>
+                        {!f.levelHeading && <small>Level {f.level}</small>}
+                        <PublishedFeature entry={f} subclass />
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              </>
+            )}
+          </div>
+        );
+      })}
+    />
+  );
+}
+
+export default function ClassEditor({ draft, select, save }: Props) {
+  const choice = currentClass(draft);
+  const ancestry = draft.ancestry
+    ? use(checkAncestry(draft.ancestry)).details
+    : undefined;
+  const ids = classIds();
+  const owner =
+    choice && ids.includes(choice.id) ? use(loadClass(choice.id)) : undefined;
+  const d =
+    owner && choice
+      ? classDetails(owner, choice, draft.level, draft.sheet?.abilities)
+      : undefined;
+  const sub = d?.sub;
+  const weapons = draft.sheet?.equipment.weapons;
+  const picks = d && choice ? classPicks(d, choice, draft.level, weapons) : [];
+  const upcoming =
+    d?.all.filter(
+      (f) => f.level > draft.level && !d.subclassGrants.includes(f),
+    ) ?? [];
+  const maximum =
+    d &&
+    ancestryResources(
+      { maxHP: d.maxHP, recoveries: d.recoveries },
+      d.proficiencyBonus,
+      ancestry,
+    );
+  const labels = new Map(d?.features.map((f) => [f.id, featureName(f)]));
+  function updatePick(key: string, values: string[]) {
+    if (!owner || !choice) return;
+    const next = { ...choice, picks: { ...choice.picks, [key]: values } };
+    if (key === d?.elementFeature?.id) {
+      select(next);
+      return;
+    }
+    save(applyClass(draft, next, owner, ancestry, draft.level, owner).updated);
+  }
+  return (
+    <div className="class-editor">
+      <div className="class-fields">
+        <Dropdown
+          type="class"
+          label="Class"
+          startLabel="Choose Class"
+          selected={owner?.name ?? "Choose Class"}
+          items={ids.map((id) => ({
+            label: displayName(id),
+            onClick: () => {
+              if (id !== choice?.id) select({ id, picks: {} });
+            },
+          }))}
+        />
+        {owner && choice && (
+          <Dropdown
+            type="subclass"
+            label="Subclass"
+            startLabel="Choose Subclass"
+            selected={sub?.name ?? "Choose Subclass"}
+            items={owner.subclasses.map((s) => ({
+              label: s.name,
+              onClick: () => {
+                if (s.id !== choice.subclassId)
+                  select({ ...choice, subclassId: s.id });
+              },
+            }))}
+          />
+        )}
+      </div>
+      {draft.notes.class && (
+        <p className="class-summary">Previous notes · {draft.notes.class}</p>
+      )}
+      {choice && (!owner || (choice.subclassId && !sub)) && (
+        <p role="alert">
+          This saved class or subclass is unavailable. Its data is preserved
+          until you choose a replacement.
+        </p>
+      )}
+      {owner && choice && d && (
+        <>
+          <div className="class-rating">
+            <h3>{owner.name}</h3>
+            <span>
+              Complexity <ClassComplexity name={owner.name} />
+              <ComplexityInfo />
+            </span>
+          </div>
+          {owner.description}
+          {owner.origins && <div className="class-rules">{owner.origins}</div>}
+          <div className="class-summary">
+            <strong>
+              Level {draft.level} · Tier {d.tier} · Proficiency +
+              {d.proficiencyBonus}
+            </strong>
+            <div>
+              <b>Themes</b>{" "}
+              {d.themes.map(displayName).join(", ") || "Choose a subclass"}
+            </div>
+            <div>
+              <b>Class start</b> {d.maxHP} HP · {d.recoveries} recoveries
+            </div>
+            <div>
+              <b>Maximums</b> {maximum?.maxHP} HP · {maximum?.recoveries}{" "}
+              recoveries
+              {d.mana !== undefined && (
+                <>
+                  {" "}
+                  · <span>{d.mana} mana</span>
+                </>
+              )}
+            </div>
+            <div>
+              <b>Base defenses</b> Guard {d.guard} · Spirit {d.spirit}
+            </div>
+            <div>
+              <b>Relic limit</b> {d.alignmentCapacity}
+            </div>
+            {d.counters.map((c) => (
+              <div key={c.id}>
+                <b>Resource</b> {c.label}
+              </div>
+            ))}
+            <div>
+              <b>Armor</b> {trainingValue(d.armorTraining)}
+            </div>
+            <div>
+              <b>Weapons</b> {trainingValue(d.weaponTraining)}
+            </div>
+            {d.startingHeroPoints > 1 && (
+              <div>
+                <b>Starting hero points</b> {d.startingHeroPoints}
+              </div>
+            )}
+            {d.nightVision && <div>Night Vision</div>}
+            {d.speed > 1 && <div>All speeds +{d.speed - 1}</div>}
+            <small>
+              Maximums include ancestry. Base defenses exclude ancestry,
+              equipment and overrides.
+              {draft.level >= 5 && " Archetype gains are not included."}
+            </small>
+          </div>
+          <h3>{sub?.name ?? "Subclass"}</h3>
+          {sub ? (
+            <>
+              <h4>{sub.subtitle}</h4>
+              {sub.description}
+            </>
+          ) : (
+            owner.subclassIntro
+          )}
+          <CompareSubclasses
+            owner={owner}
+            key={owner.id}
+            choice={choice}
+            select={select}
+          />
+          {d.performanceSlots.length > 0 && (
+            <div className="performances">
+              <h3>{owner.reference?.name}</h3>
+              {d.features
+                .filter((f) =>
+                  d.performanceSlots.some((slot) => slot.key === f.grantedBy),
+                )
+                .map((f) => (
+                  <p key={f.id}>
+                    Automatically granted · <b>{featureName(f)}</b>
+                  </p>
+                ))}
+              {d.performanceSlots.map(({ key, index, name, selected }, i) => {
+                const available = d.performances.filter(
+                  (p) => p === selected || !d.known.has(p.id),
+                );
+                return (
+                  <div
+                    key={key + ":" + index}
+                    className="class-pick single-choice"
+                  >
+                    {available.length ? (
+                      <Dropdown
+                        label={name + " · Choice " + (i + 1)}
+                        type={"performance-" + (i + 1)}
+                        startLabel="Choose Performance"
+                        selected={selected?.card.name ?? "Choose Performance"}
+                        items={available.map((p) => ({
+                          label: p.card.name,
+                          onClick: () => {
+                            const picks = [...(choice.picks[key] ?? [])];
+                            picks[index] = p.id;
+                            updatePick(key, picks);
+                          },
+                        }))}
+                      />
+                    ) : (
+                      <p>All published performances are known.</p>
+                    )}
+                    {!selected && available.length > 0 && (
+                      <span role="status" className="choice-status">
+                        <CircleDashed size={15} aria-hidden />
+                        Choice needed
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+              {d.performances.map((p) => (
+                <AbilityTalent key={p.id} {...p.card} />
+              ))}
+            </div>
+          )}
+          {d.pathfinders.map(({ key, name, options, value }, index) => {
+            const labels = {
+              creatureTypes: "Monster Bestiary +" + options.creatureTypes,
+              environments: "Favored Environment +" + options.environments,
+            };
+            return (
+              <div key={key} className="class-pick">
+                <Dropdown
+                  type={"pathfinder-" + index}
+                  label={name + " · Choice " + (index + 1)}
+                  startLabel="Choose Benefit"
+                  selected={
+                    value === "creatureTypes" || value === "environments"
+                      ? labels[value]
+                      : "Choose Benefit"
+                  }
+                  items={Object.entries(labels).map(([id, label]) => ({
+                    label,
+                    onClick: () => updatePick(key, [id]),
+                  }))}
+                />
+              </div>
+            );
+          })}
+          {picks.map(({ feature: f, list, count, values, status }) => {
+            const indicator = status && (
+              <span role="status" className="choice-status">
+                <CircleDashed size={15} aria-hidden />
+                {status}
+              </span>
+            );
+            const label = featureName(f);
+            const update = (values: string[]) => updatePick(f.id, values);
+            if (f.faithTraditions)
+              return (
+                <label className="class-pick" key={f.id}>
+                  <span className="field-label">
+                    Divine Origin · Deity, Cause or Belief {indicator}
+                  </span>
+                  <input
+                    className="field-control"
+                    value={values[0] ?? ""}
+                    onChange={(e) =>
+                      update(e.target.value ? [e.target.value] : [])
+                    }
+                  />
+                </label>
+              );
+            if (!list) return null;
+            if (!list.length)
+              return (
+                <p key={f.id}>
+                  {indicator} Choose your arcane weapon once you have a weapon
+                  in your inventory.
+                </p>
+              );
+            const name = (id: string) => pickName(f, id, weapons);
+            return count === 1 && values.length <= 1 ? (
+              <div key={f.id} className="class-pick single-choice">
+                <Dropdown
+                  type={f.id.slice(f.id.lastIndexOf(".") + 1)}
+                  label={label}
+                  startLabel="Choose One"
+                  selected={values[0] ? name(values[0]) : "Choose One"}
+                  items={list.map((v) => ({
+                    label: name(v),
+                    onClick: () => update([v]),
+                  }))}
+                />
+                {indicator}
+              </div>
+            ) : (
+              <fieldset key={f.id}>
+                <legend>
+                  {label} · {values.length} / {count} {indicator}
+                </legend>
+                {list.map((v) => (
+                  <label key={v}>
+                    <input
+                      type="checkbox"
+                      checked={values.includes(v)}
+                      disabled={values.length >= count && !values.includes(v)}
+                      onChange={(e) =>
+                        update(
+                          e.target.checked
+                            ? [...values, v]
+                            : values.filter((x) => x !== v),
+                        )
+                      }
+                    />
+                    {name(v)}
+                  </label>
+                ))}
+                {values.length > count && (
+                  <p>
+                    Review the selections above your current allowance.
+                  </p>
+                )}
+              </fieldset>
+            );
+          })}
+          {d.elementFeature && (
+            <p className="class-summary">
+              {d.element ? (
+                <>
+                  <b>{displayName(d.element)}</b> determines your summons’
+                  modifications and grants the {displayName(d.element)} magic
+                  tradition.
+                </>
+              ) : (
+                "Choose one element for your summons and starting magic tradition."
+              )}
+            </p>
+          )}
+          <h3>Learning Opportunities</h3>
+          {d.features.map(
+            (f) =>
+              f.magic?.fixedTradition && (
+                <p key={f.id}>
+                  <b>{displayName(f.magic.fixedTradition)}</b> tradition granted
+                  by {featureName(f)}.
+                </p>
+              ),
+          )}
+          <p>
+            These choices are available at your level. Selections will be made
+            in the corresponding sections.
+          </p>
+          <ul className="opportunities">
+            {opportunities(d, draft)
+              .filter((o) => o.kind !== "Performance")
+              .map((o, i) => (
+                <li key={i}>
+                  <span>
+                    <b>
+                      {o.kind} × {o.count}
+                    </b>{" "}
+                    · {labels.get(o.sourceId) ?? displayName(o.sourceId)}
+                    {o.eligible && (
+                      <span>{o.eligible.map(displayName).join(", ")}</span>
+                    )}
+                    {o.excluded && (
+                      <span>
+                        Excludes {o.excluded.map(displayName).join(", ")}
+                      </span>
+                    )}
+                    {o.requirement && <span>{o.requirement}</span>}
+                  </span>
+                </li>
+              ))}
+          </ul>
+          <ul className="starting-gear">{owner.equipment}</ul>
+          <InfoAccordion
+            title="GM-Approved Exceptions"
+            content={
+              <div className="class-fields">
+                {(["guard", "spirit"] as const).map((key) => (
+                  <label key={key}>
+                    <span className="field-label">
+                      {displayName(key)} Override
+                    </span>
+                    <input
+                      type="number"
+                      placeholder="Automatic"
+                      className="field-control"
+                      value={draft.overrides[key] ?? ""}
+                      onChange={(e) => {
+                        const overrides = { ...draft.overrides };
+                        if (e.target.value === "") delete overrides[key];
+                        else overrides[key] = Number(e.target.value);
+                        save({ ...draft, overrides });
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            }
+          />
+          {[owner, sub].map(
+            (group) =>
+              group && (
+                <div className="class-rules" key={group.id}>
+                  <h2>{group.name} Features</h2>
+                  {group.features
+                    .filter(
+                      (f) =>
+                        f.level <= draft.level && !d.subclassGrants.includes(f),
+                    )
+                    .map((f) => (
+                      <Fragment key={f.id}>
+                        <PublishedFeature entry={f} />
+                        {d.subclassGrants
+                          .filter(
+                            (child) =>
+                              child.grantedBy === f.id &&
+                              child.level <= draft.level,
+                          )
+                          .map((child) => (
+                            <PublishedFeature
+                              key={child.id}
+                              entry={child}
+                              embeddedGrant
+                            />
+                          ))}
+                      </Fragment>
+                    ))}
+                </div>
+              ),
+          )}
+          {upcoming.length > 0 && (
+            <div className="upcoming">
+              <h3>Upcoming Features</h3>
+              {upcoming.map((f) => (
+                <div key={f.id}>
+                  <LockKeyhole size={16} aria-hidden />
+                  <span>
+                    {featureName(f)}
+                    {d.subclassGrants
+                      .filter((child) => child.grantedBy === f.id)
+                      .map((child) => (
+                        <span className="upcoming-grant" key={child.id}>
+                          Grants {featureName(child)} from your {sub?.name}{" "}
+                          subclass.
+                        </span>
+                      ))}
+                  </span>
+                  <small>Level {f.level}</small>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

@@ -14,6 +14,7 @@ export const beastkin = {
     </p>
   ),
   size: "Choose small or medium, as beastkin typically are between 4 to 7 feet tall.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.beastkin.primal-connection",
@@ -34,21 +35,25 @@ export const beastkin = {
       choices: [
         {
           id: "ancestry.beastkin.aquatic",
+          benefit: { speed: "Swim" },
           name: "Aquatic",
           body: <>You can breathe underwater and gain a swim speed of 1.</>,
         },
         {
           id: "ancestry.beastkin.behemoth",
+          benefit: { large: true },
           name: "Behemoth",
           body: <>Your size increases to large.</>,
         },
         {
           id: "ancestry.beastkin.climber",
+          benefit: { speed: "Climb" },
           name: "Climber",
           body: <>You gain a climb speed of 1.</>,
         },
         {
           id: "ancestry.beastkin.hunter",
+          benefit: { nightVision: true },
           name: "Hunter",
           body: (
             <>
@@ -73,6 +78,7 @@ export const beastkin = {
         },
         {
           id: "ancestry.beastkin.wings",
+          benefit: { speed: "Fly", hpPerProficiency: -1 },
           name: "Wings",
           body: (
             <>

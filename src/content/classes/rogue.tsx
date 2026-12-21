@@ -1,3 +1,4 @@
+import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { expandedTraining } from "./shared";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
@@ -15,51 +16,28 @@ export const rogue = {
       with plenty of talents outside of combat.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.martial"],
+    defenses: ["Guard"],
+    hp: 12,
+    recoveries: 7,
+    armor: ["Light armor"],
+    weapons: ["Standard melee weapons", "All ranged weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain light armor and two weapons.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Martial
+            <i>Suggestion:</i> You gain light armor, a long ranged bow, and a
+            standard melee blade.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 12
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 7
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Light armor, standard melee weapons, and all ranged
-            weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain light armor and two weapons.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain light armor, a long ranged bow, and
-                a standard melee blade.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -206,13 +184,14 @@ export const rogue = {
       features: [
         {
           id: "subclass.rogue.shadow.umbral-techniques",
+          benefit: { nightVision: true },
           level: 1,
           name: "Umbral Techniques",
           body: (
             <>
               <p>
-                You gain <ToolTip preset="night" />, and you gain the following
-                ability:
+                You gain <ToolTip preset="night" />, and you gain{" "}
+                <GrantReference>the following ability:</GrantReference>
               </p>
             </>
           ),

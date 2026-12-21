@@ -1,0 +1,291 @@
+import { sourceKinds } from "./model";
+import type {
+  AncestryChoices,
+  ClassChoice,
+  Character,
+  CharacterConfig,
+  FeatureSource,
+  GameplayState,
+} from "./model";
+import { validSheet, validState } from "./validateSheet";
+
+export const noteSections = [
+  "identity",
+  "ancestry",
+  "class",
+  "experiences",
+  "equipment",
+  "defenses",
+  "talents",
+  "themes",
+  "styles",
+  "magic",
+  "heroic",
+  "legendary",
+] as const;
+export type NoteSection = (typeof noteSections)[number];
+
+// Identity and sources have one owner, even when a complete sheet is attached.
+export type SheetData = Omit<
+  CharacterConfig,
+  "id" | "name" | "sources" | "progression" | "ancestry" | "classChoice"
+> &
+  Omit<CharacterConfig["progression"], "level">;
+
+export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
+  version: 1;
+  sheet?: SheetData;
+  ancestry?: AncestryChoices;
+  classChoice?: ClassChoice;
+  state: GameplayState;
+  level: number;
+  notes: Partial<Record<NoteSection, string>>;
+  sources: FeatureSource[];
+  overrides: Partial<
+    Pick<
+      CharacterConfig["statistics"],
+      "guard" | "spirit" | "size" | "creatureType" | "vision"
+    >
+  >;
+}
+
+function emptyState(): GameplayState {
+  return {
+    hp: 0,
+    temporaryHP: 0,
+    recoveries: 0,
+    heroPoints: 0,
+    extras: {},
+    gold: 0,
+    aligned: [],
+    backstory: "",
+    campaignNotes: "",
+    miscellaneousGear: "",
+    expended: [],
+  };
+}
+
+export function fromCharacter({ config, state }: Character): HeroDraft {
+  const {
+    id,
+    name,
+    sources,
+    classChoice,
+    ancestry,
+    progression: { level, ...progression },
+    ...rest
+  } = config;
+  return {
+    version: 1,
+    id,
+    name,
+    level,
+    notes: {},
+    sources,
+    overrides: {},
+    ...(ancestry && { ancestry }),
+    ...(classChoice && { classChoice }),
+    sheet: { ...rest, ...progression },
+    state,
+  };
+}
+
+export function sheetConfig({
+  sheet,
+  id,
+  name,
+  level,
+  sources,
+  overrides,
+  ancestry,
+  classChoice,
+}: HeroDraft): CharacterConfig | undefined {
+  if (!sheet) return;
+  const { tier, proficiencyBonus, ...config } = sheet;
+  return {
+    ...config,
+    id,
+    name,
+    sources,
+    ...(ancestry && { ancestry }),
+    ...(classChoice && { classChoice }),
+    progression: { level, tier, proficiencyBonus },
+    statistics: { ...config.statistics, ...overrides },
+  };
+}
+
+export function newDraft(): HeroDraft {
+  return {
+    version: 1,
+    id: crypto.randomUUID(),
+    name: "",
+    level: 1,
+    notes: {},
+    sources: [],
+    overrides: {},
+    state: emptyState(),
+  };
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function identifier(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function validSources(value: unknown): value is FeatureSource[] {
+  if (!Array.isArray(value)) return false;
+  const ids = new Set<string>();
+  for (const source of value) {
+    if (
+      !record(source) ||
+      !identifier(source.id) ||
+      ids.has(source.id) ||
+      !sourceKinds.some((kind) => kind === source.kind) ||
+      (source.name !== undefined && typeof source.name !== "string") ||
+      (source.contentId !== undefined && !identifier(source.contentId)) ||
+      (source.features !== undefined &&
+        (!Array.isArray(source.features) ||
+          !source.features.every(
+            (feature: unknown) => typeof feature === "string",
+          )))
+    )
+      return false;
+    ids.add(source.id);
+  }
+  return value.every(
+    ({ id, sourceId }) =>
+      sourceId === undefined || (sourceId !== id && ids.has(sourceId)),
+  );
+}
+
+function validAncestry(value: unknown) {
+  return (
+    record(value) &&
+    identifier(value.primary) &&
+    (value.automaticSize === undefined || value.automaticSize === true) &&
+    value.primary !== value.secondary &&
+    (value.secondary === undefined || identifier(value.secondary)) &&
+    ["size", "soul", "elven", "draconic", "talent", "exception"].every(
+      (key) => value[key] === undefined || typeof value[key] === "string",
+    ) &&
+    (value.grantIds === undefined ||
+      (Array.isArray(value.grantIds) && value.grantIds.every(identifier))) &&
+    (value.characteristics === undefined ||
+      (Array.isArray(value.characteristics) &&
+        value.characteristics.every(identifier) &&
+        new Set(value.characteristics).size === value.characteristics.length))
+  );
+}
+
+function validClass(value: unknown) {
+  return (
+    record(value) &&
+    identifier(value.id) &&
+    (value.subclassId === undefined || identifier(value.subclassId)) &&
+    record(value.picks) &&
+    Object.values(value.picks).every(
+      (values) =>
+        Array.isArray(values) && values.every((v) => typeof v === "string"),
+    )
+  );
+}
+
+function isDraft(value: unknown): value is HeroDraft {
+  if (
+    !record(value) ||
+    value.version !== 1 ||
+    !identifier(value.id) ||
+    typeof value.name !== "string" ||
+    typeof value.level !== "number" ||
+    !Number.isInteger(value.level) ||
+    value.level < 1 ||
+    value.level > 10 ||
+    !record(value.notes) ||
+    !Object.entries(value.notes).every(
+      ([key, note]) =>
+        noteSections.some((section) => section === key) &&
+        typeof note === "string",
+    ) ||
+    !record(value.overrides) ||
+    !Object.entries(value.overrides).every(([key, score]) =>
+      ["size", "creatureType", "vision"].includes(key)
+        ? typeof score === "string"
+        : (key === "guard" || key === "spirit") && Number.isFinite(score),
+    ) ||
+    (value.ancestry !== undefined && !validAncestry(value.ancestry)) ||
+    (value.classChoice !== undefined &&
+      (!validClass(value.classChoice) || value.sheet === undefined)) ||
+    !validSources(value.sources) ||
+    !validState(value.state) ||
+    (value.sheet !== undefined && !validSheet(value.sheet, value.sources))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export function parseDraft(json: string): HeroDraft {
+  const value: unknown = JSON.parse(json);
+  // Early planning drafts predate the sheet and have no gameplay state.
+  if (
+    record(value) &&
+    value.sheet === undefined &&
+    value.state === undefined &&
+    Object.keys(value).every((key) =>
+      [
+        "version",
+        "id",
+        "name",
+        "level",
+        "notes",
+        "sources",
+        "overrides",
+      ].includes(key),
+    )
+  )
+    value.state = emptyState();
+  if (!isDraft(value)) throw new Error("Invalid or unsupported hero draft");
+  return value;
+}
+
+// Separate keys keep a bad record or a save in another tab isolated.
+const prefix = "legends-rise:hero:";
+export function readDrafts() {
+  const drafts: HeroDraft[] = [];
+  let warning = "";
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      try {
+        const draft = parseDraft(localStorage.getItem(key) ?? "");
+        if (key !== prefix + draft.id) throw new Error();
+        drafts.push(draft);
+      } catch {
+        warning =
+          "Some saved heroes could not be read. Their data is unchanged.";
+      }
+    }
+  } catch {
+    warning = "Browser storage is unavailable. Export your draft to keep it.";
+  }
+  return { drafts, warning };
+}
+
+export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
+  if (!isDraft(draft)) throw new Error("Invalid hero draft");
+  const key = prefix + draft.id;
+  const stored = localStorage.getItem(key);
+  if (
+    previous
+      ? stored === null ||
+        JSON.stringify(parseDraft(stored)) !== JSON.stringify(previous)
+      : stored !== null
+  ) {
+    throw new Error("Saved hero changed");
+  }
+  localStorage.setItem(key, JSON.stringify(draft));
+}

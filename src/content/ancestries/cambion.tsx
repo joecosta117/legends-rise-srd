@@ -13,9 +13,11 @@ export const cambion = {
     </p>
   ),
   size: "Small or medium depending on the cambion’s parents. An cambion born to gnomish parents would likely be small, while one born among humans is likely medium.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.cambion.infernal-heart",
+      benefit: { resistance: "Unholy" },
       slot: "secondary",
       name: "Infernal Heart",
       body: (

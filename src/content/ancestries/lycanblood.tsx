@@ -17,6 +17,7 @@ export const lycanblood = {
     </p>
   ),
   size: "Small or medium",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.lycanblood.supernatural-predator",

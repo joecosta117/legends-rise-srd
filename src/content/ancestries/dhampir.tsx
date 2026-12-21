@@ -13,9 +13,11 @@ export const dhampir = {
     </p>
   ),
   size: "Small or medium",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.dhampir.child-of-darkness",
+      benefit: { resistance: "Necrotic" },
       slot: "secondary",
       name: "Child of Darkness",
       body: (

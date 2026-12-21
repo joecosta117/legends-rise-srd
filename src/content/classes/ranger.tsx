@@ -16,50 +16,28 @@ export const ranger = {
       to be an expert at tracking monsters and surviving the wilds.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.nature"],
+    defenses: ["Guard"],
+    hp: 12,
+    recoveries: 7,
+    armor: ["Light armor"],
+    weapons: ["All weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain light armor and two weapons.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Nature
+            <i>Suggestion:</i> You gain light armor, a long ranged bow, and a
+            standard melee blade.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 12
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 7
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Light armor and all weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain light armor and two weapons.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain light armor, a long ranged bow, and
-                a standard melee blade.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -419,6 +397,7 @@ export const ranger = {
       features: [
         {
           id: "subclass.ranger.warden.warden-training",
+          benefit: { hp: 14, recoveries: 8, armor: ["Heavy armor", "Shields"] },
           level: 1,
           name: "Warden Training",
           body: (

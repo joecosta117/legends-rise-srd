@@ -17,6 +17,7 @@ export const goblin = {
   traits: [
     {
       id: "ancestry.goblin.tricksy-eyes",
+      benefit: { nightVision: true },
       slot: "secondary",
       name: "Tricksy Eyes",
       body: (

@@ -14,9 +14,11 @@ export const silvan = {
     </p>
   ),
   size: "Small or medium",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.silvan.regenerative-flora",
+      benefit: { recoveries: 1 },
       slot: "secondary",
       name: "Regenerative Flora",
       body: <p>You gain an extra recovery.</p>,

@@ -1,8 +1,26 @@
 import type { CardFeature, TextFeature } from "../abilities";
 import type { BattleSpell } from "../spells/types";
 
+export interface AncestryBenefit {
+  creatureType?: string;
+  large?: true;
+  nightVision?: true;
+  resistance?: string;
+  speed?: "Swim" | "Climb" | "Fly";
+  guard?: number;
+  hpPerProficiency?: number;
+  recoveries?: number;
+  extraHeroPoints?: number;
+  tradition?: string;
+}
+
 export interface AncestryText extends TextFeature {
-  choices?: readonly TextFeature[];
+  choices?: readonly (TextFeature & { benefit?: AncestryBenefit })[];
+  benefit?: AncestryBenefit;
+  heritage?: readonly string[];
+  requiresHeritage?: string;
+  talentOptions?: readonly string[];
+  affinity?: Readonly<Record<string, AncestryBenefit>>;
   choose?: number;
   spellGrants?: readonly { soul?: string; contentId: BattleSpell["id"] }[];
 }
@@ -17,5 +35,6 @@ export interface Ancestry {
   name: string;
   description: React.ReactElement;
   size: string;
+  sizeOptions?: readonly string[];
   traits: readonly AncestryTrait[];
 }

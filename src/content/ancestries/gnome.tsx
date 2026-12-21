@@ -16,6 +16,7 @@ export const gnome = {
   traits: [
     {
       id: "ancestry.gnome.faerie-trickery",
+      benefit: { tradition: "illusion" },
       slot: "secondary",
       name: "Faerie Trickery",
       body: (

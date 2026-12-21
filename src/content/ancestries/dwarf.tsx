@@ -14,6 +14,7 @@ export const dwarf = {
   traits: [
     {
       id: "ancestry.dwarf.dwarven-constitution",
+      benefit: { hpPerProficiency: 1 },
       slot: "secondary",
       name: "Dwarven Constitution",
       body: <p>Your starting hit points increase by your proficiency bonus.</p>,

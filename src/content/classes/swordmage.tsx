@@ -14,51 +14,29 @@ export const swordmage = {
       to be an arcane combatant.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.arcane"],
+    defenses: ["Guard", "Spirit"],
+    hp: 12,
+    recoveries: 7,
+    armor: ["Mystic robes", "Light armor"],
+    weapons: ["All weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor, one weapon, and an
+        implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Arcane
+            <i>Suggestion:</i> You gain light armor, long ranged bow, and a
+            standard melee blade as your implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard and Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 12
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 7
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes, light armor, and all weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor, one weapon, and an
-            implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain light armor, long ranged bow, and a
-                standard melee blade as your implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {

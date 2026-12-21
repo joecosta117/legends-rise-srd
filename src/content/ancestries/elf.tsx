@@ -16,6 +16,7 @@ export const elf = {
   traits: [
     {
       id: "ancestry.elf.elven-heritage",
+      heritage: ["Light Elf", "Dark Elf"],
       slot: "features",
       name: "Elven Heritage",
       body: (
@@ -29,6 +30,8 @@ export const elf = {
     },
     {
       id: "ancestry.elf.subterranean-sight-dark-elf-only",
+      requiresHeritage: "Dark Elf",
+      benefit: { nightVision: true },
       slot: "secondary",
       name: "Subterranean Sight (Dark Elf Only)",
       body: (
@@ -39,6 +42,7 @@ export const elf = {
     },
     {
       id: "ancestry.elf.nimble-steps-light-elf-only",
+      requiresHeritage: "Light Elf",
       slot: "secondary",
       name: "Nimble Steps (Light Elf Only)",
       body: (

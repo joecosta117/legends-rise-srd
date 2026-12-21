@@ -1,3 +1,4 @@
+import { ElementBenefit } from "../../components/ClassHeader/ElementBenefit";
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
 import Modifier from "../../components/Modifier";
 import Monster from "../../components/Monster";
@@ -16,50 +17,28 @@ export const summoner = {
       these other worlds.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: [],
+    defenses: ["Spirit"],
+    hp: 10,
+    recoveries: 6,
+    armor: ["Mystic robes"],
+    weapons: [],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain mystic robes and an implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Determined by your subclass
+            <i>Suggestion:</i> You gain mystic robes and a wand as your
+            implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 10
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 6
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain mystic robes and an implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain mystic robes and a wand as your
-                implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -273,7 +252,6 @@ export const summoner = {
       alignment: {
         theme: "theme.nature",
         traditions: ["air", "earth", "fire", "ice", "water"],
-        summonTypes: ["air", "earth", "fire", "ice", "water"],
       },
       name: "Elementals",
       subtitle: "Herald of Primal Chaos",
@@ -283,29 +261,30 @@ export const summoner = {
           id: "subclass.summoner.elementals.elemental-alignment",
           level: 1,
           name: "Elemental Alignment",
+          elementChoice: true,
           body: (
             <>
               <p>You gain the following features:</p>
               <ul>
                 <li>
                   <span>
-                    <b>Magic Tradition:</b> For this class’s magic tradition,
-                    choose to learn{" "}
+                    <b>Magic Tradition:</b> You learn the magic tradition
+                    matching your chosen element. The traditions are{" "}
                     <Link className="internal-link" to="/battle-spells#air">
                       air
-                    </Link>{" "}
+                    </Link>
                     ,{" "}
                     <Link className="internal-link" to="/battle-spells#earth">
                       earth
-                    </Link>{" "}
+                    </Link>
                     ,{" "}
                     <Link className="internal-link" to="/battle-spells#fire">
                       fire
-                    </Link>{" "}
+                    </Link>
                     ,{" "}
                     <Link className="internal-link" to="/battle-spells#ice">
                       ice
-                    </Link>{" "}
+                    </Link>
                     , or{" "}
                     <Link className="internal-link" to="/battle-spells#water">
                       water
@@ -320,12 +299,12 @@ export const summoner = {
                 </li>
                 <li>
                   <span>
-                    <b>Summons:</b> Your minor and major summons are elemental
-                    creatures and gain the following modifications depending on
-                    the type of elemental you choose to summon:
+                    <b>Summons:</b> Choose an element from the list below. Your
+                    minor and major summons are elemental creatures of your
+                    chosen type and gain the corresponding modifications.
                   </span>
                   <ul style={{ marginLeft: "10px", marginTop: "0" }}>
-                    <li>
+                    <ElementBenefit element="air">
                       <span>
                         <i>Air:</i>{" "}
                         <Link
@@ -336,8 +315,8 @@ export const summoner = {
                         </Link>{" "}
                         to lightning damage and a fly speed of 1.
                       </span>
-                    </li>
-                    <li>
+                    </ElementBenefit>
+                    <ElementBenefit element="earth">
                       <span>
                         <i>Earth:</i>{" "}
                         <Link
@@ -349,8 +328,8 @@ export const summoner = {
                         to physical damage, and your major summons’ hit points
                         increase by your proficiency bonus.
                       </span>
-                    </li>
-                    <li>
+                    </ElementBenefit>
+                    <ElementBenefit element="fire">
                       <span>
                         <i>Fire:</i>{" "}
                         <Link
@@ -377,8 +356,8 @@ export const summoner = {
                         </Link>{" "}
                         fire damage equal to your tier.
                       </span>
-                    </li>
-                    <li>
+                    </ElementBenefit>
+                    <ElementBenefit element="ice">
                       <span>
                         <i>Ice:</i>{" "}
                         <Link
@@ -402,8 +381,8 @@ export const summoner = {
                         </Link>{" "}
                         (next turn ends).
                       </span>
-                    </li>
-                    <li>
+                    </ElementBenefit>
+                    <ElementBenefit element="water">
                       <span>
                         <i>Water:</i> Swim speed of 1, can breathe underwater,
                         and{" "}
@@ -422,7 +401,7 @@ export const summoner = {
                         </Link>{" "}
                         to cold damage.
                       </span>
-                    </li>
+                    </ElementBenefit>
                   </ul>
                 </li>
               </ul>
@@ -432,6 +411,7 @@ export const summoner = {
         {
           id: "subclass.summoner.elementals.elemental-burst",
           level: 3,
+          grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
           card: {
             name: "Elemental Burst",
@@ -546,6 +526,7 @@ export const summoner = {
         {
           id: "subclass.summoner.angels.celestial-challenge",
           level: 3,
+          grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
           card: {
             name: "Celestial Challenge",
@@ -658,6 +639,7 @@ export const summoner = {
         {
           id: "subclass.summoner.constructs.sentrys-slam",
           level: 3,
+          grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
           card: {
             name: "Sentry's Slam",
@@ -764,6 +746,7 @@ export const summoner = {
         {
           id: "subclass.summoner.fiends.corrupting-touch",
           level: 3,
+          grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
           card: {
             name: "Corrupting Touch",
@@ -884,6 +867,7 @@ export const summoner = {
         {
           id: "subclass.summoner.shadows.draining-touch",
           level: 3,
+          grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
           card: {
             name: "Draining Touch",
@@ -1152,9 +1136,7 @@ export const summoner = {
         <>
           <p>
             When you have a minor summons or major summons conjured, you gain
-            the same modifications of the elemental type you chose to conjure.
-            You can only gain one elemental type’s modification even if you have
-            multiple summons of different elemental types conjured.
+            the same modifications as your chosen element.
           </p>
         </>
       ),

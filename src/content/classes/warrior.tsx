@@ -15,51 +15,29 @@ export const warrior = {
       fighter that is skilled with weapons.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.martial"],
+    defenses: ["Guard"],
+    hp: 14,
+    recoveries: 8,
+    armor: ["Light armor", "Heavy armor", "Shields"],
+    weapons: ["All weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor, one weapon, and either a
+        shield or weapon.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Martial
+            <i>Suggestion:</i> You gain heavy armor, a standard melee blade, and
+            a shield.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 14
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 8
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Light armor, heavy armor, shields, and all weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor, one weapon, and
-            either a shield or weapon.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain heavy armor, a standard melee blade,
-                and a shield.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -230,6 +208,7 @@ export const warrior = {
       features: [
         {
           id: "subclass.warrior.juggernaut.unstoppable",
+          benefit: { defenses: ["Guard", "Spirit"] },
           level: 1,
           name: "Unstoppable",
           body: (

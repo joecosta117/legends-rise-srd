@@ -1,67 +1,18 @@
-import { InfoAccordion } from "../Accordion/InfoAccordion";
-import { ReferenceNavigation } from "./referenceNavigation";
-import { ClassFeatureBody } from "./ClassFeatureBody";
+import { coreLines } from "../../content/classStats";
 import { Fragment } from "react";
+import { ClassContent } from "./ClassContent";
+import { ClassFeatureBody } from "./ClassFeatureBody";
+import { PublishedFeature } from "./PublishedFeature";
+import { ReferenceNavigation } from "./referenceNavigation";
+import { Link } from "react-router-dom";
 import { ClassHeading } from "../ClassComplexity";
 import { AbilityTalent } from "../Accordion/AbilityTalent";
 import { TalentAccordion } from "../Accordion/TalentAccordion";
-import AbilityCard from "../AbilityCard";
 import { useClassSection } from "./useClassSection";
-import { ClassContent, FeatureHeading } from "./ClassContent";
 import { SubclassAccordion } from "../Accordion/SubclassAccordion";
 import { ClassTabs } from "./ClassTabs";
 import ClassHeader from ".";
-import {
-  talentLevels,
-  type PublishedClass,
-  type ClassFeature,
-} from "../../content/classes/types";
-
-function feature(entry: ClassFeature, subclass = false) {
-  if ("card" in entry) {
-    const ownHeading =
-      entry.grantedBy ||
-      entry.heading ||
-      entry.separateHeading ||
-      entry.levelHeading;
-    return (
-      <Fragment key={entry.id}>
-        {entry.separateHeading && <h3 className="header">{entry.card.name}</h3>}
-        {entry.levelHeading}
-        {entry.heading && (
-          <FeatureHeading as="h5">{entry.heading}</FeatureHeading>
-        )}
-        <AbilityCard
-          featureHeading={ownHeading ? undefined : subclass ? 5 : true}
-          {...entry.card}
-        />
-        {entry.creature}
-      </Fragment>
-    );
-  }
-  if (entry.information)
-    return (
-      <InfoAccordion key={entry.id} title={entry.name} content={entry.body} />
-    );
-  return (
-    <Fragment key={entry.id}>
-      <FeatureHeading
-        style={entry.headingStyle}
-        as={subclass ? "h5" : "h3"}
-        className={subclass ? undefined : "header"}
-      >
-        {entry.name}
-      </FeatureHeading>
-      {entry.grant ? (
-        <p>
-          {entry.body} {entry.grant.body}
-        </p>
-      ) : (
-        <ClassFeatureBody entry={entry} />
-      )}
-    </Fragment>
-  );
-}
+import { talentLevels, type PublishedClass } from "../../content/classes/types";
 
 export default function PublishedClassPage({
   owner,
@@ -74,7 +25,9 @@ export default function PublishedClassPage({
   const slug = className ?? owner.id.slice(6);
   const [first, second, third, last] = talentLevels;
   const atLevel = (level: number) =>
-    owner.features.filter((f) => f.level === level).map((f) => feature(f));
+    owner.features
+      .filter((f) => f.level === level)
+      .map((f) => <PublishedFeature entry={f} key={f.id} />);
   return (
     <ClassContent section={section} className={slug}>
       <div className={slug + "-content"}>
@@ -89,7 +42,25 @@ export default function PublishedClassPage({
           <div>
             <ClassHeading name={owner.name} />
             {owner.description}
-            {owner.core}
+            {owner.origins}
+            <h2>Core Features</h2>
+            <ul style={{ marginTop: "10px" }}>
+              {Object.entries(coreLines(owner.stats)).map(([key, value]) => (
+                <li key={key}>
+                  <span>
+                    <b>{key}:</b>{" "}
+                    {key === "Theme" && owner.stats.linkTheme ? (
+                      <Link className="internal-link" to="/theme-talents">
+                        {value}
+                      </Link>
+                    ) : (
+                      value
+                    )}
+                  </span>
+                </li>
+              ))}
+              {owner.equipment}
+            </ul>
             <h2>1st Level Features</h2>
             <ReferenceNavigation.Provider value={setSection}>
               {atLevel(1)}
@@ -103,7 +74,9 @@ export default function PublishedClassPage({
                 subtitle={s.subtitle}
               >
                 {s.description}
-                {s.features.map((f) => feature(f, true))}
+                {s.features.map((f) => (
+                  <PublishedFeature entry={f} key={f.id} subclass />
+                ))}
               </SubclassAccordion>
             ))}
             <h2>2nd Level Features</h2>

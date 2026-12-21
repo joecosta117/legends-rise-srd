@@ -9,6 +9,7 @@ const groups = [
     title: "Hero Creation",
     links: [
       ["/hero-creation-steps", "Hero Creation Steps"],
+      ["/hero-editor", "Hero Editor"],
       ["/character-sheet", "Character Sheet"],
       ["/ancestries", "Ancestries"],
       ["/classes", "Classes"],

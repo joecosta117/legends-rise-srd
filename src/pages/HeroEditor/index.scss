@@ -1,0 +1,167 @@
+@import "../../styles/index.scss";
+
+.hero-editor {
+  max-width: 980px;
+  margin: 0 auto 64px;
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  @include page-content();
+  .library {
+    padding: 12px;
+    background: #303030;
+    border: 1px solid #484848;
+    border-left: 3px solid $heading-gold;
+    border-radius: 7px;
+    margin-bottom: 20px;
+    strong {
+      flex: 1 1 180px;
+      color: $heading-gold;
+    }
+    [role="status"] {
+      color: #ccc;
+      font-size: 0.9rem;
+    }
+    [role="alert"] {
+      margin-top: 8px;
+    }
+    .dropdown {
+      width: 165px;
+    }
+    .actions + .actions {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #484848;
+    }
+  }
+  .actions,
+  .references,
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .actions,
+  .references {
+    flex-wrap: wrap;
+  }
+  svg {
+    flex: none;
+  }
+  .workspace {
+    display: grid;
+    gap: 22px;
+    grid-template-columns: 265px minmax(0, 1fr);
+  }
+  nav {
+    display: grid;
+    align-content: start;
+    gap: 5px;
+    > .button {
+      width: 100%;
+      justify-content: start;
+      text-align: left;
+      padding: 8px 10px;
+      line-height: 1.2;
+      gap: 10px;
+      &[aria-current] {
+        background: $heading-gold;
+        color: $bkgdblack;
+      }
+    }
+    .dropdown {
+      display: none;
+    }
+  }
+  section h2:first-child {
+    margin-top: 0;
+    line-height: 1.25;
+    padding-bottom: 8px;
+    svg {
+      color: $heading-gold;
+    }
+  }
+  .identity {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 86px;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  textarea {
+    resize: vertical;
+  }
+  .references {
+    gap: 8px 18px;
+    margin: 10px 0;
+  }
+  .pager {
+    border-top: 1px solid #484848;
+    margin-top: 20px;
+    padding-top: 14px;
+    .button--primary {
+      margin-left: auto;
+    }
+  }
+  .entry {
+    border-bottom: 1px solid #484848;
+    padding-bottom: 8px;
+    white-space: pre-wrap;
+    button {
+      color: $heading-gold;
+      padding-inline: 0;
+    }
+  }
+  @media (max-width: 740px) {
+    .workspace {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    nav {
+      > .button {
+        display: none;
+      }
+      .dropdown {
+        display: block;
+        max-width: none;
+      }
+    }
+    .library {
+      padding: 8px;
+      .button {
+        padding-inline: 6px;
+        font-size: 14px;
+      }
+      .actions:first-child > *:not(input) {
+        flex: 1 1 44%;
+        min-width: 0;
+      }
+      .dropdown-button {
+        font-size: 14px;
+      }
+      strong {
+        flex-basis: 100%;
+      }
+    }
+  }
+}
+
+.hero-editor .workspace {
+  > section > h2:focus:not(:focus-visible) {
+    outline: none;
+  }
+  > section > h2:focus-visible {
+    outline: 2px solid $heading-gold;
+    outline-offset: 3px;
+  }
+  @media (min-width: 741px) {
+    > nav {
+      position: sticky;
+      top: 68px;
+      align-self: start;
+      max-height: calc(100dvh - 80px);
+      overflow-y: auto;
+      padding: 4px;
+      margin: -4px;
+    }
+  }
+}

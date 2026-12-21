@@ -15,6 +15,7 @@ export const drakkin = {
   traits: [
     {
       id: "ancestry.drakkin.draconic-heritage",
+      heritage: ["Cold", "Fire", "Lightning", "Toxic"],
       slot: "features",
       name: "Draconic Heritage",
       body: (

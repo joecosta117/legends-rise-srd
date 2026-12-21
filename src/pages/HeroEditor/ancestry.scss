@@ -1,0 +1,102 @@
+@import "../../styles/index.scss";
+.hero-editor .ancestry-editor {
+  .ancestry-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 12px;
+    &:not(:empty) {
+      margin-bottom: 14px;
+    }
+    .dropdown {
+      max-width: none;
+    }
+  }
+  .parent-summary {
+    margin-bottom: 14px;
+    p {
+      margin-bottom: 8px;
+    }
+  }
+  .ancestry-result,
+  .legacy,
+  fieldset {
+    background: #292929;
+    border: 1px solid #484848;
+    border-radius: 7px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+    min-width: 0;
+    strong,
+    legend {
+      color: $heading-gold;
+      font-weight: 600;
+    }
+  }
+  .legacy {
+    white-space: pre-wrap;
+  }
+  .ancestry-result {
+    border-left: 3px solid $heading-gold;
+  }
+  .parent-rules {
+    margin: 18px 0;
+    > p {
+      margin-bottom: 10px;
+    }
+    > h3 + p {
+      font-style: italic;
+      color: #ccc;
+    }
+  }
+  .ancestry-trait {
+    border-top: 1px solid #484848;
+    padding: 12px 0;
+    h4 {
+      margin: 0 0 6px;
+    }
+    p {
+      margin-bottom: 0;
+    }
+    ul {
+      margin: 8px 0;
+    }
+  }
+  .trait-slot {
+    display: block;
+    color: #bbb;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .animal {
+    border-top: 1px solid #484848;
+    padding-bottom: 10px;
+    label {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      gap: 9px;
+      font-weight: 600;
+      color: $heading-gold;
+      cursor: pointer;
+    }
+    input {
+      width: 19px;
+      height: 19px;
+      accent-color: $heading-gold;
+      margin: 0;
+    }
+    input:focus-visible {
+      outline: 2px solid $heading-gold;
+      outline-offset: 3px;
+    }
+    label:has(:disabled) {
+      color: #bbb;
+      cursor: default;
+    }
+    > div {
+      padding-left: 28px;
+    }
+  }
+}

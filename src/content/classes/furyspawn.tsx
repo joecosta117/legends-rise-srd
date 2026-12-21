@@ -16,51 +16,29 @@ export const furyspawn = {
       and forged by something not entirely human.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.martial"],
+    defenses: ["Guard"],
+    hp: 14,
+    recoveries: 8,
+    armor: ["Light armor", "Heavy armor", "Shields"],
+    weapons: ["Weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor, one weapon, and either a
+        shield or weapon.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Martial
+            <i>Suggestion:</i> You gain heavy armor, a heavy melee blade, and a
+            long ranged bow.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 14
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 8
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Light armor, heavy armor, shields, and weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor, one weapon, and
-            either a shield or weapon.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain heavy armor, a heavy melee blade,
-                and a long ranged bow.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -157,6 +135,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.fury",
+      benefit: { counter: "Fury" },
       level: 1,
       name: "Fury",
       body: (

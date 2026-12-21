@@ -13,9 +13,11 @@ export const giantkin = {
     </p>
   ),
   size: "Medium unless you have tall stature.",
+  sizeOptions: ["Medium"],
   traits: [
     {
       id: "ancestry.giantkin.tall-stature",
+      benefit: { large: true },
       slot: "secondary",
       name: "Tall Stature",
       body: (

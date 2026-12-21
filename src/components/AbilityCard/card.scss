@@ -1,3 +1,4 @@
+@use "../../styles/rich-rules";
 .power-card {
   --power-text: #ededed;
   --power-muted: #aaa;
@@ -11,24 +12,7 @@
   --power-reminder: #ded6c8;
 
   .power-card__body {
-    // Override the page list's negative top margin and first-span offset.
-    :is(ul, ol) {
-      margin-block: 0.25em 0;
-      padding-inline-start: 1.35em;
-
-      li {
-        list-style-position: outside;
-        margin-bottom: 0;
-      }
-
-      li > span:first-child {
-        margin-left: 0;
-      }
-
-      :is(ul, ol) {
-        margin-block: 0.15em;
-      }
-    }
+    @include rich-rules.lists;
   }
 
   &__body {
@@ -42,19 +26,7 @@
       margin-block: 0;
     }
 
-    .internal-link {
-      color: inherit;
-      text-decoration: underline solid;
-      text-underline-offset: 2px;
-    }
-
-    .initial-text {
-      text-decoration-style: dotted;
-    }
-    a:focus-visible {
-      outline: 2px solid currentColor;
-      outline-offset: 2px;
-    }
+    @include rich-rules.links;
   }
 
   &__meta {

@@ -134,7 +134,9 @@ route slug. Furyspawn uses the legacy Vessel folder and CSS class.
   insufficient. Check the old URL and the renamed result. If another URL
   has already circulated, follow the [Paladin route](../../src/pages/Paladin/index.tsx)
   for a redirect without a second search entry.
-  Use literal ordered arrays. Core JSX includes the Theme label and value.
+  Use literal ordered arrays and numeric literals in `stats`. The reader and
+  book share `coreLines` for the Theme and other core values. Keep the
+  optional `origins` fragment and the `equipment` list item in JSX.
   The class introduction supplies the description. Progression instructions
   stay outside search. Core features use numeric level 1 or 3, subclass
   features use 1 or, for Summoner advancements, 3. Keep talent tiers in ascending order.

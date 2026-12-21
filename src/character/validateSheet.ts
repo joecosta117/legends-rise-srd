@@ -1,0 +1,198 @@
+import type { SheetData } from "./drafts";
+import type { FeatureSource, GameplayState } from "./model";
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function strings(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === "string")
+  );
+}
+function numbers(value: unknown) {
+  return record(value) && Object.values(value).every(Number.isFinite);
+}
+function optionalText(value: unknown) {
+  return value === undefined || typeof value === "string";
+}
+function optionalNumber(value: unknown) {
+  return value === undefined || Number.isFinite(value);
+}
+function entries(
+  value: unknown,
+): value is (Record<string, unknown> & { id: string })[] {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) => record(item) && typeof item.id === "string" && item.id.trim(),
+    ) &&
+    new Set(value.map((item) => item.id)).size === value.length
+  );
+}
+
+export function validState(value: unknown): value is GameplayState {
+  return (
+    record(value) &&
+    [
+      value.hp,
+      value.temporaryHP,
+      value.recoveries,
+      value.heroPoints,
+      value.gold,
+    ].every(Number.isFinite) &&
+    optionalNumber(value.mana) &&
+    numbers(value.extras) &&
+    (value.quantities === undefined || numbers(value.quantities)) &&
+    Array.isArray(value.aligned) &&
+    value.aligned.every(Number.isSafeInteger) &&
+    typeof value.backstory === "string" &&
+    typeof value.campaignNotes === "string" &&
+    optionalText(value.miscellaneousGear) &&
+    strings(value.expended)
+  );
+}
+
+function card(value: unknown) {
+  return (
+    record(value) &&
+    !["ref", "key", "name", "actType", "accordion", "featureHeading"].some(
+      (key) => key in value,
+    ) &&
+    Object.entries(value).every(([key, field]) =>
+      key === "effectTiers"
+        ? typeof field === "boolean"
+        : typeof field === "string",
+    )
+  );
+}
+function custom(value: unknown) {
+  return (
+    record(value) &&
+    typeof value.name === "string" &&
+    (value.type === undefined ||
+      ["Action", "Maneuver", "Reaction", "Free Action", "Ritual"].some(
+        (type) => type === value.type,
+      )) &&
+    optionalText(value.detail) &&
+    (value.encounter === undefined || typeof value.encounter === "boolean") &&
+    (typeof value.body === "string" ||
+      (card(value.body) &&
+        record(value.body) &&
+        typeof value.body.descriptor === "string"))
+  );
+}
+
+function stats(value: unknown) {
+  return (
+    record(value) &&
+    optionalNumber(value.classSpeedBonus) &&
+    Number.isFinite(value.guard) &&
+    Number.isFinite(value.spirit) &&
+    typeof value.size === "string" &&
+    optionalText(value.creatureType) &&
+    typeof value.vision === "string" &&
+    [
+      value.resistances,
+      value.weaknesses,
+      value.weaponTraining,
+      value.armorTraining,
+    ].every(strings) &&
+    Array.isArray(value.movement) &&
+    value.movement.every(
+      (row) =>
+        record(row) &&
+        typeof row.type === "string" &&
+        Number.isFinite(row.speed),
+    )
+  );
+}
+
+export function validSheet(
+  value: unknown,
+  sources: FeatureSource[],
+): value is SheetData {
+  if (
+    !record(value) ||
+    !Number.isFinite(value.tier) ||
+    !Number.isFinite(value.proficiencyBonus) ||
+    !optionalText(value.portrait) ||
+    !strings(value.experiences) ||
+    !stats(value.statistics)
+  )
+    return false;
+  const { resources, equipment, abilities, attacks } = value;
+  if (
+    !record(resources) ||
+    !Number.isFinite(resources.maxHP) ||
+    !Number.isFinite(resources.recoveries) ||
+    !optionalNumber(resources.startingHeroPoints) ||
+    !optionalNumber(resources.mana) ||
+    (resources.extras !== undefined &&
+      (!entries(resources.extras) ||
+        !resources.extras.every(
+          (extra) =>
+            typeof extra.label === "string" && optionalNumber(extra.max),
+        )))
+  )
+    return false;
+
+  if (
+    !record(equipment) ||
+    !entries(equipment.weapons) ||
+    !entries(equipment.armor) ||
+    !entries(equipment.items) ||
+    typeof equipment.alignmentCapacity !== "number" ||
+    !Number.isSafeInteger(equipment.alignmentCapacity) ||
+    equipment.alignmentCapacity < 0 ||
+    equipment.alignmentCapacity > 1000
+  )
+    return false;
+  const items = [...equipment.weapons, ...equipment.armor, ...equipment.items];
+  const itemIds = new Set(items.map((item) => item.id));
+  const weaponIds = new Set(equipment.weapons.map((item) => item.id));
+  if (
+    itemIds.size !== items.length ||
+    !equipment.weapons.every((item) => typeof item.name === "string") ||
+    !items.every(
+      (item) =>
+        optionalText(item.name) &&
+        optionalText(item.description) &&
+        optionalText(item.contentId) &&
+        optionalText(item.weaponType) &&
+        optionalText(item.weaponGroup) &&
+        (item.name !== undefined || item.contentId !== undefined),
+    ) ||
+    (equipment.equippedIds !== undefined &&
+      (!strings(equipment.equippedIds) ||
+        !equipment.equippedIds.every((id) => itemIds.has(id))))
+  )
+    return false;
+
+  const sourceIds = new Set([
+    ...sources.map((source) => source.id),
+    ...itemIds,
+  ]);
+  return (
+    entries(abilities) &&
+    entries(attacks) &&
+    entries([...abilities, ...attacks]) &&
+    abilities.every(
+      (entry) =>
+        typeof entry.sourceId === "string" &&
+        sourceIds.has(entry.sourceId) &&
+        (entry.contentId === undefined
+          ? custom(entry.custom)
+          : entry.custom === undefined &&
+            typeof entry.contentId === "string" &&
+            !!entry.contentId.trim()),
+    ) &&
+    attacks.every(
+      (attack) =>
+        optionalText(attack.properties) &&
+        card(attack.card) &&
+        (attack.weaponId === undefined ||
+          (typeof attack.weaponId === "string" &&
+            weaponIds.has(attack.weaponId))),
+    )
+  );
+}

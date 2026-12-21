@@ -51,6 +51,9 @@ export function Counter({ label, value, max, health, onChange }: Props) {
             min={0}
             max={max}
             aria-label={label}
+            aria-description={
+              max === undefined ? undefined : "Current value, maximum " + max
+            }
             value={text}
             onFocus={(e) => e.currentTarget.select()}
             onChange={(e) => update(e.target.value)}

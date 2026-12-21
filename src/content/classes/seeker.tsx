@@ -17,50 +17,28 @@ export const seeker = {
       psychic energy, and essence-infused blows.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.martial"],
+    defenses: ["Guard", "Spirit"],
+    hp: 14,
+    recoveries: 8,
+    armor: ["Light armor"],
+    weapons: ["All weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor and two weapons.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Martial
+            <i>Suggestion:</i> You gain light armor, a standard melee blade, and
+            a long ranged bow.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Guard and Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 14
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 8
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Light armor and all weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor and two weapons.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain light armor, a standard melee blade,
-                and a long ranged bow.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -170,6 +148,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.seeker-speed",
+      benefit: { speed: 1 },
       level: 3,
       name: "Seeker Speed",
       body: (

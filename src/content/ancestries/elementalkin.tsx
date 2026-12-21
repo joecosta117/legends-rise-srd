@@ -12,6 +12,7 @@ export const elementalkin = {
     </p>
   ),
   size: "Small or medium depending on the elementalkin’s parents. An elementalkin born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.elementalkin.elemental-soul",
@@ -27,6 +28,13 @@ export const elementalkin = {
     },
     {
       id: "ancestry.elementalkin.elemental-affinity",
+      affinity: {
+        air: { resistance: "Lightning" },
+        earth: { hpPerProficiency: 1 },
+        fire: { resistance: "Fire" },
+        ice: { resistance: "Cold" },
+        water: { speed: "Swim" },
+      },
       slot: "secondary",
       name: "Elemental Affinity",
       body: (

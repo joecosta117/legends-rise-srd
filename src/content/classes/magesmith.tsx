@@ -1,3 +1,4 @@
+import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
@@ -15,51 +16,29 @@ export const magesmith = {
       create magical items to bolster yourself and allies.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.arcane"],
+    defenses: ["Spirit"],
+    hp: 12,
+    recoveries: 7,
+    armor: ["Mystic robes", "Light armor", "Shields"],
+    weapons: ["All weapons"],
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor, one weapon, and an
+        implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Arcane
+            <i>Suggestion:</i> You gain light armor, long ranged bow, and a
+            standard melee blade as your implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 12
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 7
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes, light armor, shields, and all weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor, one weapon, and an
-            implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain light armor, long ranged bow, and a
-                standard melee blade as your implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -176,6 +155,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.expert-relic-user",
+      benefit: { extraAlignment: 1 },
       level: 3,
       name: "Expert Relic User",
       body: (
@@ -294,7 +274,8 @@ export const magesmith = {
                 <li>
                   <span>
                     <b>Stalker:</b> This model counts as light armor. While
-                    wearing the stalker mech, you gain the following ability:
+                    wearing the stalker mech, you gain{" "}
+                    <GrantReference>the following ability:</GrantReference>
                   </span>
                 </li>
               ),
@@ -330,8 +311,8 @@ export const magesmith = {
                   <span>
                     <b>Vanguard:</b> This model counts as heavy armor, and you
                     are trained in it despite not being trained in normal heavy
-                    armor. While wearing the vanguard mech, you gain the
-                    following ability:
+                    armor. While wearing the vanguard mech, you gain{" "}
+                    <GrantReference>the following ability:</GrantReference>
                   </span>
                 </li>
               ),

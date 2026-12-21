@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { coreLines } from "../../src/content/classStats.ts";
 import { contentId } from "../../src/utils/contentId.ts";
 import type { SearchCategory, SearchEntry } from "../../src/search/model.ts";
 import {
@@ -11,7 +12,6 @@ import {
   tag,
   prop,
   attr,
-  text,
   walk,
   fail,
   literal,
@@ -95,18 +95,24 @@ function publishedEntries(
 ) {
   const records: RecordSource[] = [];
   const className = literal(field(owner, "name"));
-  const core = field(owner, "core");
-  let theme: string | undefined;
-  walk(core, (node) => {
-    if (
-      ts.isJsxElement(node) &&
-      tag(node) === "b" &&
-      text(node) === "Theme:" &&
-      ts.isJsxElement(node.parent)
-    )
-      theme = text(node.parent).slice(6).trim();
+  const stats = field(owner, "stats");
+  const strings = (key: string) => array(field(stats, key)).map(literal);
+  const lines = coreLines({
+    themes: strings("themes"),
+    defenses: strings("defenses"),
+    hp: Number(field(stats, "hp").getText()),
+    recoveries: Number(field(stats, "recoveries").getText()),
+    armor: strings("armor"),
+    weapons: strings("weapons"),
   });
-  if (!theme) fail(core, "missing theme");
+  const origins = optionalField(owner, "origins");
+  const core = ts.factory.createStringLiteral(
+    "Core Features " +
+      Object.entries(lines)
+        .map(([label, value]) => label + ": " + value)
+        .join(" ") +
+      " ",
+  );
   records.push({
     node: owner,
     category: "class",
@@ -114,9 +120,15 @@ function publishedEntries(
     path,
     fragment: "details",
     metadata: {
-      theme,
+      theme: lines.Theme,
       description: body([field(owner, "description")]).mechanics,
-      ...body(ts.isJsxFragment(core) ? core.children.filter(element) : [core]),
+      ...body([
+        ...(origins && ts.isJsxFragment(origins)
+          ? origins.children.filter(element)
+          : []),
+        core,
+        field(owner, "equipment"),
+      ]),
     },
   });
   function body(nodes: ts.Node[]) {

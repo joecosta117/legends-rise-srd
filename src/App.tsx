@@ -5,6 +5,7 @@ import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import PageBoundary from "./components/PageBoundary";
 
+const HeroEditor = lazy(() => import("./pages/HeroEditor"));
 const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
 const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
 const Ancestries = lazy(() => import("./pages/Ancestries"));
@@ -61,6 +62,7 @@ function App() {
       <ScrollToTop>
         <PageBoundary>
           <Routes>
+            <Route path="/hero-editor" element={<HeroEditor />} />
             <Route path="/character-sheet" element={<CharacterSheet />} />
             <Route
               path="/hero-creation-steps"

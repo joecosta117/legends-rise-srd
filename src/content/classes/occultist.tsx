@@ -1,3 +1,4 @@
+import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import Monster from "../../components/Monster";
@@ -15,7 +16,15 @@ export const occultist = {
       foes and cast dark magic.
     </p>
   ),
-  core: (
+  stats: {
+    themes: ["theme.arcane"],
+    defenses: ["Spirit"],
+    hp: 10,
+    recoveries: 6,
+    armor: ["Mystic robes"],
+    weapons: [],
+  },
+  origins: (
     <>
       <h2>Occultist Origins</h2>
       <p>Here are some suggestions for the origins of your magic:</p>
@@ -40,48 +49,22 @@ export const occultist = {
           </span>
         </li>
       </ul>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+    </>
+  ),
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain mystic robes and an implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b> Arcane
+            <i>Suggestion:</i> You gain mystic robes and a wand as your
+            implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 10
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 6
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain mystic robes and an implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain mystic robes and a wand as your
-                implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -285,8 +268,8 @@ export const occultist = {
             <>
               <p>
                 You gain the familiar theme talent, but your familiar is either
-                an aberration, fiend, or undead. You also gain the following
-                ability:
+                an aberration, fiend, or undead. You also gain{" "}
+                <GrantReference>the following ability:</GrantReference>
               </p>
             </>
           ),
@@ -351,6 +334,12 @@ export const occultist = {
       features: [
         {
           id: "subclass.occultist.curseblade.curseblade-training",
+          benefit: {
+            hp: 12,
+            recoveries: 7,
+            armor: ["Light armor", "Shields"],
+            weapons: ["All weapons"],
+          },
           level: 1,
           name: "Curseblade Training",
           body: (

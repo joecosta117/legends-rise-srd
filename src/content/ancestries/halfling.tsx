@@ -30,6 +30,7 @@ export const halfling = {
     },
     {
       id: "ancestry.halfling.lucky",
+      benefit: { extraHeroPoints: 1 },
       slot: "primary",
       name: "Lucky",
       body: (

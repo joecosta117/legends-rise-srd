@@ -1,3 +1,5 @@
+import { isValidElement } from "react";
+import { GrantContext } from "../components/ClassHeader/grantContext";
 import { loadItemAbility, type ItemAbilityId } from "./equipment";
 import { ClassFeatureBody } from "../components/ClassHeader/ClassFeatureBody";
 import type {
@@ -6,7 +8,7 @@ import type {
   PublishedClass,
 } from "../content/classes/types";
 import { AncestryTraitBody } from "../components/AncestryTraitBody";
-import type { AncestryTrait } from "../content/ancestries/types";
+import type { Ancestry, AncestryTrait } from "../content/ancestries/types";
 import type {
   AbilityContent,
   CardFeature,
@@ -24,6 +26,62 @@ function classFeatures<T extends PublishedClass>(owner: T) {
   const entries: Entry[] = [...owner.features, ...owner.talents];
   for (const sub of owner.subclasses) entries.push(...sub.features);
   return entries;
+}
+
+function classLoader<T extends PublishedClass>(
+  load: () => Promise<T>,
+): (() => Promise<ReturnType<typeof classFeatures<T>>>) & {
+  classOwner: () => Promise<T>;
+};
+function classLoader<T extends PublishedClass, U>(
+  load: () => Promise<T>,
+  features: (owner: T) => U,
+): (() => Promise<U>) & { classOwner: () => Promise<T> };
+function classLoader<T extends PublishedClass>(
+  load: () => Promise<T>,
+  features: (owner: T) => unknown = classFeatures,
+) {
+  let pending: Promise<T> | undefined;
+  const classOwner = () => (pending ??= load());
+  return Object.assign(async () => features(await classOwner()), {
+    classOwner,
+  });
+}
+
+export function classIds() {
+  return Object.keys(sources).filter((key) => key.startsWith("class."));
+}
+
+export function loadClass(id: string): Promise<PublishedClass> {
+  const loader = Object.entries(sources).find(([key]) => key === id)?.[1];
+  if (!loader || !("classOwner" in loader))
+    throw new Error("Unknown class " + id);
+  return loader.classOwner();
+}
+
+function ancestryLoader<T extends Ancestry>(owner: () => Promise<T>) {
+  type Trait = T["traits"][number];
+  type Choice = Extract<
+    Trait,
+    { choices: readonly unknown[] }
+  >["choices"][number];
+  return Object.assign(
+    async () => {
+      const { traits } = await owner();
+      return [
+        ...traits,
+        ...traits.flatMap((t) => ("choices" in t ? (t.choices ?? []) : [])),
+      ] as (Trait | Choice)[];
+    },
+    { owner },
+  );
+}
+
+export async function loadAncestry(id: string): Promise<Ancestry> {
+  const loader = Object.entries(sources).find(([key]) => key === id)?.[1];
+  if (!loader || !("owner" in loader))
+    throw new Error("Unknown ancestry " + id);
+  return loader.owner();
 }
 
 // Keep each source behind its own import. A character's selections determine
@@ -65,98 +123,127 @@ const sources = {
     (await import("../content/themes/martial")).martial.talents,
   "theme.nature": async () =>
     (await import("../content/themes/nature")).nature.talents,
-  "ancestry.beastkin": async () => {
-    const { beastkin } = await import("../content/ancestries/beastkin");
-    return [
-      ...beastkin.traits,
-      ...beastkin.traits.flatMap((trait) =>
-        "choices" in trait ? trait.choices : [],
-      ),
-    ];
-  },
-  "ancestry.cambion": async () =>
-    (await import("../content/ancestries/cambion")).cambion.traits,
-  "ancestry.dhampir": async () =>
-    (await import("../content/ancestries/dhampir")).dhampir.traits,
-  "ancestry.drakkin": async () =>
-    (await import("../content/ancestries/drakkin")).drakkin.traits,
-  "ancestry.dwarf": async () =>
-    (await import("../content/ancestries/dwarf")).dwarf.traits,
-  "ancestry.elementalkin": async () =>
-    (await import("../content/ancestries/elementalkin")).elementalkin.traits,
-  "ancestry.elf": async () =>
-    (await import("../content/ancestries/elf")).elf.traits,
-  "ancestry.forgeborn": async () =>
-    (await import("../content/ancestries/forgeborn")).forgeborn.traits,
-  "ancestry.giantkin": async () =>
-    (await import("../content/ancestries/giantkin")).giantkin.traits,
-  "ancestry.gnome": async () =>
-    (await import("../content/ancestries/gnome")).gnome.traits,
-  "ancestry.goblin": async () =>
-    (await import("../content/ancestries/goblin")).goblin.traits,
-  "ancestry.halfling": async () =>
-    (await import("../content/ancestries/halfling")).halfling.traits,
-  "ancestry.human": async () =>
-    (await import("../content/ancestries/human")).human.traits,
-  "ancestry.kobold": async () =>
-    (await import("../content/ancestries/kobold")).kobold.traits,
-  "ancestry.lycanblood": async () =>
-    (await import("../content/ancestries/lycanblood")).lycanblood.traits,
-  "ancestry.nephilim": async () =>
-    (await import("../content/ancestries/nephilim")).nephilim.traits,
-  "ancestry.orc": async () =>
-    (await import("../content/ancestries/orc")).orc.traits,
-  "ancestry.silvan": async () =>
-    (await import("../content/ancestries/silvan")).silvan.traits,
-  "ancestry.umbraling": async () =>
-    (await import("../content/ancestries/umbraling")).umbraling.traits,
-  "ancestry.wight": async () =>
-    (await import("../content/ancestries/wight")).wight.traits,
-  "class.arcanist": async () =>
-    classFeatures((await import("../content/classes/arcanist")).arcanist),
-  "class.bard": async () => {
-    const { bard } = await import("../content/classes/bard");
-    return [...classFeatures(bard), ...bard.reference.performances];
-  },
-  "class.cleric": async () =>
-    classFeatures((await import("../content/classes/cleric")).cleric),
-  "class.commander": async () =>
-    classFeatures((await import("../content/classes/commander")).commander),
-  "class.druid": async () =>
-    classFeatures((await import("../content/classes/druid")).druid),
-  "class.furyspawn": async () =>
-    classFeatures((await import("../content/classes/furyspawn")).furyspawn),
-  "class.magesmith": async () => {
-    const { magesmith } = await import("../content/classes/magesmith");
-    const upgrades = magesmith.reference.upgrades;
-    return [
-      ...classFeatures(magesmith),
-      ...upgrades,
-      ...upgrades.flatMap((u) =>
-        "wielderAbility" in u ? [u.wielderAbility] : [],
-      ),
-      ...magesmith.subclasses
-        .map((s) => s.features)
-        .flat()
-        .flatMap((f) => ("suits" in f ? f.suits.map((s) => s.ability) : [])),
-    ];
-  },
-  "class.occultist": async () =>
-    classFeatures((await import("../content/classes/occultist")).occultist),
-  "class.paladin": async () =>
-    classFeatures((await import("../content/classes/paladin")).paladin),
-  "class.ranger": async () =>
-    classFeatures((await import("../content/classes/ranger")).ranger),
-  "class.rogue": async () =>
-    classFeatures((await import("../content/classes/rogue")).rogue),
-  "class.seeker": async () =>
-    classFeatures((await import("../content/classes/seeker")).seeker),
-  "class.summoner": async () =>
-    classFeatures((await import("../content/classes/summoner")).summoner),
-  "class.swordmage": async () =>
-    classFeatures((await import("../content/classes/swordmage")).swordmage),
-  "class.warrior": async () =>
-    classFeatures((await import("../content/classes/warrior")).warrior),
+  "ancestry.beastkin": ancestryLoader(
+    async () => (await import("../content/ancestries/beastkin")).beastkin,
+  ),
+  "ancestry.cambion": ancestryLoader(
+    async () => (await import("../content/ancestries/cambion")).cambion,
+  ),
+  "ancestry.dhampir": ancestryLoader(
+    async () => (await import("../content/ancestries/dhampir")).dhampir,
+  ),
+  "ancestry.drakkin": ancestryLoader(
+    async () => (await import("../content/ancestries/drakkin")).drakkin,
+  ),
+  "ancestry.dwarf": ancestryLoader(
+    async () => (await import("../content/ancestries/dwarf")).dwarf,
+  ),
+  "ancestry.elementalkin": ancestryLoader(
+    async () =>
+      (await import("../content/ancestries/elementalkin")).elementalkin,
+  ),
+  "ancestry.elf": ancestryLoader(
+    async () => (await import("../content/ancestries/elf")).elf,
+  ),
+  "ancestry.forgeborn": ancestryLoader(
+    async () => (await import("../content/ancestries/forgeborn")).forgeborn,
+  ),
+  "ancestry.giantkin": ancestryLoader(
+    async () => (await import("../content/ancestries/giantkin")).giantkin,
+  ),
+  "ancestry.gnome": ancestryLoader(
+    async () => (await import("../content/ancestries/gnome")).gnome,
+  ),
+  "ancestry.goblin": ancestryLoader(
+    async () => (await import("../content/ancestries/goblin")).goblin,
+  ),
+  "ancestry.halfling": ancestryLoader(
+    async () => (await import("../content/ancestries/halfling")).halfling,
+  ),
+  "ancestry.human": ancestryLoader(
+    async () => (await import("../content/ancestries/human")).human,
+  ),
+  "ancestry.kobold": ancestryLoader(
+    async () => (await import("../content/ancestries/kobold")).kobold,
+  ),
+  "ancestry.lycanblood": ancestryLoader(
+    async () => (await import("../content/ancestries/lycanblood")).lycanblood,
+  ),
+  "ancestry.nephilim": ancestryLoader(
+    async () => (await import("../content/ancestries/nephilim")).nephilim,
+  ),
+  "ancestry.orc": ancestryLoader(
+    async () => (await import("../content/ancestries/orc")).orc,
+  ),
+  "ancestry.silvan": ancestryLoader(
+    async () => (await import("../content/ancestries/silvan")).silvan,
+  ),
+  "ancestry.umbraling": ancestryLoader(
+    async () => (await import("../content/ancestries/umbraling")).umbraling,
+  ),
+  "ancestry.wight": ancestryLoader(
+    async () => (await import("../content/ancestries/wight")).wight,
+  ),
+  "class.arcanist": classLoader(
+    async () => (await import("../content/classes/arcanist")).arcanist,
+  ),
+  "class.bard": classLoader(
+    async () => (await import("../content/classes/bard")).bard,
+    (bard) => [...classFeatures(bard), ...bard.reference.performances],
+  ),
+  "class.cleric": classLoader(
+    async () => (await import("../content/classes/cleric")).cleric,
+  ),
+  "class.commander": classLoader(
+    async () => (await import("../content/classes/commander")).commander,
+  ),
+  "class.druid": classLoader(
+    async () => (await import("../content/classes/druid")).druid,
+  ),
+  "class.furyspawn": classLoader(
+    async () => (await import("../content/classes/furyspawn")).furyspawn,
+  ),
+  "class.magesmith": classLoader(
+    async () => (await import("../content/classes/magesmith")).magesmith,
+    (magesmith) => {
+      const upgrades = magesmith.reference.upgrades;
+      return [
+        ...classFeatures(magesmith),
+        ...upgrades,
+        ...upgrades.flatMap((u) =>
+          "wielderAbility" in u ? [u.wielderAbility] : [],
+        ),
+        ...magesmith.subclasses
+          .map((s) => s.features)
+          .flat()
+          .flatMap((f) => ("suits" in f ? f.suits.map((s) => s.ability) : [])),
+      ];
+    },
+  ),
+  "class.occultist": classLoader(
+    async () => (await import("../content/classes/occultist")).occultist,
+  ),
+  "class.paladin": classLoader(
+    async () => (await import("../content/classes/paladin")).paladin,
+  ),
+  "class.ranger": classLoader(
+    async () => (await import("../content/classes/ranger")).ranger,
+  ),
+  "class.rogue": classLoader(
+    async () => (await import("../content/classes/rogue")).rogue,
+  ),
+  "class.seeker": classLoader(
+    async () => (await import("../content/classes/seeker")).seeker,
+  ),
+  "class.summoner": classLoader(
+    async () => (await import("../content/classes/summoner")).summoner,
+  ),
+  "class.swordmage": classLoader(
+    async () => (await import("../content/classes/swordmage")).swordmage,
+  ),
+  "class.warrior": classLoader(
+    async () => (await import("../content/classes/warrior")).warrior,
+  ),
   "archetype.ambusher": async () =>
     (await import("../content/archetypes/ambusher")).ambusher.features,
   "archetype.arcanist-multiclass": async () =>
@@ -426,7 +513,10 @@ function present(
   };
 }
 
-async function resolve(entry: LearnedAbility): Promise<SheetAbility> {
+async function resolve(
+  entry: LearnedAbility,
+  entries: LearnedAbility[],
+): Promise<SheetAbility> {
   if ("custom" in entry) return entry.custom;
   if (entry.contentId.startsWith("item."))
     return present(await loadItemAbility(entry.contentId));
@@ -436,11 +526,60 @@ async function resolve(entry: LearnedAbility): Promise<SheetAbility> {
       ? "class." + owner
       : entry.contentId.slice(0, entry.contentId.lastIndexOf("."));
   const loader = Object.entries(sources).find(([key]) => key === prefix)?.[1];
-  const feature = (await loader?.())?.find(
-    (item) => item.id === entry.contentId,
-  );
+  const collection = await loader?.();
+  const feature = collection?.find((item) => item.id === entry.contentId);
   if (!feature) throw new Error("Unknown official ability " + entry.contentId);
-  return present(feature);
+  // The selected suit has its own learned action. Keep its armor rules here.
+  if ("suits" in feature && entry.id === "grant:" + entry.contentId) {
+    const suit = feature.suits.find((s) =>
+      entries.some(
+        (a) =>
+          a.sourceId === entry.sourceId && a.id === "grant:" + s.ability.id,
+      ),
+    );
+    return {
+      name: feature.name,
+      body: (
+        <>
+          {feature.body}
+          {suit && (
+            <GrantContext.Provider value={suit.ability.card.name}>
+              <ul>{suit.description}</ul>
+            </GrantContext.Provider>
+          )}
+        </>
+      ),
+    };
+  }
+  const result = present(feature);
+  if ("level" in feature && "body" in feature) {
+    const grant = collection?.find(
+      (item) =>
+        "grantedBy" in item &&
+        item.grantedBy === feature.id &&
+        entries.some(
+          (a) =>
+            a.sourceId === entry.sourceId &&
+            "contentId" in a &&
+            a.contentId === item.id,
+        ),
+    );
+    if (
+      grant &&
+      "card" in grant &&
+      "name" in grant.card &&
+      isValidElement(result.body)
+    )
+      return {
+        ...result,
+        body: (
+          <GrantContext.Provider value={grant.card.name}>
+            {result.body}
+          </GrantContext.Provider>
+        ),
+      };
+  }
+  return result;
 }
 
 // Both views suspend on the same promise. Replacing the learned list reloads
@@ -449,7 +588,7 @@ const selections = new WeakMap<LearnedAbility[], Promise<SheetAbility[]>>();
 export function loadAbilities(entries: LearnedAbility[]) {
   let pending = selections.get(entries);
   if (!pending) {
-    pending = Promise.all(entries.map(resolve));
+    pending = Promise.all(entries.map((entry) => resolve(entry, entries)));
     selections.set(entries, pending);
   }
   return pending;

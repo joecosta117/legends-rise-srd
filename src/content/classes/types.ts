@@ -1,3 +1,4 @@
+import type { ClassStats } from "../classStats";
 import type { ClassName } from "../../components/ClassComplexity";
 import type { BattleSpell } from "../spells/types";
 import type { CardFeature, TextFeature } from "../abilities";
@@ -22,12 +23,20 @@ export interface ClassMagic {
 
 export type ClassFeature = (CardFeature | TextFeature) & {
   level: 1 | 3;
+  benefit?: Partial<Omit<ClassStats, "themes" | "linkTheme">> & {
+    speed?: number;
+    extraAlignment?: number;
+    nightVision?: true;
+    counter?: string;
+    extraHeroPoints?: number;
+  };
   // Origin options describe the subclass. Its talents unlock magic and theme picks.
   origin?: { theme: `theme.${string}` } & (
     | { tradition: string; forms?: readonly string[] }
     | { byForm: Readonly<Record<string, string>> }
   );
   creature?: React.ReactElement;
+  elementChoice?: true;
   companionTypes?: readonly string[];
   bestiary?: {
     picks: Readonly<Record<1 | 5 | 8, number>>;
@@ -97,7 +106,9 @@ export interface PublishedClass {
   id: `class.${string}`;
   name: ClassName;
   description: React.ReactElement;
-  core: React.ReactElement;
+  stats: ClassStats;
+  origins?: React.ReactElement;
+  equipment: React.ReactElement;
   features: readonly ClassFeature[];
   subclassLevel: 1;
   subclassIntro: React.ReactElement;
@@ -108,7 +119,6 @@ export interface PublishedClass {
     alignment?: {
       theme: `theme.${string}`;
       traditions: readonly string[];
-      summonTypes?: readonly string[];
     };
     description: React.ReactElement;
     features: readonly ClassFeature[];

@@ -28,22 +28,28 @@ export type LearnedAbility = {
   sourceId: string;
 } & ({ contentId: OfficialAbilityId } | { custom: AbilityDefinition });
 
+export const sourceKinds = [
+  "Ancestry",
+  "Class",
+  "Subclass",
+  "Class Talents",
+  "Heroic Archetype",
+  "Legendary Archetype",
+  "Theme",
+  "Theme Talents",
+  "Fighting Style",
+  "Magic Tradition",
+  "Rituals",
+  "Equipment",
+  "Custom",
+] as const;
+
 export type FeatureSource = {
   id: string;
-  kind:
-    | "Ancestry"
-    | "Class"
-    | "Subclass"
-    | "Class Talents"
-    | "Heroic Archetype"
-    | "Legendary Archetype"
-    | "Theme"
-    | "Theme Talents"
-    | "Fighting Style"
-    | "Magic Tradition"
-    | "Rituals"
-    | "Equipment"
-    | "Custom";
+  // Published owner and local granting instance are independent of display names.
+  contentId?: string;
+  sourceId?: string;
+  kind: (typeof sourceKinds)[number];
   name?: string;
   features?: string[];
 };
@@ -70,7 +76,29 @@ export interface Resource {
   label: string;
   max?: number;
 }
+export interface AncestryChoices {
+  primary: string;
+  secondary?: string;
+  size?: string;
+  automaticSize?: true;
+  soul?: string;
+  elven?: string;
+  draconic?: string;
+  talent?: string;
+  characteristics?: string[];
+  grantIds?: string[];
+  exception?: string;
+}
+
+export interface ClassChoice {
+  id: string;
+  subclassId?: string;
+  // Key each selection by the published feature that offered it.
+  picks: Record<string, string[]>;
+}
 export interface CharacterConfig {
+  classChoice?: ClassChoice;
+  ancestry?: AncestryChoices;
   id: string;
   name: string;
   portrait?: string;
@@ -78,8 +106,10 @@ export interface CharacterConfig {
   statistics: {
     guard: number;
     spirit: number;
+    creatureType?: string;
     size: string;
     vision: string;
+    classSpeedBonus?: number;
     movement: { type: string; speed: number }[];
     resistances: string[];
     weaknesses: string[];
@@ -88,6 +118,7 @@ export interface CharacterConfig {
   };
   resources: {
     maxHP: number;
+    startingHeroPoints?: number;
     recoveries: number;
     mana?: number;
     extras?: Resource[];
@@ -118,6 +149,7 @@ export interface GameplayState {
   aligned: number[];
   backstory: string;
   campaignNotes: string;
+  miscellaneousGear?: string;
   expended: string[];
 }
 export interface Character {

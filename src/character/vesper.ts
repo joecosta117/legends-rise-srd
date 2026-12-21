@@ -19,17 +19,47 @@ export const vesper: Character = {
     resources: { maxHP: 12, recoveries: 7, mana: 1 },
     experiences: ["Knight", "Historian"],
     sources: [
-      { id: "ancestry", kind: "Ancestry", name: "Cambion" },
+      {
+        id: "ancestry",
+        kind: "Ancestry",
+        contentId: "ancestry.cambion",
+        name: "Cambion",
+      },
       {
         id: "class",
         kind: "Class",
+        contentId: "class.swordmage",
         name: "Swordmage",
         features: ["Fighting Style", "Swordmage Magic"],
       },
-      { id: "subclass", kind: "Subclass", name: "Chaos Knight" },
-      { id: "theme-arcane", kind: "Theme", name: "Arcane" },
-      { id: "style-skirmish", kind: "Fighting Style", name: "Skirmish" },
-      { id: "tradition-air", kind: "Magic Tradition", name: "Air" },
+      {
+        id: "subclass",
+        kind: "Subclass",
+        contentId: "subclass.swordmage.chaos-knight",
+        sourceId: "class",
+        name: "Chaos Knight",
+      },
+      {
+        id: "theme-arcane",
+        kind: "Theme",
+        contentId: "theme.arcane",
+        sourceId: "class",
+        name: "Arcane",
+      },
+      {
+        id: "style-skirmish",
+        kind: "Fighting Style",
+        contentId: "style.skirmish",
+        sourceId: "class",
+        name: "Skirmish",
+      },
+      {
+        id: "tradition-air",
+        kind: "Magic Tradition",
+        contentId: "air",
+        sourceId: "class",
+        name: "Air",
+      },
     ],
     abilities: [
       {

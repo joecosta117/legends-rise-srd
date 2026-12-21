@@ -14,9 +14,11 @@ export const umbraling = {
     </p>
   ),
   size: "Small or medium depending on the umbraling’s parents. An umbraling born to gnomish parents would likely be small, while one born among drakkins is likely medium.",
+  sizeOptions: ["Small", "Medium"],
   traits: [
     {
       id: "ancestry.umbraling.dark-sight",
+      benefit: { nightVision: true },
       slot: "secondary",
       name: "Dark Sight",
       body: (

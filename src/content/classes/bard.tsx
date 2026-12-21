@@ -19,54 +19,30 @@ export const bard = {
       magical performances.
     </p>
   ),
-  core: (
-    <>
-      <h2>Core Features</h2>
-      <ul style={{ marginTop: "10px" }}>
+  stats: {
+    themes: ["theme.arcane", "theme.cunning"],
+    defenses: ["Spirit"],
+    hp: 12,
+    recoveries: 7,
+    armor: ["Mystic robes", "Light armor", "Shields"],
+    weapons: ["All weapons"],
+    linkTheme: true,
+  },
+  equipment: (
+    <li>
+      <span>
+        <b>Starting Equipment:</b> You gain one armor, one weapon, and an
+        implement.
+      </span>
+      <ul className="secondary-list">
         <li>
           <span>
-            <b>Theme:</b>{" "}
-            <Link className="internal-link" to="/theme-talents">
-              Arcane and Cunning
-            </Link>
+            <i>Suggestion:</i> You gain light armor, a standard melee blade, and
+            a musical instrument as your implement.
           </span>
-        </li>
-        <li>
-          <span>
-            <b>Defense Bonus:</b> +1 to Spirit
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Hit Points:</b> 12
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Recoveries:</b> 7
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Training:</b> Mystic robes, light armor, shields, and all weapons
-          </span>
-        </li>
-        <li>
-          <span>
-            <b>Starting Equipment:</b> You gain one armor, one weapon, and an
-            implement.
-          </span>
-          <ul className="secondary-list">
-            <li>
-              <span>
-                <i>Suggestion:</i> You gain light armor, a standard melee blade,
-                and a musical instrument as your implement.
-              </span>
-            </li>
-          </ul>
         </li>
       </ul>
-    </>
+    </li>
   ),
   features: [
     {
@@ -213,6 +189,7 @@ export const bard = {
       features: [
         {
           id: "subclass.bard.muse-of-drama.plot-twist",
+          benefit: { extraHeroPoints: 1 },
           level: 1,
           name: "Plot Twist",
           body: (
@@ -277,6 +254,7 @@ export const bard = {
       features: [
         {
           id: "subclass.bard.muse-of-valor.bardic-warrior",
+          benefit: { hp: 14, recoveries: 8, armor: ["Heavy armor"] },
           level: 1,
           name: "Bardic Warrior",
           body: (

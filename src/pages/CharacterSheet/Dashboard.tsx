@@ -161,6 +161,7 @@ export function Dashboard({ hero, state, setState }: SheetProps) {
           <DiceRoller bonus={hero.progression.proficiencyBonus} />
         </div>
       </dialog>
+      <div className="resource-key">Resources · Current / Maximum</div>
       <div className="resources">
         <Counter
           label="HP"
