@@ -38,9 +38,23 @@ export function coreLines(stats: ClassStats) {
 
 // "Weapons" is the complete published training entry for some classes.
 export function trainingValue(training: readonly string[]) {
-  if (training.length === 1) {
-    if (training[0] === "Weapons") return "Trained";
-    if (training[0] === "All weapons") return "All";
+  // Only collapse published weapon categories. Keep custom labels and the
+  // original grants intact for equipment checks and later changes.
+  const all = training.includes("All weapons");
+  const broad = all || training.includes("Weapons");
+  const visible = training.filter((label) => {
+    if (label === "Weapons") return !all;
+    if (label === "All melee weapons" || label === "All ranged weapons")
+      return !broad;
+    if (/^(Standard|Heavy|Natural) melee weapons$/.test(label))
+      return !broad && !training.includes("All melee weapons");
+    if (/^(Short|Long|Thrown) ranged weapons$/.test(label))
+      return !broad && !training.includes("All ranged weapons");
+    return true;
+  });
+  if (visible.length === 1) {
+    if (visible[0] === "Weapons") return "Trained";
+    if (visible[0] === "All weapons") return "All";
   }
-  return training.join(", ") || "None";
+  return visible.join(", ") || "None";
 }

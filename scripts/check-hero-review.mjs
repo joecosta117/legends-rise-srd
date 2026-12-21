@@ -122,7 +122,10 @@ export async function checkHeroReview(server, ancestries) {
   );
   rowan.state.expended = [retired.id];
   rowan.state.hp = 7;
-  const advanced = await advance(round(rowan), 2);
+  const advancement = await changeClass(round(rowan), rowan.classChoice, 2);
+  assert.deepEqual(advancement.lost, []);
+  assert.deepEqual(advancement.affected, []);
+  const advanced = parseDraft(JSON.stringify(advancement.updated, null, 2));
   const changedClass = round(
     (await changeClass(advanced, smith.classChoice)).updated,
   );
@@ -177,7 +180,13 @@ export async function checkHeroReview(server, ancestries) {
   legacyArcher.sheet.abilities.push(archived);
   legacyArcher.state.expended = [archived.id];
   for (const level of [8, 4]) {
-    const updated = await advance(legacyArcher, level);
+    const change = await changeClass(
+      legacyArcher,
+      legacyArcher.classChoice,
+      level,
+    );
+    assert.doesNotMatch(change.lost.join(), /retired/i);
+    const updated = round(change.updated);
     assert.deepEqual(
       updated.sheet.abilities.filter((a) => a.id === archived.id),
       [archived],

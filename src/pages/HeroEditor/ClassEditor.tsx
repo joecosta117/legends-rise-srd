@@ -244,7 +244,7 @@ export default function ClassEditor({
               <b>Base defenses</b> Guard {d.guard} · Spirit {d.spirit}
             </div>
             <div>
-              <b>Relic limit</b> {alignmentLimit(draft, relics)}
+              <b>Relic limit</b> {alignmentLimit(draft, d, relics)}
             </div>
             {d.counters.map((c) => (
               <div key={c.id}>

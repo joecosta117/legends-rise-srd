@@ -33,6 +33,23 @@
       font-weight: 600;
     }
   }
+  .review-actions {
+    margin-top: 16px;
+  }
+  @media (max-width: 740px) {
+    .review-identity {
+      display: none;
+    }
+    .review-summary dl {
+      margin-top: 0;
+      border-top: 0;
+      padding-top: 0;
+    }
+    .review-actions .button {
+      font-size: 14px;
+      padding-inline: 6px;
+    }
+  }
   .review-choices {
     display: grid;
     gap: 6px;

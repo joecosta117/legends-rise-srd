@@ -26,13 +26,14 @@ export function allItems(gear: Equipment) {
 export function isRelic(item: Item) {
   return item.contentId?.startsWith("item.relic") || item.active !== undefined;
 }
-export function alignmentLimit(draft: HeroDraft, active: Active[] = []) {
+export function alignmentLimit(
+  draft: HeroDraft,
+  details: { alignmentByProficiency: boolean } | undefined,
+  active: Active[] = [],
+) {
   if (!draft.sheet) return tierForLevel(draft.level);
-  return draft.sheet.abilities.some(
-    (a) =>
-      "contentId" in a &&
-      a.contentId === "class.magesmith.legendary-relic-user",
-  )
+  // Keep stored capacity for legacy sheets and fixed allowances.
+  return details?.alignmentByProficiency
     ? effectiveProficiency(draft, active)
     : draft.sheet.equipment.alignmentCapacity;
 }

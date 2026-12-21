@@ -1,4 +1,8 @@
-import { defenseTotals } from "../../character/classes";
+import {
+  currentClass,
+  classDetails,
+  defenseTotals,
+} from "../../character/classes";
 import { use, useRef, useState } from "react";
 import type { Relic } from "../../content/equipment/types";
 import {
@@ -47,11 +51,13 @@ const categories = [
   { kind: "Relic", title: "Relics", icon: Gem },
 ] as const;
 
-function Starting({ draft }: { draft: HeroDraft }) {
-  const id =
-    draft.classChoice?.id ??
-    draft.sources.find((s) => s.kind === "Class")?.contentId;
-  const owner = id && classIds().includes(id) ? use(loadClass(id)) : undefined;
+function Starting({
+  draft,
+  owner,
+}: {
+  draft: HeroDraft;
+  owner?: Awaited<ReturnType<typeof loadClass>>;
+}) {
   return (
     <div className="starting-equipment">
       {owner ? (
@@ -109,7 +115,16 @@ export default function Inventory({
   const activeItems = items.some((i) => i.active)
     ? use(activeRelics(gear))
     : [];
-  const limit = alignmentLimit(draft, activeItems);
+  const choice = currentClass(draft);
+  const owner =
+    choice && classIds().includes(choice.id)
+      ? use(loadClass(choice.id))
+      : undefined;
+  const details =
+    owner &&
+    choice &&
+    classDetails(owner, choice, draft.level, sheet?.abilities, draft.sources);
+  const limit = alignmentLimit(draft, details, activeItems);
   const aligned = items.filter((i) => i.active).length;
   const reserved = state.aligned.length;
   const atLimit = aligned + reserved >= limit;
@@ -288,7 +303,7 @@ export default function Inventory({
   );
   return (
     <div className="gear-editor">
-      {editor && <Starting draft={draft} />}
+      {editor && <Starting draft={draft} owner={owner} />}
       <div className="gear-totals">
         <label>
           <span className="field-label">Gold</span>

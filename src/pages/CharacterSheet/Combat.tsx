@@ -92,6 +92,7 @@ type Power = Omit<SheetAbility, "body"> & {
   id: string;
   source: string;
   customText?: boolean;
+  provenance?: string;
   spell?: { tradition: string; tier: number; relic: boolean };
   sourceId?: string;
   selection?: string;
@@ -224,11 +225,13 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
             " · Tier " +
             hero.progression.tier +
             " · No mana"
-          : entry.trainingSlot &&
-              !entry.trainingSlot.startsWith("style:") &&
-              entry.trainingSlot !== "gm"
-            ? training.labelFor(entry)
-            : (info.detail ?? (conditional ? undefined : upgrade?.slot?.label)),
+          : (info.detail ?? (conditional ? undefined : upgrade?.slot?.label)),
+      provenance:
+        entry.trainingSlot &&
+        !entry.trainingSlot.startsWith("style:") &&
+        entry.trainingSlot !== "gm"
+          ? training.labelFor(entry)
+          : undefined,
       id,
       sourceId,
       selection: damage?.value ?? pick?.selected,
@@ -364,6 +367,12 @@ function ExpandablePower({
   bySource?: boolean;
 }) {
   const used = encounter.expended.includes(power.id);
+  const spellSource =
+    power.spell && (bySource || power.spell.relic) ? power.source : undefined;
+  const detailedSpellSource = spellSource?.includes(" · ")
+    ? spellSource
+    : undefined;
+  const provenance = power.provenance ?? detailedSpellSource;
   const subtitle = [
     power.spell
       ? bySource
@@ -374,7 +383,7 @@ function ExpandablePower({
         : power.source,
     power.detail,
     power.spell && bySource ? power.type : undefined,
-    power.spell && (bySource || power.spell.relic) ? power.source : undefined,
+    !detailedSpellSource && spellSource,
     power.selection && "Selected · " + power.selection,
     power.choiceStatus,
     power.encounter ? "Encounter" : undefined,
@@ -393,7 +402,14 @@ function ExpandablePower({
         title={power.name}
         subtitle={subtitle}
         actType={power.type}
-        content={power.body}
+        content={
+          <>
+            {power.body}
+            {provenance && (
+              <div className="power-source">Source · {provenance}</div>
+            )}
+          </>
+        }
       />
       {power.encounter && (
         <button

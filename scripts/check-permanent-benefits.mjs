@@ -132,6 +132,15 @@ export async function checkPermanentBenefits(server) {
         { type: "Land", speed: 1 },
       ]);
     }
+    for (const index of [0, 1]) {
+      const pair = gear(hero, boots, boots);
+      pair.sheet.equipment.items[index].active = false;
+      assert.deepEqual(
+        await speeds(round(pair)),
+        [choice + " 2", "Land 2"].sort(),
+      );
+      assert.equal(pair.sheet.equipment.items.length, 2);
+    }
     const inactive = gear(hero, boots);
     inactive.sheet.equipment.items[0].active = false;
     assert.deepEqual(await speeds(inactive), [choice + " 1", "Land 1"].sort());

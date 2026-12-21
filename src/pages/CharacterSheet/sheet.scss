@@ -321,6 +321,13 @@ html:has(.sheet dialog:modal) {
     color: inherit;
   }
   @include rich-rules.links;
+  .power-source {
+    border-top: 1px solid #414141;
+    padding: 8px 12px;
+    font-size: 14px;
+    color: #ccc;
+    overflow-wrap: anywhere;
+  }
   .sheet-rules {
     @include rich-rules.prose;
     padding: 10px 12px;

@@ -111,7 +111,7 @@ export default function Review({
   const aligned =
     equipment.filter((item) => item.active).length + draft.state.aligned.length;
   const warnings = [
-    aligned > alignmentLimit(draft, relics)
+    aligned > alignmentLimit(draft, details, relics)
       ? "More relics are aligned than the current allowance. Check Equipment."
       : undefined,
     missing.length
@@ -211,8 +211,10 @@ export default function Review({
   return (
     <div className="hero-review">
       <div className="review-summary">
-        <h3>{draft.name.trim() || "Unnamed Hero"}</h3>
-        {identity && <div>{identity}</div>}
+        <div className="review-identity">
+          <h3>{draft.name.trim() || "Unnamed Hero"}</h3>
+          {identity && <div>{identity}</div>}
+        </div>
         {missing.length > 0 && (
           <p>
             Totals include available benefits and adjustments. Check unavailable
@@ -288,7 +290,6 @@ export default function Review({
           <strong>All character selections complete.</strong>
         </p>
       )}
-      <div className="actions">{children}</div>
       {warnings.length > 0 && (
         <>
           <h3>For Review</h3>
@@ -330,6 +331,7 @@ export default function Review({
           {custom}
         </>
       )}
+      <div className="actions review-actions">{children}</div>
     </div>
   );
 }

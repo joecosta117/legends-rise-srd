@@ -99,7 +99,8 @@ export default function HeroEditor() {
     id === "heroic" || id === "legendary",
   );
 
-  function openSheet(label: string) {
+  function openSheet() {
+    const label = "Open Sheet";
     return saved === draft ? (
       <Link
         className="button button--secondary"
@@ -313,12 +314,12 @@ export default function HeroEditor() {
             Export JSON
           </button>
         </div>
-        <div className="actions">
+        <div className="actions" data-review={id === "review" || undefined}>
           <div className="hero-summary">
             <strong>{title(draft)}</strong>
             {identity && <small>{identity}</small>}
           </div>
-          {openSheet("Open Sheet")}
+          {openSheet()}
           <HeroSave
             primary
             feedback={storage.feedback}
@@ -500,7 +501,7 @@ export default function HeroEditor() {
                   feedback={storage.feedback}
                   onSave={() => save(draft, true)}
                 />
-                {openSheet("Open Character Sheet")}
+                {openSheet()}
               </Review>
             </Suspense>
           ) : id === "magic" ? (

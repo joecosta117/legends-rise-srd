@@ -6,8 +6,30 @@ export async function checkEquipmentEditor(server) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name + ".ts");
   const { newDraft, parseDraft, fromCharacter, sheetConfig } =
     await load("drafts");
+  const { trainingValue } = await server.ssrLoadModule(
+    "/src/content/classStats.ts",
+  );
+  const weaponGrants = Object.freeze(["All weapons", "All ranged weapons"]);
+  assert.equal(trainingValue(weaponGrants), "All");
+  assert.equal(trainingValue(["Weapons", "All melee weapons"]), "Trained");
+  assert.equal(
+    trainingValue([
+      "Standard melee weapons",
+      "Thrown ranged weapons",
+      "All ranged weapons",
+    ]),
+    "Standard melee weapons, All ranged weapons",
+  );
+  assert.equal(
+    trainingValue(["All weapons", "Custom training"]),
+    "All weapons, Custom training",
+  );
+  assert.equal(
+    trainingValue(["Light armor", "Shields"]),
+    "Light armor, Shields",
+  );
   const { defenses } = await load("defenses");
-  const { changeClass, defenseTotals } = await load("classes");
+  const { changeClass, classDetails, defenseTotals } = await load("classes");
   const {
     changeItem,
     restoreRelic,
@@ -22,7 +44,7 @@ export async function checkEquipmentEditor(server) {
   const { catalog, recommended } = await server.ssrLoadModule(
     "/src/components/Inventory/catalog.ts",
   );
-  const { loadAbilities } = await server.ssrLoadModule(
+  const { loadAbilities, loadClass } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",
   );
   const { vesper } = await load("vesper");
@@ -72,7 +94,16 @@ export async function checkEquipmentEditor(server) {
       assert.equal(d.state.miscellaneousGear, draft.state.miscellaneousGear);
       const tier = level >= 8 ? 3 : level >= 5 ? 2 : 1;
       assert.equal(
-        alignmentLimit(d),
+        alignmentLimit(
+          d,
+          classDetails(
+            await loadClass(choice.id),
+            choice,
+            level,
+            d.sheet.abilities,
+            d.sources,
+          ),
+        ),
         tier + Number(name === "magesmith" && level >= 3),
       );
       const [strike] = await loadAttacks(hero);

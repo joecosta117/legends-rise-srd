@@ -150,6 +150,9 @@
       .hero-summary {
         flex-basis: 100%;
       }
+      .actions[data-review] > :is(.hero-save, .button) {
+        display: none;
+      }
     }
   }
 }

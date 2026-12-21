@@ -333,7 +333,10 @@ export function classDetails(
     (level >= 8 ? schedule?.[8] : undefined) ??
     schedule?.[5] ??
     schedule?.[8];
-  const alignmentCapacity = talentBenefits.some((b) => b.alignmentByProficiency)
+  const alignmentByProficiency = talentBenefits.some(
+    (b) => b.alignmentByProficiency,
+  );
+  const alignmentCapacity = alignmentByProficiency
     ? proficiencyBonus
     : tier + bonuses.reduce((n, b) => n + (b.extraAlignment ?? 0), 0);
   const speed = 1 + bonuses.reduce((n, b) => n + (b.speed ?? 0), 0);
@@ -372,6 +375,7 @@ export function classDetails(
     tier,
     proficiencyBonus,
     alignmentCapacity,
+    alignmentByProficiency,
     startingHeroPoints:
       1 +
       bonuses.reduce((n, b) => n + (b.extraHeroPoints ?? 0), 0) +

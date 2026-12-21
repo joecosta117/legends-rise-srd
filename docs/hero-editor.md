@@ -16,7 +16,9 @@ draft has ancestry or class notes, its section shows them read-only.
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
 resource limits, Guard and Spirit. Current counters remain on the sheet.
-**Save Hero** and **Open Character Sheet** work with incomplete characters.
+**Save Hero** and **Open Sheet** work with incomplete characters.
+On narrow screens, Review uses the identity shown above the section menu
+and places one set of actions after the acquired options.
 The editor also accepts JSON exports and imports at any point.
 
 - **Outstanding Selections** groups unspent choices by section. Select a row
@@ -607,7 +609,9 @@ JSON exports. [The resolver](../src/character/resolve.ts) combines it with
 the base sheet at display time. Demigod’s Divine Body and the Ring of Heroism
 already increase proficiency. The effective bonus feeds the roller, strike
 criticals, defenses, applicable HP benefits and Legendary Relic User’s
-alignment limit. Leave automatic bonuses out of manual entries.
+alignment limit. The class resolver determines eligibility from the published
+benefit for both the base capacity and the live limit. Other heroes keep
+their stored capacity. Leave automatic bonuses out of manual entries.
 
 ## Checking defenses
 
@@ -695,6 +699,10 @@ Combat, Hero, structured equipment and the dashboard. Opening
 `/character-sheet` starts with Vesper. Save Hero or the first edit creates a
 local copy that this route reopens. The bundled fixture stays unchanged.
 Export JSON works from either view.
+
+The sheet combines overlapping weapon training for display. All grants
+remain on the hero. Expand a technique or spell to see detailed acquisition
+sources when the header shows only the shorter label.
 
 Each draft uses a separate `legends-rise:hero:<id>` localStorage key.
 Storage is specific to the browser profile and site. Clearing site data loses

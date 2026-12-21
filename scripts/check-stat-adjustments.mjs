@@ -4,7 +4,8 @@ export async function checkStatAdjustments(server, ancestries) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name);
   const { newDraft, parseDraft, fromCharacter } = await load("drafts.ts");
   const { vesper } = await load("vesper.ts");
-  const { changeClass, applyClass, changePaths } = await load("classes.ts");
+  const { changeClass, applyClass, changePaths, classDetails, currentClass } =
+    await load("classes.ts");
   const { loadClass } = await load("abilities.tsx");
   const { changeAncestry } = await load("ancestry.ts");
   const { resolveHero, changeAdjustments } = await load("resolve.ts");
@@ -148,10 +149,42 @@ export async function checkStatAdjustments(server, ancestries) {
   const relicUser = await adjust(item(mage, "ring-of-heroism"), {
     proficiencyBonus: 2,
   });
-  assert.equal(
-    alignmentLimit(relicUser, (await resolveHero(relicUser)).active),
-    9,
+  const smith = await loadClass("class.magesmith");
+  async function limit(draft, owner = smith) {
+    const details = classDetails(
+      owner,
+      currentClass(draft),
+      draft.level,
+      draft.sheet.abilities,
+      draft.sources,
+    );
+    return alignmentLimit(draft, details, (await resolveHero(draft)).active);
+  }
+  assert.equal(mage.sheet.equipment.alignmentCapacity, 6);
+  assert.equal(await limit(mage), 6);
+  assert.equal(await limit(relicUser), 9);
+  const without = await advance(relicUser, 8);
+  assert.equal(without.sheet.equipment.alignmentCapacity, 4);
+  assert.equal(await limit(without), 4);
+  const saved = copy(without);
+  delete saved.classChoice;
+  saved.sheet.equipment.alignmentCapacity = 7;
+  assert.equal(await limit(saved), 7);
+  // The same learned ID without its published benefit must use fixed capacity.
+  const noBenefit = {
+    ...smith,
+    talents: smith.talents.map((t) =>
+      t.benefit?.alignmentByProficiency ? { ...t, benefit: undefined } : t,
+    ),
+  };
+  const ordinary = classDetails(
+    noBenefit,
+    mage.classChoice,
+    mage.level,
+    mage.sheet.abilities,
   );
+  assert.equal(ordinary.alignmentCapacity, 4);
+  assert.equal(await limit(relicUser, noBenefit), 6);
 
   const element = "subclass.summoner.elementals.elemental-alignment";
   const earth = (
