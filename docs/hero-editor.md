@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10B-2
+# Hero Editor through Phase 10C-1
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -6,7 +6,7 @@ The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
 Review links back to each section.
 
-Name, level, ancestry, class and subclass are editable. Unfinished sections have temporary
+Name, level, ancestry, class, subclass and experiences are editable. Unfinished sections have temporary
 planning fields. Replace these as each workflow arrives. Preserve prior
 entries for reference. Phase 10A Talents text remains under Class Talents
 (`notes.talents`). Themes and Theme Talents uses `notes.themes`. If an old
@@ -191,10 +191,44 @@ Ambitious gives a Human one shared tier 1 class-or-theme choice. Count it
 once across both sections. Honor GM exceptions and later sources of access.
 Talent, style, technique, tradition, spell and ritual pickers remain future work.
 
+## Writing experiences
+
+Choose **Experiences** and **Add Experience**. Write a background, trait or
+phrase in your own words. **Creating Your Experiences** shares the examples
+and guidance from [Hero Creation](../src/content/experiences.tsx). The GM
+decides whether one experience applies to a skill roll. Add proficiency
+during play.
+
+- Start with two selections. Gain one at level 5 and another at level 8.
+  Acquired features can add selections. The counter ignores blank fields.
+  If the allowance drops, existing entries stay editable and appear on the
+  sheet. Review any excess with your GM.
+- **Downtime Training** records experiences earned through Train. Resolve
+  the roll, reward choice and any cost during play. **GM-Approved Exceptions**
+  records extra experiences separately. Neither uses a regular selection.
+- Edits save immediately. Removing a filled row asks for confirmation.
+  Empty rows can be removed directly. Previous planning notes remain visible
+  and unchanged. Review and the Hero tab show the acquired experiences,
+  including on a draft with no class or ancestry.
+
+The version 1 draft stores ordinary entries in optional `experiences` until
+the first class selection transfers them to the existing `sheet.experiences`.
+Optional `trainedExperiences` and `gmExperiences` stay separate. Each list
+holds strings in entry order. [Draft helpers](../src/character/drafts.ts)
+combine nonblank entries for display. Existing sheets such as Vesper keep
+their original entries. No text matching or skill catalog is involved.
+
+For an unconditional grant, put `experienceChoices` on the published card
+or text feature beside its printed rule, or on a custom ability definition.
+[Experience resolution](../src/character/experiences.ts) uses acquired
+instances from the sheet and ancestry and the same tier thresholds as
+class progression. No current published feature grants a fixed extra pick.
+Human’s conditional proficiency benefit does not grant an experience.
+
 ## Confirming a change
 
 The editor uses a shared [confirmation dialog](../src/components/ConfirmationDialog/index.tsx)
-for ancestry, class, subclass and unsaved draft changes. Replacing automatic
+for ancestry, class, subclass, experience removal and unsaved draft changes. Replacing automatic
 grants or directly editing a choice normally saves immediately. When a change
 would remove another selection, such as a Beastkin characteristic or a mech
 suit, the dialog lists the affected values. It also identifies lost expended
@@ -274,7 +308,12 @@ destinations are unchanged. The updated SHA-256 of the generated JSON
 including the newline is
 `f8711bf4eaeb812acfcbef4ce7d66f7afaf29693f9db25148f8dcda612cc4f19`.
 
-Stop for visual and functional approval before the next section.
+Phase 10C-1 keeps that index byte-for-byte identical. The
+[draft checks](../scripts/check-drafts.mjs) cover experience allowances,
+simulated feature grants, training, GM exceptions, incomplete drafts,
+storage, JSON validation and preservation during class and level changes.
+
+Stop for visual and functional approval before Equipment or Defenses.
 
 ## Adding choices in later phases
 

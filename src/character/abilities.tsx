@@ -529,6 +529,11 @@ async function resolve(
   const collection = await loader?.();
   const feature = collection?.find((item) => item.id === entry.contentId);
   if (!feature) throw new Error("Unknown official ability " + entry.contentId);
+  const choices =
+    "experienceChoices" in feature &&
+    typeof feature.experienceChoices === "number"
+      ? { experienceChoices: feature.experienceChoices }
+      : {};
   // The selected suit has its own learned action. Keep its armor rules here.
   if ("suits" in feature && entry.id === "grant:" + entry.contentId) {
     const suit = feature.suits.find((s) =>
@@ -538,6 +543,7 @@ async function resolve(
       ),
     );
     return {
+      ...choices,
       name: feature.name,
       body: (
         <>
@@ -551,7 +557,7 @@ async function resolve(
       ),
     };
   }
-  const result = present(feature);
+  const result = { ...present(feature), ...choices };
   if ("level" in feature && "body" in feature) {
     const grant = collection?.find(
       (item) =>

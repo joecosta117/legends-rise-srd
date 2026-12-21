@@ -14,11 +14,13 @@ export type AbilityAction =
   | "Ritual";
 
 export interface CardFeature {
+  experienceChoices?: number;
   readonly id: string;
   card: AbilityContent & { name: string; actType: AbilityAction | "Free" };
 }
 
 export interface TextFeature {
+  experienceChoices?: number;
   readonly id: string;
   name: string;
   body: React.ReactElement;

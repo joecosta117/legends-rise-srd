@@ -14,6 +14,7 @@ export type CardData = {
 export type ActionType = AbilityAction;
 
 export interface AbilityDefinition {
+  experienceChoices?: number;
   name: string;
   type?: ActionType;
   detail?: string;

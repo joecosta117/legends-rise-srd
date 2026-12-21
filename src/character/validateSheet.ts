@@ -69,6 +69,10 @@ function custom(value: unknown) {
   return (
     record(value) &&
     typeof value.name === "string" &&
+    (value.experienceChoices === undefined ||
+      (typeof value.experienceChoices === "number" &&
+        Number.isSafeInteger(value.experienceChoices) &&
+        value.experienceChoices >= 0)) &&
     (value.type === undefined ||
       ["Action", "Maneuver", "Reaction", "Free Action", "Ritual"].some(
         (type) => type === value.type,

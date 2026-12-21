@@ -1,6 +1,7 @@
 import { trainingValue } from "../../content/classStats";
 import { Link, useSearchParams } from "react-router-dom";
 import {
+  acquiredExperiences,
   fromCharacter,
   readDrafts,
   saveDraft,
@@ -136,6 +137,21 @@ function HeroStatistics({ hero }: { hero: CharacterConfig["statistics"] }) {
     </div>
   );
 }
+function Experiences({ names }: { names: string[] }) {
+  if (!names.length) return null;
+  return (
+    <>
+      <div className="sectionTitle">
+        <h2>Experiences</h2>
+      </div>
+      <div className="chips">
+        {names.map((name, i) => (
+          <span key={i}>{name}</span>
+        ))}
+      </div>
+    </>
+  );
+}
 function Overview({
   hero,
   encounter,
@@ -149,18 +165,7 @@ function Overview({
         <h2>Hero Statistics</h2>
       </div>
       <HeroStatistics hero={hero.statistics} />
-      {hero.experiences.length > 0 && (
-        <>
-          <div className="sectionTitle">
-            <h2>Experiences</h2>
-          </div>
-          <div className="chips">
-            {hero.experiences.map((name) => (
-              <span key={name}>{name}</span>
-            ))}
-          </div>
-        </>
-      )}
+      <Experiences names={hero.experiences} />
       <div className="sectionTitle">
         <h2>Hero Features</h2>
       </div>
@@ -232,6 +237,7 @@ function Gear({ hero, state, setState }: SheetProps) {
   );
 }
 function CharacterTabs({
+  experiences,
   hero,
   partial,
   summary,
@@ -239,6 +245,7 @@ function CharacterTabs({
   setState,
 }: Omit<SheetProps, "hero"> & {
   hero?: CharacterConfig;
+  experiences: string[];
   partial?: PowerConfig;
   summary?: string;
 }) {
@@ -252,33 +259,42 @@ function CharacterTabs({
     reset: () => setState((prev) => ({ ...prev, expended: [] })),
   };
   const powers = hero ?? partial;
-  const [active, set] = useState(powers ? "Combat" : "Gear");
+  const tabs = [
+    ...(powers ? ["Combat"] : []),
+    ...(powers || experiences.length ? ["Hero"] : []),
+    "Gear",
+    "Notes",
+  ];
+  const [active, set] = useState(tabs[0]);
   return (
     <div>
       <nav aria-label="Character sections">
-        {(powers ? ["Combat", "Hero", "Gear", "Notes"] : ["Gear", "Notes"]).map(
-          (name) => (
-            <button
-              key={name}
-              className={
-                "button button--" + (name === active ? "primary" : "secondary")
-              }
-              aria-pressed={name === active}
-              onClick={() => set(name)}
-            >
-              {name}
-            </button>
-          ),
-        )}
+        {tabs.map((name) => (
+          <button
+            key={name}
+            className={
+              "button button--" + (name === active ? "primary" : "secondary")
+            }
+            aria-pressed={name === active}
+            onClick={() => set(name)}
+          >
+            {name}
+          </button>
+        ))}
       </nav>
       <div hidden={active !== "Combat"}>
         {powers && <Combat hero={powers} encounter={encounter} />}
       </div>
-      {partial && active === "Hero" && (
+      {!hero && active === "Hero" && (
         <div className="overview">
-          <h2>Hero Features</h2>
-          <p>{summary}</p>
-          <HeroFeatures hero={partial} encounter={encounter} />
+          <Experiences names={experiences} />
+          {partial && (
+            <>
+              <h2>Hero Features</h2>
+              <p>{summary}</p>
+              <HeroFeatures hero={partial} encounter={encounter} />
+            </>
+          )}
         </div>
       )}
       {hero && active === "Hero" && (
@@ -405,7 +421,9 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
                   .filter((s) => s.kind === "Ancestry")
                   .map((s) => s.name)
                   .join(" / ")
-              : "Gear and Notes are available while you plan your hero."}
+              : acquiredExperiences(draft).length
+                ? "Hero, Gear and Notes are available while you plan your hero."
+                : "Gear and Notes are available while you plan your hero."}
           </p>
         </>
       )}
@@ -480,8 +498,8 @@ function SheetBody({
     <>
       {missing.length > 0 && (
         <p role="alert">
-          Couldn’t load {missing.join(", ")}. References are preserved. Only
-          Gear and Notes are available.
+          Couldn’t load {missing.join(", ")}. References are preserved. Gear,
+          Notes and any recorded experiences remain available.
         </p>
       )}
 
@@ -490,6 +508,7 @@ function SheetBody({
           <Dashboard hero={playable} state={state} setState={setState} />
         )}
         <CharacterTabs
+          experiences={playable?.experiences ?? acquiredExperiences(draft)}
           partial={missing.length ? undefined : ancestry?.partial}
           summary={summary}
           hero={playable}

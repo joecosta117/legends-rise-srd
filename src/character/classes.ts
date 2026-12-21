@@ -5,7 +5,12 @@ import {
 } from "../content/classes/types";
 import { displayName } from "../content/classStats";
 import { loadClass, classIds, type OfficialAbilityId } from "./abilities";
-import { type HeroDraft, type SheetData } from "./drafts";
+import {
+  ordinaryExperiences,
+  tierForLevel,
+  type HeroDraft,
+  type SheetData,
+} from "./drafts";
 import type { ClassChoice, FeatureSource, LearnedAbility } from "./model";
 import {
   ancestryResources,
@@ -112,7 +117,7 @@ export function classDetails(
       return { key, name, index, selected };
     }),
   );
-  const tier = level >= 8 ? 3 : level >= 5 ? 2 : 1;
+  const tier = tierForLevel(level);
   const proficiencyBonus = tier * 2;
   const stats = owner.stats;
   const bonuses = features.flatMap((f) => (f.benefit ? [f.benefit] : []));
@@ -665,7 +670,7 @@ export function applyClass(
       ...next.abilities,
     ],
     attacks: base?.attacks ?? [],
-    experiences: base?.experiences ?? [],
+    experiences: ordinaryExperiences(draft),
     equipment: {
       weapons: [],
       armor: [],
@@ -688,6 +693,7 @@ export function applyClass(
   });
   const updated: HeroDraft = {
     ...draft,
+    experiences: undefined,
     level,
     classChoice: choice,
     sheet,

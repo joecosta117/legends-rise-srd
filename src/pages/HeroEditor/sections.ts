@@ -59,10 +59,10 @@ export const sections: Section[] = [
       "What has your hero lived through? Think about their background, expertise and personality.",
     links: [
       [
-        "Creating Your Experiences",
+        "Hero Creation",
         "/hero-creation-steps#rules/step-3-choose-experiences",
       ],
-      ["Skill Rules", "/rules/skills"],
+      ["Skill Rules", "/rules/skills#rules/step-2-invoking-experiences"],
     ],
   },
   {

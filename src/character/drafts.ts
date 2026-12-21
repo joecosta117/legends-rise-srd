@@ -35,6 +35,10 @@ export type SheetData = Omit<
 export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
   version: 1;
   sheet?: SheetData;
+  // Before class selection, the draft holds the sheet's ordinary selections.
+  experiences?: string[];
+  trainedExperiences?: string[];
+  gmExperiences?: string[];
   ancestry?: AncestryChoices;
   classChoice?: ClassChoice;
   state: GameplayState;
@@ -90,20 +94,30 @@ export function fromCharacter({ config, state }: Character): HeroDraft {
   };
 }
 
-export function sheetConfig({
-  sheet,
-  id,
-  name,
-  level,
-  sources,
-  overrides,
-  ancestry,
-  classChoice,
-}: HeroDraft): CharacterConfig | undefined {
+export function ordinaryExperiences(draft: HeroDraft) {
+  return draft.sheet?.experiences ?? draft.experiences ?? [];
+}
+
+export function acquiredExperiences(draft: HeroDraft) {
+  return [
+    ...ordinaryExperiences(draft),
+    ...(draft.trainedExperiences ?? []),
+    ...(draft.gmExperiences ?? []),
+  ].filter((name) => name.trim());
+}
+
+export function tierForLevel(level: number) {
+  return level >= 8 ? 3 : level >= 5 ? 2 : 1;
+}
+
+export function sheetConfig(draft: HeroDraft): CharacterConfig | undefined {
+  const { sheet, id, name, level, sources, overrides, ancestry, classChoice } =
+    draft;
   if (!sheet) return;
   const { tier, proficiencyBonus, ...config } = sheet;
   return {
     ...config,
+    experiences: acquiredExperiences(draft),
     id,
     name,
     sources,
@@ -203,6 +217,12 @@ function isDraft(value: unknown): value is HeroDraft {
     !Number.isInteger(value.level) ||
     value.level < 1 ||
     value.level > 10 ||
+    (value.sheet !== undefined && value.experiences !== undefined) ||
+    ![value.experiences, value.trainedExperiences, value.gmExperiences].every(
+      (list) =>
+        list === undefined ||
+        (Array.isArray(list) && list.every((name) => typeof name === "string")),
+    ) ||
     !record(value.notes) ||
     !Object.entries(value.notes).every(
       ([key, note]) =>

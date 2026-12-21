@@ -104,7 +104,7 @@ export function ruleEntries(
     const file = source("src/pages/" + page + "/index.tsx");
     const bindings = new Map<string, ts.Expression>();
     const targets: Element[] = [];
-    walk(file, (n) => {
+    function bind(n: ts.Node) {
       if (ts.isVariableDeclaration(n) && n.initializer)
         bindings.set(
           n.name.getText(),
@@ -112,6 +112,11 @@ export function ruleEntries(
             ? n.initializer.expression
             : n.initializer,
         );
+    }
+    if (page === "HeroCreationSteps")
+      walk(source("src/content/experiences.tsx"), bind);
+    walk(file, (n) => {
+      bind(n);
       if (element(n) && anchor(n)) targets.push(n);
       if (
         page === "ReadingAbilities" &&

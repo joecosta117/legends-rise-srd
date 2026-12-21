@@ -13,6 +13,7 @@ import { checkAncestry, checkReferences } from "../../character/references";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import Dropdown from "../../components/Dropdown";
 import {
+  acquiredExperiences,
   newDraft,
   parseDraft,
   readDrafts,
@@ -24,6 +25,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import type { ClassChoice } from "../../character/model";
+const ExperienceEditor = lazy(() => import("./ExperienceEditor"));
 const ClassEditor = lazy(() => import("./ClassEditor"));
 const AncestryEditor = lazy(() => import("./AncestryEditor"));
 
@@ -67,6 +69,7 @@ export default function HeroEditor() {
     saved !== draft &&
     !!(
       saved ||
+      acquiredExperiences(draft).length ||
       draft.ancestry ||
       draft.name ||
       draft.level !== 1 ||
@@ -343,6 +346,21 @@ export default function HeroEditor() {
               {notice && <p role="status">{notice}</p>}
               <ClassEditor draft={draft} select={select} save={save} />
             </Suspense>
+          ) : id === "experiences" ? (
+            <Suspense fallback={<p>Loading experiences…</p>}>
+              <ExperienceEditor
+                draft={draft}
+                save={save}
+                remove={(value, commit) =>
+                  review({
+                    title: "Remove Experience?",
+                    lost: value.trim() ? [value] : [],
+                    affected: [],
+                    commit,
+                  })
+                }
+              />
+            </Suspense>
           ) : id === "review" ? (
             <>
               <h3>{title(draft)}</h3>
@@ -372,6 +390,13 @@ export default function HeroEditor() {
                           <Suspense fallback="Loading ancestry…">
                             <AncestryReview draft={draft} />
                           </Suspense>
+                        ) : id === "experiences" ? (
+                          [
+                            ...acquiredExperiences(draft),
+                            draft.notes.experiences,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "No experiences yet"
                         ) : id === "class" && draft.classChoice ? (
                           [
                             ...draft.sources
@@ -408,21 +433,23 @@ export default function HeroEditor() {
                   }
                 />
               </label>
-              <div className="references">
-                {section.links.map(([text, to]) => (
-                  <a
-                    className="internal-link"
-                    key={to}
-                    href={to}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {text}{" "}
-                    <ExternalLink size={14} aria-label="opens in a new tab" />
-                  </a>
-                ))}
-              </div>
             </>
+          )}
+          {id !== "ancestry" && id !== "class" && section.links.length > 0 && (
+            <div className="references">
+              {section.links.map(([text, to]) => (
+                <a
+                  className="internal-link"
+                  key={to}
+                  href={to}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {text}{" "}
+                  <ExternalLink size={14} aria-label="opens in a new tab" />
+                </a>
+              ))}
+            </div>
           )}
           <div className="actions pager">
             {index > 0 && (
@@ -517,8 +544,8 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   if (!missing.length) return null;
   return (
     <div role="alert">
-      Couldn’t load {missing.join(", ")}. All references are preserved. Only
-      Gear and Notes are available on the sheet.
+      Couldn’t load {missing.join(", ")}. All references are preserved. Gear,
+      Notes and any recorded experiences remain available on the sheet.
     </div>
   );
 }

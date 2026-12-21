@@ -165,3 +165,38 @@
     }
   }
 }
+
+.hero-editor .experience-editor {
+  max-width: 600px;
+  .experience-summary {
+    padding: 10px 12px;
+    background: #292929;
+    border: 1px solid #484848;
+    border-left: 3px solid $heading-gold;
+    border-radius: 7px;
+    font-size: 0.9rem;
+    color: #ccc;
+    strong {
+      color: $heading-gold;
+      font-size: 1rem;
+    }
+  }
+  .experience-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: end;
+    gap: 6px;
+    margin-top: 10px;
+    button {
+      width: 44px;
+      padding: 0;
+    }
+  }
+  .add-experience,
+  .power-frame {
+    margin-top: 12px;
+  }
+  .previous-notes {
+    white-space: pre-wrap;
+  }
+}
