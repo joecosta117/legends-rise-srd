@@ -27,6 +27,7 @@ export type ClassFeature = (CardFeature | TextFeature) & {
     speed?: number;
     extraAlignment?: number;
     nightVision?: true;
+    guardInRobes?: number;
     counter?: string;
     extraHeroPoints?: number;
   };

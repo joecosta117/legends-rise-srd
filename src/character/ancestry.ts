@@ -95,7 +95,7 @@ export function ancestryDetails(
   owners: readonly Ancestry[],
   choice: AncestryChoices,
 ) {
-  const benefits: AncestryBenefit[] = [];
+  const benefits: (AncestryBenefit & { source?: string })[] = [];
   const sources: FeatureSource[] = [];
   const abilities: LearnedAbility[] = [];
   const labels: string[] = [];
@@ -131,12 +131,20 @@ export function ancestryDetails(
         for (const c of trait.choices)
           if (choice.characteristics?.includes(c.id)) {
             grant(c.id, c.name);
-            if (c.benefit) benefits.push(c.benefit);
+            if (c.benefit)
+              benefits.push({
+                ...c.benefit,
+                source: owner.name + " · " + c.name,
+              });
           }
         continue;
       }
       grant(trait.id, trait.name);
-      if (trait.benefit) benefits.push(trait.benefit);
+      if (trait.benefit)
+        benefits.push({
+          ...trait.benefit,
+          source: owner.name + " · " + trait.name,
+        });
       if (trait.benefit?.tradition) {
         const id = trait.benefit.tradition;
         sources.push({
@@ -285,9 +293,6 @@ export function applyBenefits(
       .filter((type) => !statistics.movement.some((m) => m.type === type))
       .map((type) => ({ type, speed: 1 + (statistics.classSpeedBonus ?? 0) })),
   ];
-  for (const b of details.benefits) {
-    statistics.guard += b.guard ?? 0;
-  }
   return {
     ...hero,
     statistics: { ...statistics, ...overrides },

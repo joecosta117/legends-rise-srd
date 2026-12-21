@@ -38,6 +38,31 @@ function total(gains: Readonly<Record<1 | 5 | 8, number>>, level: number) {
   return gains[1] + (level >= 5 ? gains[5] : 0) + (level >= 8 ? gains[8] : 0);
 }
 
+export type DefenseContribution = {
+  source: string;
+  guard: number;
+  spirit: number;
+};
+
+export function defenseTotals(
+  rows: Pick<DefenseContribution, "guard" | "spirit">[],
+) {
+  return rows.reduce(
+    (total, row) => ({
+      guard: total.guard + row.guard,
+      spirit: total.spirit + row.spirit,
+    }),
+    { guard: 0, spirit: 0 },
+  );
+}
+
+export function baseDefenses(proficiency: number): DefenseContribution[] {
+  return [
+    { source: "Base", guard: 8, spirit: 8 },
+    { source: "Proficiency bonus", guard: proficiency, spirit: proficiency },
+  ];
+}
+
 export function classDetails(
   owner: PublishedClass,
   choice: ClassChoice,
@@ -121,12 +146,26 @@ export function classDetails(
   const proficiencyBonus = tier * 2;
   const stats = owner.stats;
   const bonuses = features.flatMap((f) => (f.benefit ? [f.benefit] : []));
-  const defenses = [
-    ...stats.defenses,
-    ...bonuses.flatMap((b) => b.defenses ?? []),
+  const defense = (source: string, values: readonly string[]) => ({
+    source,
+    guard: values.filter((v) => v === "Guard").length,
+    spirit: values.filter((v) => v === "Spirit").length,
+  });
+  const defenseBonuses = [
+    defense(owner.name, stats.defenses),
+    ...features.flatMap((f) =>
+      f.benefit?.defenses
+        ? [
+            defense(
+              (sub?.features.includes(f) ? sub.name : owner.name) +
+                " · " +
+                featureName(f),
+              f.benefit.defenses,
+            ),
+          ]
+        : [],
+    ),
   ];
-  const defense = (name: string) =>
-    8 + proficiencyBonus + defenses.filter((d) => d === name).length;
   const magic = features.find((f) => f.magic)?.magic;
   const alignmentCapacity =
     tier + bonuses.reduce((n, b) => n + (b.extraAlignment ?? 0), 0);
@@ -151,8 +190,8 @@ export function classDetails(
     speed,
     nightVision: bonuses.some((b) => b.nightVision),
     themes: [...stats.themes, ...(sub?.alignment ? [sub.alignment.theme] : [])],
-    guard: defense("Guard"),
-    spirit: defense("Spirit"),
+    defenseBonuses,
+    ...defenseTotals([...baseDefenses(proficiencyBonus), ...defenseBonuses]),
     weaponTraining: [
       ...new Set([
         ...stats.weapons,
@@ -640,8 +679,8 @@ export function applyClass(
       resistances: [],
       weaknesses: [],
       ...stats,
-      guard: d.guard + (stats && old ? stats.guard - old.guard : 0),
-      spirit: d.spirit + (stats && old ? stats.spirit - old.spirit : 0),
+      guard: d.guard,
+      spirit: d.spirit,
       vision: d.nightVision
         ? "Night Vision"
         : old?.nightVision

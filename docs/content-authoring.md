@@ -161,6 +161,17 @@ For a **progression change**, review these together.
 
 Search follows indexed text and supported fields, not every progression instruction. Existing saves refresh class defaults on the next class or level edit. See [Hero Editor](hero-editor.md#authoring-and-learning-opportunities).
 
+## Defense bonuses
+
+Keep the written rule and its structured value together on the granting definition.
+The editor and sheet use the same [defense calculation](../src/character/defenses.ts).
+
+- Use class `stats.defenses` or a feature’s `benefit.defenses` for fixed +1 bonuses. Juggernaut’s Unstoppable lists both `"Guard"` and `"Spirit"`. Keep armor training in the corresponding `armor` list.
+- Use ancestry `benefit.guard` for a fixed increase like Armored Core. For bonuses with the same equipment requirements as Scales or War Magic, use the ancestry field `benefit.guardUnarmored` or class feature field `benefit.guardInRobes`, respectively.
+- Keep armor and relic values on the items below. Leave temporary and situational rules in their published text. For future talent and archetype support, add the acquired source’s name and numeric contributions to the calculation once. Keep derived totals out of saved base statistics.
+
+Run `npm run check:content` and check the source row in Defenses. For equipment requirements, verify the score with and without the item.
+
 ## Equipment benefits
 
 Edit the original [equipment entry](../src/content/equipment) and keep its ID stable. Write the full published rule first. In the same entry, mirror only the values the sheet can apply directly. Omit unused fields. Keep situational effects, timing and wear or wield requirements in the printed rules for players to resolve.

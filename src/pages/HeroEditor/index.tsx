@@ -26,6 +26,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import type { ClassChoice } from "../../character/model";
+const DefenseEditor = lazy(() => import("./DefenseEditor"));
 const Inventory = lazy(() => import("../../components/Inventory"));
 const ExperienceEditor = lazy(() => import("./ExperienceEditor"));
 const ClassEditor = lazy(() => import("./ClassEditor"));
@@ -351,6 +352,10 @@ export default function HeroEditor() {
               {notice && <p role="status">{notice}</p>}
               <ClassEditor draft={draft} select={select} save={save} />
             </Suspense>
+          ) : id === "defenses" ? (
+            <Suspense fallback={<p>Loading defenses…</p>}>
+              <DefenseEditor draft={draft} save={save} />
+            </Suspense>
           ) : id === "equipment" ? (
             <Suspense fallback={<p>Loading equipment…</p>}>
               <Inventory key={draft.id} draft={draft} save={save} editor />
@@ -378,11 +383,13 @@ export default function HeroEditor() {
                   {source.kind} · {source.name || source.contentId || source.id}
                 </div>
               ))}
-              {Object.entries(draft.overrides).map(([key, value]) => (
-                <div key={key}>
-                  {key} override · {value}
-                </div>
-              ))}
+              {Object.entries(draft.overrides)
+                .filter(([key]) => key !== "guard" && key !== "spirit")
+                .map(([key, value]) => (
+                  <div key={key}>
+                    {key} override · {value}
+                  </div>
+                ))}
               {sections.map(
                 ({ id, title }, i) =>
                   id !== "review" && (
@@ -398,6 +405,10 @@ export default function HeroEditor() {
                         {id === "ancestry" ? (
                           <Suspense fallback="Loading ancestry…">
                             <AncestryReview draft={draft} />
+                          </Suspense>
+                        ) : id === "defenses" ? (
+                          <Suspense fallback="Loading defenses…">
+                            <DefenseEditor draft={draft} />
                           </Suspense>
                         ) : id === "equipment" ? (
                           [

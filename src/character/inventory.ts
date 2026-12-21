@@ -48,24 +48,31 @@ export function armorTraining(armor: Armor, training?: string[]) {
     ? "Trained"
     : "Untrained · No defense bonus";
 }
-// Keep armor separate from legacy defenses that can already include it.
-export function armorContributions(
+// Equipment edits replace the previous item in each slot. Older imports
+// can list more than one, so resolve only the last selection in each slot.
+export function wornArmor(
   gear: Equipment,
   definitions: readonly Armor[],
   training: string[],
 ) {
-  let guard = 0,
-    spirit = 0;
-  for (const item of gear.armor) {
-    if (!gear.equippedIds?.includes(item.id)) continue;
+  const slots = new Map<boolean, Item>();
+  for (const id of gear.equippedIds ?? []) {
+    const item = gear.armor.find((a) => a.id === id);
+    if (item) slots.set(isShield(item), item);
+  }
+  return [...slots.values()].map((item) => {
     const base = definitions.find(
       (a) => a.id === (item.armorType ?? item.contentId),
     );
-    if (!base || !trainedArmor(base, training)) continue;
-    guard += base.guard ?? 0;
-    spirit += base.spirit ?? 0;
-  }
-  return { guard, spirit };
+    const trained = base && trainedArmor(base, training);
+    return {
+      item,
+      base,
+      trained,
+      guard: trained ? (base.guard ?? 0) : 0,
+      spirit: trained ? (base.spirit ?? 0) : 0,
+    };
+  });
 }
 export function equip(gear: Equipment, item: Item) {
   const current = gear.equippedIds ?? [];
@@ -222,8 +229,12 @@ export function relicPowers(
   return learned;
 }
 
+// Multiple copies of the same published effect do not stack.
+export function distinctRelics(active: Active[]) {
+  return [...new Map(active.map((entry) => [entry.relic.id, entry])).values()];
+}
 export function proficiencyBonusFromRelics(active: Active[]) {
-  return active.reduce(
+  return distinctRelics(active).reduce(
     (total, { relic }) => total + (relic.benefit?.proficiency ?? 0),
     0,
   );
@@ -249,13 +260,9 @@ export function applyRelics(
     m.type === "Land" ? { ...m, speed: m.speed + speed } : m,
   );
   const land = statistics.movement.find((m) => m.type === "Land")?.speed ?? 1;
-  statistics.guard += proficiency;
-  statistics.spirit += proficiency;
   for (const { item, relic } of active) {
     const benefit = relic.benefit;
     if (!benefit) continue;
-    statistics.guard += benefit.guard ?? 0;
-    statistics.spirit += benefit.spirit ?? 0;
     resources.maxHP +=
       (benefit.hpPerProficiency ?? 0) * progression.proficiencyBonus;
     resources.recoveries += benefit.recoveries ?? 0;

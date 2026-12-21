@@ -9,7 +9,8 @@ import {
   type Roll,
 } from "./dice";
 import { useState, useRef, useEffect } from "react";
-import { X, Shield, Sparkles, Check } from "lucide-react";
+import Defenses from "../../components/Defenses";
+import { X, Check } from "lucide-react";
 
 function Die() {
   return (
@@ -38,22 +39,6 @@ function Die() {
         20
       </text>
     </svg>
-  );
-}
-
-function Defenses({
-  guard,
-  spirit,
-}: Pick<SheetProps["hero"]["statistics"], "guard" | "spirit">) {
-  return (
-    <div className="defenses">
-      <span className="guard">
-        <Shield aria-hidden size={18} /> Guard <strong>{guard}</strong>
-      </span>
-      <span className="spirit">
-        <Sparkles aria-hidden size={18} /> Spirit <strong>{spirit}</strong>
-      </span>
-    </div>
   );
 }
 
@@ -106,7 +91,12 @@ function DiceRoller({ bonus }: { bonus: number }) {
     </div>
   );
 }
-export function Dashboard({ hero, state, setState }: SheetProps) {
+export function Dashboard({
+  hero,
+  state,
+  setState,
+  overrides,
+}: SheetProps & { overrides: Partial<{ guard: number; spirit: number }> }) {
   const { maxHP, recoveries, mana, extras = [] } = hero.resources;
   function adjust(
     key: "hp" | "temporaryHP" | "recoveries" | "mana" | "heroPoints",
@@ -176,6 +166,7 @@ export function Dashboard({ hero, state, setState }: SheetProps) {
           onChange={adjust("temporaryHP")}
         />
         <Defenses
+          overrides={overrides}
           guard={hero.statistics.guard}
           spirit={hero.statistics.spirit}
         />

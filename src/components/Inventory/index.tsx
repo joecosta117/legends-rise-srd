@@ -1,3 +1,4 @@
+import { defenseTotals } from "../../character/classes";
 import { use, useRef, useState } from "react";
 import type { Relic } from "../../content/equipment/types";
 import {
@@ -22,7 +23,7 @@ import {
   proficiencyBonusFromRelics,
   alignmentLimit,
   allItems,
-  armorContributions,
+  wornArmor,
   armorTraining,
   changeItem,
   equip,
@@ -101,7 +102,7 @@ export default function Inventory({
   }
   const stats = sheet?.statistics;
   const armorBonus =
-    stats && armorContributions(gear, book.armor, stats.armorTraining);
+    stats && defenseTotals(wornArmor(gear, book.armor, stats.armorTraining));
   const activeItems = items.some((i) => i.active)
     ? use(activeRelics(gear))
     : [];
@@ -314,7 +315,6 @@ export default function Inventory({
                 ]
                   .filter(Boolean)
                   .join(" · ")}
-                . Armor bonuses are shown separately from sheet defenses.
               </small>
             )}
           {kind === "Relic" && (

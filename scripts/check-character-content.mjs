@@ -1,3 +1,4 @@
+import { checkDefenses } from "./check-defenses.mjs";
 import { checkEquipmentEditor } from "./check-equipment-editor.mjs";
 import { checkClassEditor } from "./check-class-editor.mjs";
 // Run from the repository root with node scripts/check-character-content.mjs.
@@ -24,6 +25,7 @@ try {
   );
   await checkDrafts(server);
   await checkEquipmentEditor(server);
+  await checkDefenses(server);
   const { files, published, indexed, complete } = await checkInventory(server);
   const { loadAbilities } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",

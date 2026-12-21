@@ -111,7 +111,10 @@ export function tierForLevel(level: number) {
   return level >= 8 ? 3 : level >= 5 ? 2 : 1;
 }
 
-export function sheetConfig(draft: HeroDraft): CharacterConfig | undefined {
+export function sheetConfig(
+  draft: HeroDraft,
+  calculated?: Pick<CharacterConfig["statistics"], "guard" | "spirit">,
+): CharacterConfig | undefined {
   const { sheet, id, name, level, sources, overrides, ancestry, classChoice } =
     draft;
   if (!sheet) return;
@@ -125,7 +128,7 @@ export function sheetConfig(draft: HeroDraft): CharacterConfig | undefined {
     ...(ancestry && { ancestry }),
     ...(classChoice && { classChoice }),
     progression: { level, tier, proficiencyBonus },
-    statistics: { ...config.statistics, ...overrides },
+    statistics: { ...config.statistics, ...calculated, ...overrides },
   };
 }
 

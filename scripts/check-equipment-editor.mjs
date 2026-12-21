@@ -4,14 +4,15 @@ export async function checkEquipmentEditor(server) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name + ".ts");
   const { newDraft, parseDraft, fromCharacter, sheetConfig } =
     await load("drafts");
-  const { changeClass } = await load("classes");
+  const { defenses } = await load("defenses");
+  const { changeClass, defenseTotals } = await load("classes");
   const {
     changeItem,
     inventory,
     activeRelics,
     applyRelics,
     alignmentLimit,
-    armorContributions,
+    wornArmor,
     equip,
   } = await load("inventory");
   const { loadAttacks, weaponTraining } = await load("equipment");
@@ -157,11 +158,14 @@ export async function checkEquipmentEditor(server) {
     robes,
   );
   assert.deepEqual(equipped.equippedIds, ["shield", "robes"]);
-  assert.deepEqual(armorContributions(equipped, book.armor, ["All armor"]), {
-    guard: 1,
-    spirit: 2,
-  });
-  assert.deepEqual(armorContributions(equipped, book.armor, []), {
+  assert.deepEqual(
+    defenseTotals(wornArmor(equipped, book.armor, ["All armor"])),
+    {
+      guard: 1,
+      spirit: 2,
+    },
+  );
+  assert.deepEqual(defenseTotals(wornArmor(equipped, book.armor, [])), {
     guard: 0,
     spirit: 0,
   });
@@ -186,7 +190,7 @@ export async function checkEquipmentEditor(server) {
     if (relic.name === "Belt of Vitality")
       assert.equal(hero.resources.maxHP, 14);
     if (relic.name === "Bracers of Defense")
-      assert.equal(hero.statistics.guard, 13);
+      assert.equal((await defenses(d)).scores.guard, 13);
     if (relic.name === "Boots of Speed")
       assert.equal(hero.statistics.movement[0].speed, 2);
     if (relic.name === "Ring of Heroism")

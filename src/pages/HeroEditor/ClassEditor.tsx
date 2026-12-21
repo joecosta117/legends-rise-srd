@@ -460,32 +460,6 @@ export default function ClassEditor({ draft, select, save }: Props) {
               ))}
           </ul>
           <ul className="starting-gear">{owner.equipment}</ul>
-          <InfoAccordion
-            title="GM-Approved Exceptions"
-            content={
-              <div className="class-fields">
-                {(["guard", "spirit"] as const).map((key) => (
-                  <label key={key}>
-                    <span className="field-label">
-                      {displayName(key)} Override
-                    </span>
-                    <input
-                      type="number"
-                      placeholder="Automatic"
-                      className="field-control"
-                      value={draft.overrides[key] ?? ""}
-                      onChange={(e) => {
-                        const overrides = { ...draft.overrides };
-                        if (e.target.value === "") delete overrides[key];
-                        else overrides[key] = Number(e.target.value);
-                        save({ ...draft, overrides });
-                      }}
-                    />
-                  </label>
-                ))}
-              </div>
-            }
-          />
           {[owner, sub].map(
             (group) =>
               group && (

@@ -200,3 +200,37 @@
     white-space: pre-wrap;
   }
 }
+
+.hero-editor .defense-editor {
+  max-width: 600px;
+  .table-scroll {
+    margin: 12px 0;
+  }
+  table {
+    width: 100%;
+    font-variant-numeric: tabular-nums;
+    :is(th, td):not(:first-child) {
+      text-align: center;
+      width: 18%;
+      white-space: nowrap;
+    }
+    tbody tr:last-child > * {
+      color: $heading-gold;
+      font-weight: 600;
+      background: #363636;
+    }
+  }
+  p {
+    font-size: 0.9rem;
+    color: #ccc;
+  }
+  .defense-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  > label {
+    display: block;
+    margin-top: 12px;
+  }
+}

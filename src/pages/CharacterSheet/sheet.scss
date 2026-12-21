@@ -6,7 +6,6 @@
   header,
   .stats,
   .rollLine,
-  .defenses,
   nav,
   .sheetPower {
     display: flex;
@@ -58,7 +57,6 @@
     text-decoration: none;
   }
   .stats strong,
-  .defenses strong,
   output {
     display: block;
     font-size: 1.35rem;
@@ -112,34 +110,6 @@
   }
   small + small {
     display: block;
-  }
-  .defenses {
-    gap: 8px;
-    margin-block: 5px;
-  }
-  .defenses span {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    flex: 1;
-    border-radius: 6px;
-    padding: 4px 0;
-    font-weight: 600;
-    font-size: 15px;
-  }
-  .guard {
-    background: #422f30;
-    color: #f0aba6;
-  }
-  .spirit {
-    background: #293746;
-    color: #a6c9ee;
-  }
-  .defenses strong {
-    color: inherit;
-    font-size: 1.5rem;
-    font-variant-numeric: tabular-nums;
   }
   .sheetPower {
     margin-bottom: 7px;

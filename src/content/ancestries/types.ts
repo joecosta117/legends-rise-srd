@@ -8,6 +8,7 @@ export interface AncestryBenefit {
   resistance?: string;
   speed?: "Swim" | "Climb" | "Fly";
   guard?: number;
+  guardUnarmored?: number;
   hpPerProficiency?: number;
   recoveries?: number;
   extraHeroPoints?: number;

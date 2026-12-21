@@ -74,6 +74,7 @@ export const beastkin = {
         {
           id: "ancestry.beastkin.scales",
           name: "Scales",
+          benefit: { guardUnarmored: 1 },
           body: <>Your Guard increases by +1 while unarmored.</>,
         },
         {

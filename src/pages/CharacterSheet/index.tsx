@@ -1,3 +1,4 @@
+import { defenses } from "../../character/defenses";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
 import { Link, useSearchParams } from "react-router-dom";
@@ -388,14 +389,15 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
 
 async function prepare(draft: HeroDraft) {
   const gear = inventory(draft);
-  const [ancestry, unresolved, active] = await Promise.all([
+  const [ancestry, unresolved, active, defense] = await Promise.all([
     draft.ancestry && checkAncestry(draft.ancestry),
     checkReferences(draft.sheet ?? gear),
     activeRelics(gear),
+    defenses(draft),
   ]);
   const d = ancestry?.details;
   const missing = [...unresolved, ...(ancestry?.missing ?? [])];
-  const base = sheetConfig(draft);
+  const base = sheetConfig(draft, defense.calculated);
   const equipped =
     base && !missing.length ? applyRelics(base, active, draft.overrides) : base;
   const hero =
@@ -470,7 +472,12 @@ function SheetBody({
 
       <div className={playable ? "sheetLayout" : undefined}>
         {playable && (
-          <Dashboard hero={playable} state={state} setState={setState} />
+          <Dashboard
+            overrides={draft.overrides}
+            hero={playable}
+            state={state}
+            setState={setState}
+          />
         )}
         <CharacterTabs
           experiences={playable?.experiences ?? acquiredExperiences(draft)}

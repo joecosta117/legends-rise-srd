@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10C-2
+# Hero Editor through Phase 10C-3
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -7,7 +7,7 @@ screens. The mobile section dropdown offers the same 13 destinations.
 Review links back to each section.
 
 Name, level, ancestry, class, subclass, experiences and equipment are editable.
-Unfinished sections have temporary
+Defenses shows calculated scores and any GM overrides. Unfinished sections have temporary
 planning fields. Replace these as each workflow arrives. Preserve prior
 entries for reference. Phase 10A Talents text remains under Class Talents
 (`notes.talents`). Themes and Theme Talents uses `notes.themes`. If an old
@@ -62,7 +62,7 @@ values on conversion.
 For full sheets, apply fixed size, creature type, vision, resistances,
 movement, Guard and resource adjustments to base values, then apply
 overrides. Current counters remain player-controlled. Conditional effects
-such as Scales, transformations and scene-specific casting terms stay
+such as transformations and scene-specific casting terms stay
 in the printed text. Incomplete sheets show granted powers and features
 without populating class statistics.
 
@@ -83,7 +83,7 @@ Class start shows the class and subclass starting values. Maximums include
 applicable ancestry adjustments and level-based mana. Base defenses exclude
 ancestry, equipment and overrides. The sheet uses current / maximum values
 for resources with a limit and groups the hero’s themes under Themes. Use GM-Approved
-Exceptions to override Guard or Spirit. Clearing a field restores calculation.
+Exceptions in Defenses to override Guard or Spirit. Clearing a field restores calculation.
 
 - [Class choices](../src/character/model.ts) use an optional version 1
   `classChoice` with class ID, optional subclass ID and `picks` keyed by
@@ -103,7 +103,7 @@ Exceptions to override Guard or Spirit. Clearing a field restores calculation.
   Class features unlock at levels 1 and 3. Tier, proficiency, defenses, mana
   totals and relic capacity follow the published breakpoints. Starting HP
   excludes later archetype gains until those selections exist. Conditional
-  effects, session resets, armor calculations and equipment acquisition
+  effects, session resets and equipment acquisition
   remain manual. Starting instructions and suggested loadouts are shown
   verbatim. No inventory item is created or replaced by a class edit.
 - New playable drafts initialize counters including ancestry benefits.
@@ -116,8 +116,8 @@ Exceptions to override Guard or Spirit. Clearing a field restores calculation.
   class choices. Level reductions retain temporarily unavailable picks.
   Dependent independent groups keep a previous source as Custom for review.
   Opening a legacy sheet such as Vesper reads its existing groups. An explicit
-  class edit adopts matching official grants and carries forward existing
-  defense differences such as equipped armor. Legacy sheets lack complete
+  class edit adopts matching official grants and refreshes the stored
+  class base scores. The shared calculation handles equipped armor. Legacy sheets lack complete
   provenance, so review imported training and statistics after conversion.
 
 ### Authoring and learning opportunities
@@ -250,9 +250,8 @@ at creation. Class changes and advancement never supply or remove gear.
 - Choose the armor type first. Leave the name blank to use the type’s name,
   such as Heavy Armor or Shield. Clear a custom name to restore the default.
   Equip armor and a shield independently. Untrained items can be carried
-  and equipped. **Equipped bonuses** shows trained contributions separately.
-  Legacy scores can already include armor. Defer combining these values
-  with base defenses until Phase 10C-3.
+  and equipped. **Equipped bonuses** shows the trained contributions
+  already included in the calculated defenses.
 - Choose a relic category and a relic to preview its published rules. Add
   a weapon profile or base armor where applicable. Expand **Relic Properties**
   to review the rules later. **Align** applies the relic’s benefits and
@@ -302,6 +301,43 @@ uses each aligned item’s ID as its source. The sheet derives powers, passive
 rules, maximums, movement, vision, resistances and other fixed bonuses
 without overwriting base values or current counters. Explicit overrides
 take precedence.
+
+## Checking defenses
+
+Open **Defenses** to see Guard and Spirit and the source of each bonus.
+The top scores match Review and the character sheet. The **Calculated**
+row always shows the totals before overrides. Use **GM-Approved Exceptions**
+here to enter a final Guard or Spirit score. Clear a field to use the
+current calculation again. The same saved override fields previously
+appeared under Class and Subclass. Prior Defenses Notes remain editable.
+
+- Both scores start at 8 plus proficiency. Class and subclass bonuses
+  appear on separate rows. Before class selection, the editor shows a
+  preview without class bonuses or armor training.
+- Equipment and Gear both update defenses. One trained suit of armor or
+  set of robes and a trained shield can contribute together. Untrained
+  armor still counts as worn. If an import lists several items for one
+  slot, the last equipped ID in that slot determines the contribution.
+  The editor flags the conflict and keeps all the items.
+- Forgeborn’s Armored Core follows the acquired trait. Beastkin’s Scales
+  applies without body armor, including when using only a shield.
+  Warmage’s War Magic requires mystic robes. Robes count as worn armor.
+- Relic armor uses its equipped base type for armor training and bonuses.
+  Alignment controls magical benefits. Bracers of Defense and Headband of
+  Will adjust one defense each. Ring of Heroism adjusts both through
+  proficiency. Duplicate copies of the same effect contribute once.
+  Players manage wear and wield requirements during play, including the
+  conditional Guard bonus while holding a Staff of the Mage. Handle temporary
+  transformations, combat effects and other situational bonuses at the table.
+
+The [shared calculation](../src/character/defenses.ts) reconstructs scores
+from the selected published class, acquired benefits and gear. It leaves
+saved statistics and gameplay counters intact. For example, Vesper’s stored
+Guard of 12 already includes light armor. Rebuilding from Swordmage gives
+11 before armor, 12 while equipped and 11 after removal. If a full sheet’s
+class cannot be resolved, the editor warns and uses its saved scores without
+adding armor again. Check those values with the GM. Explicit overrides
+apply last.
 
 ## Confirming a change
 
@@ -396,7 +432,12 @@ Phase 10C-2 preserves the same search digest. [Equipment regressions](../scripts
 cover weapon pairings, Strike profiles, armor stacking, training, alignment,
 relic grants, legacy items, class changes, custom overrides and JSON round trips.
 
-Stop for visual and functional approval before Phase 10C-3, Defenses.
+Phase 10C-3 preserves the same search digest. [Defense regressions](../scripts/check-defenses.mjs)
+cover class and subclass bonuses, mixed ancestry, armor training, relics,
+duplicate effects, advancement, overrides, Vesper and imported scores.
+
+Stop for visual and functional approval before Phase 10D, Class Talents,
+Themes and Theme Talents.
 
 ## Adding choices in later phases
 

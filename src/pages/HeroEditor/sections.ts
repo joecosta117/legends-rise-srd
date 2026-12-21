@@ -83,7 +83,7 @@ export const sections: Section[] = [
     title: "Defenses",
     icon: Shield,
     guide:
-      "Check your Guard and Spirit against your class, armor and other benefits.",
+      "Attacks target Guard or Spirit. Both start at 8 plus your proficiency bonus.",
     links: [
       [
         "Calculating Defenses",

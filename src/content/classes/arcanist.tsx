@@ -281,6 +281,7 @@ export const arcanist = {
           id: "subclass.arcanist.warmage.war-magic",
           level: 1,
           name: "War Magic",
+          benefit: { guardInRobes: 1 },
           body: (
             <>
               <p>
