@@ -16,6 +16,7 @@ interface PowerAccordionProps {
   prerequisite?: string;
   actType?: string;
   content: ReactNode;
+  headerAction?: ReactNode;
   footer?: ReactNode;
   open?: boolean;
   lazy?: boolean;
@@ -31,6 +32,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       title,
       actType,
       content,
+      headerAction,
       footer,
       open,
       stacked,
@@ -93,7 +95,17 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
         data-type={actType}
         data-stacked={stacked}
       >
-        {variant ? <Heading>{button}</Heading> : button}
+        {variant ? (
+          <Heading>
+            {button}
+            {headerAction}
+          </Heading>
+        ) : (
+          <>
+            {button}
+            {headerAction}
+          </>
+        )}
         <div
           ref={ref}
           id={panelId}

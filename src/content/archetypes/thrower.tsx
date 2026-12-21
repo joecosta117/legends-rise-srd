@@ -68,6 +68,7 @@ export const thrower = {
     {
       id: "archetype.thrower.boomerang-throw",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Boomerang Throw",
         actType: "Action",

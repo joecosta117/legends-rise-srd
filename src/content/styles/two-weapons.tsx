@@ -9,6 +9,7 @@ export const twoWeapons = {
   techniques: [
     {
       id: "technique.two-weapons.dual-attack",
+      attackRoll: true,
       card: {
         name: "Dual Attack",
         actType: "Action",
@@ -29,6 +30,7 @@ export const twoWeapons = {
     },
     {
       id: "technique.two-weapons.offhand-attack",
+      attackRoll: true,
       card: {
         name: "Offhand Attack",
         actType: "Maneuver",
@@ -51,6 +53,7 @@ export const twoWeapons = {
     },
     {
       id: "technique.two-weapons.twin-charge",
+      attackRoll: true,
       card: {
         name: "Twin Charge",
         actType: "Action",
@@ -75,6 +78,7 @@ export const twoWeapons = {
     },
     {
       id: "technique.two-weapons.twin-flurry",
+      attackRoll: true,
       card: {
         name: "Twin Flurry",
         actType: "Action",

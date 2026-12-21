@@ -16,6 +16,7 @@ import { AncestryTraitBody } from "../components/AncestryTraitBody";
 import type { Ancestry, AncestryTrait } from "../content/ancestries/types";
 import type {
   AbilityContent,
+  AttackEffect,
   CardFeature,
   TextFeature,
 } from "../content/abilities";
@@ -601,24 +602,36 @@ export type OfficialAbilityId =
   | ItemAbilityId
   | Awaited<ReturnType<(typeof sources)[keyof typeof sources]>>[number]["id"];
 
-export type SheetAbility = Omit<AbilityDefinition, "body"> & {
-  // Conditional item powers are for combat reference only. They never
-  // become learned spells or change the wielder's permanent statistics.
-  wielder?: SheetAbility;
-  body: string | AbilityContent | React.ReactElement;
-  supplement?: React.ReactElement;
-};
+export type SheetAbility = Omit<AbilityDefinition, "body"> &
+  AttackEffect & {
+    // Conditional item powers are for combat reference only. They never
+    // become learned spells or change the wielder's permanent statistics.
+    wielder?: SheetAbility;
+    body: string | AbilityContent | React.ReactElement;
+    supplement?: React.ReactElement;
+  };
 
-function present(
-  feature:
-    | CardFeature
-    | TextFeature
-    | BattleSpell
-    | AncestryTrait
-    | ClassFeature
-    | Upgrade
-    | ThemeTalent,
-): SheetAbility {
+export function requiresAttack({ body, attackRoll }: SheetAbility) {
+  return !!(
+    attackRoll ||
+    (typeof body !== "string" && !isValidElement(body) && body.defense?.trim())
+  );
+}
+
+type PublishedAbility =
+  | CardFeature
+  | TextFeature
+  | BattleSpell
+  | AncestryTrait
+  | ClassFeature
+  | Upgrade
+  | ThemeTalent;
+
+function present(feature: PublishedAbility): SheetAbility {
+  return { ...presentation(feature), attackRoll: feature.attackRoll };
+}
+
+function presentation(feature: PublishedAbility): SheetAbility {
   if ("actionType" in feature)
     return {
       name: feature.name,

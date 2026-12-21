@@ -63,6 +63,7 @@ export const wrecker = {
     {
       id: "archetype.wrecker.avalanche-attack",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Avalanche Attack",
         actType: "Action",

@@ -8,6 +8,7 @@ export const lurking = {
   techniques: [
     {
       id: "technique.lurking.ambush-attack",
+      attackRoll: true,
       card: {
         name: "Ambush Attack",
         actType: "Action",
@@ -36,6 +37,7 @@ export const lurking = {
     },
     {
       id: "technique.lurking.backstab",
+      attackRoll: true,
       card: {
         name: "Backstab",
         actType: "Action",
@@ -98,6 +100,7 @@ export const lurking = {
     },
     {
       id: "technique.lurking.unseen-attack",
+      attackRoll: true,
       card: {
         name: "Unseen Attack",
         actType: "Action",

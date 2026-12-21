@@ -51,6 +51,14 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 
 General rules, introductions, acquisition instructions, monsters and hazards still live under [src/pages](../src/pages/). See the [search guide](../scripts/search/README.md) for coverage outside the shared library.
 
+### Attack rolls on the character sheet
+
+When adding or revising an ability, check whether its user makes an attack roll. The [sheet](../src/character/abilities.tsx) reads structured fields across all sources and action types. It doesn't infer attacks from the wording.
+
+- **The card names a defense.** A nonblank `card.defense` automatically enables both roll controls. [Gust](../src/content/spells/air.tsx) uses `defense: "Guard"`. Omit `attackRoll`.
+- **The effect or body calls for an attack without a printed defense field.** Set `attackRoll: true` on the published ability, alongside `card` or `body`. This includes attacks made through another action, such as [Double Charge](../src/content/styles/skirmish.tsx), and conditional attacks, such as [Wind Wall](../src/content/spells/air.tsx). Keep the conditions in the rules text.
+- **The user makes no attack.** Leave both fields off. This includes abilities that only modify a future attack, grant a reroll, or direct an ally to attack. Remove a copied flag if the new ability no longer calls for an attack.
+
 ## Copyable entries
 
 Replace every placeholder. Insert **one object** into the matching array and keep the file's `as const satisfies` ending. Use literal strings and numbers, direct JSX, and the existing Link, ToolTip and Modifier patterns. Preserve field order for search excerpts. Avoid computed labels, spreads and new wrappers. Search reads the code without running React.
@@ -329,6 +337,8 @@ The command stops at the first failed stage. Fix it and rerun.
 1. **TypeScript** checks required properties and allowed values on typed definitions. Check spelling, nesting and the copied type ending. Free-form strings, general numbers and missing optional mechanics can still pass.
 2. **Inventory and character checks** compare files in the eight shared content folders with search inputs and character imports. They check collection membership, official IDs, resolution, grants, order, levels and selected prerequisites. They also match the loaded definitions with individual search results, including owner associations and card actions. Some results intentionally combine content, such as multiclass benefits.
 3. **Search checks** exercise unique URLs and search IDs, rankings, representative links, excerpts and rename behavior. If a result is missing, check the named import, literal array and JSX shape. If present, clear filters and open the result. See the [index inspection command](../scripts/search/README.md#checking-changes).
+
+For each new or revised ability, [check its attack roll](#attack-rolls-on-the-character-sheet) on a hero who has it. An attack should show a d20 beside the chevron and **Roll d20** inside the expanded card. Confirm that neither control appears on a non-attack ability.
 
 ### When a check fails
 

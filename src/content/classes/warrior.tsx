@@ -71,6 +71,7 @@ export const warrior = {
     {
       id: "class.warrior.precision-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Precision Attack",
         actType: "Action",
@@ -90,6 +91,7 @@ export const warrior = {
     {
       id: "class.warrior.comeback-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Comeback Attack",
         actType: "Action",
@@ -109,6 +111,7 @@ export const warrior = {
     {
       id: "class.warrior.interrupt-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Interrupt Attack",
         actType: "Reaction",

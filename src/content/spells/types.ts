@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
-import type { AbilityContent } from "../abilities";
+import type { AbilityContent, AttackEffect } from "../abilities";
 
-export interface BattleSpell {
+export interface BattleSpell extends AttackEffect {
   readonly id: `spell.${string}.${string}`;
   readonly anchor: string;
   name: string;

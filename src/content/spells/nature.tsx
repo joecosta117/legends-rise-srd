@@ -66,6 +66,7 @@ export const natureSpells = [
     name: "Entangle",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "You magically create an area of overgrown roots that wrap around anyone in the area.",
@@ -207,6 +208,7 @@ export const natureSpells = [
     name: "Primal Transformation",
     tier: 2,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You transform a creature into an animal.",
       frequency: "Spell 2 (Nature)",

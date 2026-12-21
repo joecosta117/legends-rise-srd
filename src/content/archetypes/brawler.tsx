@@ -60,6 +60,7 @@ export const brawler = {
     {
       id: "archetype.brawler.stunning-knockout",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Stunning Knockout",
         actType: "Action",

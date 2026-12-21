@@ -37,8 +37,47 @@ try {
   await checkEquipmentEditor(server);
   await checkDefenses(server);
   const { files, published, indexed, complete } = await checkInventory(server);
-  const { loadAbilities } = await server.ssrLoadModule(
+  const { loadAbilities, requiresAttack } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",
+  );
+  const attacks = [
+    "combat.charge",
+    "combat.disrupt",
+    "combat.overpower",
+    "technique.skirmish.double-charge",
+    "spell.air.gust",
+    "spell.air.wind-wall",
+    "class.warrior.interrupt-attack",
+    "class.furyspawn.frightening-howl",
+    "subclass.swordmage.mage-hunter.dimensional-interrupt",
+    "ancestry.kobold.distracting-cry",
+    "archetype.archer.volley",
+    "archetype.archangel.celestial-ascension",
+    "item.relicweapons.animated-weapon.animate-weapon",
+  ];
+  const examples = [
+    ...attacks,
+    "combat.help",
+    "combat.rally",
+    "technique.skirmish.careful-stride",
+    "spell.air.gentle-descent",
+    "class.swordmage.enspell-weapon",
+    "ancestry.kobold.strength-in-numbers",
+    "theme.martial.adrenaline-rush",
+  ];
+  const cards = await loadAbilities(
+    examples.map((contentId) => ({
+      id: contentId,
+      sourceId: "example",
+      contentId,
+    })),
+  );
+  cards.forEach((card, index) =>
+    assert.equal(
+      requiresAttack(card),
+      attacks.includes(examples[index]),
+      examples[index],
+    ),
   );
   const { ancestries } = await server.ssrLoadModule(
     "/src/content/ancestries/index.ts",

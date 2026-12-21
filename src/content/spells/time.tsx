@@ -8,6 +8,7 @@ export const timeSpells = [
     name: "Chronal Adjustment",
     tier: 0,
     actionType: "Maneuver",
+    attackRoll: true,
     card: {
       descriptor: "You temporarily manipulate time around someone.",
       frequency: "Spell 0 (Time)",

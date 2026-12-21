@@ -67,6 +67,7 @@ export const skirmisher = {
     {
       id: "archetype.skirmisher.dashing-flurry",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Dashing Flurry",
         actType: "Action",
@@ -93,6 +94,7 @@ export const skirmisher = {
       id: "archetype.skirmisher.opening-flurry",
       level: 7,
       name: "Opening Flurry",
+      attackRoll: true,
       body: (
         <p>
           On your first turn of each combat encounter, you can{" "}

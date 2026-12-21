@@ -8,6 +8,7 @@ export const greatWeapon = {
   techniques: [
     {
       id: "technique.great-weapon.cleave",
+      attackRoll: true,
       card: {
         name: "Cleave",
         actType: "Action",
@@ -82,6 +83,7 @@ export const greatWeapon = {
     },
     {
       id: "technique.great-weapon.knockdown-attack",
+      attackRoll: true,
       card: {
         name: "Knockdown Attack",
         actType: "Action",
@@ -104,6 +106,7 @@ export const greatWeapon = {
     },
     {
       id: "technique.great-weapon.lunge-attack",
+      attackRoll: true,
       card: {
         name: "Lunge Attack",
         actType: "Action",

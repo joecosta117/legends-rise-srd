@@ -119,6 +119,7 @@ export const dragonAscendant = {
       id: "archetype.dragon-ascendant.draconic-apotheosis",
       level: 10,
       name: "Draconic Apotheosis",
+      attackRoll: true,
       body: (
         <>
           <p>

@@ -69,6 +69,7 @@ export const dualWielder = {
     {
       id: "archetype.dual-wielder.dance-of-steel",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Dance of Steel",
         actType: "Action",

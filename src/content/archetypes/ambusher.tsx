@@ -64,6 +64,7 @@ export const ambusher = {
     {
       id: "archetype.ambusher.assassinate",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Assassinate",
         actType: "Action",

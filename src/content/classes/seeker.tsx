@@ -72,6 +72,7 @@ export const seeker = {
     {
       id: "class.seeker.spirit-strike",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Spirit Strike",
         actType: "Action",
@@ -94,6 +95,7 @@ export const seeker = {
     {
       id: "class.seeker.shatter-essence",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Shatter Essence",
         actType: "Action",
@@ -454,6 +456,7 @@ export const seeker = {
       tier: 2,
       prerequisite: "Requirement: sentinel subclass",
       requiresSubclass: "subclass.seeker.sentinel",
+      attackRoll: true,
       card: {
         name: "Spirit Jaunt",
         actType: "Action",

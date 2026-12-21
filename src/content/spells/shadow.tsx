@@ -208,6 +208,7 @@ export const shadowSpells = [
     name: "Shadow Army",
     tier: 3,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "You conjure an army of shadowy duplicates that swarm the battlefield around you.",

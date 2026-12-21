@@ -74,6 +74,7 @@ export const commander = {
     {
       id: "class.commander.commanding-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Commanding Attack",
         actType: "Action",
@@ -100,6 +101,7 @@ export const commander = {
     {
       id: "class.commander.inspiring-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Inspiring Attack",
         actType: "Action",
@@ -288,6 +290,7 @@ export const commander = {
     {
       id: "class.commander.debilitate-command",
       tier: 1,
+      attackRoll: true,
       card: {
         name: "Debilitate Command",
         actType: "Action",
@@ -520,6 +523,7 @@ export const commander = {
       prerequisite: "Requirement: warlord subclass",
       requiresSubclass: "subclass.commander.warlord",
       name: "Terrifying Attack",
+      attackRoll: true,
       body: (
         <>
           <p>

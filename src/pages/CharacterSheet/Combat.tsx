@@ -11,8 +11,10 @@ import {
   type ConfiguredAttack,
 } from "../../character/equipment";
 import { strike } from "../../content/combat/strike";
-import { rollDice, modifiers, reroll, breakdown, type Roll } from "./dice";
-import { isValidElement, use, useState, type ReactNode } from "react";
+import { breakdown } from "./dice";
+import { Die } from "./Dashboard";
+import { useRoller } from "./roller";
+import { isValidElement, use, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
@@ -23,6 +25,7 @@ import type {
 } from "../../character/model";
 import { classDetails, classPicks, featureName } from "../../character/classes";
 import {
+  requiresAttack,
   classIds,
   loadClass,
   loadAbilities,
@@ -36,7 +39,6 @@ function StrikeCard({
   attack: ConfiguredAttack;
   weapon?: string;
 }) {
-  const [die, roll] = useState<Roll>();
   const requirement = [
     weapon,
     attack.properties,
@@ -46,49 +48,67 @@ function StrikeCard({
     .filter(Boolean)
     .join(" · ");
   return (
-    <>
-      <AbilityCard
-        accordion
-        descriptor={strike.card.descriptor}
-        frequency={strike.card.frequency}
-        defense={strike.card.defense}
-        {...attack.card}
-        critical={
-          attack.criticalEffect ? (
-            <span>
-              {attack.card.critical} · {attack.criticalEffect}
-            </span>
-          ) : (
-            attack.card.critical
-          )
-        }
-        requirement={requirement}
-      />
-      <div className="rollLine">
-        <button
-          className="button button--primary"
-          onClick={() => roll(rollDice(modifiers(0, 0, 0)))}
-        >
-          Roll d20
-        </button>
-        <output>
-          {die?.total}
-          {die && <small>{breakdown(die)}</small>}
-        </output>
-        {die && (
-          <button
-            className="button button--secondary"
-            onClick={() => roll(reroll(die))}
-          >
-            Reroll d20
-          </button>
-        )}
-      </div>
-    </>
+    <AbilityCard
+      accordion
+      descriptor={strike.card.descriptor}
+      frequency={strike.card.frequency}
+      defense={strike.card.defense}
+      {...attack.card}
+      critical={
+        attack.criticalEffect ? (
+          <span>
+            {attack.card.critical} · {attack.criticalEffect}
+          </span>
+        ) : (
+          attack.card.critical
+        )
+      }
+      requirement={requirement}
+    />
   );
 }
 
-type Power = Omit<SheetAbility, "body"> & {
+function AttackControls({ power, quick }: { power: Power; quick?: boolean }) {
+  const { latest, roll, keepHigher } = useRoller();
+  const result = latest?.source === power.id ? latest.result : undefined;
+  const attack = () => roll(power.id);
+  if (quick)
+    return (
+      <button
+        type="button"
+        className="button die quickRoll"
+        aria-label={"Roll attack for " + power.name}
+        onClick={attack}
+      >
+        <Die />
+      </button>
+    );
+  return (
+    <div className="rollLine">
+      <button type="button" className="button button--primary" onClick={attack}>
+        Roll d20
+      </button>
+      {result && (
+        <>
+          <output>
+            {result.total}
+            <small>{breakdown(result)}</small>
+          </output>
+          <button
+            type="button"
+            className="button button--secondary"
+            onClick={keepHigher}
+          >
+            Reroll d20
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+type Power = Omit<SheetAbility, "body" | "attackRoll"> & {
+  rollable?: boolean;
   id: string;
   source: string;
   customText?: boolean;
@@ -148,6 +168,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
         : undefined);
     return {
       id: attack.id,
+      rollable: requiresAttack({ name: strike.card.name, body: strike.card }),
       name: weapon || strike.card.name,
       type: strike.card.actType,
       source: weapon ? strike.card.name : "",
@@ -209,6 +230,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
     const { body, supplement, ...info } = definition;
     return {
       ...info,
+      rollable: requiresAttack(definition),
       customText: "custom" in entry,
       spell:
         "contentId" in entry && entry.contentId.startsWith("spell.")
@@ -307,6 +329,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
               {
                 id: "passive:" + item.id,
                 name: relic.name,
+                rollable: relic.attackRoll,
                 sourceId: item.id,
                 source: "Relic",
                 body: <div className="sheet-rules">{relic.body}</div>,
@@ -331,6 +354,7 @@ export type EncounterState = {
 function independent({ id, custom }: CustomFeature): Power {
   return {
     ...custom,
+    rollable: requiresAttack(custom),
     id,
     source: "Custom Feature",
     customText: true,
@@ -399,12 +423,14 @@ function ExpandablePower({
     >
       <PowerAccordion
         variant="info"
+        headerAction={power.rollable && <AttackControls power={power} quick />}
         title={power.name}
         subtitle={subtitle}
         actType={power.type}
         content={
           <>
             {power.body}
+            {power.rollable && <AttackControls power={power} />}
             {provenance && (
               <div className="power-source">Source · {provenance}</div>
             )}

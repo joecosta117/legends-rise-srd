@@ -66,6 +66,7 @@ export const archer = {
     {
       id: "archetype.archer.volley",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Volley",
         actType: "Action",

@@ -66,6 +66,7 @@ export const legendarySovereign = {
     {
       id: "archetype.legendary-sovereign.voice-of-authority",
       level: 10,
+      attackRoll: true,
       card: {
         name: "Voice of Authority",
         actType: "Maneuver",

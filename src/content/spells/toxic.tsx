@@ -46,6 +46,7 @@ export const toxicSpells = [
     name: "Acid Rain",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You unleash acid rain from the sky.",
       frequency: "Spell 1 (Toxic)",
@@ -186,6 +187,7 @@ export const toxicSpells = [
     name: "Poison Cloud",
     tier: 2,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You conjure a deadly cloud of venomous vapor.",
       frequency: "Spell 2 (Toxic)",

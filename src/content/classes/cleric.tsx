@@ -621,6 +621,7 @@ export const cleric = {
       prerequisite: "Requirement: invoker subclass",
       requiresSubclass: "subclass.cleric.invoker",
       name: "Opening Condemnation",
+      attackRoll: true,
       body: (
         <>
           <p>

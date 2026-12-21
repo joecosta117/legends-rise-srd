@@ -241,6 +241,7 @@ export const enchantmentSpells = [
     name: "Majestic Presence",
     tier: 3,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "A creature briefly gains the authority of a deific entity that overwhelms your foes into obedience.",

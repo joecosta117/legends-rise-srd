@@ -766,6 +766,11 @@ of Playwright’s `index.mjs` if it is installed separately. The optional first
 argument selects a build directory other than `dist`. This browser check
 uses isolated contexts and simulated storage failures.
 
+Run `node scripts/check-sheet-dice.mjs` with the same settings to compare
+the universal roller, expanded attacks and header d20 buttons. The check
+uses fixed dice draws in isolated browser contexts and covers Vesper Vale,
+custom attacks, adjusted proficiency, opposing counters and rerolls.
+
 Run `npm run check:content` to include the permanent
 [ancestry regressions](../scripts/check-ancestry-editor.mjs). These
 exercise every ordered pair of distinct parents and test selection,

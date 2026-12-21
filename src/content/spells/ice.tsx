@@ -159,6 +159,7 @@ export const iceSpells = [
     name: "Ice Storm",
     tier: 2,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You unleash a storm of freezing air and hail.",
       frequency: "Spell 2 (Ice)",

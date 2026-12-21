@@ -1,18 +1,25 @@
 import type { SheetProps } from "./index";
 import { Counter } from "./Counter";
-import {
-  modifiers,
-  formula,
-  rollDice,
-  reroll,
-  breakdown,
-  type Roll,
-} from "./dice";
-import { useState, useRef, useEffect } from "react";
+import { formula, breakdown } from "./dice";
+import { useRoller, useSheetRoller, RollerContext } from "./roller";
+import { useState, useEffect, type ReactNode } from "react";
 import Defenses from "../../components/Defenses";
 import { X, Check } from "lucide-react";
 
-function Die() {
+export function SheetRoller({
+  bonus,
+  children,
+}: {
+  bonus: number;
+  children: ReactNode;
+}) {
+  const roller = useSheetRoller(bonus);
+  return (
+    <RollerContext.Provider value={roller}>{children}</RollerContext.Provider>
+  );
+}
+
+export function Die() {
   return (
     <svg viewBox="0 0 60 64" width="54" height="58" aria-hidden="true">
       <path fill="currentColor" d="M30 1 58 17V47L30 63 2 47V17Z" />
@@ -42,19 +49,28 @@ function Die() {
   );
 }
 
-function DiceRoller({ bonus }: { bonus: number }) {
-  const [proficient, setProficient] = useState(false);
-  const [fortune, setFortune] = useState(0);
-  const [misfortune, setMisfortune] = useState(0);
-  const [result, show] = useState<Roll>();
-  const options = modifiers(proficient ? bonus : 0, fortune, misfortune);
+function DiceRoller() {
+  const {
+    bonus,
+    proficient,
+    setProficient,
+    fortune,
+    setFortune,
+    misfortune,
+    setMisfortune,
+    latest,
+    options,
+    roll,
+    keepHigher,
+  } = useRoller();
+  const result = latest?.result;
   return (
     <div className="roller">
       <div className="rollLine">
         <button
           className="button die"
           aria-label="Roll d20"
-          onClick={() => show(rollDice(options))}
+          onClick={() => roll()}
         >
           <Die />
         </button>
@@ -66,7 +82,7 @@ function DiceRoller({ bonus }: { bonus: number }) {
       {result && (
         <button
           className="button button--secondary reroll"
-          onClick={() => show(reroll(result))}
+          onClick={keepHigher}
         >
           Reroll d20 <small>Keep higher</small>
         </button>
@@ -92,19 +108,8 @@ function DiceRoller({ bonus }: { bonus: number }) {
     </div>
   );
 }
-export function Dashboard({
-  hero,
-  state,
-  setState,
-  overrides,
-}: SheetProps & { overrides: Partial<{ guard: number; spirit: number }> }) {
-  const { maxHP, recoveries, mana, extras = [] } = hero.resources;
-  function adjust(
-    key: "hp" | "temporaryHP" | "recoveries" | "mana" | "heroPoints",
-  ) {
-    return (value: number) => setState((prev) => ({ ...prev, [key]: value }));
-  }
-  const dialog = useRef<HTMLDialogElement>(null);
+export function RollerPanel() {
+  const { dialog } = useRoller();
   const [mobile, setMobile] = useState(
     () => matchMedia("(max-width: 899px)").matches,
   );
@@ -116,10 +121,10 @@ export function Dashboard({
     };
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
-  }, []);
+  }, [dialog]);
 
   return (
-    <aside className="dashboard">
+    <>
       {mobile && (
         <button
           className="button die floating"
@@ -149,9 +154,28 @@ export function Dashboard({
               </button>
             </form>
           )}
-          <DiceRoller bonus={hero.progression.proficiencyBonus} />
+          <DiceRoller />
         </div>
       </dialog>
+    </>
+  );
+}
+
+export function Dashboard({
+  hero,
+  state,
+  setState,
+  overrides,
+}: SheetProps & { overrides: Partial<{ guard: number; spirit: number }> }) {
+  const { maxHP, recoveries, mana, extras = [] } = hero.resources;
+  function adjust(
+    key: "hp" | "temporaryHP" | "recoveries" | "mana" | "heroPoints",
+  ) {
+    return (value: number) => setState((prev) => ({ ...prev, [key]: value }));
+  }
+  return (
+    <aside className="dashboard">
+      <RollerPanel />
       <div className="resource-key">Resources · Current / Maximum</div>
       <div className="resources">
         <Counter

@@ -8,6 +8,7 @@ export const dueling = {
   techniques: [
     {
       id: "technique.dueling.biting-challenge",
+      attackRoll: true,
       card: {
         name: "Biting Challenge",
         actType: "Maneuver",
@@ -32,6 +33,7 @@ export const dueling = {
     },
     {
       id: "technique.dueling.bravado-charge",
+      attackRoll: true,
       card: {
         name: "Bravado Charge",
         actType: "Action",
@@ -56,6 +58,7 @@ export const dueling = {
     },
     {
       id: "technique.dueling.disarming-attack",
+      attackRoll: true,
       card: {
         name: "Disarming Attack",
         actType: "Action",

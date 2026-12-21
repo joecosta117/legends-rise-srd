@@ -47,6 +47,7 @@ export const gravitySpells = [
     name: "Astral Breach",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "You create a line of intense gravitational force that draws everything towards it.",
@@ -216,6 +217,7 @@ export const gravitySpells = [
     name: "Black Hole",
     tier: 3,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "You conjure a miniature star to only then collapse it into a black hole that annihilates all nearby life.",

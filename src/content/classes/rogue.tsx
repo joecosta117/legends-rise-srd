@@ -71,6 +71,7 @@ export const rogue = {
     {
       id: "class.rogue.cloak-and-dagger",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Cloak and Dagger",
         actType: "Action",
@@ -111,6 +112,7 @@ export const rogue = {
     {
       id: "class.rogue.cheap-shot",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Cheap Shot",
         actType: "Reaction",
@@ -338,6 +340,7 @@ export const rogue = {
     {
       id: "class.rogue.feint-attack",
       tier: 1,
+      attackRoll: true,
       card: {
         name: "Feint Attack",
         actType: "Action",
@@ -374,6 +377,7 @@ export const rogue = {
     {
       id: "class.rogue.poisonous-attack",
       tier: 1,
+      attackRoll: true,
       card: {
         name: "Poisonous Attack",
         actType: "Action",

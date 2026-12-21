@@ -110,6 +110,7 @@ export const archangel = {
       id: "archetype.archangel.celestial-ascension",
       level: 10,
       name: "Celestial Ascension",
+      attackRoll: true,
       body: (
         <>
           <p>
