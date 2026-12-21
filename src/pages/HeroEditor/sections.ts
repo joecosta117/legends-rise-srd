@@ -110,8 +110,11 @@ export const sections: Section[] = [
     title: "Fighting Styles and Techniques",
     icon: Sword,
     guide:
-      "Note the styles and techniques your hero learns and where each comes from.",
-    links: [["Fighting Styles", "/fighting-styles"]],
+      "Each fighting style includes one technique from that style. Additional techniques require a known style.",
+    links: [
+      ["Fighting Styles", "/fighting-styles"],
+      ["Train", "/rules/skills#rules/train"],
+    ],
   },
   {
     id: "magic",

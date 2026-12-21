@@ -104,10 +104,7 @@ export async function checkClassEditor(server, owner) {
       }
       if (owner.name === "Warrior" || owner.name === "Swordmage") {
         assert.equal(find("Fighting style").count, 1);
-        assert.equal(
-          find("Technique").sourceId,
-          find("Fighting style").sourceId,
-        );
+        assert.equal(find("Technique"), undefined);
       }
       if (owner.name === "Cleric") {
         assert.deepEqual(find("Tradition").eligible, ["holy", "unholy"]);

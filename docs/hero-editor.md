@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10D-2
+# Hero Editor through Phase 10E-1
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -6,7 +6,7 @@ The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
 Review links back to each section.
 
-Name, level, ancestry, class, subclass, experiences, equipment, class talents and theme talents are editable.
+Name, level, ancestry, class, subclass, experiences, equipment, class talents, theme talents, fighting styles and techniques are editable.
 Defenses shows calculated scores and any GM overrides. Unfinished sections have temporary
 planning fields. Replace these as each workflow arrives. Preserve prior
 entries for reference. Phase 10A Talents text remains read-only under Class Talents
@@ -189,7 +189,7 @@ message in place. Heroic and Legendary Archetypes normally unlock at levels
 is available. Additional themes expand the pool without adding selections.
 Ambitious gives a Human one shared tier 1 class-or-theme choice. Count it
 once across both sections. Honor GM exceptions and later sources of access.
-Style, technique, tradition, spell and ritual pickers remain future work.
+Tradition, spell and ritual pickers remain future work.
 
 ## Themes and Theme Talents
 
@@ -272,6 +272,38 @@ explicit `slotId` when supplied. [Class resolution](../src/character/classes.ts)
 rebuilds grants and resources from the selected definitions. Use
 `talent:<instance ID>` for dependent choices so removing one copy leaves
 the others intact.
+
+## Fighting Styles and Techniques
+
+Use **Eligible** for current selections, **All** to plan ahead and
+**Acquired** to review sources or remove a selection. Each learned style
+opens one technique selection limited to that style. Save at any point.
+The sidebar counts each unspent selection once, including pending techniques.
+
+- Expanded Training lets you learn a style or a technique from a known style.
+  Taking a style opens its included technique, even when the talent was
+  the last available pick. Choosing a technique directly completes the pick.
+  The editor uses a matching style’s included choice before a flexible pick.
+- Use **Downtime Training** after resolving Train at the table. Record a
+  technique from a known style or, with Technique Learner, record a style.
+  Each recorded style includes its own technique choice. Optional training
+  does not add to the sidebar count.
+- **GM-Approved Exceptions** can grant extra styles and independent techniques,
+  even before class selection. Losing a style removes its dependent techniques
+  after confirmation. Independent GM grants remain. To replace a style,
+  remove it, confirm the listed losses and choose again.
+- The sheet resolves the published description and technique cards through
+  the shared owner registry. Players check weapon and other requirements.
+
+[Training resolution](../src/character/training.ts) extends the shared
+opportunities. A style source keeps its local ID, published ID and grantor.
+The optional version 1 `trainingSlot` on a style or ability identifies the
+granting feature or talent instance and pick index. The included technique
+uses `style:<local style ID>`. Direct and trained techniques point to their
+style through `sourceId`. The draft holds pre-class techniques in `techniques`
+until class selection transfers them to the sheet. Legacy sheets keep
+existing IDs, including Vesper’s Skirmish and Double Charge. A previously
+recorded style with its own parent also supplies the included choice.
 
 ## Writing experiences
 
@@ -537,7 +569,11 @@ for every published theme talent, duplicate sources, restricted opportunities,
 cross-section allocation, repeated choices, automatic grants, sheet resolution
 and JSON round trips. Run them with `npm run check:content`.
 
-Stop for visual and functional approval before Phase 10E.
+Phase 10E-1 retains the same search digest. [Training regressions](../scripts/check-training-editor.mjs)
+exercise each style and technique, repeatable grants, dependencies, downtime,
+incomplete drafts, legacy IDs and JSON round trips.
+
+Stop for visual and functional approval before Phase 10E-2 (Magic).
 
 ## Adding choices in later phases
 

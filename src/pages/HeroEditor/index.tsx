@@ -1,3 +1,4 @@
+import { trainingPlan } from "../../character/training";
 import { displayName } from "../../content/classStats";
 import { remainingSlots, ambitious, talentName } from "../../character/talents";
 import { allItems, inventory } from "../../character/inventory";
@@ -32,6 +33,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import type { ClassChoice } from "../../character/model";
+const TrainingEditor = lazy(() => import("./TrainingEditor"));
 const TalentEditor = lazy(() => import("./TalentEditor"));
 const DefenseEditor = lazy(() => import("./DefenseEditor"));
 const Inventory = lazy(() => import("../../components/Inventory"));
@@ -366,6 +368,18 @@ export default function HeroEditor() {
                 </p>
               )}
             </Suspense>
+          ) : id === "styles" ? (
+            <Suspense fallback={<p>Loading fighting styles…</p>}>
+              <TrainingSection draft={draft} save={save} review={review} />
+              {draft.notes.styles && (
+                <Notes
+                  draft={draft}
+                  save={save}
+                  id={id}
+                  title={section.title}
+                />
+              )}
+            </Suspense>
           ) : id === "defenses" ? (
             <Suspense fallback={<p>Loading defenses…</p>}>
               <DefenseEditor draft={draft} save={save} />
@@ -446,6 +460,16 @@ export default function HeroEditor() {
                           <Suspense>
                             <TalentReview draft={draft} id={id} />
                           </Suspense>
+                        ) : id === "styles" ? (
+                          [
+                            ...trainingPlan(draft).styles.map((s) => s.name),
+                            ...trainingPlan(draft).techniques.map((t) =>
+                              displayName(t.contentId),
+                            ),
+                            draft.notes.styles,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "None learned"
                         ) : id === "class" && draft.classChoice ? (
                           [
                             ...draft.sources
@@ -468,9 +492,9 @@ export default function HeroEditor() {
             </>
           ) : (
             <>
-              {(id === "styles" || id === "magic") && (
+              {id === "magic" && (
                 <Suspense>
-                  <TalentBenefits draft={draft} section={id} />
+                  <MagicBenefits draft={draft} />
                 </Suspense>
               )}
               <Notes draft={draft} save={save} id={id} title={section.title} />
@@ -593,6 +617,7 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   const references = draft.sheet ?? draft.equipment;
   const missing = [
     ...(references ? use(checkReferences(references)) : []),
+    ...(draft.techniques ? use(checkReferences(draft.techniques)) : []),
     ...(draft.ancestry ? use(checkAncestry(draft.ancestry)).missing : []),
   ];
   if (!missing.length) return null;
@@ -660,6 +685,12 @@ function Navigation({
   const status = sections.map(({ id }, i) => {
     const level = locks[i];
     if (level && draft.level < level) return "Level " + level;
+    if (id === "styles") {
+      const plan = trainingPlan(draft, summary?.details);
+      if (plan.outstanding.length)
+        return plan.outstanding.length + " remaining";
+      if (plan.styles.length || plan.techniques.length) return "Complete";
+    }
     if ((id === "talents" || id === "themes") && summary) {
       const slots = summary.slots.filter(
         (s) => s.kind !== (id === "themes" ? "Class" : "Theme"),
@@ -767,13 +798,7 @@ function TalentReview({
   );
 }
 
-function TalentBenefits({
-  draft,
-  section,
-}: {
-  draft: HeroDraft;
-  section: "styles" | "magic";
-}) {
+function MagicBenefits({ draft }: { draft: HeroDraft }) {
   const summary = useTalentSummary(draft);
   const d = summary?.details;
   const labels = new Map(
@@ -781,16 +806,11 @@ function TalentBenefits({
       ({ key, talent }) => [key, talentName(talent)],
     ),
   );
-  const kinds = {
-    styles: ["Fighting style or technique", "Fighting style"],
-    magic: ["Battle spell", "Tradition", "Spell or tradition"],
-  };
+  const kinds = ["Battle spell", "Tradition", "Spell or tradition"];
   const offers = summary
     ? summary
         .opportunities()
-        .filter(
-          (o) => labels.has(o.sourceId) && kinds[section].includes(o.kind),
-        )
+        .filter((o) => labels.has(o.sourceId) && kinds.includes(o.kind))
     : [];
   return (
     <>
@@ -799,10 +819,39 @@ function TalentBenefits({
           {labels.get(o.sourceId)} · {o.kind} × {o.count} {o.requirement}
         </p>
       ))}
-      {section === "magic" &&
-        d?.talentTraditions.map(({ id }) => (
-          <p key={id}>Granted tradition · {displayName(id)}</p>
-        ))}
+      {d?.talentTraditions.map(({ id }) => (
+        <p key={id}>Granted tradition · {displayName(id)}</p>
+      ))}
     </>
+  );
+}
+
+function TrainingSection({
+  draft,
+  save,
+  review,
+}: {
+  draft: HeroDraft;
+  save: (draft: HeroDraft) => void;
+  review: (change: PendingChange) => void;
+}) {
+  const summary = useTalentSummary(draft);
+  return (
+    <TrainingEditor
+      key={draft.id}
+      draft={draft}
+      details={summary?.details}
+      change={({ updated, lost }, afterRemoval) =>
+        review({
+          title: "Remove Training?",
+          lost,
+          affected: [],
+          commit: () => {
+            save(updated);
+            afterRemoval?.();
+          },
+        })
+      }
+    />
   );
 }

@@ -6,7 +6,9 @@ import type {
   CharacterConfig,
   FeatureSource,
   GameplayState,
+  LearnedAbility,
 } from "./model";
+import { validTraining } from "./validateSheet";
 import { validEquipment, validSheet, validState } from "./validateSheet";
 
 export const noteSections = [
@@ -38,6 +40,7 @@ export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
   sheet?: SheetData;
   equipment?: CharacterConfig["equipment"];
   // Before class selection, the draft holds the sheet's ordinary selections.
+  techniques?: LearnedAbility[];
   experiences?: string[];
   trainedExperiences?: string[];
   gmExperiences?: string[];
@@ -175,6 +178,10 @@ function validSources(value: unknown): value is FeatureSource[] {
     if (
       !record(source) ||
       !identifier(source.id) ||
+      (source.trainingSlot !== undefined &&
+        (source.kind !== "Fighting Style" ||
+          !identifier(source.trainingSlot) ||
+          !identifier(source.contentId))) ||
       ids.has(source.id) ||
       !sourceKinds.some((kind) => kind === source.kind) ||
       (source.name !== undefined && typeof source.name !== "string") ||
@@ -263,6 +270,8 @@ function isDraft(value: unknown): value is HeroDraft {
     (value.classChoice !== undefined &&
       (!validClass(value.classChoice) || value.sheet === undefined)) ||
     !validSources(value.sources) ||
+    (value.techniques !== undefined && value.sheet !== undefined) ||
+    !validTraining(value.sources, value.techniques, value.sheet) ||
     !validState(value.state) ||
     (value.sheet !== undefined && !validSheet(value.sheet, value.sources))
   ) {

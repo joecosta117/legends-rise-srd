@@ -1,3 +1,4 @@
+import type { FightingStyle } from "../content/styles/types";
 import { isValidElement } from "react";
 import { GrantContext } from "../components/ClassHeader/grantContext";
 import { loadItemAbility, type ItemAbilityId } from "./equipment";
@@ -84,35 +85,71 @@ export async function loadAncestry(id: string): Promise<Ancestry> {
   return loader.owner();
 }
 
+function styleLoader<T extends FightingStyle>(load: () => Promise<T>) {
+  let pending: Promise<T> | undefined;
+  const style = () => (pending ??= load());
+  return Object.assign(
+    async (): Promise<T["techniques"]> => (await style()).techniques,
+    { style },
+  );
+}
+
+export function loadStyle(id: string): Promise<FightingStyle> | undefined {
+  const loader = Object.entries(sources).find(
+    ([key]) => key === id.replace(/^style\./, "technique."),
+  )?.[1];
+  if (loader && "style" in loader) return loader.style();
+}
+
+export function loadStyles() {
+  return Promise.all(
+    Object.values(sources).flatMap((loader) =>
+      "style" in loader ? [loader.style()] : [],
+    ),
+  );
+}
+
 // Keep each source behind its own import. A character's selections determine
 // which modules load, independent of the tabs or groups showing the powers.
 const sources = {
   combat: async () => Object.values(await import("../content/combat/basic")),
   death: async () => Object.values(await import("../content/combat/death")),
-  "technique.archery": async () =>
-    (await import("../content/styles/archery")).archery.techniques,
-  "technique.bastion": async () =>
-    (await import("../content/styles/bastion")).bastion.techniques,
-  "technique.brawling": async () =>
-    (await import("../content/styles/brawling")).brawling.techniques,
-  "technique.dueling": async () =>
-    (await import("../content/styles/dueling")).dueling.techniques,
-  "technique.dirty": async () =>
-    (await import("../content/styles/dirty")).dirty.techniques,
-  "technique.great-weapon": async () =>
-    (await import("../content/styles/great-weapon")).greatWeapon.techniques,
-  "technique.lurking": async () =>
-    (await import("../content/styles/lurking")).lurking.techniques,
-  "technique.medic": async () =>
-    (await import("../content/styles/medic")).medic.techniques,
-  "technique.protective": async () =>
-    (await import("../content/styles/protective")).protective.techniques,
-  "technique.skirmish": async () =>
-    (await import("../content/styles/skirmish")).skirmish.techniques,
-  "technique.throwing": async () =>
-    (await import("../content/styles/throwing")).throwing.techniques,
-  "technique.two-weapons": async () =>
-    (await import("../content/styles/two-weapons")).twoWeapons.techniques,
+  "technique.archery": styleLoader(
+    async () => (await import("../content/styles/archery")).archery,
+  ),
+  "technique.bastion": styleLoader(
+    async () => (await import("../content/styles/bastion")).bastion,
+  ),
+  "technique.brawling": styleLoader(
+    async () => (await import("../content/styles/brawling")).brawling,
+  ),
+  "technique.dueling": styleLoader(
+    async () => (await import("../content/styles/dueling")).dueling,
+  ),
+  "technique.dirty": styleLoader(
+    async () => (await import("../content/styles/dirty")).dirty,
+  ),
+  "technique.great-weapon": styleLoader(
+    async () => (await import("../content/styles/great-weapon")).greatWeapon,
+  ),
+  "technique.lurking": styleLoader(
+    async () => (await import("../content/styles/lurking")).lurking,
+  ),
+  "technique.medic": styleLoader(
+    async () => (await import("../content/styles/medic")).medic,
+  ),
+  "technique.protective": styleLoader(
+    async () => (await import("../content/styles/protective")).protective,
+  ),
+  "technique.skirmish": styleLoader(
+    async () => (await import("../content/styles/skirmish")).skirmish,
+  ),
+  "technique.throwing": styleLoader(
+    async () => (await import("../content/styles/throwing")).throwing,
+  ),
+  "technique.two-weapons": styleLoader(
+    async () => (await import("../content/styles/two-weapons")).twoWeapons,
+  ),
   "theme.arcane": async () =>
     (await import("../content/themes/arcane")).arcane.talents,
   "theme.cunning": async () =>

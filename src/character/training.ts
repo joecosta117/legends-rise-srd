@@ -1,0 +1,258 @@
+import type { classDetails, Opportunity } from "./classes";
+import type { HeroDraft } from "./drafts";
+import type { FeatureSource, LearnedAbility } from "./model";
+import type { OfficialAbilityId } from "./abilities";
+import { displayName } from "../content/classStats";
+import { gmLabel, talentName } from "./talents";
+
+type Details = ReturnType<typeof classDetails>;
+type Slot = Opportunity & {
+  id: string;
+  label: string;
+  kind: "Fighting style" | "Technique" | "Fighting style or technique";
+  parentId?: string;
+  downtime?: boolean;
+};
+export function trainingPlan(
+  draft: Pick<HeroDraft, "sources" | "techniques"> & {
+    sheet?: { abilities: LearnedAbility[] };
+  },
+  details?: Details,
+) {
+  const styles = draft.sources.filter(
+    (s): s is FeatureSource & { contentId: string } =>
+      s.kind === "Fighting Style" && !!s.contentId?.startsWith("style."),
+  );
+  const techniques = (draft.sheet?.abilities ?? draft.techniques ?? []).filter(
+    (a): a is LearnedAbility & { contentId: OfficialAbilityId } =>
+      "contentId" in a && a.contentId.startsWith("technique."),
+  );
+  const slots: Slot[] = [];
+  const used = new Set([...styles, ...techniques].map((s) => s.trainingSlot));
+  const parent = (id?: string) => draft.sources.find((s) => s.id === id);
+  for (const { sourceId, item, name, grant } of [
+    ...(details?.features ?? []).map((item) => ({
+      sourceId: item.id,
+      item,
+      name: "card" in item ? item.card.name : item.name,
+      grant: draft.sources.find(
+        (s) =>
+          s.kind ===
+          (details?.sub?.features.includes(item) ? "Subclass" : "Class"),
+      ),
+    })),
+    ...(details?.acquired ?? []).map(({ key, talent, entry }) => ({
+      sourceId: key,
+      item: talent,
+      name: talentName(talent),
+      grant: parent(entry.sourceId),
+    })),
+  ]) {
+    if (!item.training) continue;
+    const label = [grant?.name, name].filter(Boolean).join(" · ");
+    const { choose, from } = item.training;
+    const kind =
+      from.length > 1
+        ? "Fighting style or technique"
+        : from.includes("style")
+          ? "Fighting style"
+          : "Technique";
+    for (let i = 0; i < choose; i++) {
+      const id = sourceId + ":" + i;
+      slots.push({ id, sourceId, parentId: grant?.id, label, kind, count: 1 });
+      // Existing sheets such as Vesper identify the class through the parent.
+      if (
+        kind === "Fighting style" &&
+        i === 0 &&
+        styles.some(
+          (s) =>
+            !s.trainingSlot &&
+            grant?.kind === "Class" &&
+            s.sourceId === grant.id,
+        )
+      )
+        used.add(id);
+    }
+  }
+  for (const { key, talent, entry } of details?.themeAcquired ?? []) {
+    if (talent.downtimeTraining === "Fighting style")
+      slots.push({
+        id: "train:" + key,
+        sourceId: key,
+        label: talent.name + " · Train",
+        parentId: entry.sourceId,
+        kind: "Fighting style",
+        count: 1,
+        downtime: true,
+        requirement: "Only when training during downtime",
+      });
+  }
+  function labelFor(entry: FeatureSource | LearnedAbility) {
+    if (entry.trainingSlot?.startsWith("style:"))
+      return (
+        "Included with " + slots.find((s) => s.id === entry.trainingSlot)?.label
+      );
+    if (entry.trainingSlot === "gm") return gmLabel;
+    if (entry.trainingSlot === "train") return "Downtime · Train";
+    return (
+      slots.find((s) => s.id === entry.trainingSlot)?.label ??
+      parent(entry.sourceId)?.name ??
+      "Saved selection"
+    );
+  }
+  for (const style of styles) {
+    const id = "style:" + style.id;
+    const label = style.name ?? displayName(style.contentId);
+    slots.push({
+      id,
+      sourceId: style.id,
+      kind: "Technique",
+      label,
+      count: 1,
+      eligible: [style.contentId],
+    });
+    if (
+      techniques.some(
+        (t) =>
+          !t.trainingSlot &&
+          t.sourceId === style.id &&
+          t.contentId.startsWith("technique." + style.contentId.slice(6) + "."),
+      )
+    )
+      used.add(id);
+  }
+  const remaining = slots
+    .filter((s) => s.downtime || !used.has(s.id))
+    .sort((a, b) => priority(a) - priority(b));
+  const outstanding = remaining.filter((s) => !s.downtime);
+  function offer(styleId: string, technique: boolean) {
+    if (technique && !styles.some((s) => s.contentId === styleId)) return;
+    return outstanding.find(
+      (s) =>
+        (technique ? s.kind !== "Fighting style" : s.kind !== "Technique") &&
+        (!s.eligible || s.eligible.includes(styleId)),
+    );
+  }
+  return { styles, techniques, slots, remaining, outstanding, labelFor, offer };
+}
+function priority(slot: Slot) {
+  return slot.eligible
+    ? 0
+    : slot.kind === "Fighting style or technique"
+      ? 2
+      : 1;
+}
+type TrainingPlan = ReturnType<typeof trainingPlan>;
+const gmSource = "gm:techniques";
+
+function saveTraining(
+  draft: HeroDraft,
+  sources: FeatureSource[],
+  abilities: LearnedAbility[],
+): HeroDraft {
+  return draft.sheet
+    ? { ...draft, sources, sheet: { ...draft.sheet, abilities } }
+    : { ...draft, sources, techniques: abilities };
+}
+
+export function learnTraining(
+  draft: HeroDraft,
+  plan: TrainingPlan,
+  style: { id: string; name: string },
+  technique?: OfficialAbilityId,
+  mode: "selection" | "gm" | "train" = "selection",
+) {
+  const known = plan.styles.find((s) => s.contentId === style.id);
+  const slot =
+    mode === "gm"
+      ? "gm"
+      : mode === "train"
+        ? technique
+          ? "train"
+          : plan.slots.find((s) => s.downtime)?.id
+        : plan.offer(style.id, !!technique)?.id;
+  if (
+    !slot ||
+    (technique
+      ? !technique.startsWith("technique." + style.id.slice(6) + ".") ||
+        plan.techniques.some((t) => t.contentId === technique)
+      : known)
+  )
+    throw new Error("Unavailable training");
+  const sources = [...draft.sources];
+  const abilities = [...(draft.sheet?.abilities ?? draft.techniques ?? [])];
+  const id = crypto.randomUUID();
+  if (!technique)
+    sources.push({
+      kind: "Fighting Style",
+      id,
+      contentId: style.id,
+      name: style.name,
+      sourceId: plan.slots.find((s) => s.id === slot)?.parentId,
+      trainingSlot: slot,
+    });
+  else {
+    if (mode === "gm" && !sources.some((s) => s.id === gmSource))
+      sources.push({ id: gmSource, kind: "Custom", name: gmLabel });
+    const sourceId = mode === "gm" ? gmSource : known?.id;
+    if (!sourceId) throw new Error("Unknown fighting style");
+    abilities.push({
+      id,
+      sourceId,
+      contentId: technique,
+      trainingSlot: slot,
+    });
+  }
+  return saveTraining(draft, sources, abilities);
+}
+
+// Recheck the original source only. A spare flexible pick never silently
+// replaces a lost class, talent, or style grant.
+export function reconcileTraining(
+  draft: HeroDraft,
+  details?: Details,
+  remove?: string,
+) {
+  const plan = trainingPlan(draft, details);
+  const invalid = (entry: FeatureSource | LearnedAbility) =>
+    entry.id === remove ||
+    (entry.trainingSlot &&
+      !["gm", "train"].includes(entry.trainingSlot) &&
+      !plan.slots.some((s) => s.id === entry.trainingSlot));
+  const styles = plan.styles.filter(invalid);
+  const techniques = plan.techniques.filter(
+    (t) => invalid(t) || styles.some((s) => s.id === t.sourceId),
+  );
+  const lost = [
+    ...styles.map((s) => s.name ?? displayName(s.contentId)),
+    ...techniques.map(
+      (t) =>
+        displayName(t.contentId) +
+        (draft.state.expended.includes(t.id) ? " · Expended" : ""),
+    ),
+  ];
+  if (!lost.length) return { updated: draft, lost };
+  const abilities = (draft.sheet?.abilities ?? draft.techniques ?? []).filter(
+    (a) => !techniques.some((t) => t.id === a.id),
+  );
+  const sources = draft.sources.flatMap((s): FeatureSource[] => {
+    if (!styles.some((style) => style.id === s.id) && s.id !== gmSource)
+      return [s];
+    if (
+      abilities.some((a) => a.sourceId === s.id) ||
+      draft.sources.some((child) => child.sourceId === s.id)
+    )
+      return s.id === gmSource
+        ? [s]
+        : [{ id: s.id, kind: "Custom", name: s.name + " (previous source)" }];
+    return [];
+  });
+  const updated = saveTraining(draft, sources, abilities);
+  updated.state = {
+    ...draft.state,
+    expended: draft.state.expended.filter(
+      (id) => !techniques.some((t) => t.id === id),
+    ),
+  };
+  return { updated, lost };
+}

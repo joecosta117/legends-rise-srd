@@ -1,3 +1,4 @@
+import { trainingPlan, reconcileTraining } from "./training";
 import {
   themeSelections,
   selectionSlots,
@@ -322,7 +323,8 @@ export function featureOptions(
   };
 }
 
-type Opportunity = {
+export type Opportunity = {
+  label?: string;
   sourceId: string;
   kind:
     | "Fighting style or technique"
@@ -384,12 +386,6 @@ export function opportunities(d: Details, draft: HeroDraft) {
       });
   }
   for (const { key: sourceId, talent: t } of d.acquired) {
-    if (t.training)
-      result.push({
-        sourceId,
-        kind: "Fighting style or technique",
-        count: t.training.choose,
-      });
     if (t.learnUpgrades)
       result.push({ sourceId, kind: "Upgrade", count: t.learnUpgrades });
     if (t.knownTraditionSpells || t.spellFromAnyTradition)
@@ -416,8 +412,9 @@ export function opportunities(d: Details, draft: HeroDraft) {
         requirement: "Choose your origin first",
       });
   }
+  result.push(...trainingPlan(draft, d).remaining);
   for (const { key: sourceId, talent } of d.themeAcquired)
-    if (talent.downtimeTraining)
+    if (talent.downtimeTraining === "Tradition")
       result.push({
         sourceId,
         kind: talent.downtimeTraining,
@@ -426,17 +423,6 @@ export function opportunities(d: Details, draft: HeroDraft) {
       });
   for (const f of d.features) {
     const sourceId = f.id;
-    if (f.training) {
-      result.push(
-        { sourceId, kind: "Fighting style", count: f.training.choose },
-        {
-          sourceId,
-          kind: "Technique",
-          count: f.training.choose,
-          requirement: "From the chosen style",
-        },
-      );
-    }
     if (f.upgradesLearned)
       result.push({
         sourceId,
@@ -857,7 +843,11 @@ export function applyClass(
       return [{ ...s, sourceId: aliases.get(s.sourceId) }];
     if (!priorIds.has(s.id)) return [s];
     const dependents = draft.sources.filter(
-      (child) => child.sourceId === s.id && !priorIds.has(child.id),
+      // Managed styles are reconciled with their techniques below.
+      (child) =>
+        child.sourceId === s.id &&
+        !child.trainingSlot &&
+        !priorIds.has(child.id),
     );
     const remaining = kept.filter((a) => a.sourceId === s.id);
     if (!dependents.length && !remaining.length) return [];
@@ -917,6 +907,7 @@ export function applyClass(
         ...a,
         sourceId: aliases.get(a.sourceId) ?? a.sourceId,
       })),
+      ...(draft.techniques ?? []),
       ...next.abilities,
     ],
     attacks: base?.attacks ?? [],
@@ -944,6 +935,7 @@ export function applyClass(
   });
   const updated: HeroDraft = {
     ...draft,
+    techniques: undefined,
     equipment: undefined,
     experiences: undefined,
     level,
@@ -952,5 +944,10 @@ export function applyClass(
     state,
     sources: [...sources, ...next.sources],
   };
-  return { updated, lost, affected };
+  const training = reconcileTraining(updated, d);
+  return {
+    updated: training.updated,
+    lost: [...lost, ...training.lost],
+    affected,
+  };
 }

@@ -129,3 +129,16 @@
     }
   }
 }
+
+.hero-editor .training-editor {
+  section > h3:first-child {
+    margin: 18px 0 8px;
+  }
+  .training-filter {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .talent-grant > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+}

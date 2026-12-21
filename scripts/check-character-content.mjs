@@ -1,3 +1,4 @@
+import { checkTrainingEditor } from "./check-training-editor.mjs";
 import { checkThemeEditor } from "./check-theme-editor.mjs";
 import { checkTalentEditor } from "./check-talent-editor.mjs";
 import { checkDefenses } from "./check-defenses.mjs";
@@ -39,6 +40,7 @@ try {
   await checkAncestryEditor(server, ancestries);
   await checkTalentEditor(server, ancestries);
   await checkThemeEditor(server, ancestries);
+  await checkTrainingEditor(server, ancestries);
   await published("ancestries", ancestries);
   await published("themes", themes);
   const ids = new Set();

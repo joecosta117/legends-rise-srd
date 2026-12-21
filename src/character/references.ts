@@ -4,7 +4,7 @@ import type { AncestryChoices } from "./model";
 import type { SheetData } from "./drafts";
 
 // Check only the selected owners. Never remove an unavailable ID from a backup.
-type References = SheetData | SheetData["equipment"];
+type References = SheetData | SheetData["equipment"] | SheetData["abilities"];
 const checks = new WeakMap<References, Promise<string[]>>();
 export function checkReferences(sheet: References) {
   let pending = checks.get(sheet);
@@ -19,9 +19,16 @@ export function checkReferences(sheet: References) {
 
 async function unresolved(sheet: References) {
   const { loadAbilities } = await import("./abilities");
-  const { weapons, armor, items } =
-    "equipment" in sheet ? sheet.equipment : sheet;
-  const abilities = "abilities" in sheet ? sheet.abilities : [];
+  const { weapons, armor, items } = Array.isArray(sheet)
+    ? { weapons: [], armor: [], items: [] }
+    : "equipment" in sheet
+      ? sheet.equipment
+      : sheet;
+  const abilities = Array.isArray(sheet)
+    ? sheet
+    : "abilities" in sheet
+      ? sheet.abilities
+      : [];
   // Prime the same selection cache that Combat and Hero read. Only isolate
   // individual failures if the whole selection could not resolve.
   const missingAbilities = loadAbilities(abilities).then(

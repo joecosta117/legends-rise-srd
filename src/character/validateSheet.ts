@@ -232,3 +232,58 @@ export function validEquipment(
 
   return true;
 }
+
+// A style and a directly learned technique can spend the same kind of slot.
+export function validTraining(
+  sources: FeatureSource[],
+  pending: unknown,
+  sheet: unknown,
+) {
+  const abilities = record(sheet)
+    ? sheet.abilities
+    : pending === undefined
+      ? []
+      : pending;
+  if (!entries(abilities)) return false;
+  const styles = sources.filter((s) => s.trainingSlot !== undefined);
+  if (
+    styles.some(
+      (s) =>
+        !s.contentId?.startsWith("style.") ||
+        s.trainingSlot === "train" ||
+        s.trainingSlot?.startsWith("style:"),
+    ) ||
+    new Set(styles.map((s) => s.contentId)).size !== styles.length
+  )
+    return false;
+  const used = new Set<string>();
+  for (const entry of [...sources, ...abilities]) {
+    const slot = entry.trainingSlot;
+    if (slot === undefined) continue;
+    if (typeof slot !== "string" || !slot.trim()) return false;
+    if (slot === "gm" || slot === "train" || slot.startsWith("train:"))
+      continue;
+    if (used.has(slot)) return false;
+    used.add(slot);
+  }
+  return abilities.every((a) => {
+    if (a.trainingSlot === undefined) return pending === undefined;
+    if (
+      a.talentChoice !== undefined ||
+      a.custom !== undefined ||
+      a.talentSlot !== undefined ||
+      typeof a.contentId !== "string" ||
+      !a.contentId.startsWith("technique.")
+    )
+      return false;
+    const source = sources.find((s) => s.id === a.sourceId);
+    if (a.trainingSlot === "gm") return source?.id === "gm:techniques";
+    return (
+      source?.kind === "Fighting Style" &&
+      source.contentId?.startsWith("style.") &&
+      a.contentId.startsWith("technique." + source.contentId.slice(6) + ".") &&
+      (!String(a.trainingSlot).startsWith("style:") ||
+        a.trainingSlot === "style:" + source.id)
+    );
+  });
+}

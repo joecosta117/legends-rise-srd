@@ -217,6 +217,7 @@ function CharacterTabs({
   const showHero =
     hero ||
     partial?.abilities.length ||
+    partial?.sources.some((s) => s.kind === "Fighting Style") ||
     summary ||
     experiences.length ||
     (partial && allItems(partial.equipment).some((item) => item.active));
@@ -378,14 +379,17 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
 
 async function prepare(draft: HeroDraft) {
   const gear = inventory(draft);
-  const [ancestry, unresolved, active, defense] = await Promise.all([
-    draft.ancestry && checkAncestry(draft.ancestry),
-    checkReferences(draft.sheet ?? gear),
-    activeRelics(gear),
-    defenses(draft),
-  ]);
+  const [ancestry, unresolved, active, defense, techniques] = await Promise.all(
+    [
+      draft.ancestry && checkAncestry(draft.ancestry),
+      checkReferences(draft.sheet ?? gear),
+      activeRelics(gear),
+      defenses(draft),
+      draft.techniques ? checkReferences(draft.techniques) : [],
+    ],
+  );
   const d = ancestry?.details;
-  const missing = [...unresolved, ...(ancestry?.missing ?? [])];
+  const missing = [...unresolved, ...techniques, ...(ancestry?.missing ?? [])];
   const base = sheetConfig(draft, defense.calculated);
   const equipped =
     base && !missing.length ? applyRelics(base, active, draft.overrides) : base;
@@ -396,10 +400,18 @@ async function prepare(draft: HeroDraft) {
   const tier = tierForLevel(draft.level);
   const partial: PowerConfig | undefined =
     !base &&
-    (d || gear.weapons.length || gear.armor.some(isShield) || active.length)
+    (d ||
+      draft.sources.some((s) => s.kind === "Fighting Style") ||
+      draft.techniques?.length ||
+      gear.weapons.length ||
+      gear.armor.some(isShield) ||
+      active.length)
       ? {
           sources: draft.sources,
-          abilities: relicPowers(gear, active, d?.abilities ?? []),
+          abilities: relicPowers(gear, active, [
+            ...(d?.abilities ?? []),
+            ...(draft.techniques ?? []),
+          ]),
           equipment: gear,
           attacks: [],
           progression: {

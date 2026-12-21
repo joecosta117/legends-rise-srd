@@ -449,7 +449,10 @@ export default function ClassEditor({ draft, select, save }: Props) {
                     <b>
                       {o.kind} × {o.count}
                     </b>{" "}
-                    · {labels.get(o.sourceId) ?? displayName(o.sourceId)}
+                    ·{" "}
+                    {o.label ??
+                      labels.get(o.sourceId) ??
+                      displayName(o.sourceId)}
                     {o.spellTraditions && (
                       <span>
                         Battle spell ·{" "}

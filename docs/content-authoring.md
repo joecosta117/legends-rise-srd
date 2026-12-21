@@ -162,6 +162,12 @@ applies. See [Class Talents](hero-editor.md#choosing-class-talents).
   `hpPerProficiency: 1` and `extraRecoveries: 1` for additive bonuses.
   Seeker's Total Harmony lists both `defenses`. Legendary Relic User uses
   `alignmentByProficiency: true` for its replacement limit.
+- A feature granting one fighting style uses `training: { choose: 1, from: ["style"] }`.
+  Every acquired style automatically supplies one technique selection from
+  that style. Never add a second pick for the included technique. Use
+  `from: ["technique"]` for a separate technique from a known style.
+  Fixed style grants should create a Fighting Style source with the official
+  style ID and its local grantor. Suggestions in the book remain optional.
 - Expanded Training uses `training: { choose: 1, from: ["style", "technique"] }`
   for one choice across both lists. Use `spellOrTradition` for the class
   magic pool, `knownTraditionSpells` for a count, and `traditionChoice` for
@@ -216,7 +222,7 @@ Copy a complete neighboring module. Keep its named export and `as const satisfie
 | Owner | Publication and lookup checklist |
 | --- | --- |
 | Tradition | Follow Water. Export `waterSpells` from `spells/water.tsx` with the new slug substituted throughout. In `src/pages/BattleSpells/index.tsx` import it and add `id`, `title`, `description` and `tiers: spellTiers(waterSpells)`. Register `spell.water` with the array. Review eligible magic lists. |
-| Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `.techniques`. |
+| Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `styleLoader` returning the whole published style. The picker and sheet share this registry. |
 | Ancestry or theme | Add to the folder's `index.ts`. Both need ID, anchor, name and description. Include ancestry size and traits or theme summary and talents. Load traits or talents. Include nested choices explicitly and review overview prose. |
 | Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Load `.features` plus any named choices. |
 | Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Include extra reference cards explicitly as in Bard and Magesmith. |

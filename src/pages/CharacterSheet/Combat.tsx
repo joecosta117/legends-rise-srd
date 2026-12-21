@@ -1,3 +1,4 @@
+import { trainingPlan } from "../../character/training";
 import { SummonElement } from "../../components/ClassHeader/grantContext";
 import { activeRelics } from "../../character/inventory";
 import {
@@ -17,6 +18,7 @@ import {
   classIds,
   loadClass,
   loadAbilities,
+  loadStyle,
   type SheetAbility,
 } from "../../character/abilities";
 function StrikeCard({
@@ -139,6 +141,10 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       body: <StrikeCard attack={attack} weapon={weapon} />,
     };
   });
+  const training = trainingPlan(
+    { sources: hero.sources, sheet: hero },
+    details,
+  );
   const learned = hero.abilities.map(({ id, sourceId }, index): Power => {
     const definition = definitions[index];
     const pick = picks.find((p) => id === "grant:" + p.feature.id);
@@ -162,7 +168,11 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
             " · Tier " +
             hero.progression.tier +
             " · No mana"
-          : info.detail,
+          : entry.trainingSlot &&
+              !entry.trainingSlot.startsWith("style:") &&
+              entry.trainingSlot !== "gm"
+            ? training.labelFor(entry)
+            : info.detail,
       id,
       sourceId,
       selection: pick?.selected,
@@ -198,6 +208,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       ? [...hero.sources, tradition]
       : hero.sources;
   return {
+    training,
     sources: [
       ...sources,
       ...active
@@ -283,7 +294,7 @@ function ExpandablePower({
 }
 type Props = { hero: CharacterConfig | PowerConfig; encounter: EncounterState };
 export function HeroFeatures({ hero, encounter }: Props) {
-  const { powers, sources } = usePowers(hero);
+  const { powers, sources, training } = usePowers(hero);
   const themes = hero.sources.filter(
     (s, i, all) =>
       s.kind === "Theme" &&
@@ -297,6 +308,8 @@ export function HeroFeatures({ hero, encounter }: Props) {
   return (
     <>
       {sources.map(({ id, kind, name, features = [] }) => {
+        const source = training.styles.find((s) => s.id === id);
+        const style = source && loadStyle(source.contentId);
         const rows = powers.filter((power) => power.sourceId === id);
         const theme = kind === "Theme" && name;
         const labels = features.filter(
@@ -326,6 +339,12 @@ export function HeroFeatures({ hero, encounter }: Props) {
                 {kind}
                 {name && " · " + name}
               </h3>
+            )}
+            {style && source && (
+              <>
+                <div className="featureName">{training.labelFor(source)}</div>
+                <p>{use(style).description}</p>
+              </>
             )}
             {labels.map((feature) => (
               <div className="featureName" key={feature}>

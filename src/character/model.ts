@@ -28,6 +28,7 @@ export const gmTalent = "gm";
 // configurations of the same power. SRD references identify content only.
 export type LearnedAbility = {
   // Optional for older saves and fixed grants. Each ordinary slot funds one instance.
+  trainingSlot?: string;
   talentSlot?: string;
   talentChoice?: string;
   id: string;
@@ -51,6 +52,7 @@ export const sourceKinds = [
 ] as const;
 
 export type FeatureSource = {
+  trainingSlot?: string;
   id: string;
   // Published owner and local granting instance are independent of display names.
   contentId?: string;
