@@ -320,6 +320,10 @@ export function ruleEntries(
           kind,
           description,
           fullName,
+          aliases:
+            path === "/classes" && fragment === "rules/leveling-up"
+              ? ["Character Advancement"]
+              : undefined,
           mechanics: mechanics || undefined,
         },
         "",

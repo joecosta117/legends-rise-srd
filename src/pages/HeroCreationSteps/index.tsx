@@ -11,8 +11,7 @@ import {
   Backpack,
   Shield,
   ChevronsUp,
-  FileSpreadsheet,
-  ExternalLink,
+  UserRound,
   ArrowRight,
   Sparkles,
   Sword,
@@ -62,28 +61,25 @@ function HeroCreationSteps() {
       <div className="hcs-content">
         <h1 id="rules">Hero Creation</h1>
         <p>
-          Who will you bring to the table? Start with a hero sheet and follow
-          these five steps to create your 1st-level adventurer.
+          Who will you bring to the table? Follow these five steps to create your
+          1st-level adventurer, or use the Hero Editor to guide you through
+          character creation and advancement.
         </p>
         <aside className="sheet">
           <div>
             <h2>
-              <FileSpreadsheet aria-hidden />
-              Your Character Sheet
+              <UserRound aria-hidden />
+              Create Your Hero
             </h2>
             <p>
-              Make a copy of the empty hero sheet in your Google Drive, then
-              edit your own copy as you go.
+              Use the Hero Editor to build your character, explore hero options,
+              and automatically generate a playable character sheet. You can save
+              and edit your hero as you advance.
             </p>
           </div>
-          <a
-            className="button button--primary"
-            target="_blank"
-            rel="noopener noreferrer"
-            href="https://docs.google.com/spreadsheets/d/10AUYI0NB5eaLV8NIlhpq8890wbQaZaupdt8BCWV14Uc/edit?usp=sharing"
-          >
-            Open Character Sheet <ExternalLink size={17} aria-hidden />
-          </a>
+          <Link className="button button--primary" to="/hero-editor">
+            Open Hero Editor <ArrowRight size={17} aria-hidden />
+          </Link>
         </aside>
         <nav aria-label="Hero creation steps">
           <Link to="#rules/step-1-choose-an-ancestry">
