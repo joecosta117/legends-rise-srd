@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10C-1
+# Hero Editor through Phase 10C-2
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -6,7 +6,8 @@ The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
 Review links back to each section.
 
-Name, level, ancestry, class, subclass and experiences are editable. Unfinished sections have temporary
+Name, level, ancestry, class, subclass, experiences and equipment are editable.
+Unfinished sections have temporary
 planning fields. Replace these as each workflow arrives. Preserve prior
 entries for reference. Phase 10A Talents text remains under Class Talents
 (`notes.talents`). Themes and Theme Talents uses `notes.themes`. If an old
@@ -225,10 +226,87 @@ instances from the sheet and ancestry and the same tier thresholds as
 class progression. No current published feature grants a fixed extra pick.
 Human’s conditional proficiency benefit does not grant an experience.
 
+## Managing equipment
+
+**Equipment** and the sheet’s **Gear** tab use the same [inventory
+editor](../src/components/Inventory/index.tsx). The editor also displays
+the class’s published starting entitlement and suggestions. Use them once
+at creation. Class changes and advancement never supply or remove gear.
+
+- Choose **Add** in a category, configure the item and select **Add to
+  Inventory**. The pencil opens the same form for edits. **Save Changes**
+  keeps the item ID. Cancel discards the form. The trash button asks for
+  confirmation and identifies linked powers or an Arcane Weapon selection.
+- Give each weapon a name, type and group. The picker suggests groups
+  based on the examples in Weapons. Every group remains available.
+  Check unusual combinations with your GM. Mark a weapon used as an
+  implement or add a separate named Magic Implement. Handle the 10-minute
+  preparation and wielding requirements during play.
+- Combat lists each carried weapon and shield by name with **Strike** as
+  the secondary label. Expand it for the published ability. Type supplies
+  range, hands and base damage. The group supplies the critical effect.
+  Training affects the attack roll. Handle distance penalties, hand use,
+  weapon changes and conditional effects at the table.
+- Choose the armor type first. Leave the name blank to use the type’s name,
+  such as Heavy Armor or Shield. Clear a custom name to restore the default.
+  Equip armor and a shield independently. Untrained items can be carried
+  and equipped. **Equipped bonuses** shows trained contributions separately.
+  Legacy scores can already include armor. Defer combining these values
+  with base defenses until Phase 10C-3.
+- Choose a relic category and a relic to preview its published rules. Add
+  a weapon profile or base armor where applicable. Expand **Relic Properties**
+  to review the rules later. **Align** applies the relic’s benefits and
+  **Unalign** removes them while retaining the item. Equipping armor or a
+  shield is independent of alignment.
+  The player tracks the 10 minutes, any wear or wield requirements and
+  conditional effects. Enter attuned damage types and use Notes for
+  variable choices such as a wand’s infused spell.
+- The alignment limit follows tier and applicable Magesmith benefits.
+  Free a slot to align another relic. Reducing the limit keeps
+  existing selections for review. Unaligning does not refresh spent uses.
+- Gold accepts fractional amounts. Gold and Miscellaneous Gear save on
+  edit. Record potions, supplies and other possessions as text. Imported
+  structured items remain intact under Other Items. There is no automatic
+  purchase, sale or quantity adjustment.
+
+### Equipment records and authoring
+
+Version 1 drafts may store `equipment` before class selection. The first
+class selection transfers it to `sheet.equipment`. Existing inventory,
+custom descriptions, attacks, quantities, previous planning notes and
+gameplay counters remain separate from generated display values.
+
+[Strike resolution](../src/character/equipment.ts) fills missing outcomes
+from the published type and group. Existing linked attacks keep their IDs
+and explicit overrides. A weapon without an attack gets a derived Strike
+keyed to its local ID. This includes Vesper’s bow. Removing a weapon
+removes its linked attacks. Renaming the Swordmage’s Arcane Weapon keeps
+the selection. Removing it reopens the choice.
+
+The saved `item.active` flag means **Aligned**. There is no separate general
+activation step. Armor and shield equipment uses `equippedIds`. Older sheets
+saved checked alignment boxes as numbered entries in `state.aligned` without
+item IDs. Each checked box reserves one slot so opening the save preserves
+the player’s count. A number alone cannot identify a relic or grant powers.
+When recording that relic, choose **Release Legacy Slot** for the corresponding
+number, then **Align** on the item. Only saves with checked boxes need this
+compatibility behavior. New alignments use the item directly.
+
+Follow the [equipment authoring guide](content-authoring.md#equipment-benefits)
+when editing the [equipment definitions](../src/content/equipment).
+Armor uses numeric Guard or Spirit and the shield’s Strike damage alongside
+the printed text. Relics use `ability` for a nested card, `grants` for
+existing spell IDs and `benefit` for direct adjustments. Keep the full
+rules for conditional benefits in the body. [Inventory resolution](../src/character/inventory.ts)
+uses each aligned item’s ID as its source. The sheet derives powers, passive
+rules, maximums, movement, vision, resistances and other fixed bonuses
+without overwriting base values or current counters. Explicit overrides
+take precedence.
+
 ## Confirming a change
 
 The editor uses a shared [confirmation dialog](../src/components/ConfirmationDialog/index.tsx)
-for ancestry, class, subclass, experience removal and unsaved draft changes. Replacing automatic
+for ancestry, class, subclass, experience and equipment removal, and unsaved draft changes. Replacing automatic
 grants or directly editing a choice normally saves immediately. When a change
 would remove another selection, such as a Beastkin characteristic or a mech
 suit, the dialog lists the affected values. It also identifies lost expended
@@ -250,8 +328,9 @@ under a fresh hero ID, preserving local source IDs. Backups include personal
 notes, so review them before sharing.
 
 Open Sheet takes you to `/character-sheet?hero=<id>`. Edit Hero returns to
-the same saved record. A blank draft offers Gear and Notes, including free-form Miscellaneous
-Gear. Choosing ancestry adds Combat and Hero for its grants. Full characters retain
+the same saved record. A blank draft offers Gear and Notes. Weapons unlock
+Combat before class selection. Experiences unlock Hero. Choosing ancestry
+adds Combat and Hero for its grants. Full characters retain
 Combat, Hero, structured equipment and the dashboard. Opening
 `/character-sheet` starts with Vesper. Save Hero or the first edit creates a
 local copy that this route reopens. The bundled fixture stays unchanged.
@@ -313,7 +392,11 @@ Phase 10C-1 keeps that index byte-for-byte identical. The
 simulated feature grants, training, GM exceptions, incomplete drafts,
 storage, JSON validation and preservation during class and level changes.
 
-Stop for visual and functional approval before Equipment or Defenses.
+Phase 10C-2 preserves the same search digest. [Equipment regressions](../scripts/check-equipment-editor.mjs)
+cover weapon pairings, Strike profiles, armor stacking, training, alignment,
+relic grants, legacy items, class changes, custom overrides and JSON round trips.
+
+Stop for visual and functional approval before Phase 10C-3, Defenses.
 
 ## Adding choices in later phases
 
@@ -326,9 +409,8 @@ Stop for visual and functional approval before Equipment or Defenses.
   traditions the same way. Keep repeated instances distinct. Resolve owner IDs through shared
   content when selections become interactive.
 - Read published definitions lazily. Derive fixed themes, training, resources,
-  features and applicable starting equipment from class and progression.
-  Keep generated defaults separate from player choices. Reconcile generated
-  item instances by stable identity so edits don't duplicate gear. Some core
+  and features from class and progression. Keep starting equipment as
+  guidance and player-owned items separate from generated defaults. Some core
   rules remain JSX and will need structured fields or player confirmation.
 - Collect learning opportunities from ancestry, class, subclass, talents,
   archetypes and GM-approved custom sources. Use level, benefits and these
@@ -341,3 +423,24 @@ Stop for visual and functional approval before Equipment or Defenses.
   Keep learned instance IDs, owned item IDs and source links intact. Replace
   edited arrays and objects for the sheet caches. Preserve GameplayState
   separately when rebuilding, including current HP, mana and expended uses.
+
+### Phase 10G — Custom relics and character-owned abilities (deferred)
+
+Extend the existing character-owned content model. Keep custom relics and
+abilities on the hero without introducing a separate homebrew content system.
+
+- Let players enter a relic’s name, tier, category and freeform description
+  of its properties and mechanics. Allow them to attach one or more custom
+  ability cards or leave the relic without cards.
+- Require only a name, ability type, frequency and freeform rules text for
+  each ability. Reuse the ability editor for other GM-approved character
+  features. Players should never need to write code, JSX, JSON or formulas.
+  Keep rules text freeform and leave interpretation to the table.
+- Link each granted ability to its source relic’s local ID. Show it in the
+  appropriate Combat tab category while the relic is aligned. Reuse existing
+  ability card styling and encounter expenditure tracking where applicable.
+  Unaligning the relic preserves its cards and any spent uses.
+- Preserve custom content and source links through browser-local storage
+  and JSON import and export.
+
+Custom consumables and miscellaneous items can remain freeform inventory text.

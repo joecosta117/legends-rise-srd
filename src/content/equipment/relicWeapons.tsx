@@ -44,6 +44,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.energy-weapon",
     name: "Energy Weapon",
+    benefit: { damageType: "attuned" },
     tier: 1,
     description: (
       <p className="item__description">
@@ -71,6 +72,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.keen-weapon",
     name: "Keen Weapon",
+    benefit: { criticalPerTier: 3 },
     tier: 1,
     description: (
       <p className="item__description">
@@ -155,6 +157,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.vampiric-weapon",
     name: "Vampiric Weapon",
+    benefit: { damageType: "necrotic" },
     tier: 1,
     description: (
       <p className="item__description">
@@ -213,6 +216,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.greater-energy-weapon",
     name: "Greater Energy Weapon",
+    benefit: { damageType: "attuned", damagePerTier: 1 },
     tier: 2,
     description: (
       <p className="item__description">
@@ -224,6 +228,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.greater-vampiric-weapon",
     name: "Greater Vampiric Weapon",
+    benefit: { damageType: "necrotic", damagePerTier: 1 },
     tier: 2,
     description: (
       <p className="item__description">
@@ -283,6 +288,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.phasing-weapon",
     name: "Phasing Weapon",
+    requires: "ranged",
     tier: 2,
     description: (
       <p className="item__description">
@@ -371,6 +377,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.superior-energy-weapon",
     name: "Superior Energy Weapon",
+    benefit: { damageType: "attuned", damagePerTier: 1 },
     tier: 3,
     description: (
       <p className="item__description">
@@ -397,6 +404,7 @@ export const relicWeapons = [
   {
     id: "item.relicweapons.vorpal-sword",
     name: "Vorpal Sword",
+    requires: "blades",
     tier: 3,
     description: (
       <p className="item__description">

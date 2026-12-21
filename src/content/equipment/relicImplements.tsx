@@ -163,6 +163,7 @@ export const relicImplements = [
   {
     id: "item.relicimplements.staff-of-the-mage",
     name: "Staff of the Mage",
+    benefit: { mana: 1 },
     tier: 3,
     description: (
       <p className="item__description">

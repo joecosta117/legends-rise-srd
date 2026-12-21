@@ -1,0 +1,285 @@
+import { type HeroDraft, tierForLevel } from "./drafts";
+import type { CharacterConfig, Item, LearnedAbility } from "./model";
+import {
+  isShield,
+  loadEquipment,
+  isRelicDefinition,
+  type Equipment,
+} from "./equipment";
+import type { Relic, Armor } from "../content/equipment/types";
+import type { OfficialAbilityId } from "./abilities";
+
+export function inventory(draft: HeroDraft): Equipment {
+  return (
+    draft.sheet?.equipment ??
+    draft.equipment ?? {
+      weapons: [],
+      armor: [],
+      items: [],
+      alignmentCapacity: tierForLevel(draft.level),
+    }
+  );
+}
+export function allItems(gear: Equipment) {
+  return [...gear.weapons, ...gear.armor, ...gear.items];
+}
+export function isRelic(item: Item) {
+  return item.contentId?.startsWith("item.relic") || item.active !== undefined;
+}
+export function alignmentLimit(draft: HeroDraft, active: Active[] = []) {
+  if (!draft.sheet) return tierForLevel(draft.level);
+  return draft.sheet.abilities.some(
+    (a) =>
+      "contentId" in a &&
+      a.contentId === "class.magesmith.legendary-relic-user",
+  )
+    ? draft.sheet.proficiencyBonus + proficiencyBonusFromRelics(active)
+    : draft.sheet.equipment.alignmentCapacity;
+}
+function trainedArmor(armor: Armor, training: string[]) {
+  const name = armor.name === "Shield" ? "Shields" : armor.name;
+  return training.some(
+    (t) => t === "All armor" || t.toLowerCase() === name.toLowerCase(),
+  );
+}
+export function armorTraining(armor: Armor, training?: string[]) {
+  if (!training) return "Check training";
+  return trainedArmor(armor, training)
+    ? "Trained"
+    : "Untrained · No defense bonus";
+}
+// Keep armor separate from legacy defenses that can already include it.
+export function armorContributions(
+  gear: Equipment,
+  definitions: readonly Armor[],
+  training: string[],
+) {
+  let guard = 0,
+    spirit = 0;
+  for (const item of gear.armor) {
+    if (!gear.equippedIds?.includes(item.id)) continue;
+    const base = definitions.find(
+      (a) => a.id === (item.armorType ?? item.contentId),
+    );
+    if (!base || !trainedArmor(base, training)) continue;
+    guard += base.guard ?? 0;
+    spirit += base.spirit ?? 0;
+  }
+  return { guard, spirit };
+}
+export function equip(gear: Equipment, item: Item) {
+  const current = gear.equippedIds ?? [];
+  const equippedIds = current.includes(item.id)
+    ? current.filter((id) => id !== item.id)
+    : [
+        ...current.filter(
+          (id) =>
+            !gear.armor.some(
+              (a) => a.id === id && isShield(a) === isShield(item),
+            ),
+        ),
+        item.id,
+      ];
+  return { ...gear, equippedIds };
+}
+export function withEquipment(
+  draft: HeroDraft,
+  equipment: Equipment,
+): HeroDraft {
+  return draft.sheet
+    ? { ...draft, sheet: { ...draft.sheet, equipment } }
+    : { ...draft, equipment };
+}
+const arcane = "class.swordmage.arcane-weapon";
+export function changeItem(
+  draft: HeroDraft,
+  id: string,
+  section: "weapons" | "armor" | "items",
+  item?: Item,
+): HeroDraft {
+  const gear = inventory(draft);
+  if (item && id !== item.id) throw new Error("Equipment ID changed");
+  const old = allItems(gear).find((i) => i.id === id);
+  function replace<T extends Item>(items: T[], replacement?: T) {
+    if (!replacement) return items.filter((i) => i.id !== id);
+    return items.some((i) => i.id === id)
+      ? items.map((i) => (i.id === id ? replacement : i))
+      : [...items, replacement];
+  }
+  const equipment = { ...gear };
+  // An older generic relic can acquire its base weapon or armor on edit.
+  if (section !== "items" && gear.items.some((i) => i.id === id))
+    equipment.items = gear.items.filter((i) => i.id !== id);
+  if (section === "weapons") {
+    if (item && !item.name) throw new Error("Missing weapon name");
+    equipment.weapons = replace(
+      gear.weapons,
+      item?.name ? { ...item, name: item.name } : undefined,
+    );
+  } else equipment[section] = replace(gear[section], item);
+  if (!item || (old && isShield(old) !== isShield(item)))
+    equipment.equippedIds = gear.equippedIds?.filter((key) => key !== id);
+  const next = withEquipment(draft, equipment);
+  if (old && draft.classChoice?.picks[arcane]?.includes(id)) {
+    const picks = { ...draft.classChoice.picks };
+    if (!item) delete picks[arcane];
+    next.classChoice = { ...draft.classChoice, picks };
+    next.sources = draft.sources.map((s) =>
+      s.contentId === "class.swordmage"
+        ? {
+            ...s,
+            features: s.features?.flatMap((label) =>
+              label === "Arcane Weapon · " + old.name
+                ? item
+                  ? ["Arcane Weapon · " + item.name]
+                  : []
+                : [label],
+            ),
+          }
+        : s,
+    );
+  }
+  if (!item) {
+    const removed =
+      next.sheet?.abilities.filter((a) => a.sourceId === id) ?? [];
+    if (next.sheet) {
+      next.sheet.attacks = next.sheet.attacks.filter((a) => a.weaponId !== id);
+      next.sheet.abilities = next.sheet.abilities.filter(
+        (a) => a.sourceId !== id,
+      );
+    }
+    const state = {
+      ...draft.state,
+      expended: draft.state.expended.filter(
+        (key) =>
+          !key.startsWith("relic:" + id + ":") &&
+          !removed.some((a) => a.id === key),
+      ),
+    };
+    if (state.quantities) {
+      state.quantities = { ...state.quantities };
+      delete state.quantities[id];
+    }
+    next.state = state;
+  }
+  return next;
+}
+
+type Active = { item: Item; relic: Relic };
+const cache = new WeakMap<Equipment, Promise<Active[]>>();
+export function activeRelics(gear: Equipment) {
+  let result = cache.get(gear);
+  if (!result) {
+    result = Promise.all(
+      allItems(gear).flatMap((item) => {
+        const id = item.contentId;
+        if (!item.active || !id?.startsWith("item.relic")) return [];
+        return [
+          loadEquipment(id)
+            .then((relic): Active[] =>
+              isRelicDefinition(relic) ? [{ item, relic }] : [],
+            )
+            .catch(() => []),
+        ];
+      }),
+    ).then((lists) => lists.flat());
+    cache.set(gear, result);
+  }
+  return result;
+}
+
+export function relicPowers(
+  gear: Equipment,
+  active: Active[],
+  abilities: LearnedAbility[],
+) {
+  const inactive = new Set(
+    allItems(gear)
+      .filter((i) => isRelic(i) && !i.active)
+      .map((i) => i.id),
+  );
+  if (!inactive.size && !active.length) return abilities;
+  const learned = abilities.filter((a) => !inactive.has(a.sourceId));
+  for (const { item, relic } of active) {
+    for (const contentId of [relic.ability?.id, ...(relic.grants ?? [])]) {
+      if (
+        !contentId ||
+        learned.some(
+          (a) =>
+            a.sourceId === item.id &&
+            "contentId" in a &&
+            a.contentId === contentId,
+        )
+      )
+        continue;
+      learned.push({
+        id: "relic:" + item.id + ":" + contentId,
+        sourceId: item.id,
+        contentId: contentId as OfficialAbilityId,
+      });
+    }
+  }
+  return learned;
+}
+
+export function proficiencyBonusFromRelics(active: Active[]) {
+  return active.reduce(
+    (total, { relic }) => total + (relic.benefit?.proficiency ?? 0),
+    0,
+  );
+}
+
+export function applyRelics(
+  hero: CharacterConfig,
+  active: Active[],
+  overrides: HeroDraft["overrides"],
+): CharacterConfig {
+  const bonuses = active.flatMap(({ relic }) =>
+    relic.benefit ? [relic.benefit] : [],
+  );
+  const proficiency = proficiencyBonusFromRelics(active);
+  const progression = {
+    ...hero.progression,
+    proficiencyBonus: hero.progression.proficiencyBonus + proficiency,
+  };
+  const statistics = { ...hero.statistics };
+  const resources = { ...hero.resources };
+  const speed = bonuses.reduce((n, b) => n + (b.speed ?? 0), 0);
+  statistics.movement = statistics.movement.map((m) =>
+    m.type === "Land" ? { ...m, speed: m.speed + speed } : m,
+  );
+  const land = statistics.movement.find((m) => m.type === "Land")?.speed ?? 1;
+  statistics.guard += proficiency;
+  statistics.spirit += proficiency;
+  for (const { item, relic } of active) {
+    const benefit = relic.benefit;
+    if (!benefit) continue;
+    statistics.guard += benefit.guard ?? 0;
+    statistics.spirit += benefit.spirit ?? 0;
+    resources.maxHP +=
+      (benefit.hpPerProficiency ?? 0) * progression.proficiencyBonus;
+    resources.recoveries += benefit.recoveries ?? 0;
+    if (benefit.mana) resources.mana = (resources.mana ?? 0) + benefit.mana;
+    if (
+      benefit.vision &&
+      (statistics.vision === "Normal" || benefit.vision === "True Sight")
+    )
+      statistics.vision = benefit.vision;
+    const resistance =
+      benefit.resistance === "attuned" ? item.attunement : benefit.resistance;
+    if (resistance && !statistics.resistances.includes(resistance))
+      statistics.resistances = [...statistics.resistances, resistance];
+    if (
+      benefit.movement &&
+      !statistics.movement.some((m) => m.type === benefit.movement)
+    )
+      statistics.movement.push({ type: benefit.movement, speed: land });
+  }
+  return {
+    ...hero,
+    progression,
+    statistics: { ...statistics, ...overrides },
+    resources,
+    abilities: relicPowers(hero.equipment, active, hero.abilities),
+  };
+}

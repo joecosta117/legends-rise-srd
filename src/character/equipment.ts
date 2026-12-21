@@ -1,6 +1,7 @@
+import type { Weapon, WeaponGroup, Relic } from "../content/equipment/types";
 import type { Attack, CharacterConfig, Item } from "./model";
 
-const sources = {
+export const equipmentSources = {
   weapons: async () => (await import("../content/equipment/weapons")).weapons,
   groups: async () => (await import("../content/equipment/groups")).groups,
   armor: async () => (await import("../content/equipment/armor")).armor,
@@ -20,8 +21,13 @@ const sources = {
     (await import("../content/equipment/relicOther")).relicOther,
 };
 type Definition = Awaited<
-  ReturnType<(typeof sources)[keyof typeof sources]>
+  ReturnType<(typeof equipmentSources)[keyof typeof equipmentSources]>
 >[number];
+export function isRelicDefinition(
+  entry: Definition,
+): entry is Extract<Definition, { id: `item.relic${string}` }> {
+  return entry.id.startsWith("item.relic");
+}
 export type WeaponId = Extract<Definition, { hands: unknown }>["id"];
 export type GroupId = Extract<
   Definition,
@@ -39,7 +45,9 @@ export type ItemAbilityId = Extract<
 
 export async function loadEquipment(id: Definition["id"]): Promise<Definition> {
   const key = id.split(".")[1];
-  const loader = Object.entries(sources).find(([name]) => name === key)?.[1];
+  const loader = Object.entries(equipmentSources).find(
+    ([name]) => name === key,
+  )?.[1];
   const item = (await loader?.())?.find((entry) => entry.id === id);
   if (!item) throw new Error("Unknown official equipment " + id);
   return item;
@@ -52,59 +60,142 @@ export async function loadItemAbility(id: string) {
   throw new Error("Unknown official ability " + id);
 }
 
-// Fill in the published melee blade profile. Other configurations retain
-// their own outcomes, including custom and explicitly overridden attacks.
+export type Equipment = CharacterConfig["equipment"];
+export type StrikeConfig = Pick<
+  CharacterConfig,
+  "equipment" | "attacks" | "progression"
+> & { statistics?: CharacterConfig["statistics"] };
+export type ConfiguredAttack = Attack & {
+  training?: string;
+  criticalEffect?: string | React.ReactElement;
+};
+
+export function weaponTraining(type: Weapon, training?: string[]) {
+  if (type.id === "item.weapons.natural-melee") return "Trained";
+  if (!training) return "Check training";
+  return training.some((value) =>
+    [
+      "weapons",
+      "all weapons",
+      type.name.toLowerCase() + " weapons",
+      type.range === "engaged" ? "all melee weapons" : "all ranged weapons",
+    ].includes(value.toLowerCase()),
+  )
+    ? "Trained"
+    : "Untrained · No PB on the attack roll";
+}
+
+export function damageProfile(
+  type: Weapon,
+  group: WeaponGroup | undefined,
+  tier: number,
+  proficiency: number,
+  benefit?: Relic["benefit"],
+  attunement?: string,
+) {
+  const hit = (type.damage + (benefit?.damagePerTier ?? 0)) * tier;
+  const extra = benefit?.criticalPerTier
+    ? benefit.criticalPerTier * tier
+    : proficiency;
+  const blade =
+    group && "damagePerTier" in group ? group.damagePerTier * tier : 0;
+  const damage =
+    benefit?.damageType === "attuned"
+      ? attunement || "attuned"
+      : (benefit?.damageType ?? "physical");
+  const suffix = " " + damage + " damage";
+  return {
+    failure: Math.floor(hit / 2) + suffix,
+    success: hit + suffix,
+    critical:
+      hit +
+      extra +
+      blade +
+      suffix +
+      (blade ? " including the blade critical effect" : ""),
+  };
+}
+
 async function configure(
-  hero: CharacterConfig,
+  hero: StrikeConfig,
   attack: Attack,
-): Promise<Attack> {
+): Promise<ConfiguredAttack> {
   const item = hero.equipment.weapons.find((w) => w.id === attack.weaponId);
-  if (!item?.weaponType || !item.weaponGroup) return attack;
-  const [type, group] = await Promise.all([
-    loadEquipment(item.weaponType),
-    loadEquipment(item.weaponGroup),
+  const shield = hero.equipment.armor.find((w) => w.id === attack.weaponId);
+  const typeId = shield ? "item.weapons.standard-melee" : item?.weaponType;
+  if (!typeId) return attack;
+  const [type, group, armor, relic] = await Promise.all([
+    loadEquipment(typeId),
+    item?.weaponGroup && loadEquipment(item.weaponGroup),
+    shield && loadEquipment("item.armor.shield"),
+    item?.active && item.contentId ? loadEquipment(item.contentId) : undefined,
   ]);
   if (
     !("hands" in type) ||
-    !("damagePerTier" in group) ||
-    type.range !== "engaged"
+    (group && !("examples" in group && !("hands" in group)))
   )
     return attack;
+  const benefit = relic && "benefit" in relic ? relic.benefit : undefined;
+  const profile =
+    armor && "strikeDamage" in armor
+      ? { ...type, damage: armor.strikeDamage }
+      : type;
   const { tier, proficiencyBonus } = hero.progression;
-  const hit = type.damage * tier;
-  const critical = hit + proficiencyBonus + group.damagePerTier * tier;
-  const blade = group.name.toLowerCase().replace(/s$/, "");
+  const hands =
+    type.hands === "—"
+      ? ""
+      : " · " + type.hands + (type.hands === 1 ? " hand" : " hands");
   const properties =
     type.name[0] +
     type.name.slice(1).toLowerCase() +
-    " " +
-    blade +
-    " · " +
-    type.hands +
-    (type.hands === 1 ? " hand" : " hands");
+    (group ? " " + group.name.toLowerCase().replace(/s$/, "") : "") +
+    hands;
   return {
     ...attack,
     properties: attack.properties ?? properties,
+    training: weaponTraining(type, hero.statistics?.weaponTraining),
+    criticalEffect:
+      !attack.card.critical && group && "critical" in group
+        ? group.critical
+        : undefined,
     card: {
-      keywords: "Weapon, Melee",
-      target: "1 " + type.range + " creature",
-      failure: Math.floor(hit / 2) + " physical damage",
-      success: hit + " physical damage",
-      critical:
-        critical +
-        " physical damage including the " +
-        blade +
-        " critical effect",
+      keywords: type.range === "engaged" ? "Weapon, Melee" : "Weapon, Range",
+      target:
+        type.range === "engaged"
+          ? "1 engaged creature"
+          : "1 creature · " + type.range,
+      ...damageProfile(
+        profile,
+        group,
+        tier,
+        proficiencyBonus,
+        benefit,
+        item?.attunement,
+      ),
       ...attack.card,
     },
   };
 }
-const attacks = new WeakMap<CharacterConfig, Promise<Attack[]>>();
-export function loadAttacks(hero: CharacterConfig) {
+export function isShield(item: Item) {
+  return (item.armorType ?? item.contentId) === "item.armor.shield";
+}
+const attacks = new WeakMap<StrikeConfig, Promise<ConfiguredAttack[]>>();
+export function loadAttacks(hero: StrikeConfig) {
   let pending = attacks.get(hero);
   if (!pending) {
+    const carried = [
+      ...hero.equipment.weapons,
+      ...hero.equipment.armor.filter(isShield),
+    ];
+    const generated = carried
+      .filter((item) => !hero.attacks.some((a) => a.weaponId === item.id))
+      .map((item) => ({
+        id: "strike:" + item.id,
+        weaponId: item.id,
+        card: {},
+      }));
     pending = Promise.all(
-      hero.attacks.map((attack) => configure(hero, attack)),
+      [...hero.attacks, ...generated].map((attack) => configure(hero, attack)),
     );
     attacks.set(hero, pending);
   }
@@ -115,7 +206,7 @@ const labels = new WeakMap<Item, Promise<string>>();
 export function itemLabel(item: Item) {
   let pending = labels.get(item);
   if (!pending) {
-    pending = resolveLabel(item);
+    pending = resolveLabel(item).catch(() => item.contentId ?? item.id);
     labels.set(item, pending);
   }
   return pending;

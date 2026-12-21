@@ -1,0 +1,398 @@
+import { use, useRef, useState } from "react";
+import type { Relic } from "../../content/equipment/types";
+import {
+  Pencil,
+  Plus,
+  Trash2,
+  Swords,
+  Shield,
+  WandSparkles,
+  Gem,
+} from "lucide-react";
+import { classIds, loadClass } from "../../character/abilities";
+import { type HeroDraft, tierForLevel } from "../../character/drafts";
+import {
+  isShield,
+  itemLabel,
+  weaponTraining,
+  damageProfile,
+} from "../../character/equipment";
+import {
+  activeRelics,
+  proficiencyBonusFromRelics,
+  alignmentLimit,
+  allItems,
+  armorContributions,
+  armorTraining,
+  changeItem,
+  equip,
+  inventory,
+  isRelic,
+  withEquipment,
+} from "../../character/inventory";
+import type { Item } from "../../character/model";
+import ConfirmationDialog from "../ConfirmationDialog";
+import ItemForm, { Preview, type Editing } from "./ItemForm";
+import { armorFor, catalog, relicFor } from "./catalog";
+import "./index.scss";
+
+const categories = [
+  { kind: "Weapon", title: "Weapons", icon: Swords },
+  { kind: "Armor", title: "Armor & Shields", icon: Shield },
+  { kind: "Implement", title: "Implements", icon: WandSparkles },
+  { kind: "Relic", title: "Relics", icon: Gem },
+] as const;
+
+function Starting({ draft }: { draft: HeroDraft }) {
+  const id =
+    draft.classChoice?.id ??
+    draft.sources.find((s) => s.kind === "Class")?.contentId;
+  const owner = id && classIds().includes(id) ? use(loadClass(id)) : undefined;
+  return (
+    <div className="starting-equipment">
+      {owner ? (
+        <>
+          <strong>{owner.name}</strong>
+          <ul>{owner.equipment}</ul>
+        </>
+      ) : (
+        <>Choose a class to see starting equipment.</>
+      )}
+      {draft.level > 1 && (
+        <a
+          className="internal-link"
+          href="/hero-creation-steps#rules/optional-step-6-starting-at-higher-level"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Starting at Higher Level
+        </a>
+      )}
+      {draft.notes.equipment && <p>Previous notes · {draft.notes.equipment}</p>}
+    </div>
+  );
+}
+export default function Inventory({
+  draft,
+  save,
+  editor = false,
+}: {
+  draft: HeroDraft;
+  save: (draft: HeroDraft) => void;
+  editor?: boolean;
+}) {
+  const book = use(catalog);
+  const gear = inventory(draft);
+  const { state, sheet } = draft;
+  const items = allItems(gear);
+  const [editing, setEditing] = useState<Editing>();
+  const [removing, setRemoving] = useState<{
+    item: Item;
+    section: "weapons" | "armor" | "items";
+    name: string;
+  }>();
+  const focus = useRef<HTMLDivElement>(null);
+  function edit(next: Editing) {
+    setEditing(next);
+    requestAnimationFrame(() => {
+      focus.current?.focus({ preventScroll: true });
+      focus.current?.scrollIntoView({ block: "nearest" });
+    });
+  }
+  const stats = sheet?.statistics;
+  const armorBonus =
+    stats && armorContributions(gear, book.armor, stats.armorTraining);
+  const activeItems = items.some((i) => i.active)
+    ? use(activeRelics(gear))
+    : [];
+  const limit = alignmentLimit(draft, activeItems);
+  const aligned = items.filter((i) => i.active).length;
+  const reserved = state.aligned.length;
+  const atLimit = aligned + reserved >= limit;
+  const tier = sheet?.tier ?? tierForLevel(draft.level);
+  const proficiency =
+    (sheet?.proficiencyBonus ?? tier * 2) +
+    proficiencyBonusFromRelics(activeItems);
+  const equipped = gear.equippedIds ?? [];
+  const names = new Map<string, string>();
+  for (const item of items)
+    names.set(item.id, item.name ?? use(itemLabel(item)));
+  const entries = (["weapons", "armor", "items"] as const).flatMap((section) =>
+    gear[section].map((item) => {
+      const kind: Editing["kind"] = isRelic(item)
+        ? "Relic"
+        : section === "weapons"
+          ? "Weapon"
+          : section === "armor"
+            ? "Armor"
+            : item.contentId === book.implement.id
+              ? "Implement"
+              : "Item";
+      return { item, section, kind, name: names.get(item.id) ?? item.id };
+    }),
+  );
+  function row({ item, section, kind, name }: (typeof entries)[number]) {
+    const relic: Relic | undefined = relicFor(book, item);
+    const base = armorFor(book, item);
+    const type = book.weapons.find((w) => w.id === item.weaponType);
+    const group = book.groups.find((g) => g.id === item.weaponGroup);
+    const profile =
+      type &&
+      damageProfile(
+        type,
+        group,
+        tier,
+        proficiency,
+        item.active ? relic?.benefit : undefined,
+        item.attunement,
+      );
+    const worn = equipped.includes(item.id);
+    const blocked = kind === "Relic" && !item.active && atLimit;
+    const status = [
+      section === "armor" && (worn ? "Equipped" : "Unequipped"),
+      kind === "Relic" && (item.active ? "Aligned" : "Unaligned"),
+      item.attunement,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const overrides = sheet?.attacks.filter(
+      (a) =>
+        a.weaponId === item.id && (a.properties || Object.keys(a.card).length),
+    );
+    return (
+      <div key={item.id} className="gear-row" role="group" aria-label={name}>
+        <div className="gear-line">
+          <div>
+            <strong>{name}</strong>
+            {relic && <span className="gear-tier">Tier {relic.tier}</span>}
+            {relic && name !== relic.name && <small>{relic.name}</small>}
+            {type && (
+              <small>
+                {type.name} · {group?.name} · {profile?.success} ·{" "}
+                {weaponTraining(type, stats?.weaponTraining)}
+                {item.implement && " · Implement"}
+              </small>
+            )}
+            {base && (
+              <small>
+                {base.name.toLowerCase() !== name.toLowerCase() &&
+                  base.name + " · "}
+                {base.defense} · {armorTraining(base, stats?.armorTraining)}
+              </small>
+            )}
+            {status && <small className="gear-status">{status}</small>}
+            {item.description && <small>{item.description}</small>}
+            {!!overrides?.length && (
+              <small>Custom Strike overrides retained</small>
+            )}
+          </div>
+          <button
+            className="button button--tertiary"
+            aria-label={"Edit " + name}
+            onClick={() => edit({ kind, item, section })}
+          >
+            <Pencil size={17} aria-hidden />
+          </button>
+          <button
+            className="button button--tertiary"
+            aria-label={"Remove " + name}
+            onClick={() => setRemoving({ item, section, name })}
+          >
+            <Trash2 size={17} aria-hidden />
+          </button>
+        </div>
+        {(section === "armor" || kind === "Relic") && (
+          <div className="gear-actions">
+            {section === "armor" && (
+              <button
+                className="button button--secondary"
+                aria-pressed={worn}
+                onClick={() => save(withEquipment(draft, equip(gear, item)))}
+              >
+                {worn ? "Unequip" : "Equip"}{" "}
+                {isShield(item) ? "Shield" : "Armor"}
+              </button>
+            )}
+            {kind === "Relic" && (
+              <button
+                className="button button--secondary"
+                aria-pressed={!!item.active}
+                disabled={blocked}
+                onClick={() =>
+                  save(
+                    changeItem(draft, item.id, section, {
+                      ...item,
+                      active: !item.active,
+                    }),
+                  )
+                }
+              >
+                {item.active ? "Unalign" : "Align"}
+              </button>
+            )}
+          </div>
+        )}
+        {blocked && (
+          <small>
+            Alignment limit reached.{" "}
+            {reserved
+              ? "Release a legacy slot to align this relic."
+              : "Unalign another relic first."}
+          </small>
+        )}
+        {relic && <Preview relic={relic} />}
+      </div>
+    );
+  }
+  function update(values: Partial<typeof state>) {
+    save({ ...draft, state: { ...state, ...values } });
+  }
+  const others = entries.filter((e) => e.kind === "Item");
+  const form = editing && (
+    <div ref={focus} tabIndex={-1}>
+      <ItemForm
+        key={editing.item?.id ?? editing.kind}
+        proficiency={proficiency}
+        editing={editing}
+        draft={draft}
+        save={save}
+        close={() => setEditing(undefined)}
+      />
+    </div>
+  );
+  return (
+    <div className="gear-editor">
+      {editor && <Starting draft={draft} />}
+      <div className="gear-totals">
+        <label>
+          <span className="field-label">Gold</span>
+          <input
+            className="field-control"
+            type="number"
+            min="0"
+            step="any"
+            inputMode="decimal"
+            value={state.gold}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) =>
+              update({ gold: Math.max(0, Number(e.target.value)) })
+            }
+          />
+        </label>
+        <div>
+          <strong>Relic Alignment</strong>
+          <small>
+            {aligned + reserved} of {limit}{" "}
+            {reserved ? "slots used" : "aligned"}
+          </small>
+        </div>
+      </div>
+      {categories.map(({ kind, title, icon: Icon }) => (
+        <div key={kind} className="gear-group">
+          <div className="gear-line">
+            <h3>
+              <Icon size={18} aria-hidden />
+              {title}
+            </h3>
+            <button
+              className="button button--secondary"
+              onClick={() => edit({ kind })}
+              aria-label={"Add " + kind}
+            >
+              <Plus size={16} aria-hidden />
+              Add
+            </button>
+          </div>
+          {kind === "Armor" &&
+            armorBonus &&
+            (armorBonus.guard > 0 || armorBonus.spirit > 0) && (
+              <small>
+                Equipped bonuses ·{" "}
+                {[
+                  armorBonus.guard ? "Guard +" + armorBonus.guard : "",
+                  armorBonus.spirit ? "Spirit +" + armorBonus.spirit : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                . Armor bonuses are shown separately from sheet defenses.
+              </small>
+            )}
+          {kind === "Relic" && (
+            <>
+              <small>
+                Alignment takes 10 minutes. Check each relic’s properties for
+                wear or wield requirements.
+              </small>
+              {reserved > 0 && (
+                <small>
+                  Older saves tracked slots without item names. Release a slot
+                  when you record its relic.
+                </small>
+              )}
+              {state.aligned.map((slot) => (
+                <button
+                  key={slot}
+                  className="button button--tertiary"
+                  onClick={() =>
+                    update({ aligned: state.aligned.filter((i) => i !== slot) })
+                  }
+                >
+                  Release Legacy Slot {slot + 1}
+                </button>
+              ))}
+            </>
+          )}
+          {editing?.kind === kind && form}
+          {entries.filter((e) => e.kind === kind).map(row)}
+        </div>
+      ))}
+      {others.length > 0 && (
+        <div className="gear-group">
+          <h3>Other Items</h3>
+          {editing?.kind === "Item" && form}
+          {others.map(row)}
+        </div>
+      )}
+      <label>
+        <span className="field-label">Miscellaneous Gear</span>
+        <textarea
+          className="field-control"
+          aria-label="Miscellaneous Gear"
+          rows={4}
+          placeholder="Potions, supplies, quest items…"
+          value={state.miscellaneousGear ?? ""}
+          onChange={(e) => update({ miscellaneousGear: e.target.value })}
+        />
+      </label>
+      {removing && (
+        <ConfirmationDialog
+          title="Remove Equipment?"
+          onCancel={() => setRemoving(undefined)}
+          onConfirm={() => {
+            save(changeItem(draft, removing.item.id, removing.section));
+            if (editing?.item?.id === removing.item.id) setEditing(undefined);
+            setRemoving(undefined);
+          }}
+        >
+          <p>Remove {removing.name} from your inventory?</p>
+          {removing.item.active && (
+            <p>This ends its alignment and removes its granted benefits.</p>
+          )}
+          {removing.section === "weapons" && (
+            <p>This removes its Strike and any custom attack overrides.</p>
+          )}
+          {draft.classChoice?.picks["class.swordmage.arcane-weapon"]?.includes(
+            removing.item.id,
+          ) && <p>You’ll need to choose another Arcane Weapon.</p>}
+          {sheet?.abilities
+            .filter((a) => a.sourceId === removing.item.id)
+            .map((a) => (
+              <p key={a.id}>
+                Also removes {"custom" in a ? a.custom.name : a.contentId}.
+              </p>
+            ))}
+        </ConfirmationDialog>
+      )}
+    </div>
+  );
+}

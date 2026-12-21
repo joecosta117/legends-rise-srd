@@ -1,10 +1,12 @@
+import { loadEquipment } from "./equipment";
 import type { Details } from "./ancestry";
 import type { AncestryChoices } from "./model";
 import type { SheetData } from "./drafts";
 
 // Check only the selected owners. Never remove an unavailable ID from a backup.
-const checks = new WeakMap<SheetData, Promise<string[]>>();
-export function checkReferences(sheet: SheetData) {
+type References = SheetData | SheetData["equipment"];
+const checks = new WeakMap<References, Promise<string[]>>();
+export function checkReferences(sheet: References) {
   let pending = checks.get(sheet);
   if (!pending) {
     pending = unresolved(sheet).catch(() => [
@@ -15,19 +17,18 @@ export function checkReferences(sheet: SheetData) {
   return pending;
 }
 
-async function unresolved(sheet: SheetData) {
-  const [{ loadAbilities }, { loadEquipment, itemLabel }] = await Promise.all([
-    import("./abilities"),
-    import("./equipment"),
-  ]);
-  const { weapons, armor, items } = sheet.equipment;
+async function unresolved(sheet: References) {
+  const { loadAbilities } = await import("./abilities");
+  const { weapons, armor, items } =
+    "equipment" in sheet ? sheet.equipment : sheet;
+  const abilities = "abilities" in sheet ? sheet.abilities : [];
   // Prime the same selection cache that Combat and Hero read. Only isolate
   // individual failures if the whole selection could not resolve.
-  const missingAbilities = loadAbilities(sheet.abilities).then(
+  const missingAbilities = loadAbilities(abilities).then(
     () => [],
     () =>
       Promise.all(
-        sheet.abilities.map(async (entry) => {
+        abilities.map(async (entry) => {
           if ("custom" in entry) return;
           try {
             await loadAbilities([entry]);
@@ -39,17 +40,27 @@ async function unresolved(sheet: SheetData) {
   );
   const results = await Promise.all([
     ...[...weapons, ...armor, ...items].flatMap((item) =>
-      ([item.contentId, item.weaponType, item.weaponGroup] as const).map(
-        async (id) => {
-          if (id === undefined) return;
-          try {
-            await loadEquipment(id);
-            if (id === item.contentId) await itemLabel(item);
-          } catch {
-            return id || item.id;
-          }
-        },
-      ),
+      (
+        [
+          item.contentId,
+          item.weaponType,
+          item.weaponGroup,
+          item.armorType,
+        ] as const
+      ).map(async (id) => {
+        if (id === undefined) return;
+        try {
+          const entry = await loadEquipment(id);
+          if (
+            id === item.contentId &&
+            item.name === undefined &&
+            !("name" in entry)
+          )
+            return id;
+        } catch {
+          return id || item.id;
+        }
+      }),
     ),
   ]);
   const missing = [...(await missingAbilities), ...results];

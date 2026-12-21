@@ -1,5 +1,5 @@
 import type { SheetData } from "./drafts";
-import type { FeatureSource, GameplayState } from "./model";
+import type { CharacterConfig, FeatureSource, GameplayState } from "./model";
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -140,38 +140,10 @@ export function validSheet(
   )
     return false;
 
-  if (
-    !record(equipment) ||
-    !entries(equipment.weapons) ||
-    !entries(equipment.armor) ||
-    !entries(equipment.items) ||
-    typeof equipment.alignmentCapacity !== "number" ||
-    !Number.isSafeInteger(equipment.alignmentCapacity) ||
-    equipment.alignmentCapacity < 0 ||
-    equipment.alignmentCapacity > 1000
-  )
-    return false;
+  if (!validEquipment(equipment)) return false;
   const items = [...equipment.weapons, ...equipment.armor, ...equipment.items];
   const itemIds = new Set(items.map((item) => item.id));
   const weaponIds = new Set(equipment.weapons.map((item) => item.id));
-  if (
-    itemIds.size !== items.length ||
-    !equipment.weapons.every((item) => typeof item.name === "string") ||
-    !items.every(
-      (item) =>
-        optionalText(item.name) &&
-        optionalText(item.description) &&
-        optionalText(item.contentId) &&
-        optionalText(item.weaponType) &&
-        optionalText(item.weaponGroup) &&
-        (item.name !== undefined || item.contentId !== undefined),
-    ) ||
-    (equipment.equippedIds !== undefined &&
-      (!strings(equipment.equippedIds) ||
-        !equipment.equippedIds.every((id) => itemIds.has(id))))
-  )
-    return false;
-
   const sourceIds = new Set([
     ...sources.map((source) => source.id),
     ...itemIds,
@@ -199,4 +171,46 @@ export function validSheet(
             weaponIds.has(attack.weaponId))),
     )
   );
+}
+
+export function validEquipment(
+  equipment: unknown,
+): equipment is CharacterConfig["equipment"] {
+  if (
+    !record(equipment) ||
+    !entries(equipment.weapons) ||
+    !entries(equipment.armor) ||
+    !entries(equipment.items) ||
+    typeof equipment.alignmentCapacity !== "number" ||
+    !Number.isSafeInteger(equipment.alignmentCapacity) ||
+    equipment.alignmentCapacity < 0 ||
+    equipment.alignmentCapacity > 1000
+  )
+    return false;
+  const items = [...equipment.weapons, ...equipment.armor, ...equipment.items];
+  const itemIds = new Set(items.map((item) => item.id));
+
+  if (
+    itemIds.size !== items.length ||
+    !equipment.weapons.every((item) => typeof item.name === "string") ||
+    !items.every(
+      (item) =>
+        (item.active === undefined || typeof item.active === "boolean") &&
+        (item.implement === undefined || typeof item.implement === "boolean") &&
+        optionalText(item.attunement) &&
+        optionalText(item.armorType) &&
+        optionalText(item.name) &&
+        optionalText(item.description) &&
+        optionalText(item.contentId) &&
+        optionalText(item.weaponType) &&
+        optionalText(item.weaponGroup) &&
+        (item.name !== undefined || item.contentId !== undefined),
+    ) ||
+    (equipment.equippedIds !== undefined &&
+      (!strings(equipment.equippedIds) ||
+        !equipment.equippedIds.every((id) => itemIds.has(id))))
+  )
+    return false;
+
+  return true;
 }

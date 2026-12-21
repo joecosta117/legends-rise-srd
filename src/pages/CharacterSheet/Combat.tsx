@@ -1,16 +1,17 @@
 import { SummonElement } from "../../components/ClassHeader/grantContext";
-import { loadAttacks } from "../../character/equipment";
+import { activeRelics } from "../../character/inventory";
+import {
+  loadAttacks,
+  type StrikeConfig,
+  type ConfiguredAttack,
+} from "../../character/equipment";
 import { strike } from "../../content/combat/strike";
 import { rollDice, modifiers, reroll, breakdown, type Roll } from "./dice";
 import { isValidElement, use, useState, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
-import type {
-  CharacterConfig,
-  Attack,
-  GameplayState,
-} from "../../character/model";
+import type { CharacterConfig, GameplayState } from "../../character/model";
 import { classDetails, classPicks, featureName } from "../../character/classes";
 import {
   classIds,
@@ -18,9 +19,20 @@ import {
   loadAbilities,
   type SheetAbility,
 } from "../../character/abilities";
-function StrikeCard({ attack, weapon }: { attack: Attack; weapon?: string }) {
+function StrikeCard({
+  attack,
+  weapon,
+}: {
+  attack: ConfiguredAttack;
+  weapon?: string;
+}) {
   const [die, roll] = useState<Roll>();
-  const requirement = [weapon, attack.properties, attack.card.requirement]
+  const requirement = [
+    weapon,
+    attack.properties,
+    attack.training,
+    attack.card.requirement,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -31,6 +43,15 @@ function StrikeCard({ attack, weapon }: { attack: Attack; weapon?: string }) {
         frequency={strike.card.frequency}
         defense={strike.card.defense}
         {...attack.card}
+        critical={
+          attack.criticalEffect ? (
+            <span>
+              {attack.card.critical} · {attack.criticalEffect}
+            </span>
+          ) : (
+            attack.card.critical
+          )
+        }
         requirement={requirement}
       />
       <div className="rollLine">
@@ -73,13 +94,15 @@ const groups = [
   { heading: "Traits & Passives", type: undefined },
   { heading: "Rituals", type: "Ritual" },
 ];
-export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources">;
+export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources"> &
+  StrikeConfig;
 function usePowers(hero: CharacterConfig | PowerConfig) {
-  const configured = "attacks" in hero ? loadAttacks(hero) : undefined;
+  const configured = loadAttacks(hero);
+  const active = use(activeRelics(hero.equipment));
   const definitions = use(loadAbilities(hero.abilities));
   const choice = "classChoice" in hero ? hero.classChoice : undefined;
   const details =
-    choice && "equipment" in hero && classIds().includes(choice.id)
+    choice && classIds().includes(choice.id)
       ? classDetails(
           use(loadClass(choice.id)),
           choice,
@@ -88,7 +111,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
         )
       : undefined;
   const picks =
-    details && choice && "equipment" in hero
+    details && choice
       ? classPicks(
           details,
           choice,
@@ -100,17 +123,19 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     details?.subclassGrants.filter((f) =>
       hero.abilities.some((a) => a.id === "grant:" + f.id),
     ) ?? [];
-  const attacks = (configured ? use(configured) : []).map((attack): Power => {
+  const attacks = use(configured).map((attack): Power => {
     const weapon =
-      "equipment" in hero
-        ? hero.equipment.weapons.find((item) => item.id === attack.weaponId)
-            ?.name
-        : undefined;
+      hero.equipment.weapons.find((item) => item.id === attack.weaponId)
+        ?.name ??
+      (attack.weaponId
+        ? (hero.equipment.armor.find((item) => item.id === attack.weaponId)
+            ?.name ?? "Shield")
+        : undefined);
     return {
       id: attack.id,
-      name: strike.card.name,
+      name: weapon || strike.card.name,
       type: strike.card.actType,
-      source: weapon ?? "",
+      source: weapon ? strike.card.name : "",
       body: <StrikeCard attack={attack} weapon={weapon} />,
     };
   });
@@ -122,15 +147,27 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       enhancement &&
       details?.features.find((f) => f.id === enhancement.grantedBy);
     const source = hero.sources.find((group) => group.id === sourceId);
+    const relic = active.find((a) => a.item.id === sourceId)?.relic;
+    const entry = hero.abilities[index];
+    const freeSpell =
+      "contentId" in entry &&
+      relic?.grants?.some((grant) => grant === entry.contentId);
     const { body, supplement, ...info } = definition;
     return {
       ...info,
-      detail: parent ? featureName(parent) : info.detail,
+      detail: parent
+        ? featureName(parent)
+        : freeSpell && relic?.freeCastAtHeroTier
+          ? relic.freeCastAtHeroTier +
+            " · Tier " +
+            hero.progression.tier +
+            " · No mana"
+          : info.detail,
       id,
       sourceId,
       selection: pick?.selected,
       choiceStatus: pick?.status,
-      source: source?.name ?? source?.kind ?? "",
+      source: source?.name ?? relic?.name ?? source?.kind ?? "",
       body:
         typeof body === "string" ? (
           <div className="sheet-rules">
@@ -161,8 +198,31 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       ? [...hero.sources, tradition]
       : hero.sources;
   return {
-    sources,
+    sources: [
+      ...sources,
+      ...active
+        .filter(({ item }) => !sources.some((s) => s.id === item.id))
+        .map(({ item, relic }) => ({
+          id: item.id,
+          kind: "Equipment" as const,
+          name: item.name ?? relic.name,
+          features: [],
+        })),
+    ],
     powers: [
+      ...active.flatMap(({ item, relic }): Power[] =>
+        relic.body
+          ? [
+              {
+                id: "passive:" + item.id,
+                name: relic.name,
+                sourceId: item.id,
+                source: "Relic",
+                body: <div className="sheet-rules">{relic.body}</div>,
+              },
+            ]
+          : [],
+      ),
       ...attacks,
       ...learned.filter(
         (power) =>

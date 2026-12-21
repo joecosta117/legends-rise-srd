@@ -29,7 +29,7 @@
   .stats {
     margin-left: auto;
   }
-  strong,
+  .stats strong,
   output,
   dt {
     color: #dbc58d;
@@ -57,7 +57,8 @@
   abbr {
     text-decoration: none;
   }
-  strong,
+  .stats strong,
+  .defenses strong,
   output {
     display: block;
     font-size: 1.35rem;

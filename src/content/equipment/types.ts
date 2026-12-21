@@ -13,6 +13,9 @@ export type WeaponGroup = Entry & { examples: string } & (
     | { damagePerTier: number }
   );
 export type Armor = Entry & {
+  guard?: number;
+  spirit?: number;
+  strikeDamage?: number;
   defense: string;
   other: string;
   description: ReactElement;
@@ -34,11 +37,29 @@ export type Good = Entry & {
 };
 export type Consumable = Entry & { tier: Tier; body: ReactElement | string };
 export type Relic = Entry & {
+  shield?: true;
+  requires?: "ranged" | "blades";
+  benefit?: {
+    hpPerProficiency?: number;
+    recoveries?: number;
+    mana?: number;
+    proficiency?: number;
+    guard?: number;
+    spirit?: number;
+    speed?: number;
+    movement?: "Climb" | "Fly" | "Swim";
+    vision?: string;
+    resistance?: string;
+    damageType?: string;
+    damagePerTier?: number;
+    criticalPerTier?: number;
+  };
   // Full public fragment when a rename would change an existing link.
   anchor?: string;
   tier: Tier;
   description?: ReactElement;
   body?: ReactElement;
   ability?: CardFeature;
+  freeCastAtHeroTier?: "Once per scene";
   grants?: readonly `spell.${string}.${string}`[];
 };

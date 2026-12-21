@@ -1,3 +1,4 @@
+import { allItems, inventory } from "../../character/inventory";
 import { lazy, Suspense, use, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -25,6 +26,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import type { ClassChoice } from "../../character/model";
+const Inventory = lazy(() => import("../../components/Inventory"));
 const ExperienceEditor = lazy(() => import("./ExperienceEditor"));
 const ClassEditor = lazy(() => import("./ClassEditor"));
 const AncestryEditor = lazy(() => import("./AncestryEditor"));
@@ -69,6 +71,9 @@ export default function HeroEditor() {
     saved !== draft &&
     !!(
       saved ||
+      draft.equipment ||
+      draft.state.gold ||
+      draft.state.miscellaneousGear ||
       acquiredExperiences(draft).length ||
       draft.ancestry ||
       draft.name ||
@@ -346,6 +351,10 @@ export default function HeroEditor() {
               {notice && <p role="status">{notice}</p>}
               <ClassEditor draft={draft} select={select} save={save} />
             </Suspense>
+          ) : id === "equipment" ? (
+            <Suspense fallback={<p>Loading equipment…</p>}>
+              <Inventory key={draft.id} draft={draft} save={save} editor />
+            </Suspense>
           ) : id === "experiences" ? (
             <Suspense fallback={<p>Loading experiences…</p>}>
               <ExperienceEditor
@@ -390,6 +399,17 @@ export default function HeroEditor() {
                           <Suspense fallback="Loading ancestry…">
                             <AncestryReview draft={draft} />
                           </Suspense>
+                        ) : id === "equipment" ? (
+                          [
+                            draft.state.gold + " gold",
+                            ...allItems(inventory(draft)).map(
+                              (item) => item.name ?? item.contentId,
+                            ),
+                            draft.state.miscellaneousGear,
+                            draft.notes.equipment,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
                         ) : id === "experiences" ? (
                           [
                             ...acquiredExperiences(draft),
@@ -537,8 +557,9 @@ function AncestryReview({ draft }: { draft: HeroDraft }) {
 }
 
 function ReferenceWarning({ draft }: { draft: HeroDraft }) {
+  const references = draft.sheet ?? draft.equipment;
   const missing = [
-    ...(draft.sheet ? use(checkReferences(draft.sheet)) : []),
+    ...(references ? use(checkReferences(references)) : []),
     ...(draft.ancestry ? use(checkAncestry(draft.ancestry)).missing : []),
   ];
   if (!missing.length) return null;

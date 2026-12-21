@@ -3,6 +3,7 @@ export const armor = [
   {
     id: "item.armor.mystic-robes",
     name: "Mystic Robes",
+    spirit: 2,
     description: (
       <p>
         Mystic robes don't protect from physical threats, but instead ward from
@@ -16,6 +17,7 @@ export const armor = [
   {
     id: "item.armor.light-armor",
     name: "Light Armor",
+    guard: 1,
     description: (
       <p>
         The least restrictive of armor, light armor is typically made of leather
@@ -28,6 +30,7 @@ export const armor = [
   {
     id: "item.armor.heavy-armor",
     name: "Heavy Armor",
+    guard: 2,
     description: (
       <p>
         Heavy armor is sturdier than light armor, offering the best protection.
@@ -41,6 +44,8 @@ export const armor = [
   {
     id: "item.armor.shield",
     name: "Shield",
+    guard: 1,
+    strikeDamage: 2,
     description: (
       <p>
         Shields are typically affixed to your arm to help protect you against

@@ -1,3 +1,4 @@
+import { checkEquipmentEditor } from "./check-equipment-editor.mjs";
 import { checkClassEditor } from "./check-class-editor.mjs";
 // Run from the repository root with node scripts/check-character-content.mjs.
 // Use Vite's TSX and asset loaders without opening a browser or HTTP server.
@@ -22,6 +23,7 @@ try {
     "/src/components/ClassHeader/grantContext.ts",
   );
   await checkDrafts(server);
+  await checkEquipmentEditor(server);
   const { files, published, indexed, complete } = await checkInventory(server);
   const { loadAbilities } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",

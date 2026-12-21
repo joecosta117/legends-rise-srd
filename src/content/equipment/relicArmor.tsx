@@ -31,6 +31,7 @@ export const relicArmor = [
   {
     id: "item.relicarmor.energy-armor",
     name: "Energy Armor",
+    benefit: { resistance: "attuned" },
     tier: 1,
     description: (
       <p className="item__description">
@@ -85,6 +86,7 @@ export const relicArmor = [
   {
     id: "item.relicarmor.sacrificial-shield",
     name: "Sacrificial Shield",
+    shield: true,
     tier: 1,
     description: (
       <p className="item__description">
@@ -137,6 +139,7 @@ export const relicArmor = [
   {
     id: "item.relicarmor.animated-shield",
     name: "Animated Shield",
+    shield: true,
     tier: 2,
     description: (
       <p className="item__description">
@@ -250,6 +253,7 @@ export const relicArmor = [
   {
     id: "item.relicarmor.warded-armor",
     name: "Warded Armor",
+    benefit: { resistance: "Physical" },
     tier: 2,
     description: (
       <p className="item__description">
@@ -327,6 +331,7 @@ export const relicArmor = [
   {
     id: "item.relicarmor.legendary-guardian-shield",
     name: "Legendary Guardian Shield",
+    shield: true,
     tier: 3,
     description: (
       <p className="item__description">

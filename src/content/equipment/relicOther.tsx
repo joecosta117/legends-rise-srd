@@ -27,6 +27,7 @@ export const relicOther = [
   {
     id: "item.relicother.belt-of-vitality",
     name: "Belt of Vitality",
+    benefit: { hpPerProficiency: 1 },
     tier: 1,
     description: (
       <p className="item__description">
@@ -75,6 +76,7 @@ export const relicOther = [
       </p>
     ),
     grants: ["spell.teleportation.dimensional-step"],
+    freeCastAtHeroTier: "Once per scene",
     body: (
       <>
         <p>
@@ -119,6 +121,7 @@ export const relicOther = [
   {
     id: "item.relicother.goggles-of-night",
     name: "Goggles of Night",
+    benefit: { vision: "Night Vision" },
     tier: 1,
     description: (
       <p className="item__description">
@@ -165,6 +168,7 @@ export const relicOther = [
   {
     id: "item.relicother.spider-climbing-boots",
     name: "Spider Climbing Boots",
+    benefit: { movement: "Climb" },
     tier: 1,
     description: (
       <p className="item__description">
@@ -214,6 +218,7 @@ export const relicOther = [
   {
     id: "item.relicother.webbed-boots",
     name: "Webbed Boots",
+    benefit: { movement: "Swim" },
     tier: 1,
     description: (
       <p className="item__description">
@@ -232,6 +237,7 @@ export const relicOther = [
   {
     id: "item.relicother.boots-of-speed",
     name: "Boots of Speed",
+    benefit: { speed: 1 },
     tier: 2,
     description: (
       <p className="item__description">
@@ -247,6 +253,7 @@ export const relicOther = [
   {
     id: "item.relicother.bracers-of-defense",
     name: "Bracers of Defense",
+    benefit: { guard: 1 },
     tier: 2,
     description: (
       <p className="item__description">
@@ -324,6 +331,7 @@ export const relicOther = [
   {
     id: "item.relicother.greater-belt-of-vitality",
     name: "Greater Belt of Vitality",
+    benefit: { hpPerProficiency: 1, recoveries: 1 },
     tier: 2,
     description: (
       <p className="item__description">
@@ -406,6 +414,7 @@ export const relicOther = [
   {
     id: "item.relicother.headband-of-will",
     name: "Headband of Will",
+    benefit: { spirit: 1 },
     tier: 2,
     description: (
       <p className="item__description">
@@ -499,6 +508,7 @@ export const relicOther = [
   {
     id: "item.relicother.winged-boots",
     name: "Winged Boots",
+    benefit: { movement: "Fly" },
     tier: 2,
     description: (
       <p className="item__description">
@@ -517,6 +527,7 @@ export const relicOther = [
   {
     id: "item.relicother.glasses-of-true-sight",
     name: "Glasses of True Sight",
+    benefit: { vision: "True Sight" },
     tier: 3,
     description: (
       <p className="item__description">
@@ -540,6 +551,7 @@ export const relicOther = [
   {
     id: "item.relicother.ring-of-heroism",
     name: "Ring of Heroism",
+    benefit: { proficiency: 1 },
     tier: 3,
     description: (
       <p className="item__description">

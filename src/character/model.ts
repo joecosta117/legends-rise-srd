@@ -57,6 +57,10 @@ export type FeatureSource = {
 
 // An instance may have a personal label, a base weapon and a relic enchantment.
 export type Item = {
+  active?: boolean;
+  implement?: boolean;
+  armorType?: Extract<OfficialItemId, `item.armor.${string}`>;
+  attunement?: string;
   weaponType?: WeaponId;
   weaponGroup?: GroupId;
   id: string;

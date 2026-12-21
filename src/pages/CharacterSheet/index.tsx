@@ -1,6 +1,8 @@
+import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
 import { Link, useSearchParams } from "react-router-dom";
 import {
+  tierForLevel,
   acquiredExperiences,
   fromCharacter,
   readDrafts,
@@ -9,16 +11,20 @@ import {
   type HeroDraft,
 } from "../../character/drafts";
 import { download } from "../../character/download";
-import {
-  applyBenefits,
-  ancestrySummary,
-  type Details,
-} from "../../character/ancestry";
+import { applyBenefits, ancestrySummary } from "../../character/ancestry";
 import { checkAncestry, checkReferences } from "../../character/references";
-import { itemLabel } from "../../character/equipment";
-import { Counter } from "./Counter";
+import {
+  allItems,
+  proficiencyBonusFromRelics,
+  activeRelics,
+  applyRelics,
+  inventory,
+  relicPowers,
+} from "../../character/inventory";
+
 import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
 import {
+  lazy,
   Suspense,
   use,
   useState,
@@ -178,65 +184,10 @@ function toggleEntry<T>(entries: T[], value: T) {
     ? entries.filter((entry) => entry !== value)
     : [...entries, value];
 }
-function Gear({ hero, state, setState }: SheetProps) {
-  const { equipment } = hero;
-  const capacity = equipment.alignmentCapacity;
-  const gear = [
-    ["Weapons", equipment.weapons],
-    ["Armor", equipment.armor],
-    ["Items", equipment.items],
-  ] as const;
-  return (
-    <div className="inventory">
-      <Counter
-        label="Gold"
-        value={state.gold}
-        onChange={(gold) => setState((prev) => ({ ...prev, gold }))}
-      />
-      {capacity > 0 && (
-        <div className="slots">
-          Relic Alignment
-          {Array.from({ length: capacity }, (_, i) => (
-            <label key={i}>
-              <input
-                type="checkbox"
-                aria-label={"Relic slot " + (i + 1)}
-                checked={state.aligned.includes(i)}
-                onChange={() =>
-                  setState((prev) => ({
-                    ...prev,
-                    aligned: toggleEntry(prev.aligned, i),
-                  }))
-                }
-              />
-              <span>{i + 1}</span>
-            </label>
-          ))}
-        </div>
-      )}
-      <dl>
-        {gear.map(
-          ([name, items]) =>
-            items.length > 0 && (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>
-                  {items
-                    .map(
-                      (item) =>
-                        (item.name ?? use(itemLabel(item))) +
-                        (item.description ? " (" + item.description + ")" : ""),
-                    )
-                    .join(", ")}
-                </dd>
-              </div>
-            ),
-        )}
-      </dl>
-    </div>
-  );
-}
+const Inventory = lazy(() => import("../../components/Inventory"));
 function CharacterTabs({
+  draft,
+  save,
   experiences,
   hero,
   partial,
@@ -245,6 +196,8 @@ function CharacterTabs({
   setState,
 }: Omit<SheetProps, "hero"> & {
   hero?: CharacterConfig;
+  draft: HeroDraft;
+  save: (next: HeroDraft) => void;
   experiences: string[];
   partial?: PowerConfig;
   summary?: string;
@@ -259,9 +212,15 @@ function CharacterTabs({
     reset: () => setState((prev) => ({ ...prev, expended: [] })),
   };
   const powers = hero ?? partial;
+  const showHero =
+    hero ||
+    partial?.abilities.length ||
+    summary ||
+    experiences.length ||
+    (partial && allItems(partial.equipment).some((item) => item.active));
   const tabs = [
     ...(powers ? ["Combat"] : []),
-    ...(powers || experiences.length ? ["Hero"] : []),
+    ...(showHero ? ["Hero"] : []),
     "Gear",
     "Notes",
   ];
@@ -291,7 +250,7 @@ function CharacterTabs({
           {partial && (
             <>
               <h2>Hero Features</h2>
-              <p>{summary}</p>
+              {summary && <p>{summary}</p>}
               <HeroFeatures hero={partial} encounter={encounter} />
             </>
           )}
@@ -301,21 +260,11 @@ function CharacterTabs({
         <Overview hero={hero} encounter={encounter} />
       )}
       <div hidden={active !== "Gear"}>
-        {hero && <Gear hero={hero} state={state} setState={setState} />}
-        <div className="notes">
-          <label>
-            Miscellaneous Gear
-            <textarea
-              className="field-control"
-              rows={6}
-              value={state.miscellaneousGear ?? ""}
-              onChange={(event) => {
-                const miscellaneousGear = event.target.value;
-                setState((prev) => ({ ...prev, miscellaneousGear }));
-              }}
-            />
-          </label>
-        </div>
+        {active === "Gear" && (
+          <Suspense fallback={<p>Loading equipment…</p>}>
+            <Inventory draft={draft} save={save} />
+          </Suspense>
+        )}
       </div>
       <div hidden={active !== "Notes"} className="notes">
         {(
@@ -364,24 +313,8 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   );
   const [error, setError] = useState("");
   // Keep the config and its cached lookups stable across counter and text edits.
-  const [hero] = useState(() => draft && sheetConfig(draft));
-  const [ready] = useState(
-    () =>
-      draft?.ancestry &&
-      checkAncestry(draft.ancestry).then(({ details, missing }) => ({
-        details,
-        missing,
-        full:
-          hero && details
-            ? applyBenefits(hero, details, draft.overrides)
-            : undefined,
-        partial:
-          !hero && details
-            ? { sources: draft.sources, abilities: details.abilities }
-            : undefined,
-      })),
-  );
-  if (!draft)
+  const [ready, setReady] = useState(() => draft && prepare(draft));
+  if (!draft || !ready)
     return (
       <main className="sheet">
         <p role="alert">This hero couldn’t be loaded in this browser.</p>
@@ -392,6 +325,8 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
     );
   const state = draft.state;
   const save = (next: HeroDraft) => {
+    if (next.sheet !== draft.sheet || next.equipment !== draft.equipment)
+      setReady(prepare(next));
     setDraft(next);
     try {
       saveDraft(next, saved);
@@ -409,29 +344,11 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   };
   return (
     <main className="sheet">
-      {hero ? (
-        <HeroHeader hero={hero} />
-      ) : (
-        <>
-          <h1>{draft.name || "Unnamed Hero"}</h1>
-          <p>
-            Level {draft.level} draft ·{" "}
-            {draft.ancestry
-              ? draft.sources
-                  .filter((s) => s.kind === "Ancestry")
-                  .map((s) => s.name)
-                  .join(" / ")
-              : acquiredExperiences(draft).length
-                ? "Hero, Gear and Notes are available while you plan your hero."
-                : "Gear and Notes are available while you plan your hero."}
-          </p>
-        </>
-      )}
       {error && <p role="alert">{error}</p>}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>
         <SheetBody
           ready={ready}
-          hero={hero}
+          save={save}
           draft={draft}
           setState={setState}
         />
@@ -469,33 +386,81 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   );
 }
 
+async function prepare(draft: HeroDraft) {
+  const gear = inventory(draft);
+  const [ancestry, unresolved, active] = await Promise.all([
+    draft.ancestry && checkAncestry(draft.ancestry),
+    checkReferences(draft.sheet ?? gear),
+    activeRelics(gear),
+  ]);
+  const d = ancestry?.details;
+  const missing = [...unresolved, ...(ancestry?.missing ?? [])];
+  const base = sheetConfig(draft);
+  const equipped =
+    base && !missing.length ? applyRelics(base, active, draft.overrides) : base;
+  const hero =
+    equipped && d && !missing.length
+      ? applyBenefits(equipped, d, draft.overrides)
+      : equipped;
+  const tier = tierForLevel(draft.level);
+  const partial: PowerConfig | undefined =
+    !base &&
+    (d || gear.weapons.length || gear.armor.some(isShield) || active.length)
+      ? {
+          sources: draft.sources,
+          abilities: relicPowers(gear, active, d?.abilities ?? []),
+          equipment: gear,
+          attacks: [],
+          progression: {
+            level: draft.level,
+            tier,
+            proficiencyBonus: tier * 2 + proficiencyBonusFromRelics(active),
+          },
+        }
+      : undefined;
+  return {
+    hero,
+    partial,
+    missing,
+    summary: d ? ancestrySummary(d, draft.overrides) : undefined,
+  };
+}
 function SheetBody({
   ready,
-  hero,
   draft,
+  save,
   setState,
 }: {
-  ready?: Promise<{
-    details?: Details;
-    missing: string[];
-    full?: CharacterConfig;
-    partial?: PowerConfig;
-  }>;
-  hero?: CharacterConfig;
+  ready: ReturnType<typeof prepare>;
   draft: HeroDraft;
+  save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
 }) {
-  const ancestry = ready ? use(ready) : undefined;
-  const missing = [
-    ...(draft.sheet ? use(checkReferences(draft.sheet)) : []),
-    ...(ancestry?.missing ?? []),
-  ];
-  const playable = missing.length ? undefined : (ancestry?.full ?? hero);
-  const d = ancestry?.details;
-  const summary = d ? ancestrySummary(d, draft.overrides) : undefined;
+  const { hero, partial, missing, summary } = use(ready);
+  const playable = missing.length ? undefined : hero;
   const state = draft.state;
   return (
     <>
+      {hero ? (
+        <HeroHeader hero={hero} />
+      ) : (
+        <>
+          <h1>{draft.name || "Unnamed Hero"}</h1>
+          <p>
+            Level {draft.level} draft ·{" "}
+            {draft.ancestry
+              ? draft.sources
+                  .filter((s) => s.kind === "Ancestry")
+                  .map((s) => s.name)
+                  .join(" / ")
+              : partial
+                ? "Your equipment is available during play."
+                : acquiredExperiences(draft).length
+                  ? "Hero, Gear and Notes are available while you plan your hero."
+                  : "Gear and Notes are available while you plan your hero."}
+          </p>
+        </>
+      )}
       {missing.length > 0 && (
         <p role="alert">
           Couldn’t load {missing.join(", ")}. References are preserved. Gear,
@@ -509,7 +474,9 @@ function SheetBody({
         )}
         <CharacterTabs
           experiences={playable?.experiences ?? acquiredExperiences(draft)}
-          partial={missing.length ? undefined : ancestry?.partial}
+          partial={missing.length ? undefined : partial}
+          draft={draft}
+          save={save}
           summary={summary}
           hero={playable}
           state={state}

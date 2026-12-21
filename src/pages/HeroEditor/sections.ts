@@ -70,11 +70,12 @@ export const sections: Section[] = [
     title: "Equipment",
     icon: Backpack,
     guide:
-      "Check your class’s starting equipment and note any choices you need to make.",
+      "Use your class’s suggestions at creation. Track what you carry here or on the Gear tab during play.",
     links: [
       ["Armor", "/armor"],
       ["Weapons", "/weapons"],
       ["Other Goods", "/other-goods"],
+      ["Relics", "/relics"],
     ],
   },
   {

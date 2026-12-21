@@ -551,7 +551,12 @@ export function applyClass(
   const picks = { ...requested.picks };
   for (const key of removedKeys) delete picks[key];
   const choice = { ...requested, picks };
-  const next = grants(owner, d, choice, draft.sheet?.equipment.weapons);
+  const next = grants(
+    owner,
+    d,
+    choice,
+    (draft.sheet?.equipment ?? draft.equipment)?.weapons,
+  );
   const base = draft.sheet;
   const priorRoot = draft.sources.find(
     (s) => s.kind === "Class" && s.contentId === previous?.id,
@@ -675,7 +680,7 @@ export function applyClass(
       weapons: [],
       armor: [],
       items: [],
-      ...base?.equipment,
+      ...(base?.equipment ?? draft.equipment),
       alignmentCapacity: d.alignmentCapacity,
     },
   };
@@ -693,6 +698,7 @@ export function applyClass(
   });
   const updated: HeroDraft = {
     ...draft,
+    equipment: undefined,
     experiences: undefined,
     level,
     classChoice: choice,

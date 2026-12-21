@@ -147,7 +147,7 @@ For Cleansing Touch the result still opens `/classes/paladin#talents/purifying-t
 - **Revise the power everywhere** by editing its original definition. For a change limited to one source, put the exception on that source. A free use of Move doesn't change Move's normal cost.
 - **Grant an existing power** by updating both the link and conditions in the body and the applicable ID field. Cleric uses `spellGrants: [{ contentId: "spell.life.quick-heal" }]`. Dimensional Boots uses `grants: ["spell.teleportation.dimensional-step"]`. Archetypes also support `techniqueGrant`, `ritualGrant` and `classGrants`. Don't assign a fixed spell when the player chooses one.
 - **Publish a distinct power** as a new card. A sibling class card can identify its parent with `grantedBy` as in Bard. For a usable clause within one feature, follow [Arcane Weapon](../src/content/classes/swordmage.tsx) with inline `body`, `grant.body` and `grant.actType`. Keep the written cost in sync. This remains one ID.
-- **Put it on a character** with a learned instance's own `id`, local `sourceId` and official `contentId`. See [Vesper](../src/character/vesper.ts). Use the owned item instance as the source for a relic power. Separate use pools need separate instance IDs. A grant declaration alone doesn't create these records.
+- **Put it on a character** with a learned instance's own `id`, local `sourceId` and official `contentId`. See [Vesper](../src/character/vesper.ts). Separate use pools need separate instance IDs. The sheet derives aligned relic powers from the owned item’s ID. Skip the manual learned entry for these powers.
 
 For a **selection change**, start with the written rule. Warrior's Expanded Techniques pairs `prerequisite: "Requirement: weapon master subclass"` with `requiresSubclass: "subclass.warrior.weapon-master"`. Its `training: { choose: 2, from: ["style", "technique"] }` mirrors “Learn two”. A change to three needs both edits. Use `repeatable: true` only when explicitly allowed. Check upgrades' `minimumTier` and `weaponOnly` alongside their prerequisites.
 
@@ -160,6 +160,25 @@ For a **progression change**, review these together.
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
 Search follows indexed text and supported fields, not every progression instruction. Existing saves refresh class defaults on the next class or level edit. See [Hero Editor](hero-editor.md#authoring-and-learning-opportunities).
+
+## Equipment benefits
+
+Edit the original [equipment entry](../src/content/equipment) and keep its ID stable. Write the full published rule first. In the same entry, mirror only the values the sheet can apply directly. Omit unused fields. Keep situational effects, timing and wear or wield requirements in the printed rules for players to resolve.
+
+| When editing | Keep in sync with the rule |
+| --- | --- |
+| Armor and shields | Match numeric `guard` and `spirit` to the printed `defense`. Match shield `strikeDamage` to the damage in `other`. |
+| Weapons | Maintain `damage`, `range`, `hands` and `examples` on the type. On the group, use `critical` for a written effect or `damagePerTier` for extra critical damage. |
+| Relic base item | Use `shield: true` for a shield. Use `requires: "ranged"` or `"blades"` for the corresponding published weapon requirement. |
+| Relic powers | Use `ability` for the relic’s own card or `grants` for existing spell IDs. Only add `freeCastAtHeroTier: "Once per scene"` when the rule grants that use, as on Dimensional Boots. |
+
+For fixed relic adjustments, add a single optional `benefit` object. For example, `benefit: { guard: 1 }` adds one Guard while aligned. Remove a field if the printed benefit goes away.
+
+- Use `proficiency`, `guard`, `spirit` and `speed` for bonuses to proficiency, defenses and land speed. Use `hpPerProficiency` for the HP multiplier and `recoveries` or `mana` for increases to maximums.
+- Use `movement` for a new Climb, Fly or Swim speed equal to land speed and `vision` for Night Vision or True Sight. Use a damage type for `resistance` or weapon `damageType`. Use `"attuned"` when the player chooses the type on the item.
+- On a relic weapon, `damagePerTier` increases base damage before tier scaling. `criticalPerTier` replaces the proficiency bonus portion of critical damage with that value times hero tier. The group’s critical benefit still applies.
+
+Check [the field types](../src/content/equipment/types.ts), run `npm run check:content` and compare the sheet before alignment, while aligned and after unaligning. If a rule needs a new calculation, keep its full text visible and extend [the resolver](../src/character/inventory.ts) and [equipment checks](../scripts/check-equipment-editor.mjs) together.
 
 ## Register a new owner once
 
