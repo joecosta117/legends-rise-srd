@@ -1,0 +1,260 @@
+@use "../../styles/rich-rules";
+@use "../../styles/variables/colors" as *;
+.hero-editor .class-editor {
+  .class-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+    .dropdown {
+      max-width: none;
+    }
+  }
+  .class-rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+    h3 {
+      margin: 0;
+    }
+    > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 14px;
+      color: #ccc;
+    }
+  }
+  .class-summary,
+  fieldset {
+    background: #292929;
+    border: 1px solid #484848;
+    border-radius: 7px;
+    padding: 12px 14px;
+    margin: 14px 0;
+    min-width: 0;
+    strong,
+    legend {
+      color: $heading-gold;
+      font-weight: 600;
+    }
+    b {
+      color: #d8cbb2;
+    }
+    small {
+      display: block;
+      color: #bbb;
+      margin-top: 5px;
+    }
+  }
+  .class-summary {
+    span {
+      white-space: nowrap;
+    }
+    border-left: 3px solid $heading-gold;
+  }
+  .class-pick {
+    display: block;
+    margin: 14px 0;
+  }
+  fieldset label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-right: 12px;
+    min-height: 44px;
+  }
+  input[type="checkbox"] {
+    accent-color: $heading-gold;
+    width: 18px;
+    height: 18px;
+  }
+  .starting-gear {
+    border-top: 1px solid #484848;
+    padding: 12px 0 0;
+    margin: 16px 0;
+    list-style: none;
+    > li > span > b {
+      color: $heading-gold;
+    }
+    .secondary-list {
+      margin-top: 6px;
+    }
+  }
+  .opportunities li {
+    margin-bottom: 8px;
+    > span > span {
+      display: block;
+      color: #ccc;
+    }
+  }
+
+  .class-rules {
+    @include rich-rules.prose;
+    margin-top: 22px;
+    h5 {
+      font-size: 1rem;
+      color: $heading-gold;
+      margin: 4px 0;
+    }
+  }
+  .subclass-option {
+    padding: 12px;
+    border-radius: 7px;
+    border: 1px solid #484848;
+    margin-bottom: 10px;
+    &:last-child {
+      margin-bottom: 0;
+    }
+    .subclass-name {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px 12px;
+      justify-content: space-between;
+      h4 {
+        margin: 0;
+      }
+      span {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: $heading-gold;
+        font-weight: 600;
+        font-size: 14px;
+      }
+    }
+    > p {
+      margin: 6px 0 10px;
+      color: #ccc;
+    }
+    &[aria-current] {
+      background: #343126;
+      border-color: #756747;
+      border-left: 3px solid $heading-gold;
+      > p {
+        color: #ededed;
+        margin-bottom: 0;
+      }
+    }
+    summary {
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      width: fit-content;
+      margin-top: 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: $heading-gold;
+      padding: 10px 0;
+      margin-bottom: -8px;
+      font-weight: 600;
+      &:focus-visible {
+        outline: 2px solid $heading-gold;
+        outline-offset: 2px;
+      }
+    }
+    details[open] summary {
+      margin-bottom: 6px;
+      svg {
+        transform: rotate(180deg);
+      }
+    }
+    .class-rules small {
+      display: block;
+      color: #ccc;
+      margin-bottom: 6px;
+    }
+    .class-rules {
+      margin-top: 0;
+      > div {
+        @include rich-rules.prose;
+      }
+      > div + div {
+        margin-top: 12px;
+      }
+    }
+  }
+  .single-choice {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+  .choice-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: $heading-gold;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .performances .dropdown {
+    max-width: 360px;
+  }
+  .upcoming-grant {
+    display: block;
+    font-size: 14px;
+    color: #bbb;
+    margin-top: 3px;
+  }
+  .upcoming {
+    margin-top: 22px;
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: #292929;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      margin-top: 6px;
+      padding: 8px 12px;
+      color: #ccc;
+    }
+    small {
+      font-weight: 600;
+      color: $heading-champagne;
+      margin-left: auto;
+      white-space: nowrap;
+    }
+  }
+}
+
+.hero-editor .path-editor {
+  .path-actions,
+  .talent-grant {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .subclass-name h3 {
+    margin: 0;
+  }
+  .class-summary button {
+    margin-top: 10px;
+  }
+  .class-rules {
+    margin: 12px 0 20px;
+  }
+  .class-pick input {
+    width: 100%;
+  }
+  .subclass-option {
+    overflow-wrap: anywhere;
+  }
+  .subclass-option small {
+    color: #ccc;
+  }
+  .subclass-option .button {
+    white-space: normal;
+  }
+}

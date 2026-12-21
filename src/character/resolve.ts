@@ -1,0 +1,149 @@
+import { defenses, defenseScores } from "./defenses";
+import { sheetConfig, tierForLevel, type HeroDraft } from "./drafts";
+import { applyBenefits, resourceTotals, adjustCounters } from "./ancestry";
+import { pathStatistics } from "./archetypes";
+import {
+  grantSpeed,
+  applyRelics,
+  inventory,
+  effectiveProficiency,
+} from "./inventory";
+import { checkAncestry, checkReferences } from "./references";
+
+async function resolve(draft: HeroDraft) {
+  const gear = inventory(draft);
+  const [ancestry, unresolved, defense, techniques, spells] = await Promise.all(
+    [
+      draft.ancestry && checkAncestry(draft.ancestry),
+      checkReferences(draft.sheet ?? gear),
+      defenses(draft),
+      draft.techniques ? checkReferences(draft.techniques) : [],
+      draft.spells ? checkReferences(draft.spells) : [],
+    ],
+  );
+  const d = ancestry?.details;
+  const missing = [
+    ...unresolved,
+    ...techniques,
+    ...spells,
+    ...(ancestry?.missing ?? []),
+  ];
+  const { active, hpPerProficiency } = defense;
+  const automaticPB = effectiveProficiency(
+    { ...draft, adjustments: undefined },
+    active,
+  );
+  // The preview and the saved hero use the same resolved sources. Editing
+  // an adjustment never writes a derived total back to the base sheet.
+  function project(adjustments: HeroDraft["adjustments"]) {
+    const next = { ...draft, adjustments };
+    const { calculated, scores } = defenseScores(next, defense.automatic);
+    const maximum =
+      draft.sheet &&
+      resourceTotals(draft.sheet, adjustments, d, active, hpPerProficiency);
+    const raw = maximum?.calculated;
+    return {
+      calculated: {
+        ...calculated,
+        maxHP: raw?.maxHP ?? 0,
+        mana: raw?.mana ?? 0,
+        recoveries: raw?.recoveries ?? 0,
+        proficiencyBonus: automaticPB,
+      },
+      scores,
+      proficiencyBonus: effectiveProficiency(next, active),
+      resources: maximum?.resources,
+    };
+  }
+  const totals = project(draft.adjustments);
+  const base = sheetConfig(draft, totals.scores);
+  // Missing references restrict play, but available bonuses and adjustments
+  // still contribute to the totals shown in Review.
+  const equipped =
+    base && applyRelics(base, active, draft.overrides, totals.resources);
+  const withAncestry =
+    equipped && d
+      ? applyBenefits(equipped, d, draft.overrides, totals.resources)
+      : equipped;
+  const progression = {
+    level: draft.level,
+    tier: base?.progression.tier ?? tierForLevel(draft.level),
+    proficiencyBonus: totals.proficiencyBonus,
+  };
+  // Resolve land-based grants after equipment, before paths that enhance
+  // an existing speed. Only the projected sheet receives these benefits.
+  if (withAncestry) {
+    const stats = withAncestry.statistics;
+    for (const a of withAncestry.abilities) {
+      if (!("contentId" in a) || a.contentId !== "theme.nature.primal-talents")
+        continue;
+      const type = a.talentChoice;
+      if (type === "Night Vision" && stats.vision === "Normal")
+        stats.vision = type;
+      if (type === "Climb" || type === "Swim") grantSpeed(stats, type, "land");
+    }
+    for (const b of defense.choiceBenefits) {
+      if (b.resistance && !stats.resistances.includes(b.resistance))
+        stats.resistances = [...stats.resistances, b.resistance];
+      if (b.movement)
+        grantSpeed(
+          stats,
+          b.movement.type,
+          b.movement.speed === "land"
+            ? "land"
+            : b.movement.speed + (stats.classSpeedBonus ?? 0),
+        );
+      if (b.movementNote && !stats.movementNotes?.includes(b.movementNote))
+        stats.movementNotes = [...(stats.movementNotes ?? []), b.movementNote];
+      if (b.nightOrBlindVision) {
+        const vision = stats.vision;
+        stats.vision =
+          vision === "Normal"
+            ? "Night Vision"
+            : vision === "Night Vision" || vision === "True Sight"
+              ? vision + " · Blind Vision (1 zone)"
+              : vision;
+      }
+    }
+  }
+  const hero =
+    withAncestry &&
+    pathStatistics({ ...withAncestry, progression }, draft.overrides);
+  return {
+    hero,
+    missing,
+    gear,
+    active,
+    d,
+    progression,
+    base,
+    defense,
+    project,
+  };
+}
+
+const cache = new WeakMap<HeroDraft, ReturnType<typeof resolve>>();
+export function resolveHero(draft: HeroDraft) {
+  let pending = cache.get(draft);
+  if (!pending) {
+    pending = resolve(draft);
+    cache.set(draft, pending);
+  }
+  return pending;
+}
+
+export type ProjectStats = Awaited<ReturnType<typeof resolveHero>>["project"];
+
+export function changeAdjustments(
+  draft: HeroDraft,
+  adjustments: HeroDraft["adjustments"],
+  project: ProjectStats,
+): HeroDraft {
+  const previous = project(draft.adjustments).resources;
+  const next = project(adjustments).resources;
+  return {
+    ...draft,
+    adjustments,
+    state: next ? adjustCounters(draft.state, previous, next) : draft.state,
+  };
+}

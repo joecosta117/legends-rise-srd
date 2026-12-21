@@ -1,0 +1,293 @@
+import assert from "node:assert/strict";
+
+export async function checkDrafts(server) {
+  const {
+    acquiredExperiences,
+    newDraft,
+    parseDraft,
+    saveDraft,
+    deleteDraft,
+    duplicateDraft,
+    readDrafts,
+    fromCharacter,
+    sheetConfig,
+  } = await server.ssrLoadModule("/src/character/drafts.ts");
+  const data = new Map();
+  const original = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      get length() {
+        return data.size;
+      },
+      key: (i) => [...data.keys()][i],
+      getItem: (key) => data.get(key) ?? null,
+      removeItem: (key) => data.delete(key),
+      setItem: (key, value) => data.set(key, value),
+    },
+  });
+  try {
+    const empty = newDraft();
+    // Older records can be opened without writing metadata back to storage.
+    data.set("legends-rise:hero:" + empty.id, JSON.stringify(empty));
+    assert.deepEqual(readDrafts().drafts, [empty]);
+    const savedEmpty = saveDraft(empty, empty);
+    assert.ok(Date.parse(savedEmpty.modifiedAt));
+    assert.equal(empty.modifiedAt, undefined);
+    const bard = {
+      ...newDraft(),
+      name: "Ari",
+      level: 5,
+      notes: { magic: "Ask GM" },
+      overrides: { guard: 14 },
+      sources: [
+        { id: "bard", kind: "Class", contentId: "class.bard" },
+        {
+          id: "first",
+          kind: "Theme",
+          sourceId: "bard",
+          contentId: "theme.arcane",
+        },
+        { id: "second", kind: "Theme", sourceId: "bard" },
+        { id: "bonus", kind: "Custom" },
+        {
+          id: "style",
+          kind: "Fighting Style",
+          sourceId: "bonus",
+          contentId: "style.skirmish",
+        },
+        { id: "air", kind: "Magic Tradition", sourceId: "bonus" },
+      ],
+    };
+    const savedBard = saveDraft(bard);
+    assert.deepEqual(readDrafts().drafts, [savedEmpty, savedBard]);
+    const loaded = readDrafts().drafts[1];
+    const edited = { ...loaded, name: "Renamed" };
+    const savedEdit = saveDraft(edited, loaded);
+    assert.throws(() => deleteDraft(loaded));
+    assert.throws(() => saveDraft(bard, loaded));
+    assert.throws(() => saveDraft(bard));
+    for (const changes of [
+      { version: 2 },
+      { level: 11 },
+      { experiences: ["Pilot", null] },
+      { gmExperiences: "Extra" },
+      { trainedExperiences: [{}] },
+      { notes: { magic: [] } },
+      { overrides: { guard: "10" } },
+      { adjustments: { mana: 1.5 } },
+      { adjustments: { unknown: 2 } },
+      { adjustments: { notes: 3 } },
+      { adjustments: { guard: "1" } },
+      { sources: [bard.sources[1]] },
+      { sources: [bard.sources[0], bard.sources[0]] },
+    ]) {
+      assert.throws(() => parseDraft(JSON.stringify({ ...bard, ...changes })));
+    }
+    data.set("legends-rise:hero:broken", "{");
+    assert.ok(readDrafts().warning);
+    assert.deepEqual(readDrafts().drafts, [savedEmpty, savedEdit]);
+    assert.equal(data.get("legends-rise:hero:broken"), "{");
+
+    const { vesper } = await server.ssrLoadModule("/src/character/vesper.ts");
+    const { checkReferences } = await server.ssrLoadModule(
+      "/src/character/references.ts",
+    );
+    const full = fromCharacter(structuredClone(vesper));
+    assert.deepEqual(sheetConfig(full), vesper.config);
+    full.sheet.abilities.push({
+      id: "personal",
+      sourceId: "class",
+      custom: {
+        name: "Personal",
+        experienceChoices: 1,
+        body: { descriptor: "A custom card", effect: "Custom text" },
+        encounter: true,
+        type: "Action",
+      },
+    });
+    full.sheet.equipment.items.push({ id: "token", name: "Keepsake" });
+    full.state.miscellaneousGear = "Journal\nMap";
+    full.state.expended = ["personal"];
+    full.state.hp = 7;
+    full.state.quantities = { token: 2 };
+    full.overrides.guard = 15;
+    full.adjustments = {
+      maxHP: -2,
+      proficiencyBonus: 1,
+      guard: 1,
+      notes: "Winter blessing",
+    };
+    full.customFeatures = [
+      {
+        id: "custom:star",
+        custom: {
+          name: "Star",
+          type: "Reaction",
+          body: { descriptor: "", mana: "2", effect: "Protect an ally." },
+        },
+      },
+    ];
+    full.sheet.equipment.items.push({
+      id: "lens",
+      name: "Lens",
+      active: false,
+      customRelic: {
+        tier: 1,
+        category: "Other",
+        properties: "Blue light",
+        grants: structuredClone(full.customFeatures),
+      },
+    });
+    const savedFull = saveDraft(full);
+    const reloaded = readDrafts().drafts.at(-1);
+    assert.deepEqual(reloaded, { ...full, modifiedAt: savedFull.modifiedAt });
+    const copy = duplicateDraft(reloaded, readDrafts().drafts);
+    assert.notEqual(copy.id, reloaded.id);
+    assert.deepEqual(copy, {
+      ...reloaded,
+      id: copy.id,
+      name: full.name + " (Copy)",
+      modifiedAt: copy.modifiedAt,
+    });
+    assert.deepEqual(readDrafts().drafts.at(-1), copy);
+    const another = duplicateDraft(reloaded, readDrafts().drafts);
+    assert.equal(another.name, full.name + " (Copy 2)");
+    deleteDraft(another);
+    copy.state.hp = 1;
+    assert.equal(reloaded.state.hp, 7);
+    assert.throws(() => deleteDraft(copy));
+    const originalCopy = readDrafts().drafts.at(-1);
+    deleteDraft(originalCopy);
+    assert.throws(() => saveDraft(copy, originalCopy));
+    assert.deepEqual(readDrafts().drafts, [savedEmpty, savedEdit, reloaded]);
+    assert.equal(data.get("legends-rise:hero:broken"), "{");
+    assert.equal(sheetConfig(reloaded).statistics.guard, 15);
+    assert.equal(full.sheet.statistics.guard, 12);
+    assert.deepEqual(await checkReferences(reloaded.sheet), []);
+    const { experienceAllowance, experienceGrants } =
+      await server.ssrLoadModule("/src/character/experiences.ts");
+    const { changeClass } = await server.ssrLoadModule(
+      "/src/character/classes.ts",
+    );
+    const grants = await experienceGrants(reloaded.sheet.abilities);
+    assert.deepEqual(
+      grants.map((f) => f.name),
+      ["Personal"],
+    );
+    assert.equal(experienceAllowance(1, grants), 3);
+    assert.equal(
+      experienceAllowance(1, await experienceGrants(vesper.config.abilities)),
+      2,
+    );
+    const plan = {
+      ...newDraft(),
+      notes: { experiences: "Ask the GM" },
+      experiences: ["Sky Pilot", " "],
+      trainedExperiences: ["Storm Chaser"],
+      gmExperiences: ["Sky Pilot"],
+    };
+    saveDraft(plan);
+    let draft = readDrafts().drafts.at(-1);
+    const names = ["Sky Pilot", "Storm Chaser", "Sky Pilot"];
+    assert.deepEqual(acquiredExperiences(draft), names);
+    const choice = {
+      id: "class.summoner",
+      subclassId: "subclass.summoner.elementals",
+      picks: {},
+    };
+    for (const [level, limit] of [
+      [1, 2],
+      [4, 2],
+      [5, 3],
+      [7, 3],
+      [8, 4],
+      [10, 4],
+      [1, 2],
+    ]) {
+      const { updated } = await changeClass(draft, choice, level);
+      draft = parseDraft(JSON.stringify(updated));
+      assert.equal(experienceAllowance(level, []), limit);
+      assert.equal(draft.experiences, undefined);
+      assert.deepEqual(draft.sheet.experiences, plan.experiences);
+      assert.deepEqual(sheetConfig(draft).experiences, names);
+      assert.deepEqual(draft.notes, plan.notes);
+    }
+    // Simulate a published level 3 grant without changing the rulebook.
+    const { loadClass } = await server.ssrLoadModule(
+      "/src/character/abilities.tsx",
+    );
+    const owner = await loadClass(choice.id);
+    const index = owner.features.findIndex((f) => f.level === 3);
+    const originalFeature = owner.features[index];
+    assert.ok(originalFeature);
+    try {
+      owner.features[index] = { ...originalFeature, experienceChoices: 1 };
+      for (const level of [2, 3, 2]) {
+        draft = (await changeClass(draft, choice, level)).updated;
+        const acquired = await experienceGrants(draft.sheet.abilities);
+        assert.equal(experienceAllowance(level, acquired), level === 3 ? 3 : 2);
+      }
+    } finally {
+      owner.features[index] = originalFeature;
+    }
+    const changed = {
+      ...reloaded,
+      sheet: { ...reloaded.sheet, experiences: ["Knight of the Rose"] },
+    };
+    const savedChange = saveDraft(changed, reloaded);
+    const saved = readDrafts().drafts.find((d) => d.id === changed.id);
+    assert.deepEqual(saved, { ...changed, modifiedAt: savedChange.modifiedAt });
+    assert.deepEqual(saved.state, full.state);
+    assert.deepEqual(saved.sheet.abilities, full.sheet.abilities);
+    const unavailable = structuredClone(full);
+    unavailable.sheet.abilities[0].contentId = "spell.air.missing";
+    unavailable.sheet.equipment.armor[0].contentId = "item.armor.missing";
+    const restored = parseDraft(JSON.stringify(unavailable));
+    assert.deepEqual(await checkReferences(restored.sheet), [
+      "spell.air.missing",
+      "item.armor.missing",
+    ]);
+    assert.deepEqual(restored, unavailable);
+    assert.deepEqual(await experienceGrants(restored.sheet.abilities), grants);
+    const { resolveHero } = await server.ssrLoadModule(
+      "/src/character/resolve.ts",
+    );
+    const key = "talent:grant:class.cleric.sanctified-energy";
+    const invoker = (
+      await changeClass(newDraft(), {
+        id: "class.cleric",
+        subclassId: "subclass.cleric.invoker",
+        picks: { [key]: ["Lightning"] },
+      })
+    ).updated;
+    const originalHero = saveDraft(invoker);
+    const duplicate = duplicateDraft(originalHero, readDrafts().drafts);
+    for (const id of [originalHero.id, duplicate.id]) {
+      const restoredHero = readDrafts().drafts.find((h) => h.id === id);
+      assert.deepEqual(restoredHero.classChoice.picks[key], ["Lightning"]);
+      assert.deepEqual(
+        (await resolveHero(restoredHero)).hero.statistics.resistances,
+        ["Lightning"],
+      );
+    }
+    for (const change of [
+      (hero) => (hero.state.miscellaneousGear = []),
+      (hero) => (hero.state.hp = null),
+      (hero) => (hero.experiences = ["Ambiguous"]),
+      (hero) => (hero.sheet.abilities.at(-1).custom.experienceChoices = -1),
+      (hero) => (hero.sheet.equipment.equippedIds = ["missing"]),
+      (hero) => (hero.sheet.attacks[0].weaponId = "missing"),
+      (hero) => (hero.sheet.abilities[0].sourceId = "missing"),
+      (hero) => (hero.sheet.abilities.at(-1).custom.body.effect = {}),
+      (hero) => (hero.sheet.equipment.alignmentCapacity = 1e9),
+    ]) {
+      const invalid = structuredClone(full);
+      change(invalid);
+      assert.throws(() => parseDraft(JSON.stringify(invalid)));
+    }
+  } finally {
+    if (original) Object.defineProperty(globalThis, "localStorage", original);
+    else delete globalThis.localStorage;
+  }
+}

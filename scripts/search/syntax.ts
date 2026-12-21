@@ -24,7 +24,12 @@ export function list(file: ts.SourceFile, name: string) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const d of statement.declarationList.declarations) {
       if (d.name.getText() === name && d.initializer)
-        return array(d.initializer);
+        return array(
+          ts.isSatisfiesExpression(d.initializer) &&
+            ts.isAsExpression(d.initializer.expression)
+            ? d.initializer.expression.expression
+            : d.initializer,
+        );
     }
   }
   return fail(file, "missing collection " + name);
@@ -52,7 +57,7 @@ export function description(node: ts.Node): string {
     return node.children.map(description).join("");
   if (ts.isJsxText(node)) return node.text;
   if (ts.isJsxExpression(node) && node.expression)
-    return literal(node.expression);
+    return literal(shared.get(node) ?? node.expression);
   return literal(node);
 }
 
@@ -92,19 +97,24 @@ const ruleProps = new Set([
 export function rules(
   nodes: (ts.Node | undefined)[],
   presets: Map<string, string>,
-  ancestry = false,
 ) {
-  const traits: string[] = [];
   const keywords = new Set<string>();
   const parts: string[] = [];
-  function visit(node: ts.Node) {
-    if (
-      ts.isJsxElement(node) &&
-      ancestry &&
-      (tag(node) === "h6" ||
-        (tag(node) === "FeatureHeading" && attr(node, "as") === "h6"))
-    ) {
-      traits.push(description(node).trim());
+  function visit(node: ts.Node, cardField = false): void {
+    const target = shared.get(node);
+    if (target) {
+      if (ts.isNumericLiteral(target)) {
+        parts.push(target.text);
+        return;
+      }
+      if (!ts.isJsxSpreadAttribute(node)) return visit(target);
+      if (!ts.isObjectLiteralExpression(target))
+        fail(target, "expected card fields");
+      for (const prop of target.properties) {
+        if (!ts.isPropertyAssignment(prop))
+          fail(prop, "expected explicit card field");
+        visit(prop, true);
+      }
       return;
     }
     if (
@@ -141,11 +151,7 @@ export function rules(
           keywords.add(keyword.trim());
         return;
       }
-      if (ancestry && key === "name" && ts.isJsxAttribute(node)) {
-        traits.push(literal(node.initializer));
-        return;
-      }
-      if (ts.isJsxAttribute(node) && !ruleProps.has(key)) return;
+      if ((cardField || ts.isJsxAttribute(node)) && !ruleProps.has(key)) return;
       parts.push("\n");
       visit(node.initializer);
       parts.push("\n");
@@ -159,7 +165,6 @@ export function rules(
   }
   for (const node of nodes) if (node) visit(node);
   return {
-    traits: traits.length ? traits : undefined,
     keywords: keywords.size ? [...keywords] : undefined,
     mechanics: parts
       .join("")
@@ -185,6 +190,8 @@ export function children(node: Element) {
 }
 export function prop(node: Element, key: string) {
   for (const attribute of opening(node).attributes.properties) {
+    const card = shared.get(attribute);
+    if (card) return optionalField(card, key);
     if (ts.isJsxAttribute(attribute) && attribute.name.getText() === key)
       return attribute.initializer;
   }
@@ -199,4 +206,168 @@ export function text(node: Element) {
 export function walk(node: ts.Node, visit: (node: ts.Node) => void) {
   visit(node);
   ts.forEachChild(node, (child) => walk(child, visit));
+}
+
+// Resolve only explicitly imported feature records. Keep the page nodes for
+// hierarchy and the definition nodes for text, links and source diagnostics.
+const shared = new WeakMap<ts.Node, ts.Node>();
+export function bindFeatures(
+  page: ts.SourceFile,
+  source: (path: string) => ts.SourceFile,
+  ids: Map<string, ts.Node>,
+) {
+  const records = new Map<string, ts.Node>();
+  for (const statement of page.statements) {
+    if (
+      !ts.isImportDeclaration(statement) ||
+      statement.importClause?.isTypeOnly
+    )
+      continue;
+    const path = literal(statement.moduleSpecifier);
+    const local =
+      page.fileName.startsWith("src/content/") && path.startsWith("./");
+    if (
+      !local &&
+      !/^\.\.\/\.\.\/content\/(styles|ancestries|classes|combat)\//.test(path)
+    )
+      continue;
+    const bindings = statement.importClause?.namedBindings;
+    if (!bindings || !ts.isNamedImports(bindings))
+      fail(statement, "expected named feature imports");
+    const file = source(
+      local
+        ? page.fileName.replace(/[^/]+$/, path.slice(2) + ".tsx")
+        : "src/" + path.slice(6) + ".tsx",
+    );
+    for (const binding of bindings.elements) {
+      const name = (binding.propertyName ?? binding.name).text;
+      const declaration = file.statements
+        .filter(ts.isVariableStatement)
+        .flatMap((s) => [...s.declarationList.declarations])
+        .find((d) => d.name.getText() === name);
+      const value = declaration?.initializer;
+      // Selection metadata does not contribute to indexed prose.
+      if (
+        local &&
+        path === "./shared" &&
+        value &&
+        ts.isAsExpression(value) &&
+        ts.isObjectLiteralExpression(value.expression)
+      )
+        continue;
+      // Identical rules can be embedded in more than one owner's talent.
+      if (
+        local &&
+        value &&
+        (element(unwrap(value)) || ts.isJsxFragment(unwrap(value)))
+      ) {
+        records.set(binding.name.text, unwrap(value));
+        continue;
+      }
+      if (
+        !value ||
+        !ts.isSatisfiesExpression(value) ||
+        !ts.isAsExpression(value.expression)
+      )
+        fail(binding, "expected a shared feature with as const satisfies");
+      const record = value.expression.expression;
+      const id = literal(field(record, "id"));
+      if (
+        !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(id) ||
+        (ids.has(id) && ids.get(id) !== record)
+      )
+        fail(record, "invalid or duplicate feature ID " + id);
+      ids.set(id, record);
+      records.set(binding.name.text, record);
+    }
+  }
+  if (!records.size) return;
+  function resolve(node: ts.Expression): ts.Node | undefined {
+    if (ts.isIdentifier(node)) return records.get(node.text);
+    if (ts.isPropertyAccessExpression(node)) {
+      const parent = resolve(node.expression);
+      if (parent) return field(parent, node.name.text);
+    }
+  }
+  walk(page, (node) => {
+    if (ts.isIdentifier(node) && ts.isArrayLiteralExpression(node.parent)) {
+      const record = records.get(node.text);
+      if (record) shared.set(node, record);
+    }
+    if (
+      !(ts.isJsxSpreadAttribute(node) || ts.isJsxExpression(node)) ||
+      !node.expression
+    )
+      return;
+    const target = resolve(node.expression);
+    if (target) shared.set(node, target);
+  });
+}
+
+export function sharedRecord(node: ts.Node) {
+  return shared.get(node) ?? fail(node, "expected imported shared record");
+}
+
+export function cardFields(row: ts.Node, includeName = false) {
+  const card = field(row, "card");
+  if (!ts.isObjectLiteralExpression(card)) fail(card, "expected card fields");
+  return card.properties.filter((prop) => {
+    if (!ts.isPropertyAssignment(prop))
+      fail(prop, "expected explicit card field");
+    const key = prop.name.getText();
+    return key === "name"
+      ? includeName
+      : !["descriptor", "actType"].includes(key);
+  });
+}
+export function cardRules(
+  row: ts.Node,
+  presets: Map<string, string>,
+  includeName = false,
+) {
+  const card = field(row, "card");
+  const mechanics = cardFields(row, includeName);
+  return {
+    name: literal(field(card, "name")),
+    data: {
+      ...rules(mechanics, presets),
+      description: literal(field(card, "descriptor")),
+      actionType: literal(field(card, "actType")),
+    },
+  };
+}
+
+// Bind the price expressions used in both general rules and item excerpts.
+export function bindPrices(page: ts.SourceFile, prices: ts.SourceFile) {
+  const values = new Map<string, ts.Node>();
+  walk(prices, (n) => {
+    if (!ts.isVariableDeclaration(n) || !n.initializer) return;
+    const key = n.name.getText(),
+      value = n.initializer;
+    if (
+      ts.isAsExpression(value) &&
+      ts.isObjectLiteralExpression(value.expression)
+    ) {
+      for (const entry of value.expression.properties) {
+        if (!ts.isPropertyAssignment(entry)) fail(entry, "expected tier price");
+        values.set(key + "[" + entry.name.getText() + "]", entry.initializer);
+      }
+    } else values.set(key, value);
+  });
+  walk(page, (n) => {
+    if (!ts.isJsxExpression(n) || !n.expression) return;
+    if (ts.isTemplateExpression(n.expression)) {
+      let text = n.expression.head.text;
+      for (const span of n.expression.templateSpans) {
+        const price = values.get(span.expression.getText());
+        if (!price || !ts.isNumericLiteral(price))
+          fail(span, "expected numeric equipment price or tier");
+        text += price.text + span.literal.text;
+      }
+      shared.set(n, ts.factory.createStringLiteral(text));
+      return;
+    }
+    const price = values.get(n.expression.getText());
+    if (price) shared.set(n, price);
+  });
 }

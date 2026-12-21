@@ -3,7 +3,8 @@ import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { getHash, removeHash } from "../../utils/getPath";
 import SpellAccordion from "../../components/Accordion/SpellAccordion";
 import { useNavigate } from "react-router-dom";
-import { ritualSpells } from "./ritual-spells";
+import { rituals } from "../../content/spells/rituals";
+import AbilityCard from "../../components/AbilityCard";
 import removeParenthesisPart from "../../utils/removeParenthesisPart";
 
 function RitualSpells() {
@@ -65,13 +66,13 @@ function RitualSpells() {
         <div id="tier3">
           <h2>Tier 3 Ritual Spells</h2>
           <p>Below are all ritual spells of this spell tier.</p>
-          {ritualSpells[0].map(({ title, spell, actType }, index) => (
+          {rituals.map(({ id, card: { name: title, actType, ...card } }) => (
             <SpellAccordion
               open={isOpen(title)}
-              key={index}
+              key={id}
               stacked
               title={title}
-              content={spell}
+              content={<AbilityCard accordion {...card} />}
               actType={actType}
               ref={(panel) => {
                 spellRefs.current[title.toLowerCase()] = panel;

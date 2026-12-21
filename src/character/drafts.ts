@@ -1,0 +1,406 @@
+import { sourceKinds } from "./model";
+import type {
+  AncestryChoices,
+  CustomFeature,
+  ClassChoice,
+  Character,
+  CharacterConfig,
+  FeatureSource,
+  GameplayState,
+  LearnedAbility,
+} from "./model";
+import {
+  validTraining,
+  validMagic,
+  validFeatures,
+  validEquipment,
+  validSheet,
+  validState,
+} from "./validateSheet";
+
+export const noteSections = [
+  "identity",
+  "ancestry",
+  "class",
+  "experiences",
+  "equipment",
+  "defenses",
+  "talents",
+  "themes",
+  "styles",
+  "magic",
+  "heroic",
+  "legendary",
+] as const;
+export type NoteSection = (typeof noteSections)[number];
+
+// Identity and sources have one owner, even when a complete sheet is attached.
+export type SheetData = Omit<
+  CharacterConfig,
+  "id" | "name" | "sources" | "progression" | "ancestry" | "classChoice"
+> &
+  Omit<CharacterConfig["progression"], "level">;
+
+export const statLabels = {
+  maxHP: "Maximum HP",
+  recoveries: "Maximum recoveries",
+  mana: "Maximum mana",
+  proficiencyBonus: "Proficiency bonus",
+  guard: "Guard",
+  spirit: "Spirit",
+} as const;
+export type Adjustments = Partial<Record<keyof typeof statLabels, number>> & {
+  notes?: string;
+};
+
+export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
+  version: 1;
+  modifiedAt?: string;
+  adjustments?: Adjustments;
+  customFeatures?: CustomFeature[];
+  sheet?: SheetData;
+  equipment?: CharacterConfig["equipment"];
+  // Before class selection, the draft holds the sheet's ordinary selections.
+  spells?: LearnedAbility[];
+  techniques?: LearnedAbility[];
+  experiences?: string[];
+  trainedExperiences?: string[];
+  gmExperiences?: string[];
+  ancestry?: AncestryChoices;
+  classChoice?: ClassChoice;
+  state: GameplayState;
+  level: number;
+  notes: Partial<Record<NoteSection, string>>;
+  sources: FeatureSource[];
+  overrides: Partial<
+    Pick<
+      CharacterConfig["statistics"],
+      "guard" | "spirit" | "size" | "creatureType" | "vision"
+    >
+  >;
+}
+
+function emptyState(): GameplayState {
+  return {
+    hp: 0,
+    temporaryHP: 0,
+    recoveries: 0,
+    heroPoints: 0,
+    extras: {},
+    gold: 0,
+    aligned: [],
+    backstory: "",
+    campaignNotes: "",
+    miscellaneousGear: "",
+    expended: [],
+  };
+}
+
+export function fromCharacter({ config, state }: Character): HeroDraft {
+  const {
+    id,
+    name,
+    sources,
+    classChoice,
+    ancestry,
+    progression: { level, ...progression },
+    ...rest
+  } = config;
+  return {
+    version: 1,
+    id,
+    name,
+    level,
+    notes: {},
+    sources,
+    overrides: {},
+    ...(ancestry && { ancestry }),
+    ...(classChoice && { classChoice }),
+    sheet: { ...rest, ...progression },
+    state,
+  };
+}
+
+export function ordinaryExperiences(draft: HeroDraft) {
+  return draft.sheet?.experiences ?? draft.experiences ?? [];
+}
+
+export function acquiredExperiences(draft: HeroDraft) {
+  return [
+    ...ordinaryExperiences(draft),
+    ...(draft.trainedExperiences ?? []),
+    ...(draft.gmExperiences ?? []),
+  ].filter((name) => name.trim());
+}
+
+export function tierForLevel(level: number) {
+  return level >= 8 ? 3 : level >= 5 ? 2 : 1;
+}
+
+export function sheetConfig(
+  draft: HeroDraft,
+  calculated?: Pick<CharacterConfig["statistics"], "guard" | "spirit">,
+): CharacterConfig | undefined {
+  const { sheet, id, name, level, sources, overrides, ancestry, classChoice } =
+    draft;
+  if (!sheet) return;
+  const { tier, proficiencyBonus, ...config } = sheet;
+  const statistics = { ...config.statistics, ...calculated };
+  return {
+    ...config,
+    experiences: acquiredExperiences(draft),
+    id,
+    name,
+    sources,
+    ...(ancestry && { ancestry }),
+    ...(classChoice && { classChoice }),
+    progression: { level, tier, proficiencyBonus },
+    statistics: { ...statistics, ...overrides },
+  };
+}
+
+export function newDraft(): HeroDraft {
+  return {
+    version: 1,
+    id: crypto.randomUUID(),
+    name: "",
+    level: 1,
+    notes: {},
+    sources: [],
+    overrides: {},
+    state: emptyState(),
+  };
+}
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function identifier(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+function validSources(value: unknown): value is FeatureSource[] {
+  if (!Array.isArray(value)) return false;
+  const ids = new Set<string>();
+  for (const source of value) {
+    if (
+      !record(source) ||
+      !identifier(source.id) ||
+      (source.archetype !== undefined &&
+        (!record(source.archetype) ||
+          !identifier(source.contentId) ||
+          !["Heroic Archetype", "Legendary Archetype"].includes(
+            String(source.kind),
+          ) ||
+          (source.archetype.gm !== undefined &&
+            typeof source.archetype.gm !== "boolean") ||
+          !record(source.archetype.picks) ||
+          !Object.values(source.archetype.picks).every(identifier))) ||
+      (source.trainingSlot !== undefined &&
+        (source.kind !== "Fighting Style" ||
+          !identifier(source.trainingSlot) ||
+          !identifier(source.contentId))) ||
+      ids.has(source.id) ||
+      !sourceKinds.some((kind) => kind === source.kind) ||
+      (source.name !== undefined && typeof source.name !== "string") ||
+      (source.contentId !== undefined && !identifier(source.contentId)) ||
+      (source.features !== undefined &&
+        (!Array.isArray(source.features) ||
+          !source.features.every(
+            (feature: unknown) => typeof feature === "string",
+          )))
+    )
+      return false;
+    ids.add(source.id);
+  }
+  const roots = value.filter((s) => s.archetype);
+  const standard = roots.filter((s) => !s.archetype.gm);
+  if (
+    new Set(standard.map((s) => s.kind)).size !== standard.length ||
+    new Set(roots.map((s) => s.contentId)).size !== roots.length
+  )
+    return false;
+  return value.every(
+    ({ id, sourceId }) =>
+      sourceId === undefined || (sourceId !== id && ids.has(sourceId)),
+  );
+}
+
+function validAncestry(value: unknown) {
+  return (
+    record(value) &&
+    identifier(value.primary) &&
+    (value.automaticSize === undefined || value.automaticSize === true) &&
+    value.primary !== value.secondary &&
+    (value.secondary === undefined || identifier(value.secondary)) &&
+    ["size", "soul", "elven", "draconic", "talent", "exception"].every(
+      (key) => value[key] === undefined || typeof value[key] === "string",
+    ) &&
+    (value.grantIds === undefined ||
+      (Array.isArray(value.grantIds) && value.grantIds.every(identifier))) &&
+    (value.characteristics === undefined ||
+      (Array.isArray(value.characteristics) &&
+        value.characteristics.every(identifier) &&
+        new Set(value.characteristics).size === value.characteristics.length))
+  );
+}
+
+function validClass(value: unknown) {
+  return (
+    record(value) &&
+    identifier(value.id) &&
+    (value.subclassId === undefined || identifier(value.subclassId)) &&
+    record(value.picks) &&
+    Object.values(value.picks).every(
+      (values) =>
+        Array.isArray(values) && values.every((v) => typeof v === "string"),
+    )
+  );
+}
+
+function isDraft(value: unknown): value is HeroDraft {
+  if (
+    !record(value) ||
+    value.version !== 1 ||
+    (value.modifiedAt !== undefined &&
+      (typeof value.modifiedAt !== "string" ||
+        !Number.isFinite(Date.parse(value.modifiedAt)))) ||
+    !identifier(value.id) ||
+    typeof value.name !== "string" ||
+    typeof value.level !== "number" ||
+    !Number.isInteger(value.level) ||
+    value.level < 1 ||
+    value.level > 10 ||
+    (value.equipment !== undefined &&
+      (value.sheet !== undefined || !validEquipment(value.equipment))) ||
+    (value.sheet !== undefined && value.experiences !== undefined) ||
+    ![value.experiences, value.trainedExperiences, value.gmExperiences].every(
+      (list) =>
+        list === undefined ||
+        (Array.isArray(list) && list.every((name) => typeof name === "string")),
+    ) ||
+    !record(value.notes) ||
+    !Object.entries(value.notes).every(
+      ([key, note]) =>
+        noteSections.some((section) => section === key) &&
+        typeof note === "string",
+    ) ||
+    (value.adjustments !== undefined &&
+      (!record(value.adjustments) ||
+        !Object.entries(value.adjustments).every(([key, amount]) =>
+          key === "notes"
+            ? typeof amount === "string"
+            : Object.keys(statLabels).includes(key) &&
+              Number.isSafeInteger(amount),
+        ))) ||
+    !record(value.overrides) ||
+    !Object.entries(value.overrides).every(([key, score]) =>
+      ["size", "creatureType", "vision"].includes(key)
+        ? typeof score === "string"
+        : (key === "guard" || key === "spirit") && Number.isFinite(score),
+    ) ||
+    (value.ancestry !== undefined && !validAncestry(value.ancestry)) ||
+    (value.classChoice !== undefined &&
+      (!validClass(value.classChoice) || value.sheet === undefined)) ||
+    !validSources(value.sources) ||
+    (value.techniques !== undefined && value.sheet !== undefined) ||
+    !validMagic(value.sources, value.spells, value.sheet) ||
+    !validTraining(value.sources, value.techniques, value.sheet) ||
+    (value.customFeatures !== undefined &&
+      !validFeatures(value.customFeatures)) ||
+    !validState(value.state) ||
+    (value.sheet !== undefined && !validSheet(value.sheet, value.sources))
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export function parseDraft(json: string): HeroDraft {
+  const value: unknown = JSON.parse(json);
+  // Early planning drafts predate the sheet and have no gameplay state.
+  if (
+    record(value) &&
+    value.sheet === undefined &&
+    value.state === undefined &&
+    Object.keys(value).every((key) =>
+      [
+        "version",
+        "id",
+        "name",
+        "level",
+        "notes",
+        "sources",
+        "overrides",
+      ].includes(key),
+    )
+  )
+    value.state = emptyState();
+  if (!isDraft(value)) throw new Error("Invalid or unsupported hero draft");
+  return value;
+}
+
+// Separate keys keep a bad record or a save in another tab isolated.
+const prefix = "legends-rise:hero:";
+export function readDrafts() {
+  const drafts: HeroDraft[] = [];
+  let warning = "";
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (!key?.startsWith(prefix)) continue;
+      try {
+        const draft = parseDraft(localStorage.getItem(key) ?? "");
+        if (key !== prefix + draft.id) throw new Error();
+        drafts.push(draft);
+      } catch {
+        warning =
+          "Some saved heroes could not be read. Their data is unchanged.";
+      }
+    }
+  } catch {
+    warning = "Browser storage is unavailable. Export your draft to keep it.";
+  }
+  return { drafts, warning };
+}
+
+function checkStored(id: string, previous?: HeroDraft) {
+  const key = prefix + id;
+  const stored = localStorage.getItem(key);
+  if (
+    previous
+      ? stored === null ||
+        JSON.stringify(parseDraft(stored)) !== JSON.stringify(previous)
+      : stored !== null
+  ) {
+    throw new Error("Saved hero changed");
+  }
+  return key;
+}
+
+export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
+  if (!isDraft(draft)) throw new Error("Invalid hero draft");
+  const key = checkStored(draft.id, previous);
+  const saved = { ...draft, modifiedAt: new Date().toISOString() };
+  localStorage.setItem(key, JSON.stringify(saved));
+  return saved;
+}
+
+export function deleteDraft(draft: HeroDraft) {
+  localStorage.removeItem(checkStored(draft.id, draft));
+}
+
+export function duplicateDraft(
+  draft: HeroDraft,
+  library: readonly HeroDraft[],
+) {
+  const copy = structuredClone(draft);
+  copy.id = crypto.randomUUID();
+  const name = draft.name.trim() || "Unnamed Hero";
+  const names = new Set(library.map((hero) => hero.name.trim()));
+  copy.name = name + " (Copy)";
+  for (let i = 2; names.has(copy.name); i++)
+    copy.name = name + " (Copy " + i + ")";
+  return saveDraft(copy);
+}

@@ -1,0 +1,106 @@
+.hero-editor .hero-review {
+  .review-summary,
+  .review-complete,
+  .shared-choice {
+    border: 1px solid #484848;
+    background: #292929;
+    border-radius: 7px;
+    padding: 12px 14px;
+  }
+  h3 {
+    margin: 20px 0 8px;
+  }
+  .review-summary {
+    border-left: 3px solid #dbc58d;
+    h3 {
+      margin: 0;
+    }
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(118px, 100%), 1fr));
+    gap: 10px 6px;
+    margin: 12px 0 0;
+    border-top: 1px solid #484848;
+    padding-top: 10px;
+    dt {
+      font-size: 0.85rem;
+      color: #ccc;
+    }
+    dd {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+  }
+  .review-actions {
+    margin-top: 16px;
+  }
+  @media (max-width: 740px) {
+    .review-identity {
+      display: none;
+    }
+    .review-summary dl {
+      margin-top: 0;
+      border-top: 0;
+      padding-top: 0;
+    }
+    .review-actions .button {
+      font-size: 14px;
+      padding-inline: 6px;
+    }
+  }
+  .review-choices {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 12px;
+    > button {
+      width: 100%;
+      text-align: left;
+      justify-content: start;
+      white-space: normal;
+      gap: 12px;
+      padding: 10px 12px;
+      b {
+        min-width: 1.4em;
+        text-align: center;
+        background: #292929;
+        border-radius: 5px;
+        line-height: 1.6;
+      }
+      small {
+        display: block;
+        font-weight: 400;
+        color: #ccc;
+        margin-top: 3px;
+        line-height: 1.4;
+      }
+      svg {
+        margin-left: auto;
+      }
+    }
+  }
+  .shared-choice .actions {
+    margin-top: 8px;
+  }
+  .review-complete {
+    margin: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #dbc58d;
+  }
+  .hero-save [role="status"]:empty {
+    display: none;
+  }
+  .hero-save [role="status"]:not(:empty) {
+    order: 2;
+    text-align: left;
+  }
+  ul {
+    padding-left: 20px;
+  }
+  .entry button {
+    padding-block: 8px 4px;
+  }
+}

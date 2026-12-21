@@ -7,9 +7,13 @@ const modules = [
   "virtual:search-classes",
   "virtual:search-options",
   "virtual:search-rules",
+  "virtual:spell-tiers",
+  "virtual:tradition-descriptions",
 ];
 
 export function searchIndex(): Plugin {
+  const introductions = new Map<string, string>();
+  const tiers = new Map<string, number>();
   const inputs = new Set<string>();
   let entries: ReturnType<typeof generateIndex> | undefined;
   return {
@@ -19,12 +23,26 @@ export function searchIndex(): Plugin {
     },
     load(id) {
       if (!modules.some((name) => id === "\0" + name)) return;
-      entries ??= generateIndex((path) => {
-        const absolute = ts.sys.resolvePath(path);
-        inputs.add(absolute);
-        return ts.sys.readFile(absolute);
-      });
+      if (!entries) {
+        tiers.clear();
+        introductions.clear();
+      }
+      entries ??= generateIndex(
+        (path) => {
+          const absolute = ts.sys.resolvePath(path);
+          inputs.add(absolute);
+          return ts.sys.readFile(absolute);
+        },
+        tiers,
+        introductions,
+      );
       for (const file of inputs) this.addWatchFile(file);
+      if (id === "\0virtual:spell-tiers")
+        return "export default " + JSON.stringify(Object.fromEntries(tiers));
+      if (id === "\0virtual:tradition-descriptions")
+        return (
+          "export default " + JSON.stringify(Object.fromEntries(introductions))
+        );
       const chunk = modules.indexOf(id.slice(1));
       return (
         "export default " +

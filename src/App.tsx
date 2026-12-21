@@ -1,10 +1,18 @@
 import { lazy } from "react";
 import "./App.css";
 import Navigation from "./components/Navigation";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
+import {
+  createBrowserRouter,
+  createRoutesFromElements,
+  Outlet,
+  Route,
+  RouterProvider,
+} from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import PageBoundary from "./components/PageBoundary";
 
+const HeroEditor = lazy(() => import("./pages/HeroEditor"));
+const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
 const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
 const Ancestries = lazy(() => import("./pages/Ancestries"));
 const Classes = lazy(() => import("./pages/Classes"));
@@ -53,77 +61,79 @@ const Vessel = lazy(() => import("./pages/Vessel"));
 const OptionalRules = lazy(() => import("./pages/OptionalRules"));
 const GMGuidance = lazy(() => import("./pages/GMGuidance"));
 
-function App() {
-  return (
-    <Router>
-      <Navigation />
-      <ScrollToTop>
-        <PageBoundary>
-          <Routes>
-            <Route
-              path="/hero-creation-steps"
-              element={<HeroCreationSteps />}
-            />
-            <Route path="/ancestries" element={<Ancestries />} />
-            <Route path="/classes" element={<Classes />} />
-            <Route path="/classes/arcanist" element={<Arcanist />} />
-            <Route path="/classes/bard" element={<Bard />} />
-            <Route path="/classes/cleric" element={<Cleric />} />
-            <Route path="/classes/commander" element={<Commander />} />
-            <Route path="/classes/druid" element={<Druid />} />
-            <Route path="/classes/magesmith" element={<Magesmith />} />
-            <Route path="/classes/occultist" element={<Occultist />} />
-            <Route path="/classes/paladin" element={<Paladin />} />
-            <Route path="/classes/seeker" element={<Seeker />} />
-            <Route path="/classes/ranger" element={<Ranger />} />
-            <Route path="/classes/rogue" element={<Rogue />} />
-            <Route path="/classes/summoner" element={<Summoner />} />
-            <Route path="/classes/swordmage" element={<Swordmage />} />
-            <Route path="/classes/warrior" element={<Warrior />} />
-            <Route path="/classes/furyspawn" element={<Vessel />} />
-            {/* <Route path="/classes/dual-class" element={<DualClass />} /> */}
-            <Route path="/theme-talents" element={<ThemeTalents />} />
-            <Route path="/fighting-styles" element={<FightingStyles />} />
-            <Route path="/battle-spells" element={<BattleSpells />} />
-            <Route path="/armor" element={<Armor />} />
-            <Route path="/weapons" element={<Weapons />} />
-            <Route path="/other-goods" element={<OtherGoods />} />
-            <Route path="/mounts" element={<Mounts />} />
-            <Route path="/heroic-archetypes" element={<HeroicArchetypes />} />
-            <Route
-              path="/legendary-archetypes"
-              element={<LegendaryArchetypes />}
-            />
-            {/* <Route path="/ritual-spells" element={<RitualSpells />} /> */}
-            <Route path="/consumables" element={<Consumables />} />
-            <Route path="/relics" element={<Relics />} />
-            <Route path="/combat-abilities" element={<CombatActs />} />
-            <Route path="/conditions" element={<Conditions />} />
-            <Route
-              path="/abilities-and-keywords"
-              element={<ReadingAbilities />}
-            />
-            <Route path="/rules/rolling" element={<RollingRules />} />
-            <Route path="/rules/skills" element={<SkillRules />} />
-            <Route path="/rules/adventuring" element={<Adventuring />} />
-            <Route path="/rules" element={<RulesPage />} />
-            <Route path="/rules/combat" element={<CombatRules />} />
-            <Route path="/rules/gold" element={<WealthRules />} />
-            <Route path="/rules/magic" element={<MagicRules />} />
-            <Route path="/" element={<HomePage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/monsters" element={<Monsters />} />
-            <Route path="/encounters" element={<EncounterDesign />} />
-            <Route path="/building-threats" element={<BuildingMonsters />} />
-            <Route path="/hazards" element={<Hazards />} />
-            {/* <Route path="/mythical-talents" element={<MythicalTalents />} /> */}
-            <Route path="/optional-rules" element={<OptionalRules />} />
-            <Route path="/gm-advice" element={<GMGuidance />} />
-          </Routes>
-        </PageBoundary>
-      </ScrollToTop>
-    </Router>
-  );
-}
+// A data router lets the sheet block in-app navigation, including Back,
+// while keeping the existing page boundaries and lazy route imports.
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route
+      element={
+        <>
+          <Navigation />
+          <ScrollToTop>
+            <PageBoundary>
+              <Outlet />
+            </PageBoundary>
+          </ScrollToTop>
+        </>
+      }
+    >
+      <Route path="/hero-editor" element={<HeroEditor />} />
+      <Route path="/character-sheet" element={<CharacterSheet />} />
+      <Route path="/hero-creation-steps" element={<HeroCreationSteps />} />
+      <Route path="/ancestries" element={<Ancestries />} />
+      <Route path="/classes" element={<Classes />} />
+      <Route path="/classes/arcanist" element={<Arcanist />} />
+      <Route path="/classes/bard" element={<Bard />} />
+      <Route path="/classes/cleric" element={<Cleric />} />
+      <Route path="/classes/commander" element={<Commander />} />
+      <Route path="/classes/druid" element={<Druid />} />
+      <Route path="/classes/magesmith" element={<Magesmith />} />
+      <Route path="/classes/occultist" element={<Occultist />} />
+      <Route path="/classes/paladin" element={<Paladin />} />
+      <Route path="/classes/seeker" element={<Seeker />} />
+      <Route path="/classes/ranger" element={<Ranger />} />
+      <Route path="/classes/rogue" element={<Rogue />} />
+      <Route path="/classes/summoner" element={<Summoner />} />
+      <Route path="/classes/swordmage" element={<Swordmage />} />
+      <Route path="/classes/warrior" element={<Warrior />} />
+      <Route path="/classes/furyspawn" element={<Vessel />} />
+      {/* <Route path="/classes/dual-class" element={<DualClass />} /> */}
+      <Route path="/theme-talents" element={<ThemeTalents />} />
+      <Route path="/fighting-styles" element={<FightingStyles />} />
+      <Route path="/battle-spells" element={<BattleSpells />} />
+      <Route path="/armor" element={<Armor />} />
+      <Route path="/weapons" element={<Weapons />} />
+      <Route path="/other-goods" element={<OtherGoods />} />
+      <Route path="/mounts" element={<Mounts />} />
+      <Route path="/heroic-archetypes" element={<HeroicArchetypes />} />
+      <Route path="/legendary-archetypes" element={<LegendaryArchetypes />} />
+      {/* <Route path="/ritual-spells" element={<RitualSpells />} /> */}
+      <Route path="/consumables" element={<Consumables />} />
+      <Route path="/relics" element={<Relics />} />
+      <Route path="/combat-abilities" element={<CombatActs />} />
+      <Route path="/conditions" element={<Conditions />} />
+      <Route path="/abilities-and-keywords" element={<ReadingAbilities />} />
+      <Route path="/rules/rolling" element={<RollingRules />} />
+      <Route path="/rules/skills" element={<SkillRules />} />
+      <Route path="/rules/adventuring" element={<Adventuring />} />
+      <Route path="/rules" element={<RulesPage />} />
+      <Route path="/rules/combat" element={<CombatRules />} />
+      <Route path="/rules/gold" element={<WealthRules />} />
+      <Route path="/rules/magic" element={<MagicRules />} />
+      <Route path="/" element={<HomePage />} />
+      <Route path="/contact" element={<ContactPage />} />
+      <Route path="/monsters" element={<Monsters />} />
+      <Route path="/encounters" element={<EncounterDesign />} />
+      <Route path="/building-threats" element={<BuildingMonsters />} />
+      <Route path="/hazards" element={<Hazards />} />
+      {/* <Route path="/mythical-talents" element={<MythicalTalents />} /> */}
+      <Route path="/optional-rules" element={<OptionalRules />} />
+      <Route path="/gm-advice" element={<GMGuidance />} />
+      <Route path="*" element={null} />
+    </Route>,
+  ),
+);
 
-export default App;
+export default function App() {
+  return <RouterProvider router={router} />;
+}

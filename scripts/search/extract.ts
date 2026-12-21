@@ -8,45 +8,20 @@ import {
   type SearchCategory,
 } from "../../src/search/model.ts";
 import { collectionId } from "../../src/utils/collectionId.ts";
-import stripAction from "../../src/utils/removeParenthesisPart.ts";
 
 import {
+  bindFeatures,
   fail,
   literal,
   description,
   rules,
   field,
-  array,
   list,
   optionalField,
 } from "./syntax.ts";
+import { ancestryEntries } from "./ancestries.ts";
 import { optionEntries } from "./options.ts";
 import { classEntries } from "./classes.ts";
-
-function spellMetadata(node: ts.Node, presets: Map<string, string>) {
-  const children =
-    ts.isJsxElement(node) || ts.isJsxFragment(node) ? node.children : [node];
-  const cards = children.filter(
-    (child) =>
-      ts.isJsxSelfClosingElement(child) &&
-      child.tagName.getText() === "AbilityCard",
-  );
-  const card = cards[0];
-  if (cards.length !== 1 || !ts.isJsxSelfClosingElement(card))
-    fail(node, "expected AbilityCard spell");
-  const attribute = (key: string) => {
-    const prop = card.attributes.properties.find(
-      (p) => ts.isJsxAttribute(p) && p.name.getText() === key,
-    );
-    if (!prop || !ts.isJsxAttribute(prop) || !prop.initializer)
-      fail(node, "missing " + key);
-    return literal(prop.initializer);
-  };
-  return {
-    description: attribute("descriptor"),
-    ...rules([node], presets),
-  };
-}
 
 export type AddEntry = (
   node: ts.Node,
@@ -57,14 +32,32 @@ export type AddEntry = (
     "category" | "href" | "name" | "id" | "normalizedName"
   >,
   prefix?: string,
-  destination?: { path: string; fragment: string },
+  destination?: { path?: string; fragment: string },
 ) => void;
 
-export function generateIndex(read = ts.sys.readFile) {
-  function source(path: string) {
+export function generateIndex(
+  read = ts.sys.readFile,
+  spellTiers?: Map<string, number>,
+  traditionDescriptions?: Map<string, string>,
+) {
+  const featureIds = new Map<string, ts.Node>();
+  const files = new Map<string, ts.SourceFile>();
+  function source(path: string): ts.SourceFile {
+    const cached = files.get(path);
+    if (cached) return cached;
     const text = read(path);
     if (text === undefined) throw new Error("Search: cannot read " + path);
-    return ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    const file = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+    files.set(path, file);
+    if (
+      path.startsWith("src/pages/") ||
+      path === "src/content/ancestries/index.ts" ||
+      path.startsWith("src/content/archetypes/") ||
+      path.startsWith("src/content/classes/") ||
+      path.startsWith("src/content/themes/")
+    )
+      bindFeatures(file, source, featureIds);
+    return file;
   }
   // Use the rendered tooltip trigger labels without copying their definitions.
   const presets = new Map<string, string>();
@@ -117,7 +110,8 @@ export function generateIndex(read = ts.sys.readFile) {
     const path = destination?.path ?? routes[category];
     const fragment = destination?.fragment ?? prefix + collectionId(name);
     const href = path + "#" + fragment;
-    const id = category + ":" + (destination ? path + "#" : "") + fragment;
+    const id =
+      category + ":" + (destination?.path ? path + "#" : "") + fragment;
     const normalizedName = normalize(name);
     if (
       !normalizedName ||
@@ -143,23 +137,12 @@ export function generateIndex(read = ts.sys.readFile) {
           : summary.slice(0, 240).replace(/\s+\S*$/, "") + "…",
     });
   };
-  const ancestries = source("src/pages/Ancestries/ancestries.tsx");
-  for (const row of list(ancestries, "ancestries")) {
-    add(row, "ancestry", literal(field(row, "name")), {
-      description: description(field(row, "description")),
-      ...rules(
-        [
-          field(row, "primary"),
-          field(row, "secondary"),
-          optionalField(row, "features"),
-        ],
-        presets,
-        true,
-      ),
-    });
-  }
-  const spells = source("src/pages/BattleSpells/battle-spells.tsx");
-  const traditions = source("src/pages/BattleSpells/index.tsx");
+  const addTraits = ancestryEntries(
+    source("src/content/ancestries/index.ts"),
+    presets,
+    add,
+  );
+  const traditions = source("src/pages/BattleSpells/traditions.tsx");
   for (const group of list(traditions, "entries")) {
     const parent = literal(field(group, "id"));
     if (!/^[a-z0-9]+$/.test(parent))
@@ -167,36 +150,75 @@ export function generateIndex(read = ts.sys.readFile) {
     if (parents.has(parent)) fail(group, "duplicate tradition ID " + parent);
     parents.add(parent);
     const tradition = literal(field(group, "title"));
+    const introduction = description(field(group, "description"));
+    traditionDescriptions?.set(parent, introduction);
     add(
       group,
       "tradition",
       tradition.replace(/ Tradition$/, ""),
       {
         fullName: tradition,
-        description: description(field(group, "description")),
+        description: introduction,
       },
       "",
       { path: routes.tradition, fragment: parent },
     );
-    list(spells, field(group, "tiers").getText()).forEach((tierRows, tier) => {
-      for (const row of array(tierRows)) {
-        const title = literal(field(row, "title"));
-        const name = stripAction(title);
-        add(
-          row,
-          "spell",
-          name,
-          {
-            tradition,
-            tier,
-            actionType: literal(field(row, "actType")),
-            aliases: title === name ? undefined : [title],
-            ...spellMetadata(field(row, "spell"), presets),
-          },
-          parent + "-",
-        );
-      }
-    });
+    const tiers = field(group, "tiers");
+    if (!ts.isCallExpression(tiers)) fail(tiers, "expected shared spell tiers");
+    const binding = parent + "Spells";
+    if (
+      tiers.expression.getText() !== "spellTiers" ||
+      tiers.arguments.length !== 1 ||
+      tiers.arguments[0].getText() !== binding
+    )
+      fail(tiers, "expected spellTiers(" + binding + ")");
+    const shared = source("src/content/spells/" + parent + ".tsx");
+    const label = tradition.replace(/ Tradition$/, "");
+    const officialIds = new Set<string>();
+    for (const row of list(shared, binding)) {
+      const id = literal(field(row, "id"));
+      if (
+        !id.startsWith("spell." + parent + ".") ||
+        !/^spell\.[a-z0-9]+\.[a-z0-9-]+$/.test(id) ||
+        officialIds.has(id)
+      )
+        fail(row, "invalid or duplicate official spell ID " + id);
+      officialIds.add(id);
+      const anchor = literal(field(row, "anchor"));
+      if (!anchor.startsWith(parent + "-")) fail(row, "invalid spell anchor");
+      const name = literal(field(row, "name"));
+      const actionType = literal(field(row, "actionType"));
+      const tierNode = field(row, "tier");
+      if (!ts.isNumericLiteral(tierNode))
+        fail(row, "expected literal spell tier");
+      const tier = Number(tierNode.text);
+      spellTiers?.set(id, tier);
+      const card = field(row, "card");
+      if (!ts.isObjectLiteralExpression(card))
+        fail(card, "expected spell fields");
+      if (literal(field(card, "frequency")) !== `Spell ${tier} (${label})`)
+        fail(card, "frequency must match spell tier and tradition");
+      const mechanics = card.properties.filter((prop) => {
+        if (!ts.isPropertyAssignment(prop))
+          fail(prop, "expected explicit spell field");
+        return prop.name.getText() !== "descriptor";
+      });
+      add(
+        row,
+        "spell",
+        name,
+        {
+          tradition,
+          tier,
+          actionType,
+          aliases: [name + " (" + actionType + ")"],
+          description: literal(field(card, "descriptor")),
+          ...rules([...mechanics, optionalField(row, "supplement")], presets),
+        },
+        "",
+        { fragment: anchor },
+      );
+    }
   }
   const monsters = source("src/pages/Monsters/index.tsx");
   for (const item of list(monsters, "MonsterList")) {
@@ -239,7 +261,7 @@ export function generateIndex(read = ts.sys.readFile) {
   )) {
     add(node, category, name, metadata, "", { path, fragment });
   }
-  optionEntries(source, presets, add, ancestries);
+  optionEntries(source, presets, add, addTraits);
   equipmentEntries(source, presets, add);
   ruleEntries(source, presets, add);
   for (const category of Object.keys(routes)) {

@@ -8,15 +8,18 @@ type AbilityTalentProps = Omit<
 > & {
   name: string;
   actType: string;
+  anchor?: string;
   prerequisite?: string;
 };
 
 export function AbilityTalent({
   prerequisite,
+  anchor,
   ...ability
 }: AbilityTalentProps) {
   return (
     <TalentAccordion
+      anchor={anchor}
       title={ability.name}
       actType={ability.actType}
       prerequisite={prerequisite}

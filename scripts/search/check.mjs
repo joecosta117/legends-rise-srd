@@ -6,6 +6,133 @@ import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
 const entries = generateIndex();
+const archetypes = entries.filter((e) => e.category === "archetype");
+const archetypeFeatures = entries.filter(
+  (e) => e.category === "archetypeFeature",
+);
+// Historical minimums guard against deleting content from all consumers.
+// check-character-content compares current definitions with records one to one.
+for (const [reference, minimum] of [
+  ["Combat Style", 12],
+  ["Mystical", 21],
+  ["Multiclass", 15],
+  [undefined, 20],
+]) {
+  assert.ok(
+    archetypes.filter((e) => e.reference === reference).length >= minimum,
+    reference ?? "Legendary",
+  );
+}
+assert.ok(archetypeFeatures.length >= 194);
+for (const owner of archetypes) {
+  const heroic = owner.classification === "Heroic";
+  assert.equal(owner.level, heroic ? 5 : 8);
+  const children = archetypeFeatures.filter((e) =>
+    e.href.startsWith(owner.href + "/"),
+  );
+  if (owner.reference === "Multiclass") {
+    assert.equal(children.length, 0);
+    assert.ok(
+      owner.mechanics.startsWith(
+        owner.description + " You gain the following features",
+      ),
+    );
+  } else {
+    assert.deepEqual(
+      [...new Set(children.map((e) => e.level))],
+      [owner.level, owner.level + 2],
+    );
+    for (const child of children) {
+      assert.equal(child.parent, owner.name);
+      assert.equal(child.classification, owner.classification);
+      assert.equal(child.reference, owner.reference);
+    }
+  }
+}
+const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+const touchHref = "/classes/paladin#talents/purifying-touch";
+const touch = byHref.get(touchHref);
+assert.equal(touch.name, "Cleansing Touch");
+assert.equal(touch.id, "classTalent:" + touchHref);
+assert.ok(!byHref.has("/classes/paladin#talents/cleansing-touch"));
+const mech = "/classes/magesmith#details/magemech/";
+assert.match(byHref.get(mech + "stalker-mode").mechanics, /hostile ability\.$/);
+assert.match(byHref.get(mech + "mech-suit").mechanics, /Vanguard: This model/);
+const gauntlets = "/relics#other-items/greater-gauntlets-of-giants-strength";
+assert.equal(byHref.get(gauntlets).name, "Greater Gauntlets of Giant Strength");
+assert.equal(
+  byHref.get(gauntlets + "/giant-form").parent,
+  byHref.get(gauntlets).name,
+);
+const weaponTypes = entries.filter((e) => e.classification === "Weapon Type");
+assert.ok(weaponTypes.length >= 6);
+for (const weapon of weaponTypes)
+  assert.equal(
+    weapon.mechanics.includes("All constructed weapons"),
+    weapon.href !== "/weapons#item/natural-melee",
+  );
+for (const subclass of [
+  "elementals",
+  "angels",
+  "constructs",
+  "fiends",
+  "shadows",
+])
+  assert.match(
+    byHref.get("/classes/summoner#details/" + subclass).mechanics,
+    /\. You gain the following features:/,
+  );
+const summoner = byHref.get("/heroic-archetypes#summoner-multiclass").mechanics;
+assert.match(summoner, /You don't gain your subclass's theme/);
+assert.match(summoner, /subclass's 3rd-level feature/);
+assert.match(
+  byHref.get("/heroic-archetypes#occultist-multiclass").mechanics,
+  /weakening curse/,
+);
+const ancestryTraits = entries.filter((e) => e.category === "ancestryTrait");
+assert.ok(ancestryTraits.length >= 53);
+assert.ok(
+  ancestryTraits.filter((e) => e.classification === "Trait Choice").length >= 8,
+);
+assert.equal(
+  ancestryTraits.filter(
+    (e) => e.parent === "Elf" && e.classification === "Secondary Trait",
+  ).length,
+  2,
+);
+const themeTalents = entries.filter((e) => e.category === "themeTalent");
+for (const theme of ["Arcane", "Cunning", "Divine", "Martial", "Nature"]) {
+  for (const [index, minimum] of [7, 4, 3].entries())
+    assert.ok(
+      themeTalents.filter((t) => t.theme === theme && t.tier === index + 1)
+        .length >= minimum,
+      theme,
+    );
+}
+const techniques = entries.filter((e) => e.category === "technique");
+// Protect the original destinations and minimum sizes without imposing
+// migration-era list sizes on new owners.
+const originalStyles =
+  "archery bastion brawling dueling dirty great-weapon lurking medic protective skirmish throwing two-weapons".split(
+    " ",
+  );
+for (const slug of originalStyles) {
+  const style = byHref.get("/fighting-styles#" + slug);
+  assert.equal(style?.category, "style", slug);
+  assert.ok(
+    techniques.filter((t) => t.parent === style.name).length >= 5,
+    slug,
+  );
+}
+const basic = entries.filter(
+  (e) =>
+    e.category === "generalAction" && e.href.startsWith("/combat-abilities#"),
+);
+assert.deepEqual(
+  basic.map((e) => e.actionType),
+  [...Array(3).fill("Action"), ...Array(7).fill("Maneuver")],
+);
+assert.equal(entries.filter((e) => e.actionType === "Death Action").length, 3);
 const bytes = Buffer.from(JSON.stringify(entries));
 console.log(
   "Records",
@@ -23,17 +150,27 @@ for (const entry of entries) {
   assert.equal(search(entry.name)[0].normalizedName, entry.normalizedName);
 }
 const byCategory = Object.groupBy(entries, (entry) => entry.category);
-assert.deepEqual(
-  [
-    byCategory.ancestry.length,
-    byCategory.spell.length,
-    byCategory.monster.length,
-  ],
-  [20, 198, 240],
-);
+assert.ok(byCategory.ancestry.length >= 20);
+assert.equal(byCategory.monster.length, 240);
 assert.equal(new Set(entries.map((e) => e.href)).size, entries.length);
 assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
-assert.equal(byCategory.class.length, 15);
+assert.equal(
+  byCategory.classFeature.filter((e) => e.reference === "Bardic Performances")
+    .length,
+  6,
+);
+assert.equal(
+  byCategory.classFeature.filter(
+    (e) => e.reference === "Magesmith Upgrades" && !e.parent,
+  ).length,
+  17,
+);
+assert.equal(
+  byCategory.classFeature.filter(
+    (e) => e.reference === "Magesmith Upgrades" && e.parent,
+  ).length,
+  2,
+);
 for (const hero of byCategory.class) {
   assert.equal(search(hero.name)[0].href, hero.href);
   const options = entries.filter((e) => e.className === hero.name);
@@ -360,7 +497,23 @@ function change(from, to) {
   return generateIndex((path) => readFileSync(path, "utf8").replace(from, to));
 }
 assert.throws(
-  () => change('name: "Cambion"', 'name: "Beastkin"'),
+  () =>
+    change(
+      'id: "archetype.ambusher.assassinate"',
+      'id: "archetype.archer.assassinate"',
+    ),
+  /invalid or duplicate archetype feature ID/,
+);
+assert.throws(
+  () =>
+    change(
+      'id: "archetype.ambusher.assassinate"',
+      'id: "archetype.ambusher.dread-lurker"',
+    ),
+  /invalid or duplicate archetype feature ID/,
+);
+assert.throws(
+  () => change('anchor: "cambion"', 'anchor: "beastkin"'),
   /duplicate ID/,
 );
 assert.throws(
@@ -372,25 +525,21 @@ assert.throws(
   /invalid destination/,
 );
 assert.throws(
-  () => change('name: "Beastkin"', 'name: "missing#fragment"'),
+  () => change('anchor: "beastkin"', 'anchor: "missing#fragment"'),
   /invalid destination/,
 );
 
 assert.throws(
-  () => change('name="Assisting Shot"', 'name="Hail of Arrows"'),
+  () => change('name: "Assisting Shot"', 'name: "Hail of Arrows"'),
   /duplicate ID/,
 );
 assert.throws(
-  () => change('title: "Arcane Improviser"', "title: dynamicName"),
+  () => change('name: "Arcane Improviser"', "name: dynamicName"),
   /expected static string/,
 );
 
 assert.throws(
-  () =>
-    change(
-      '<EquipmentRow name="Heavy Melee">',
-      '<EquipmentRow name="Standard Melee">',
-    ),
+  () => change('name: "Heavy Melee"', 'name: "Standard Melee"'),
   /duplicate ID/,
 );
 assert.throws(
@@ -405,4 +554,271 @@ assert.throws(
 assert.throws(
   () => change('id="rules/keywords/aura"', ""),
   /missing definition id/,
+);
+
+// Every tradition is now a shared collection with an established public prefix.
+const originalTraditions =
+  "air arcane death earth eldritch enchantment fire gravity holy ice illusion life light nature protection shadow teleportation time toxic unholy war water".split(
+    " ",
+  );
+for (const slug of originalTraditions) {
+  const tradition = byHref.get("/battle-spells#" + slug);
+  assert.equal(tradition?.category, "tradition", slug);
+  assert.ok(
+    byCategory.spell.filter((e) => e.tradition === tradition.fullName).length >=
+      9,
+    slug,
+  );
+}
+for (const tradition of byCategory.tradition) {
+  const spells = byCategory.spell.filter(
+    (e) => e.tradition === tradition.fullName,
+  );
+  assert.ok(spells.length, tradition.name);
+  for (const spell of spells) {
+    assert.ok(spell.href.startsWith(tradition.href + "-"), spell.href);
+    assert.equal(spell.id, "spell:" + spell.href.split("#")[1]);
+  }
+}
+
+// Shared Air definitions supply mechanics without changing public identities.
+const revised = change(
+  'damage: "2 physical damage per your tier",',
+  'damage: "pilotmarker",',
+);
+assert.match(
+  revised.find((e) => e.id === "spell:air-gust").mechanics,
+  /pilotmarker/,
+);
+assert.equal(
+  change('name: "Gust",', 'name: "Renamed Gust",').find(
+    (e) => e.name === "Renamed Gust",
+  ).href,
+  "/battle-spells#air-gust",
+);
+assert.throws(
+  () => change('id: "spell.air.zap"', 'id: "spell.air.gust"'),
+  /duplicate official spell ID/,
+);
+
+// Shared traditions must retain links' visible text, outcomes and summons.
+const water = entries.filter((e) => e.tradition === "Water Tradition");
+const waterSpell = (slug) => water.find((e) => e.id === "spell:water-" + slug);
+assert.equal(waterSpell("caught-in-the-current").actionType, "Reaction");
+assert.match(waterSpell("caught-in-the-current").mechanics, /move or teleport/);
+assert.match(
+  waterSpell("watery-cage").mechanics,
+  /ongoing physical damage.*\n.*seized.*\n.*drowning while seized/,
+);
+assert.match(
+  waterSpell("summon-water-elemental").mechanics,
+  /Aquatic\nelemental can breathe underwater\nSlam/,
+);
+assert.throws(
+  () => change("spellTiers(waterSpells)", "spellTiers(airSpells)"),
+  /expected spellTiers/,
+);
+assert.throws(
+  () => change("spell.water.splash", "spell.air.splash"),
+  /invalid or duplicate official spell ID/,
+);
+assert.throws(
+  () => change("Spell 2 (Water)", "Spell 2 (Air)"),
+  /frequency must match/,
+);
+
+// Follow shared cards, passive text and the usable part of a larger feature
+// through the existing hierarchy, including the combined ancestry record.
+const features = generateIndex((path) => {
+  const text = readFileSync(path, "utf8");
+  if (!path.startsWith("src/content/")) return text;
+  return text
+    .replace('name: "Cleansing Touch"', 'name: "Renamed Touch"')
+    .replace(
+      "You can breathe underwater and gain a swim speed of 1.",
+      "choiceprobe",
+    )
+    .replace("Your surprise attack leaves", "ambushprobe")
+    .replace("You gain the arcanist’s countermagic", "multiclassprobe")
+    .replace("You have saved the land", "legendprobe")
+    .replace("Your hit points increase by +10. You learn", "championprobe")
+    .replace("and you immediately learn", "sharedmagicprobe")
+    .replace("but you can't spend gold", "downtimeprobe")
+    .replace("you can learn a", "learnerprobe")
+    .replace("You are an expert in navigating", "natureprobe")
+    .replace("You see challenges as puzzles", "arcaneprobe")
+    .replace("damagePerTier: 1,", "damagePerTier: 72,")
+    .replace("mundaneGold = 1;", "mundaneGold = 47;")
+    .replace("1: 5, 2: 15", "1: 83, 2: 15")
+    .replace("shield shatters to pieces", "shieldprobe")
+    .replace("warm red liquid", "potionprobe")
+    .replace(
+      "damage equal to your tier. On a critically successful",
+      "energyprobe",
+    )
+    .replace("weapon damage per your tier", "strikemarker")
+    .replace("You reposition yourself", "movemarker")
+    .replace("You sacrifice your life", "deathmarker")
+    .replace("twice as part of your charge", "techniquemarker")
+    .replace("to unholy damage", "passivemarker")
+    .replace("equal to your proficiency bonus", "encountermarker")
+    .replace("anywhere at tier 3", "grantmarker")
+    .replace("You cast a battle spell", "maneuvermarker")
+    .replace("You learn a technique or", "trainingprobe")
+    .replace("The primal beast can breathe only underwater", "primalprobe")
+    .replace("Hex Challenger", "familiarprobe")
+    .replace("With an intimidating performance", "performprobe")
+    .replace("Greater Fury (4 fury points)", "furyprobe")
+    .replace("Minions follow different rules", "minionprobe")
+    .replace("Your elemental summons unleashes", "elementalprobe")
+    .replace("You attack with unerring accuracy", "precisionprobe")
+    .replace("You gain a second reaction that", "swiftprobe")
+    .replace("You unleash the power of your upgrade to dampen", "gravityprobe")
+    .replace("You trace the outline of a rune", "runeprobe")
+    .replace("Target takes arcane damage", "reactionmarker");
+});
+const renamedTouch = features.find((e) => e.id === touch.id);
+assert.equal(renamedTouch.href, touchHref);
+assert.equal(renamedTouch.name, "Renamed Touch");
+for (const [href, marker] of [
+  ["/heroic-archetypes#ambusher/assassinate-5th-level-feature", "ambushprobe"],
+  ["/heroic-archetypes#arcanist-multiclass", "multiclassprobe"],
+  ["/legendary-archetypes#legendary-hero", "legendprobe"],
+  ["/legendary-archetypes#legendary-hero/magic-hero", "championprobe"],
+  [
+    "/heroic-archetypes#chronomancer/time-magic-5th-level-feature",
+    "sharedmagicprobe",
+  ],
+  ["/heroic-archetypes#bard-multiclass", "sharedmagicprobe"],
+]) {
+  const entry = features.find((e) => e.href === href);
+  assert.ok(
+    entry?.description.includes(marker) || entry?.mechanics.includes(marker),
+    href,
+  );
+}
+for (const [href, marker] of [
+  ["bard#reference/performance-of-dread", "performprobe"],
+  ["summoner#details/elementals/elemental-burst", "elementalprobe"],
+  ["warrior#details/precision-attack", "precisionprobe"],
+  ["magesmith#reference/gravity-upgrade/gravity-field", "gravityprobe"],
+  ["magesmith#details/runesmith/etch-rune", "runeprobe"],
+])
+  assert.ok(
+    features
+      .find((e) => e.href === "/classes/" + href)
+      ?.description.includes(marker),
+    href,
+  );
+assert.ok(
+  features
+    .find((e) => e.href === "/combat-abilities#move")
+    ?.description.includes("movemarker"),
+);
+assert.throws(
+  () =>
+    change(
+      "technique.archery.assisting-shot",
+      "technique.archery.hail-of-arrows",
+    ),
+  /invalid or duplicate technique ID/,
+);
+assert.throws(
+  () =>
+    change(
+      "technique.archery.assisting-shot",
+      "technique.medic.assisting-shot",
+    ),
+  /invalid or duplicate technique ID/,
+);
+for (const [href, marker] of [
+  ["/theme-talents#overview/rules", "natureprobe"],
+  ["/theme-talents#arcane/overview", "arcaneprobe"],
+  ["/ancestries#beastkin", "choiceprobe"],
+  ["/ancestries#beastkin/animal-characteristics", "choiceprobe"],
+  ["/ancestries#beastkin/aquatic", "choiceprobe"],
+  ["/weapons#item/blades", "+72 damage per your tier"],
+  ["/weapons#item/standard-melee", "47 gold"],
+  ["/armor#item/shield", "47 gold"],
+  ["/relics#rules/buying-and-selling-relics", "83 gold"],
+  ["/relics#armor/sacrificial-shield", "83 gold"],
+  ["/relics#armor/sacrificial-shield", "shieldprobe"],
+  ["/relics#armor/sacrificial-shield/sacrifice-shield", "shieldprobe"],
+  ["/relics#weapons/greater-energy-weapon", "energyprobe"],
+  ["/relics#weapons/superior-energy-weapon", "energyprobe"],
+  ["/consumables#tier-1/potion-of-healing", "potionprobe"],
+  ["/combat-abilities#strike", "strikemarker"],
+  ["/rules/combat#rules/death/sacrifice", "deathmarker"],
+  ["/fighting-styles#skirmish/double-charge", "techniquemarker"],
+  ["/ancestries#cambion/infernal-heart", "passivemarker"],
+  ["/ancestries#cambion/fiend-form", "encountermarker"],
+  ["/ancestries#cambion", "passivemarker"],
+  ["/ancestries#cambion", "encountermarker"],
+  ["/classes/ranger#details/beastheart/primal-beast", "primalprobe"],
+  ["/classes/occultist#details/binder/empower-familiar", "familiarprobe"],
+  ["/classes/occultist#details/binder", "familiarprobe"],
+  ["/classes/furyspawn#details/fury", "furyprobe"],
+  ["/classes/summoner#details/minion-rules", "minionprobe"],
+  ...training.map((e) => [e.href, "trainingprobe"]),
+  ["/classes/warrior#talents/swift-interrupt", "swiftprobe"],
+  ["/classes/swordmage#details/arcane-weapon", "grantmarker"],
+  ["/classes/swordmage#details/enspell-weapon", "maneuvermarker"],
+  [
+    "/classes/swordmage#details/chaos-knight/destructive-enspell",
+    "reactionmarker",
+  ],
+])
+  assert.ok(
+    features.find((e) => e.href === href)?.mechanics.includes(marker),
+    href,
+  );
+assert.throws(
+  () =>
+    change("ancestry.cambion.fiend-form", "ancestry.cambion.infernal-heart"),
+  /duplicate feature ID/,
+);
+
+for (const e of features.filter((e) => e.category === "themeTalent")) {
+  if (e.name === "Rapid Downtime") assert.match(e.mechanics, /downtimeprobe/);
+  if (e.name === "Spell Learner") assert.match(e.mechanics, /learnerprobe/);
+}
+assert.throws(
+  () => change("theme.arcane.arcane-message", "theme.arcane.arcane-improviser"),
+  /duplicate theme talent ID/,
+);
+assert.throws(
+  () => change("theme.arcane.arcane-message", "theme.nature.arcane-message"),
+  /invalid or duplicate theme talent ID/,
+);
+
+// Rituals retain the Magic Rules learning text and separate casting metadata.
+assert.ok(byCategory.ritual.length >= 5);
+for (const ritual of byCategory.ritual) {
+  assert.equal(ritual.actionType, "Ritual");
+  assert.match(ritual.mechanics, /can learn a ritual/);
+  assert.ok(ritual.href.startsWith("/rules/magic#ritual-"));
+}
+const revisedRituals = generateIndex((path) => {
+  const source = readFileSync(path, "utf8");
+  return path.endsWith("/spells/rituals.tsx")
+    ? source
+        .replace('name: "Create Sanctuary"', 'name: "Renamed Sanctuary"')
+        .replace(
+          'cast: "1 day"',
+          'cast: "2 days", requirement: "materialmarker"',
+        )
+        .replace("Structure can be as large as a tower", "outcomemarker")
+    : source;
+});
+const sanctuary = revisedRituals.find(
+  (e) => e.id === "ritual:ritual-create-sanctuary",
+);
+assert.equal(sanctuary.name, "Renamed Sanctuary");
+assert.equal(sanctuary.href, "/rules/magic#ritual-create-sanctuary");
+assert.equal(sanctuary.cast, "2 days");
+assert.match(sanctuary.mechanics, /materialmarker/);
+assert.match(sanctuary.mechanics, /outcomemarker/);
+assert.throws(
+  () => change('id: "ritual.wish"', 'id: "ritual.resurrect"'),
+  /duplicate ritual ID/,
 );

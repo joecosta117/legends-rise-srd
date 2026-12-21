@@ -1,3 +1,4 @@
+import { goods } from "../../content/equipment/goods";
 import { EquipmentRow } from "../../components/EquipmentHeader/EquipmentRow";
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
@@ -29,46 +30,13 @@ function OtherGoods() {
             </tr>
           </thead>
           <tbody>
-            <EquipmentRow name="Magic Implement">
-              <td>
-                An item to channel magic such as a tome, staff, wand, or holy
-                symbol
-              </td>
-              <td>1</td>
-              <td>1</td>
-            </EquipmentRow>
-            <EquipmentRow name="Fancy Lodgings">
-              <td>Room and board at an extravagant inn</td>
-              <td>1</td>
-              <td>1</td>
-            </EquipmentRow>
-            <EquipmentRow name="Magical Services">
-              <td>
-                Hiring someone to perform magic. The GM determines the tier of
-                the magical service based on the scope of the magic being
-                performed.
-              </td>
-              <td>
-                1 for tier 1 spell, 3 for tier 2 spell, 6 for tier 3 spell
-              </td>
-              <td>Equals the spell tier</td>
-            </EquipmentRow>
-            <EquipmentRow name="Transportation (Mundane)">
-              <td>
-                Booking passage on a caravan, boat, or other form of
-                transportation. Price is per day.
-              </td>
-              <td>1</td>
-              <td>1</td>
-            </EquipmentRow>
-            <EquipmentRow name="Transportation (Magical)">
-              <td>
-                Booking passage on an airship or magically enhanced mode of
-                transportation. Price is per day.
-              </td>
-              <td>3</td>
-              <td>2</td>
-            </EquipmentRow>
+            {goods.map((item) => (
+              <EquipmentRow key={item.id} name={item.name}>
+                <td>{item.description}</td>
+                <td>{item.gold}</td>
+                <td>{item.tier}</td>
+              </EquipmentRow>
+            ))}
           </tbody>
         </ScrollableTable>
       </div>

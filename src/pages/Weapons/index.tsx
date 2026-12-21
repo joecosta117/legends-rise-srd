@@ -1,3 +1,7 @@
+import { weapons } from "../../content/equipment/weapons";
+import { groups } from "../../content/equipment/groups";
+import { bladeEffect } from "../../content/equipment/weaponText";
+import { mundaneGold, mundaneTier } from "../../content/equipment/prices";
 import { EquipmentRow } from "../../components/EquipmentHeader/EquipmentRow";
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
@@ -14,9 +18,7 @@ function Weapons() {
         <EquipmentHeader />
         <h1 id="rules">Weapons</h1>
         <p>
-          Most adventurers have a weapon of some kind, even spellcasters, in
-          case their spells fail them. All constructed weapons unless magical or
-          made out of special material are item tier 1 and cost 1 gold.{" "}
+          {`Most adventurers have a weapon of some kind, even spellcasters, in case their spells fail them. All constructed weapons unless magical or made out of special material are item tier ${mundaneTier} and cost ${mundaneGold} gold.`}{" "}
         </p>
         <h2 id="rules/weapon-training">Weapon Training</h2>
         <p>
@@ -40,7 +42,9 @@ function Weapons() {
           weapon types and groups as guidelines. For example, a standard melee
           blade could be a curved scimitar or a longsword.
         </p>
-        <h3 id="rules/weapon-types" className="header">Weapon Types</h3>
+        <h3 id="rules/weapon-types" className="header">
+          Weapon Types
+        </h3>
         <p>
           Each weapon has a weapon type, which specifies more about the weapon.
           There are six types of weapons divided into two categories.
@@ -118,63 +122,38 @@ function Weapons() {
             </tr>
           </thead>
           <tbody>
-            <EquipmentRow name="Natural Melee">
-              <td>2</td>
-              <td>
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>
-              </td>
-              <td>—</td>
-              <td>Claw, Kick, Punch, Headbutt</td>
-            </EquipmentRow>
-            <EquipmentRow name="Standard Melee">
-              <td>3</td>
-              <td>
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>
-              </td>
-              <td>1</td>
-              <td>Battleaxe, Hammer, Flail, Scimitar, Staff, Sword</td>
-            </EquipmentRow>
-            <EquipmentRow name="Heavy Melee">
-              <td>4</td>
-              <td>
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>
-              </td>
-              <td>2</td>
-              <td>Greatsword, Spear, Maul, Greataxe</td>
-            </EquipmentRow>
-            <EquipmentRow name="Thrown Ranged">
-              <td>2</td>
-              <td>
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                or 1 zone
-              </td>
-              <td>1</td>
-              <td>Dagger, Handaxe, Javelin, Shuriken</td>
-            </EquipmentRow>
-            <EquipmentRow name="Short Ranged">
-              <td>2</td>
-              <td>2 zones</td>
-              <td>1</td>
-              <td>Hand crossbow, Pistol, Sling</td>
-            </EquipmentRow>
-            <EquipmentRow name="Long Ranged">
-              <td>3</td>
-              <td>4 zones</td>
-              <td>2</td>
-              <td>Bow, Crossbow, Gun</td>
-            </EquipmentRow>
+            {weapons.map((item) => (
+              <EquipmentRow key={item.id} name={item.name}>
+                <td>{item.damage}</td>
+                <td>
+                  {item.range.startsWith("engaged") ? (
+                    <>
+                      <Link
+                        className="internal-link"
+                        to="/rules/combat#engaged"
+                      >
+                        engaged
+                      </Link>
+                      {item.range.includes(" ") && (
+                        <> {item.range.slice(item.range.indexOf(" ") + 1)}</>
+                      )}
+                    </>
+                  ) : (
+                    item.range
+                  )}
+                </td>
+                <td>{item.hands}</td>
+                <td>{item.examples}</td>
+              </EquipmentRow>
+            ))}
           </tbody>
         </ScrollableTable>
 
-        <h3 id="rules/weapon-groups" className="header" style={{ marginTop: "25px" }}>
+        <h3
+          id="rules/weapon-groups"
+          className="header"
+          style={{ marginTop: "25px" }}
+        >
           Weapon Groups
         </h3>
         <p>
@@ -196,92 +175,16 @@ function Weapons() {
             </tr>
           </thead>
           <tbody>
-            <EquipmentRow name="Axes">
-              <td>Throwing Axe, Greataxe, Handaxe</td>
-              <td>
-                target takes 1{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#ongoing-damage"
-                >
-                  ongoing
-                </Link>{" "}
-                physical damage per your tier
-              </td>
-            </EquipmentRow>
-            <EquipmentRow name="Bombs">
-              <td>Bomb, Hand Cannon, Grenade</td>
-              <td>
-                1d4 other creatures (your choice) within target's zone take 1
-                physical damage per your tier
-              </td>
-            </EquipmentRow>
-            <EquipmentRow name="Bows">
-              <td>Composite Bow, Longbow, Shortbow</td>
-              <td>target's speed is halved (next turn ends)</td>
-            </EquipmentRow>
-            <EquipmentRow name="Blades">
-              <td>Daggers, Greatsword, Scimitar</td>
-              <td>+1 damage per your tier</td>
-            </EquipmentRow>
-            <EquipmentRow name="Clubs">
-              <td>Club, Morningstar, Staff</td>
-              <td>target can't use reactions (next turn ends)</td>
-            </EquipmentRow>
-            <EquipmentRow name="Flails">
-              <td>Flail, Heavy Flail, Whip</td>
-              <td>
-                target falls{" "}
-                <Link className="internal-link" to="/conditions#prone">
-                  prone
-                </Link>
-              </td>
-            </EquipmentRow>
-            <EquipmentRow name="Hammers">
-              <td>Hammer, Maul, Throwing Hammer</td>
-              <td>target is pushed up to 1 zone</td>
-            </EquipmentRow>
-            {/* <tr>
-              <td>Launcher</td>
-              <td>Arbalest, Harpoon Launcher, Shoulder Ballista</td>
-              <td>
-                target is pushed within their zone
-              </td>
-            </tr> */}
-            <EquipmentRow name="Polearms">
-              <td>Javelin, Spear, Staff</td>
-              <td>
-                target is{" "}
-                <Link className="internal-link" to="/conditions#hindered">
-                  hindered
-                </Link>{" "}
-                (next turn ends)
-              </td>
-            </EquipmentRow>
-            <EquipmentRow name="Reloaders">
-              <td>Blunderbuss, Crossbow, Musket</td>
-              <td>
-                target is{" "}
-                <Link className="internal-link" to="/conditions#vulnerable">
-                  vulnerable
-                </Link>{" "}
-                (next turn ends)
-              </td>
-            </EquipmentRow>
-            <EquipmentRow name="Repeaters">
-              <td>Repeater Crossbow, Pepperbox Pistol, Volley Bow</td>
-              <td>target can't use reactions (next turn ends)</td>
-            </EquipmentRow>
-            <EquipmentRow name="Unarmed">
-              <td>Claw, Foot, Fist</td>
-              <td>
-                target is{" "}
-                <Link className="internal-link" to="/conditions#dazed">
-                  dazed
-                </Link>{" "}
-                (next turn ends)
-              </td>
-            </EquipmentRow>
+            {groups.map((item) => (
+              <EquipmentRow key={item.id} name={item.name}>
+                <td>{item.examples}</td>
+                <td>
+                  {"damagePerTier" in item
+                    ? bladeEffect(item.damagePerTier)
+                    : item.critical}
+                </td>
+              </EquipmentRow>
+            ))}
           </tbody>
         </ScrollableTable>
       </div>

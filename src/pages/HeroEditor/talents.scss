@@ -1,0 +1,216 @@
+.hero-editor {
+  .previous-talents {
+    white-space: pre-wrap;
+  }
+  .talent-editor {
+    max-width: 600px;
+    .power-frame[data-type] .power-header__subtitle {
+      color: #eee;
+    }
+    .allowance {
+      scroll-margin-top: 5rem;
+      &:focus-visible {
+        outline: 2px solid #dbc58d;
+        outline-offset: 2px;
+      }
+      background: #303030;
+      border-left: 3px solid #dbc58d;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #ccc;
+      strong {
+        color: #dbc58d;
+        font-size: 16px;
+      }
+      .talent-alternative {
+        margin-top: 10px;
+        border-top: 1px solid #484848;
+        padding-top: 9px;
+        b {
+          color: #d8cbb2;
+          font-weight: 600;
+        }
+        .button {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 8px;
+          max-width: 100%;
+          white-space: normal;
+          svg {
+            flex: none;
+          }
+        }
+      }
+      .progress {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0 10px;
+        margin-bottom: 3px;
+        span {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          color: #dedede;
+        }
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+    .talent-views {
+      display: flex;
+      gap: 4px;
+      margin: 14px 0 10px;
+      .button {
+        flex: 1 1 auto;
+        padding: 6px 4px;
+        font-size: 14px;
+        min-height: 40px;
+        &[aria-pressed="true"] {
+          background: #dbc58d;
+          color: #242424;
+          border-color: #dbc58d;
+        }
+      }
+    }
+    .identity {
+      margin-bottom: 12px;
+    }
+    .selection-footer {
+      > div {
+        flex-wrap: wrap;
+        > span:first-child {
+          flex: 0 1 auto;
+        }
+        > span:not(:first-child) {
+          flex: 1;
+        }
+      }
+      .selection-lock {
+        justify-content: end;
+        min-width: 110px;
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        text-align: right;
+        svg {
+          color: inherit;
+        }
+      }
+    }
+    [data-info] {
+      margin-top: 16px;
+      .choice-body > p {
+        margin-top: 0;
+      }
+      .spell-accordion__inner:has(.dropdown-button[aria-expanded="true"]) {
+        overflow: visible;
+      }
+    }
+    .talent-grant {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .theme-list {
+      display: grid;
+      gap: 10px;
+      section {
+        padding: 10px 12px;
+        border: 1px solid #484848;
+        background: #292929;
+        border-radius: 7px;
+        h3 {
+          display: inline;
+          margin: 0 10px 0 0;
+        }
+        span {
+          display: inline-block;
+          font-size: 14px;
+          color: #bbb;
+        }
+        p {
+          margin: 5px 0 0;
+        }
+      }
+    }
+    .browse-talents {
+      margin: 12px 0;
+    }
+    [data-type="theme-filter"] {
+      margin-bottom: 10px;
+    }
+  }
+}
+
+.hero-editor .training-editor {
+  section > h3:first-child {
+    margin: 18px 0 8px;
+  }
+  .training-filter {
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  }
+  .talent-grant > div {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+.hero-editor .talent-editor {
+  .selection-tier + .selection-tier {
+    margin-top: 26px;
+  }
+  .selection-tier .selection-tier-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 10px;
+    color: #dbc58d;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    &::before {
+      content: "";
+      order: 1;
+      flex: 1;
+      border-top: 1px solid #555;
+    }
+    span {
+      order: 2;
+      font-size: 14px;
+      font-weight: 400;
+      color: #d8cbb2;
+    }
+  }
+  .magic-choice {
+    color: #dedede;
+    margin: 7px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    small {
+      display: block;
+      color: #bbb;
+      font-size: 13px;
+    }
+  }
+  .magic-choice small.magic-limit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 3px 0;
+    span:last-child {
+      color: #d8cbb2;
+    }
+  }
+  .ritual-intro {
+    margin: 4px 0 10px;
+  }
+}

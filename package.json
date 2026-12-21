@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "check:content": "tsc -b && node scripts/check-character-content.mjs && node --experimental-strip-types scripts/search/check.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"

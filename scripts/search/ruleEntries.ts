@@ -4,11 +4,14 @@ import { contentId } from "../../src/utils/contentId.ts";
 import {
   type Element,
   array,
+  cardRules,
+  sharedRecord,
   attr,
   children,
   element,
   fail,
   field,
+  list,
   literal,
   prop,
   rules,
@@ -101,7 +104,7 @@ export function ruleEntries(
     const file = source("src/pages/" + page + "/index.tsx");
     const bindings = new Map<string, ts.Expression>();
     const targets: Element[] = [];
-    walk(file, (n) => {
+    function bind(n: ts.Node) {
       if (ts.isVariableDeclaration(n) && n.initializer)
         bindings.set(
           n.name.getText(),
@@ -109,6 +112,11 @@ export function ruleEntries(
             ? n.initializer.expression
             : n.initializer,
         );
+    }
+    if (page === "HeroCreationSteps")
+      walk(source("src/content/experiences.tsx"), bind);
+    walk(file, (n) => {
+      bind(n);
       if (element(n) && anchor(n)) targets.push(n);
       if (
         page === "ReadingAbilities" &&
@@ -125,6 +133,12 @@ export function ruleEntries(
       targets.find((n) => tag(n) === "h1") ??
       fail(file, "missing anchored page title");
     const title = text(titleNode);
+    const themes =
+      page === "ThemeTalents"
+        ? list(source("src/content/themes/index.ts"), "themes").map(
+            sharedRecord,
+          )
+        : [];
     const category = gm.has(page) ? "gmRule" : "rule";
     function records(key: string) {
       return array(bindings.get(key) ?? fail(file, "missing " + key));
@@ -170,6 +184,16 @@ export function ruleEntries(
           mechanics = body(
             blocks.filter((b) => b !== intro && tag(b) !== "ScrollableTable"),
           );
+          if (themes.length)
+            mechanics = [
+              ...themes.map(
+                (theme) =>
+                  literal(field(theme, "name")) +
+                  ": " +
+                  literal(field(theme, "summary")),
+              ),
+              mechanics,
+            ].join("\n");
           kind = gm.has(page) ? "GM Rules" : "Rules";
         } else mechanics = body(blocks);
         // The section defines the emphasized term, e.g. "safe rest" under Resting.
@@ -296,10 +320,28 @@ export function ruleEntries(
           kind,
           description,
           fullName,
+          aliases:
+            path === "/classes" && fragment === "rules/leveling-up"
+              ? ["Character Advancement"]
+              : undefined,
           mechanics: mechanics || undefined,
         },
         "",
         destination,
+      );
+    }
+    for (const theme of themes) {
+      add(
+        theme,
+        "rule",
+        literal(field(theme, "name")) + " Theme",
+        {
+          parent: title,
+          description: "",
+          mechanics: literal(field(theme, "description")),
+        },
+        "",
+        { path, fragment: literal(field(theme, "anchor")) + "/overview" },
       );
     }
     if (page === "OptionalRules") {
@@ -320,32 +362,43 @@ export function ruleEntries(
         );
       }
     }
-    if (page === "Conditions" || page === "CombatActs") {
-      const condition = page === "Conditions";
-      for (const key of condition
-        ? ["conditionContent"]
-        : ["actionsContent", "maneuversContent"]) {
-        for (const row of records(key)) {
-          const name = literal(field(row, "title"));
-          const fragment = literal(field(row, "id"));
-          const content = field(row, "content");
-          if (!element(content)) fail(content, "expected rules content");
+    if (page === "CombatActs") {
+      for (const key of ["actionsContent", "maneuversContent"]) {
+        for (const ref of records(key)) {
+          const row = sharedRecord(ref);
+          const fragment = literal(field(row, "anchor"));
+          const {
+            name,
+            data: { actionType, description, ...mechanics },
+          } = cardRules(row, presets);
           add(
             row,
-            condition ? "condition" : "generalAction",
+            "generalAction",
             name,
-            {
-              parent: condition ? undefined : title,
-              actionType: condition
-                ? undefined
-                : literal(field(row, "actType")),
-              description: condition ? "" : need(content, "descriptor"),
-              ...rules([content], presets),
-            },
+            { parent: title, actionType, description, ...mechanics },
             "",
-            { path, fragment },
+            {
+              path,
+              fragment,
+            },
           );
         }
+      }
+    }
+    if (page === "Conditions") {
+      for (const row of records("conditionContent")) {
+        const name = literal(field(row, "title"));
+        const fragment = literal(field(row, "id"));
+        const content = field(row, "content");
+        if (!element(content)) fail(content, "expected rules content");
+        add(
+          row,
+          "condition",
+          name,
+          { description: "", ...rules([content], presets) },
+          "",
+          { path, fragment },
+        );
       }
     }
   }

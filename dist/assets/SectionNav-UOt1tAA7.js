@@ -1,0 +1,1 @@
+import{j as n,N as r}from"./index-bPBY2y5j.js";/* empty css                 */function l({label:e,links:s,grid:t=!1}){return n.jsx("nav",{"aria-label":e,className:t?"section-nav section-nav--grid":"section-nav",children:s.map(([a,i])=>n.jsx(r,{className:"button button--secondary",end:!0,to:a,children:i},a))})}export{l as S};

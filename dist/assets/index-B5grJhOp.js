@@ -1,0 +1,1 @@
+import{j as o}from"./index-bPBY2y5j.js";import{S as s}from"./SectionNav-UOt1tAA7.js";function n(){return o.jsx(s,{label:"Equipment",links:[["/armor","Armor"],["/consumables","Consumables"],["/mounts","Mounts"],["/other-goods","Other Goods"],["/relics","Relics"],["/weapons","Weapons"]]})}export{n as E};

@@ -1,0 +1,41 @@
+.defense-scores {
+  display: flex;
+  gap: 8px;
+  margin-block: 5px;
+  font-variant-numeric: tabular-nums;
+  > span {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: center;
+    justify-content: center;
+    gap: 0 5px;
+    flex: 1;
+    min-width: 0;
+    border-radius: 6px;
+    padding: 4px 0;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .guard {
+    background: #422f30;
+    color: #f0aba6;
+  }
+  .spirit {
+    background: #293746;
+    color: #a6c9ee;
+  }
+  strong {
+    color: inherit;
+    font-weight: 600;
+    font-size: 1.5rem;
+    overflow-wrap: anywhere;
+  }
+  span small {
+    flex-basis: 100%;
+    color: inherit;
+    font-size: 0.8rem;
+    text-align: center;
+    font-weight: 400;
+  }
+}

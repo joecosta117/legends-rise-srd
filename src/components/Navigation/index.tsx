@@ -4,17 +4,27 @@ import { ChevronDown, Menu, Search, X } from "lucide-react";
 import GlobalSearch from "../GlobalSearch";
 import "./index.scss";
 
+const desktopQuery = "(min-width: 1060px)";
+
 const groups = [
   {
-    title: "Hero Creation",
+    title: "Heroes",
     links: [
-      ["/hero-creation-steps", "Hero Creation Steps"],
+      ["/hero-creation-steps", "Hero Creation Guide"],
+      ["/hero-editor", "Hero Editor"],
+      ["/character-sheet", "Character Sheet"],
+    ],
+  },
+  {
+    title: "Hero Options",
+    links: [
       ["/ancestries", "Ancestries"],
       ["/classes", "Classes"],
+      ["/fighting-styles", "Fighting Styles"],
+      ["/battle-spells", "Spells"],
+      ["/theme-talents", "Theme Talents"],
       ["/heroic-archetypes", "Heroic Archetypes"],
       ["/legendary-archetypes", "Legendary Archetypes"],
-      ["/fighting-styles", "Fighting Styles"],
-      ["/theme-talents", "Theme Talents"],
     ],
   },
   {
@@ -28,7 +38,6 @@ const groups = [
       ["/weapons", "Weapons"],
     ],
   },
-  { title: "Spells", links: [["/battle-spells", "Spells"]] },
   {
     title: "Rules",
     links: [
@@ -90,7 +99,7 @@ export default function Navigation() {
   useLayoutEffect(() => {
     close();
     setSearching(false);
-    const breakpoint = matchMedia("(min-width: 1024px)");
+    const breakpoint = matchMedia(desktopQuery);
     function outside(e: Event) {
       if (e.target instanceof Node && !nav.current?.contains(e.target)) close();
     }
@@ -213,7 +222,7 @@ export default function Navigation() {
                   if (
                     e.pointerType === "mouse" &&
                     !mobile &&
-                    matchMedia("(min-width: 1024px)").matches &&
+                    matchMedia(desktopQuery).matches &&
                     !nav.current?.querySelector(".submenu a:focus")
                   ) {
                     hover.current = true;

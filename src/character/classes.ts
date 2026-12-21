@@ -1,0 +1,1165 @@
+import { activeRelics, inventory, type Active } from "./inventory";
+import { upgradePlan } from "./upgrades";
+import {
+  paths,
+  pathGrants,
+  selections,
+  pathMagic,
+  prepareArchetype,
+  type Selection,
+} from "./archetypes";
+import { magicPlan, reconcileMagic } from "./magic";
+import { trainingPlan, reconcileTraining } from "./training";
+import {
+  themeSelections,
+  selectionSlots,
+  reconcileThemes,
+  themeTalentSources,
+} from "./themeTalents";
+import {
+  acquiredTalents,
+  reconcileTalents,
+  remainingSlots,
+  talentName,
+  ambitious,
+  gmLabel,
+  type TalentEdit,
+} from "./talents";
+import {
+  talentLevels,
+  type PublishedClass,
+  type ClassFeature,
+  type ChoiceBenefit,
+} from "../content/classes/types";
+import { displayName } from "../content/classStats";
+import { loadClass, classIds, type OfficialAbilityId } from "./abilities";
+import {
+  ordinaryExperiences,
+  tierForLevel,
+  type HeroDraft,
+  type SheetData,
+} from "./drafts";
+import type { ClassChoice, FeatureSource, LearnedAbility } from "./model";
+import {
+  resourceTotals,
+  adjustCounters,
+  type Details as AncestryDetails,
+} from "./ancestry";
+import { checkAncestry } from "./references";
+
+export { selectionSlots };
+
+export function currentClass(draft: HeroDraft): ClassChoice | undefined {
+  if (draft.classChoice) return draft.classChoice;
+  const source = draft.sources.find((s) => s.kind === "Class");
+  if (source?.contentId)
+    return {
+      id: source.contentId,
+      subclassId: draft.sources.find(
+        (s) => s.kind === "Subclass" && s.sourceId === source.id,
+      )?.contentId,
+      picks: {},
+    };
+}
+export function featureName(f: ClassFeature) {
+  return "card" in f ? f.card.name : f.name;
+}
+function total(gains: Readonly<Record<1 | 5 | 8, number>>, level: number) {
+  return gains[1] + (level >= 5 ? gains[5] : 0) + (level >= 8 ? gains[8] : 0);
+}
+
+export type DefenseContribution = {
+  source: string;
+  guard: number;
+  spirit: number;
+};
+
+export function defenseTotals(
+  rows: Pick<DefenseContribution, "guard" | "spirit">[],
+) {
+  return rows.reduce(
+    (total, row) => ({
+      guard: total.guard + row.guard,
+      spirit: total.spirit + row.spirit,
+    }),
+    { guard: 0, spirit: 0 },
+  );
+}
+
+export function baseDefenses(proficiency: number): DefenseContribution[] {
+  return [
+    { source: "Base", guard: 8, spirit: 8 },
+    { source: "Proficiency bonus", guard: proficiency, spirit: proficiency },
+  ];
+}
+
+export function classFeatures(
+  owner: PublishedClass,
+  choice: ClassChoice,
+  level: number,
+) {
+  const sub = owner.subclasses.find((s) => s.id === choice.subclassId);
+  const all = [...owner.features, ...(sub?.features ?? [])];
+  return { sub, all, features: all.filter((f) => f.level <= level) };
+}
+
+const damageTypes = [
+  "Arcane",
+  "Cold",
+  "Fire",
+  "Holy",
+  "Lightning",
+  "Necrotic",
+  "Physical",
+  "Psychic",
+  "Toxic",
+  "Unholy",
+];
+
+export function classDetails(
+  owner: PublishedClass,
+  choice: ClassChoice,
+  level: number,
+  learned: readonly LearnedAbility[] = [],
+  sources: readonly FeatureSource[] = [],
+) {
+  const { sub, all, features } = classFeatures(owner, choice, level);
+  const subclassGrants = (sub?.features ?? []).filter((f) =>
+    owner.features.some((parent) => parent.id === f.grantedBy),
+  );
+  const elementFeature = sub?.features.find((f) => f.elementChoice);
+  const element = elementFeature
+    ? sub?.alignment?.traditions.find(
+        (id) => choice.picks[elementFeature.id]?.[0] === id,
+      )
+    : undefined;
+  const elementSource: FeatureSource | undefined =
+    element && sub
+      ? {
+          id: "grant:" + owner.id + ":" + element,
+          kind: "Magic Tradition",
+          sourceId: "grant:" + sub.id,
+          contentId: element,
+          name: displayName(element),
+        }
+      : undefined;
+  // Repeatable talents use the local learned instance, not the shared talent ID.
+  const acquired = acquiredTalents(owner, learned);
+  const themeAcquired = themeSelections(learned);
+  const originFeature = features.find((f) => f.origin);
+  const origin = originFeature?.origin;
+  const form = originFeature && choice.picks[originFeature.id]?.[0];
+  const originTradition =
+    origin &&
+    ("tradition" in origin
+      ? origin.tradition
+      : form && Object.prototype.hasOwnProperty.call(origin.byForm, form)
+        ? origin.byForm[form]
+        : undefined);
+  const active = paths(sources, level);
+  const inherited = active
+    .flatMap((p) => p.inherited)
+    .filter((f) => !features.some((item) => item.id === f.id));
+  const elementBenefits = acquired.flatMap(({ talent }) => {
+    const benefit = element && talent.elementBenefits?.[element];
+    return benefit ? [{ ...benefit, source: talentName(talent) }] : [];
+  });
+  const talentBenefits = [
+    ...acquired.flatMap(({ talent }) =>
+      talent.benefit ? [talent.benefit] : [],
+    ),
+    ...active.flatMap((p) => p.benefits),
+  ];
+  const pathfinders = acquired.flatMap(({ key, talent }) =>
+    talent.additionalChoices && "name" in talent
+      ? [
+          {
+            key,
+            name: talent.name,
+            options: talent.additionalChoices,
+            value: choice.picks[key]?.[0],
+          },
+        ]
+      : [],
+  );
+  // A fixed grant may not be in the learned list yet during class edits.
+  const damageChoices = owner.talents
+    .filter((t) => t.chooseDeityDamageType)
+    .flatMap((talent) => {
+      const ids = features.some((f) => f.talentGrant === talent.id)
+        ? ["grant:" + talent.id]
+        : acquired
+            .filter(
+              (a) => a.talent === talent && !a.entry.id.startsWith("grant:"),
+            )
+            .map((a) => a.entry.id);
+      return ids.map((id) => {
+        const key = "talent:" + id;
+        const value = damageTypes.find((v) => v === choice.picks[key]?.[0]);
+        return {
+          id,
+          key,
+          name: talentName(talent),
+          options: damageTypes,
+          value,
+        };
+      });
+    });
+  const attunementCount = Math.max(
+    1,
+    ...acquired.map((a) => a.talent.attunementCount ?? 1),
+  );
+  function featureCount(f: ClassFeature, level: number) {
+    if (f.attunements) return attunementCount;
+    const extra = f.bestiary
+      ? "creatureTypes"
+      : f.environments
+        ? "environments"
+        : undefined;
+    const bonus = extra
+      ? pathfinders.reduce(
+          (sum, p) => sum + (p.value === extra ? p.options[extra] : 0),
+          0,
+        )
+      : 0;
+    return (f.bestiary ? total(f.bestiary.picks, level) : 1) + bonus;
+  }
+  const choiceBenefits: ChoiceBenefit[] = [
+    ...elementBenefits,
+    ...damageChoices.flatMap((p) => (p.value ? [{ resistance: p.value }] : [])),
+  ];
+  function collect(f: ClassFeature, values: string[], count: number) {
+    const benefits = f.choiceBenefits;
+    if (!benefits) return;
+    // Preserve excess picks for review without continuing to grant their benefits.
+    for (const value of new Set(values)) {
+      if (!count) break;
+      if (Object.prototype.hasOwnProperty.call(benefits, value)) {
+        choiceBenefits.push(benefits[value]);
+        count--;
+      }
+    }
+  }
+  for (const f of features)
+    if (f.choiceBenefits)
+      collect(f, choice.picks[f.id] ?? [], featureCount(f, level));
+  for (const p of active)
+    for (const f of p.inherited) collect(f, [p.picks[f.id + ":0"]], 1);
+  const performances =
+    owner.reference && "performances" in owner.reference
+      ? owner.reference.performances
+      : [];
+  const learners = [
+    ...features.flatMap((f) =>
+      f.learnPerformances
+        ? [{ key: f.id, name: featureName(f), count: f.learnPerformances }]
+        : [],
+    ),
+    ...acquired.flatMap(({ key, talent }) =>
+      talent.learnPerformances && "name" in talent
+        ? [{ key, name: talent.name, count: talent.learnPerformances }]
+        : [],
+    ),
+  ];
+  const known = new Set(
+    learned.flatMap((a) =>
+      "contentId" in a && a.id !== "grant:" + a.contentId
+        ? [a.contentId as string]
+        : [],
+    ),
+  );
+  const performanceSlots = learners.flatMap(({ key, name, count }) =>
+    Array.from({ length: count }, (_, index) => {
+      const id = choice.picks[key]?.[index];
+      const selected = performances.find(
+        (p) => p.id === id && !known.has(p.id),
+      );
+      if (selected) known.add(selected.id);
+      return { key, name, index, selected };
+    }),
+  );
+  const tier = tierForLevel(level);
+  const proficiencyBonus =
+    tier * 2 +
+    active
+      .flatMap((p) => p.benefits)
+      .reduce((n, b) => n + (b.proficiency ?? 0), 0);
+  const stats = owner.stats;
+  const bonuses = [
+    ...[...features, ...inherited].flatMap((f) =>
+      f.benefit ? [f.benefit] : [],
+    ),
+    ...talentBenefits,
+  ];
+  const hpPerProficiency = [...talentBenefits, ...elementBenefits].reduce(
+    (n, b) => n + (b.hpPerProficiency ?? 0),
+    0,
+  );
+  const defense = (source: string, values: readonly string[]) => ({
+    source,
+    guard: values.filter((v) => v === "Guard").length,
+    spirit: values.filter((v) => v === "Spirit").length,
+  });
+  const defenseBonuses = [
+    defense(owner.name, stats.defenses),
+    ...active.flatMap((p) =>
+      p.benefits.flatMap((b) =>
+        b.defenses ? [defense(p.owner.title, b.defenses)] : [],
+      ),
+    ),
+    ...acquired.flatMap(({ talent }) =>
+      talent.benefit?.defenses
+        ? [defense(talentName(talent), talent.benefit.defenses)]
+        : [],
+    ),
+    ...features.flatMap((f) =>
+      f.benefit?.defenses
+        ? [
+            defense(
+              (sub?.features.includes(f) ? sub.name : owner.name) +
+                " · " +
+                featureName(f),
+              f.benefit.defenses,
+            ),
+          ]
+        : [],
+    ),
+  ];
+  const magic = features.find((f) => f.magic)?.magic;
+  const baseMana = magic?.mana[level >= 8 ? 8 : level >= 5 ? 5 : 1];
+  const schedule = pathMagic(active, baseMana)?.magic?.withoutMana.mana;
+  const mana =
+    baseMana ??
+    (level >= 8 ? schedule?.[8] : undefined) ??
+    schedule?.[5] ??
+    schedule?.[8];
+  const alignmentByProficiency = talentBenefits.some(
+    (b) => b.alignmentByProficiency,
+  );
+  const alignmentCapacity = alignmentByProficiency
+    ? proficiencyBonus
+    : tier + bonuses.reduce((n, b) => n + (b.extraAlignment ?? 0), 0);
+  const speed = 1 + bonuses.reduce((n, b) => n + (b.speed ?? 0), 0);
+  return {
+    all,
+    baseMana,
+    active,
+    classHP: bonuses.find((b) => b.hp)?.hp ?? stats.hp,
+    classRecoveries:
+      bonuses.find((b) => b.recoveries)?.recoveries ?? stats.recoveries,
+    acquired,
+    themeAcquired,
+    origin,
+    originTradition,
+    talentTraditions: acquired.flatMap(({ talent, entry }) =>
+      talent.originMagic && originTradition
+        ? [{ id: originTradition, sourceId: entry.sourceId }]
+        : talent.traditionChoice?.length === 1
+          ? [{ id: talent.traditionChoice[0], sourceId: entry.sourceId }]
+          : [],
+    ),
+    subclassGrants,
+    elementFeature,
+    element,
+    elementSource,
+    pathfinders,
+    damageChoices,
+    choiceBenefits,
+    featureCount,
+    performances,
+    performanceSlots,
+    upgrades: upgradePlan(owner, features, acquired, learned, sources, level),
+    known,
+    features,
+    sub,
+    tier,
+    proficiencyBonus,
+    alignmentCapacity,
+    alignmentByProficiency,
+    startingHeroPoints:
+      1 +
+      bonuses.reduce((n, b) => n + (b.extraHeroPoints ?? 0), 0) +
+      themeAcquired.reduce(
+        (n, { talent }) => n + (talent.extraHeroPoints ?? 0),
+        0,
+      ),
+    speed,
+    nightVision: bonuses.some((b) => b.nightVision),
+    themes: [
+      ...stats.themes,
+      ...(origin && acquired.some(({ talent }) => talent.originThemeTalent)
+        ? [origin.theme]
+        : []),
+      ...(sub?.alignment ? [sub.alignment.theme] : []),
+    ],
+    defenseBonuses,
+    ...defenseTotals([...baseDefenses(proficiencyBonus), ...defenseBonuses]),
+    weaponTraining: [
+      ...new Set([
+        ...stats.weapons,
+        ...bonuses.flatMap((b) => b.weapons ?? []),
+      ]),
+    ],
+    armorTraining: [
+      ...new Set([...stats.armor, ...bonuses.flatMap((b) => b.armor ?? [])]),
+    ],
+    hpPerProficiency,
+    elementBenefits,
+    maxHP:
+      (bonuses.find((b) => b.hp)?.hp ?? stats.hp) +
+      active.reduce((n, p) => n + p.hp, 0) +
+      hpPerProficiency * proficiencyBonus,
+    recoveries:
+      (bonuses.find((b) => b.recoveries)?.recoveries ?? stats.recoveries) +
+      talentBenefits.reduce((n, b) => n + (b.extraRecoveries ?? 0), 0),
+    mana:
+      mana === undefined
+        ? undefined
+        : mana +
+          active
+            .flatMap((p) => p.benefits)
+            .reduce((n, b) => n + (b.extraMana ?? 0), 0),
+    counters: [...features, ...inherited].flatMap((f) =>
+      f.benefit?.counter
+        ? [{ id: "grant:" + f.id, label: f.benefit.counter }]
+        : [],
+    ),
+  };
+}
+type Details = ReturnType<typeof classDetails>;
+export function featureOptions(
+  f: ClassFeature,
+  details: Details,
+  level: number,
+) {
+  const origin = f.origin;
+  const options =
+    f.attunements ??
+    f.companionTypes ??
+    f.environments ??
+    f.bestiary?.types ??
+    f.suits?.map((s) => s.id) ??
+    (origin
+      ? "byForm" in origin
+        ? Object.keys(origin.byForm)
+        : origin.forms
+      : undefined) ??
+    (details.elementFeature === f
+      ? details.sub?.alignment?.traditions
+      : undefined);
+  return { options, count: details.featureCount(f, level) };
+}
+
+export type Opportunity = {
+  label?: string;
+  sourceId: string;
+  kind:
+    | "Fighting style or technique"
+    | "Fighting style"
+    | "Technique"
+    | "Tradition"
+    | "Faith association"
+    | "Battle spell"
+    | "Spell or tradition"
+    | "Class talent"
+    | "Theme talent"
+    | "Class or theme talent"
+    | "Performance"
+    | "Upgrade";
+  count: number;
+  eligible?: readonly string[];
+  // The spell branch may still use a tradition already learned.
+  spellTraditions?: readonly string[];
+  excluded?: readonly string[];
+  requirement?: string;
+};
+export function opportunities(d: Details, draft: HeroDraft) {
+  const result: Opportunity[] = d.performanceSlots
+    .filter((slot) => !slot.selected)
+    .map((slot) => ({ sourceId: slot.key, kind: "Performance", count: 1 }));
+  const remaining = remainingSlots(
+    selectionSlots(draft, d),
+    draft.sheet?.abilities ?? [],
+  );
+  for (const kind of ["Class", "Theme"] as const) {
+    const levels = talentLevels.filter((level) =>
+      remaining.some((s) => s.id === kind + ":" + level),
+    );
+    if (levels.length)
+      result.push({
+        sourceId: "progression",
+        kind: kind === "Class" ? "Class talent" : "Theme talent",
+        count: levels.length,
+        requirement: "Levels " + levels.join(", "),
+      });
+  }
+  for (const slot of remaining) {
+    if (
+      slot.themes ||
+      slot.id.startsWith("archetype.") ||
+      slot.id === ambitious ||
+      d.features.some((f) => f.id === slot.id)
+    )
+      result.push({
+        sourceId: slot.id,
+        kind:
+          slot.kind === "Shared"
+            ? "Class or theme talent"
+            : slot.kind === "Class"
+              ? "Class talent"
+              : "Theme talent",
+        count: 1,
+        eligible: slot.themes,
+        requirement: "Tier " + slot.tier,
+      });
+  }
+  for (const slot of d.upgrades.remaining) {
+    const previous = result.find(
+      (o) => o.kind === "Upgrade" && o.sourceId === slot.sourceId,
+    );
+    if (previous) previous.count++;
+    else result.push({ sourceId: slot.sourceId, kind: "Upgrade", count: 1 });
+  }
+  result.push(...trainingPlan(draft, d).remaining);
+  for (const { key: sourceId, talent } of d.themeAcquired)
+    if (talent.downtimeTraining === "Tradition")
+      result.push({
+        sourceId,
+        kind: talent.downtimeTraining,
+        count: 1,
+        requirement: "Only when training during downtime",
+      });
+  for (const p of d.active) {
+    const count = p.classOptions.filter((o) => !p.picks[o.key]).length;
+    if (count)
+      result.push({
+        sourceId: p.owner.id,
+        kind: p.features.some((f) => f.upgrades) ? "Upgrade" : "Performance",
+        count,
+        label: p.owner.title,
+      });
+  }
+  const plan = magicPlan(draft, d);
+  if (plan.faithRemaining)
+    result.push({
+      sourceId: "faith",
+      label: "Divine Origin",
+      kind: "Faith association",
+      count: plan.faithRemaining,
+      requirement: "Agree on traditions with your GM",
+    });
+  // Summarize like opportunities on the class page while the editor keeps
+  // the level and tier of each individual choice.
+  for (const slot of plan.outstanding) {
+    const { sourceId, kind, label, eligible, excluded, tier, exact } = slot;
+    const flexible = kind === "Spell or tradition";
+    const previous = result.find(
+      (o) =>
+        o.sourceId === sourceId &&
+        o.kind === kind &&
+        (flexible || o.label === label),
+    );
+    if (previous) {
+      previous.count++;
+      if (flexible)
+        previous.requirement += " · " + label + " (tier " + tier + ")";
+      continue;
+    }
+    const separatePools = flexible && slot.spellTraditions;
+    result.push({
+      sourceId,
+      kind,
+      count: 1,
+      label: flexible ? undefined : label,
+      excluded,
+      eligible: separatePools
+        ? eligible?.filter((id) => !plan.groups.has(id))
+        : eligible,
+      spellTraditions: slot.spellTraditions,
+      requirement: flexible
+        ? label + " (tier " + tier + ")"
+        : kind === "Battle spell"
+          ? (exact ? "Tier " : "Up to tier ") + tier
+          : undefined,
+    });
+  }
+  return result;
+}
+
+export function pickName(
+  feature: ClassFeature | undefined,
+  value: string,
+  weapons: SheetData["equipment"]["weapons"] = [],
+) {
+  if (feature?.faithTraditions) return value;
+  if (feature?.id === "class.swordmage.arcane-weapon")
+    return weapons.find((w) => w.id === value)?.name ?? value;
+  return displayName(value);
+}
+
+// Read selections from the character even when an older saved source
+// has no display labels. Unavailable features stay out of both views.
+export function classPicks(
+  d: Details,
+  choice: ClassChoice,
+  level: number,
+  weapons: SheetData["equipment"]["weapons"] = [],
+) {
+  return d.features.flatMap((feature) => {
+    const { options, count } = featureOptions(feature, d, level);
+    const list =
+      feature.id === "class.swordmage.arcane-weapon"
+        ? weapons.map((w) => w.id)
+        : options;
+    if (!list && !feature.faithTraditions) return [];
+    const values = choice.picks[feature.id] ?? [];
+    const selected = values
+      .map((v) => pickName(feature, v, weapons))
+      .join(", ");
+    const remaining =
+      count -
+      values.filter((v) => v.trim() && (!list || list.includes(v))).length;
+    const status =
+      remaining < 0
+        ? "Review choices"
+        : remaining > 0
+          ? count === 1
+            ? "Choice needed"
+            : remaining + " remaining"
+          : "";
+    return [{ feature, list, count, values, selected, remaining, status }];
+  });
+}
+
+function grants(
+  owner: PublishedClass,
+  d: Details,
+  choice: ClassChoice,
+  weapons: SheetData["equipment"]["weapons"] = [],
+) {
+  const root = "grant:" + owner.id;
+  const sources: FeatureSource[] = [
+    {
+      id: root,
+      kind: "Class",
+      name: owner.name,
+      contentId: owner.id,
+      features: [],
+    },
+  ];
+  const abilities: LearnedAbility[] = [];
+  if (d.sub)
+    sources.push({
+      id: "grant:" + d.sub.id,
+      sourceId: root,
+      kind: "Subclass",
+      name: d.sub.name,
+      contentId: d.sub.id,
+      features: [],
+    });
+  // Keep separate grants even when two sources supply the same theme.
+  function addTheme(id: string, sourceId: string) {
+    const key = root + ":" + id;
+    sources.push({
+      id: sources.some((s) => s.id === key) ? key + ":" + sourceId : key,
+      sourceId,
+      kind: "Theme",
+      name: displayName(id),
+      contentId: id,
+    });
+  }
+  for (const id of owner.stats.themes) addTheme(id, root);
+  for (const { talent, entry } of d.acquired)
+    if (talent.originThemeTalent && d.origin)
+      addTheme(d.origin.theme, entry.sourceId);
+  if (d.sub?.alignment) addTheme(d.sub.alignment.theme, "grant:" + d.sub.id);
+  for (const f of d.features) {
+    const source = d.sub?.features.includes(f) ? sources[1] : sources[0];
+    const sourceId = source.id;
+    const values = choice.picks[f.id] ?? [];
+    if (values.length && !f.learnPerformances)
+      source.features?.push(
+        featureName(f) +
+          " · " +
+          values.map((v) => pickName(f, v, weapons)).join(", "),
+      );
+    const fixed = f.magic?.fixedTradition;
+    if (fixed)
+      sources.push({
+        id: root + ":" + fixed,
+        sourceId,
+        kind: "Magic Tradition",
+        name: displayName(fixed),
+        contentId: fixed,
+      });
+    const suit = f.suits?.find((s) => s.id === values[0]);
+    const ids = [
+      f.id,
+      f.talentGrant,
+      f.themeGrant,
+      suit?.ability.id,
+      ...(f.spellGrants ?? []).map((g) => g.contentId),
+    ];
+    for (const id of ids)
+      if (id)
+        abilities.push({
+          id: "grant:" + id,
+          sourceId,
+          contentId: id as OfficialAbilityId,
+        });
+  }
+  if (d.elementSource) sources.push(d.elementSource);
+  for (const { id, sourceId } of d.talentTraditions)
+    sources.push({
+      id: root + ":" + id,
+      sourceId,
+      kind: "Magic Tradition",
+      contentId: id,
+      name: displayName(id),
+    });
+  for (const slot of d.performanceSlots) {
+    if (!slot.selected) continue;
+    const id = slot.selected.id;
+    abilities.push({
+      id: "grant:" + id,
+      contentId: id as OfficialAbilityId,
+      sourceId: root,
+    });
+    sources[0].features?.push(slot.name + " · " + slot.selected.card.name);
+  }
+  return { sources, abilities };
+}
+
+export async function changeClass(
+  draft: HeroDraft,
+  requested: ClassChoice,
+  level = draft.level,
+  roots = selections(draft.sources),
+) {
+  await Promise.all(
+    [...selections(draft.sources), ...roots].map(prepareArchetype),
+  );
+  const owner = await loadClass(requested.id);
+  const previous = currentClass(draft);
+  const oldOwner =
+    previous && classIds().includes(previous.id)
+      ? await loadClass(previous.id)
+      : undefined;
+  const ancestry = draft.ancestry
+    ? (await checkAncestry(draft.ancestry)).details
+    : undefined;
+  return applyClass(
+    draft,
+    requested,
+    owner,
+    ancestry,
+    level,
+    oldOwner,
+    undefined,
+    roots,
+    await activeRelics(inventory(draft)),
+  );
+}
+
+// In-section edits already have the published owner and ancestry in memory.
+// Apply them synchronously so a controlled text field never reverts mid-entry.
+export function applyClass(
+  draft: HeroDraft,
+  requested: ClassChoice,
+  owner: PublishedClass,
+  ancestry: AncestryDetails | undefined,
+  level: number,
+  oldOwner: PublishedClass | undefined,
+  edit?: TalentEdit,
+  roots = selections(draft.sources),
+  active: Active[] = [],
+) {
+  const original = draft;
+  const initial = classFeatures(owner, requested, level);
+  const grantsForPaths = pathGrants(
+    draft,
+    roots,
+    level,
+    initial.features.flatMap((f) => [
+      f.id,
+      ...(f.spellGrants ?? []).map((g) => g.contentId),
+    ]),
+  );
+  if (roots.length || selections(draft.sources).length) {
+    const { sources, retained, abilities, state } = grantsForPaths;
+    draft = {
+      ...draft,
+      sources,
+      state,
+      ...(draft.sheet
+        ? { sheet: { ...draft.sheet, abilities: [...retained, ...abilities] } }
+        : { spells: undefined, techniques: undefined }),
+    };
+  }
+
+  const {
+    kept: classLearned,
+    removed,
+    slots,
+  } = reconcileTalents(
+    { ...draft, level },
+    owner,
+    initial.features,
+    requested.subclassId,
+    edit,
+  );
+  const projected = classDetails(
+    owner,
+    requested,
+    level,
+    classLearned,
+    draft.sources,
+  );
+  if (requested.subclassId && !projected.sub)
+    throw new Error("Unknown subclass");
+  const previous = currentClass(draft);
+  const changed =
+    previous?.id !== owner.id || previous?.subclassId !== projected.sub?.id;
+  const old =
+    oldOwner && previous
+      ? classDetails(
+          oldOwner,
+          previous,
+          draft.level,
+          original.sheet?.abilities,
+          original.sources,
+        )
+      : undefined;
+  const priorRoot = draft.sources.find(
+    (s) => s.kind === "Class" && s.contentId === previous?.id,
+  );
+  const priorSources = draft.sources.filter(
+    (s) =>
+      priorRoot &&
+      (s.id === priorRoot.id ||
+        (s.sourceId === priorRoot.id &&
+          ((s.kind === "Subclass" && s.contentId === previous?.subclassId) ||
+            s.id.startsWith("grant:") ||
+            (!draft.classChoice &&
+              s.kind === "Theme" &&
+              old?.themes.includes(s.contentId ?? ""))))),
+  );
+  const priorIds = new Set(priorSources.map((s) => s.id));
+  for (const s of draft.sources)
+    if (s.sourceId && priorIds.has(s.sourceId) && s.id.startsWith("grant:"))
+      priorIds.add(s.id);
+  // Class choices determine all theme and tradition grants. Resolve those
+  // before validating dependent selections against the new sources.
+  const next = grants(
+    owner,
+    projected,
+    requested,
+    (draft.sheet?.equipment ?? draft.equipment)?.weapons,
+  );
+  const projectedSources = [
+    ...draft.sources.filter((s) => !priorIds.has(s.id)),
+    ...next.sources,
+  ];
+  const themeResult = reconcileThemes(
+    { ...draft, level },
+    projected,
+    reconcileMagic(
+      { ...draft, level, classChoice: requested, sources: projectedSources },
+      projected,
+    ).updated.sources,
+    classLearned,
+    edit,
+  );
+  const learned = themeResult.kept;
+  removed.push(...themeResult.removed);
+  const d =
+    themeResult.removed.length ||
+    (edit && "learn" in edit && edit.learn.startsWith("theme."))
+      ? classDetails(owner, requested, level, learned, draft.sources)
+      : projected;
+  const removedKeys = changed
+    ? Object.keys(previous?.picks ?? {}).filter(
+        (key) =>
+          !(key === "faith" && d.features.some((f) => f.faithTraditions)) &&
+          !d.all.some((f) => f.id === key) &&
+          !d.performanceSlots.some((slot) => slot.key === key) &&
+          !d.damageChoices.some((p) => p.key === key) &&
+          !d.pathfinders.some((p) => p.key === key),
+      )
+    : [];
+  const lost = removedKeys.flatMap((key) => {
+    const f = old?.all.find((feature) => feature.id === key);
+    const name = f
+      ? featureName(f)
+      : (old?.performanceSlots.find((slot) => slot.key === key)?.name ??
+        old?.damageChoices.find((p) => p.key === key)?.name ??
+        old?.pathfinders.find((p) => p.key === key)?.name ??
+        displayName(key));
+    return (
+      previous?.picks[key].map(
+        (v) => name + " · " + pickName(f, v, draft.sheet?.equipment.weapons),
+      ) ?? []
+    );
+  });
+  lost.push(...grantsForPaths.lost);
+  for (const a of removed) {
+    const talent =
+      old?.acquired.find((t) => t.entry.id === a.id)?.talent ??
+      old?.themeAcquired.find((t) => t.entry.id === a.id)?.talent;
+    const name = talent ? talentName(talent) : a.id;
+    if (draft.state.expended.includes(a.id))
+      lost.push("Expended use · " + name);
+    lost.push(
+      name +
+        " · " +
+        (draft.sources.find((s) => s.id === a.sourceId)?.name ?? a.talentSlot),
+    );
+    const key = "talent:" + a.id;
+    if (!removedKeys.includes(key)) {
+      removedKeys.push(key);
+      for (const v of previous?.picks[key] ?? [])
+        lost.push(name + " · " + displayName(v));
+    }
+  }
+  // Recheck only managed selections. Older saves and archetype grants
+  // have no upgradeSlot and keep their own provenance.
+  for (const entry of learned) {
+    if (!entry.upgradeSlot || !("contentId" in entry)) continue;
+    const slot = d.upgrades.slots.find((s) => s.id === entry.upgradeSlot);
+    const upgrade = d.upgrades.catalog.find((u) => u.id === entry.contentId);
+    if (slot && (!upgrade || d.upgrades.eligible(upgrade, slot))) continue;
+    const previousUpgrade = old?.upgrades.acquired.find(
+      (a) => a.entry.id === entry.id,
+    );
+    lost.push(
+      [
+        previousUpgrade?.upgrade.name ?? displayName(entry.contentId),
+        previousUpgrade?.slot?.label,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+    removed.push(entry);
+  }
+  const picks = { ...requested.picks };
+  for (const key of removedKeys) delete picks[key];
+  const choice = { ...requested, picks };
+  for (const { entry } of d.acquired) {
+    if (!entry.talentSlot || next.sources.some((s) => s.id === entry.sourceId))
+      continue;
+    next.sources.push({
+      kind: "Class Talents",
+      id: entry.sourceId,
+      sourceId: "grant:" + owner.id,
+      name: slots.find((s) => s.id === entry.talentSlot)?.label ?? gmLabel,
+    });
+  }
+  next.sources.push(
+    ...themeTalentSources(d, themeResult.slots, "grant:" + owner.id),
+  );
+  const base = draft.sheet;
+  const oldGrants =
+    old && oldOwner && previous
+      ? grants(oldOwner, old, previous).abilities
+      : [];
+  const replaced = new Map<string, string>();
+  const kept = learned.filter((a) => {
+    if (a.upgradeSlot && removed.includes(a)) return false;
+    if (!priorIds.has(a.sourceId) || !("contentId" in a)) return true;
+    // A generated ID alone doesn't establish ownership. Older exports may
+    // reference a retired power that neither set of grants can rebuild.
+    if (draft.classChoice && a.id !== "grant:" + a.contentId) return true;
+    if (
+      !oldGrants.some((g) => "contentId" in g && g.contentId === a.contentId) &&
+      !next.abilities.some((g) => g.id === a.id)
+    )
+      return true;
+    replaced.set(a.id, "grant:" + a.contentId);
+    return false;
+  });
+  // A legacy class can acquire a generated ID on its first subclass edit.
+  // Reattach dependents to the same owner instead of invalidating them.
+  const aliases = new Map<string, string>();
+  if (!draft.classChoice && previous?.id === owner.id) {
+    for (const source of priorSources) {
+      const match = next.sources.find(
+        (n) => n.contentId === source.contentId && n.kind === source.kind,
+      );
+      if (match) aliases.set(source.id, match.id);
+    }
+  }
+  const affected = [...grantsForPaths.affected];
+  const sources = draft.sources.flatMap((s): FeatureSource[] => {
+    if (aliases.has(s.id) || next.sources.some((n) => n.id === s.id)) return [];
+    if (s.sourceId && aliases.has(s.sourceId))
+      return [{ ...s, sourceId: aliases.get(s.sourceId) }];
+    if (!priorIds.has(s.id)) return [s];
+    const dependents = draft.sources.filter(
+      // Managed styles are reconciled with their techniques below.
+      (child) =>
+        child.sourceId === s.id &&
+        !child.trainingSlot &&
+        !child.magicSlot &&
+        !priorIds.has(child.id),
+    );
+    const remaining = kept.filter((a) => a.sourceId === s.id && !a.magicSlot);
+    if (!dependents.length && !remaining.length) return [];
+    affected.push(
+      ...dependents.map((child) => child.name ?? child.id),
+      ...remaining.map((a) => ("custom" in a ? a.custom.name : a.contentId)),
+    );
+    return [
+      {
+        ...s,
+        kind: "Custom",
+        sourceId: undefined,
+        name: s.name + " (previous source)",
+        features: undefined,
+      },
+    ];
+  });
+  const stats = base?.statistics;
+  const sheet: SheetData = {
+    ...base,
+    tier: d.tier,
+    proficiencyBonus: d.proficiencyBonus,
+    statistics: {
+      size: "Unselected",
+      resistances: [],
+      weaknesses: [],
+      ...stats,
+      guard: d.guard,
+      spirit: d.spirit,
+      vision: d.nightVision
+        ? "Night Vision"
+        : old?.nightVision
+          ? "Normal"
+          : (stats?.vision ?? "Normal"),
+      classSpeedBonus: d.speed - 1,
+      movement: (stats?.movement ?? [{ type: "Land", speed: 1 }]).map((m) => ({
+        ...m,
+        speed: m.speed + d.speed - (old?.speed ?? 1),
+      })),
+      armorTraining: d.armorTraining,
+      weaponTraining: d.weaponTraining,
+    },
+    resources: {
+      maxHP: d.maxHP,
+      startingHeroPoints: d.startingHeroPoints,
+      recoveries: d.recoveries,
+      mana: d.mana,
+      extras: [
+        ...(base?.resources.extras ?? []).filter(
+          (e) => !old?.counters.some((c) => c.id === e.id),
+        ),
+        ...d.counters,
+      ],
+    },
+    abilities: [
+      ...kept.map((a) => ({
+        ...a,
+        sourceId: aliases.get(a.sourceId) ?? a.sourceId,
+      })),
+      ...(!base && roots.length
+        ? [...grantsForPaths.retained, ...grantsForPaths.abilities]
+        : []),
+      ...(draft.techniques ?? []),
+      ...(draft.spells ?? []),
+      ...next.abilities,
+    ],
+    attacks: base?.attacks ?? [],
+    experiences: ordinaryExperiences(draft),
+    equipment: {
+      weapons: [],
+      armor: [],
+      items: [],
+      ...(base?.equipment ?? draft.equipment),
+      alignmentCapacity: d.alignmentCapacity,
+    },
+  };
+  const state = adjustCounters(
+    draft.state,
+    draft.sheet &&
+      resourceTotals(
+        draft.sheet,
+        draft.adjustments,
+        ancestry,
+        active,
+        old?.hpPerProficiency,
+      ).resources,
+    resourceTotals(
+      sheet,
+      draft.adjustments,
+      ancestry,
+      active,
+      d.hpPerProficiency,
+    ).resources,
+  );
+  state.expended = state.expended.flatMap((id) => {
+    if (removed.some((a) => a.id === id)) return [];
+    const replacement = replaced.get(id);
+    if (!replacement) return [id];
+    if (next.abilities.some((a) => a.id === replacement)) return [replacement];
+    lost.push("Expended use · " + displayName(replacement));
+    return [];
+  });
+  const updated: HeroDraft = {
+    ...draft,
+    techniques: undefined,
+    spells: undefined,
+    equipment: undefined,
+    experiences: undefined,
+    level,
+    classChoice: choice,
+    sheet,
+    state,
+    sources: [...sources, ...next.sources],
+  };
+  const training = reconcileTraining(updated, d);
+  const magic = reconcileMagic(training.updated, d);
+  return {
+    updated: magic.updated,
+    lost: [...lost, ...training.lost, ...magic.lost],
+    affected,
+  };
+}
+
+export async function changePaths(
+  draft: HeroDraft,
+  roots: Selection[],
+  level = draft.level,
+) {
+  const choice = currentClass(draft);
+  if (choice && classIds().includes(choice.id))
+    return changeClass(draft, choice, level, roots);
+  await Promise.all(
+    [...selections(draft.sources), ...roots].map(prepareArchetype),
+  );
+  const { sources, abilities, retained, lost, affected, state } = pathGrants(
+    draft,
+    roots,
+    level,
+  );
+  const all = [...retained, ...abilities];
+  const pending = (prefix: string) =>
+    all.filter((a) => "contentId" in a && a.contentId.startsWith(prefix));
+  const next = {
+    ...draft,
+    level,
+    sources,
+    state,
+    ...(draft.sheet
+      ? { sheet: { ...draft.sheet, abilities: all } }
+      : {
+          techniques: pending("technique."),
+          spells: [...pending("spell."), ...pending("ritual.")],
+        }),
+  };
+  const training = reconcileTraining(next);
+  const magic = reconcileMagic(training.updated);
+  return {
+    updated: magic.updated,
+    lost: [...lost, ...training.lost, ...magic.lost],
+    affected,
+  };
+}

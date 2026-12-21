@@ -1,0 +1,123 @@
+@use "../../styles/variables/colors" as *;
+html:has(.manage-heroes[open]) {
+  overflow: hidden;
+}
+.manage-heroes {
+  box-sizing: border-box;
+  width: min(560px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(12px, 3vw, 20px);
+  background: #292929;
+  border: 1px solid #555;
+  border-radius: 7px;
+  color: #dedede;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  &::backdrop {
+    background: #000a;
+  }
+  header,
+  .hero-name,
+  .hero-details,
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px 8px;
+    justify-content: space-between;
+  }
+  header {
+    border-bottom: 1px solid $softred;
+    color: $offwhite;
+    h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1.25rem;
+    }
+    .button {
+      padding: 8px;
+    }
+  }
+  p,
+  [role="status"],
+  .hero-details {
+    font-size: 14px;
+    color: #ccc;
+  }
+  p {
+    margin: 10px 0;
+  }
+  [role="status"]:not(:empty) {
+    margin-bottom: 10px;
+    color: $heading-gold;
+  }
+  [role="alert"] {
+    color: #ffbbaa;
+  }
+  ul {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: min(66dvh, 630px);
+  }
+  li {
+    padding: 12px;
+    margin: 0;
+    background: #303030;
+    border-radius: 7px;
+    border: 1px solid #484848;
+    & + li {
+      margin-top: 8px;
+    }
+    &[aria-current] {
+      border-color: $heading-gold;
+    }
+  }
+  .hero-name,
+  .hero-details {
+    flex-wrap: wrap;
+  }
+  .hero-name {
+    h3 {
+      margin: 0;
+      color: $heading-gold;
+      font-size: 17px;
+    }
+    span {
+      font-size: 13px;
+      color: $heading-gold;
+    }
+  }
+  .hero-actions {
+    margin-top: 10px;
+    justify-content: start;
+    .button {
+      font-size: 14px;
+      padding: 6px 10px;
+      min-height: 40px;
+    }
+    .delete-hero {
+      margin-left: auto;
+      color: #efada2;
+    }
+  }
+  @media (max-width: 520px) {
+    .hero-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      .button {
+        width: 100%;
+        padding: 6px 3px;
+        min-height: 44px;
+      }
+    }
+    li {
+      padding: 9px;
+    }
+  }
+}

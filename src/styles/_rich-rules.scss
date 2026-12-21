@@ -1,0 +1,58 @@
+@mixin lists {
+  // Override the page list's negative top margin and first-span offset.
+  :is(ul, ol) {
+    margin-block: 0.25em 0;
+    padding-inline-start: 1.35em;
+
+    li {
+      list-style-position: outside;
+      margin-bottom: 0;
+    }
+
+    li > span:first-child {
+      margin-left: 0;
+    }
+
+    :is(ul, ol) {
+      margin-block: 0.15em;
+    }
+  }
+}
+
+@mixin links {
+  .internal-link {
+    color: inherit;
+    text-decoration: underline solid;
+    text-underline-offset: 2px;
+  }
+
+  .initial-text {
+    text-decoration-style: dotted;
+  }
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+}
+
+@mixin prose {
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  @include links;
+  @include lists;
+  > p {
+    margin: 0 0 0.6em;
+  }
+  > :is(ul, ol) {
+    margin-bottom: 0.8em;
+    li + li {
+      margin-top: 0.4em;
+    }
+    :is(ul, ol) {
+      margin-block: 0.4em;
+    }
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+}

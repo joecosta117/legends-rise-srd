@@ -1,5 +1,6 @@
 @use "../../styles/variables/colors" as *;
 $height: 56px;
+$desktop: 1060px;
 #page-content {
   padding-top: $height;
 }
@@ -111,7 +112,7 @@ body.menu-open {
     border-left: 1px solid #484848;
     border-radius: 0;
   }
-  @media (min-width: 1024px) {
+  @media (min-width: $desktop) {
     .menu-toggle {
       display: none;
     }
@@ -161,7 +162,7 @@ body.menu-open {
       display: none;
     }
   }
-  @media (min-width: 1024px) {
+  @media (min-width: $desktop) {
     .search-trigger {
       order: 1;
       margin-left: 0;
