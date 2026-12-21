@@ -394,9 +394,7 @@ export default function ClassEditor({ draft, select, save }: Props) {
                   </label>
                 ))}
                 {values.length > count && (
-                  <p>
-                    Review the selections above your current allowance.
-                  </p>
+                  <p>Review the selections above your current allowance.</p>
                 )}
               </fieldset>
             );
@@ -405,9 +403,9 @@ export default function ClassEditor({ draft, select, save }: Props) {
             <p className="class-summary">
               {d.element ? (
                 <>
-                  <b>{displayName(d.element)}</b> determines your summons’
-                  modifications and grants the {displayName(d.element)} magic
-                  tradition.
+                  {featureName(d.elementFeature)} automatically grants the{" "}
+                  <b>{displayName(d.element)}</b> starting tradition. Learning
+                  another tradition won’t change your chosen element.
                 </>
               ) : (
                 "Choose one element for your summons and starting magic tradition."
@@ -438,8 +436,18 @@ export default function ClassEditor({ draft, select, save }: Props) {
                       {o.kind} × {o.count}
                     </b>{" "}
                     · {labels.get(o.sourceId) ?? displayName(o.sourceId)}
+                    {o.spellTraditions && (
+                      <span>
+                        Battle spell ·{" "}
+                        {o.spellTraditions.map(displayName).join(", ")}
+                      </span>
+                    )}
                     {o.eligible && (
-                      <span>{o.eligible.map(displayName).join(", ")}</span>
+                      <span>
+                        {o.spellTraditions && "New tradition · "}
+                        {o.eligible.map(displayName).join(", ") ||
+                          "None remaining"}
+                      </span>
                     )}
                     {o.excluded && (
                       <span>

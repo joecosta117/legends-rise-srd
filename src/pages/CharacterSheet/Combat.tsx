@@ -138,8 +138,8 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
           </div>
         ) : isValidElement(body) ? (
           <div className="sheet-rules">
-            {pick?.feature.elementChoice ? (
-              <SummonElement.Provider value={details?.element}>
+            {details?.element ? (
+              <SummonElement.Provider value={details.element}>
                 {body}
               </SummonElement.Provider>
             ) : (

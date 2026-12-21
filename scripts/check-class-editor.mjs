@@ -80,7 +80,10 @@ export async function checkClassEditor(server, owner) {
             sub.features.includes(f) ? sub.id : owner.id,
           );
       }
-      const ops = opportunities(details, draft);
+      const ops = opportunities(
+        classDetails(owner, hero.classChoice, level, hero.abilities),
+        draft,
+      );
       const find = (kind) => ops.find((o) => o.kind === kind);
       assert.ok(ops.every((o) => o.count > 0 && o.sourceId));
       if (owner.name === "Bard") {
@@ -143,7 +146,9 @@ export async function checkClassEditor(server, owner) {
           if (level >= 3)
             assert.deepEqual(
               find("Spell or tradition").eligible,
-              sub.alignment.traditions,
+              sub.alignment.traditions.filter(
+                (id) => id !== choice.picks[details.elementFeature.id][0],
+              ),
             );
         } else
           assert.deepEqual(
@@ -327,7 +332,62 @@ export async function checkClassEditor(server, owner) {
         hero.sources.find((s) => s.id === traditions[0].sourceId).contentId,
         sub.id,
       );
-      assert.equal(classDetails(owner, hero.classChoice, 3).element, element);
+      for (const level of [1, 3, 6, 9]) {
+        hero = parseDraft(
+          JSON.stringify((await changeClass(hero, choice, level)).updated),
+        );
+        const d = classDetails(owner, hero.classChoice, level);
+        assert.equal(d.element, element);
+        const ops = opportunities(d, hero);
+        assert.ok(!ops.some((o) => o.kind === "Tradition"));
+        assert.deepEqual(ops.find((o) => o.kind === "Battle spell").eligible, [
+          element,
+        ]);
+        const later = ops.find((o) => o.kind === "Spell or tradition");
+        assert.equal(later?.count ?? 0, Math.floor(level / 3));
+        if (later) {
+          assert.equal(later.sourceId, "class.summoner.summoner-magic");
+          assert.deepEqual(later.spellTraditions, sub.alignment.traditions);
+          assert.deepEqual(
+            later.eligible,
+            sub.alignment.traditions.filter((id) => id !== element),
+          );
+        }
+        assert.ok(
+          !hero.sheet.abilities.some(
+            (a) => a.contentId === "class.summoner.elemental-link",
+          ),
+        );
+      }
+      if (element === "fire") {
+        const learned = structuredClone(hero);
+        learned.sources.push({
+          id: "later-ice",
+          kind: "Magic Tradition",
+          name: "Ice",
+          contentId: "ice",
+          sourceId: "grant:class.summoner",
+        });
+        const advanced = parseDraft(
+          JSON.stringify((await changeClass(learned, choice, 10)).updated),
+        );
+        const d = classDetails(owner, advanced.classChoice, 10);
+        assert.equal(d.element, "fire");
+        assert.deepEqual(
+          advanced.sources
+            .filter((s) => s.kind === "Magic Tradition")
+            .map((s) => s.contentId)
+            .sort(),
+          ["fire", "ice"],
+        );
+        assert.deepEqual(
+          opportunities(d, advanced).find(
+            (o) => o.kind === "Spell or tradition",
+          ).eligible,
+          ["air", "earth", "water"],
+        );
+        assert.equal(advanced.overrides.guard, 17);
+      }
     }
   }
   if (owner.name === "Warrior") {

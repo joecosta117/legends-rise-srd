@@ -152,11 +152,25 @@ Magesmith upgrades use their own learning counts.
   lets the player add two types or one environment. Preserve over-limit picks
   for review when the allowance drops. These controls read talents already
   present on a character. Choosing new talents remains a later phase.
-- Elemental Alignment uses its published tradition IDs for one persistent
-  element. This grants the corresponding starting tradition from the
-  subclass and filters the sheet's summon modifications. The editor still
-  shows the full comparison. Existing saved choices work on first view.
-  Later spell-or-tradition opportunities retain the published subclass pool.
+- Elemental Alignment stores one persistent choice using the published
+  elemental tradition IDs. The subclass automatically grants the matching
+  starting tradition. The initial battle spell comes from that tradition.
+  There is no separate starting tradition picker. Keep GM exceptions and
+  independently learned traditions separate from this grant.
+- Summoner Magic offers one spell or tradition at each of levels 3, 6 and 9.
+  Each opportunity keeps the granting feature ID. For Elementals, `eligible`
+  lists other unlearned traditions and `spellTraditions` preserves the full
+  subclass pool for spell learning. A Fire Summoner who later learns Ice
+  retains Fire summons, their modifications and any Fire Elemental Link
+  benefits. Never infer the chosen element from the latest tradition.
+- Elemental Link remains an optional tier 2 Elementals class talent available
+  from level 6. Resolve its learned ID through the shared class collection.
+  The sheet uses the same persistent choice to filter two independent lists
+  of published benefits. Both Earth summon sizes gain 2 Guard, and only
+  major summons gain maximum HP. Earth Elemental Link instead gives the hero
+  2 Guard while unarmored or in mystic robes and a separate maximum HP bonus.
+  Both HP increases equal the hero’s proficiency bonus. Apply these benefits
+  manually. The editor and rulebook retain the full published comparisons.
 - A subclass feature with a class-level `grantedBy` appears under its parent
   in Upcoming Features. At level 3 the Summoner sheet shows the actual
   subclass ability with Summons Enhancement as its origin.
@@ -254,10 +268,11 @@ search records. The pre-revision 1,975-record digest including the newline was
 and 48 subclasses at levels 1, 3, 5, 8 and 10. They check grants, source
 links, representative restrictions, counters, overrides, legacy data and
 JSON round trips. The approved Elementals revision changes only the text of
-Elementals, Elemental Alignment and Elemental Link. All 1,975 IDs and
+Elementals, Elemental Alignment and Elemental Link. The subsequent wording
+refinement affects only Elementals and Elemental Alignment. All 1,975 IDs and
 destinations are unchanged. The updated SHA-256 of the generated JSON
 including the newline is
-`f15aeebc3add79f09a34261e314cc9c78f32dc3c942baaa097699b6163d617b6`.
+`f8711bf4eaeb812acfcbef4ce7d66f7afaf29693f9db25148f8dcda612cc4f19`.
 
 Stop for visual and functional approval before the next section.
 

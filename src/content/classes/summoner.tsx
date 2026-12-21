@@ -268,8 +268,16 @@ export const summoner = {
               <ul>
                 <li>
                   <span>
-                    <b>Magic Tradition:</b> You learn the magic tradition
-                    matching your chosen element. The traditions are{" "}
+                    <b>Chosen Element:</b> Choose an element from air, earth,
+                    fire, ice, or water. Your chosen element determines your
+                    starting magic tradition and the type of elementals you
+                    summon.
+                  </span>
+                </li>
+                <li>
+                  <span>
+                    <b>Magic Traditions:</b> You learn your chosen element’s
+                    corresponding magic tradition:{" "}
                     <Link className="internal-link" to="/battle-spells#air">
                       air
                     </Link>
@@ -289,7 +297,8 @@ export const summoner = {
                     <Link className="internal-link" to="/battle-spells#water">
                       water
                     </Link>
-                    .
+                    . When you learn additional magic traditions through
+                    Summoner Magic, you choose from these traditions.
                   </span>
                 </li>
                 <li>
@@ -299,9 +308,9 @@ export const summoner = {
                 </li>
                 <li>
                   <span>
-                    <b>Summons:</b> Choose an element from the list below. Your
-                    minor and major summons are elemental creatures of your
-                    chosen type and gain the corresponding modifications.
+                    <b>Summons:</b> Your minor and major summons are elemental
+                    creatures and gain the following modifications based on
+                    your chosen element:
                   </span>
                   <ul style={{ marginLeft: "10px", marginTop: "0" }}>
                     <ElementBenefit element="air">
@@ -318,15 +327,9 @@ export const summoner = {
                     </ElementBenefit>
                     <ElementBenefit element="earth">
                       <span>
-                        <i>Earth:</i>{" "}
-                        <Link
-                          className="internal-link"
-                          to="/rules/combat#resistances-and-weaknesses"
-                        >
-                          Resistance
-                        </Link>{" "}
-                        to physical damage, and your major summons’ hit points
-                        increase by your proficiency bonus.
+                        <i>Earth:</i> Your summons’ guard increases by 2, and
+                        your major summons’ maximum hit points increase by your
+                        proficiency bonus.
                       </span>
                     </ElementBenefit>
                     <ElementBenefit element="fire">
@@ -1135,9 +1138,75 @@ export const summoner = {
       body: (
         <>
           <p>
-            When you have a minor summons or major summons conjured, you gain
-            the same modifications as your chosen element.
+            You share some similarities with the creatures you summon. You gain
+            the following benefits depending on your chosen element:
           </p>
+          <ul>
+            <ElementBenefit element="air">
+              <span>
+                <b>Air:</b> You gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#resistances-and-weaknesses"
+                >
+                  resistance
+                </Link>{" "}
+                to lightning damage and a fly speed of 1.
+              </span>
+            </ElementBenefit>
+            <ElementBenefit element="earth">
+              <span>
+                <b>Earth:</b> Your guard increases by 2 while unarmored or
+                wearing mystic robes, and your maximum hit points increase by
+                your proficiency bonus.
+              </span>
+            </ElementBenefit>
+            <ElementBenefit element="fire">
+              <span>
+                <b>Fire:</b> You gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#resistances-and-weaknesses"
+                >
+                  resistance
+                </Link>{" "}
+                to fire damage. When you take damage from a creature within 1
+                zone, that creature takes fire damage equal to your tier as
+                flames lash out from your body. A creature can take this damage
+                only once per turn.
+              </span>
+            </ElementBenefit>
+            <ElementBenefit element="ice">
+              <span>
+                <b>Ice:</b> You gain{" "}
+                <Link
+                  className="internal-link"
+                  to="/rules/combat#resistances-and-weaknesses"
+                >
+                  resistance
+                </Link>{" "}
+                to cold damage and ignore{" "}
+                <Link className="internal-link" to="/rules/combat#zone-types">
+                  difficult zones
+                </Link>
+                .
+              </span>
+            </ElementBenefit>
+            <ElementBenefit element="water">
+              <span>
+                <b>Water:</b> You gain a swim speed of 1 and can breathe
+                underwater. When an enemy becomes{" "}
+                <Link className="internal-link" to="/rules/combat#engaged">
+                  engaged
+                </Link>{" "}
+                with you, you can{" "}
+                <Link className="internal-link" to="/combat-abilities#move">
+                  Move
+                </Link>{" "}
+                as a free action once per turn.
+              </span>
+            </ElementBenefit>
+          </ul>
         </>
       ),
     },

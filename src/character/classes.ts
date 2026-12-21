@@ -222,6 +222,8 @@ type Opportunity = {
     | "Upgrade";
   count: number;
   eligible?: readonly string[];
+  // The spell branch may still use a tradition already learned.
+  spellTraditions?: readonly string[];
   excluded?: readonly string[];
   requirement?: string;
 };
@@ -304,7 +306,8 @@ export function opportunities(d: Details, draft: HeroDraft) {
           ? "Choose a subclass first"
           : undefined,
     };
-    if (!(m.fromSubclass && d.elementFeature))
+    const elemental = m.fromSubclass && d.elementFeature;
+    if (!elemental)
       result.push({
         sourceId,
         kind: "Tradition",
@@ -317,6 +320,7 @@ export function opportunities(d: Details, draft: HeroDraft) {
     result.push({
       sourceId,
       kind: "Battle spell",
+      eligible: elemental && d.element ? [d.element] : undefined,
       count: m.startingSpellsFromTradition * m.startingTraditions,
       requirement:
         (m.startingSpellTier ? "Tier " + m.startingSpellTier + " · " : "") +
@@ -326,8 +330,30 @@ export function opportunities(d: Details, draft: HeroDraft) {
     const count = m.spellOrTraditionLevels.filter(
       (n) => n <= draft.level,
     ).length;
-    if (count)
-      result.push({ sourceId, kind: "Spell or tradition", count, ...pool });
+    if (!count) continue;
+    const later = {
+      sourceId,
+      kind: "Spell or tradition",
+      count,
+      ...pool,
+    } as const;
+    if (!elemental) {
+      result.push(later);
+      continue;
+    }
+    const known = new Set(
+      draft.sources
+        .filter((s) => s.kind === "Magic Tradition")
+        .map((s) => s.contentId),
+    );
+    result.push({
+      ...later,
+      spellTraditions: pool.eligible,
+      eligible: d.element
+        ? pool.eligible?.filter((id) => id !== d.element && !known.has(id))
+        : undefined,
+      requirement: d.element ? undefined : "Choose your element first",
+    });
   }
   return result;
 }
