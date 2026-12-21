@@ -126,6 +126,12 @@ export function changeItem(
   } else equipment[section] = replace(gear[section], item);
   if (!item || (old && isShield(old) !== isShield(item)))
     equipment.equippedIds = gear.equippedIds?.filter((key) => key !== id);
+  if (!item && old?.customRelic) {
+    equipment.removedRelics = [
+      ...(gear.removedRelics ?? []),
+      { ...old, active: false },
+    ];
+  }
   const next = withEquipment(draft, equipment);
   if (old && draft.classChoice?.picks[arcane]?.includes(id)) {
     const picks = { ...draft.classChoice.picks };
@@ -163,6 +169,20 @@ export function changeItem(
         ),
       };
     });
+  if (item && old?.customRelic) {
+    const lost = old.customRelic.grants.filter(
+      (g) =>
+        !item.customRelic?.grants.some(
+          (next) => next.id === g.id && next.custom.encounter,
+        ),
+    );
+    next.state = {
+      ...next.state,
+      expended: next.state.expended.filter(
+        (key) => !lost.some((g) => key === grantKey(id, g.id)),
+      ),
+    };
+  }
   if (!item) {
     const removed =
       next.sheet?.abilities.filter((a) => a.sourceId === id) ?? [];
@@ -189,6 +209,24 @@ export function changeItem(
   return next;
 }
 
+export function restoreRelic(draft: HeroDraft, id: string) {
+  const gear = inventory(draft);
+  const item = gear.removedRelics?.find((i) => i.id === id);
+  if (!item?.customRelic) return draft;
+  const { category } = item.customRelic;
+  const section =
+    category === "Weapons"
+      ? "weapons"
+      : category === "Armor"
+        ? "armor"
+        : "items";
+  const next = withEquipment(draft, {
+    ...gear,
+    removedRelics: gear.removedRelics?.filter((i) => i.id !== id),
+  });
+  return changeItem(next, id, section, item);
+}
+
 type Active = { item: Item; relic: Relic };
 const cache = new WeakMap<Equipment, Promise<Active[]>>();
 export function activeRelics(gear: Equipment) {
@@ -212,6 +250,20 @@ export function activeRelics(gear: Equipment) {
   return result;
 }
 
+function grantKey(itemId: string, id: string) {
+  return "relic:" + itemId + ":" + id;
+}
+export function alignedCustomRelics(gear: Equipment) {
+  return allItems(gear).flatMap((item) =>
+    item.active &&
+    item.customRelic &&
+    (item.customRelic.category !== "Armor" ||
+      gear.equippedIds?.includes(item.id))
+      ? [{ item, relic: item.customRelic }]
+      : [],
+  );
+}
+
 export function relicPowers(
   gear: Equipment,
   active: Active[],
@@ -222,8 +274,16 @@ export function relicPowers(
       .filter((i) => isRelic(i) && !i.active)
       .map((i) => i.id),
   );
-  if (!inactive.size && !active.length) return abilities;
+  const custom = alignedCustomRelics(gear);
+  if (!inactive.size && !active.length && !custom.length) return abilities;
   const learned = abilities.filter((a) => !inactive.has(a.sourceId));
+  for (const { item, relic } of custom)
+    for (const grant of relic.grants)
+      learned.push({
+        id: grantKey(item.id, grant.id),
+        sourceId: item.id,
+        custom: grant.custom,
+      });
   for (const { item, relic } of active) {
     for (const contentId of [relic.ability?.id, ...(relic.grants ?? [])]) {
       if (

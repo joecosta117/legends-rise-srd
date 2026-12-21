@@ -7,7 +7,11 @@ import {
   inventory,
   allItems,
 } from "../../character/inventory";
-import type { Item } from "../../character/model";
+import CustomFeatures from "./CustomFeatures";
+import {
+  relicCategories as categories,
+  type Item,
+} from "../../character/model";
 import type { Relic } from "../../content/equipment/types";
 import Dropdown from "../Dropdown";
 import AbilityCard from "../AbilityCard";
@@ -33,7 +37,7 @@ export function Preview({ relic }: { relic: Relic }) {
     />
   );
 }
-const categories = ["Armor", "Implements", "Weapons", "Other"];
+
 export default function ItemForm({
   editing,
   proficiency,
@@ -52,7 +56,18 @@ export default function ItemForm({
   const gear = inventory(draft);
   const item =
     editing.item && allItems(gear).find((i) => i.id === editing.item?.id);
-  const [category, setCategory] = useState(categories[0]);
+  const [category, setCategory] = useState<(typeof categories)[number]>(
+    item?.customRelic?.category ?? categories[0],
+  );
+  const [custom, setCustom] = useState(!!item?.customRelic);
+  const [rank, setRank] = useState(
+    item?.customRelic?.tier ?? tierForLevel(draft.level),
+  );
+  const [properties, setProperties] = useState(
+    item?.customRelic?.properties ?? "",
+  );
+  const [grants, setGrants] = useState(item?.customRelic?.grants ?? []);
+  const [busy, setBusy] = useState(false);
   const [relicId, setRelicId] = useState(item?.contentId);
   const relic = item
     ? relicFor(book, item)
@@ -60,10 +75,12 @@ export default function ItemForm({
   const definition: Relic | undefined = relic;
   const weapon =
     kind === "Weapon" ||
+    (custom && category === "Weapons") ||
     editing.section === "weapons" ||
     relic?.id.startsWith("item.relicweapons.");
   const armor =
     kind === "Armor" ||
+    (custom && category === "Armor") ||
     editing.section === "armor" ||
     relic?.id.startsWith("item.relicarmor.");
   const [typeId, setType] = useState(item?.weaponType);
@@ -101,16 +118,18 @@ export default function ItemForm({
   const other = book.groups.filter(
     (g) => !groups.some((option) => option.id === g.id),
   );
-  const defaultName =
-    relic?.name ??
-    base?.name ??
-    (kind === "Implement" ? book.implement.name : undefined);
+  const defaultName = custom
+    ? undefined
+    : (relic?.name ??
+      base?.name ??
+      (kind === "Implement" ? book.implement.name : undefined));
   const invalid =
-    (kind === "Relic" && !relic && !item) ||
+    (kind === "Relic" && !relic && !custom && !item) ||
+    busy ||
     (weapon &&
       (!type || !group) &&
       (!item || typeId !== item.weaponType || groupId !== item.weaponGroup)) ||
-    (armor && !base && (!item || !!relic)) ||
+    (armor && !base && (!item || !!relic || custom)) ||
     (!name.trim() && !defaultName);
   function submit() {
     const displayName = name.trim() || defaultName;
@@ -132,6 +151,12 @@ export default function ItemForm({
         attunement: attunement || undefined,
         armorType: armor ? base?.id : undefined,
       }),
+      ...(custom && {
+        active: item?.active ?? false,
+        customRelic: { category, tier: rank, properties, grants },
+        armorType: armor ? base?.id : undefined,
+        implement: category === "Implements",
+      }),
       ...(weapon && { weaponType: typeId, weaponGroup: groupId, implement }),
     };
     save(changeItem(draft, id, section, next));
@@ -144,6 +169,22 @@ export default function ItemForm({
       </h4>
       {kind === "Relic" && !item && (
         <div className="gear-fields">
+          {!busy && (
+            <Dropdown
+              label="Relic Source"
+              type="relic-source"
+              startLabel="Choose Source"
+              selected={custom ? "Custom Relic" : "Official Relic"}
+              items={["Official Relic", "Custom Relic"].map((label) => ({
+                label,
+                onClick: () => {
+                  setCustom(label === "Custom Relic");
+                  setRelicId(undefined);
+                  setBase(undefined);
+                },
+              }))}
+            />
+          )}
           <Dropdown
             label="Relic Category"
             type="relic-category"
@@ -159,27 +200,41 @@ export default function ItemForm({
               },
             }))}
           />
-          <Dropdown
-            label="Relic"
-            type="relic"
-            selected={
-              relic ? relic.name + " · Tier " + relic.tier : "Choose Relic"
-            }
-            startLabel="Choose Relic"
-            items={book.relics
-              .filter((r) =>
-                r.id.startsWith("item.relic" + category.toLowerCase() + "."),
-              )
-              .map((r) => ({
-                label: r.name + " · Tier " + r.tier,
+          {!custom && (
+            <Dropdown
+              label="Relic"
+              type="relic"
+              selected={
+                relic ? relic.name + " · Tier " + relic.tier : "Choose Relic"
+              }
+              startLabel="Choose Relic"
+              items={book.relics
+                .filter((r) =>
+                  r.id.startsWith("item.relic" + category.toLowerCase() + "."),
+                )
+                .map((r) => ({
+                  label: r.name + " · Tier " + r.tier,
 
-                onClick: () => {
-                  setRelicId(r.id);
-                  setAttunement("");
-                },
-              }))}
-          />
+                  onClick: () => {
+                    setRelicId(r.id);
+                    setAttunement("");
+                  },
+                }))}
+            />
+          )}
         </div>
+      )}
+      {custom && (
+        <Dropdown
+          label="Tier"
+          type="custom-tier"
+          startLabel="Choose Tier"
+          selected={"Tier " + rank}
+          items={[1, 2, 3].map((n) => ({
+            label: "Tier " + n,
+            onClick: () => setRank(n),
+          }))}
+        />
       )}
       {item && relic && (
         <strong>
@@ -187,7 +242,7 @@ export default function ItemForm({
         </strong>
       )}
       {relic && <Preview key={relic.id} relic={relic} />}
-      {(kind !== "Relic" || relic || item) && (
+      {(kind !== "Relic" || relic || item || custom) && (
         <>
           {armor && (
             <>
@@ -216,12 +271,12 @@ export default function ItemForm({
           <label>
             <span className="field-label">
               {weapon ? "Weapon" : kind} Name
-              {armor || defaultName ? " (Optional)" : ""}
+              {(!custom && armor) || defaultName ? " (Optional)" : ""}
             </span>
             <input
               className="field-control"
               placeholder={
-                defaultName ?? (armor ? "Use armor type" : undefined)
+                defaultName ?? (!custom && armor ? "Use armor type" : undefined)
               }
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -318,14 +373,46 @@ export default function ItemForm({
               />
             </label>
           )}
-          <label>
-            <span className="field-label">Notes (Optional)</span>
-            <input
-              className="field-control"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-            />
-          </label>
+          {custom ? (
+            <>
+              <label>
+                <span className="field-label">Description</span>
+                <textarea
+                  className="field-control"
+                  rows={2}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                />
+              </label>
+              <label>
+                <span className="field-label">Properties</span>
+                <textarea
+                  className="field-control"
+                  rows={3}
+                  value={properties}
+                  onChange={(e) => setProperties(e.target.value)}
+                />
+              </label>
+              <small>
+                Apply these properties manually.
+                {armor && " Equip and align this relic to use its abilities."}
+              </small>
+              <CustomFeatures
+                features={grants}
+                change={setGrants}
+                onEditing={setBusy}
+              />
+            </>
+          ) : (
+            <label>
+              <span className="field-label">Notes (Optional)</span>
+              <input
+                className="field-control"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+              />
+            </label>
+          )}
         </>
       )}
       <div className="gear-actions">

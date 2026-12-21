@@ -91,6 +91,13 @@ function custom(value: unknown) {
   );
 }
 
+export function validFeatures(value: unknown) {
+  return (
+    entries(value) &&
+    value.every((f) => f.id.startsWith("custom:") && custom(f.custom))
+  );
+}
+
 function stats(value: unknown) {
   return (
     record(value) &&
@@ -205,16 +212,43 @@ export function validEquipment(
     equipment.alignmentCapacity > 1000
   )
     return false;
+  const removed = equipment.removedRelics ?? [];
+  if (
+    !entries(removed) ||
+    removed.some((item) => item.active !== false || !record(item.customRelic))
+  )
+    return false;
   const items = [...equipment.weapons, ...equipment.armor, ...equipment.items];
+  if (!entries([...items, ...removed])) return false;
   const itemIds = new Set(items.map((item) => item.id));
 
+  const { weapons, armor } = equipment;
   if (
-    itemIds.size !== items.length ||
     !equipment.weapons.every((item) => typeof item.name === "string") ||
-    !items.every(
+    ![...items, ...removed].every(
       (item) =>
         (item.active === undefined || typeof item.active === "boolean") &&
         (item.implement === undefined || typeof item.implement === "boolean") &&
+        (item.customRelic === undefined ||
+          (record(item.customRelic) &&
+            typeof item.active === "boolean" &&
+            typeof item.name === "string" &&
+            item.contentId === undefined &&
+            typeof item.customRelic.tier === "number" &&
+            [1, 2, 3].includes(item.customRelic.tier) &&
+            typeof item.customRelic.properties === "string" &&
+            validFeatures(item.customRelic.grants) &&
+            (item.customRelic.category === "Weapons"
+              ? (removed.includes(item) || weapons.includes(item)) &&
+                !!item.weaponType &&
+                !!item.weaponGroup
+              : item.customRelic.category === "Armor"
+                ? (removed.includes(item) || armor.includes(item)) &&
+                  !!item.armorType
+                : !weapons.includes(item) &&
+                  !armor.includes(item) &&
+                  (item.customRelic.category === "Other" ||
+                    item.customRelic.category === "Implements")))) &&
         optionalText(item.attunement) &&
         optionalText(item.armorType) &&
         optionalText(item.name) &&

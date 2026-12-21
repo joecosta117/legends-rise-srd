@@ -4,7 +4,7 @@ import { displayName } from "../../content/classStats";
 import { magicPlan } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
 import { SummonElement } from "../../components/ClassHeader/grantContext";
-import { activeRelics } from "../../character/inventory";
+import { alignedCustomRelics, activeRelics } from "../../character/inventory";
 import {
   loadAttacks,
   type StrikeConfig,
@@ -16,7 +16,11 @@ import { isValidElement, use, useState, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
-import type { CharacterConfig, GameplayState } from "../../character/model";
+import type {
+  CustomFeature,
+  CharacterConfig,
+  GameplayState,
+} from "../../character/model";
 import { classDetails, classPicks, featureName } from "../../character/classes";
 import {
   classIds,
@@ -87,6 +91,7 @@ function StrikeCard({
 type Power = Omit<SheetAbility, "body"> & {
   id: string;
   source: string;
+  customText?: boolean;
   spell?: { tradition: string; tier: number; relic: boolean };
   sourceId?: string;
   selection?: string;
@@ -104,6 +109,7 @@ const groups = [
 export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources"> &
   StrikeConfig;
 function usePowers(hero: CharacterConfig | PowerConfig) {
+  const customs = alignedCustomRelics(hero.equipment);
   const configured = loadAttacks(hero);
   const active = use(activeRelics(hero.equipment));
   const definitions = use(loadAbilities(hero.abilities));
@@ -198,6 +204,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     const { body, supplement, ...info } = definition;
     return {
       ...info,
+      customText: "custom" in entry,
       spell:
         "contentId" in entry && entry.contentId.startsWith("spell.")
           ? {
@@ -225,6 +232,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       source:
         spellLabels?.join(" · ") ??
         source?.name ??
+        customs.find((c) => c.item.id === sourceId)?.item.name ??
         relic?.name ??
         source?.kind ??
         "",
@@ -245,7 +253,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
           </div>
         ) : (
           <>
-            <AbilityCard accordion {...body} />
+            <AbilityCard accordion {...body} custom={"custom" in entry} />
             {supplement}
           </>
         ),
@@ -256,6 +264,12 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     magic,
     sources: [
       ...sources,
+      ...customs.map(({ item }) => ({
+        id: item.id,
+        kind: "Equipment" as const,
+        name: item.name,
+        features: [],
+      })),
       ...active
         .filter(({ item }) => !sources.some((s) => s.id === item.id))
         .map(({ item, relic }) => ({
@@ -266,6 +280,19 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
         })),
     ],
     powers: [
+      ...customs.flatMap(({ item, relic }): Power[] =>
+        relic.properties
+          ? [
+              {
+                id: "passive:" + item.id,
+                name: item.name ?? "Properties",
+                sourceId: item.id,
+                source: "Relic",
+                body: <div className="custom-text">{relic.properties}</div>,
+              },
+            ]
+          : [],
+      ),
       ...active.flatMap(({ item, relic }): Power[] =>
         relic.body
           ? [
@@ -293,6 +320,35 @@ export type EncounterState = {
   toggle: (id: string) => void;
   reset: () => void;
 };
+function independent({ id, custom }: CustomFeature): Power {
+  return {
+    ...custom,
+    id,
+    source: "Custom Feature",
+    customText: true,
+    body:
+      typeof custom.body === "string" ? (
+        <div className="custom-text">{custom.body}</div>
+      ) : (
+        <AbilityCard accordion {...custom.body} custom />
+      ),
+  };
+}
+export function FeaturePower({
+  feature,
+  encounter,
+}: {
+  feature: CustomFeature;
+  encounter: EncounterState;
+}) {
+  return (
+    <ExpandablePower
+      power={independent(feature)}
+      encounter={encounter}
+      bySource
+    />
+  );
+}
 function ExpandablePower({
   power,
   encounter,
@@ -323,6 +379,7 @@ function ExpandablePower({
   return (
     <div
       className="sheetPower"
+      data-custom={power.customText}
       data-used={used}
       data-choice={power.selection || power.choiceStatus ? true : undefined}
     >
@@ -469,8 +526,12 @@ export function HeroFeatures({ hero, encounter }: Props) {
     </>
   );
 }
-export function Combat({ hero, encounter }: Props) {
-  const { powers } = usePowers(hero);
+export function Combat({
+  hero,
+  encounter,
+  features = [],
+}: Props & { features?: CustomFeature[] }) {
+  const powers = [...usePowers(hero).powers, ...features.map(independent)];
   const sections = groups
     .map((group) => ({
       ...group,

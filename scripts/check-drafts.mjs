@@ -108,6 +108,27 @@ export async function checkDrafts(server) {
     full.state.hp = 7;
     full.state.quantities = { token: 2 };
     full.overrides.guard = 15;
+    full.customFeatures = [
+      {
+        id: "custom:star",
+        custom: {
+          name: "Star",
+          type: "Reaction",
+          body: { descriptor: "", mana: "2", effect: "Protect an ally." },
+        },
+      },
+    ];
+    full.sheet.equipment.items.push({
+      id: "lens",
+      name: "Lens",
+      active: false,
+      customRelic: {
+        tier: 1,
+        category: "Other",
+        properties: "Blue light",
+        grants: structuredClone(full.customFeatures),
+      },
+    });
     const savedFull = saveDraft(full);
     const reloaded = readDrafts().drafts.at(-1);
     assert.deepEqual(reloaded, { ...full, modifiedAt: savedFull.modifiedAt });

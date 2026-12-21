@@ -167,3 +167,22 @@
     outline: none;
   }
 }
+.gear-editor .ability-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  summary {
+    cursor: pointer;
+    color: #dbc58d;
+    padding: 8px 0;
+  }
+  details > label {
+    display: block;
+    margin-top: 10px;
+  }
+}
+.sheetPower[data-custom="true"] .power-card__body,
+.custom-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 
 export async function checkEquipmentEditor(server) {
@@ -8,6 +10,7 @@ export async function checkEquipmentEditor(server) {
   const { changeClass, defenseTotals } = await load("classes");
   const {
     changeItem,
+    restoreRelic,
     inventory,
     activeRelics,
     applyRelics,
@@ -128,6 +131,145 @@ export async function checkEquipmentEditor(server) {
   legacy.state.hp = 6;
   legacy.state.expended = ["double-charge"];
   legacy.sheet.attacks[0].card.success = "Custom damage";
+  const { FeaturePreview } = await server.ssrLoadModule(
+    "/src/components/Inventory/CustomFeatures.tsx",
+  );
+  const { default: AbilityCard } = await server.ssrLoadModule(
+    "/src/components/AbilityCard/index.tsx",
+  );
+  const results = {
+    descriptor: "",
+    partialOrLower: "A complication",
+    failure: "No progress",
+  };
+  for (const body of [
+    results,
+    {
+      descriptor: "",
+      cast: "10 minutes",
+      partial: "A complication",
+      failure: "No progress",
+    },
+  ]) {
+    const html = renderToStaticMarkup(
+      createElement(FeaturePreview, { custom: { name: "Trial", body } }),
+    );
+    assert.match(
+      html.replace(/<[^>]*>/g, ""),
+      /Partial Success: A complication.*Failure: No progress/,
+    );
+    assert.doesNotMatch(html, /Partial or Lower/);
+  }
+  const published = renderToStaticMarkup(
+    createElement(AbilityCard, {
+      accordion: true,
+      descriptor: "",
+      partial: "Miss",
+    }),
+  );
+  assert.match(published, /data-outcome="Failure".*Miss/);
+  const grants = [
+    {
+      id: "custom:burst",
+      custom: {
+        name: "Burst",
+        type: "Action",
+        encounter: true,
+        body: { ...results, frequency: "Encounter", effect: "Flash" },
+      },
+    },
+    { id: "custom:sight", custom: { name: "Sight", body: "See in the dark." } },
+  ];
+  const blade = {
+    ...sword,
+    active: true,
+    customRelic: {
+      tier: 2,
+      category: "Weapons",
+      properties: "+50 damage",
+      grants,
+    },
+  };
+  const add = (d, item, section = "weapons") =>
+    copy(changeItem(d, item.id, section, item));
+  const granted = (d) =>
+    applyRelics(sheetConfig(d), [], {}).abilities.filter(
+      (a) => a.sourceId === blade.id,
+    );
+  const armed = add(legacy, blade);
+  assert.deepEqual(
+    await loadAbilities(granted(armed)),
+    grants.map((g) => g.custom),
+  );
+  const strike = async (d) =>
+    (await loadAttacks(sheetConfig(d))).find((a) => a.weaponId === blade.id);
+  assert.ok(await strike(armed));
+  assert.deepEqual(await strike(armed), await strike(add(legacy, sword)));
+  const spent = granted(armed)[0].id;
+  armed.state.expended.push(spent);
+  const off = add(armed, { ...blade, active: false });
+  assert.deepEqual(granted(off), []);
+  const renamedBlade = add(off, {
+    ...blade,
+    name: "New Blade",
+    customRelic: {
+      ...blade.customRelic,
+      grants: [
+        { ...grants[0], custom: { ...grants[0].custom, name: "New Burst" } },
+        grants[1],
+      ],
+    },
+  });
+  assert.deepEqual(renamedBlade.state, armed.state);
+  assert.deepEqual(granted(renamedBlade)[0].custom.body, grants[0].custom.body);
+  assert.equal(granted(renamedBlade)[0].custom.name, "New Burst");
+  for (const d of [off, renamedBlade, changeItem(armed, blade.id, "weapons")]) {
+    assert.deepEqual(
+      applyRelics(sheetConfig(d), [], {}).abilities.filter(
+        (a) => a.sourceId !== blade.id,
+      ),
+      legacy.sheet.abilities,
+    );
+  }
+  assert.equal(granted(renamedBlade)[0].id, spent);
+  assert.ok(renamedBlade.state.expended.includes(spent));
+  const edited = add(armed, {
+    ...blade,
+    customRelic: { ...blade.customRelic, grants: grants.slice(1) },
+  });
+  assert.deepEqual(edited.state.expended, legacy.state.expended);
+  assert.deepEqual(
+    changeItem(armed, blade.id, "weapons").state.expended,
+    legacy.state.expended,
+  );
+  assert.throws(() =>
+    add(legacy, {
+      ...blade,
+      customRelic: { ...blade.customRelic, grants: [...grants, ...grants] },
+    }),
+  );
+  const stripped = copy(changeItem(armed, blade.id, "weapons"));
+  assert.equal(await strike(stripped), undefined);
+  assert.deepEqual(granted(stripped), []);
+  const restored = copy(restoreRelic(stripped, blade.id));
+  assert.deepEqual(
+    inventory(restored).weapons.find((w) => w.id === blade.id),
+    { ...blade, active: false },
+  );
+  assert.deepEqual(granted(restored), []);
+  const coat = {
+    id: blade.id,
+    name: "Coat",
+    active: true,
+    armorType: "item.armor.light-armor",
+    customRelic: { ...blade.customRelic, category: "Armor" },
+  };
+  const armored = add(legacy, coat, "armor");
+  assert.deepEqual(granted(armored), []);
+  armored.sheet.equipment = equip(inventory(armored), coat);
+  assert.equal(granted(copy(armored)).length, 2);
+  armored.sheet.equipment = equip(inventory(armored), coat);
+  assert.deepEqual(granted(armored), []);
   const scimitar = legacy.sheet.equipment.weapons[0];
   const renamed = copy(
     changeItem(legacy, scimitar.id, "weapons", {

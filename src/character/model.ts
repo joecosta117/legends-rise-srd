@@ -80,7 +80,20 @@ export function identityNames(
 }
 
 // An instance may have a personal label, a base weapon and a relic enchantment.
+export type CustomFeature = { id: string; custom: AbilityDefinition };
+export const relicCategories = [
+  "Armor",
+  "Implements",
+  "Weapons",
+  "Other",
+] as const;
 export type Item = {
+  customRelic?: {
+    category: (typeof relicCategories)[number];
+    tier: number;
+    properties: string;
+    grants: CustomFeature[];
+  };
   active?: boolean;
   implement?: boolean;
   armorType?: Extract<OfficialItemId, `item.armor.${string}`>;
@@ -159,6 +172,7 @@ export interface CharacterConfig {
   abilities: LearnedAbility[];
   attacks: Attack[];
   equipment: {
+    removedRelics?: Item[];
     equippedIds?: string[];
     weapons: (Item & { name: string })[];
     armor: Item[];

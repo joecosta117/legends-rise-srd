@@ -655,7 +655,7 @@ the search digest.
 owners, level gates, feature progression, HP, multiclass exceptions, talent
 and training choices, retained state and JSON round trips. Magic checks now
 select Pyromancer and Chronomancer through the editor resolver. Phase 10F
-retains the same search digest. Review before beginning Phase 10G.
+retains the same search digest. Phase 10G-1 also retains this digest.
 
 ## Adding choices in later phases
 
@@ -683,26 +683,40 @@ retains the same search digest. Review before beginning Phase 10G.
   edited arrays and objects for the sheet caches. Preserve GameplayState
   separately when rebuilding, including current HP, mana and expended uses.
 
-### Phase 10G — Custom relics and character-owned abilities (deferred)
+### Phase 10G-1 — Custom relics and custom abilities
 
-Extend the existing character-owned content model. Keep custom relics and
-abilities on the hero without introducing a separate homebrew content system.
+In **Equipment** or **Gear**, choose **Add Relic** and switch **Relic Source**
+to **Custom Relic**. Choose the category and tier, then configure the base
+weapon, armor or shield as applicable. The category stays fixed after creation.
+Use the pencil to change the name, tier, configuration, description, properties
+or abilities. Each **Save Ability** updates the open relic form. Finish with
+**Add to Inventory** or **Save Changes** to persist the relic.
 
-- Let players enter a relic’s name, tier, category and freeform description
-  of its properties and mechanics. Allow them to attach one or more custom
-  ability cards or leave the relic without cards.
-- Require only a name, ability type, frequency and freeform rules text for
-  each ability. Reuse the ability editor for other GM-approved character
-  features. Players should never need to write code, JSX, JSON or formulas.
-  Keep rules text freeform and leave interpretation to the table.
-- Link each granted ability to its source relic’s local ID. Show it in the
-  appropriate Combat tab category while the relic is aligned. Reuse existing
-  ability card styling and encounter expenditure tracking where applicable.
-  Unaligning the relic preserves its cards and any spent uses.
-- Preserve custom content and source links through browser-local storage
-  and JSON import and export.
+- **Add Granted Ability** can be used repeatedly or skipped entirely. Relic
+  Properties in Gear shows the definitions even when the relic is unaligned.
+- Align the relic within the usual slot limit. Armor and shields also need
+  to be equipped for their custom powers to appear. Handle wielding and other
+  situational requirements at the table. Base equipment uses the usual Strike
+  and defense rules. Freeform properties never modify calculated values.
+- For blessings, curses and other independent gifts, use **Hero → Custom
+  Features → Add Custom Feature**. Choose **Passive** for a simple effect.
+  Use **Optional Details** for keywords, requirements or flavor. Active cards
+  can display mana costs. Players spend mana manually.
+- Use **Partial Success (skill rolls only)** only when the ability calls for a
+  skill roll. Leave it blank for attacks. The preview and both sheet tabs
+  show **Partial Success** when filled. Existing saves keep their outcome text.
+- Encounter uses are shared across Combat and Hero. Unaligning or unequipping
+  preserves each use until reset. Editing names or rules text also preserves
+  spent uses. Changing an Encounter ability to another frequency clears its
+  spent marker. Removing a custom relic ends access.
+  **Removed Custom Relics → Restore** returns it unaligned with its original
+  definitions. As with other equipment, removal clears spent uses and Strike overrides.
 
-Custom consumables and miscellaneous items can remain freeform inventory text.
+Version 1 saves can include optional `customFeatures` on the draft and
+`customRelic` on an item. Both use the same plain ability definitions and
+stable local IDs. The sheet derives granted instances from the item ID and
+grant ID. Class edits and duplication preserve these records. Older learned
+custom entries remain attached to their original sources.
 
 ### Phase 10H — Local hero management and save feedback (completed early)
 

@@ -1,3 +1,4 @@
+import CustomFeatures from "../../components/Inventory/CustomFeatures";
 import { defenses } from "../../character/defenses";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
@@ -21,7 +22,7 @@ import {
 import { applyBenefits, ancestrySummary } from "../../character/ancestry";
 import { checkAncestry, checkReferences } from "../../character/references";
 import {
-  allItems,
+  alignedCustomRelics,
   proficiencyBonusFromRelics,
   activeRelics,
   applyRelics,
@@ -49,6 +50,7 @@ import { Dashboard } from "./Dashboard";
 import {
   Combat,
   HeroFeatures,
+  FeaturePower,
   type EncounterState,
   type PowerConfig,
 } from "./Combat";
@@ -221,21 +223,7 @@ function CharacterTabs({
     reset: () => setState((prev) => ({ ...prev, expended: [] })),
   };
   const powers = hero ?? partial;
-  const showHero =
-    hero ||
-    partial?.abilities.length ||
-    partial?.sources.some(
-      (s) => s.kind === "Fighting Style" || s.kind === "Magic Tradition",
-    ) ||
-    summary ||
-    experiences.length ||
-    (partial && allItems(partial.equipment).some((item) => item.active));
-  const tabs = [
-    ...(powers ? ["Combat"] : []),
-    ...(showHero ? ["Hero"] : []),
-    "Gear",
-    "Notes",
-  ];
+  const tabs = [...(powers ? ["Combat"] : []), "Hero", "Gear", "Notes"];
   const [active, set] = useState(tabs[0]);
   return (
     <div>
@@ -254,7 +242,13 @@ function CharacterTabs({
         ))}
       </nav>
       <div hidden={active !== "Combat"}>
-        {powers && <Combat hero={powers} encounter={encounter} />}
+        {powers && (
+          <Combat
+            features={draft.customFeatures}
+            hero={powers}
+            encounter={encounter}
+          />
+        )}
       </div>
       {!hero && active === "Hero" && (
         <div className="overview">
@@ -270,6 +264,39 @@ function CharacterTabs({
       )}
       {hero && active === "Hero" && (
         <Overview hero={hero} encounter={encounter} />
+      )}
+      {active === "Hero" && (
+        <section>
+          <h2>Custom Features</h2>
+          <div className="gear-editor">
+            <div className="gear-form">
+              <CustomFeatures
+                features={draft.customFeatures ?? []}
+                render={(feature) => (
+                  <FeaturePower feature={feature} encounter={encounter} />
+                )}
+                change={(customFeatures) => {
+                  const lost = draft.customFeatures?.filter(
+                    (old) =>
+                      !customFeatures.some(
+                        (f) => f.id === old.id && f.custom.encounter,
+                      ),
+                  );
+                  save({
+                    ...draft,
+                    customFeatures,
+                    state: {
+                      ...state,
+                      expended: state.expended.filter(
+                        (id) => !lost?.some((f) => f.id === id),
+                      ),
+                    },
+                  });
+                }}
+              />
+            </div>
+          </div>
+        </section>
       )}
       <div hidden={active !== "Gear"}>
         {active === "Gear" && (
@@ -337,7 +364,11 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
     );
   const state = draft.state;
   const save = (next: HeroDraft, manual = false) => {
-    if (next.sheet !== draft.sheet || next.equipment !== draft.equipment)
+    if (
+      next.customFeatures !== draft.customFeatures ||
+      next.sheet !== draft.sheet ||
+      next.equipment !== draft.equipment
+    )
       setReady(prepare(next));
     const result = storage.persist(next, saved, manual);
     setDraft(result ?? next);
@@ -430,6 +461,8 @@ async function prepare(draft: HeroDraft) {
       draft.spells?.length ||
       gear.weapons.length ||
       gear.armor.some(isShield) ||
+      draft.customFeatures?.length ||
+      alignedCustomRelics(gear).length ||
       active.length)
       ? {
           sources: draft.sources,

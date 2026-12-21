@@ -14,9 +14,11 @@ interface AbilityCardProps {
   featureHeading?: true | 5;
   actType?: string;
   accordion?: boolean;
+  custom?: boolean;
   descriptor: string;
   frequency?: string;
   keywords?: string;
+  mana?: string;
   duration?: string | JSX.Element;
   trigger?: string | JSX.Element;
   target?: string | JSX.Element;
@@ -40,10 +42,12 @@ function AbilityCard({
   partialOrLower,
   cast,
   accordion,
+  custom,
   actType,
   descriptor,
   frequency,
   keywords,
+  mana,
   duration,
   trigger,
   target,
@@ -122,7 +126,12 @@ function AbilityCard({
       {outcome("Critical", critical)}
       {outcome("Success", success)}
       {outcome(cast ? "Partial Success" : "Failure", partial)}
-      {!cast && outcome("Partial or Lower", partialOrLower)}
+      {/* Keep the saved field and published outcome labels compatible. */}
+      {!cast &&
+        outcome(
+          custom ? "Partial Success" : "Partial or Lower",
+          partialOrLower,
+        )}
       {outcome("Failure", failure)}
     </>
   );
@@ -184,6 +193,11 @@ function AbilityCard({
         {target && (
           <div>
             <b>Target:</b> {target}
+          </div>
+        )}
+        {mana && (
+          <div>
+            <b>Mana Cost:</b> {mana}
           </div>
         )}
         {duration && (

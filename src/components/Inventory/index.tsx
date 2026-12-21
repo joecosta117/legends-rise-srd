@@ -26,12 +26,15 @@ import {
   wornArmor,
   armorTraining,
   changeItem,
+  restoreRelic,
   equip,
   inventory,
   isRelic,
   withEquipment,
 } from "../../character/inventory";
 import type { Item } from "../../character/model";
+import { FeaturePreview } from "./CustomFeatures";
+import { InfoAccordion } from "../Accordion/InfoAccordion";
 import ConfirmationDialog from "../ConfirmationDialog";
 import ItemForm, { Preview, type Editing } from "./ItemForm";
 import { armorFor, catalog, relicFor } from "./catalog";
@@ -165,6 +168,12 @@ export default function Inventory({
         <div className="gear-line">
           <div>
             <strong>{name}</strong>
+            {item.customRelic && (
+              <span className="gear-tier">
+                Custom · {item.customRelic.category} · Tier{" "}
+                {item.customRelic.tier}
+              </span>
+            )}
             {relic && <span className="gear-tier">Tier {relic.tier}</span>}
             {relic && name !== relic.name && <small>{relic.name}</small>}
             {type && (
@@ -182,7 +191,9 @@ export default function Inventory({
               </small>
             )}
             {status && <small className="gear-status">{status}</small>}
-            {item.description && <small>{item.description}</small>}
+            {item.description && (
+              <small className="custom-text">{item.description}</small>
+            )}
             {!!overrides?.length && (
               <small>Custom Strike overrides retained</small>
             )}
@@ -241,6 +252,22 @@ export default function Inventory({
               : "Unalign another relic first."}
           </small>
         )}
+        {item.customRelic &&
+          (item.customRelic.properties || !!item.customRelic.grants.length) && (
+            <InfoAccordion
+              title="Relic Properties"
+              content={
+                <>
+                  <div className="custom-text">
+                    {item.customRelic.properties}
+                  </div>
+                  {item.customRelic.grants.map((g) => (
+                    <FeaturePreview key={g.id} custom={g.custom} />
+                  ))}
+                </>
+              }
+            />
+          )}
         {relic && <Preview relic={relic} />}
       </div>
     );
@@ -344,6 +371,22 @@ export default function Inventory({
           )}
           {editing?.kind === kind && form}
           {entries.filter((e) => e.kind === kind).map(row)}
+          {kind === "Relic" && !!gear.removedRelics?.length && (
+            <details>
+              <summary>Removed Custom Relics</summary>
+              {gear.removedRelics.map((item) => (
+                <div className="gear-line" key={item.id}>
+                  <span>{item.name}</span>
+                  <button
+                    className="button button--secondary"
+                    onClick={() => save(restoreRelic(draft, item.id))}
+                  >
+                    Restore
+                  </button>
+                </div>
+              ))}
+            </details>
+          )}
         </div>
       ))}
       {others.length > 0 && (
@@ -375,6 +418,12 @@ export default function Inventory({
           }}
         >
           <p>Remove {removing.name} from your inventory?</p>
+          {removing.item.customRelic && (
+            <p>
+              You can restore this relic and its abilities from Removed Custom
+              Relics. It will return unaligned.
+            </p>
+          )}
           {removing.item.active && (
             <p>This ends its alignment and removes its granted benefits.</p>
           )}
