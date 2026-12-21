@@ -781,6 +781,9 @@ html:has(.sheet dialog:modal) {
   gap: 8px;
   margin-top: 20px;
   color: #ccc;
+  &:has([role="alert"]) {
+    margin: 0 0 16px;
+  }
 }
 
 .sheet .sheet-tradition {

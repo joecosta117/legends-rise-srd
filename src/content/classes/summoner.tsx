@@ -1141,7 +1141,16 @@ export const summoner = {
       prerequisite: "Requirement: elementals subclass",
       requiresSubclass: "subclass.summoner.elementals",
       name: "Elemental Link",
-      elementBenefits: { earth: { hpPerProficiency: 1, guardUnarmored: 2 } },
+      elementBenefits: {
+        air: { resistance: "Lightning", movement: { type: "Fly", speed: 1 } },
+        earth: { hpPerProficiency: 1, guardUnarmored: 2 },
+        fire: { resistance: "Fire" },
+        ice: { resistance: "Cold", movementNote: "Ignore difficult zones" },
+        water: {
+          movement: { type: "Swim", speed: 1 },
+          movementNote: "Breathe underwater",
+        },
+      },
       body: (
         <>
           <p>

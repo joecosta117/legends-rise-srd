@@ -17,7 +17,10 @@ export function talentName(t: ClassTalent) {
   return "card" in t ? t.card.name : t.name;
 }
 
+type Alternative = "Magic" | "Training";
 export type TalentSlot = {
+  alternatives?: Alternative[];
+  spentOn?: Alternative;
   id: string;
   label: string;
   tier: number;
@@ -26,7 +29,9 @@ export type TalentSlot = {
 };
 export function talentSlots(
   draft: Pick<HeroDraft, "level" | "ancestry"> &
-    Partial<Pick<HeroDraft, "sources">>,
+    Partial<Pick<HeroDraft, "sources" | "techniques" | "spells">> & {
+      sheet?: { abilities: LearnedAbility[] };
+    },
   features: readonly ClassFeature[],
 ) {
   const slots: TalentSlot[] = [];
@@ -72,7 +77,8 @@ export function talentSlots(
             ? "Class"
             : "Shared",
     });
-  for (const p of paths(draft.sources ?? [], draft.level)) {
+  const active = paths(draft.sources ?? [], draft.level);
+  for (const p of active) {
     for (const f of p.features)
       if (f.talents)
         for (const kind of ["Class", "Theme"] as const) {
@@ -85,16 +91,70 @@ export function talentSlots(
               kind,
             });
         }
-    for (const e of p.exchanges)
+  }
+  // The class talent funds the purchase. The archetype only authorizes it.
+  // A second permission must never add another selection.
+  for (const p of active) {
+    for (const e of p.exchanges) {
+      const slot = slots.find((s) => s.id === e.key);
+      if (!slot) continue;
       if (
         p.picks[e.key] === e.kind ||
         (e.upgrades && p.picks[e.key] === "Upgrades")
       ) {
-        const index = slots.findIndex((s) => s.id === e.key);
-        if (index >= 0) slots.splice(index, 1);
+        // Existing explicit reservations keep their original source and ID.
+        slots.splice(slots.indexOf(slot), 1);
+        continue;
       }
+      const alternatives = (slot.alternatives ??= []);
+      if (!alternatives.includes(e.kind)) alternatives.push(e.kind);
+    }
+  }
+  const entries = [
+    ...(draft.sources ?? []),
+    ...(draft.sheet?.abilities ?? [
+      ...(draft.spells ?? []),
+      ...(draft.techniques ?? []),
+    ]),
+  ];
+  for (const slot of slots) {
+    if (!slot.alternatives) continue;
+    if (entries.some((a) => a.magicSlot === slot.id)) slot.spentOn = "Magic";
+    else if (entries.some((a) => a.trainingSlot === slot.id))
+      slot.spentOn = "Training";
   }
   return slots;
+}
+
+// Include purchases in their original plan so reconciliation can verify them.
+// A different discipline or a class talent already using the slot excludes it.
+export function learningTalents(
+  slots: TalentSlot[],
+  kind: Alternative,
+  learned: readonly LearnedAbility[],
+) {
+  return slots
+    .filter(
+      (s) =>
+        s.alternatives?.includes(kind) &&
+        (!s.spentOn || s.spentOn === kind) &&
+        !learned.some((a) => a.talentSlot === s.id),
+    )
+    .map((s) => ({
+      id: s.id,
+      sourceId: s.id,
+      label: s.label + " class talent",
+      tier: s.tier,
+      count: 1,
+    }));
+}
+
+export function talentAlternatives(s: TalentSlot) {
+  return s.alternatives
+    ?.map((kind) =>
+      kind === "Training" ? "Fighting Styles and Techniques" : "Magic",
+    )
+    .join(" or ");
 }
 
 export function remainingSlots(
@@ -104,7 +164,7 @@ export function remainingSlots(
   // Prefer single-category picks, then the lowest sufficient tier. The stable
   // order keeps earlier progression picks ahead of equivalent later ones.
   return slots
-    .filter((s) => !learned.some((a) => a.talentSlot === s.id))
+    .filter((s) => !s.spentOn && !learned.some((a) => a.talentSlot === s.id))
     .sort(
       (a, b) =>
         Number(a.kind === "Shared") - Number(b.kind === "Shared") ||

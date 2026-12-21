@@ -1,0 +1,298 @@
+// Run against a production build with the same Chrome setup as check-sheet-recovery.mjs.
+import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
+import { createServer, preview } from "vite";
+
+async function fixtures() {
+  const vite = await createServer({
+    server: { middlewareMode: true, ws: false, watch: null },
+    ssr: {
+      noExternal: ["react-router-dom", "react-router"],
+      resolve: { conditions: ["module", "import"] },
+    },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const load = (name) => vite.ssrLoadModule("/src/character/" + name + ".ts");
+    const { changeClass, changePaths } = await load("classes");
+    const { newDraft } = await load("drafts");
+    const { catalog, selectPath } = await load("archetypes");
+    const heroic = await catalog("heroic"),
+      legendary = await catalog("legendary");
+    async function hero(id, level, path, subclassId) {
+      const { updated } = await changeClass(
+        { ...newDraft(), name: "Vale" },
+        { id, subclassId, picks: {} },
+        level,
+      );
+      const roots = [selectPath(heroic.find((o) => o.id === path))];
+      if (level === 9)
+        roots.push(
+          selectPath(legendary.find((o) => o.id === "archetype.saint")),
+        );
+      return (await changePaths(updated, roots)).updated;
+    }
+    return {
+      rogue: await hero(
+        "class.rogue",
+        6,
+        "archetype.chronomancer",
+        "subclass.rogue.shadow",
+      ),
+      archer: await hero("class.arcanist", 6, "archetype.archer"),
+      both: await hero("class.arcanist", 9, "archetype.archer"),
+    };
+  } finally {
+    await vite.close();
+  }
+}
+
+const heroes = await fixtures();
+const { chromium } = await import(
+  process.env.PLAYWRIGHT_MODULE || "playwright"
+);
+const browser = await chromium.launch({ channel: "chrome" });
+const server = await preview({
+  build: { outDir: process.argv[2] || "dist" },
+  preview: { host: "127.0.0.1", port: 4333 },
+});
+const url = server.resolvedUrls.local[0];
+try {
+  await Promise.all([320, 360, 375, 390, 768, 1280].map(check));
+} finally {
+  await browser.close();
+  await server.close();
+}
+
+async function check(width) {
+  const errors = [];
+  const context = await browser.newContext({
+    viewport: { width, height: 960 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", (e) => errors.push(e.message));
+  const main = page.locator("main.hero-editor"),
+    btn = (name) => main.getByRole("button", { name, exact: true });
+  const fit = async () =>
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+  const dropdown = (key) =>
+    main.locator('[data-type="' + key + '"] .dropdown-button');
+  async function choose(key, label) {
+    await dropdown(key).click();
+    await main
+      .locator('[data-type="' + key + '"]')
+      .getByRole("button", { name: label, exact: true })
+      .tap();
+  }
+  async function jump(label) {
+    if (width < 741) await main.locator("nav .dropdown-button").tap();
+    await main
+      .locator("nav")
+      .getByRole("button", { name: new RegExp("^" + label) })
+      .tap();
+    await fit();
+  }
+  const box = main.locator(".talent-editor .allowance");
+  async function open(file) {
+    await page.goto(url + "hero-editor");
+    await main
+      .locator("input[type=file]")
+      .setInputFiles({
+        name: file + ".json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(heroes[file])),
+      });
+    await main
+      .getByText(/Vale · Level/)
+      .first()
+      .waitFor();
+  }
+  const reading = () =>
+    page.evaluate(() =>
+      JSON.parse(
+        localStorage.getItem(
+          "legends-rise:hero:" +
+            new URL(location.href).searchParams.get("hero"),
+        ),
+      ),
+    );
+  const magic = "Learn Magic",
+    styles = "Learn Fighting Styles or Techniques";
+  const group = (n) =>
+    main.getByRole("group", { name: "Show " + n, exact: true });
+  const tab = (n, v) =>
+    group(n)
+      .getByRole("button", { name: new RegExp("^" + v) })
+      .tap();
+  const active = async (n, v) =>
+    assert.ok(
+      (await group(n).locator("[aria-pressed=true]").innerText()).startsWith(v),
+      n + " " + v,
+    );
+  const card = (n) =>
+    main.locator(".spell-accordion__button").filter({ hasText: n }).first();
+  const expanded = async (n) =>
+    assert.equal(await card(n).getAttribute("aria-expanded"), "true", n);
+  const search = (n) => main.getByRole("searchbox", { name: "Search " + n });
+  const remove = async (n) => {
+    await btn("Remove " + n).tap();
+    await page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Confirm" })
+      .tap();
+    await btn("Remove " + n).waitFor({ state: "detached" });
+    await fit();
+  };
+  const checkFilter = async (id, label) =>
+    assert.ok((await dropdown(id).innerText()).includes(label), id);
+  const navigate = async (n, dest) => {
+    const prior = await reading();
+    assert.ok(prior);
+    await btn(n).press("Enter");
+    await group(dest).waitFor();
+    assert.deepEqual(await reading(), prior);
+    await fit();
+  };
+  // Keep the Time card expanded while editing a spell in another list.
+  await open("rogue");
+  await jump("7. Class");
+  await btn(magic).waitFor();
+  assert.equal(await btn(styles).count(), 0);
+  assert.match(await box.innerText(), /Chronomancer · Level 6/);
+  await navigate(magic, "Magic Traditions");
+  await tab("Magic Traditions", "Acquired");
+  await card("Time Tradition").tap();
+  await tab("Battle Spells", "All");
+  await choose("tradition-filter", "Time");
+  await choose("spell-tier", "1");
+  await search("Battle Spells").fill("Haste");
+  await card("Haste").tap();
+  await btn("Learn Haste").evaluate((el) =>
+    el.scrollIntoView({ block: "center" }),
+  );
+  const y = await page.evaluate(() => scrollY);
+  assert.ok(y > 0);
+  await btn("Learn Haste").tap();
+  await btn("Remove Haste").waitFor();
+  const after = await page.evaluate(() => scrollY);
+  // The summary above can shrink. The action must remain in the viewport.
+  assert.ok(after > 0);
+  const position = await btn("Remove Haste").boundingBox();
+  assert.ok(
+    position.y >= 0 &&
+      position.y + position.height <= page.viewportSize().height,
+  );
+  async function verifyMagic() {
+    await active("Magic Traditions", "Acquired");
+    await active("Battle Spells", "All");
+    await checkFilter("tradition-filter", "Time");
+    await checkFilter("spell-tier", "1");
+    assert.equal(await search("Battle Spells").inputValue(), "Haste");
+    await expanded("Time Tradition");
+    await expanded("Haste");
+    await fit();
+  }
+  await verifyMagic();
+  await remove("Haste");
+  await verifyMagic();
+  await tab("Battle Spells", "Eligible");
+  await btn("Learn Haste").tap();
+  await btn("Learn Haste").waitFor({ state: "detached" });
+  await active("Magic Traditions", "Acquired");
+  await expanded("Time Tradition");
+  await active("Battle Spells", "Eligible");
+  await checkFilter("tradition-filter", "Time");
+  await checkFilter("spell-tier", "1");
+  await tab("Battle Spells", "Acquired");
+  await expanded("Haste");
+  await tab("Magic Traditions", "All");
+  await card("Nature Tradition").tap();
+  await btn("Spend Class Talent to Learn Nature Tradition").tap();
+  await btn("Remove Nature Tradition").waitFor();
+  await expanded("Nature Tradition");
+  await remove("Nature Tradition");
+  await active("Magic Traditions", "All");
+  await active("Battle Spells", "Acquired");
+  await expanded("Nature Tradition");
+  await expanded("Haste");
+  await checkFilter("tradition-filter", "Time");
+  await jump("7. Class");
+  for (const [section, name] of [
+    ["7. Class", "Low Blow"],
+    ["8. Themes", "Mighty Deed"],
+  ]) {
+    if (section !== "7. Class") await jump(section);
+    await tab("Talents", "All");
+    await choose("talent-tier", "2");
+    await search("Talents").fill(name);
+    await card(name).tap();
+    await btn("Learn " + name).tap();
+    await btn("Remove " + name).waitFor();
+    await active("Talents", "All");
+    await expanded(name);
+    await checkFilter("talent-tier", "2");
+    if (section === "7. Class") assert.equal(await btn(magic).count(), 0);
+    await remove(name);
+    await active("Talents", "All");
+    assert.equal(await search("Talents").inputValue(), name);
+    await expanded(name);
+    if (section === "7. Class") await btn(magic).waitFor();
+  }
+  await open("archer");
+  await jump("7. Class");
+  await btn(styles).waitFor();
+  assert.equal(await btn(magic).count(), 0);
+  await navigate(styles, "Fighting Styles");
+  await tab("Fighting Styles", "Acquired");
+  await card("Archery").tap();
+  await tab("Techniques", "All");
+  await choose("style-filter", "Archery");
+  await search("Techniques").fill("Assisting");
+  await card("Assisting Shot").tap();
+  await btn("Learn Assisting Shot").tap();
+  await btn("Remove Assisting Shot").waitFor();
+  await active("Fighting Styles", "Acquired");
+  await active("Techniques", "All");
+  await expanded("Archery");
+  await expanded("Assisting Shot");
+  await remove("Assisting Shot");
+  await checkFilter("style-filter", "Archery");
+  await expanded("Archery");
+  await expanded("Assisting Shot");
+  await tab("Fighting Styles", "All");
+  await card("Bastion").tap();
+  await btn("Spend Class Talent to Learn Bastion").tap();
+  await btn("Remove Bastion").waitFor();
+  await expanded("Bastion");
+  await remove("Bastion");
+  await active("Fighting Styles", "All");
+  await expanded("Bastion");
+  assert.equal(await search("Techniques").inputValue(), "Assisting");
+  await open("both");
+  await jump("7. Class");
+  await btn(styles).waitFor();
+  await btn(magic).waitFor();
+  await navigate(magic, "Magic Traditions");
+  await btn("Spend Class Talent to Learn Nature Tradition").tap();
+  await box.filter({ hasText: "Nature" }).waitFor();
+  await jump("7. Class");
+  await box.filter({ hasText: "3 selections remaining" }).waitFor();
+  assert.equal(await btn(magic).count(), 0);
+  await navigate(styles, "Fighting Styles");
+  await btn("Spend Class Talent to Learn Bastion").tap();
+  await box.filter({ hasText: "Bastion" }).waitFor();
+  await jump("7. Class");
+  await box.filter({ hasText: "2 selections remaining" }).waitFor();
+  assert.equal(await btn(styles).count(), 0);
+  assert.equal(await btn(magic).count(), 0);
+  assert.match(await box.innerText(), /2 of 4 class talent selections spent/);
+  console.log(width, "learning context and class talent navigation passed");
+  await context.close();
+  assert.deepEqual(errors, []);
+}

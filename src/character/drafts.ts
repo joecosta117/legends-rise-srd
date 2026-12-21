@@ -146,19 +146,6 @@ export function sheetConfig(
   if (!sheet) return;
   const { tier, proficiencyBonus, ...config } = sheet;
   const statistics = { ...config.statistics, ...calculated };
-  const land = statistics.movement.find((m) => m.type === "Land")?.speed ?? 1;
-  for (const a of config.abilities) {
-    if (!("contentId" in a) || a.contentId !== "theme.nature.primal-talents")
-      continue;
-    const type = a.talentChoice;
-    if (type === "Night Vision") statistics.vision = type;
-    if (type === "Climb" || type === "Swim") {
-      statistics.movement = [
-        ...statistics.movement.filter((m) => m.type !== type),
-        { type, speed: land },
-      ];
-    }
-  }
   return {
     ...config,
     experiences: acquiredExperiences(draft),

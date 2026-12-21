@@ -11,7 +11,7 @@ import { acquiredExperiences, tierForLevel, type HeroDraft } from "./drafts";
 import type { FeatureSource, LearnedAbility } from "./model";
 import type { OfficialAbilityId } from "./abilities";
 import { displayName } from "../content/classStats";
-import { talentSlots, talentName, gmLabel } from "./talents";
+import { learningTalents, talentSlots, talentName, gmLabel } from "./talents";
 
 type Details = ReturnType<typeof classDetails>;
 type Slot = Opportunity & {
@@ -21,9 +21,14 @@ type Slot = Opportunity & {
   tier: number;
   exact?: boolean;
   anyTradition?: boolean;
+  traditionSource?: string;
+  tierZeroOnly?: boolean;
+  repeatChoices?: string[];
+  fromFaith?: boolean;
 };
 type Tradition = FeatureSource & { contentId: string };
 const traditionOf = (id: string) => id.split(".")[1];
+const spellIds = Object.keys(tiers);
 const zeroes = new Map<string, string[]>();
 for (const [id, tier] of Object.entries(tiers)) {
   if (tier !== 0) continue;
@@ -38,7 +43,7 @@ const special = new Map([
 export function magicPlan(
   draft: Pick<
     HeroDraft,
-    "level" | "ancestry" | "sources" | "classChoice" | "spells"
+    "level" | "ancestry" | "sources" | "classChoice" | "spells" | "techniques"
   > & { sheet?: { abilities: LearnedAbility[] } },
   d?: Details,
 ) {
@@ -74,7 +79,18 @@ export function magicPlan(
         : magic?.fromSubclass
           ? (d?.sub?.alignment?.traditions ?? [])
           : magic?.traditions;
-  const restrictions = { eligible: pool, excluded: magic?.excludedTraditions };
+  // A fixed starting tradition can be outside the list of additional
+  // traditions. Later spells can use either pool, subject to explicit exclusions.
+  const fixed = magic?.fixedTradition ?? d?.element;
+  const restrictions = {
+    eligible: pool,
+    excluded: magic?.excludedTraditions,
+    fromFaith: magic?.fromFaith,
+  };
+  const flexible = {
+    ...restrictions,
+    spellTraditions: fixed && pool ? [...new Set([...pool, fixed])] : undefined,
+  };
   function add(
     id: string,
     label: string,
@@ -99,6 +115,7 @@ export function magicPlan(
     count: number,
     max: number,
     exact = false,
+    traditionSource?: string,
   ) {
     for (let n = 0; n < count; n++)
       add(
@@ -106,12 +123,12 @@ export function magicPlan(
         label + " · " + displayName(tradition),
         "Battle spell",
         max,
-        { eligible: [tradition], exact },
+        { eligible: [tradition], exact, traditionSource },
       );
   }
+  const startingChoices = new Set(fixed ? [fixed] : []);
   if (feature && magic && d) {
     const name = "card" in feature ? feature.card.name : feature.name;
-    const fixed = magic.fixedTradition ?? d.element;
     if (fixed)
       starting(
         feature.id,
@@ -158,6 +175,7 @@ export function magicPlan(
             i === 0),
       );
       if (picked) {
+        startingChoices.add(picked.contentId);
         used.add(id);
         starting(
           id,
@@ -166,6 +184,7 @@ export function magicPlan(
           magic.startingSpellsFromTradition,
           1,
           !!magic.startingSpellTier,
+          picked.id,
         );
       }
     }
@@ -176,7 +195,7 @@ export function magicPlan(
           name + " · Level " + level,
           "Spell or tradition",
           tierForLevel(level),
-          { ...restrictions, sourceId: feature.id },
+          { ...flexible, sourceId: feature.id },
         );
   }
   for (const { talent, key, entry } of d?.acquired ?? []) {
@@ -184,9 +203,12 @@ export function magicPlan(
     const max =
       talentPicks.find((s) => s.id === entry.talentSlot)?.tier ?? tier;
     if (talent.spellOrTradition && magic)
-      add(key, label, "Spell or tradition", max, restrictions);
+      add(key, label, "Spell or tradition", max, flexible);
     if (talent.traditionChoice && talent.traditionChoice.length > 1)
-      add(key, label, "Tradition", max, { eligible: talent.traditionChoice });
+      add(key, label, "Tradition", max, {
+        eligible: talent.traditionChoice,
+        tierZeroOnly: true,
+      });
     if (talent.originMagic && !d?.originTradition)
       add(key, label + " · Choose an origin first", "Tradition", max, {
         eligible: [],
@@ -209,8 +231,8 @@ export function magicPlan(
       const name = p.owner.title + " · " + pathName(f);
       if (f.magic) {
         const key = f.id + ":start";
-        const id =
-          p.fixed ?? traditions.find((t) => t.magicSlot === key)?.contentId;
+        const picked = traditions.find((t) => t.magicSlot === key);
+        const id = p.fixed ?? picked?.contentId;
         if (!p.fixed)
           add(
             key,
@@ -229,6 +251,8 @@ export function magicPlan(
             id,
             f.magic.startingSpellsFromTradition,
             tierForLevel(f.level),
+            false,
+            picked?.id,
           );
         if (f === firstMagic)
           for (const [at, tiers] of Object.entries(
@@ -289,10 +313,18 @@ export function magicPlan(
     );
   }
   const groups = new Map<string, Tradition[]>();
+  for (const t of traditions)
+    groups.set(t.contentId, [...(groups.get(t.contentId) ?? []), t]);
+  // A pending optional GM or Train choice must not claim the last spell
+  // ahead of a required grant. Paid choices always keep their original IDs.
+  const optional = (t: Tradition) =>
+    t.magicSlot === "gm" || t.magicSlot?.startsWith("train:");
   const available = new Map<string, number>();
-  for (const t of traditions) {
+  const optionalZeroes = new Set<string>();
+  for (const t of [...traditions].sort(
+    (a, b) => Number(!!optional(a)) - Number(!!optional(b)),
+  )) {
     const id = t.contentId;
-    groups.set(id, [...(groups.get(id) ?? []), t]);
     const key = "zero:" + t.id;
     if (
       spells.some(
@@ -305,10 +337,9 @@ export function magicPlan(
       available.get(id) ??
       zeroes.get(id)?.filter((s) => !known.has(s)).length ??
       0;
-    if (!used.has(key)) {
-      if (!left) continue;
-      available.set(id, left - 1);
-    }
+    if (!used.has(key) && !left) continue;
+    if (!used.has(key) && optional(t)) optionalZeroes.add(id);
+    available.set(id, used.has(key) ? left : left - 1);
     add(key, displayName(id) + " · " + labelFor(t), "Battle spell", 0, {
       exact: true,
       eligible: [id],
@@ -332,8 +363,38 @@ export function magicPlan(
           exact: true,
         });
     }
+  const faithRemaining = Math.max(0, faithCount - faith.length);
+  // Only a required choice with a complete, fully known pool can repeat.
+  // "Another" and "two" still require distinct picks within a feature.
+  function actionable(s: Slot) {
+    if (used.has(s.id)) return false;
+    // Keep the separate spell slot for reconciliation even when the hero
+    // already knows every spell it can grant. It reopens if one is removed.
+    if (s.traditionSource)
+      return spellIds.some(
+        (id) =>
+          !known.has(id) &&
+          accepts(s, id) &&
+          (tiers[id] !== 0 || (available.get(traditionOf(id)) ?? 0) > 0),
+      );
+    if (s.kind !== "Tradition" || (s.fromFaith && faithRemaining)) return true;
+    const candidates = (s.eligible ?? [...zeroes.keys()]).filter(
+      (id) =>
+        accepts(s, id) &&
+        !(s.sourceId === feature?.id && startingChoices.has(id)),
+    );
+    if (!candidates.length || candidates.some((id) => !groups.has(id)))
+      return true;
+    // A separate starting spell remains available even with no tier 0s left.
+    s.repeatChoices = s.tierZeroOnly
+      ? candidates.filter(
+          (id) => (available.get(id) ?? 0) > 0 || optionalZeroes.has(id),
+        )
+      : candidates;
+    return s.repeatChoices.length > 0;
+  }
   const outstanding = slots
-    .filter((s) => !used.has(s.id))
+    .filter(actionable)
     .sort(
       (a, b) =>
         Number(a.kind === "Spell or tradition") -
@@ -342,13 +403,20 @@ export function magicPlan(
         Number(!!b.exact) - Number(!!a.exact) ||
         Number(!a.eligible) - Number(!b.eligible),
     );
+  // Offer shared class talents only after dedicated grants. They count once
+  // in Class Talents until spent, never as extra required Magic selections.
+  const shared: Slot[] = learningTalents(
+    talentPicks,
+    "Magic",
+    draft.sheet?.abilities ?? [],
+  ).map((s) => ({ ...s, kind: "Spell or tradition" }));
+  slots.push(...shared);
+  const alternatives = shared.filter((s) => !used.has(s.id));
   function accepts(s: Slot, id: string) {
     const spell = id.startsWith("spell.");
     const tradition = spell ? traditionOf(id) : id;
-    if (
-      (s.eligible && !s.eligible.includes(tradition)) ||
-      s.excluded?.includes(tradition)
-    )
+    const pool = spell ? (s.spellTraditions ?? s.eligible) : s.eligible;
+    if ((pool && !pool.includes(tradition)) || s.excluded?.includes(tradition))
       return false;
     if (!spell) return s.kind !== "Battle spell";
     return (
@@ -360,13 +428,41 @@ export function magicPlan(
   function offer(id: string) {
     if (
       known.has(id) ||
-      groups.has(id) ||
       (!zeroes.has(id) && !Object.prototype.hasOwnProperty.call(tiers, id))
     )
       return;
-    return outstanding.find((s) => accepts(s, id));
+    return groups.has(id)
+      ? outstanding.find((s) => s.repeatChoices?.includes(id))
+      : (outstanding.find((s) => accepts(s, id)) ??
+          alternatives.find((s) => accepts(s, id)));
   }
-  const faithRemaining = Math.max(0, faithCount - faith.length);
+  // Keep blocked slots for reconciliation. Their prerequisite already has
+  // its own selection in the editor and must not count a second time.
+  const waiting = new Map<
+    Slot,
+    | "Class and Subclass"
+    | "Heroic Archetype"
+    | "Faith Associations"
+    | "Magic Traditions"
+  >();
+  for (const slot of outstanding) {
+    if (
+      slot.fromFaith &&
+      faithRemaining &&
+      (!faith.length ||
+        (slot.kind === "Tradition" && faith.every((id) => groups.has(id))))
+    )
+      waiting.set(slot, "Faith Associations");
+    else if (slot.eligible?.length === 0)
+      waiting.set(
+        slot,
+        slot.id.startsWith("archetype.")
+          ? "Heroic Archetype"
+          : "Class and Subclass",
+      );
+    else if (slot.kind === "Battle spell" && !slot.anyTradition && !groups.size)
+      waiting.set(slot, "Magic Traditions");
+  }
   return {
     tier,
     slots,
@@ -377,12 +473,14 @@ export function magicPlan(
     offer,
     accepts,
     outstanding,
+    alternatives,
     labelFor,
     train,
     faith,
     faithCount,
     faithRemaining,
-    remaining: outstanding.length + faithRemaining,
+    waiting,
+    remaining: outstanding.length - waiting.size + faithRemaining,
   };
 }
 type Plan = ReturnType<typeof magicPlan>;
@@ -413,7 +511,7 @@ export function learnMagic(
   if (
     !magicSlot ||
     plan.known.has(id) ||
-    plan.groups.has(id) ||
+    (plan.groups.has(id) && mode !== "selection") ||
     (spell ? tiers[id] === undefined : !ritual && !zeroes.has(id)) ||
     (mode === "train" &&
       (ritual ||
@@ -438,7 +536,11 @@ export function learnMagic(
   const abilities = [...(draft.sheet?.abilities ?? draft.spells ?? [])];
   const parents = plan.groups.get(traditionOf(id));
   const parent =
-    parents?.find((t) => "zero:" + t.id === magicSlot) ?? parents?.[0];
+    parents?.find(
+      (t) =>
+        "zero:" + t.id === magicSlot ||
+        (mode === "selection" && t.id === slot?.traditionSource),
+    ) ?? parents?.[0];
   const independent =
     mode === "gm" || ritual || (mode === "selection" && slot?.anyTradition);
   const sourceId = independent ? "magic:" + magicSlot : parent?.id;
@@ -501,6 +603,16 @@ export function reconcileMagic(draft: HeroDraft, d?: Details, remove?: string) {
       const parents = next.groups.get(traditionOf(id));
       const parent = parents?.find((t) => t.id === a.sourceId) ?? parents?.[0];
       const slot = next.slots.find((s) => s.id === key);
+      // An unavailable spell has no tier to compare. Keep its original
+      // allocation while the source and opportunity still exist.
+      if (
+        a.id !== remove &&
+        id.startsWith("spell.") &&
+        tiers[id] === undefined &&
+        (slot || key === "train" || key === "gm") &&
+        sources.some((s) => s.id === a.sourceId)
+      )
+        return [a];
       if (
         !slot &&
         key.startsWith("zero:") &&

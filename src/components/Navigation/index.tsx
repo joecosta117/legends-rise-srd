@@ -20,10 +20,11 @@ const groups = [
     links: [
       ["/ancestries", "Ancestries"],
       ["/classes", "Classes"],
+      ["/fighting-styles", "Fighting Styles"],
+      ["/battle-spells", "Spells"],
+      ["/theme-talents", "Theme Talents"],
       ["/heroic-archetypes", "Heroic Archetypes"],
       ["/legendary-archetypes", "Legendary Archetypes"],
-      ["/fighting-styles", "Fighting Styles"],
-      ["/theme-talents", "Theme Talents"],
     ],
   },
   {
@@ -37,7 +38,6 @@ const groups = [
       ["/weapons", "Weapons"],
     ],
   },
-  { title: "Spells", links: [["/battle-spells", "Spells"]] },
   {
     title: "Rules",
     links: [

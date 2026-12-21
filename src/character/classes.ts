@@ -29,6 +29,7 @@ import {
   talentLevels,
   type PublishedClass,
   type ClassFeature,
+  type ChoiceBenefit,
 } from "../content/classes/types";
 import { displayName } from "../content/classStats";
 import { loadClass, classIds, type OfficialAbilityId } from "./abilities";
@@ -102,6 +103,19 @@ export function classFeatures(
   return { sub, all, features: all.filter((f) => f.level <= level) };
 }
 
+const damageTypes = [
+  "Arcane",
+  "Cold",
+  "Fire",
+  "Holy",
+  "Lightning",
+  "Necrotic",
+  "Physical",
+  "Psychic",
+  "Toxic",
+  "Unholy",
+];
+
 export function classDetails(
   owner: PublishedClass,
   choice: ClassChoice,
@@ -168,6 +182,69 @@ export function classDetails(
         ]
       : [],
   );
+  // A fixed grant may not be in the learned list yet during class edits.
+  const damageChoices = owner.talents
+    .filter((t) => t.chooseDeityDamageType)
+    .flatMap((talent) => {
+      const ids = features.some((f) => f.talentGrant === talent.id)
+        ? ["grant:" + talent.id]
+        : acquired
+            .filter(
+              (a) => a.talent === talent && !a.entry.id.startsWith("grant:"),
+            )
+            .map((a) => a.entry.id);
+      return ids.map((id) => {
+        const key = "talent:" + id;
+        const value = damageTypes.find((v) => v === choice.picks[key]?.[0]);
+        return {
+          id,
+          key,
+          name: talentName(talent),
+          options: damageTypes,
+          value,
+        };
+      });
+    });
+  const attunementCount = Math.max(
+    1,
+    ...acquired.map((a) => a.talent.attunementCount ?? 1),
+  );
+  function featureCount(f: ClassFeature, level: number) {
+    if (f.attunements) return attunementCount;
+    const extra = f.bestiary
+      ? "creatureTypes"
+      : f.environments
+        ? "environments"
+        : undefined;
+    const bonus = extra
+      ? pathfinders.reduce(
+          (sum, p) => sum + (p.value === extra ? p.options[extra] : 0),
+          0,
+        )
+      : 0;
+    return (f.bestiary ? total(f.bestiary.picks, level) : 1) + bonus;
+  }
+  const choiceBenefits: ChoiceBenefit[] = [
+    ...elementBenefits,
+    ...damageChoices.flatMap((p) => (p.value ? [{ resistance: p.value }] : [])),
+  ];
+  function collect(f: ClassFeature, values: string[], count: number) {
+    const benefits = f.choiceBenefits;
+    if (!benefits) return;
+    // Preserve excess picks for review without continuing to grant their benefits.
+    for (const value of new Set(values)) {
+      if (!count) break;
+      if (Object.prototype.hasOwnProperty.call(benefits, value)) {
+        choiceBenefits.push(benefits[value]);
+        count--;
+      }
+    }
+  }
+  for (const f of features)
+    if (f.choiceBenefits)
+      collect(f, choice.picks[f.id] ?? [], featureCount(f, level));
+  for (const p of active)
+    for (const f of p.inherited) collect(f, [p.picks[f.id + ":0"]], 1);
   const performances =
     owner.reference && "performances" in owner.reference
       ? owner.reference.performances
@@ -283,6 +360,9 @@ export function classDetails(
     element,
     elementSource,
     pathfinders,
+    damageChoices,
+    choiceBenefits,
+    featureCount,
     performances,
     performanceSlots,
     upgrades: upgradePlan(owner, features, acquired, learned, sources, level),
@@ -363,21 +443,7 @@ export function featureOptions(
     (details.elementFeature === f
       ? details.sub?.alignment?.traditions
       : undefined);
-  const extra = f.bestiary
-    ? "creatureTypes"
-    : f.environments
-      ? "environments"
-      : undefined;
-  const bonus = extra
-    ? details.pathfinders.reduce(
-        (sum, p) => sum + (p.value === extra ? p.options[extra] : 0),
-        0,
-      )
-    : 0;
-  return {
-    options,
-    count: (f.bestiary ? total(f.bestiary.picks, level) : 1) + bonus,
-  };
+  return { options, count: details.featureCount(f, level) };
 }
 
 export type Opportunity = {
@@ -495,17 +561,17 @@ export function opportunities(d: Details, draft: HeroDraft) {
         previous.requirement += " · " + label + " (tier " + tier + ")";
       continue;
     }
-    const elemental = flexible && d.elementFeature;
+    const separatePools = flexible && slot.spellTraditions;
     result.push({
       sourceId,
       kind,
       count: 1,
       label: flexible ? undefined : label,
       excluded,
-      eligible: elemental
+      eligible: separatePools
         ? eligible?.filter((id) => !plan.groups.has(id))
         : eligible,
-      spellTraditions: elemental ? eligible : undefined,
+      spellTraditions: slot.spellTraditions,
       requirement: flexible
         ? label + " (tier " + tier + ")"
         : kind === "Battle spell"
@@ -813,6 +879,7 @@ export function applyClass(
           !(key === "faith" && d.features.some((f) => f.faithTraditions)) &&
           !d.all.some((f) => f.id === key) &&
           !d.performanceSlots.some((slot) => slot.key === key) &&
+          !d.damageChoices.some((p) => p.key === key) &&
           !d.pathfinders.some((p) => p.key === key),
       )
     : [];
@@ -821,6 +888,7 @@ export function applyClass(
     const name = f
       ? featureName(f)
       : (old?.performanceSlots.find((slot) => slot.key === key)?.name ??
+        old?.damageChoices.find((p) => p.key === key)?.name ??
         old?.pathfinders.find((p) => p.key === key)?.name ??
         displayName(key));
     return (
@@ -894,12 +962,12 @@ export function applyClass(
   const kept = learned.filter((a) => {
     if (a.upgradeSlot && removed.includes(a)) return false;
     if (!priorIds.has(a.sourceId) || !("contentId" in a)) return true;
+    // A generated ID alone doesn't establish ownership. Older exports may
+    // reference a retired power that neither set of grants can rebuild.
+    if (draft.classChoice && a.id !== "grant:" + a.contentId) return true;
     if (
-      draft.classChoice
-        ? a.id !== "grant:" + a.contentId
-        : !oldGrants.some(
-            (g) => "contentId" in g && g.contentId === a.contentId,
-          )
+      !oldGrants.some((g) => "contentId" in g && g.contentId === a.contentId) &&
+      !next.abilities.some((g) => g.id === a.id)
     )
       return true;
     replaced.set(a.id, "grant:" + a.contentId);

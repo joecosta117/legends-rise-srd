@@ -126,6 +126,16 @@ export async function checkMagicEditor(server, ancestries) {
     assert.ok((await changeClass(hero, hero.classChoice, 7)).lost.length);
   }
   const arc = await start("arcanist");
+  const older = learn(arc, "spell.arcane.arcane-dart");
+  const retired = older.sheet.abilities.find((a) => a.magicSlot);
+  retired.contentId = "spell.arcane.retired";
+  const advanced = await changeClass(round(older), older.classChoice, 2);
+  assert.deepEqual(advanced.lost, []);
+  assert.deepEqual(
+    round(advanced.updated).sheet.abilities.find((a) => a.id === retired.id),
+    retired,
+  );
+  assert.ok(drop(older, retired.id).lost.length);
   assert.deepEqual([...plan(arc).groups.keys()], ["arcane"]);
   assert.equal(plan(arc).offer("holy"), undefined);
   const fire = learn(arc, "fire");
@@ -142,6 +152,137 @@ export async function checkMagicEditor(server, ancestries) {
   assert.throws(() => learn(fifth, "spell.fire.fire-wall"));
   const { changePaths } = await load("character/classes.ts");
   const { selectPath } = await load("character/archetypes.ts");
+  // Required choices can reuse a known tradition only after the pool is full.
+  const { catalog, selections } = await load("character/archetypes.ts");
+  const path = async (d, name) =>
+    round(
+      (
+        await changePaths(d, [
+          ...selections(d.sources),
+          selectPath(
+            (await catalog(d.level < 8 ? "heroic" : "legendary")).find(
+              (o) => o.title === name,
+            ),
+          ),
+        ])
+      ).updated,
+    );
+  const paladin = await start("paladin", 6, {}, "subclass.paladin.guardian");
+  const divine = edit(paladin, { learn: "class.paladin.divine-magic" }).updated;
+  const sacred = "spell.holy.sacred-fire";
+  const aegis = "spell.holy.blessed-aegis";
+  const scorch = "spell.unholy.hellfire-scorch";
+  const grasp = "spell.unholy.underworld-grasp";
+  const bothKnown = (d) => learn(learn(d, "holy", "gm"), "unholy", "gm");
+  const partial = (d) => learn(learn(bothKnown(d), sacred), scorch);
+  const fullySpent = (d) =>
+    learn(learn(partial(d), aegis, "train"), grasp, "train");
+  assert.equal(plan(learn(divine, "holy", "gm")).offer("holy"), undefined);
+  const oneSide = learn(partial(divine), aegis, "train");
+  assert.equal(plan(oneSide).offer("holy"), undefined);
+  assert.equal(plan(oneSide).offer("unholy").kind, "Tradition");
+  assert.throws(() => learn(oneSide, "unholy", "gm"));
+  const chosen = learn(oneSide, "unholy");
+  assert.equal(plan(chosen).remaining, 1);
+  assert.equal(plan(learn(chosen, grasp)).remaining, 0);
+  const exhaustedDivine = fullySpent(divine);
+  assert.equal(plan(exhaustedDivine).remaining, 0);
+  assert.equal(plan(exhaustedDivine).offer("holy"), undefined);
+  assert.equal(plan(exhaustedDivine).offer("unholy"), undefined);
+  const reopened = drop(
+    exhaustedDivine,
+    plan(exhaustedDivine).spells.find((a) => a.contentId === aegis).id,
+  );
+  assert.equal(plan(round(reopened.updated)).offer("holy").kind, "Tradition");
+  // An unspent GM choice cannot hide the last tier 0 spell from Divine Magic.
+  const partialTraining = learn(
+    learn(learn(bothKnown(divine), sacred, "train"), scorch, "train"),
+    grasp,
+    "train",
+  );
+  const last = learn(partialTraining, "holy");
+  const lastGrant = plan(last)
+    .groups.get("holy")
+    .find((t) => t.magicSlot !== "gm");
+  assert.equal(plan(last).offer(aegis).id, "zero:" + lastGrant.id);
+  assert.equal(plan(learn(last, aegis)).remaining, 0);
+  // Exhausting the separate spell list must not leave an impossible choice.
+  let allHoly = fullySpent(await path(paladin, "Cleric Multiclass"));
+  for (const { definition } of entries
+    .find((t) => t.id === "holy")
+    .tiers.flat())
+    if (definition.tier > 0 && definition.tier <= 2)
+      allHoly = learn(allHoly, definition.id, "train");
+  const selected = learn(allHoly, "holy");
+  assert.equal(plan(selected).remaining, plan(allHoly).remaining - 1);
+  const freed = drop(
+    selected,
+    plan(selected).spells.find((a) => a.contentId === "spell.holy.banish").id,
+  ).updated;
+  assert.equal(plan(freed).offer("spell.holy.banish").tier, 2);
+  for (const [name, level] of [
+    ["Cleric Multiclass", 6],
+    ["Saint", 8],
+  ]) {
+    const base = await path(
+      (await changeClass(paladin, paladin.classChoice, level)).updated,
+      name,
+    );
+    for (const prepare of [partial, fullySpent]) {
+      // Spend the independent tier 1 mana grant first.
+      const hero = learn(prepare(base), "spell.holy.bless-weapon");
+      for (const id of ["holy", "unholy"]) {
+        const p = plan(hero);
+        const slot = p.offer(id);
+        assert.equal(slot.kind, "Tradition");
+        const next = learn(hero, id);
+        const grant = plan(next)
+          .groups.get(id)
+          .find((t) => t.magicSlot === slot.id);
+        assert.ok(grant);
+        assert.equal(
+          plan(next).remaining,
+          p.remaining + Number(prepare === partial),
+        );
+        const extra = id === "holy" ? "spell.holy.boon" : "spell.unholy.bane";
+        const zero = id === "holy" ? aegis : grasp;
+        const ready = prepare === partial ? learn(next, zero) : next;
+        const paid = learn(ready, extra);
+        const learned = plan(paid).spells.find((a) => a.contentId === extra);
+        assert.equal(learned.sourceId, grant.id);
+        assert.equal(learned.magicSlot, slot.id.replace(/:start$/, ":spell:0"));
+        if (prepare === partial)
+          assert.equal(
+            plan(paid).spells.find((a) => a.contentId === zero).sourceId,
+            grant.id,
+          );
+        const kept = round(
+          (await changeClass(paid, paid.classChoice, level + 1)).updated,
+        );
+        assert.deepEqual(
+          plan(kept).spells.find((a) => a.id === learned.id),
+          learned,
+        );
+        const removed = round(drop(kept, grant.id).updated);
+        assert.equal(plan(removed).groups.get(id).length, 1);
+        assert.ok(!plan(removed).known.has(extra));
+        assert.equal(plan(removed).offer(id).id, slot.id);
+      }
+    }
+  }
+  // Two starting choices must remain distinct, including after exhaustion.
+  const occultStart = await start("occultist");
+  const allowed = plan(occultStart).outstanding[0].eligible;
+  const complete = allowed.reduce((d, id) => learn(d, id, "gm"), occultStart);
+  const firstPick = learn(complete, allowed[0]);
+  assert.equal(plan(firstPick).offer(allowed[0]), undefined);
+  assert.equal(plan(firstPick).offer(allowed[1]).kind, "Tradition");
+  const incompleteFaith = learn(
+    await start("cleric", 1, { faith: ["life"] }),
+    "life",
+    "gm",
+  );
+  assert.equal(plan(incompleteFaith).offer("life"), undefined);
   const acquire = async (hero, owner) =>
     round((await changePaths(hero, [selectPath(owner)])).updated);
   const firePlan = plan(await acquire(fifth, pyromancer));
@@ -223,6 +364,92 @@ export async function checkMagicEditor(server, ancestries) {
   });
   assert.ok(switched.lost.includes("Fireball"));
   assert.equal(plan(round(switched.updated)).spells.length, 1);
+  // Starting spell, progression and Expanded Magic use distinct sources.
+  const druid = await start("druid", 2, {}, "subclass.druid.elementalist");
+  const nature = learn(
+    learn(druid, "spell.nature.vine-whip"),
+    "spell.nature.entangle",
+  );
+  const tree = "spell.nature.shielding-tree";
+  const levelTwo = "class.druid.druid-magic:2";
+  assert.equal(plan(nature).offer(tree)?.id, levelTwo);
+  assert.equal(plan(nature).offer("nature"), undefined);
+  assert.equal(
+    plan(nature).offer("spell.nature.primal-transformation"),
+    undefined,
+  );
+  assert.equal(plan(nature).offer("spell.fire.fireball"), undefined);
+  const expandedDruid = round(
+    edit(nature, { learn: "class.druid.expanded-druid-magic" }).updated,
+  );
+  const talentId = expandedDruid.sheet.abilities.find(
+    (a) => a.contentId === "class.druid.expanded-druid-magic",
+  ).id;
+  const spent = learn(expandedDruid, "spell.nature.wild-morph");
+  assert.equal(plan(spent).offer(tree)?.id, "talent:" + talentId);
+  const advancedDruid = await changeClass(
+    learn(spent, tree),
+    spent.classChoice,
+    6,
+  );
+  assert.deepEqual(advancedDruid.lost, []);
+  const savedDruid = round(advancedDruid.updated);
+  assert.equal(
+    plan(savedDruid).spells.find((a) => a.contentId === tree).magicSlot,
+    "talent:" + talentId,
+  );
+  const removedTalent = edit(savedDruid, { remove: talentId });
+  assert.ok(removedTalent.lost.includes("Shielding Tree"));
+  assert.ok(plan(removedTalent.updated).known.has("spell.nature.wild-morph"));
+  const changedDruid = drop(
+    savedDruid,
+    plan(savedDruid).spells.find((a) => a.magicSlot === levelTwo).id,
+  );
+  assert.equal(
+    plan(changedDruid.updated).offer("spell.nature.wild-morph").id,
+    levelTwo,
+  );
+  assert.ok(plan(changedDruid.updated).known.has(tree));
+  // A separately granted tradition cannot override published restrictions.
+  const foreign = learn(expandedDruid, "holy", "gm");
+  assert.equal(plan(foreign).offer("spell.holy.boon"), undefined);
+  const arcWithNature = learn(expanded(fifth), "nature", "gm");
+  assert.equal(plan(arcWithNature).offer(tree), undefined);
+  const fireSummoner = await start(
+    "summoner",
+    3,
+    { "subclass.summoner.elementals.elemental-alignment": ["fire"] },
+    "subclass.summoner.elementals",
+  );
+  const fireLater = learn(
+    learn(fireSummoner, "spell.fire.flame-bolt"),
+    "spell.fire.fireball",
+  );
+  assert.equal(
+    plan(fireLater).offer("spell.fire.blazing-arrow").id,
+    "class.summoner.summoner-magic:3",
+  );
+  assert.equal(plan(fireLater).offer("fire"), undefined);
+  const priest = await start("cleric", 2, { faith: ["fire", "life", "time"] });
+  const holy = learn(
+    learn(learn(priest, "holy"), "spell.holy.sacred-fire"),
+    "spell.holy.boon",
+  );
+  const expandedCleric = edit(holy, {
+    learn: "class.cleric.expanded-cleric-magic",
+  }).updated;
+  assert.equal(
+    plan(expandedCleric).offer("spell.holy.bless-weapon"),
+    undefined,
+  );
+  const associated = await changeClass(expandedCleric, {
+    ...expandedCleric.classChoice,
+    picks: { faith: ["holy", "fire", "life"] },
+  });
+  assert.equal(
+    plan(associated.updated).offer("spell.holy.bless-weapon").kind,
+    "Spell or tradition",
+  );
   const cleric = await start("cleric", 1, { faith: ["life", "fire", "time"] });
   assert.ok(plan(cleric).known.has("spell.life.quick-heal"));
   assert.equal(plan(cleric).groups.size, 0);

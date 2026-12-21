@@ -230,6 +230,16 @@ export const druid = {
           level: 1,
           attunements: ["air", "earth", "fire", "ice", "water"],
           name: "Elemental Attunement",
+          choiceBenefits: {
+            air: { resistance: "Lightning" },
+            earth: { resistance: "Physical" },
+            fire: { resistance: "Fire" },
+            ice: { resistance: "Cold" },
+            water: {
+              movement: { type: "Swim", speed: "land" },
+              movementNote: "Breathe underwater",
+            },
+          },
           body: (
             <>
               <p>

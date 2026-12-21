@@ -11,13 +11,25 @@ import {
   featureName,
   type classDetails,
 } from "../../character/classes";
-import { magicPlan, learnMagic, reconcileMagic } from "../../character/magic";
+import { sections } from "./sections";
+import type { useProgress } from "./progress";
+import {
+  type magicPlan,
+  learnMagic,
+  reconcileMagic,
+} from "../../character/magic";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
 import Dropdown from "../../components/Dropdown";
 import SelectionGrant from "./SelectionGrant";
 import TierGroups from "./TierGroups";
+import {
+  views as tabs,
+  useLearningCards,
+  initialView,
+  type View,
+} from "./learningViews";
 import "./talents.scss";
 
 type Option = {
@@ -69,33 +81,38 @@ const collections = {
   Rituals: studies,
 };
 type Collection = keyof typeof collections;
-type View = "All" | "Eligible" | "Acquired";
 const label = (o: Option) =>
   o.tradition
     ? displayName(o.tradition) + " · " + o.name + " · Tier " + o.tier
     : o.name;
 export default function MagicEditor({
   draft,
-  details,
+  progress,
+  navigate,
   change,
 }: {
   draft: HeroDraft;
-  details?: ReturnType<typeof classDetails>;
-  change: (
-    result: ReturnType<typeof reconcileMagic>,
-    afterRemoval?: () => void,
-  ) => void;
+  progress: ReturnType<typeof useProgress>;
+  navigate?: (index: number) => void;
+  change: (result: ReturnType<typeof reconcileMagic>) => void;
 }) {
-  const plan = magicPlan(draft, details);
+  const {
+    magic: plan,
+    requiredMagic,
+    optionalMagic,
+    waitingMagic,
+    pending,
+    details,
+  } = progress;
+  const remaining = pending.magic?.length ?? 0;
   const owner =
     details && draft.classChoice
       ? use(loadClass(draft.classChoice.id))
       : undefined;
   const { d: ancestry, active: relics } = use(resolveHero(draft));
-  const [browse, setBrowse] = useState(false);
-  const [views, setViews] = useState<Partial<Record<Collection, View>>>({});
   const [filter, setFilter] = useState("");
   const [tier, setTier] = useState("");
+  const cardState = useLearningCards();
   const [query, setQuery] = useState("");
   const [browseRituals, setBrowseRituals] = useState(false);
   const [study, setStudy] = useState(false);
@@ -103,7 +120,9 @@ export default function MagicEditor({
   const canStudy = plan.tier === 3 && !!experiences.length;
   const acquired = (o: Option) => plan.groups.has(o.id) || plan.known.has(o.id);
   const empty =
-    !plan.remaining &&
+    !plan.outstanding.length &&
+    !plan.alternatives.length &&
+    !plan.faithRemaining &&
     !plan.groups.size &&
     !spells.some(acquired) &&
     !studies.some(acquired) &&
@@ -114,25 +133,21 @@ export default function MagicEditor({
     setQuery("");
     setTier("");
   };
-  function reset() {
-    clear();
-    setViews({});
-  }
+  const [browse, setBrowse] = useState(!empty);
+  const eligible = (o: Option) =>
+    studies.includes(o) ? !acquired(o) && canStudy : !!plan.offer(o.id);
+  const [views, setViews] = useState<Record<Collection, View>>(() => ({
+    "Magic Traditions": initialView(traditions, eligible, acquired, empty),
+    "Battle Spells": initialView(spells, eligible, acquired, empty),
+    Rituals: initialView(studies, eligible, acquired, empty),
+  }));
   function learn(
     o: Option,
     mode: Parameters<typeof learnMagic>[3] = "selection",
   ) {
     const updated = learnMagic(draft, plan, o.id, mode);
     change({ updated, lost: [] });
-    reset();
-    if (traditions.includes(o)) {
-      setViews({ "Magic Traditions": "Acquired", "Battle Spells": "Eligible" });
-      setFilter(o.id);
-    }
-    if (studies.includes(o)) {
-      setViews({ Rituals: "Acquired" });
-      setStudy(false);
-    }
+    if (studies.includes(o)) setStudy(false);
   }
   function revise(next: HeroDraft, remove?: string) {
     const result = reconcileMagic(next, details, remove);
@@ -151,7 +166,7 @@ export default function MagicEditor({
       result.updated = checked.updated;
       result.lost.push(...checked.lost);
     }
-    change(result, reset);
+    change(result);
   }
   function associate(ids: string[]) {
     const choice = draft.classChoice;
@@ -166,17 +181,7 @@ export default function MagicEditor({
     const battle = options === spells;
     const ritual = options === studies;
     const count = options.filter(acquired).length;
-    const eligible = (o: Option) =>
-      !acquired(o) && (ritual ? canStudy : !!plan.offer(o.id));
-    const view =
-      views[title] ??
-      (options.some(eligible)
-        ? "Eligible"
-        : count
-          ? "Acquired"
-          : browse
-            ? "All"
-            : "Eligible");
+    const view = views[title];
     const results = options.filter(
       (o) =>
         (view === "All" || (view === "Eligible" ? eligible(o) : acquired(o))) &&
@@ -190,14 +195,14 @@ export default function MagicEditor({
       const saved =
         plan.groups.get(o.id) ??
         plan.spells.filter((s) => s.contentId === o.id);
-      const removable = saved.find((s) => s.magicSlot);
+      const repeat = slot?.repeatChoices;
       const reason = ritual
         ? "Requires tier 3 and a relevant experience"
         : o.tradition && !plan.groups.has(o.tradition)
           ? "Requires " + displayName(o.tradition)
           : o.tier !== undefined && o.tier > plan.tier
             ? "Requires tier " + o.tier
-            : plan.outstanding.length
+            : plan.outstanding.length || plan.alternatives.length
               ? "Outside remaining tier or tradition choices"
               : "No selections remaining";
       const origin = ancestry?.abilities.find(
@@ -208,6 +213,7 @@ export default function MagicEditor({
       return (
         <PowerAccordion
           key={o.id}
+          {...cardState(o.id)}
           variant="talent"
           lazy
           title={o.name}
@@ -218,23 +224,47 @@ export default function MagicEditor({
           content={o.content}
           footer={
             acquired(o) ? (
-              <div>
-                <Check size={16} aria-label="Acquired" />
-                <span>
-                  {[...saved.map(plan.labelFor), ancestryLabel]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </span>
-                {removable && (
-                  <button
-                    className="button button--tertiary"
-                    aria-label={"Remove " + o.name}
-                    onClick={() => revise(draft, removable.id)}
-                  >
-                    Remove
-                  </button>
+              <>
+                {repeat && (
+                  <div>
+                    <span>{slot.label}</span>
+                    <button
+                      className="button button--secondary"
+                      aria-label={"Choose " + o.name}
+                      onClick={() => learn(o)}
+                    >
+                      Choose
+                    </button>
+                  </div>
                 )}
-              </div>
+                {saved.map((entry) => (
+                  <div key={entry.id}>
+                    <Check size={16} aria-label="Acquired" />
+                    <span>{plan.labelFor(entry)}</span>
+                    {entry.magicSlot && (
+                      <button
+                        className="button button--tertiary"
+                        aria-label={
+                          "Remove " +
+                          o.name +
+                          (saved.length > 1
+                            ? " from " + plan.labelFor(entry)
+                            : "")
+                        }
+                        onClick={() => revise(draft, entry.id)}
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                ))}
+                {ancestryLabel && (
+                  <div>
+                    <Check size={16} aria-label="Acquired" />
+                    <span>{ancestryLabel}</span>
+                  </div>
+                )}
+              </>
             ) : eligible(o) ? (
               <div>
                 <span>
@@ -244,11 +274,17 @@ export default function MagicEditor({
                 </span>
                 <button
                   className="button button--secondary"
-                  aria-label={"Learn " + o.name}
+                  aria-label={
+                    slot && plan.alternatives.includes(slot)
+                      ? "Spend Class Talent to Learn " + o.name
+                      : "Learn " + o.name
+                  }
                   disabled={ritual && !study}
                   onClick={() => learn(o, ritual ? "study" : "selection")}
                 >
-                  Learn
+                  {slot && plan.alternatives.includes(slot)
+                    ? "Spend Class Talent"
+                    : "Learn"}
                 </button>
               </div>
             ) : (
@@ -305,15 +341,12 @@ export default function MagicEditor({
           </>
         )}
         <div className="talent-views" role="group" aria-label={"Show " + title}>
-          {(["Eligible", "All", "Acquired"] as const).map((v) => (
+          {tabs.map((v) => (
             <button
               key={v}
               className="button button--secondary"
               aria-pressed={view === v}
-              onClick={() => {
-                setViews({ ...views, [title]: v });
-                if (battle) clear();
-              }}
+              onClick={() => setViews({ ...views, [title]: v })}
             >
               {v}
               {v === "Acquired" ? " (" + count + ")" : ""}
@@ -401,15 +434,65 @@ export default function MagicEditor({
         <strong>
           {empty
             ? "No magic selections available"
-            : plan.remaining +
+            : remaining +
               " selection" +
-              (plan.remaining === 1 ? "" : "s") +
+              (remaining === 1 ? "" : "s") +
               " remaining"}
         </strong>
         {plan.faithRemaining > 0 && (
-          <div>Choose {plan.faithRemaining} faith associations</div>
+          <div>
+            Choose {plan.faithRemaining} faith{" "}
+            {plan.faithRemaining === 1 ? "association" : "associations"}
+          </div>
         )}
-        <LearningChoices plan={plan} details={details} />
+        <LearningChoices
+          choices={requiredMagic}
+          plan={plan}
+          details={details}
+        />
+        {plan.alternatives.map((s) => (
+          <div className="magic-choice" key={s.id}>
+            {s.label} · Up to tier {s.tier}
+            <small>
+              Spend this selection here on a tradition or battle spell instead
+              of a class talent.
+            </small>
+          </div>
+        ))}
+        {optionalMagic.length > 0 && (
+          <>
+            <strong>Optional selections</strong>
+            <LearningChoices
+              choices={optionalMagic}
+              plan={plan}
+              details={details}
+            />
+          </>
+        )}
+        {[...new Set(plan.waiting.values())].map((label) => {
+          const index = sections.findIndex((s) => s.title === label);
+          const blocked = waitingMagic.filter((s) => s.prerequisite === label);
+          return (
+            <div key={label} className="magic-choice">
+              <strong>Awaiting {label}</strong>
+              {blocked.map(({ slot: s, optional }) => (
+                <small key={s.id}>
+                  {optional && "Optional · "}
+                  {s.label}
+                </small>
+              ))}
+              {index >= 0 && navigate && (
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={() => navigate(index)}
+                >
+                  Go to {label}
+                </button>
+              )}
+            </div>
+          );
+        })}
         {!!plan.groups.size && (
           <div>
             Known traditions ·{" "}
@@ -519,9 +602,24 @@ export default function MagicEditor({
 type Plan = ReturnType<typeof magicPlan>;
 type Choice = Plan["outstanding"][number];
 
-function poolLabel(choice: Choice) {
+function poolLabel(choice: Choice, plan: Plan) {
+  if (choice.repeatChoices)
+    return choice.repeatChoices.map(displayName).join(", ");
   if (choice.excluded?.length)
     return "Excludes " + choice.excluded.map(displayName).join(", ") + ".";
+  if (choice.spellTraditions?.length && choice.eligible?.length)
+    return (
+      "Battle spell · " +
+      choice.spellTraditions
+        .filter((id) => plan.groups.has(id))
+        .map(displayName)
+        .join(", ") +
+      ". New tradition · " +
+      (choice.eligible
+        .filter((id) => !plan.groups.has(id))
+        .map(displayName)
+        .join(", ") || "None remaining")
+    );
   if (choice.eligible?.length)
     return (
       "Allowed traditions · " + choice.eligible.map(displayName).join(", ")
@@ -529,22 +627,28 @@ function poolLabel(choice: Choice) {
 }
 
 function LearningChoices({
+  choices,
   plan,
   details,
 }: {
+  choices: Choice[];
   plan: Plan;
   details?: ReturnType<typeof classDetails>;
 }) {
   const feature = details?.features.find((f) => f.magic);
-  const flexible = plan.outstanding.filter(
-    (s) => s.kind === "Spell or tradition",
-  );
-  const fixed = plan.outstanding.filter((s) => s.kind !== "Spell or tradition");
-  const prerequisite = plan.faithCount
-    ? "Choose a faith association first."
-    : "Complete the prerequisite in Class and Subclass.";
+  const flexible = choices.filter((s) => s.kind === "Spell or tradition");
+  const commonPool =
+    flexible.length > 0 &&
+    flexible.every(
+      (s) =>
+        s.eligible === flexible[0].eligible &&
+        s.excluded === flexible[0].excluded,
+    )
+      ? poolLabel(flexible[0], plan)
+      : undefined;
+  const fixed = choices.filter((s) => s.kind !== "Spell or tradition");
   function instruction(s: Choice) {
-    if (s.eligible?.length === 0) return prerequisite;
+    if (s.repeatChoices) return "Choose a known tradition.";
     if (s.kind === "Tradition") return "Learn 1 magic tradition.";
     const only =
       s.eligible?.length === 1 ? displayName(s.eligible[0]) + " " : "";
@@ -579,7 +683,7 @@ function LearningChoices({
         const pool =
           s.kind === "Tradition" &&
           (!s.eligible || s.eligible !== feature?.magic?.firstTraditions)
-            ? poolLabel(s)
+            ? poolLabel(s, plan)
             : undefined;
         return (
           <div className="magic-choice" key={s.id}>
@@ -591,18 +695,19 @@ function LearningChoices({
       })}
       {!!flexible.length && (
         <div className="magic-choice">
-          {flexible[0].eligible?.length === 0
-            ? prerequisite
-            : flexible.length === 1
-              ? "Learn a magic tradition or battle spell."
-              : "Learn a magic tradition or battle spell for each selection."}
+          {flexible.length === 1
+            ? "Learn a magic tradition or battle spell."
+            : "Learn a magic tradition or battle spell for each selection."}
           {flexible.map((s) => (
             <small className="magic-limit" key={s.id}>
-              <span>{s.label}</span>
+              <span>
+                {s.label}
+                {!commonPool && <small>{poolLabel(s, plan)}</small>}
+              </span>
               <span>Up to tier {s.tier}</span>
             </small>
           ))}
-          {poolLabel(flexible[0]) && <small>{poolLabel(flexible[0])}</small>}
+          {commonPool && <small>{commonPool}</small>}
         </div>
       )}
     </>

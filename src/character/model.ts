@@ -155,6 +155,7 @@ export interface CharacterConfig {
     size: string;
     vision: string;
     classSpeedBonus?: number;
+    movementNotes?: string[];
     movement: { type: string; speed: number }[];
     resistances: string[];
     weaknesses: string[];

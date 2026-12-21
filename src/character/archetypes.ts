@@ -71,7 +71,21 @@ export function selectPath(owner: Path, gm = false): Selection {
 export const pathName = (f: ArchetypeFeature) =>
   "card" in f ? f.card.name : f.name;
 export function paths(sources: readonly FeatureSource[], level: number) {
-  return selections(sources)
+  const roots = selections(sources);
+  // Permissions apply from the printed unlock level, even on a hero created
+  // at a higher level. Include class talents granted by other active paths.
+  const levels = talentLevels
+    .filter((n) => n <= level)
+    .map((n) => ({ key: "Class:" + n, level: Number(n) }));
+  for (const root of roots) {
+    const path = owners.get(root.contentId!);
+    if (!path || level < path.level) continue;
+    for (const f of path.features)
+      if (f.talents && f.level <= level)
+        for (let i = 0; i < f.talents.class; i++)
+          levels.push({ key: f.id + ":Class:" + i, level: f.level });
+  }
+  return roots
     .flatMap((source) => {
       const owner = owners.get(source.contentId!);
       if (!owner || (!source.archetype.gm && level < owner.level)) return [];
@@ -175,19 +189,21 @@ export function paths(sources: readonly FeatureSource[], level: number) {
       }
       const reference = second?.reference;
       const upgrades = features.find((f) => f.upgrades)?.upgrades;
-      const swap = features.find(
-        (f) => f.insteadOfClassTalent,
-      )?.insteadOfClassTalent;
-      const exchanges = swap
-        ? talentLevels
-            .filter((n) => n >= owner.level && n <= level)
-            .map((n) => ({
-              key: "Class:" + n,
-              level: n,
-              kind: "spellOrTradition" in swap ? "Magic" : "Training",
-              upgrades: upgrades?.perClassTalent,
-            }))
-        : [];
+      const exchanges = features.flatMap((f) => {
+        const swap = f.insteadOfClassTalent;
+        if (!swap) return [];
+        const kind =
+          "spellOrTradition" in swap
+            ? ("Magic" as const)
+            : ("Training" as const);
+        return levels
+          .filter((slot) => slot.level >= f.level)
+          .map((slot) => ({
+            ...slot,
+            kind,
+            upgrades: upgrades?.perClassTalent,
+          }));
+      });
       const classOptions: {
         key: string;
         label: string;
@@ -281,13 +297,11 @@ export function pathStatistics(
                 value + (statistics.classSpeedBonus ?? 0),
                 old?.speed ?? 0,
               )
-            : old
-              ? old.speed +
-                Number(
-                  type === "Fly" ||
-                    p.owner.id === "archetype.emergent-primordial",
-                )
-              : land;
+            : old &&
+                (type === "Fly" ||
+                  p.owner.id === "archetype.emergent-primordial")
+              ? old.speed + 1
+              : Math.max(old?.speed ?? 0, land);
         statistics.movement = [
           ...statistics.movement.filter((m) => m.type !== type),
           { type, speed },
@@ -296,6 +310,50 @@ export function pathStatistics(
     }
   }
   return { ...hero, resources, statistics: { ...statistics, ...overrides } };
+}
+
+// Only replace grants that the published path can identify. A matching
+// instance prefix can also belong to an unavailable power in an older save.
+function pathAbilities(
+  p: AcquiredPath,
+  primary: readonly string[] = [],
+  retained: readonly LearnedAbility[] = [],
+) {
+  const { source, picks, features } = p;
+  const prefix = "path:" + source.id + ":";
+  const abilities: LearnedAbility[] = [];
+  const grant = (id: string) =>
+    abilities.push({
+      id: prefix + id,
+      sourceId: source.id,
+      contentId: id as OfficialAbilityId,
+    });
+  for (const f of features) {
+    if (!f.choices) grant(f.id);
+    for (const id of [
+      f.techniqueGrant,
+      f.ritualGrant,
+      ...(f.spellGrants ?? []).map((g) => g.contentId),
+      ...(f.classGrants ?? []),
+    ]) {
+      if (!id) continue;
+      if (
+        (f.ifTechniqueKnown || f.ifSpellKnown) &&
+        retained.some((a) => "contentId" in a && a.contentId === id)
+      )
+        continue;
+      if (primary.includes(id)) continue;
+      grant(id);
+    }
+  }
+  for (const option of p.classOptions)
+    if (option.values.includes(picks[option.key])) grant(picks[option.key]);
+  for (const f of p.inherited) {
+    if (!primary.includes(f.id) && f.id.startsWith("subclass.")) grant(f.id);
+    for (const g of f.spellGrants ?? [])
+      if (!primary.includes(g.contentId)) grant(g.contentId);
+  }
+  return abilities;
 }
 
 export function pathGrants(
@@ -325,24 +383,67 @@ export function pathGrants(
       )
       .map((s) => s.id),
   );
-  const sources = draft.sources.filter((s) => !retired.has(s.id));
+  const prior = paths(previous, draft.level);
+  const active = paths(roots, level);
+  // Older reservations named the authorizing archetype in the purchase ID.
+  // Keep the very same class talent when another path still authorizes it.
+  // Explicitly restoring a reserved talent must still release its purchase.
+  const aliases = new Map<string, string>();
+  for (const p of prior) {
+    for (const e of p.exchanges) {
+      if (p.picks[e.key] !== e.kind) continue;
+      const permits = active.filter((next) =>
+        next.exchanges.some((x) => x.key === e.key && x.kind === e.kind),
+      );
+      if (
+        permits.length &&
+        !permits.some((next) => next.owner === p.owner) &&
+        !active.some((next) => next.picks[e.key] === e.kind)
+      )
+        aliases.set(p.owner.id + ":" + e.key, e.key);
+    }
+  }
+  function preserve<T extends FeatureSource | LearnedAbility>(entry: T): T {
+    const magicSlot = entry.magicSlot && aliases.get(entry.magicSlot);
+    if (magicSlot) return { ...entry, magicSlot };
+    const trainingSlot = entry.trainingSlot && aliases.get(entry.trainingSlot);
+    if (trainingSlot)
+      return {
+        ...entry,
+        trainingSlot,
+        ...("kind" in entry && { sourceId: undefined }),
+      };
+    return entry;
+  }
+  const sources = draft.sources.filter((s) => !retired.has(s.id)).map(preserve);
   const existing = draft.sheet?.abilities ?? [
     ...(draft.techniques ?? []),
     ...(draft.spells ?? []),
   ];
-  const retained = existing.filter(
-    (a) =>
-      "custom" in a ||
-      a.id !== "path:" + a.sourceId + ":" + a.contentId ||
-      !retired.has(a.sourceId),
+  const oldGrants = new Set(
+    prior.flatMap((p) => pathAbilities(p).map((a) => a.id)),
   );
+  const retained = existing
+    .filter(
+      (a) =>
+        "custom" in a ||
+        a.id !== "path:" + a.sourceId + ":" + a.contentId ||
+        !oldGrants.has(a.id),
+    )
+    .map(preserve);
   const abilities: LearnedAbility[] = [];
-  for (const p of paths(roots, level)) {
+  for (const p of active) {
     const { source, features, picks, fixed, options } = p;
     const prefix = "path:" + source.id + ":";
     const allowed = new Set([
       ...[...options, ...p.classOptions].map((o) => o.key),
-      ...p.exchanges.map((e) => e.key),
+      ...p.exchanges
+        .filter(
+          (e) =>
+            picks[e.key] === e.kind ||
+            (e.upgrades && picks[e.key] === "Upgrades"),
+        )
+        .map((e) => e.key),
     ]);
     const valid = Object.fromEntries(
       Object.entries(picks).filter(([key]) => allowed.has(key)),
@@ -374,12 +475,6 @@ export function pathGrants(
         contentId: fixed,
         name: displayName(fixed),
       });
-    const grant = (id: string) =>
-      abilities.push({
-        id: prefix + id,
-        sourceId: source.id,
-        contentId: id as OfficialAbilityId,
-      });
     for (const f of features) {
       if (
         f.style &&
@@ -394,30 +489,8 @@ export function pathGrants(
           contentId: f.style,
           name: displayName(f.style),
         });
-      if (!f.choices) grant(f.id);
-      for (const id of [
-        f.techniqueGrant,
-        f.ritualGrant,
-        ...(f.spellGrants ?? []).map((g) => g.contentId),
-        ...(f.classGrants ?? []),
-      ]) {
-        if (!id) continue;
-        if (
-          (f.ifTechniqueKnown || f.ifSpellKnown) &&
-          retained.some((a) => "contentId" in a && a.contentId === id)
-        )
-          continue;
-        if (primary.includes(id)) continue;
-        grant(id);
-      }
     }
-    for (const option of p.classOptions)
-      if (option.values.includes(valid[option.key])) grant(valid[option.key]);
-    for (const f of p.inherited) {
-      if (!primary.includes(f.id) && f.id.startsWith("subclass.")) grant(f.id);
-      for (const g of f.spellGrants ?? [])
-        if (!primary.includes(g.contentId)) grant(g.contentId);
-    }
+    abilities.push(...pathAbilities(p, primary, retained));
   }
   for (const old of previous) {
     const current = sources.find((s) => s.id === old.id);
@@ -427,7 +500,9 @@ export function pathGrants(
         lost.push((old.name ?? "Archetype") + " · " + displayName(value));
   }
   const removed = existing.filter(
-    (a) => !retained.includes(a) && !abilities.some((b) => b.id === a.id),
+    (a) =>
+      !retained.some((b) => b.id === a.id) &&
+      !abilities.some((b) => b.id === a.id),
   );
   const expended = draft.state.expended.filter((id) => {
     const a = removed.find((a) => a.id === id);

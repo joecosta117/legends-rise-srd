@@ -3,7 +3,7 @@ import type { HeroDraft, NoteSection } from "../../character/drafts";
 import { paths, kindOf } from "../../character/archetypes";
 import { magicPlan } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
-import { remainingSlots } from "../../character/talents";
+import { remainingSlots, talentAlternatives } from "../../character/talents";
 import { checkAncestry } from "../../character/references";
 import { useExperiences } from "./useExperiences";
 
@@ -120,7 +120,10 @@ export function sectionProgress(
     for (const slot of summary.details.performanceSlots)
       if (!slot.selected && required(slot.key))
         classChoices.push("Bardic performance");
-    for (const p of summary.details.pathfinders)
+    for (const p of [
+      ...summary.details.pathfinders,
+      ...summary.details.damageChoices,
+    ])
       if (!p.value && required(p.key)) classChoices.push(p.name);
   }
   for (const id of ["heroic", "legendary"] as const) {
@@ -150,19 +153,39 @@ export function sectionProgress(
     )
       pending[id] = unspent
         .filter((s) => s.kind === kind)
-        .map((s) => s.label + " · Tier " + s.tier);
+        .map((s) =>
+          [
+            s.label,
+            "Tier " + s.tier,
+            s.alternatives && "Also usable in " + talentAlternatives(s),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        );
   }
   const styles = training.outstanding.filter(
     (s) => required(s.id) && required(s.sourceId),
   );
   if (styles.length || training.styles.length || training.techniques.length)
     pending.styles = styles.map((s) => s.kind + " · " + s.label);
+  const isRequired = (s: (typeof magic.outstanding)[number]) =>
+    required(s.id) && (!s.id.startsWith("zero:") || required(s.id.slice(5)));
   const spells = magic.outstanding.filter(
-    (s) =>
-      required(s.id) &&
-      (!s.id.startsWith("zero:") || required(s.id.slice(5))) &&
-      s.eligible?.length !== 0,
+    (s) => isRequired(s) && !magic.waiting.has(s),
   );
+  const optionalMagic = magic.outstanding.filter(
+    (s) => !isRequired(s) && !magic.waiting.has(s),
+  );
+  const waitingMagic = [...magic.waiting].map(([slot, prerequisite]) => ({
+    slot,
+    prerequisite,
+    optional: !isRequired(slot),
+  }));
+  const prerequisites = [
+    ...new Set(
+      waitingMagic.filter((s) => !s.optional).map((s) => s.prerequisite),
+    ),
+  ];
   if (
     spells.length ||
     magic.faithRemaining ||
@@ -181,7 +204,18 @@ export function sectionProgress(
           s.label,
       ),
     ];
-  return { pending, shared, training, magic, active, details };
+  return {
+    pending,
+    shared,
+    training,
+    magic,
+    active,
+    details,
+    prerequisites,
+    waitingMagic,
+    optionalMagic,
+    requiredMagic: spells,
+  };
 }
 
 export function useProgress(draft: HeroDraft) {

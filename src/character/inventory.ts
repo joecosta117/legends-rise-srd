@@ -341,13 +341,31 @@ export function relicResources(
   return resources;
 }
 
+export function grantSpeed(
+  statistics: CharacterConfig["statistics"],
+  type: string,
+  speed: number | "land",
+) {
+  const value =
+    speed === "land"
+      ? (statistics.movement.find((m) => m.type === "Land")?.speed ?? 1)
+      : speed;
+  const old = statistics.movement.find((m) => m.type === type);
+  if (!old)
+    statistics.movement = [...statistics.movement, { type, speed: value }];
+  else if (old.speed < value)
+    statistics.movement = statistics.movement.map((m) =>
+      m === old ? { type, speed: value } : m,
+    );
+}
+
 export function applyRelics(
   hero: CharacterConfig,
   active: Active[],
   overrides: HeroDraft["overrides"],
   resolvedResources?: CharacterConfig["resources"],
 ): CharacterConfig {
-  const bonuses = active.flatMap(({ relic }) =>
+  const bonuses = distinctRelics(active).flatMap(({ relic }) =>
     relic.benefit ? [relic.benefit] : [],
   );
   const proficiency = proficiencyBonusFromRelics(active);
@@ -363,7 +381,7 @@ export function applyRelics(
   statistics.movement = statistics.movement.map((m) =>
     m.type === "Land" ? { ...m, speed: m.speed + speed } : m,
   );
-  const land = statistics.movement.find((m) => m.type === "Land")?.speed ?? 1;
+
   for (const { item, relic } of active) {
     const benefit = relic.benefit;
     if (!benefit) continue;
@@ -376,11 +394,7 @@ export function applyRelics(
       benefit.resistance === "attuned" ? item.attunement : benefit.resistance;
     if (resistance && !statistics.resistances.includes(resistance))
       statistics.resistances = [...statistics.resistances, resistance];
-    if (
-      benefit.movement &&
-      !statistics.movement.some((m) => m.type === benefit.movement)
-    )
-      statistics.movement.push({ type: benefit.movement, speed: land });
+    if (benefit.movement) grantSpeed(statistics, benefit.movement, "land");
   }
   return {
     ...hero,

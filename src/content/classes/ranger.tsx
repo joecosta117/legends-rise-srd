@@ -207,6 +207,17 @@ export const ranger = {
         "swamp",
       ],
       name: "Favored Environment",
+      choiceBenefits: {
+        arctic: { resistance: "Cold" },
+        coastal: { movement: { type: "Swim", speed: 1 } },
+        desert: { resistance: "Fire" },
+        forest: {
+          movementNote: "Ignore movement penalties from difficult zones",
+        },
+        mountain: { movement: { type: "Climb", speed: 1 } },
+        subterranean: { nightOrBlindVision: true },
+        swamp: { resistance: "Toxic" },
+      },
       body: (
         <>
           <p>

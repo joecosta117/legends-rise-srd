@@ -113,6 +113,7 @@ function stats(value: unknown) {
       value.weaponTraining,
       value.armorTraining,
     ].every(strings) &&
+    (value.movementNotes === undefined || strings(value.movementNotes)) &&
     Array.isArray(value.movement) &&
     value.movement.every(
       (row) =>
@@ -174,6 +175,14 @@ export function validSheet(
       ? [a.talentSlot]
       : [],
   );
+  // Magic and training can spend the same class opportunity as a talent.
+  for (const entry of [...sources, ...abilities])
+    for (const key of [entry.magicSlot, entry.trainingSlot])
+      if (
+        typeof key === "string" &&
+        /^(?:Class:\d+|archetype\..+:Class:\d+)$/.test(key)
+      )
+        spent.push(key);
   if (new Set(spent).size !== spent.length) return false;
   const items = [...equipment.weapons, ...equipment.armor, ...equipment.items];
   const itemIds = new Set(items.map((item) => item.id));

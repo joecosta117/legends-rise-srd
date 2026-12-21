@@ -3,7 +3,13 @@ import CustomFeatures from "../../components/Inventory/CustomFeatures";
 import { resolveHero, type ProjectStats } from "../../character/resolve";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
-import { Link, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useSearchParams,
+} from "react-router-dom";
+import ConfirmationDialog from "../../components/ConfirmationDialog";
 import {
   acquiredExperiences,
   fromCharacter,
@@ -23,6 +29,7 @@ import {
   lazy,
   Suspense,
   use,
+  useRef,
   useState,
   type Dispatch,
   type SetStateAction,
@@ -118,6 +125,7 @@ function HeroStatistics({ hero }: { hero: CharacterConfig["statistics"] }) {
             {type} {speed}
           </div>
         ))}
+        {hero.movementNotes?.map((note) => <div key={note}>{note}</div>)}
       </section>
       {(["resistances", "weaknesses"] as const).map((key) => (
         <section key={key} className={key}>
@@ -342,6 +350,37 @@ export default function CharacterSheet({
   return <PlaySheet key={id} id={id} character={character} />;
 }
 
+function SaveRecovery({
+  draft,
+  retry,
+}: {
+  draft: HeroDraft;
+  retry: () => void;
+}) {
+  useBeforeUnload((event) => {
+    event.preventDefault();
+    event.returnValue = true;
+  });
+  return (
+    <div className="sheetActions">
+      <span role="alert">
+        Couldn’t save this hero. Your edits are only in this tab. Check browser
+        storage and retry. If another tab changed this hero, export your edits
+        before reloading.
+      </span>
+      <button className="button button--primary" onClick={retry}>
+        Retry Save
+      </button>
+      <button
+        className="button button--secondary"
+        onClick={() => download(draft)}
+      >
+        Export JSON
+      </button>
+    </div>
+  );
+}
+
 function PlaySheet({ id, character }: { id: string; character: Character }) {
   const [library] = useState(readDrafts);
   const [saved, setSaved] = useState(() =>
@@ -353,6 +392,10 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
       (id === character.config.id ? fromCharacter(character) : undefined),
   );
   const storage = useHeroSave();
+  // Register before the first edit. Back can arrive before React commits
+  // the feedback from a failed write or a successful retry.
+  const unsaved = useRef(false);
+  const blocker = useBlocker(() => unsaved.current);
   // Keep the config and its cached lookups stable across counter and text edits.
   const [ready, setReady] = useState(() => draft && prepare(draft));
   if (!draft || !ready)
@@ -374,6 +417,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
     )
       setReady(prepare(next));
     const result = storage.persist(next, saved, manual);
+    unsaved.current = !result;
     setDraft(result ?? next);
     if (result) setSaved(result);
   };
@@ -385,7 +429,19 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   };
   return (
     <main className="sheet">
-      {storage.error && <p role="alert">{storage.error}</p>}
+      {blocker.state === "blocked" && (
+        <ConfirmationDialog
+          title="Discard Unsaved Changes?"
+          onCancel={blocker.reset}
+          onConfirm={blocker.proceed}
+        >
+          Leaving this sheet will discard your unsaved changes. Cancel to retry
+          saving or export a JSON backup.
+        </ConfirmationDialog>
+      )}
+      {storage.error && (
+        <SaveRecovery draft={draft} retry={() => save(draft, true)} />
+      )}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>
         <SheetBody
           ready={ready}
@@ -394,28 +450,30 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
           setState={setState}
         />
       </Suspense>
-      <div className="sheetActions">
-        {saved === draft ? (
-          <Link
-            className="button button--secondary"
-            to={"/hero-editor?hero=" + encodeURIComponent(id)}
+      {!storage.error && (
+        <div className="sheetActions">
+          {saved === draft ? (
+            <Link
+              className="button button--secondary"
+              to={"/hero-editor?hero=" + encodeURIComponent(id)}
+            >
+              Edit Hero
+            </Link>
+          ) : (
+            <span>Sample hero · Edits save a local copy.</span>
+          )}
+          <HeroSave
+            feedback={storage.feedback}
+            onSave={() => save(draft, true)}
+          />
+          <button
+            className="button button--tertiary"
+            onClick={() => download(draft)}
           >
-            Edit Hero
-          </Link>
-        ) : (
-          !storage.error && <span>Sample hero · Edits save a local copy.</span>
-        )}
-        <HeroSave
-          feedback={storage.feedback}
-          onSave={() => save(draft, true)}
-        />
-        <button
-          className="button button--tertiary"
-          onClick={() => download(draft)}
-        >
-          Export JSON
-        </button>
-      </div>
+            Export JSON
+          </button>
+        </div>
+      )}
     </main>
   );
 }

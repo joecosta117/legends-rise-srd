@@ -21,6 +21,13 @@ export interface ClassMagic {
   spellOrTraditionLevels: readonly number[];
 }
 
+export type ChoiceBenefit = {
+  resistance?: string;
+  movement?: { type: "Climb" | "Swim" | "Fly"; speed: 1 | "land" };
+  movementNote?: string;
+  nightOrBlindVision?: true;
+};
+
 export type ClassFeature = (CardFeature | TextFeature) & {
   level: 1 | 3;
   benefit?: Partial<Omit<ClassStats, "themes" | "linkTheme">> & {
@@ -43,6 +50,7 @@ export type ClassFeature = (CardFeature | TextFeature) & {
     picks: Readonly<Record<1 | 5 | 8, number>>;
     types: readonly string[];
   };
+  choiceBenefits?: Readonly<Record<string, ChoiceBenefit>>;
   environments?: readonly string[];
   learnPerformances?: number;
   extraTalentTier?: 1;
@@ -82,7 +90,10 @@ export type ClassTalent = (CardFeature | TextFeature) & {
     alignmentByProficiency?: true;
   };
   elementBenefits?: Readonly<
-    Record<string, { hpPerProficiency: number; guardUnarmored: number }>
+    Record<
+      string,
+      ChoiceBenefit & { hpPerProficiency?: number; guardUnarmored?: number }
+    >
   >;
   learnUpgrades?: number;
   originMagic?: true;

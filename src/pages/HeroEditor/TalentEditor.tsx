@@ -11,7 +11,7 @@ import { displayName } from "../../content/classStats";
 import type { Theme } from "../../content/themes/types";
 import type { LearnedAbility } from "../../character/model";
 import { use, useRef, useState } from "react";
-import { Check, LockKeyhole } from "lucide-react";
+import { ArrowRight, Check, LockKeyhole } from "lucide-react";
 import { classIds, loadClass } from "../../character/abilities";
 import {
   applyClass,
@@ -34,11 +34,11 @@ import Dropdown from "../../components/Dropdown";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
+import { paths } from "../../character/archetypes";
+import { sections } from "./sections";
 import TierGroups from "./TierGroups";
+import { views as tabs, useLearningCards, type View } from "./learningViews";
 import "./talents.scss";
-
-const views = ["Eligible", "All", "Acquired"] as const;
-type View = (typeof views)[number];
 
 type Option = {
   t: ClassTalent;
@@ -195,14 +195,65 @@ function ThemeList({ groups }: { groups: ReturnType<typeof themeGroups> }) {
 
 type Props = {
   themeMode?: boolean;
+  navigate: (index: number) => void;
   draft: HeroDraft;
   change: (result: ReturnType<typeof applyClass>) => void;
 };
+function TalentAlternatives({
+  draft,
+  remaining,
+  navigate,
+}: Pick<Props, "draft" | "navigate"> & { remaining: TalentSlot[] }) {
+  const active = paths(draft.sources, draft.level);
+  return (["Magic", "Training"] as const).map((kind) => {
+    const slots = remaining.filter((s) => s.alternatives?.includes(kind));
+    if (!slots.length) return null;
+    const sources = active.map(({ owner, exchanges }) => {
+      const labels = slots
+        .filter((s) => exchanges.some((e) => e.kind === kind && e.key === s.id))
+        .map((s) => s.label);
+      return labels.length ? (
+        <div key={owner.id}>
+          <b>
+            {owner.title} · {labels.join(", ")}
+          </b>
+        </div>
+      ) : null;
+    });
+    const magic = kind === "Magic";
+    const target = sections.findIndex(
+      (s) => s.id === (magic ? "magic" : "styles"),
+    );
+    return (
+      <div key={kind} className="talent-alternative">
+        {sources}
+        <div>
+          Instead of a class talent, you can learn{" "}
+          {magic
+            ? "a magic tradition or battle spell"
+            : "a fighting style or technique"}
+          .
+        </div>
+        <button
+          type="button"
+          className="button button--secondary"
+          onClick={() => navigate(target)}
+        >
+          {magic ? "Learn Magic" : "Learn Fighting Styles or Techniques"}
+          <ArrowRight aria-hidden size={16} />
+        </button>
+      </div>
+    );
+  });
+}
+
 export default function TalentEditor({
   draft,
   change,
   themeMode = false,
+  navigate,
 }: Props) {
+  const cardState = useLearningCards();
   const [query, setQuery] = useState("");
   const [tier, setTier] = useState("All");
   const summary = useRef<HTMLDivElement>(null);
@@ -264,7 +315,9 @@ export default function TalentEditor({
   );
   const remaining = remainingSlots(slots, learned);
   const spent = slots.length - remaining.length;
-  const extra = acquired.length - spent;
+  const exchanged = slots.filter((s) => s.spentOn);
+  const alternatives = remaining.some((s) => s.alternatives?.length);
+  const extra = acquired.length - (spent - exchanged.length);
   const compact = themeMode && !remaining.length && !acquired.length && !view;
   const active = compact
     ? "Acquired"
@@ -314,7 +367,8 @@ export default function TalentEditor({
     if (remove) result.lost.unshift("GM-approved theme · " + theme.name);
     change(result);
   };
-  const edit = (action: TalentEdit) =>
+  const edit = (action: TalentEdit) => {
+    if (!compact) setView(active);
     change(
       applyClass(
         draft,
@@ -328,6 +382,7 @@ export default function TalentEditor({
         relics,
       ),
     );
+  };
   const resetFilters = () => {
     setQuery("");
     setTier("All");
@@ -338,16 +393,8 @@ export default function TalentEditor({
   );
   function learn(t: ClassTalent, value?: string) {
     edit({ learn: t.id, choice: value });
-    if (
-      active === "Eligible" &&
-      (remaining.length === 1 ||
-        ("otherThemeBelowTier" in t && t.otherThemeBelowTier))
-    ) {
-      setView(undefined);
-      resetFilters();
-    }
     if (active === "Eligible" && (!t.repeatable || remaining.length === 1)) {
-      summary.current?.focus();
+      summary.current?.focus({ preventScroll: true });
     }
   }
   return (
@@ -364,7 +411,13 @@ export default function TalentEditor({
             <div className="progress">
               <strong>
                 {spent} of {slots.length}{" "}
-                {slots.length === 1 ? "talent" : "talents"} acquired
+                {alternatives || exchanged.length
+                  ? slots.length === 1
+                    ? "class talent selection spent"
+                    : "class talent selections spent"
+                  : slots.length === 1
+                    ? "talent acquired"
+                    : "talents acquired"}
               </strong>
               {remaining.length ? (
                 <span>
@@ -377,6 +430,14 @@ export default function TalentEditor({
                 </span>
               )}
             </div>
+            {exchanged.map((s) => (
+              <div key={s.id}>
+                {s.label} · Spent on{" "}
+                {s.spentOn === "Training"
+                  ? "Fighting Styles and Techniques"
+                  : "Magic"}
+              </div>
+            ))}
             {remaining.map((s) => (
               <div key={s.id}>
                 {s.label} · Tier {s.tier}
@@ -384,6 +445,13 @@ export default function TalentEditor({
                 {s.kind === "Shared" ? " · Class or theme" : ""}
               </div>
             ))}
+            {alternatives && (
+              <TalentAlternatives
+                draft={draft}
+                remaining={remaining}
+                navigate={navigate}
+              />
+            )}
           </>
         ) : (
           <>
@@ -425,7 +493,7 @@ export default function TalentEditor({
         </button>
       ) : (
         <div className="talent-views" role="group" aria-label="Show Talents">
-          {views.map((label) => (
+          {tabs.map((label) => (
             <button
               key={label}
               className="button button--secondary"
@@ -533,6 +601,7 @@ export default function TalentEditor({
               return (
                 <PowerAccordion
                   key={t.id}
+                  {...cardState(t.id)}
                   lazy
                   variant="talent"
                   title={name}
@@ -614,9 +683,7 @@ export default function TalentEditor({
         adjust={themeMode ? adjust : undefined}
         grant={(t, value) => {
           edit({ learn: t.id, exception: true, choice: value });
-          setView("Acquired");
-          resetFilters();
-          summary.current?.focus();
+          if (compact) setView("Acquired");
         }}
       />
     </div>

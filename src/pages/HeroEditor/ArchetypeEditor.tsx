@@ -297,6 +297,15 @@ export default function ArchetypeEditor({
                     roots.some(
                       (s) => s !== source && s.archetype.picks[e.key],
                     ) ||
+                    [
+                      ...draft.sources,
+                      ...(draft.sheet?.abilities ?? [
+                        ...(draft.spells ?? []),
+                        ...(draft.techniques ?? []),
+                      ]),
+                    ].some(
+                      (a) => a.magicSlot === e.key || a.trainingSlot === e.key,
+                    ) ||
                     draft.sheet?.abilities.some((a) => a.talentSlot === e.key);
                   if (used) return null;
                   return (
@@ -317,10 +326,12 @@ export default function ArchetypeEditor({
                       >
                         {picks[e.key]
                           ? "Restore Level " + e.level + " Class Talent"
-                          : "Use Level " +
+                          : "Reserve Level " +
                             e.level +
                             " Class Talent for " +
-                            e.kind}
+                            (e.kind === "Training"
+                              ? "Fighting Styles and Techniques"
+                              : e.kind)}
                       </button>
                     </Fragment>
                   );

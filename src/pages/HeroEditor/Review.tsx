@@ -47,6 +47,7 @@ export default function Review({
   } = use(resolveHero(draft));
   const {
     pending,
+    prerequisites,
     shared,
     training,
     magic,
@@ -162,6 +163,7 @@ export default function Review({
             ),
         ),
       ...classSelections,
+      ...(details?.damageChoices ?? []).map((p) => compact([p.name, p.value])),
       ...(details?.upgrades.acquired ?? [])
         .filter((a) => a.entry.upgradeSlot)
         .map((a) => a.upgrade.name),
@@ -211,6 +213,12 @@ export default function Review({
       <div className="review-summary">
         <h3>{draft.name.trim() || "Unnamed Hero"}</h3>
         {identity && <div>{identity}</div>}
+        {missing.length > 0 && (
+          <p>
+            Totals include available benefits and adjustments. Check unavailable
+            references below.
+          </p>
+        )}
         <dl>
           {stats.map(
             ([label, value], i) =>
@@ -223,7 +231,7 @@ export default function Review({
           )}
         </dl>
       </div>
-      {choices.length || shared.length ? (
+      {choices.length || shared.length || prerequisites.length ? (
         <>
           <h3>Outstanding Selections</h3>
           <div className="review-choices">
@@ -269,6 +277,9 @@ export default function Review({
               </div>
             ))}
           </div>
+          {prerequisites.length > 0 && (
+            <p>Magic awaits selections in {prerequisites.join(" and ")}.</p>
+          )}
           <p>You can save and play while selections are still open.</p>
         </>
       ) : (

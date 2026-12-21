@@ -13,12 +13,11 @@ import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
 import Dropdown from "../../components/Dropdown";
+import { views as tabs, useLearningCards, initialView } from "./learningViews";
 import "./talents.scss";
 
 const catalog = loadStyles();
 type Style = Awaited<typeof catalog>[number];
-const views = ["Eligible", "All", "Acquired"] as const;
-type View = (typeof views)[number];
 type Option = { style: Style; technique?: Style["techniques"][number] };
 
 export default function TrainingEditor({
@@ -28,16 +27,11 @@ export default function TrainingEditor({
 }: {
   draft: HeroDraft;
   details?: ReturnType<typeof classDetails>;
-  change: (
-    result: ReturnType<typeof reconcileTraining>,
-    afterRemoval?: () => void,
-  ) => void;
+  change: (result: ReturnType<typeof reconcileTraining>) => void;
 }) {
   const styles = use(catalog);
   const plan = trainingPlan(draft, details);
-  const [browse, setBrowse] = useState(false);
-  const [styleView, setStyleView] = useState<View>();
-  const [techView, setTechView] = useState<View>();
+  const cardState = useLearningCards();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");
   const options = styles.flatMap((style) =>
@@ -50,7 +44,21 @@ export default function TrainingEditor({
       ? plan.techniques.find((t) => t.contentId === technique.id)
       : known(style);
   const empty =
-    !plan.styles.length && !plan.techniques.length && !plan.remaining.length;
+    !plan.styles.length &&
+    !plan.techniques.length &&
+    !plan.remaining.length &&
+    !plan.alternatives.length;
+  const [browse, setBrowse] = useState(!empty);
+  const styleOptions: Option[] = styles.map((style) => ({ style }));
+  const eligible = ({ style, technique }: Option) =>
+    plan.offer(style.id, !!technique);
+  const available = (o: Option) => !acquired(o) && !!eligible(o);
+  const [styleView, setStyleView] = useState(() =>
+    initialView(styleOptions, available, acquired, empty),
+  );
+  const [techView, setTechView] = useState(() =>
+    initialView(options, available, acquired, empty),
+  );
   const clear = () => {
     setFilter("");
     setQuery("");
@@ -61,28 +69,11 @@ export default function TrainingEditor({
   ) {
     const updated = learnTraining(draft, plan, style, technique?.id, mode);
     change({ updated, lost: [] });
-    clear();
-    if (!technique) {
-      setStyleView("Acquired");
-      setTechView("Eligible");
-      setFilter(style.id);
-    } else setTechView(undefined);
   }
   function collection(tech: boolean) {
-    const all: Option[] = tech ? options : styles.map((style) => ({ style }));
+    const all = tech ? options : styleOptions;
     const count = tech ? plan.techniques.length : plan.styles.length;
-    const eligible = ({ style }: Option) => plan.offer(style.id, tech);
-    const available = all.some((o) => !acquired(o) && eligible(o));
-    const selectedView = tech ? techView : styleView;
-    const view =
-      selectedView ??
-      (available
-        ? "Eligible"
-        : count
-          ? "Acquired"
-          : browse
-            ? "All"
-            : "Eligible");
+    const view = tech ? techView : styleView;
     const setView = tech ? setTechView : setStyleView;
     const results = all.filter(
       (o) =>
@@ -99,15 +90,12 @@ export default function TrainingEditor({
       <section>
         <h3>{title}</h3>
         <div className="talent-views" role="group" aria-label={"Show " + title}>
-          {views.map((v) => (
+          {tabs.map((v) => (
             <button
               key={v}
               className="button button--secondary"
               aria-pressed={v === view}
-              onClick={() => {
-                setView(v);
-                if (tech) clear();
-              }}
+              onClick={() => setView(v)}
             >
               {v}
               {v === "Acquired" ? " (" + count + ")" : ""}
@@ -173,6 +161,7 @@ export default function TrainingEditor({
           return (
             <PowerAccordion
               key={technique?.id ?? style.id}
+              {...cardState(technique?.id ?? style.id)}
               variant="talent"
               lazy
               title={name}
@@ -202,14 +191,7 @@ export default function TrainingEditor({
                           className="button button--tertiary"
                           aria-label={"Remove " + name}
                           onClick={() =>
-                            change(
-                              reconcileTraining(draft, details, entry.id),
-                              () => {
-                                clear();
-                                setStyleView(undefined);
-                                setTechView(undefined);
-                              },
-                            )
+                            change(reconcileTraining(draft, details, entry.id))
                           }
                         >
                           Remove
@@ -225,10 +207,16 @@ export default function TrainingEditor({
                       </span>
                       <button
                         className="button button--secondary"
-                        aria-label={"Learn " + name}
+                        aria-label={
+                          plan.alternatives.includes(slot)
+                            ? "Spend Class Talent to Learn " + name
+                            : "Learn " + name
+                        }
                         onClick={() => learn(o)}
                       >
-                        Learn
+                        {plan.alternatives.includes(slot)
+                          ? "Spend Class Talent"
+                          : "Learn"}
                       </button>
                     </div>
                   ) : (
@@ -270,6 +258,12 @@ export default function TrainingEditor({
               : s.kind === "Fighting style"
                 ? s.label
                 : s.label + " · " + s.kind}
+          </div>
+        ))}
+        {plan.alternatives.map((s) => (
+          <div key={s.id}>
+            {s.label} · Spend here on a fighting style or technique instead of a
+            class talent.
           </div>
         ))}
         {plan.styles.length > 0 && (

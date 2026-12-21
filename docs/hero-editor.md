@@ -209,6 +209,14 @@ Upgrader changes active capacity only.
   level 5 and four at level 8. Each acquired Diverse Pathfinder instance
   lets the player add two types or one environment. Preserve over-limit picks
   for review when the allowance drops. The Class section reads the copies learned in Class Talents.
+- Favored Environment and Elemental Attunement apply the permitted picks in
+  selection order. Dual Attunement allows two realms. Subterranean adds Blind
+  Vision within 1 zone to existing Night Vision or True Sight. Movement
+  granted at land speed follows equipment changes, including a single +1
+  from Boots of Speed regardless of the number of active copies.
+- Sanctified Energy stores the deity damage type under `talent:<ability ID>`
+  for both Invoker grants and learned talents. The choice grants resistance.
+  Decide whether to convert qualifying damage during play.
 - Elemental Alignment stores one persistent choice using the published
   elemental tradition IDs. The subclass automatically grants the matching
   starting tradition. The initial battle spell comes from that tradition.
@@ -258,10 +266,17 @@ to compare the published features, including those at levels 7 and 10.
 After selection, use the links under **Learning and Grants**. Learn spells
 and traditions in Magic, styles and techniques in Fighting Styles and
 Techniques, and talents in the appropriate talent section. Class and Subclass
-handles extra Bard performances and Magesmith upgrades. Use the archetype
-section to record its personal choices or spend an available class talent
-on an alternative granted by the archetype. Applying upgrades and resolving
-conditional effects during play remain manual.
+handles extra Bard performances and Magesmith upgrades. Record personal choices and
+optional class talent reservations in the archetype section. Applying
+upgrades and resolving conditional effects during play remain manual.
+
+When a feature allows it, use **Spend Class Talent** directly in Magic or
+Fighting Styles and Techniques. The editor uses an eligible dedicated
+selection first. Class Talents and Review count each unspent talent once,
+even when both sections offer alternatives. Only talents gained at or after
+the permission's printed level qualify. Saint can use the level 9 talent,
+including during direct creation, but cannot use an unspent level 6 talent.
+See the [archetype learning audit](phase-3-archetype-learning.md).
 
 **Change Archetype** reopens the catalog. Replacement, removal and level
 reduction preview losses before confirmation. **GM-Approved Exceptions**
@@ -324,6 +339,13 @@ creates a single class per character.
   selections survive source edits. Confirm losses before saving the change.
 
 ## Choosing class talents
+
+When a remaining class talent can pay for another kind of learning, the
+summary lists the granting archetype and the eligible selections. **Learn
+Magic** and **Learn Fighting Styles or Techniques** open the corresponding
+section without spending a selection. Use **Spend Class Talent** on an
+option there. The summary counts selections spent, including those used
+outside Class Talents.
 
 Class Talents summarizes remaining selections and their sources. **Eligible**
 shows talents the hero can learn now. **All** includes locked talents with
@@ -405,7 +427,10 @@ Battle Spells and Rituals has Eligible, All and Acquired views. A hero with no
 magic can use **Browse Magic**. Search spells by name and filter by tier or
 tradition. Battle spells and both talent lists use the same expanded tier
 headings for matching cards. Mana costs appear beside spell tiers. The sidebar
-counts each flexible choice once. Earlier Magic notes remain visible as text.
+counts each flexible choice once. Magic, navigation and Review use the same
+required choices. Unmet prerequisites appear separately while optional GM
+and downtime follow-ups stay available in Magic. Earlier Magic notes remain
+visible as text.
 
 - Learning a tradition opens one tier 0 choice. A second grant of the same
   tradition offers another unlearned tier 0 spell if one exists. When all
@@ -413,11 +438,21 @@ counts each flexible choice once. Earlier Magic notes remain visible as text.
   An independent spell from that feature remains available. For example,
   an Arcanist with Fire Burst and Flame Bolt can still learn one Fire spell
   through Pyromancer.
+- When a feature requires a tradition and every eligible tradition is
+  already known, use **Choose** on a known tradition. Cleric Multiclass
+  and Saint still grant their separate spell from the chosen tradition.
+  Divine Magic only offers traditions with a tier 0 spell left. Once
+  all four are known, there is nothing to select. Each source can be
+  removed separately. Flexible purchases still require a new tradition.
 - Starting spells are separate choices for each starting tradition.
   Arcanists must pick tier 1 for these. Later choices keep the tier of the
   granting level. A spell or tradition choice pays for either path. Picking
   a tradition leaves its included tier 0 choice open. An individual grant
   such as Quick Heal leaves the Life tradition locked unless learned separately.
+- Druid Magic progression and Expanded Druid Magic allow spells from Nature
+  and other known traditions on the Druid list. Nature is already granted
+  and cannot be purchased again. Spell access still respects explicit
+  exclusions, subclass lists and faith requirements.
 - Clerics record three associations agreed with the GM under **Faith Associations**.
   These restrict learning and do not spend the separate Holy or Unholy choice.
 - **Downtime Training** records successful Train activities. Spell Learner
@@ -641,6 +676,12 @@ warning. Use **Export JSON** before leaving or reloading, then check browser
 storage and retry. If another tab changed the record, load the newer copy
 after backing up your work.
 
+On the sheet, **Retry Save** uses the last successfully saved version to
+check for changes in another tab. Back and in-app links ask before
+discarding failed edits. Cancel to stay on the sheet, then retry or export.
+The browser may also warn before a reload or tab close. Unsaved edits
+exist only in the open tab until a write succeeds or you export them.
+
 **Export JSON** downloads the current draft even if saving failed.
 **Import JSON** reads a version 1 draft and saves a copy under a fresh
 hero ID, preserving local source IDs. Backups include personal notes, so
@@ -682,11 +723,40 @@ the version. Run `npm run check:content` for the draft and content regressions.
   the sheet still offers free-form Gear and Notes. Retry after restoring
   access to the published content. Source group labels and owner IDs are
   retained without checking eligibility or verifying every owner.
+- Review includes available resource bonuses and manual adjustments even
+  when a power is unavailable. Rebuilding class and archetype grants keeps
+  unrecognized generated powers and their spent uses. An unavailable spell
+  keeps its original selection while the source and opportunity remain.
 - Early Phase 10A planning drafts without sheet or state receive empty
   gameplay state. Later schema changes should use a new version and an
   explicit migration.
 
+## Phase 5 review — Learning and browsing
+
+Within each learning section, learning and removal keep the current tabs,
+filters, search text and expanded cards. A card that no longer matches the
+current list disappears. Its open state returns if it appears again in the
+same section. Leaving the section starts a fresh browsing session. These
+preferences are local to the editor and are omitted from hero saves.
+
+| Acceptance case | Expected result |
+| --- | --- |
+| Level 6 Shadow Rogue with Chronomancer | Only the level 6 class talent offers Magic. Learning and removing Haste keeps Time expanded under Acquired, retains the spell filters and keeps the card in view under All. |
+| Same Rogue in Class Talents and Theme Talents | Learning and removing Low Blow and Mighty Deed preserves search, tier and expanded cards. Spending the level 6 class talent hides Learn Magic. |
+| Level 6 Arcanist with Archer | The summary offers martial learning. Learning and removing Assisting Shot or Bastion leaves the other list and its filters intact. |
+| Level 9 Arcanist with Archer and Saint | Both actions appear. Opening either leaves the saved hero unchanged. Spending the level 9 talent on Nature leaves only the level 6 martial choice. Spending it on Bastion hides both actions. |
+
+Run [the learning browser checks](../scripts/check-learning-context.mjs)
+with `node scripts/check-learning-context.mjs` after building. The Chrome,
+Playwright and build directory settings match the recovery checks below.
+
 ## Review checkpoint
+
+After a production build, run `node scripts/check-sheet-recovery.mjs` with
+Chrome and Playwright available. Set `PLAYWRIGHT_MODULE` to the absolute path
+of Playwright’s `index.mjs` if it is installed separately. The optional first
+argument selects a build directory other than `dist`. This browser check
+uses isolated contexts and simulated storage failures.
 
 Run `npm run check:content` to include the permanent
 [ancestry regressions](../scripts/check-ancestry-editor.mjs). These

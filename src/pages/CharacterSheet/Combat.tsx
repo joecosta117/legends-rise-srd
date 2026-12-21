@@ -189,6 +189,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
     const conditional = combat ? original.wielder : undefined;
     const upgrade = details?.upgrades.acquired.find((a) => a.entry.id === id);
     const definition = conditional ?? original;
+    const damage = details?.damageChoices.find((p) => p.id === id);
     const pick = picks.find((p) => id === "grant:" + p.feature.id);
     const enhancement = enhancements.find((f) => id === "grant:" + f.id);
     const parent =
@@ -230,8 +231,8 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
             : (info.detail ?? (conditional ? undefined : upgrade?.slot?.label)),
       id,
       sourceId,
-      selection: pick?.selected,
-      choiceStatus: pick?.status,
+      selection: damage?.value ?? pick?.selected,
+      choiceStatus: damage && !damage.value ? "Choice needed" : pick?.status,
       source: conditional
         ? original.name + " · While equipped"
         : (spellLabels?.join(" · ") ??

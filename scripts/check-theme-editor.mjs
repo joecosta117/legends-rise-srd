@@ -188,9 +188,13 @@ export async function checkThemeEditor(server, ancestries) {
   });
   await assert.rejects(learn(climber, primal, { choice: "Climb" }));
   const swimmer = await learn(climber, primal, { choice: "Swim" });
+  const { resolveHero } = await server.ssrLoadModule(
+    "/src/character/resolve.ts",
+  );
+  const { hero: resolved } = await resolveHero(swimmer);
   assert.ok(
     ["Climb", "Swim"].every((type) =>
-      sheetConfig(swimmer).statistics.movement.some((m) => m.type === type),
+      resolved.statistics.movement.some((m) => m.type === type),
     ),
   );
   const trainedBard = structuredClone(high);

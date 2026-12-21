@@ -23,6 +23,26 @@
         color: #dbc58d;
         font-size: 16px;
       }
+      .talent-alternative {
+        margin-top: 10px;
+        border-top: 1px solid #484848;
+        padding-top: 9px;
+        b {
+          color: #d8cbb2;
+          font-weight: 600;
+        }
+        .button {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          margin-top: 8px;
+          max-width: 100%;
+          white-space: normal;
+          svg {
+            flex: none;
+          }
+        }
+      }
       .progress {
         display: flex;
         align-items: center;

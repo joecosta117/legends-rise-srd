@@ -96,7 +96,10 @@ async function resolve(draft: HeroDraft) {
         );
     }
     for (const benefit of details?.elementBenefits ?? []) {
-      if (!body || body.base?.id === "item.armor.mystic-robes")
+      if (
+        benefit.guardUnarmored &&
+        (!body || body.base?.id === "item.armor.mystic-robes")
+      )
         rows.push({
           source: benefit.source,
           guard: benefit.guardUnarmored,
@@ -158,6 +161,7 @@ async function resolve(draft: HeroDraft) {
     automatic,
     ...defenseScores(draft, automatic),
     active,
+    choiceBenefits: details?.choiceBenefits ?? [],
     hpPerProficiency: details?.hpPerProficiency ?? 0,
   };
 }

@@ -4,7 +4,7 @@ import type { HeroDraft } from "./drafts";
 import type { FeatureSource, LearnedAbility } from "./model";
 import type { OfficialAbilityId } from "./abilities";
 import { displayName } from "../content/classStats";
-import { gmLabel, talentName } from "./talents";
+import { gmLabel, talentName, learningTalents, talentSlots } from "./talents";
 
 type Details = ReturnType<typeof classDetails>;
 type Slot = Opportunity & {
@@ -15,7 +15,7 @@ type Slot = Opportunity & {
   downtime?: boolean;
 };
 export function trainingPlan(
-  draft: Pick<HeroDraft, "sources" | "techniques"> & {
+  draft: Pick<HeroDraft, "sources" | "techniques" | "spells"> & {
     level?: number;
     sheet?: { abilities: LearnedAbility[] };
   },
@@ -179,15 +179,36 @@ export function trainingPlan(
     .filter((s) => s.downtime || !used.has(s.id))
     .sort((a, b) => priority(a) - priority(b));
   const outstanding = remaining.filter((s) => !s.downtime);
+  const shared: Slot[] = learningTalents(
+    talentSlots(
+      { ...draft, level: draft.level ?? 10 },
+      details?.features ?? [],
+    ),
+    "Training",
+    draft.sheet?.abilities ?? [],
+  ).map((s) => ({ ...s, kind: "Fighting style or technique" }));
+  slots.push(...shared);
+  const alternatives = shared.filter((s) => !used.has(s.id));
   function offer(styleId: string, technique: boolean) {
     if (technique && !styles.some((s) => s.contentId === styleId)) return;
-    return outstanding.find(
-      (s) =>
-        (technique ? s.kind !== "Fighting style" : s.kind !== "Technique") &&
-        (!s.eligible || s.eligible.includes(styleId)),
+    return (
+      outstanding.find(
+        (s) =>
+          (technique ? s.kind !== "Fighting style" : s.kind !== "Technique") &&
+          (!s.eligible || s.eligible.includes(styleId)),
+      ) ?? alternatives[0]
     );
   }
-  return { styles, techniques, slots, remaining, outstanding, labelFor, offer };
+  return {
+    styles,
+    techniques,
+    slots,
+    remaining,
+    outstanding,
+    alternatives,
+    labelFor,
+    offer,
+  };
 }
 function priority(slot: Slot) {
   return slot.eligible

@@ -2,7 +2,12 @@ import { defenses, defenseScores } from "./defenses";
 import { sheetConfig, tierForLevel, type HeroDraft } from "./drafts";
 import { applyBenefits, resourceTotals, adjustCounters } from "./ancestry";
 import { pathStatistics } from "./archetypes";
-import { applyRelics, inventory, effectiveProficiency } from "./inventory";
+import {
+  grantSpeed,
+  applyRelics,
+  inventory,
+  effectiveProficiency,
+} from "./inventory";
 import { checkAncestry, checkReferences } from "./references";
 
 async function resolve(draft: HeroDraft) {
@@ -52,12 +57,12 @@ async function resolve(draft: HeroDraft) {
   }
   const totals = project(draft.adjustments);
   const base = sheetConfig(draft, totals.scores);
+  // Missing references restrict play, but available bonuses and adjustments
+  // still contribute to the totals shown in Review.
   const equipped =
-    base && !missing.length
-      ? applyRelics(base, active, draft.overrides, totals.resources)
-      : base;
+    base && applyRelics(base, active, draft.overrides, totals.resources);
   const withAncestry =
-    equipped && d && !missing.length
+    equipped && d
       ? applyBenefits(equipped, d, draft.overrides, totals.resources)
       : equipped;
   const progression = {
@@ -65,6 +70,42 @@ async function resolve(draft: HeroDraft) {
     tier: base?.progression.tier ?? tierForLevel(draft.level),
     proficiencyBonus: totals.proficiencyBonus,
   };
+  // Resolve land-based grants after equipment, before paths that enhance
+  // an existing speed. Only the projected sheet receives these benefits.
+  if (withAncestry) {
+    const stats = withAncestry.statistics;
+    for (const a of withAncestry.abilities) {
+      if (!("contentId" in a) || a.contentId !== "theme.nature.primal-talents")
+        continue;
+      const type = a.talentChoice;
+      if (type === "Night Vision" && stats.vision === "Normal")
+        stats.vision = type;
+      if (type === "Climb" || type === "Swim") grantSpeed(stats, type, "land");
+    }
+    for (const b of defense.choiceBenefits) {
+      if (b.resistance && !stats.resistances.includes(b.resistance))
+        stats.resistances = [...stats.resistances, b.resistance];
+      if (b.movement)
+        grantSpeed(
+          stats,
+          b.movement.type,
+          b.movement.speed === "land"
+            ? "land"
+            : b.movement.speed + (stats.classSpeedBonus ?? 0),
+        );
+      if (b.movementNote && !stats.movementNotes?.includes(b.movementNote))
+        stats.movementNotes = [...(stats.movementNotes ?? []), b.movementNote];
+      if (b.nightOrBlindVision) {
+        const vision = stats.vision;
+        stats.vision =
+          vision === "Normal"
+            ? "Night Vision"
+            : vision === "Night Vision" || vision === "True Sight"
+              ? vision + " · Blind Vision (1 zone)"
+              : vision;
+      }
+    }
+  }
   const hero =
     withAncestry &&
     pathStatistics({ ...withAncestry, progression }, draft.overrides);

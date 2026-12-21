@@ -337,6 +337,26 @@ export default function ClassEditor({
               ))}
             </div>
           )}
+          {d.damageChoices.map(({ key, name, value, options }) => (
+            <div key={key} className="class-pick single-choice">
+              <Dropdown
+                type="deity-damage"
+                label={name + " · Deity Damage Type"}
+                startLabel="Choose One"
+                selected={value ?? "Choose One"}
+                items={options.map((label) => ({
+                  label,
+                  onClick: () => updatePick(key, [label]),
+                }))}
+              />
+              {!value && (
+                <span role="status" className="choice-status">
+                  <CircleDashed size={15} aria-hidden />
+                  Choice needed
+                </span>
+              )}
+            </div>
+          ))}
           {d.pathfinders.map(({ key, name, options, value }, index) => {
             const labels = {
               creatureTypes: "Monster Bestiary +" + options.creatureTypes,

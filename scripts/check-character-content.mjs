@@ -1,3 +1,5 @@
+import { checkArchetypeLearning } from "./check-archetype-learning.mjs";
+import { checkPermanentBenefits } from "./check-permanent-benefits.mjs";
 import { checkStatAdjustments } from "./check-stat-adjustments.mjs";
 import { checkMagesmith } from "./check-magesmith-editor.mjs";
 import { checkHeroReview } from "./check-hero-review.mjs";
@@ -48,7 +50,9 @@ try {
   await checkTrainingEditor(server, ancestries);
   await checkMagicEditor(server, ancestries);
   await checkArchetypeEditor(server);
+  await checkArchetypeLearning(server);
   await checkHeroReview(server, ancestries);
+  await checkPermanentBenefits(server);
   await checkMagesmith(server, ancestries);
   await checkStatAdjustments(server, ancestries);
   await published("ancestries", ancestries);

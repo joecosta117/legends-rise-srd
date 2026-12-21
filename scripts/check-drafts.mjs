@@ -250,6 +250,27 @@ export async function checkDrafts(server) {
     ]);
     assert.deepEqual(restored, unavailable);
     assert.deepEqual(await experienceGrants(restored.sheet.abilities), grants);
+    const { resolveHero } = await server.ssrLoadModule(
+      "/src/character/resolve.ts",
+    );
+    const key = "talent:grant:class.cleric.sanctified-energy";
+    const invoker = (
+      await changeClass(newDraft(), {
+        id: "class.cleric",
+        subclassId: "subclass.cleric.invoker",
+        picks: { [key]: ["Lightning"] },
+      })
+    ).updated;
+    const originalHero = saveDraft(invoker);
+    const duplicate = duplicateDraft(originalHero, readDrafts().drafts);
+    for (const id of [originalHero.id, duplicate.id]) {
+      const restoredHero = readDrafts().drafts.find((h) => h.id === id);
+      assert.deepEqual(restoredHero.classChoice.picks[key], ["Lightning"]);
+      assert.deepEqual(
+        (await resolveHero(restoredHero)).hero.statistics.resistances,
+        ["Lightning"],
+      );
+    }
     for (const change of [
       (hero) => (hero.state.miscellaneousGear = []),
       (hero) => (hero.state.hp = null),

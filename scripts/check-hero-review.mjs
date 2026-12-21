@@ -106,6 +106,52 @@ export async function checkHeroReview(server, ancestries) {
     );
   }
   const fighter = await start("warrior", "slayer");
+  // Simulate an older export with a retired class feature.
+  const rowan = round(fighter);
+  rowan.adjustments = { maxHP: 5 };
+  const retired = {
+    id: "grant:class.warrior.retired",
+    sourceId: "grant:class.warrior",
+    contentId: "class.warrior.retired",
+  };
+  rowan.sheet.abilities.push(retired);
+  const unspent = await changeClass(round(rowan), rowan.classChoice, 2);
+  assert.deepEqual(unspent.lost, []);
+  assert.ok(
+    round(unspent.updated).sheet.abilities.some((a) => a.id === retired.id),
+  );
+  rowan.state.expended = [retired.id];
+  rowan.state.hp = 7;
+  const advanced = await advance(round(rowan), 2);
+  const changedClass = round(
+    (await changeClass(advanced, smith.classChoice)).updated,
+  );
+  for (const hero of [advanced, changedClass, await advance(advanced, 1)]) {
+    assert.deepEqual(
+      hero.sheet.abilities.filter((a) => a.id === retired.id),
+      [retired],
+    );
+    assert.deepEqual(hero.state.expended, [retired.id]);
+    assert.equal(hero.state.hp, 7);
+    assert.deepEqual(hero.adjustments, rowan.adjustments);
+    assert.ok(hero.sources.some((s) => s.id === retired.sourceId));
+  }
+  for (const hero of [rowan, advanced]) {
+    const result = await resolveHero(hero);
+    assert.deepEqual(result.missing, [retired.contentId]);
+    assert.equal(result.hero.resources.maxHP, 21); // 14 base + 2 Dwarf + 5 manual
+    assert.deepEqual(
+      result.hero.resources,
+      result.project(hero.adjustments).resources,
+    );
+  }
+  const equipped = round(rowan);
+  equipped.sheet.equipment.items.push({
+    id: "belt",
+    contentId: "item.relicother.belt-of-vitality",
+    active: true,
+  });
+  assert.equal((await resolveHero(equipped)).hero.resources.maxHP, 23);
   const martial = await train(await train(fighter), 0);
   await complete(martial);
   assert.equal(
@@ -120,6 +166,24 @@ export async function checkHeroReview(server, ancestries) {
   assert.equal(fiveP.pending.heroic.length, 1);
   assert.equal(fiveP.pending.legendary, undefined);
   const archer = await add(five, await path("heroic", "Archer"));
+  const legacyArcher = round(archer);
+  const sourceId = selections(legacyArcher.sources)[0].id;
+  const contentId = "archetype.archer.retired";
+  const archived = {
+    sourceId,
+    contentId,
+    id: "path:" + sourceId + ":" + contentId,
+  };
+  legacyArcher.sheet.abilities.push(archived);
+  legacyArcher.state.expended = [archived.id];
+  for (const level of [8, 4]) {
+    const updated = await advance(legacyArcher, level);
+    assert.deepEqual(
+      updated.sheet.abilities.filter((a) => a.id === archived.id),
+      [archived],
+    );
+    assert.deepEqual(updated.state.expended, [archived.id]);
+  }
   const plan = (await progress(archer)).training;
   const technique = plan.techniques[0];
   archer.state.expended = [technique.id];
@@ -189,9 +253,65 @@ export async function checkHeroReview(server, ancestries) {
   const replacement = await changeClass(changed.updated, learned.classChoice);
   assert.match(replacement.lost.join(), /Chameleon/);
   const element = "subclass.summoner.elementals.elemental-alignment";
+  async function checkMagicCounts(hero, count, waiting, optional = 0) {
+    const p = await progress(hero);
+    assert.equal(p.pending.magic?.length ?? 0, count);
+    assert.equal(p.magic.remaining, count + optional);
+    assert.equal(p.requiredMagic.length + p.magic.faithRemaining, count);
+    assert.equal(p.optionalMagic.length, optional);
+    assert.deepEqual(new Set(p.prerequisites), new Set(waiting));
+    assert.equal(
+      new Set([
+        ...p.requiredMagic,
+        ...p.optionalMagic,
+        ...p.magic.waiting.keys(),
+      ]).size,
+      p.magic.outstanding.length,
+    );
+  }
+  const unaligned = await start("summoner", "elementals");
+  await checkMagicCounts(unaligned, 0, ["Class and Subclass"]);
+  await checkMagicCounts(await advance(unaligned, 6), 0, [
+    "Class and Subclass",
+  ]);
+  const origin = await advance(await start("furyspawn", "divine"), 2);
+  const fury = await loadClass("class.furyspawn");
+  const missingForm = applyClass(
+    origin,
+    origin.classChoice,
+    fury,
+    undefined,
+    2,
+    fury,
+    { learn: "class.furyspawn.origin-magic" },
+  ).updated;
+  await checkMagicCounts(missingForm, 0, ["Class and Subclass"]);
+  const unassociated = await advance(await start("cleric", "invoker"), 2);
+  await checkMagicCounts(unassociated, 4, ["Faith Associations"]);
+  const faith = async (d, ids) =>
+    (await changeClass(d, { ...d.classChoice, picks: { faith: ids } })).updated;
+  await checkMagicCounts(await faith(unassociated, ["life"]), 5, []);
+  await checkMagicCounts(
+    await faith(await learn(unassociated, "holy"), ["holy"]),
+    5,
+    ["Faith Associations"],
+  );
+  const multiclass = await add(
+    five,
+    await path("heroic", "Summoner Multiclass"),
+  );
+  await checkMagicCounts(multiclass, 0, [
+    "Heroic Archetype",
+    "Magic Traditions",
+  ]);
+  await checkMagicCounts(await learn(five, "holy", "gm"), 0, [], 1);
+  const withGM = await learn(unaligned, "life", "gm");
+  await checkMagicCounts(withGM, 0, ["Class and Subclass"], 1);
   const summoner = await start("summoner", "elementals", "dwarf", {
     [element]: ["fire"],
   });
+  await checkMagicCounts(summoner, 2, []);
+  await checkMagicCounts(await advance(summoner, 3), 3, []);
   assert.equal((await progress(summoner)).magic.offer("ice"), undefined);
   const later = await learn(await advance(summoner, 3), "ice");
   assert.equal((await progress(later)).details.element, "fire");

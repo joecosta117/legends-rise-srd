@@ -5,9 +5,10 @@ import {
 } from "../../character/archetypes";
 import { reconcileMagic } from "../../character/magic";
 import { useTalentSummary, useProgress } from "./progress";
-import { lazy, Suspense, use, useRef, useState } from "react";
+import { lazy, startTransition, Suspense, use, useRef, useState } from "react";
 import {
   Check,
+  Clock,
   LockKeyhole,
   ArrowLeft,
   ArrowRight,
@@ -164,6 +165,12 @@ export default function HeroEditor() {
     setSaved(result ?? previous);
     if (result) setError("");
     locate((result ?? previous)?.id);
+  }
+
+  // Persist immediately, but keep the current list mounted while the new
+  // hero resolves. A loading fallback would collapse the page on each edit.
+  function saveSelection(updated: HeroDraft) {
+    startTransition(() => save(updated));
   }
 
   async function importFile(input: HTMLInputElement) {
@@ -421,6 +428,7 @@ export default function HeroEditor() {
           ) : id === "talents" || id === "themes" ? (
             <Suspense fallback={<p>Loading talents…</p>}>
               <TalentEditor
+                navigate={navigate}
                 themeMode={id === "themes"}
                 key={draft.id + id}
                 draft={draft}
@@ -432,7 +440,7 @@ export default function HeroEditor() {
                         : "Remove Talent?",
                     lost,
                     affected,
-                    commit: () => save(updated),
+                    commit: () => saveSelection(updated),
                   })
                 }
               />
@@ -455,7 +463,11 @@ export default function HeroEditor() {
             </Suspense>
           ) : id === "styles" ? (
             <Suspense fallback={<p>Loading fighting styles…</p>}>
-              <LearningSection draft={draft} save={save} review={review} />
+              <LearningSection
+                draft={draft}
+                save={saveSelection}
+                review={review}
+              />
             </Suspense>
           ) : id === "defenses" ? (
             <Suspense fallback={<p>Loading defenses…</p>}>
@@ -495,8 +507,9 @@ export default function HeroEditor() {
             <Suspense fallback={<p>Loading magic…</p>}>
               <LearningSection
                 magic
+                navigate={navigate}
                 draft={draft}
-                save={save}
+                save={saveSelection}
                 review={review}
               />
             </Suspense>
@@ -622,7 +635,11 @@ function Navigation({
   index: number;
   navigate: (i: number) => void;
 }) {
-  const { pending, shared } = useProgress(draft);
+  const { pending, shared, prerequisites, magic, training } =
+    useProgress(draft);
+  const alternative = (id: string) =>
+    (id === "magic" && magic.alternatives.length > 0) ||
+    (id === "styles" && training.alternatives.length > 0);
   const locks = sections.map(({ id }) =>
     id === "heroic" ? 5 : id === "legendary" ? 8 : undefined,
   );
@@ -632,12 +649,17 @@ function Navigation({
     const choices = id !== "review" ? pending[id] : undefined;
     const count =
       (choices?.length ?? 0) + (id === "talents" ? shared.length : 0);
+    const waiting = id === "magic" && prerequisites.length > 0;
+    if (waiting && !count) return "Awaiting prerequisites";
     if (count)
       return (
         count +
         " remaining" +
+        (waiting ? " · Awaiting prerequisites" : "") +
+        (alternative(id) ? " · Class talent available" : "") +
         (id === "talents" && shared.length ? " (one shared with themes)" : "")
       );
+    if (alternative(id)) return "Class talent available";
     if (choices) return "Complete";
   });
   const stepLabel = (i: number) => `${i + 1}. ${sections[i].title}`;
@@ -666,6 +688,10 @@ function Navigation({
             <span className="step-status" aria-label={status[i]}>
               {status[i] === "Complete" ? (
                 <Check size={16} />
+              ) : status[i] === "Class talent available" ? (
+                <ArrowRight size={15} aria-hidden />
+              ) : status[i] === "Awaiting prerequisites" ? (
+                <Clock size={15} aria-hidden />
               ) : locks[i] && draft.level < locks[i] ? (
                 <>
                   <LockKeyhole size={13} /> {locks[i]}
@@ -678,6 +704,11 @@ function Navigation({
           )}
         </button>
       ))}
+      {(magic.alternatives.length > 0 || training.alternatives.length > 0) && (
+        <small className="shared-hint">
+          Class talent alternatives count only in Class Talents.
+        </small>
+      )}
       {shared.length > 0 && (
         <small className="shared-hint">
           * One talent can be chosen in either talent section.
@@ -699,33 +730,39 @@ function Navigation({
 
 function LearningSection({
   magic = false,
+  navigate,
   draft,
   save,
   review,
 }: {
   magic?: boolean;
+  navigate?: (index: number) => void;
   draft: HeroDraft;
   save: (draft: HeroDraft) => void;
   review: (change: PendingChange) => void;
 }) {
-  const summary = useTalentSummary(draft);
-  const Editor = magic ? MagicEditor : TrainingEditor;
-  return (
-    <Editor
+  const progress = useProgress(draft);
+  const change = ({ updated, lost }: { updated: HeroDraft; lost: string[] }) =>
+    review({
+      title: magic ? "Change Magic?" : "Remove Training?",
+      lost,
+      affected: [],
+      commit: () => save(updated),
+    });
+  return magic ? (
+    <MagicEditor
       key={draft.id}
       draft={draft}
-      details={summary?.details}
-      change={({ updated, lost }, afterRemoval) =>
-        review({
-          title: magic ? "Change Magic?" : "Remove Training?",
-          lost,
-          affected: [],
-          commit: () => {
-            save(updated);
-            afterRemoval?.();
-          },
-        })
-      }
+      progress={progress}
+      navigate={navigate}
+      change={change}
+    />
+  ) : (
+    <TrainingEditor
+      key={draft.id}
+      draft={draft}
+      details={progress.details}
+      change={change}
     />
   );
 }
