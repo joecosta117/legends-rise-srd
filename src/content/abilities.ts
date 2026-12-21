@@ -13,13 +13,19 @@ export type AbilityAction =
   | "Free Action"
   | "Ritual";
 
-export interface CardFeature {
+// Set only for effects that call for an attack without a card defense
+// (for example, a Strike, Charge, or a triggered attack in rules text).
+export interface AttackEffect {
+  attackRoll?: true;
+}
+
+export interface CardFeature extends AttackEffect {
   experienceChoices?: number;
   readonly id: string;
   card: AbilityContent & { name: string; actType: AbilityAction | "Free" };
 }
 
-export interface TextFeature {
+export interface TextFeature extends AttackEffect {
   experienceChoices?: number;
   readonly id: string;
   name: string;

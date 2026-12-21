@@ -92,6 +92,7 @@ export const lich = {
       id: "archetype.lich.dread-presence",
       level: 10,
       name: "Dread Presence",
+      attackRoll: true,
       body: (
         <p>
           Your very presence invokes terror in lesser mortals. When a creature

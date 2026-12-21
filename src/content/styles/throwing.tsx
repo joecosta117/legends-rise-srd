@@ -8,6 +8,7 @@ export const throwing = {
   techniques: [
     {
       id: "technique.throwing.bounce-throw",
+      attackRoll: true,
       card: {
         name: "Bounce Throw",
         actType: "Action",
@@ -49,6 +50,7 @@ export const throwing = {
     },
     {
       id: "technique.throwing.far-throw",
+      attackRoll: true,
       card: {
         name: "Far Throw",
         actType: "Action",
@@ -67,6 +69,7 @@ export const throwing = {
     },
     {
       id: "technique.throwing.improvised-throw",
+      attackRoll: true,
       card: {
         name: "Improvised Throw",
         actType: "Action",
@@ -86,6 +89,7 @@ export const throwing = {
     },
     {
       id: "technique.throwing.ricochet-throw",
+      attackRoll: true,
       card: {
         name: "Ricochet Throw",
         actType: "Action",

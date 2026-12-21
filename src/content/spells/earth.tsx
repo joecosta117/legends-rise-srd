@@ -233,6 +233,7 @@ export const earthSpells = [
     name: "Earthquake",
     tier: 3,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You send shocks to shake the earth at its very foundation.",
       frequency: "Spell 3 (Earth)",

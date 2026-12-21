@@ -41,7 +41,7 @@ import {
   type Character,
 } from "../../character/model";
 import { vesper } from "../../character/vesper";
-import { Dashboard } from "./Dashboard";
+import { Dashboard, SheetRoller, RollerPanel } from "./Dashboard";
 import {
   Combat,
   HeroFeatures,
@@ -517,6 +517,7 @@ async function prepare(draft: HeroDraft) {
         }
       : undefined;
   return {
+    bonus: progression.proficiencyBonus,
     hero,
     project,
     partial,
@@ -535,7 +536,7 @@ function SheetBody({
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
 }) {
-  const { hero, partial, missing, summary, project } = use(ready);
+  const { bonus, hero, partial, missing, summary, project } = use(ready);
   const playable = missing.length ? undefined : hero;
   const state = draft.state;
   return (
@@ -568,27 +569,32 @@ function SheetBody({
         </p>
       )}
 
-      <div className={playable ? "sheetLayout" : undefined}>
-        {playable && (
-          <Dashboard
-            overrides={draft.overrides}
+      <SheetRoller bonus={bonus}>
+        <div className={playable ? "sheetLayout" : undefined}>
+          {playable && (
+            <Dashboard
+              overrides={draft.overrides}
+              hero={playable}
+              state={state}
+              setState={setState}
+            />
+          )}
+          {!playable && (partial || !!draft.customFeatures?.length) && (
+            <RollerPanel />
+          )}
+          <CharacterTabs
+            project={project}
+            experiences={playable?.experiences ?? acquiredExperiences(draft)}
+            partial={missing.length ? undefined : partial}
+            draft={draft}
+            save={save}
+            summary={summary}
             hero={playable}
             state={state}
             setState={setState}
           />
-        )}
-        <CharacterTabs
-          project={project}
-          experiences={playable?.experiences ?? acquiredExperiences(draft)}
-          partial={missing.length ? undefined : partial}
-          draft={draft}
-          save={save}
-          summary={summary}
-          hero={playable}
-          state={state}
-          setState={setState}
-        />
-      </div>
+        </div>
+      </SheetRoller>
     </>
   );
 }

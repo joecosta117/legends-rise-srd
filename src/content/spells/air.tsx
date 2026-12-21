@@ -105,6 +105,7 @@ export const airSpells = [
     name: "Wind Wall",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You conjure a wall of bustling wind.",
       frequency: "Spell 1 (Air)",
@@ -210,6 +211,7 @@ export const airSpells = [
     name: "Tempest",
     tier: 3,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "You unleash a localized thunderstorm with a cyclone in the middle of it.",

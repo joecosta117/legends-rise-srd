@@ -120,6 +120,7 @@ export const namelessOne = {
       id: "archetype.nameless-one.eldritch-ascendancy",
       level: 10,
       name: "Eldritch Ascendancy",
+      attackRoll: true,
       body: (
         <>
           <p>

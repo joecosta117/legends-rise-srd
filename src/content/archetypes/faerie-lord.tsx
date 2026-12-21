@@ -96,6 +96,7 @@ export const faerieLord = {
       id: "archetype.faerie-lord.faerie-aura",
       level: 10,
       name: "Faerie Aura",
+      attackRoll: true,
       body: (
         <p>
           At the start of your turn, you can call upon faerie spirits to

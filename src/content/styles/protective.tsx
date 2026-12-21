@@ -9,6 +9,7 @@ export const protective = {
   techniques: [
     {
       id: "technique.protective.challenging-attack",
+      attackRoll: true,
       card: {
         name: "Challenging Attack",
         actType: "Action",
@@ -31,6 +32,7 @@ export const protective = {
     },
     {
       id: "technique.protective.come-and-get-it",
+      attackRoll: true,
       card: {
         name: "Come and Get It",
         actType: "Action",
@@ -108,6 +110,7 @@ export const protective = {
     },
     {
       id: "technique.protective.punishing-interrupt",
+      attackRoll: true,
       card: {
         name: "Punishing Interrupt",
         actType: "Reaction",

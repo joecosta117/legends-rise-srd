@@ -326,6 +326,7 @@ export const relicWeapons = [
     ),
     ability: {
       id: "item.relicweapons.animated-weapon.animate-weapon",
+      attackRoll: true,
       card: {
         name: "Animate Weapon",
         actType: "Maneuver",

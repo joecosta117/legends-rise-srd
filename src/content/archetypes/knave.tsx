@@ -67,6 +67,7 @@ export const knave = {
     {
       id: "archetype.knave.blinding-attack",
       level: 5,
+      attackRoll: true,
       card: {
         name: "Blinding Attack",
         actType: "Action",

@@ -86,6 +86,7 @@ export const eldritchSpells = [
     name: "Eldritch Tentacles",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You summon strange tentacles from the void realm. ",
       frequency: "Spell 1 (Eldritch)",

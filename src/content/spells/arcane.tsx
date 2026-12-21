@@ -74,6 +74,7 @@ export const arcaneSpells = [
     name: "Nullify Magic",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You attempt to destroy a magical effect.",
       frequency: "Spell 1 (Arcane)",
@@ -207,6 +208,7 @@ export const arcaneSpells = [
     name: "Dragon Transformation",
     tier: 2,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You transform into a dragon.",
       frequency: "Spell 2 (Arcane)",

@@ -9,6 +9,7 @@ export const dirty = {
   techniques: [
     {
       id: "technique.dirty.crippling-attack",
+      attackRoll: true,
       card: {
         name: "Crippling Attack",
         actType: "Action",
@@ -31,6 +32,7 @@ export const dirty = {
     },
     {
       id: "technique.dirty.dirty-escape",
+      attackRoll: true,
       card: {
         name: "Dirty Escape",
         actType: "Maneuver",
@@ -52,6 +54,7 @@ export const dirty = {
     },
     {
       id: "technique.dirty.distracting-attack",
+      attackRoll: true,
       card: {
         name: "Distracting Attack",
         actType: "Action",
@@ -101,6 +104,7 @@ export const dirty = {
     },
     {
       id: "technique.dirty.mass-disrupt",
+      attackRoll: true,
       card: {
         name: "Mass Disrupt",
         actType: "Action",

@@ -53,6 +53,7 @@ export const godslayer = {
     {
       id: "archetype.godslayer.execution-of-myth",
       level: 8,
+      attackRoll: true,
       card: {
         name: "Execution of Myth",
         actType: "Action",

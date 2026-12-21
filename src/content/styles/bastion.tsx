@@ -27,6 +27,7 @@ export const bastion = {
     },
     {
       id: "technique.bastion.guard-attack",
+      attackRoll: true,
       card: {
         name: "Guard Attack",
         actType: "Action",
@@ -50,6 +51,7 @@ export const bastion = {
     },
     {
       id: "technique.bastion.juggernauts-charge",
+      attackRoll: true,
       card: {
         name: "Juggernaut's Charge",
         actType: "Action",
@@ -76,6 +78,7 @@ export const bastion = {
     },
     {
       id: "technique.bastion.resilient-attack",
+      attackRoll: true,
       card: {
         name: "Resilient Attack",
         actType: "Action",

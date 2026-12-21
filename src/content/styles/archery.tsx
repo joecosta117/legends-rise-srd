@@ -9,6 +9,7 @@ export const archery = {
   techniques: [
     {
       id: "technique.archery.assisting-shot",
+      attackRoll: true,
       card: {
         name: "Assisting Shot",
         actType: "Action",
@@ -32,6 +33,7 @@ export const archery = {
     },
     {
       id: "technique.archery.hail-of-arrows",
+      attackRoll: true,
       card: {
         name: "Hail of Arrows",
         actType: "Action",
@@ -54,6 +56,7 @@ export const archery = {
     },
     {
       id: "technique.archery.interrupt-shot",
+      attackRoll: true,
       card: {
         name: "Interrupt Shot",
         actType: "Reaction",
@@ -79,6 +82,7 @@ export const archery = {
     },
     {
       id: "technique.archery.pinning-shot",
+      attackRoll: true,
       card: {
         name: "Pinning Shot",
         actType: "Action",
@@ -97,6 +101,7 @@ export const archery = {
     },
     {
       id: "technique.archery.retreating-shot",
+      attackRoll: true,
       card: {
         name: "Retreating Shot",
         actType: "Action",

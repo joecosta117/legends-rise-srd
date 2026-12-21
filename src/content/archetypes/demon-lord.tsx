@@ -123,6 +123,7 @@ export const demonLord = {
       id: "archetype.demon-lord.hellish-descent",
       level: 10,
       name: "Hellish Descent",
+      attackRoll: true,
       body: (
         <>
           <p>

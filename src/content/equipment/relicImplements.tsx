@@ -170,6 +170,7 @@ export const relicImplements = [
         <i>This staff is enchanted with the strongest of magic.</i>
       </p>
     ),
+    attackRoll: true,
     body: (
       <>
         <p>You gain the following features while holding the staff:</p>

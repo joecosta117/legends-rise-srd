@@ -8,6 +8,7 @@ export const brawling = {
   techniques: [
     {
       id: "technique.brawling.dizzying-slam",
+      attackRoll: true,
       card: {
         name: "Dizzying Slam",
         actType: "Action",
@@ -30,6 +31,7 @@ export const brawling = {
     },
     {
       id: "technique.brawling.grappling-attack",
+      attackRoll: true,
       card: {
         name: "Grappling Attack",
         actType: "Action",
@@ -86,6 +88,7 @@ export const brawling = {
     },
     {
       id: "technique.brawling.shoving-kick",
+      attackRoll: true,
       card: {
         name: "Shoving Kick",
         actType: "Action",

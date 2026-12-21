@@ -125,6 +125,7 @@ export const teleportationSpells = [
     name: "Translocative Swap",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You switch places with a creature through teleportation.",
       frequency: "Spell 1 (Teleportation)",

@@ -90,6 +90,7 @@ export const waterSpells = [
     name: "Rainfall",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You conjure heavy rainfall that makes the ground slippery.",
       frequency: "Spell 1 (Water)",
@@ -121,6 +122,7 @@ export const waterSpells = [
     name: "Wall of Water",
     tier: 1,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You create a wall of rushing water. ",
       frequency: "Spell 1 (Water)",

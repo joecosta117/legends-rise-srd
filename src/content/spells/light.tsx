@@ -183,6 +183,7 @@ export const lightSpells = [
     name: "Wall of Light",
     tier: 2,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor: "You conjure a wall of blinding radiance.",
       frequency: "Spell 2 (Light)",

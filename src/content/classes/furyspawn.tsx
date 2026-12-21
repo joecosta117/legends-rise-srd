@@ -75,6 +75,7 @@ export const furyspawn = {
     {
       id: "class.furyspawn.reckless-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Reckless Attack",
         actType: "Action",
@@ -727,6 +728,7 @@ export const furyspawn = {
       prerequisite: "Requirement: beast subclass",
       requiresSubclass: "subclass.furyspawn.beast",
       name: "Frightening Howl",
+      attackRoll: true,
       body: (
         <>
           <p>

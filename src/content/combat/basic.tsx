@@ -5,6 +5,7 @@ import type { CombatAbility } from "./types";
 export const charge = {
   id: "combat.charge",
   anchor: "charge",
+  attackRoll: true,
   card: {
     name: "Charge",
     actType: "Action",

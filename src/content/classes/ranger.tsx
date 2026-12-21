@@ -71,6 +71,7 @@ export const ranger = {
     {
       id: "class.ranger.studied-attack",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Studied Attack",
         actType: "Action",
@@ -482,6 +483,7 @@ export const ranger = {
     {
       id: "class.ranger.spring-the-trap",
       tier: 1,
+      attackRoll: true,
       card: {
         name: "Spring the Trap",
         actType: "Reaction",

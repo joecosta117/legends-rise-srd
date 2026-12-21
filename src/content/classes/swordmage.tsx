@@ -336,6 +336,7 @@ export const swordmage = {
         {
           id: "subclass.swordmage.mage-hunter.dimensional-interrupt",
           level: 1,
+          attackRoll: true,
           card: {
             name: "Dimensional Interrupt",
             actType: "Reaction",
@@ -462,6 +463,7 @@ export const swordmage = {
     {
       id: "class.swordmage.dimensional-lunge",
       tier: 2,
+      attackRoll: true,
       card: {
         name: "Dimensional Lunge",
         actType: "Action",
@@ -555,6 +557,7 @@ export const swordmage = {
     {
       id: "class.swordmage.dimensional-assault",
       tier: 3,
+      attackRoll: true,
       card: {
         name: "Dimensional Assault",
         actType: "Action",

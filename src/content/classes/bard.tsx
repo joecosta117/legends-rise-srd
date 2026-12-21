@@ -394,6 +394,7 @@ export const bard = {
     {
       id: "class.bard.aggressive-performance",
       tier: 2,
+      attackRoll: true,
       card: {
         name: "Aggressive Performance",
         actType: "Reaction",

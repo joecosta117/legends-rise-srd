@@ -531,6 +531,7 @@ export const summoner = {
           level: 3,
           grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
+          attackRoll: true,
           card: {
             name: "Celestial Challenge",
             actType: "Action",
@@ -644,6 +645,7 @@ export const summoner = {
           level: 3,
           grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
+          attackRoll: true,
           card: {
             name: "Sentry's Slam",
             actType: "Action",
@@ -751,6 +753,7 @@ export const summoner = {
           level: 3,
           grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
+          attackRoll: true,
           card: {
             name: "Corrupting Touch",
             actType: "Action",
@@ -872,6 +875,7 @@ export const summoner = {
           level: 3,
           grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
+          attackRoll: true,
           card: {
             name: "Draining Touch",
             actType: "Action",

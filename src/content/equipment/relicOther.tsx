@@ -295,6 +295,7 @@ export const relicOther = [
         <i>These rune covered manacles prevent a creature from teleporting.</i>
       </p>
     ),
+    attackRoll: true,
     body: (
       <>
         <p>

@@ -75,6 +75,7 @@ export const paladin = {
     {
       id: "class.paladin.protective-smite",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Protective Smite",
         actType: "Action",
@@ -103,6 +104,7 @@ export const paladin = {
     {
       id: "class.paladin.divine-smite",
       level: 1,
+      attackRoll: true,
       card: {
         name: "Divine Smite",
         actType: "Action",
@@ -324,6 +326,7 @@ export const paladin = {
     {
       id: "class.paladin.punishing-smite",
       tier: 1,
+      attackRoll: true,
       card: {
         name: "Punishing Smite",
         actType: "Action",
@@ -421,6 +424,7 @@ export const paladin = {
       tier: 2,
       prerequisite: "Requirement: avenger subclass",
       requiresSubclass: "subclass.paladin.avenger",
+      attackRoll: true,
       card: {
         name: "Vengeful Reprisal",
         actType: "Reaction",

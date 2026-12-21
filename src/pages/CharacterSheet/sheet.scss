@@ -864,3 +864,38 @@ html:has(.sheet dialog:modal) {
     }
   }
 }
+
+.sheet .sheetPower {
+  @media (max-width: 480px) {
+    .rollLine output {
+      flex-basis: 100%;
+      order: -1;
+    }
+  }
+
+  h4:has(.quickRoll) {
+    position: relative;
+
+    .power-header {
+      min-height: 44px;
+      column-gap: 48px;
+    }
+  }
+
+  .quickRoll {
+    position: absolute;
+    right: 30px;
+    top: 50%;
+    margin-top: -22px;
+    width: 44px;
+    height: 44px;
+    svg {
+      width: 27px;
+      height: 29px;
+    }
+  }
+
+  &:has(.usage) .quickRoll {
+    right: 122px;
+  }
+}

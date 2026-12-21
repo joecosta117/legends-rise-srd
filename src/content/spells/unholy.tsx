@@ -225,6 +225,7 @@ export const unholySpells = [
     name: "Wall of Sinners",
     tier: 2,
     actionType: "Action",
+    attackRoll: true,
     card: {
       descriptor:
         "You conjure a wall with spirits of the damned that tempt others to suffer the same fate.",

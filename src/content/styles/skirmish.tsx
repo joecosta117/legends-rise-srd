@@ -27,6 +27,7 @@ export const skirmish = {
     },
     {
       id: "technique.skirmish.double-charge",
+      attackRoll: true,
       card: {
         name: "Double Charge",
         actType: "Action",
@@ -50,6 +51,7 @@ export const skirmish = {
     },
     {
       id: "technique.skirmish.knifes-edge",
+      attackRoll: true,
       card: {
         name: "Knife's Edge",
         actType: "Action",
