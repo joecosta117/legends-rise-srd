@@ -33,7 +33,7 @@ export function alignmentLimit(draft: HeroDraft, active: Active[] = []) {
       "contentId" in a &&
       a.contentId === "class.magesmith.legendary-relic-user",
   )
-    ? draft.sheet.proficiencyBonus + proficiencyBonusFromRelics(active)
+    ? effectiveProficiency(draft, active)
     : draft.sheet.equipment.alignmentCapacity;
 }
 function trainedArmor(armor: Armor, training: string[]) {
@@ -227,7 +227,7 @@ export function restoreRelic(draft: HeroDraft, id: string) {
   return changeItem(next, id, section, item);
 }
 
-type Active = { item: Item; relic: Relic };
+export type Active = { item: Item; relic: Relic };
 const cache = new WeakMap<Equipment, Promise<Active[]>>();
 export function activeRelics(gear: Equipment) {
   let result = cache.get(gear);
@@ -317,10 +317,35 @@ export function proficiencyBonusFromRelics(active: Active[]) {
   );
 }
 
+export function effectiveProficiency(draft: HeroDraft, active: Active[]) {
+  return (
+    (draft.sheet?.proficiencyBonus ?? tierForLevel(draft.level) * 2) +
+    proficiencyBonusFromRelics(active) +
+    (draft.adjustments?.proficiencyBonus ?? 0)
+  );
+}
+
+export function relicResources(
+  base: CharacterConfig["resources"],
+  active: Active[],
+  proficiency: number,
+) {
+  const resources = { ...base };
+  for (const { relic } of distinctRelics(active)) {
+    const benefit = relic.benefit;
+    if (!benefit) continue;
+    resources.maxHP += (benefit.hpPerProficiency ?? 0) * proficiency;
+    resources.recoveries += benefit.recoveries ?? 0;
+    if (benefit.mana) resources.mana = (resources.mana ?? 0) + benefit.mana;
+  }
+  return resources;
+}
+
 export function applyRelics(
   hero: CharacterConfig,
   active: Active[],
   overrides: HeroDraft["overrides"],
+  resolvedResources?: CharacterConfig["resources"],
 ): CharacterConfig {
   const bonuses = active.flatMap(({ relic }) =>
     relic.benefit ? [relic.benefit] : [],
@@ -331,7 +356,9 @@ export function applyRelics(
     proficiencyBonus: hero.progression.proficiencyBonus + proficiency,
   };
   const statistics = { ...hero.statistics };
-  const resources = { ...hero.resources };
+  const resources =
+    resolvedResources ??
+    relicResources(hero.resources, active, progression.proficiencyBonus);
   const speed = bonuses.reduce((n, b) => n + (b.speed ?? 0), 0);
   statistics.movement = statistics.movement.map((m) =>
     m.type === "Land" ? { ...m, speed: m.speed + speed } : m,
@@ -340,10 +367,6 @@ export function applyRelics(
   for (const { item, relic } of active) {
     const benefit = relic.benefit;
     if (!benefit) continue;
-    resources.maxHP +=
-      (benefit.hpPerProficiency ?? 0) * progression.proficiencyBonus;
-    resources.recoveries += benefit.recoveries ?? 0;
-    if (benefit.mana) resources.mana = (resources.mana ?? 0) + benefit.mana;
     if (
       benefit.vision &&
       (statistics.vision === "Normal" || benefit.vision === "True Sight")

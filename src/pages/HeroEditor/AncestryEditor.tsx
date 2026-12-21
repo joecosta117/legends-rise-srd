@@ -1,4 +1,5 @@
 import { Suspense, use } from "react";
+import { defenses } from "../../character/defenses";
 import { checkAncestry } from "../../character/references";
 import { ArrowLeftRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -59,6 +60,7 @@ export default function AncestryEditor({
   save: (hero: HeroDraft) => void;
   onChange: (change: ReturnType<typeof changeAncestry>) => void;
 }) {
+  const context = draft.sheet ? use(defenses(draft)) : undefined;
   const choice = currentChoice(draft) ?? { primary: "" };
   const { selected, sizes, souls, draconic, elven, talents, animals } = options(
     ancestries,
@@ -70,7 +72,9 @@ export default function AncestryEditor({
   const second = ancestries.find((a) => a.id === choice.secondary);
 
   function update(patch: Partial<AncestryChoices>) {
-    onChange(changeAncestry(draft, ancestries, { ...choice, ...patch }));
+    onChange(
+      changeAncestry(draft, ancestries, { ...choice, ...patch }, context),
+    );
   }
 
   function select(

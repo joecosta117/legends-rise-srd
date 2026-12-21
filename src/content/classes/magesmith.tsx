@@ -799,7 +799,12 @@ export const magesmith = {
       },
       {
         id: "class.magesmith.dimensional-upgrade",
-        spellGrants: [{ contentId: "spell.teleportation.dimensional-step" }],
+        spellGrants: [
+          {
+            contentId: "spell.teleportation.dimensional-step",
+            wielderCast: "Once per scene · No mana",
+          },
+        ],
         name: "Dimensional Upgrade",
         body: (
           <>

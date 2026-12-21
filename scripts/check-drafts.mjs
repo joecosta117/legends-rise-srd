@@ -75,6 +75,10 @@ export async function checkDrafts(server) {
       { trainedExperiences: [{}] },
       { notes: { magic: [] } },
       { overrides: { guard: "10" } },
+      { adjustments: { mana: 1.5 } },
+      { adjustments: { unknown: 2 } },
+      { adjustments: { notes: 3 } },
+      { adjustments: { guard: "1" } },
       { sources: [bard.sources[1]] },
       { sources: [bard.sources[0], bard.sources[0]] },
     ]) {
@@ -108,6 +112,12 @@ export async function checkDrafts(server) {
     full.state.hp = 7;
     full.state.quantities = { token: 2 };
     full.overrides.guard = 15;
+    full.adjustments = {
+      maxHP: -2,
+      proficiencyBonus: 1,
+      guard: 1,
+      notes: "Winter blessing",
+    };
     full.customFeatures = [
       {
         id: "custom:star",

@@ -153,6 +153,22 @@ export function validSheet(
     return false;
 
   if (!validEquipment(equipment) || !entries(abilities)) return false;
+  const upgrades = abilities.filter((a) => a.upgradeSlot !== undefined);
+  if (
+    upgrades.some(
+      (a) =>
+        typeof a.upgradeSlot !== "string" ||
+        !a.upgradeSlot.trim() ||
+        typeof a.contentId !== "string" ||
+        !/^class\.magesmith\.[a-z0-9-]+-upgrade$/.test(a.contentId) ||
+        a.magicSlot !== undefined ||
+        a.trainingSlot !== undefined ||
+        a.talentSlot !== undefined,
+    ) ||
+    new Set(upgrades.map((a) => a.upgradeSlot)).size !== upgrades.length ||
+    new Set(upgrades.map((a) => a.contentId)).size !== upgrades.length
+  )
+    return false;
   const spent = abilities.flatMap((a) =>
     a.talentSlot !== undefined && a.talentSlot !== gmTalent
       ? [a.talentSlot]
@@ -171,6 +187,11 @@ export function validSheet(
     entries([...abilities, ...attacks]) &&
     abilities.every(
       (entry) =>
+        (entry.upgradeGrantTier === undefined ||
+          (entry.talentSlot === gmTalent &&
+            (entry.upgradeGrantTier === 1 ||
+              entry.upgradeGrantTier === 2 ||
+              entry.upgradeGrantTier === 3))) &&
         (entry.talentChoice === undefined ||
           (typeof entry.talentChoice === "string" &&
             !!entry.talentChoice.trim() &&

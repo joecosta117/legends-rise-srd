@@ -20,7 +20,7 @@ type Section = {
   id: NoteSection | "review";
   title: string;
   icon: LucideIcon;
-  guide: string;
+  guide?: string;
   links: [string, string][];
 };
 
@@ -58,10 +58,7 @@ export const sections: Section[] = [
     guide:
       "What has your hero lived through? Think about their background, expertise and personality.",
     links: [
-      [
-        "Hero Creation",
-        "/hero-creation-steps#rules/step-3-choose-experiences",
-      ],
+      ["Hero Creation", "/hero-creation-steps#rules/step-3-choose-experiences"],
       ["Skill Rules", "/rules/skills#rules/step-2-invoking-experiences"],
     ],
   },
@@ -147,8 +144,6 @@ export const sections: Section[] = [
     id: "review",
     title: "Review",
     icon: ClipboardCheck,
-    guide:
-      "Check your notes with your GM. You can revisit any section or save an incomplete draft.",
     links: [],
   },
 ];

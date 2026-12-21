@@ -81,6 +81,9 @@ export type ClassTalent = (CardFeature | TextFeature) & {
     extraRecoveries?: number;
     alignmentByProficiency?: true;
   };
+  elementBenefits?: Readonly<
+    Record<string, { hpPerProficiency: number; guardUnarmored: number }>
+  >;
   learnUpgrades?: number;
   originMagic?: true;
   originThemeTalent?: true;
@@ -105,6 +108,7 @@ export interface Upgrade extends TextFeature {
   wielderAbility?: CardFeature;
   spellGrants?: readonly {
     contentId: BattleSpell["id"];
+    wielderCast?: string;
   }[];
 }
 

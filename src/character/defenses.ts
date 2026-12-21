@@ -19,12 +19,29 @@ import {
 } from "./inventory";
 import { checkAncestry } from "./references";
 
+export function defenseScores(
+  draft: HeroDraft,
+  automatic: { guard: number; spirit: number },
+) {
+  const { adjustments, overrides } = draft;
+  const pb = adjustments?.proficiencyBonus ?? 0;
+  const calculated = {
+    guard: automatic.guard + pb,
+    spirit: automatic.spirit + pb,
+  };
+  const scores = {
+    guard: overrides.guard ?? calculated.guard + (adjustments?.guard ?? 0),
+    spirit: overrides.spirit ?? calculated.spirit + (adjustments?.spirit ?? 0),
+  };
+  return { calculated, scores };
+}
+
 async function resolve(draft: HeroDraft) {
   await Promise.all(selections(draft.sources).map(prepareArchetype));
   const choice = currentClass(draft);
   const ancestry = currentChoice(draft);
   const gear = inventory(draft);
-  const { sheet, overrides } = draft;
+  const { sheet } = draft;
   const [owner, origin, armor, active] = await Promise.all([
     choice && classIds().includes(choice.id)
       ? loadClass(choice.id).catch(() => undefined)
@@ -78,6 +95,14 @@ async function resolve(draft: HeroDraft) {
               : " has no known armor type."),
         );
     }
+    for (const benefit of details?.elementBenefits ?? []) {
+      if (!body || body.base?.id === "item.armor.mystic-robes")
+        rows.push({
+          source: benefit.source,
+          guard: benefit.guardUnarmored,
+          spirit: 0,
+        });
+    }
     for (const p of paths(draft.sources, draft.level))
       for (const b of p.benefits) {
         if (
@@ -123,12 +148,18 @@ async function resolve(draft: HeroDraft) {
       spirit,
     });
   }
-  const calculated = defenseTotals(rows);
-  const scores = {
-    guard: overrides.guard ?? calculated.guard,
-    spirit: overrides.spirit ?? calculated.spirit,
+  const automatic = defenseTotals(rows);
+  const pb = draft.adjustments?.proficiencyBonus;
+  if (pb)
+    rows.push({ source: "Proficiency adjustment", guard: pb, spirit: pb });
+  return {
+    rows,
+    notes,
+    automatic,
+    ...defenseScores(draft, automatic),
+    active,
+    hpPerProficiency: details?.hpPerProficiency ?? 0,
   };
-  return { rows, notes, calculated, scores };
 }
 
 const cache = new WeakMap<HeroDraft, ReturnType<typeof resolve>>();

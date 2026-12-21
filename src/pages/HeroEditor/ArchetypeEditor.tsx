@@ -13,7 +13,8 @@ import {
   type Selection,
   type Path,
 } from "../../character/archetypes";
-import { tierForLevel, type HeroDraft } from "../../character/drafts";
+import { resolveHero } from "../../character/resolve";
+import type { HeroDraft } from "../../character/drafts";
 import { displayName } from "../../content/classStats";
 import { ArchetypeBody } from "../../components/ArchetypeBody";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
@@ -55,6 +56,7 @@ export default function ArchetypeEditor({
   navigate: (index: number) => void;
 }) {
   const entries = use(catalog(section));
+  const { progression } = use(resolveHero(draft));
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState(allCategories);
   const categories = [
@@ -156,10 +158,7 @@ export default function ArchetypeEditor({
           p.hp +
           p.benefits.reduce(
             (n, b) =>
-              n +
-              (b.hpPerProficiency ?? 0) *
-                (draft.sheet?.proficiencyBonus ??
-                  tierForLevel(draft.level) * 2),
+              n + (b.hpPerProficiency ?? 0) * progression.proficiencyBonus,
             0,
           );
         const links = sections.flatMap(({ id, title }, index) => {

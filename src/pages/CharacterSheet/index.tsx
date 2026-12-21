@@ -1,34 +1,22 @@
+import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
-import { defenses } from "../../character/defenses";
+import { resolveHero, type ProjectStats } from "../../character/resolve";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
 import { Link, useSearchParams } from "react-router-dom";
 import {
-  tierForLevel,
   acquiredExperiences,
   fromCharacter,
   readDrafts,
-  sheetConfig,
   type HeroDraft,
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import { download } from "../../character/download";
-import {
-  pathStatistics,
-  pathGrants,
-  selections,
-} from "../../character/archetypes";
-import { applyBenefits, ancestrySummary } from "../../character/ancestry";
-import { checkAncestry, checkReferences } from "../../character/references";
-import {
-  alignedCustomRelics,
-  proficiencyBonusFromRelics,
-  activeRelics,
-  applyRelics,
-  inventory,
-  relicPowers,
-} from "../../character/inventory";
+import { pathGrants, selections } from "../../character/archetypes";
+import { ancestrySummary } from "../../character/ancestry";
+
+import { alignedCustomRelics, relicPowers } from "../../character/inventory";
 
 import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
 import {
@@ -93,7 +81,10 @@ function HeroHeader({ hero }: { hero: CharacterConfig }) {
         </span>
         <span>
           <abbr title="Proficiency Bonus">PB</abbr>
-          <strong>+{progression.proficiencyBonus}</strong>
+          <strong>
+            {progression.proficiencyBonus >= 0 ? "+" : ""}
+            {progression.proficiencyBonus}
+          </strong>
         </span>
       </div>
     </header>
@@ -170,9 +161,11 @@ function Experiences({ names }: { names: string[] }) {
   );
 }
 function Overview({
+  adjustments,
   hero,
   encounter,
 }: {
+  adjustments: React.ReactNode;
   hero: CharacterConfig;
   encounter: EncounterState;
 }) {
@@ -182,6 +175,7 @@ function Overview({
         <h2>Hero Statistics</h2>
       </div>
       <HeroStatistics hero={hero.statistics} />
+      {adjustments}
       <Experiences names={hero.experiences} />
       <div className="sectionTitle">
         <h2>Hero Features</h2>
@@ -197,6 +191,7 @@ function toggleEntry<T>(entries: T[], value: T) {
 }
 const Inventory = lazy(() => import("../../components/Inventory"));
 function CharacterTabs({
+  project,
   draft,
   save,
   experiences,
@@ -206,6 +201,7 @@ function CharacterTabs({
   state,
   setState,
 }: Omit<SheetProps, "hero"> & {
+  project: ProjectStats;
   hero?: CharacterConfig;
   draft: HeroDraft;
   save: (next: HeroDraft) => void;
@@ -263,7 +259,13 @@ function CharacterTabs({
         </div>
       )}
       {hero && active === "Hero" && (
-        <Overview hero={hero} encounter={encounter} />
+        <Overview
+          adjustments={
+            <StatAdjustments project={project} draft={draft} save={save} />
+          }
+          hero={hero}
+          encounter={encounter}
+        />
       )}
       {active === "Hero" && (
         <section>
@@ -365,6 +367,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   const state = draft.state;
   const save = (next: HeroDraft, manual = false) => {
     if (
+      next.adjustments !== draft.adjustments ||
       next.customFeatures !== draft.customFeatures ||
       next.sheet !== draft.sheet ||
       next.equipment !== draft.equipment
@@ -418,38 +421,8 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
 }
 
 async function prepare(draft: HeroDraft) {
-  const gear = inventory(draft);
-  const [ancestry, unresolved, active, defense, techniques, spells] =
-    await Promise.all([
-      draft.ancestry && checkAncestry(draft.ancestry),
-      checkReferences(draft.sheet ?? gear),
-      activeRelics(gear),
-      defenses(draft),
-      draft.techniques ? checkReferences(draft.techniques) : [],
-      draft.spells ? checkReferences(draft.spells) : [],
-    ]);
-  const d = ancestry?.details;
-  const missing = [
-    ...unresolved,
-    ...techniques,
-    ...spells,
-    ...(ancestry?.missing ?? []),
-  ];
-  const base = sheetConfig(draft, defense.calculated);
-  const equipped =
-    base && !missing.length ? applyRelics(base, active, draft.overrides) : base;
-  const withAncestry =
-    equipped && d && !missing.length
-      ? applyBenefits(equipped, d, draft.overrides)
-      : equipped;
-  const hero =
-    withAncestry &&
-    pathStatistics(
-      withAncestry,
-      draft.overrides,
-      draft.sheet?.proficiencyBonus,
-    );
-  const tier = tierForLevel(draft.level);
+  const { hero, missing, gear, active, d, progression, base, project } =
+    await resolveHero(draft);
   const partial: PowerConfig | undefined =
     !base &&
     (selections(draft.sources).length ||
@@ -482,15 +455,12 @@ async function prepare(draft: HeroDraft) {
           ]),
           equipment: gear,
           attacks: [],
-          progression: {
-            level: draft.level,
-            tier,
-            proficiencyBonus: tier * 2 + proficiencyBonusFromRelics(active),
-          },
+          progression,
         }
       : undefined;
   return {
     hero,
+    project,
     partial,
     missing,
     summary: d ? ancestrySummary(d, draft.overrides) : undefined,
@@ -507,7 +477,7 @@ function SheetBody({
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
 }) {
-  const { hero, partial, missing, summary } = use(ready);
+  const { hero, partial, missing, summary, project } = use(ready);
   const playable = missing.length ? undefined : hero;
   const state = draft.state;
   return (
@@ -550,6 +520,7 @@ function SheetBody({
           />
         )}
         <CharacterTabs
+          project={project}
           experiences={playable?.experiences ?? acquiredExperiences(draft)}
           partial={missing.length ? undefined : partial}
           draft={draft}

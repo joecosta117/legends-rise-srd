@@ -1141,6 +1141,7 @@ export const summoner = {
       prerequisite: "Requirement: elementals subclass",
       requiresSubclass: "subclass.summoner.elementals",
       name: "Elemental Link",
+      elementBenefits: { earth: { hpPerProficiency: 1, guardUnarmored: 2 } },
       body: (
         <>
           <p>

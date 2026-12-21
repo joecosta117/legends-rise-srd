@@ -602,6 +602,9 @@ export type OfficialAbilityId =
   | Awaited<ReturnType<(typeof sources)[keyof typeof sources]>>[number]["id"];
 
 export type SheetAbility = Omit<AbilityDefinition, "body"> & {
+  // Conditional item powers are for combat reference only. They never
+  // become learned spells or change the wielder's permanent statistics.
+  wielder?: SheetAbility;
   body: string | AbilityContent | React.ReactElement;
   supplement?: React.ReactElement;
 };
@@ -708,6 +711,18 @@ async function resolve(
     };
   }
   const result = { ...present(feature), ...choices };
+  if ("wielderAbility" in feature && feature.wielderAbility)
+    return { ...result, wielder: present(feature.wielderAbility) };
+  if ("spellGrants" in feature) {
+    for (const grant of feature.spellGrants ?? []) {
+      if (!("wielderCast" in grant) || !grant.wielderCast) continue;
+      const spell = await resolve(
+        { ...entry, contentId: grant.contentId as OfficialAbilityId },
+        entries,
+      );
+      return { ...result, wielder: { ...spell, detail: grant.wielderCast } };
+    }
+  }
   if ("level" in feature && "body" in feature) {
     const grant = collection?.find(
       (item) =>

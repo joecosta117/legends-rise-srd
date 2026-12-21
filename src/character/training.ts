@@ -274,10 +274,34 @@ export function reconcileTraining(
       !["gm", "train"].includes(entry.trainingSlot) &&
       !plan.slots.some((s) => s.id === entry.trainingSlot));
   const styles = plan.styles.filter(invalid);
+  // An archetype that offered an alternative while the style was known
+  // now grants that same style directly. Keep the technique instances and
+  // their spent uses, then recheck the alternative slot below.
+  const roots = selections(draft.sources);
+  const replacements = new Map<string, string>();
+  if (styles.length && roots.length) {
+    const projected = {
+      ...draft,
+      sources: draft.sources.filter(
+        (s) => !styles.some((old) => old.id === s.id),
+      ),
+    };
+    const fixed = pathGrants(projected, roots, draft.level);
+    for (const style of styles) {
+      const grant = fixed.sources.find(
+        (s) =>
+          s.kind === "Fighting Style" &&
+          s.contentId === style.contentId &&
+          s.id !== style.id,
+      );
+      if (grant) replacements.set(style.id, grant.id);
+    }
+  }
   const techniques = plan.techniques.filter(
     (t) =>
       invalid(t) ||
-      styles.some((s) => s.id === t.sourceId) ||
+      (!replacements.has(t.sourceId) &&
+        styles.some((s) => s.id === t.sourceId)) ||
       (!!t.trainingSlot &&
         t.trainingSlot !== "gm" &&
         !plan.styles.some((s) => s.id === t.sourceId)),
@@ -291,9 +315,24 @@ export function reconcileTraining(
     ),
   ];
   if (!lost.length) return { updated: draft, lost };
-  const abilities = (draft.sheet?.abilities ?? draft.techniques ?? []).filter(
-    (a) => !techniques.some((t) => t.id === a.id),
-  );
+  const abilities = (draft.sheet?.abilities ?? draft.techniques ?? [])
+    .filter((a) => !techniques.some((t) => t.id === a.id))
+    .map((a) => {
+      const sourceId =
+        "contentId" in a &&
+        a.contentId.startsWith("technique.") &&
+        replacements.get(a.sourceId);
+      return sourceId
+        ? {
+            ...a,
+            sourceId,
+            trainingSlot:
+              a.trainingSlot === "style:" + a.sourceId
+                ? "style:" + sourceId
+                : a.trainingSlot,
+          }
+        : a;
+    });
   const sources = draft.sources.flatMap((s): FeatureSource[] => {
     if (!styles.some((style) => style.id === s.id) && s.id !== gmSource)
       return [s];
@@ -315,7 +354,6 @@ export function reconcileTraining(
   };
   // Losing a previously known style or technique can turn its alternative
   // pick back into a fixed grant. Recheck picks funded by that alternative.
-  const roots = selections(sources);
   if (roots.length) {
     const fixed = pathGrants(updated, roots, updated.level);
     const missingStyles = fixed.sources.filter(

@@ -218,6 +218,9 @@ export function reconcileTalents(
       sourceId: "grant:" + owner.id + ":talents:" + talentSlot,
       contentId: t.id as OfficialAbilityId,
       talentSlot,
+      ...(edit.exception && t.learnUpgrades
+        ? { upgradeGrantTier: tierForLevel(draft.level) }
+        : {}),
     });
   }
   return { kept, removed, slots };

@@ -28,6 +28,9 @@ export const gmTalent = "gm";
 // configurations of the same power. SRD references identify content only.
 export type LearnedAbility = {
   // Optional for older saves and fixed grants. Each ordinary slot funds one instance.
+  upgradeSlot?: string;
+  // A GM-granted talent has no progression slot to recover its grant tier from.
+  upgradeGrantTier?: number;
   magicSlot?: string;
   trainingSlot?: string;
   talentSlot?: string;

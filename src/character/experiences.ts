@@ -1,4 +1,4 @@
-import { loadAbilities, type SheetAbility } from "./abilities";
+import type { SheetAbility } from "./abilities";
 import { tierForLevel } from "./drafts";
 import type { LearnedAbility } from "./model";
 
@@ -8,13 +8,15 @@ const grants = new WeakMap<LearnedAbility[], Promise<SheetAbility[]>>();
 export function experienceGrants(entries: LearnedAbility[]) {
   let result = grants.get(entries);
   if (!result) {
-    result = loadAbilities(entries)
-      .catch(async () =>
-        (
-          await Promise.all(
-            entries.map((entry) => loadAbilities([entry]).catch(() => [])),
-          )
-        ).flat(),
+    result = import("./abilities")
+      .then(({ loadAbilities }) =>
+        loadAbilities(entries).catch(async () =>
+          (
+            await Promise.all(
+              entries.map((entry) => loadAbilities([entry]).catch(() => [])),
+            )
+          ).flat(),
+        ),
       )
       .then((features) =>
         features.filter((feature) => feature.experienceChoices),

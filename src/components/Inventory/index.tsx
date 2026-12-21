@@ -20,7 +20,7 @@ import {
 } from "../../character/equipment";
 import {
   activeRelics,
-  proficiencyBonusFromRelics,
+  effectiveProficiency,
   alignmentLimit,
   allItems,
   wornArmor,
@@ -114,9 +114,7 @@ export default function Inventory({
   const reserved = state.aligned.length;
   const atLimit = aligned + reserved >= limit;
   const tier = sheet?.tier ?? tierForLevel(draft.level);
-  const proficiency =
-    (sheet?.proficiencyBonus ?? tier * 2) +
-    proficiencyBonusFromRelics(activeItems);
+  const proficiency = effectiveProficiency(draft, activeItems);
   const equipped = gear.equippedIds ?? [];
   const names = new Map<string, string>();
   for (const item of items)

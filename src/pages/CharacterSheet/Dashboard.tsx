@@ -84,7 +84,8 @@ function DiceRoller({ bonus }: { bonus: number }) {
         onClick={() => setProficient(!proficient)}
       >
         <Check size={17} aria-hidden />
-        Proficient (+{bonus})
+        Proficient ({bonus >= 0 ? "+" : ""}
+        {bonus})
       </button>
       <Counter label="Fortune" value={fortune} onChange={setFortune} />
       <Counter label="Misfortune" value={misfortune} onChange={setMisfortune} />

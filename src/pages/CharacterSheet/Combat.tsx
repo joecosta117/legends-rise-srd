@@ -108,7 +108,7 @@ const groups = [
 ];
 export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources"> &
   StrikeConfig;
-function usePowers(hero: CharacterConfig | PowerConfig) {
+function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
   const customs = alignedCustomRelics(hero.equipment);
   const configured = loadAttacks(hero);
   const active = use(activeRelics(hero.equipment));
@@ -185,7 +185,10 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     } else spellSources.set(a.contentId, [magic.labelFor(a)]);
   }
   const learned = hero.abilities.map(({ id, sourceId }, index): Power => {
-    const definition = definitions[index];
+    const original = definitions[index];
+    const conditional = combat ? original.wielder : undefined;
+    const upgrade = details?.upgrades.acquired.find((a) => a.entry.id === id);
+    const definition = conditional ?? original;
     const pick = picks.find((p) => id === "grant:" + p.feature.id);
     const enhancement = enhancements.find((f) => id === "grant:" + f.id);
     const parent =
@@ -224,18 +227,19 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
               !entry.trainingSlot.startsWith("style:") &&
               entry.trainingSlot !== "gm"
             ? training.labelFor(entry)
-            : info.detail,
+            : (info.detail ?? (conditional ? undefined : upgrade?.slot?.label)),
       id,
       sourceId,
       selection: pick?.selected,
       choiceStatus: pick?.status,
-      source:
-        spellLabels?.join(" · ") ??
-        source?.name ??
-        customs.find((c) => c.item.id === sourceId)?.item.name ??
-        relic?.name ??
-        source?.kind ??
-        "",
+      source: conditional
+        ? original.name + " · While equipped"
+        : (spellLabels?.join(" · ") ??
+          source?.name ??
+          customs.find((c) => c.item.id === sourceId)?.item.name ??
+          relic?.name ??
+          source?.kind ??
+          ""),
       body:
         typeof body === "string" ? (
           <div className="sheet-rules">
@@ -531,7 +535,10 @@ export function Combat({
   encounter,
   features = [],
 }: Props & { features?: CustomFeature[] }) {
-  const powers = [...usePowers(hero).powers, ...features.map(independent)];
+  const powers = [
+    ...usePowers(hero, true).powers,
+    ...features.map(independent),
+  ];
   const sections = groups
     .map((group) => ({
       ...group,

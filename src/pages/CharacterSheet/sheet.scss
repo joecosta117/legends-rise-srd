@@ -797,3 +797,60 @@ html:has(.sheet dialog:modal) {
     font-size: 14px;
   }
 }
+
+.sheet .stat-adjustments {
+  margin: 12px 0;
+  max-width: 600px;
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    padding: 5px 3px;
+    text-align: center;
+  }
+  th:first-child {
+    text-align: left;
+  }
+  thead th,
+  td:last-child {
+    color: #dbc58d;
+    font-weight: 600;
+  }
+  tbody tr {
+    border-top: 1px solid #414141;
+  }
+  small {
+    display: block;
+    color: #dbc58d;
+  }
+  input.field-control {
+    width: 4.2em;
+    min-width: 0;
+    padding: 7px 2px;
+    text-align: center;
+  }
+  textarea {
+    width: 100%;
+    resize: vertical;
+    margin-bottom: 8px;
+  }
+  form p {
+    color: #ccc;
+    font-size: 14px;
+    margin: 8px 0;
+  }
+  @media (max-width: 420px) {
+    .choice-body {
+      padding: 8px;
+    }
+    th,
+    td {
+      padding: 4px 2px;
+      font-size: 13px;
+    }
+  }
+}

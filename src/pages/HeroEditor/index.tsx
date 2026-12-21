@@ -1,15 +1,10 @@
 import {
   prepareArchetype,
   selections,
-  paths,
-  kindOf,
   type Selection,
 } from "../../character/archetypes";
-import { magicPlan, reconcileMagic } from "../../character/magic";
-import { trainingPlan } from "../../character/training";
-import { displayName } from "../../content/classStats";
-import { remainingSlots, talentName } from "../../character/talents";
-import { allItems, inventory } from "../../character/inventory";
+import { reconcileMagic } from "../../character/magic";
+import { useTalentSummary, useProgress } from "./progress";
 import { lazy, Suspense, use, useRef, useState } from "react";
 import {
   Check,
@@ -27,7 +22,6 @@ import { checkAncestry, checkReferences } from "../../character/references";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import Dropdown from "../../components/Dropdown";
 import {
-  acquiredExperiences,
   newDraft,
   parseDraft,
   readDrafts,
@@ -41,6 +35,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import { identityNames, type ClassChoice } from "../../character/model";
+const Review = lazy(() => import("./Review"));
 const ArchetypeEditor = lazy(() => import("./ArchetypeEditor"));
 const MagicEditor = lazy(() => import("./MagicEditor"));
 const TrainingEditor = lazy(() => import("./TrainingEditor"));
@@ -59,13 +54,15 @@ type PendingChange = {
   title: string;
   lost: string[];
   affected: string[];
+  warning?: string;
   commit: () => void;
 };
 
 export default function HeroEditor() {
   const [pending, setPending] = useState<PendingChange>();
   function review(change: PendingChange) {
-    if (change.lost.length || change.affected.length) setPending(change);
+    if (change.warning || change.lost.length || change.affected.length)
+      setPending(change);
     else change.commit();
   }
   const [params, setParams] = useSearchParams();
@@ -101,6 +98,20 @@ export default function HeroEditor() {
     id === "heroic" || id === "legendary",
   );
 
+  function openSheet(label: string) {
+    return saved === draft ? (
+      <Link
+        className="button button--secondary"
+        to={"/character-sheet?hero=" + encodeURIComponent(draft.id)}
+      >
+        {label}
+      </Link>
+    ) : (
+      <button className="button button--secondary" disabled>
+        {label}
+      </button>
+    );
+  }
   function navigate(next: number) {
     setIndex(next);
     requestAnimationFrame(() => {
@@ -192,6 +203,10 @@ export default function HeroEditor() {
       if (request === revision.current)
         review({
           title,
+          warning:
+            draft.sheet && !draft.classChoice && updated.classChoice
+              ? "This legacy hero will adopt the published class features and recalculate its base statistics. Check equipment and training after the change."
+              : undefined,
           lost,
           affected,
           commit: () => {
@@ -200,28 +215,13 @@ export default function HeroEditor() {
           },
         });
     } catch {
-      setError("Couldn’t load the archetype. Your selections are unchanged.");
+      setError("Couldn’t update this hero. Your selections are unchanged.");
     } finally {
       setBusy(false);
     }
   }
-  function changeWithoutClass(
-    next: HeroDraft,
-    title: string,
-    lost: string[] = [],
-    affected: string[] = [],
-  ) {
-    const result = reconcileMagic(next);
-    review({
-      title,
-      lost: [...lost, ...result.lost],
-      affected,
-      commit: () => save(result.updated),
-    });
-  }
   async function select(
     choice: ClassChoice,
-    level = draft.level,
     ancestryEdit?: Pick<PendingChange, "lost" | "affected"> & {
       updated: HeroDraft;
     },
@@ -233,27 +233,22 @@ export default function HeroEditor() {
       const { updated, lost, affected } = await changeClass(
         ancestryEdit?.updated ?? draft,
         choice,
-        level,
+        draft.level,
       );
       if (request !== revision.current) return;
       review({
         title: ancestryEdit
           ? "Change Ancestry?"
-          : level !== draft.level
-            ? "Change Level?"
-            : choice.id ===
-                (draft.classChoice?.id ??
-                  draft.sources.find((s) => s.kind === "Class")?.contentId)
-              ? "Change Subclass?"
-              : "Change Class?",
+          : choice.id ===
+              (draft.classChoice?.id ??
+                draft.sources.find((s) => s.kind === "Class")?.contentId)
+            ? "Change Subclass?"
+            : "Change Class?",
         lost: [...(ancestryEdit?.lost ?? []), ...lost],
         affected: [...(ancestryEdit?.affected ?? []), ...affected],
         commit: () => {
           setNotice(
-            affected.length
-              ? "Kept from the previous class for review · " +
-                  affected.join(", ")
-              : "",
+            affected.length ? "Kept for review · " + affected.join(", ") : "",
           );
           save(updated);
         },
@@ -271,8 +266,8 @@ export default function HeroEditor() {
       <h1>Hero Editor</h1>
       <p>
         Follow the steps in order or jump to any section. Edits save
-        automatically in this browser. Section notes are for planning. They
-        don’t change your stats.
+        automatically in this browser. Open Review to see your remaining
+        choices.
       </p>
       <div className="library">
         <div className="actions">
@@ -316,27 +311,18 @@ export default function HeroEditor() {
             <strong>{title(draft)}</strong>
             {identity && <small>{identity}</small>}
           </div>
-          {saved === draft ? (
-            <Link
-              className="button button--secondary"
-              to={"/character-sheet?hero=" + encodeURIComponent(draft.id)}
-            >
-              Open Sheet
-            </Link>
-          ) : (
-            <button className="button button--secondary" disabled>
-              Open Sheet
-            </button>
-          )}
+          {openSheet("Open Sheet")}
           <HeroSave
             primary
             feedback={storage.feedback}
             onSave={() => save(draft, true)}
           />
         </div>
-        <Suspense fallback={null}>
-          <ReferenceWarning draft={draft} />
-        </Suspense>
+        {id !== "review" && (
+          <Suspense fallback={null}>
+            <ReferenceWarning draft={draft} />
+          </Suspense>
+        )}
         {library.warning && <div role="alert">{library.warning}</div>}
         {error && <div role="alert">{error}</div>}
         {storage.error && <div role="alert">{storage.error}</div>}
@@ -353,11 +339,12 @@ export default function HeroEditor() {
           {id !== "talents" &&
             id !== "themes" &&
             id !== "heroic" &&
-            id !== "legendary" && <p>{section.guide}</p>}
+            id !== "legendary" &&
+            section.guide && <p>{section.guide}</p>}
           {id === "identity" && draft.sheet && !draft.classChoice && (
             <p>
-              Changing level won’t recalculate existing stats, resources or
-              abilities.
+              Changing level updates a recognized legacy class to its published
+              statistics and features after confirmation.
             </p>
           )}
           {id === "identity" && (
@@ -377,20 +364,15 @@ export default function HeroEditor() {
                 selected={String(draft.level)}
                 items={Array.from({ length: 10 }, (_, i) => ({
                   label: String(i + 1),
-                  onClick: () =>
-                    selections(draft.sources).length
-                      ? changeArchetypes(
-                          selections(draft.sources),
-                          "Change Level?",
-                          undefined,
-                          i + 1,
-                        )
-                      : draft.classChoice
-                        ? select(draft.classChoice, i + 1)
-                        : changeWithoutClass(
-                            { ...draft, level: i + 1 },
-                            "Change Level?",
-                          ),
+                  onClick: () => {
+                    if (i + 1 !== draft.level)
+                      changeArchetypes(
+                        selections(draft.sources),
+                        "Change Level?",
+                        undefined,
+                        i + 1,
+                      );
+                  },
                 }))}
               />
             </div>
@@ -402,18 +384,19 @@ export default function HeroEditor() {
                 save={save}
                 onChange={({ updated, lost, affected }) => {
                   if (draft.classChoice) {
-                    return select(draft.classChoice, draft.level, {
+                    return select(draft.classChoice, {
                       updated,
                       lost,
                       affected,
                     });
                   }
-                  changeWithoutClass(
-                    updated,
-                    "Change Ancestry?",
-                    lost,
+                  const result = reconcileMagic(updated);
+                  review({
+                    title: "Change Ancestry?",
+                    lost: [...lost, ...result.lost],
                     affected,
-                  );
+                    commit: () => save(result.updated),
+                  });
                 }}
               />
             </Suspense>
@@ -421,6 +404,14 @@ export default function HeroEditor() {
             <Suspense fallback={<p>Loading classes…</p>}>
               {notice && <p role="status">{notice}</p>}
               <ClassEditor
+                removeUpgrade={(name, commit) =>
+                  review({
+                    title: "Remove Upgrade?",
+                    lost: [name],
+                    affected: [],
+                    commit,
+                  })
+                }
                 changePaths={changeArchetypes}
                 draft={draft}
                 select={select}
@@ -465,14 +456,6 @@ export default function HeroEditor() {
           ) : id === "styles" ? (
             <Suspense fallback={<p>Loading fighting styles…</p>}>
               <LearningSection draft={draft} save={save} review={review} />
-              {draft.notes.styles && (
-                <Notes
-                  draft={draft}
-                  save={save}
-                  id={id}
-                  title={section.title}
-                />
-              )}
             </Suspense>
           ) : id === "defenses" ? (
             <Suspense fallback={<p>Loading defenses…</p>}>
@@ -498,138 +481,32 @@ export default function HeroEditor() {
               />
             </Suspense>
           ) : id === "review" ? (
-            <>
-              <h3>{title(draft)}</h3>
-              {draft.sources.map((source) => (
-                <div key={source.id}>
-                  {source.kind} · {source.name || source.contentId || source.id}
-                </div>
-              ))}
-              {Object.entries(draft.overrides)
-                .filter(([key]) => key !== "guard" && key !== "spirit")
-                .map(([key, value]) => (
-                  <div key={key}>
-                    {key} override · {value}
-                  </div>
-                ))}
-              {sections.map(
-                ({ id, title }, i) =>
-                  id !== "review" && (
-                    <div className="entry" key={id}>
-                      <button
-                        className="button button--tertiary"
-                        onClick={() => navigate(i)}
-                      >
-                        {title}
-                        <ArrowRight size={15} aria-hidden />
-                      </button>
-                      <div>
-                        {id === "ancestry" ? (
-                          <Suspense fallback="Loading ancestry…">
-                            <AncestryReview draft={draft} />
-                          </Suspense>
-                        ) : id === "defenses" ? (
-                          <Suspense fallback="Loading defenses…">
-                            <DefenseEditor draft={draft} />
-                          </Suspense>
-                        ) : id === "equipment" ? (
-                          [
-                            draft.state.gold + " gold",
-                            ...allItems(inventory(draft)).map(
-                              (item) => item.name ?? item.contentId,
-                            ),
-                            draft.state.miscellaneousGear,
-                            draft.notes.equipment,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")
-                        ) : id === "experiences" ? (
-                          [
-                            ...acquiredExperiences(draft),
-                            draft.notes.experiences,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "No experiences yet"
-                        ) : id === "talents" || id === "themes" ? (
-                          <Suspense>
-                            <TalentReview draft={draft} id={id} />
-                          </Suspense>
-                        ) : id === "magic" ? (
-                          [
-                            ...magicPlan(draft).groups.keys(),
-                            ...magicPlan(draft).known,
-                          ]
-                            .map(displayName)
-                            .concat(draft.notes.magic ?? "")
-                            .filter(Boolean)
-                            .join(" · ") || "None learned"
-                        ) : id === "styles" ? (
-                          [
-                            ...trainingPlan(draft).styles.map((s) => s.name),
-                            ...trainingPlan(draft).techniques.map((t) =>
-                              displayName(t.contentId),
-                            ),
-                            draft.notes.styles,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "None learned"
-                        ) : id === "class" && draft.classChoice ? (
-                          [
-                            ...draft.sources
-                              .filter(
-                                (s) =>
-                                  s.kind === "Class" || s.kind === "Subclass",
-                              )
-                              .flatMap((s) => [s.name, ...(s.features ?? [])]),
-                            draft.notes.class,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")
-                        ) : id === "heroic" || id === "legendary" ? (
-                          [
-                            ...selections(draft.sources)
-                              .filter((s) => s.kind === kindOf(id))
-                              .map((s) => s.name),
-                            draft.notes[id],
-                          ]
-                            .filter(Boolean)
-                            .join(" · ") || "None chosen"
-                        ) : (
-                          draft.notes[id]?.trim() || "No notes"
-                        )}
-                      </div>
-                    </div>
-                  ),
-              )}
-            </>
-          ) : (
-            <>
-              {id === "magic" && (
-                <Suspense fallback={<p>Loading magic…</p>}>
-                  <LearningSection
-                    magic
-                    draft={draft}
-                    save={save}
-                    review={review}
-                  />
-                </Suspense>
-              )}
-              {id === "magic" ? (
-                draft.notes.magic && (
-                  <p className="previous-talents">
-                    Previous notes · {draft.notes.magic}
-                  </p>
-                )
-              ) : (
-                <Notes
-                  draft={draft}
-                  save={save}
-                  id={id}
-                  title={section.title}
+            <Suspense fallback={<p>Loading review…</p>}>
+              <Review draft={draft} identity={identity} navigate={navigate}>
+                <HeroSave
+                  primary
+                  feedback={storage.feedback}
+                  onSave={() => save(draft, true)}
                 />
-              )}
-            </>
-          )}
+                {openSheet("Open Character Sheet")}
+              </Review>
+            </Suspense>
+          ) : id === "magic" ? (
+            <Suspense fallback={<p>Loading magic…</p>}>
+              <LearningSection
+                magic
+                draft={draft}
+                save={save}
+                review={review}
+              />
+            </Suspense>
+          ) : null}
+          {(id === "styles" || id === "magic" || id === "identity") &&
+            draft.notes[id] && (
+              <p className="previous-talents">
+                Previous notes · {draft.notes[id]}
+              </p>
+            )}
           {id !== "ancestry" && id !== "class" && section.links.length > 0 && (
             <div className="references">
               {section.links.map(([text, to]) => (
@@ -689,6 +566,7 @@ export default function HeroEditor() {
             pending.commit();
           }}
         >
+          {pending.warning && <p>{pending.warning}</p>}
           {pending.lost.length > 0 && (
             <>
               <p>This change will remove the following items.</p>
@@ -718,31 +596,6 @@ export default function HeroEditor() {
   );
 }
 
-function AncestryReview({ draft }: { draft: HeroDraft }) {
-  const details = draft.ancestry
-    ? use(checkAncestry(draft.ancestry)).details
-    : undefined;
-  return (
-    [
-      draft.sources
-        .filter((s) => s.kind === "Ancestry")
-        .map((s) => s.name)
-        .join(" / "),
-      draft.overrides.size || details?.size,
-      draft.overrides.creatureType || details?.creatureType,
-      draft.ancestry?.elven,
-      draft.ancestry?.draconic,
-      draft.ancestry?.soul,
-      draft.ancestry?.talent,
-      details?.labels.join(", "),
-      draft.ancestry?.exception,
-      draft.notes.ancestry,
-    ]
-      .filter(Boolean)
-      .join(" · ") || "Choose an ancestry"
-  );
-}
-
 function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   const references = draft.sheet ?? draft.equipment;
   const missing = [
@@ -760,45 +613,6 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   );
 }
 
-// Keep class code off the initial blank draft. Suspense needs a stable
-// promise across edits, while the actual picks and level can change.
-async function loadSummaryOwner(id: string) {
-  const [classes, abilities] = await Promise.all([
-    import("../../character/classes"),
-    import("../../character/abilities"),
-  ]);
-  if (!abilities.classIds().includes(id)) return;
-  return { classes, owner: await abilities.loadClass(id) };
-}
-const summaryOwners = new Map<string, ReturnType<typeof loadSummaryOwner>>();
-function useTalentSummary(draft: HeroDraft, enabled = true) {
-  if (!enabled) return;
-  const id =
-    draft.classChoice?.id ??
-    draft.sources.find((s) => s.kind === "Class")?.contentId;
-  if (!id) return;
-  let pending = summaryOwners.get(id);
-  if (!pending) {
-    pending = loadSummaryOwner(id).catch(() => undefined);
-    summaryOwners.set(id, pending);
-  }
-  const loaded = use(pending);
-  const choice = loaded?.classes.currentClass(draft);
-  if (!loaded || !choice) return;
-  const { classes, owner } = loaded;
-  const details = classes.classDetails(
-    owner,
-    choice,
-    draft.level,
-    draft.sheet?.abilities,
-    draft.sources,
-  );
-  return {
-    details,
-    slots: classes.selectionSlots(draft, details),
-  };
-}
-
 function Navigation({
   draft,
   index,
@@ -808,63 +622,35 @@ function Navigation({
   index: number;
   navigate: (i: number) => void;
 }) {
-  const summary = useTalentSummary(draft);
-
-  const learned = draft.sheet?.abilities ?? [];
+  const { pending, shared } = useProgress(draft);
   const locks = sections.map(({ id }) =>
     id === "heroic" ? 5 : id === "legendary" ? 8 : undefined,
   );
   const status = sections.map(({ id }, i) => {
     const level = locks[i];
     if (level && draft.level < level) return "Level " + level;
-    if (id === "heroic" || id === "legendary") {
-      const selected = paths(draft.sources, draft.level).filter(
-        (p) => p.source.kind === kindOf(id),
+    const choices = id !== "review" ? pending[id] : undefined;
+    const count =
+      (choices?.length ?? 0) + (id === "talents" ? shared.length : 0);
+    if (count)
+      return (
+        count +
+        " remaining" +
+        (id === "talents" && shared.length ? " (one shared with themes)" : "")
       );
-      const remaining =
-        Number(!selected.some((p) => !p.source.archetype.gm)) +
-        selected.reduce(
-          (n, p) => n + p.options.filter((o) => !p.picks[o.key]).length,
-          0,
-        );
-      return remaining ? remaining + " remaining" : "Complete";
-    }
-    if (id === "class") {
-      const count = paths(draft.sources, draft.level).reduce(
-        (n, p) => n + p.classOptions.filter((o) => !p.picks[o.key]).length,
-        0,
-      );
-      if (count) return count + " remaining";
-    }
-    if (id === "magic") {
-      const plan = magicPlan(draft, summary?.details);
-      if (plan.remaining) return plan.remaining + " remaining";
-      if (
-        plan.groups.size ||
-        plan.spells.length ||
-        draft.ancestry?.grantIds?.some((id) => id.startsWith("spell."))
-      )
-        return "Complete";
-    }
-    if (id === "styles") {
-      const plan = trainingPlan(draft, summary?.details);
-      if (plan.outstanding.length)
-        return plan.outstanding.length + " remaining";
-      if (plan.styles.length || plan.techniques.length) return "Complete";
-    }
-    if ((id === "talents" || id === "themes") && summary) {
-      const slots = summary.slots.filter(
-        (s) => s.kind !== (id === "themes" ? "Class" : "Theme"),
-      );
-      const remaining = remainingSlots(slots, learned).length;
-      if (slots.length)
-        return remaining ? remaining + " remaining" : "Complete";
-    }
+    if (choices) return "Complete";
   });
   const stepLabel = (i: number) => `${i + 1}. ${sections[i].title}`;
   const mobile = (i: number) =>
     stepLabel(i) +
-    (status[i] ? " · " + (status[i] === "Complete" ? "✓" : status[i]) : "");
+    (status[i]
+      ? " · " +
+        (status[i] === "Complete"
+          ? "✓"
+          : locks[i] && draft.level < locks[i]
+            ? "🔒 " + status[i]
+            : status[i])
+      : "");
   return (
     <nav aria-label="Hero editor sections">
       {sections.map(({ id, icon: Step }, i) => (
@@ -885,12 +671,18 @@ function Navigation({
                   <LockKeyhole size={13} /> {locks[i]}
                 </>
               ) : (
-                status[i]?.split(" ")[0]
+                status[i]?.split(" ")[0] +
+                (id === "talents" && shared.length ? "*" : "")
               )}
             </span>
           )}
         </button>
       ))}
+      {shared.length > 0 && (
+        <small className="shared-hint">
+          * One talent can be chosen in either talent section.
+        </small>
+      )}
       <Dropdown
         label="Jump to Section"
         type="section"
@@ -902,60 +694,6 @@ function Navigation({
         }))}
       />
     </nav>
-  );
-}
-
-function Notes({
-  draft,
-  save,
-  id,
-  title,
-}: {
-  draft: HeroDraft;
-  save: (draft: HeroDraft) => void;
-  id: keyof HeroDraft["notes"];
-  title: string;
-}) {
-  return (
-    <label>
-      <span className="field-label">{title} Notes</span>
-      <textarea
-        className="field-control"
-        rows={5}
-        value={draft.notes[id] ?? ""}
-        onChange={(e) =>
-          save({
-            ...draft,
-            notes: { ...draft.notes, [id]: e.target.value },
-          })
-        }
-      />
-    </label>
-  );
-}
-function TalentReview({
-  draft,
-  id,
-}: {
-  draft: HeroDraft;
-  id: "themes" | "talents";
-}) {
-  const d = useTalentSummary(draft)?.details;
-  const entries = (id === "themes" ? d?.themeAcquired : d?.acquired) ?? [];
-  const names =
-    id === "themes"
-      ? new Set(
-          draft.sources.filter((s) => s.kind === "Theme").map((s) => s.name),
-        )
-      : [];
-  return (
-    [
-      ...names,
-      ...entries.map(({ talent }) => talentName(talent)),
-      draft.notes[id],
-    ]
-      .filter(Boolean)
-      .join(" · ") || "No talents yet"
   );
 }
 

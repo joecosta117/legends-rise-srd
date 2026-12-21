@@ -19,7 +19,7 @@ import {
   currentClass,
   featureName,
 } from "../../character/classes";
-import { checkAncestry } from "../../character/references";
+import { resolveHero } from "../../character/resolve";
 import type { HeroDraft } from "../../character/drafts";
 import {
   remainingSlots,
@@ -247,9 +247,7 @@ export default function TalentEditor({
     !owner.subclasses.some((s) => s.id === choice.subclassId)
   )
     return <p>Review your unavailable subclass before changing talents.</p>;
-  const ancestry = draft.ancestry
-    ? use(checkAncestry(draft.ancestry)).details
-    : undefined;
+  const { d: ancestry, active: relics } = use(resolveHero(draft));
   const learned = draft.sheet.abilities;
   const d = classDetails(owner, choice, draft.level, learned, draft.sources);
   const groups = themeGroups(draft.sources, d.acquired);
@@ -309,13 +307,26 @@ export default function TalentEditor({
       ancestry,
       draft.level,
       owner,
+      undefined,
+      undefined,
+      relics,
     );
-    if (remove) result.lost.unshift("GM theme · " + theme.name);
+    if (remove) result.lost.unshift("GM-approved theme · " + theme.name);
     change(result);
   };
   const edit = (action: TalentEdit) =>
     change(
-      applyClass(draft, choice, owner, ancestry, draft.level, owner, action),
+      applyClass(
+        draft,
+        choice,
+        owner,
+        ancestry,
+        draft.level,
+        owner,
+        action,
+        undefined,
+        relics,
+      ),
     );
   const resetFilters = () => {
     setQuery("");

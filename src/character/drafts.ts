@@ -41,9 +41,22 @@ export type SheetData = Omit<
 > &
   Omit<CharacterConfig["progression"], "level">;
 
+export const statLabels = {
+  maxHP: "Maximum HP",
+  recoveries: "Maximum recoveries",
+  mana: "Maximum mana",
+  proficiencyBonus: "Proficiency bonus",
+  guard: "Guard",
+  spirit: "Spirit",
+} as const;
+export type Adjustments = Partial<Record<keyof typeof statLabels, number>> & {
+  notes?: string;
+};
+
 export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
   version: 1;
   modifiedAt?: string;
+  adjustments?: Adjustments;
   customFeatures?: CustomFeature[];
   sheet?: SheetData;
   equipment?: CharacterConfig["equipment"];
@@ -286,6 +299,14 @@ function isDraft(value: unknown): value is HeroDraft {
         noteSections.some((section) => section === key) &&
         typeof note === "string",
     ) ||
+    (value.adjustments !== undefined &&
+      (!record(value.adjustments) ||
+        !Object.entries(value.adjustments).every(([key, amount]) =>
+          key === "notes"
+            ? typeof amount === "string"
+            : Object.keys(statLabels).includes(key) &&
+              Number.isSafeInteger(amount),
+        ))) ||
     !record(value.overrides) ||
     !Object.entries(value.overrides).every(([key, score]) =>
       ["size", "creatureType", "vision"].includes(key)

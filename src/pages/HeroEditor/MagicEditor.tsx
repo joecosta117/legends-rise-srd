@@ -4,7 +4,7 @@ import { entries } from "../BattleSpells/traditions";
 import { rituals } from "../../content/spells/rituals";
 import { displayName } from "../../content/classStats";
 import { acquiredExperiences, type HeroDraft } from "../../character/drafts";
-import { checkAncestry } from "../../character/references";
+import { resolveHero } from "../../character/resolve";
 import { loadClass } from "../../character/abilities";
 import {
   applyClass,
@@ -91,9 +91,7 @@ export default function MagicEditor({
     details && draft.classChoice
       ? use(loadClass(draft.classChoice.id))
       : undefined;
-  const ancestry = draft.ancestry
-    ? use(checkAncestry(draft.ancestry)).details
-    : undefined;
+  const { d: ancestry, active: relics } = use(resolveHero(draft));
   const [browse, setBrowse] = useState(false);
   const [views, setViews] = useState<Partial<Record<Collection, View>>>({});
   const [filter, setFilter] = useState("");
@@ -146,6 +144,9 @@ export default function MagicEditor({
         ancestry,
         next.level,
         owner,
+        undefined,
+        undefined,
+        relics,
       );
       result.updated = checked.updated;
       result.lost.push(...checked.lost);

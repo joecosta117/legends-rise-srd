@@ -250,3 +250,11 @@
   gap: 4px;
   font-size: 0.85rem;
 }
+
+.hero-editor nav .shared-hint {
+  color: #ccc;
+  padding: 4px;
+  @media (max-width: 740px) {
+    display: none;
+  }
+}

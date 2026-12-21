@@ -74,7 +74,11 @@ async function unresolved(sheet: References) {
   return [...new Set(missing.filter((id) => id !== undefined))];
 }
 
-type AncestryResult = { details?: Details; missing: string[] };
+type AncestryResult = {
+  details?: Details;
+  pending?: string[];
+  missing: string[];
+};
 const ancestryChecks = new WeakMap<AncestryChoices, Promise<AncestryResult>>();
 export function checkAncestry(choice: AncestryChoices) {
   let pending = ancestryChecks.get(choice);
@@ -93,8 +97,10 @@ export function checkAncestry(choice: AncestryChoices) {
 async function resolveAncestry(
   choice: AncestryChoices,
 ): Promise<AncestryResult> {
-  const [{ loadAncestry, loadAbilities }, { ancestryDetails, normalize }] =
-    await Promise.all([import("./abilities"), import("./ancestry")]);
+  const [
+    { loadAncestry, loadAbilities },
+    { ancestryDetails, normalize, options },
+  ] = await Promise.all([import("./abilities"), import("./ancestry")]);
   const owners = await Promise.all([
     loadAncestry(choice.primary),
     ...(choice.secondary ? [loadAncestry(choice.secondary)] : []),
@@ -113,5 +119,17 @@ async function resolveAncestry(
     if (choice[key] && clean[key] !== choice[key]) missing.push(choice[key]);
   const definitions = await loadAbilities(details.abilities);
   details.labels = definitions.map((ability) => ability.name);
-  return { details, missing };
+  const { sizes, souls, draconic, elven, animals } = options(owners, clean);
+  const pending: string[] = [];
+  if (sizes.length > 1 && !clean.size) pending.push("Size");
+  if (souls.length && !clean.soul) pending.push("Elemental Soul");
+  if (draconic?.length && !clean.draconic) pending.push("Draconic Heritage");
+  if (elven?.length && !clean.elven) pending.push("Elven Heritage");
+  for (
+    let i = clean.characteristics?.length ?? 0;
+    i < (animals?.choose ?? 0);
+    i++
+  )
+    pending.push("Beastkin characteristic");
+  return { details, missing, pending };
 }

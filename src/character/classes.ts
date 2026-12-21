@@ -1,3 +1,5 @@
+import { activeRelics, inventory, type Active } from "./inventory";
+import { upgradePlan } from "./upgrades";
 import {
   paths,
   pathGrants,
@@ -38,7 +40,7 @@ import {
 } from "./drafts";
 import type { ClassChoice, FeatureSource, LearnedAbility } from "./model";
 import {
-  ancestryResources,
+  resourceTotals,
   adjustCounters,
   type Details as AncestryDetails,
 } from "./ancestry";
@@ -144,6 +146,10 @@ export function classDetails(
   const inherited = active
     .flatMap((p) => p.inherited)
     .filter((f) => !features.some((item) => item.id === f.id));
+  const elementBenefits = acquired.flatMap(({ talent }) => {
+    const benefit = element && talent.elementBenefits?.[element];
+    return benefit ? [{ ...benefit, source: talentName(talent) }] : [];
+  });
   const talentBenefits = [
     ...acquired.flatMap(({ talent }) =>
       talent.benefit ? [talent.benefit] : [],
@@ -208,6 +214,10 @@ export function classDetails(
     ),
     ...talentBenefits,
   ];
+  const hpPerProficiency = [...talentBenefits, ...elementBenefits].reduce(
+    (n, b) => n + (b.hpPerProficiency ?? 0),
+    0,
+  );
   const defense = (source: string, values: readonly string[]) => ({
     source,
     guard: values.filter((v) => v === "Guard").length,
@@ -275,6 +285,7 @@ export function classDetails(
     pathfinders,
     performances,
     performanceSlots,
+    upgrades: upgradePlan(owner, features, acquired, learned, sources, level),
     known,
     features,
     sub,
@@ -308,13 +319,12 @@ export function classDetails(
     armorTraining: [
       ...new Set([...stats.armor, ...bonuses.flatMap((b) => b.armor ?? [])]),
     ],
+    hpPerProficiency,
+    elementBenefits,
     maxHP:
       (bonuses.find((b) => b.hp)?.hp ?? stats.hp) +
       active.reduce((n, p) => n + p.hp, 0) +
-      talentBenefits.reduce(
-        (n, b) => n + (b.hpPerProficiency ?? 0) * proficiencyBonus,
-        0,
-      ),
+      hpPerProficiency * proficiencyBonus,
     recoveries:
       (bonuses.find((b) => b.recoveries)?.recoveries ?? stats.recoveries) +
       talentBenefits.reduce((n, b) => n + (b.extraRecoveries ?? 0), 0),
@@ -433,9 +443,12 @@ export function opportunities(d: Details, draft: HeroDraft) {
         requirement: "Tier " + slot.tier,
       });
   }
-  for (const { key: sourceId, talent: t } of d.acquired) {
-    if (t.learnUpgrades)
-      result.push({ sourceId, kind: "Upgrade", count: t.learnUpgrades });
+  for (const slot of d.upgrades.remaining) {
+    const previous = result.find(
+      (o) => o.kind === "Upgrade" && o.sourceId === slot.sourceId,
+    );
+    if (previous) previous.count++;
+    else result.push({ sourceId: slot.sourceId, kind: "Upgrade", count: 1 });
   }
   result.push(...trainingPlan(draft, d).remaining);
   for (const { key: sourceId, talent } of d.themeAcquired)
@@ -454,15 +467,6 @@ export function opportunities(d: Details, draft: HeroDraft) {
         kind: p.features.some((f) => f.upgrades) ? "Upgrade" : "Performance",
         count,
         label: p.owner.title,
-      });
-  }
-  for (const f of d.features) {
-    const sourceId = f.id;
-    if (f.upgradesLearned)
-      result.push({
-        sourceId,
-        kind: "Upgrade",
-        count: total(f.upgradesLearned, draft.level),
       });
   }
   const plan = magicPlan(draft, d);
@@ -553,7 +557,7 @@ export function classPicks(
             ? "Choice needed"
             : remaining + " remaining"
           : "";
-    return [{ feature, list, count, values, selected, status }];
+    return [{ feature, list, count, values, selected, remaining, status }];
   });
 }
 
@@ -683,6 +687,7 @@ export async function changeClass(
     oldOwner,
     undefined,
     roots,
+    await activeRelics(inventory(draft)),
   );
 }
 
@@ -697,6 +702,7 @@ export function applyClass(
   oldOwner: PublishedClass | undefined,
   edit?: TalentEdit,
   roots = selections(draft.sources),
+  active: Active[] = [],
 ) {
   const original = draft;
   const initial = classFeatures(owner, requested, level);
@@ -843,6 +849,26 @@ export function applyClass(
         lost.push(name + " · " + displayName(v));
     }
   }
+  // Recheck only managed selections. Older saves and archetype grants
+  // have no upgradeSlot and keep their own provenance.
+  for (const entry of learned) {
+    if (!entry.upgradeSlot || !("contentId" in entry)) continue;
+    const slot = d.upgrades.slots.find((s) => s.id === entry.upgradeSlot);
+    const upgrade = d.upgrades.catalog.find((u) => u.id === entry.contentId);
+    if (slot && (!upgrade || d.upgrades.eligible(upgrade, slot))) continue;
+    const previousUpgrade = old?.upgrades.acquired.find(
+      (a) => a.entry.id === entry.id,
+    );
+    lost.push(
+      [
+        previousUpgrade?.upgrade.name ?? displayName(entry.contentId),
+        previousUpgrade?.slot?.label,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+    removed.push(entry);
+  }
   const picks = { ...requested.picks };
   for (const key of removedKeys) delete picks[key];
   const choice = { ...requested, picks };
@@ -866,6 +892,7 @@ export function applyClass(
       : [];
   const replaced = new Map<string, string>();
   const kept = learned.filter((a) => {
+    if (a.upgradeSlot && removed.includes(a)) return false;
     if (!priorIds.has(a.sourceId) || !("contentId" in a)) return true;
     if (
       draft.classChoice
@@ -889,7 +916,7 @@ export function applyClass(
       if (match) aliases.set(source.id, match.id);
     }
   }
-  const affected: string[] = [];
+  const affected = [...grantsForPaths.affected];
   const sources = draft.sources.flatMap((s): FeatureSource[] => {
     if (aliases.has(s.id) || next.sources.some((n) => n.id === s.id)) return [];
     if (s.sourceId && aliases.has(s.sourceId))
@@ -979,9 +1006,22 @@ export function applyClass(
     },
   };
   const state = adjustCounters(
-    draft,
-    ancestryResources(sheet.resources, d.proficiencyBonus, ancestry),
-    ancestry,
+    draft.state,
+    draft.sheet &&
+      resourceTotals(
+        draft.sheet,
+        draft.adjustments,
+        ancestry,
+        active,
+        old?.hpPerProficiency,
+      ).resources,
+    resourceTotals(
+      sheet,
+      draft.adjustments,
+      ancestry,
+      active,
+      d.hpPerProficiency,
+    ).resources,
   );
   state.expended = state.expended.flatMap((id) => {
     if (removed.some((a) => a.id === id)) return [];
@@ -1023,7 +1063,7 @@ export async function changePaths(
   await Promise.all(
     [...selections(draft.sources), ...roots].map(prepareArchetype),
   );
-  const { sources, abilities, retained, lost, state } = pathGrants(
+  const { sources, abilities, retained, lost, affected, state } = pathGrants(
     draft,
     roots,
     level,
@@ -1048,6 +1088,6 @@ export async function changePaths(
   return {
     updated: magic.updated,
     lost: [...lost, ...training.lost, ...magic.lost],
-    affected: [],
+    affected,
   };
 }

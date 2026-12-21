@@ -1,3 +1,6 @@
+import { checkStatAdjustments } from "./check-stat-adjustments.mjs";
+import { checkMagesmith } from "./check-magesmith-editor.mjs";
+import { checkHeroReview } from "./check-hero-review.mjs";
 import { checkArchetypeEditor } from "./check-archetype-editor.mjs";
 import { checkMagicEditor } from "./check-magic-editor.mjs";
 import { checkTrainingEditor } from "./check-training-editor.mjs";
@@ -45,6 +48,9 @@ try {
   await checkTrainingEditor(server, ancestries);
   await checkMagicEditor(server, ancestries);
   await checkArchetypeEditor(server);
+  await checkHeroReview(server, ancestries);
+  await checkMagesmith(server, ancestries);
+  await checkStatAdjustments(server, ancestries);
   await published("ancestries", ancestries);
   await published("themes", themes);
   const ids = new Set();

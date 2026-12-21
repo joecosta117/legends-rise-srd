@@ -1,15 +1,49 @@
-# Hero Editor through Phase 10F
+# Hero Editor through Phase 10G-4
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
 The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
-Review links back to each section.
+Review links directly to the sections with outstanding selections.
 
 Name, level, ancestry, class, subclass, experiences, equipment, class talents, theme talents, fighting styles, techniques, magic and both archetypes are editable.
 Defenses shows calculated scores and any GM overrides. Previous planning notes remain available for reference. Phase 10A Talents text remains read-only under Class Talents
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
+
+## Review and advancement
+
+Use **Review** during creation and after changing level. The summary shows
+identity, class, subclass, ancestry and archetypes, followed by progression,
+resource limits, Guard and Spirit. Current counters remain on the sheet.
+**Save Hero** and **Open Character Sheet** work with incomplete characters.
+The editor also accepts JSON exports and imports at any point.
+
+- **Outstanding Selections** groups unspent choices by section. Select a row
+  to open that section. At levels 5 and 8, look here for the new experience
+  and archetype, along with any other open choices from your class, talents,
+  magic or training. Earlier unspent opportunities stay visible.
+- A Human’s unreserved Ambitious opportunity has two destinations in one
+  row. The sidebar counts it once under Class Talents with an asterisk.
+  The mobile menu names the shared choice. Spending it in either section
+  updates both. Reserving a category in Ancestry assigns the count to that talent section.
+- A checkmark means the section’s current required selections are complete.
+  Numbers count open selections. Locks show the normal archetype level.
+  Equipment, Defenses and Review stay neutral. Optional downtime activities,
+  custom content and extra GM grants can be handled in their own sections.
+- Once no required choices remain, **✓ All character selections complete.**
+  replaces the list. Compatibility warnings and recorded GM-approved
+  exceptions can still appear. Review never blocks saving, export or play.
+- **Acquired Options** summarizes the hero’s choices. Previous section notes
+  remain readable here and in their respective sections. Use the sheet’s
+  Notes tab for ongoing campaign notes.
+
+A level change uses the same reconciliation and confirmation as changes to
+archetypes. On a legacy sheet with a recognized class, review the prompt
+before adopting the current class defaults. Opening Review alone leaves
+the save unchanged. If a style is still granted by an archetype, the
+associated techniques keep their instance IDs and expended uses. The
+archetype’s alternative choice is rechecked against the new grants.
 
 ## Choosing ancestry
 
@@ -77,11 +111,9 @@ the selection beside the feature on Combat and Hero. Where benefits share
 one block of published prose, as in Chosen Calamity, the complete text stays
 available for reference. Read it for conditions and exceptions.
 
-Class start shows the class and subclass starting values. Maximums include
-applicable ancestry and archetype adjustments and level-based mana. Base defenses exclude
-ancestry, equipment and overrides. The sheet uses current / maximum values
+Class start shows the class and subclass starting values. Maximums include ancestry, archetypes, equipment, level-based mana and manual adjustments. Base defenses exclude ancestry, equipment, manual adjustments and overrides. The sheet uses current / maximum values
 for resources with a limit and groups the hero’s themes under Themes. Use GM-Approved
-Exceptions in Defenses to override Guard or Spirit. Clearing a field restores calculation.
+Exceptions in Defenses to override Guard or Spirit. Clearing a field restores the calculation including any manual adjustment.
 
 - [Class choices](../src/character/model.ts) use an optional version 1
   `classChoice` with class ID, optional subclass ID and `picks` keyed by
@@ -114,7 +146,7 @@ Exceptions in Defenses to override Guard or Spirit. Clearing a field restores ca
   class choices. Level reductions retain temporarily unavailable picks.
   Dependent independent groups keep a previous source as Custom for review.
   Opening a legacy sheet such as Vesper reads its existing groups. An explicit
-  class edit adopts matching official grants and refreshes the stored
+  class edit or confirmed level change adopts matching official grants and refreshes the stored
   class base scores. The shared calculation handles equipped armor. Legacy sheets lack complete
   provenance, so review imported training and statistics after conversion.
 
@@ -136,7 +168,34 @@ Arcane and restricts the other pick. Occultist offers two eligible picks.
 Cleric offers Holy or Unholy and a faith-associated choice. Its three
 faith associations are a separate pool agreed with the GM. Summoner
 uses its subclass pool and receives an extra tier 1 class talent at level 1.
-Magesmith upgrades use their own learning counts.
+### Magesmith Upgrades
+
+Under **Class and Subclass**, expand an upgrade to preview its rules. **Eligible**
+shows what you can learn now. **All** includes restrictions and **Acquired**
+shows each selection’s source and Remove control. Review lists acquired upgrades
+and links outstanding choices back to this section. Prior notes stay intact.
+
+Arcane Upgrades grants four choices at level 1 and one each at levels 5 and 8.
+Each copy of Additional Upgrades grants two. Choices keep the tier of the
+grant, even if spent later. The editor uses the lowest eligible required
+choice first. A weapon restriction applies when infusing, so learning the
+upgrade does not require a weapon in inventory. GM-approved talent choices
+remain optional for completion.
+
+The [upgrade plan](../src/character/upgrades.ts) reads the published class
+reference. Each learned ability has a stable local ID and an optional
+`upgradeSlot` keyed to the feature, level and position or the granting
+talent instance and position. New GM-approved Additional Upgrades talents
+record `upgradeGrantTier` because they lack a progression slot. Older exceptions
+without a recorded tier use the hero’s current tier. Changing sources previews
+dependent losses before confirmation. Multiclass archetype picks retain their
+own controls and sources.
+
+Hero shows the upgrade rules. Combat lists Destruction Field, Gravity Field
+and Dimensional Step under Maneuvers when their upgrades are known. Track
+infusions, equipped items, damage choices and once-per-scene casting during
+play. Learning an upgrade alone changes no permanent statistics. Master
+Upgrader changes active capacity only.
 
 ### Class choices and linked grants
 
@@ -167,8 +226,8 @@ Magesmith upgrades use their own learning counts.
   of published benefits. Both Earth summon sizes gain 2 Guard, and only
   major summons gain maximum HP. Earth Elemental Link instead gives the hero
   2 Guard while unarmored or in mystic robes and a separate maximum HP bonus.
-  Both HP increases equal the hero’s proficiency bonus. Apply these benefits
-  manually. The editor and rulebook retain the full published comparisons.
+  Both HP increases equal the hero’s proficiency bonus. The sheet applies the
+  hero’s benefits automatically. Track summon benefits manually. The editor and rulebook retain the full published comparisons.
 - A subclass feature with a class-level `grantedBy` appears under its parent
   in Upcoming Features. At level 3 the Summoner sheet shows the actual
   subclass ability with Summons Enhancement as its origin.
@@ -488,14 +547,41 @@ rules, maximums, movement, vision, resistances and other fixed bonuses
 without overwriting base values or current counters. Explicit overrides
 take precedence.
 
+## Manual stat adjustments
+
+On the character sheet, open **Hero → Stat Adjustments** below Hero Statistics.
+Enter signed whole numbers for maximum HP, recoveries, mana, proficiency bonus,
+Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
+a field or enter zero to remove that adjustment. The panel previews the result
+before saving. Closing the tab without applying discards unsubmitted edits.
+
+The **Calculated** column includes published benefits. Proficiency changes
+also feed the calculated HP and defenses. **Total** includes the direct
+adjustment for that row. An existing GM override fixes the final Guard or
+Spirit score until cleared in the editor. Its adjustment stays saved while
+the override is active. Resource maximums stop at zero. A mana adjustment
+can give a hero a mana pool without teaching spells.
+
+Full counters follow their new maximum. Damage, spent recoveries and spent
+mana stay at their current values. As with other reductions, check a spent
+counter if the new maximum falls below it. Gear changes preserve current
+counters. Temporary HP, encounter uses and unrelated notes stay intact.
+
+The optional version 1 `adjustments` object travels with local copies and
+JSON exports. [The resolver](../src/character/resolve.ts) combines it with
+the base sheet at display time. Demigod’s Divine Body and the Ring of Heroism
+already increase proficiency. The effective bonus feeds the roller, strike
+criticals, defenses, applicable HP benefits and Legendary Relic User’s
+alignment limit. Leave automatic bonuses out of manual entries.
+
 ## Checking defenses
 
 Open **Defenses** to see Guard and Spirit and the source of each bonus.
 The top scores match Review and the character sheet. The **Calculated**
-row always shows the totals before overrides. Use **GM-Approved Exceptions**
+row includes proficiency changes and precedes direct defense adjustments and final overrides. Use **GM-Approved Exceptions**
 here to enter a final Guard or Spirit score. Clear a field to use the
 current calculation again. The same saved override fields previously
-appeared under Class and Subclass. Prior Defenses Notes remain editable.
+appeared under Class and Subclass. Prior Defenses Notes remain available as read-only text.
 
 - Both scores start at 8 plus proficiency. Class and subclass bonuses
   appear on separate rows. Before class selection, the editor shows a
@@ -583,7 +669,7 @@ the version. Run `npm run check:content` for the draft and content regressions.
   gameplay state live once in the record. The optional `sheet` adds the rest
   of CharacterConfig, including tier and proficiency bonus. A level edit
   refreshes class defaults for drafts with `classChoice`. Older sheets keep
-  their stored values until the user makes a class selection.
+  their stored values until a class edit or a confirmed level change with a recognized class.
 - `fromCharacter` converts an existing character to this format.
   `sheetConfig` assembles the play view and overlays explicit defenses
   without mutating stored base scores. Learned and equipped instances use
@@ -655,7 +741,22 @@ the search digest.
 owners, level gates, feature progression, HP, multiclass exceptions, talent
 and training choices, retained state and JSON round trips. Magic checks now
 select Pyromancer and Chronomancer through the editor resolver. Phase 10F
-retains the same search digest. Phase 10G-1 also retains this digest.
+retains the same search digest. Phases 10G-1 through 10G-4 retain this digest.
+
+[Stat regressions](../scripts/check-stat-adjustments.mjs) cover Vesper, signed
+changes, full and spent resources, advancement, overrides, Earth Elemental
+Link, proficiency stacking, critical damage and relic alignment limits.
+
+[Magesmith regressions](../scripts/check-magesmith-editor.mjs) exercise every
+upgrade and subclass, tier restrictions, repeated grants, sheet powers,
+source changes, retained state and JSON round trips.
+
+[Integration regressions](../scripts/check-hero-review.mjs) run through
+`npm run check:content`. They cover section counts, tier transitions,
+overlapping sources, retained exceptions, custom content and Vesper.
+[Section progress](../src/pages/HeroEditor/progress.ts) feeds both navigation
+layouts and Review. [Hero resolution](../src/character/resolve.ts) supplies
+the same progression, defenses and resources to Review and the sheet.
 
 ## Adding choices in later phases
 

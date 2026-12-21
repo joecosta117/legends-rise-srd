@@ -437,24 +437,30 @@ export function pathGrants(
       );
     return !a;
   });
-  for (const old of draft.sources)
-    if (
-      retired.has(old.id) &&
-      !sources.some((s) => s.id === old.id) &&
-      (sources.some((s) => s.sourceId === old.id && !s.trainingSlot) ||
-        retained.some(
-          (a) => a.sourceId === old.id && !a.magicSlot && !a.trainingSlot,
-        ))
-    )
-      sources.push({
-        id: old.id,
-        kind: "Custom",
-        name: old.name + " (previous source)",
-      });
+  const affected: string[] = [];
+  for (const old of draft.sources) {
+    if (!retired.has(old.id) || sources.some((s) => s.id === old.id)) continue;
+    const dependents = [
+      ...sources
+        .filter((s) => s.sourceId === old.id && !s.trainingSlot)
+        .map((s) => s.name ?? s.id),
+      ...retained
+        .filter((a) => a.sourceId === old.id && !a.magicSlot && !a.trainingSlot)
+        .map((a) => ("custom" in a ? a.custom.name : displayName(a.contentId))),
+    ];
+    if (!dependents.length) continue;
+    affected.push(...dependents);
+    sources.push({
+      id: old.id,
+      kind: "Custom",
+      name: old.name + " (previous source)",
+    });
+  }
   return {
     sources,
     abilities,
     retained,
+    affected,
     lost,
     state: { ...draft.state, expended },
   };

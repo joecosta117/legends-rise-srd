@@ -152,6 +152,10 @@ For Cleansing Touch the result still opens `/classes/paladin#talents/purifying-t
 
 For a **selection change**, start with the written rule. Warrior's Expanded Techniques pairs `prerequisite: "Requirement: weapon master subclass"` with `requiresSubclass: "subclass.warrior.weapon-master"`. Its `training: { choose: 2, from: ["style", "technique"] }` mirrors “Learn two”. A change to three needs both edits. Use `repeatable: true` only when explicitly allowed. Check upgrades' `minimumTier` and `weaponOnly` alongside their prerequisites.
 
+**Magesmith upgrades** live in [the class reference](../src/content/classes/magesmith.tsx). Keep `upgradesLearned` on the granting feature and `learnUpgrades` on the granting talent in sync with the published text. The editor compares `minimumTier` with the tier of each choice when granted. `weaponOnly` describes application to an item. It does not require a weapon to learn the upgrade.
+
+Keep item-dependent effects in the upgrade body. Use `wielderAbility` for a nested card or `spellGrants` with the existing spell ID and `wielderCast` for the casting conditions shown in Combat. The sheet resolves the original card without adding a learned spell or tradition. Run `npm run check:content` and update [the Magesmith checks](../scripts/check-magesmith-editor.mjs) when the published list or grants change.
+
 The Hero Editor reads the same class talent list as the book. Keep the full
 rule in the card or body. Add structured fields only for benefits the editor
 applies. See [Class Talents](hero-editor.md#choosing-class-talents).
@@ -210,6 +214,26 @@ published catalog and skips exhausted grants. Keep independent spell benefits
 even when no tier 0 spell remains. An individual `spellGrants` ID teaches
 only that spell. See [Learning magic](hero-editor.md#learning-magic).
 
+### Checking a grant across the editor
+
+When adding a benefit or a choice, update its existing owner and learning
+plan. [Section progress](../src/pages/HeroEditor/progress.ts) reads class
+picks, ancestry options, experience allowances, talent slots, training,
+magic and archetype choices. Keep stable granting IDs and distinct learned
+instance IDs. The sidebar, mobile menu and [Review](hero-editor.md#review-and-advancement)
+consume this data without storing completion flags. Use
+[hero resolution](../src/character/resolve.ts) for sheet statistics,
+equipment benefits, overrides and missing references.
+
+Check the grant before and after its level threshold, then change or remove
+its source. Confirm that a second valid source preserves supported picks,
+that losses appear before confirmation and that cancel leaves the hero
+intact. Keep extra GM grants and downtime opportunities optional. Test
+shared options from both destinations and count each opportunity once.
+Extend [the integration checks](../scripts/check-hero-review.mjs) for new
+interactions and run `npm run check:content`. Keep prior planning notes
+readable when replacing an input with a structured selection.
+
 Search follows indexed text and supported fields, not every progression instruction. Existing saves refresh class defaults on the next class or level edit. See [Hero Editor](hero-editor.md#authoring-and-learning-opportunities).
 
 ## Defense bonuses
@@ -222,6 +246,27 @@ The editor and sheet use the same [defense calculation](../src/character/defense
 - Keep armor and relic values on the items below. Leave temporary and situational rules in their published text. Use archetype feature `benefit.defenses` for fixed bonuses or `guardUnarmored` for Draconic Power’s unarmored or mystic robes bonus. Keep derived totals out of saved base statistics.
 
 Run `npm run check:content` and check the source row in Defenses. For equipment requirements, verify the score with and without the item.
+
+## Automatic benefits and manual adjustments
+
+Keep deterministic bonuses beside their published rules. Demigod’s Divine Body
+uses `benefit.proficiency` on its archetype feature. The Ring of Heroism uses
+the same field on its relic. The [character resolver](../src/character/resolve.ts)
+includes both before applying the hero’s signed proficiency adjustment.
+Use `hpPerProficiency` for a scaling HP benefit. Class and archetype base HP
+already include their starting proficiency contribution, so only subsequent
+proficiency changes increase or decrease that contribution.
+
+For Earth Elemental Link, `elementBenefits.earth` on the Summoner talent
+uses the saved Elemental Alignment choice. Its HP bonus scales with effective
+proficiency. Its Guard benefit applies unarmored or in mystic robes. Keep
+summon benefits separate from hero statistics.
+
+Reserve the draft’s optional `adjustments` for player-entered changes.
+Keep published bonuses out of that object. Freeform notes and custom ability
+text never change statistics. Existing Guard and Spirit overrides remain
+final scores. Test grant, removal, stacking and spent counters in the
+[stat regressions](../scripts/check-stat-adjustments.mjs).
 
 ## Equipment benefits
 

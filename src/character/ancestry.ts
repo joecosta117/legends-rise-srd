@@ -9,7 +9,12 @@ import type {
   FeatureSource,
   LearnedAbility,
 } from "./model";
-import type { HeroDraft } from "./drafts";
+import type { HeroDraft, SheetData, Adjustments } from "./drafts";
+import {
+  type Active,
+  proficiencyBonusFromRelics,
+  relicResources,
+} from "./inventory";
 import { displayName } from "../content/classStats";
 import type { OfficialAbilityId } from "./abilities";
 
@@ -242,20 +247,44 @@ export function ancestryResources(
   return resources;
 }
 
-// Follow new starting totals only while the corresponding counter is full.
-export function adjustCounters(
-  draft: HeroDraft,
-  next: CharacterConfig["resources"],
-  details?: Details,
+function adjustedResources(
+  base: CharacterConfig["resources"],
+  changes?: Adjustments,
 ) {
-  const previous =
-    draft.sheet &&
-    ancestryResources(
-      draft.sheet.resources,
-      draft.sheet.proficiencyBonus,
-      details,
-    );
-  const state = { ...draft.state };
+  const resources = { ...base };
+  resources.maxHP = Math.max(0, base.maxHP + (changes?.maxHP ?? 0));
+  resources.recoveries = Math.max(
+    0,
+    base.recoveries + (changes?.recoveries ?? 0),
+  );
+  if (base.mana !== undefined || changes?.mana)
+    resources.mana = Math.max(0, (base.mana ?? 0) + (changes?.mana ?? 0));
+  return resources;
+}
+
+// Compare like-for-like totals, including gear and adjustments, before following a full counter.
+export function resourceTotals(
+  sheet: SheetData,
+  changes: Adjustments | undefined,
+  details: Details | undefined,
+  active: Active[],
+  hpPerProficiency = 0,
+) {
+  const extra =
+    proficiencyBonusFromRelics(active) + (changes?.proficiencyBonus ?? 0);
+  const pb = sheet.proficiencyBonus + extra;
+  const resources = relicResources(sheet.resources, active, pb);
+  resources.maxHP += extra * hpPerProficiency;
+  const calculated = ancestryResources(resources, pb, details);
+  return { calculated, resources: adjustedResources(calculated, changes) };
+}
+
+export function adjustCounters(
+  current: HeroDraft["state"],
+  previous: CharacterConfig["resources"] | undefined,
+  next: CharacterConfig["resources"],
+) {
+  const state = { ...current };
   if (state.hp === (previous?.maxHP ?? 0)) state.hp = next.maxHP;
   if (state.recoveries === (previous?.recoveries ?? 0))
     state.recoveries = next.recoveries;
@@ -273,13 +302,16 @@ export function applyBenefits(
   hero: CharacterConfig,
   details: Details,
   overrides: HeroDraft["overrides"],
+  resolvedResources?: CharacterConfig["resources"],
 ): CharacterConfig {
   const statistics = { ...hero.statistics };
-  const resources = ancestryResources(
-    hero.resources,
-    hero.progression.proficiencyBonus,
-    details,
-  );
+  const resources =
+    resolvedResources ??
+    ancestryResources(
+      hero.resources,
+      hero.progression.proficiencyBonus,
+      details,
+    );
   if (details.size) statistics.size = details.size;
   if (details.creatureType) statistics.creatureType = details.creatureType;
   if (details.vision && statistics.vision === "Normal")
@@ -313,6 +345,7 @@ export function changeAncestry(
   draft: HeroDraft,
   owners: readonly Ancestry[],
   requested: AncestryChoices,
+  context?: { active: Active[]; hpPerProficiency: number },
 ) {
   const choice = normalize(owners, requested);
   const previous = currentChoice(draft);
@@ -407,9 +440,21 @@ export function changeAncestry(
     state: {
       ...(draft.classChoice && sheet
         ? adjustCounters(
-            draft,
-            ancestryResources(sheet.resources, sheet.proficiencyBonus, next),
-            old,
+            draft.state,
+            resourceTotals(
+              sheet,
+              draft.adjustments,
+              old,
+              context?.active ?? [],
+              context?.hpPerProficiency,
+            ).resources,
+            resourceTotals(
+              sheet,
+              draft.adjustments,
+              next,
+              context?.active ?? [],
+              context?.hpPerProficiency,
+            ).resources,
           )
         : draft.state),
       expended,

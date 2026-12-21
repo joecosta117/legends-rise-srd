@@ -1,11 +1,12 @@
+import UpgradeEditor from "./UpgradeEditor";
 import { selections, type Selection } from "../../character/archetypes";
 import { themeGroups } from "../../character/themeTalents";
 import { talentName } from "../../character/talents";
 import { Fragment, use } from "react";
 import { Check, ChevronDown, LockKeyhole, CircleDashed } from "lucide-react";
 import type { PublishedClass } from "../../content/classes/types";
-import { ancestryResources } from "../../character/ancestry";
-import { checkAncestry } from "../../character/references";
+import { alignmentLimit } from "../../character/inventory";
+import { resolveHero } from "../../character/resolve";
 import { classIds, loadClass } from "../../character/abilities";
 import {
   applyClass,
@@ -30,6 +31,7 @@ import Dropdown from "../../components/Dropdown";
 import "./class.scss";
 
 type Props = {
+  removeUpgrade: (name: string, commit: () => void) => void;
   changePaths: (roots: Selection[], title: string) => void;
   draft: HeroDraft;
   select: (choice: ClassChoice) => void;
@@ -102,11 +104,15 @@ export default function ClassEditor({
   select,
   save,
   changePaths,
+  removeUpgrade,
 }: Props) {
   const choice = currentClass(draft);
-  const ancestry = draft.ancestry
-    ? use(checkAncestry(draft.ancestry)).details
-    : undefined;
+  const {
+    d: ancestry,
+    active: relics,
+    hero,
+    progression,
+  } = use(resolveHero(draft));
   const ids = classIds();
   const owner =
     choice && ids.includes(choice.id) ? use(loadClass(choice.id)) : undefined;
@@ -127,13 +133,7 @@ export default function ClassEditor({
     d?.all.filter(
       (f) => f.level > draft.level && !d.subclassGrants.includes(f),
     ) ?? [];
-  const maximum =
-    d &&
-    ancestryResources(
-      { maxHP: d.maxHP, recoveries: d.recoveries },
-      d.proficiencyBonus,
-      ancestry,
-    );
+  const maximum = hero?.resources;
   const labels = new Map(d?.features.map((f) => [f.id, featureName(f)]));
   for (const { key, talent } of [
     ...(d?.acquired ?? []),
@@ -150,7 +150,17 @@ export default function ClassEditor({
       select(next);
       return;
     }
-    const result = applyClass(draft, next, owner, ancestry, draft.level, owner);
+    const result = applyClass(
+      draft,
+      next,
+      owner,
+      ancestry,
+      draft.level,
+      owner,
+      undefined,
+      undefined,
+      relics,
+    );
     if (result.lost.length || result.affected.length) select(next);
     else save(result.updated);
   }
@@ -207,8 +217,9 @@ export default function ClassEditor({
           {owner.origins && <div className="class-rules">{owner.origins}</div>}
           <div className="class-summary">
             <strong>
-              Level {draft.level} · Tier {d.tier} · Proficiency +
-              {d.proficiencyBonus}
+              Level {draft.level} · Tier {d.tier} · Proficiency{" "}
+              {progression.proficiencyBonus >= 0 ? "+" : ""}
+              {progression.proficiencyBonus}
             </strong>
             <div>
               <b>Themes</b>{" "}
@@ -222,10 +233,10 @@ export default function ClassEditor({
             <div>
               <b>Maximums</b> {maximum?.maxHP} HP · {maximum?.recoveries}{" "}
               recoveries
-              {d.mana !== undefined && (
+              {maximum?.mana !== undefined && (
                 <>
                   {" "}
-                  · <span>{d.mana} mana</span>
+                  · <span>{maximum.mana} mana</span>
                 </>
               )}
             </div>
@@ -233,7 +244,7 @@ export default function ClassEditor({
               <b>Base defenses</b> Guard {d.guard} · Spirit {d.spirit}
             </div>
             <div>
-              <b>Relic limit</b> {d.alignmentCapacity}
+              <b>Relic limit</b> {alignmentLimit(draft, relics)}
             </div>
             {d.counters.map((c) => (
               <div key={c.id}>
@@ -254,8 +265,8 @@ export default function ClassEditor({
             {d.nightVision && <div>Night Vision</div>}
             {d.speed > 1 && <div>All speeds +{d.speed - 1}</div>}
             <small>
-              Maximums include ancestry. Base defenses exclude ancestry,
-              equipment and overrides.
+              Maximums include adjustments. Base defenses exclude ancestry,
+              equipment, adjustments and overrides.
             </small>
           </div>
           <h3>{sub?.name ?? "Subclass"}</h3>
@@ -438,6 +449,15 @@ export default function ClassEditor({
               )}
             </p>
           )}
+          {!!d.upgrades.catalog.length && draft.sheet && (
+            <UpgradeEditor
+              key={draft.id}
+              draft={draft}
+              plan={d.upgrades}
+              save={save}
+              remove={removeUpgrade}
+            />
+          )}
           {d.active.map(
             ({ source, owner: archetype, classOptions, picks }) =>
               classOptions.length > 0 && (
@@ -500,7 +520,11 @@ export default function ClassEditor({
           </p>
           <ul className="opportunities">
             {opportunities(d, draft)
-              .filter((o) => o.kind !== "Performance")
+              .filter(
+                (o) =>
+                  o.kind !== "Performance" &&
+                  (o.kind !== "Upgrade" || !!o.label),
+              )
               .map((o, i) => (
                 <li key={i}>
                   <span>

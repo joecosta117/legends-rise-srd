@@ -35,10 +35,13 @@ export function reroll(previous: Roll): Roll {
     total: kept + previous.proficiency + previous.sign * previous.extra,
   };
 }
+function bonus(value: number) {
+  return value < 0 ? " − " + Math.abs(value) : value ? " + " + value : "";
+}
 export function formula({ proficiency, sign, sides }: Modifiers) {
   return (
     "1d20" +
-    (proficiency ? " + " + proficiency : "") +
+    bonus(proficiency) +
     (sides ? (sign > 0 ? " + " : " − ") + "1d" + sides : "")
   );
 }
@@ -49,7 +52,7 @@ export function breakdown(roll: Roll) {
     dice +
     ")" +
     (roll.rerolls.length ? " → " + roll.kept : "") +
-    (roll.proficiency ? " + " + roll.proficiency : "") +
+    bonus(roll.proficiency) +
     (roll.sides
       ? (roll.sign > 0 ? " + " : " − ") +
         "d" +

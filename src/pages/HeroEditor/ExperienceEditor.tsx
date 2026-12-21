@@ -1,15 +1,7 @@
-import { use, useRef } from "react";
+import { useRef } from "react";
 import { ExternalLink, Plus, Trash2 } from "lucide-react";
-import {
-  acquiredExperiences,
-  ordinaryExperiences,
-  type HeroDraft,
-} from "../../character/drafts";
-import {
-  experienceAllowance,
-  experienceGrants,
-} from "../../character/experiences";
-import { checkAncestry } from "../../character/references";
+import { acquiredExperiences, type HeroDraft } from "../../character/drafts";
+import { useExperiences } from "./useExperiences";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import { backgroundInfo } from "../../content/experiences";
 
@@ -90,20 +82,13 @@ function Fields({
 }
 
 export default function ExperienceEditor({ draft, save, remove }: Props) {
-  const ancestry = draft.ancestry && use(checkAncestry(draft.ancestry)).details;
-  const grants = [
-    ...(draft.sheet ? use(experienceGrants(draft.sheet.abilities)) : []),
-    ...(ancestry ? use(experienceGrants(ancestry.abilities)) : []),
-  ];
-  const limit = experienceAllowance(draft.level, grants);
-  const values = ordinaryExperiences(draft);
-  const count = values.filter((v) => v.trim()).length;
+  const { grants, limit, values, count, remaining } = useExperiences(draft);
   const extra = acquiredExperiences(draft).length - count;
   return (
     <div className="experience-editor">
       <div className="experience-summary">
         <strong role="status">
-          {count} of {limit} acquired · {Math.max(0, limit - count)} available
+          {count} of {limit} acquired · {remaining} available
           {extra > 0 && ` · ${extra} additional`}
         </strong>
         <div>Choose two at level 1 and one more at levels 5 and 8.</div>
