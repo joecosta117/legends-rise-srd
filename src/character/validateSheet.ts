@@ -287,3 +287,51 @@ export function validTraining(
     );
   });
 }
+
+export function validMagic(
+  sources: FeatureSource[],
+  pending: unknown,
+  sheet: unknown,
+) {
+  if (pending !== undefined && sheet !== undefined) return false;
+  const abilities = record(sheet)
+    ? sheet.abilities
+    : pending === undefined
+      ? []
+      : pending;
+  if (!entries(abilities)) return false;
+  const used = new Set<string>();
+  function valid(slot: unknown) {
+    if (typeof slot !== "string" || !slot.trim() || used.has(slot))
+      return false;
+    if (!["gm", "train", "study"].includes(slot) && !slot.startsWith("train:"))
+      used.add(slot);
+    return true;
+  }
+  return (
+    sources.every(
+      (s) =>
+        s.magicSlot === undefined ||
+        (s.kind === "Magic Tradition" &&
+          !!s.contentId &&
+          s.magicSlot !== "study" &&
+          s.magicSlot !== "train" &&
+          valid(s.magicSlot)),
+    ) &&
+    abilities.every((a) =>
+      a.magicSlot === undefined
+        ? pending === undefined
+        : valid(a.magicSlot) &&
+          a.trainingSlot === undefined &&
+          a.talentSlot === undefined &&
+          a.custom === undefined &&
+          typeof a.contentId === "string" &&
+          (a.contentId.startsWith("spell.")
+            ? a.magicSlot !== "study"
+            : a.contentId.startsWith("ritual.") &&
+              (a.magicSlot === "gm" || a.magicSlot === "study")) &&
+          a.talentChoice === undefined &&
+          sources.some((s) => s.id === a.sourceId),
+    )
+  );
+}

@@ -363,7 +363,7 @@ export function changeAncestry(
     if (!oldSources.includes(s.id)) return [s];
     if (next.sources.some((n) => n.id === s.id)) return [];
     if (
-      sheet?.abilities.some((a) => a.sourceId === s.id) ||
+      sheet?.abilities.some((a) => a.sourceId === s.id && !a.magicSlot) ||
       draft.sources.some(
         (other) => other.sourceId === s.id && !oldSources.includes(other.id),
       ) ||
@@ -390,7 +390,7 @@ export function changeAncestry(
       )
       .map((s) => s.name ?? s.id),
     ...(sheet?.abilities ?? [])
-      .filter((a) => detached.has(a.sourceId))
+      .filter((a) => detached.has(a.sourceId) && !a.magicSlot)
       .map((a) => ("custom" in a ? a.custom.name : displayName(a.contentId))),
   ];
   const expended = draft.state.expended

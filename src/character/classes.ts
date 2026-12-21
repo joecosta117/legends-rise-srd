@@ -1,3 +1,4 @@
+import { magicPlan, reconcileMagic } from "./magic";
 import { trainingPlan, reconcileTraining } from "./training";
 import {
   themeSelections,
@@ -388,29 +389,6 @@ export function opportunities(d: Details, draft: HeroDraft) {
   for (const { key: sourceId, talent: t } of d.acquired) {
     if (t.learnUpgrades)
       result.push({ sourceId, kind: "Upgrade", count: t.learnUpgrades });
-    if (t.knownTraditionSpells || t.spellFromAnyTradition)
-      result.push({
-        sourceId,
-        kind: "Battle spell",
-        count: t.knownTraditionSpells ?? 1,
-        requirement: t.knownTraditionSpells
-          ? "Known traditions · Up to hero tier"
-          : "Any tradition",
-      });
-    if (t.traditionChoice && t.traditionChoice.length > 1)
-      result.push({
-        sourceId,
-        kind: "Tradition",
-        count: 1,
-        eligible: t.traditionChoice,
-      });
-    if (t.originMagic && !d.originTradition)
-      result.push({
-        sourceId,
-        kind: "Tradition",
-        count: 1,
-        requirement: "Choose your origin first",
-      });
   }
   result.push(...trainingPlan(draft, d).remaining);
   for (const { key: sourceId, talent } of d.themeAcquired)
@@ -429,85 +407,50 @@ export function opportunities(d: Details, draft: HeroDraft) {
         kind: "Upgrade",
         count: total(f.upgradesLearned, draft.level),
       });
-    if (f.faithTraditions)
-      result.push({
-        sourceId,
-        kind: "Faith association",
-        count: f.faithTraditions,
-        requirement: "Agree on traditions with your GM",
-      });
-    const m = f.magic;
-    if (!m) continue;
-    if (m.firstTraditions)
-      result.push({
-        sourceId,
-        kind: "Tradition",
-        count: 1,
-        eligible: m.firstTraditions,
-      });
-    const pool = {
-      eligible: m.fromSubclass ? d.sub?.alignment?.traditions : m.traditions,
-      excluded: m.excludedTraditions,
-      requirement: m.fromFaith
-        ? "Associated with your faith"
-        : m.fromSubclass && !d.sub
-          ? "Choose a subclass first"
-          : undefined,
-    };
-    const elemental = m.fromSubclass && d.elementFeature;
-    if (!elemental)
-      result.push({
-        sourceId,
-        kind: "Tradition",
-        count:
-          m.startingTraditions -
-          Number(!!m.fixedTradition) -
-          Number(!!m.firstTraditions),
-        ...pool,
-      });
+  }
+  const plan = magicPlan(draft, d);
+  if (plan.faithRemaining)
     result.push({
-      sourceId,
-      kind: "Battle spell",
-      eligible: elemental && d.element ? [d.element] : undefined,
-      count: m.startingSpellsFromTradition * m.startingTraditions,
-      requirement:
-        (m.startingSpellTier ? "Tier " + m.startingSpellTier + " · " : "") +
-        m.startingSpellsFromTradition +
-        " per starting tradition, in addition to its tier 0 spell",
+      sourceId: "faith",
+      label: "Divine Origin",
+      kind: "Faith association",
+      count: plan.faithRemaining,
+      requirement: "Agree on traditions with your GM",
     });
-    const count = m.spellOrTraditionLevels.filter(
-      (n) => n <= draft.level,
-    ).length;
-    const extra = d.acquired.filter(({ talent }) => talent.spellOrTradition);
-    if (!count && !extra.length) continue;
-    const later = {
-      sourceId,
-      kind: "Spell or tradition",
-      count,
-      ...pool,
-    } as const;
-    const offers = [
-      ...(count ? [later] : []),
-      ...extra.map(({ key }) => ({ ...later, sourceId: key, count: 1 })),
-    ];
-    if (!elemental) {
-      result.push(...offers);
+  // Summarize like opportunities on the class page while the editor keeps
+  // the level and tier of each individual choice.
+  for (const slot of plan.outstanding) {
+    const { sourceId, kind, label, eligible, excluded, tier, exact } = slot;
+    const flexible = kind === "Spell or tradition";
+    const previous = result.find(
+      (o) =>
+        o.sourceId === sourceId &&
+        o.kind === kind &&
+        (flexible || o.label === label),
+    );
+    if (previous) {
+      previous.count++;
+      if (flexible)
+        previous.requirement += " · " + label + " (tier " + tier + ")";
       continue;
     }
-    const known = new Set(
-      draft.sources
-        .filter((s) => s.kind === "Magic Tradition")
-        .map((s) => s.contentId),
-    );
-    for (const offer of offers)
-      result.push({
-        ...offer,
-        spellTraditions: pool.eligible,
-        eligible: d.element
-          ? pool.eligible?.filter((id) => id !== d.element && !known.has(id))
+    const elemental = flexible && d.elementFeature;
+    result.push({
+      sourceId,
+      kind,
+      count: 1,
+      label: flexible ? undefined : label,
+      excluded,
+      eligible: elemental
+        ? eligible?.filter((id) => !plan.groups.has(id))
+        : eligible,
+      spellTraditions: elemental ? eligible : undefined,
+      requirement: flexible
+        ? label + " (tier " + tier + ")"
+        : kind === "Battle spell"
+          ? (exact ? "Tier " : "Up to tier ") + tier
           : undefined,
-        requirement: d.element ? undefined : "Choose your element first",
-      });
+    });
   }
   return result;
 }
@@ -739,7 +682,10 @@ export function applyClass(
   const themeResult = reconcileThemes(
     { ...draft, level },
     projected,
-    projectedSources,
+    reconcileMagic(
+      { ...draft, level, classChoice: requested, sources: projectedSources },
+      projected,
+    ).updated.sources,
     classLearned,
     edit,
   );
@@ -753,6 +699,7 @@ export function applyClass(
   const removedKeys = changed
     ? Object.keys(previous?.picks ?? {}).filter(
         (key) =>
+          !(key === "faith" && d.features.some((f) => f.faithTraditions)) &&
           !d.all.some((f) => f.id === key) &&
           !d.performanceSlots.some((slot) => slot.key === key) &&
           !d.pathfinders.some((p) => p.key === key),
@@ -847,9 +794,10 @@ export function applyClass(
       (child) =>
         child.sourceId === s.id &&
         !child.trainingSlot &&
+        !child.magicSlot &&
         !priorIds.has(child.id),
     );
-    const remaining = kept.filter((a) => a.sourceId === s.id);
+    const remaining = kept.filter((a) => a.sourceId === s.id && !a.magicSlot);
     if (!dependents.length && !remaining.length) return [];
     affected.push(
       ...dependents.map((child) => child.name ?? child.id),
@@ -908,6 +856,7 @@ export function applyClass(
         sourceId: aliases.get(a.sourceId) ?? a.sourceId,
       })),
       ...(draft.techniques ?? []),
+      ...(draft.spells ?? []),
       ...next.abilities,
     ],
     attacks: base?.attacks ?? [],
@@ -936,6 +885,7 @@ export function applyClass(
   const updated: HeroDraft = {
     ...draft,
     techniques: undefined,
+    spells: undefined,
     equipment: undefined,
     experiences: undefined,
     level,
@@ -945,9 +895,10 @@ export function applyClass(
     sources: [...sources, ...next.sources],
   };
   const training = reconcileTraining(updated, d);
+  const magic = reconcileMagic(training.updated, d);
   return {
-    updated: training.updated,
-    lost: [...lost, ...training.lost],
+    updated: magic.updated,
+    lost: [...lost, ...training.lost, ...magic.lost],
     affected,
   };
 }

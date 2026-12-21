@@ -36,7 +36,7 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 
 | Task | File and fields | What to expect |
 | --- | --- | --- |
-| Add a battle spell | `spells/shadow.tsx` → `shadowSpells`, or the matching tradition | Tier grouping, search result and lookup follow the array. Optional `supplement` holds a stat block. Tradition introductions live on the BattleSpells page. |
+| Add a battle spell | `spells/shadow.tsx` → `shadowSpells`, or the matching tradition | Tier grouping, search result and lookup follow the array. Optional `supplement` holds a stat block. The book and editor share introductions in [traditions.tsx](../src/pages/BattleSpells/traditions.tsx). |
 | Add a ritual | `spells/rituals.tsx` → `rituals`. Use `ritual.<slug>`, `ritual-<slug>`, a Ritual card with `cast`, `success`, `partial`, `failure` and any `requirement`. | MagicRules, search and lookup share the entry. Learning rules stay on the page. No mana label. |
 | Add a technique | `styles/skirmish.tsx` → `techniques`, with ID and card | The style supplies the parent in the book and search. Lookup uses the style prefix. A sixth technique needs no registration or count edits. |
 | Change a universal action | `combat/basic.tsx`, `combat/strike.tsx` or `combat/death.tsx` | New exports need placement in CombatActs or the CombatRules death list. Keep basic anchors and death list IDs. Configured Strike uses weapon outcomes, so also check `character/equipment.ts` under `src/`. |
@@ -183,6 +183,13 @@ For a **progression change**, review these together.
 | Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
+Use `fixedTradition` for a mandatory class tradition and `startingSpellTier`
+only for an exact starting tier. Count only additional spells in
+`startingSpellsFromTradition`. The editor derives tier 0 choices from the
+published catalog and skips exhausted grants. Keep independent spell benefits
+even when no tier 0 spell remains. An individual `spellGrants` ID teaches
+only that spell. See [Learning magic](hero-editor.md#learning-magic).
+
 Search follows indexed text and supported fields, not every progression instruction. Existing saves refresh class defaults on the next class or level edit. See [Hero Editor](hero-editor.md#authoring-and-learning-opportunities).
 
 ## Defense bonuses
@@ -221,7 +228,7 @@ Copy a complete neighboring module. Keep its named export and `as const satisfie
 
 | Owner | Publication and lookup checklist |
 | --- | --- |
-| Tradition | Follow Water. Export `waterSpells` from `spells/water.tsx` with the new slug substituted throughout. In `src/pages/BattleSpells/index.tsx` import it and add `id`, `title`, `description` and `tiers: spellTiers(waterSpells)`. Register `spell.water` with the array. Review eligible magic lists. |
+| Tradition | Follow Water. Export `waterSpells` from `spells/water.tsx` with the new slug substituted throughout. In `src/pages/BattleSpells/traditions.tsx` import it and add `id`, `title`, `description` and `tiers: spellTiers(waterSpells)`. Register `spell.water` with the array. Review eligible magic lists. |
 | Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `styleLoader` returning the whole published style. The picker and sheet share this registry. |
 | Ancestry or theme | Add to the folder's `index.ts`. Both need ID, anchor, name and description. Include ancestry size and traits or theme summary and talents. Load traits or talents. Include nested choices explicitly and review overview prose. |
 | Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Load `.features` plus any named choices. |

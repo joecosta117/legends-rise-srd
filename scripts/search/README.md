@@ -231,7 +231,7 @@ basic ability names separate. Preserve both behaviors and field order.
 
 Edit the spell's `card` once. The rulebook and sheet pass these fields to
 `AbilityCard`. Search reads the same source through `generateIndex` without
-loading React. Each tradition introduction remains in `BattleSpells/index.tsx`.
+loading React. The book and editor share `BattleSpells/traditions.tsx`. The Vite plugin also emits `virtual:spell-tiers` from the same literal IDs and tiers.
 
 - For a new spell, copy a nearby record into the tradition array in display order
   within its tier. Keep the literal array and its `as const satisfies` suffix.
@@ -252,7 +252,7 @@ loading React. Each tradition introduction remains in `BattleSpells/index.tsx`.
 
 For a new tradition, follow [Water](../../src/content/spells/water.tsx). Use
 the existing tradition ID as the filename under `src/content/spells/`.
-Export `waterSpells` for `water`, import it on the Battle Spells page and
+Export `waterSpells` for `water`, import it in the shared tradition list and
 set `tiers: spellTiers(waterSpells)`. The search adapter uses that call to
 read the matching file and validate IDs, anchors and frequencies. Keep
 `spell.water.<slug>` and `water-<slug>` independent of display names.

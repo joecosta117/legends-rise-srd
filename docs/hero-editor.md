@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10E-1
+# Hero Editor through Phase 10E-2
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -189,7 +189,7 @@ message in place. Heroic and Legendary Archetypes normally unlock at levels
 is available. Additional themes expand the pool without adding selections.
 Ambitious gives a Human one shared tier 1 class-or-theme choice. Count it
 once across both sections. Honor GM exceptions and later sources of access.
-Tradition, spell and ritual pickers remain future work.
+See [Learning magic](#learning-magic) for traditions, spells and rituals.
 
 ## Themes and Theme Talents
 
@@ -205,7 +205,8 @@ creates a single class per character.
   its theme from the chosen subclass.
 - **Eligible**, **All** and **Acquired** share Class Talents' previews,
   search, tier filter and allocation rules. With no selections left,
-  review acquired cards or choose **Browse All Talents** to plan ahead.
+  review acquired cards using the same filters. With no acquired talents
+  or selections, choose **Browse All Talents** to plan ahead.
   Human Ambitious appears in both sections until used or reserved.
 - The level 2, 4, 6 and 9 selections retain their respective tier limits
   of 1, 1, 2 and 3. A restricted selection can reach outside the acquired
@@ -220,7 +221,7 @@ creates a single class per character.
   registry, including Rapid Construction under actions.
 - Primal Talents and Magic Specialist save distinct options in the optional
   `talentChoice` field. Magic Specialist uses traditions recorded on the
-  hero. The full Magic picker is future work. Primal Talents derives
+  hero. Primal Talents derives
   movement or vision on the sheet. Living Legend increases starting hero
   points. Spell Learner and Technique Learner describe downtime training
   opportunities. Resolve conditional effects and downtime at the table.
@@ -304,6 +305,45 @@ style through `sourceId`. The draft holds pre-class techniques in `techniques`
 until class selection transfers them to the sheet. Legacy sheets keep
 existing IDs, including Vesper’s Skirmish and Double Charge. A previously
 recorded style with its own parent also supplies the included choice.
+
+## Learning magic
+
+Open **Magic** to see remaining choices and their sources. Each of Magic Traditions,
+Battle Spells and Rituals has Eligible, All and Acquired views. A hero with no
+magic can use **Browse Magic**. Search spells by name and filter by tier or
+tradition. Battle spells and both talent lists use the same expanded tier
+headings for matching cards. Mana costs appear beside spell tiers. The sidebar
+counts each flexible choice once. Earlier Magic notes remain visible as text.
+
+- Learning a tradition opens one tier 0 choice. A second grant of the same
+  tradition offers another unlearned tier 0 spell if one exists. When all
+  are known, the grant adds no choice, warning or replacement benefit.
+  An independent spell from that feature remains available. For example,
+  an Arcanist with Fire Burst and Flame Bolt can still learn one Fire spell
+  through Pyromancer. Archetype grants are simulated in tests pending Phase 10F.
+- Starting spells are separate choices for each starting tradition.
+  Arcanists must pick tier 1 for these. Later choices keep the tier of the
+  granting level. A spell or tradition choice pays for either path. Picking
+  a tradition leaves its included tier 0 choice open. An individual grant
+  such as Quick Heal leaves the Life tradition locked unless learned separately.
+- Clerics record three associations agreed with the GM under **Faith Associations**.
+  These restrict learning and do not spend the separate Holy or Unholy choice.
+- **Downtime Training** records successful Train activities. Spell Learner
+  also allows a tradition. Handle costs and rolls at the table. For ritual
+  study at tier 3, record an experience and confirm its relevance and study
+  of the instructions. Resolve casting manually. **GM-Approved Exceptions**
+  keeps independent grants separate from earned selections.
+- Review losses before confirming changes. The sheet groups learned spells
+  by action and lists rituals under Rituals. The Hero tab lists learned
+  spells by tradition and tier with acquisition sources. A standalone spell
+  leaves its tradition unlearned. Mana follows class progression.
+
+[Magic resolution](../src/character/magic.ts) uses optional version 1
+`magicSlot` values on tradition sources and learned abilities. A dependent
+choice uses `zero:<local tradition ID>`. Pre-class spells and rituals live
+in `spells` until the first class selection. Faith associations live in
+`classChoice.picks.faith`. The Vite extractor emits a compact official
+ID-to-tier lookup so checking outstanding choices can skip the rich catalog.
 
 ## Writing experiences
 
@@ -573,7 +613,10 @@ Phase 10E-1 retains the same search digest. [Training regressions](../scripts/ch
 exercise each style and technique, repeatable grants, dependencies, downtime,
 incomplete drafts, legacy IDs and JSON round trips.
 
-Stop for visual and functional approval before Phase 10E-2 (Magic).
+[Magic regressions](../scripts/check-magic-editor.mjs) cover the published
+catalog, source changes, progression, ritual study, simulated Flame Magic
+and Time Magic, legacy Vesper and JSON round trips. Phase 10E-2 preserves
+the search digest. Stop for visual and functional approval before Phase 10F.
 
 ## Adding choices in later phases
 

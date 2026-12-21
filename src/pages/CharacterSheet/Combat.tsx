@@ -1,3 +1,7 @@
+import descriptions from "virtual:tradition-descriptions";
+import tiers from "virtual:spell-tiers";
+import { displayName } from "../../content/classStats";
+import { magicPlan } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
 import { SummonElement } from "../../components/ClassHeader/grantContext";
 import { activeRelics } from "../../character/inventory";
@@ -83,6 +87,7 @@ function StrikeCard({
 type Power = Omit<SheetAbility, "body"> & {
   id: string;
   source: string;
+  spell?: { tradition: string; tier: number; relic: boolean };
   sourceId?: string;
   selection?: string;
   choiceStatus?: string;
@@ -145,6 +150,33 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     { sources: hero.sources, sheet: hero },
     details,
   );
+  // Earlier drafts already recorded the element, before it also granted a tradition.
+  const tradition = details?.elementSource;
+  const sources =
+    tradition && !hero.sources.some((s) => s.id === tradition.id)
+      ? [...hero.sources, tradition]
+      : hero.sources;
+  const magic = magicPlan(
+    {
+      level: hero.progression.level,
+      sources,
+      sheet: hero,
+      classChoice: choice,
+    },
+    details,
+  );
+  // A new fixed grant can overlap an earlier learned spell. Retain both
+  // records for future edits, but show one card with both granting sources.
+  const spellSources = new Map<string, string[]>();
+  const duplicate = new Set<string>();
+  for (const a of magic.spells) {
+    if (active.some(({ item }) => item.id === a.sourceId)) continue;
+    const labels = spellSources.get(a.contentId);
+    if (labels) {
+      duplicate.add(a.id);
+      labels.push(magic.labelFor(a));
+    } else spellSources.set(a.contentId, [magic.labelFor(a)]);
+  }
   const learned = hero.abilities.map(({ id, sourceId }, index): Power => {
     const definition = definitions[index];
     const pick = picks.find((p) => id === "grant:" + p.feature.id);
@@ -155,12 +187,24 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     const source = hero.sources.find((group) => group.id === sourceId);
     const relic = active.find((a) => a.item.id === sourceId)?.relic;
     const entry = hero.abilities[index];
+    const spellLabels =
+      "contentId" in entry && !relic
+        ? spellSources.get(entry.contentId)
+        : undefined;
     const freeSpell =
       "contentId" in entry &&
       relic?.grants?.some((grant) => grant === entry.contentId);
     const { body, supplement, ...info } = definition;
     return {
       ...info,
+      spell:
+        "contentId" in entry && entry.contentId.startsWith("spell.")
+          ? {
+              tradition: entry.contentId.split(".")[1],
+              tier: tiers[entry.contentId],
+              relic: !!relic,
+            }
+          : undefined,
       detail: parent
         ? featureName(parent)
         : freeSpell && relic?.freeCastAtHeroTier
@@ -177,7 +221,12 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       sourceId,
       selection: pick?.selected,
       choiceStatus: pick?.status,
-      source: source?.name ?? relic?.name ?? source?.kind ?? "",
+      source:
+        spellLabels?.join(" · ") ??
+        source?.name ??
+        relic?.name ??
+        source?.kind ??
+        "",
       body:
         typeof body === "string" ? (
           <div className="sheet-rules">
@@ -201,14 +250,9 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
         ),
     };
   });
-  // Earlier drafts already recorded the element, before it also granted a tradition.
-  const tradition = details?.elementSource;
-  const sources =
-    tradition && !hero.sources.some((s) => s.id === tradition.id)
-      ? [...hero.sources, tradition]
-      : hero.sources;
   return {
     training,
+    magic,
     sources: [
       ...sources,
       ...active
@@ -237,6 +281,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
       ...attacks,
       ...learned.filter(
         (power) =>
+          !duplicate.has(power.id) &&
           !enhancements.some((f) => power.id === "grant:" + f.grantedBy),
       ),
     ],
@@ -258,8 +303,16 @@ function ExpandablePower({
 }) {
   const used = encounter.expended.includes(power.id);
   const subtitle = [
-    bySource ? power.type : power.source,
+    power.spell
+      ? bySource
+        ? "Tier " + power.spell.tier
+        : displayName(power.spell.tradition)
+      : bySource
+        ? power.type
+        : power.source,
     power.detail,
+    power.spell && bySource ? power.type : undefined,
+    power.spell && (bySource || power.spell.relic) ? power.source : undefined,
     power.selection && "Selected · " + power.selection,
     power.choiceStatus,
     power.encounter ? "Encounter" : undefined,
@@ -294,7 +347,7 @@ function ExpandablePower({
 }
 type Props = { hero: CharacterConfig | PowerConfig; encounter: EncounterState };
 export function HeroFeatures({ hero, encounter }: Props) {
-  const { powers, sources, training } = usePowers(hero);
+  const { powers, sources, training, magic } = usePowers(hero);
   const themes = hero.sources.filter(
     (s, i, all) =>
       s.kind === "Theme" &&
@@ -305,12 +358,24 @@ export function HeroFeatures({ hero, encounter }: Props) {
           (t.contentId ?? t.name) === (s.contentId ?? s.name),
       ) === i,
   );
+  // Only learned spells move to the tradition list. Item casting permissions
+  // belong to the item, and knowing one spell doesn't confer a tradition.
+  const spellGroups = new Map<string, Power[]>();
+  for (const id of magic.groups.keys()) spellGroups.set(id, []);
+  const otherPowers = powers.filter((power) => {
+    if (!power.spell || power.spell.relic) return true;
+    const id = power.spell.tradition;
+    const rows = spellGroups.get(id) ?? [];
+    rows.push(power);
+    spellGroups.set(id, rows);
+    return false;
+  });
   return (
     <>
       {sources.map(({ id, kind, name, features = [] }) => {
         const source = training.styles.find((s) => s.id === id);
         const style = source && loadStyle(source.contentId);
-        const rows = powers.filter((power) => power.sourceId === id);
+        const rows = otherPowers.filter((power) => power.sourceId === id);
         const theme = kind === "Theme" && name;
         const labels = features.filter(
           (label) =>
@@ -319,7 +384,15 @@ export function HeroFeatures({ hero, encounter }: Props) {
                 row.selection && label === row.name + " · " + row.selection,
             ),
         );
-        const showGroup = rows.length || labels.length || (!theme && name);
+        const showGroup =
+          rows.length ||
+          labels.length ||
+          (!theme &&
+            name &&
+            !magic.traditions.some((t) => t.id === id) &&
+            !powers.some(
+              (p) => p.sourceId === id && p.spell && !p.spell.relic,
+            ));
         const showThemes = themes[0]?.id === id;
         if (!showGroup && !showThemes) return null;
         return (
@@ -359,6 +432,36 @@ export function HeroFeatures({ hero, encounter }: Props) {
                 bySource
               />
             ))}
+          </section>
+        );
+      })}
+      {[...spellGroups].map(([id, rows]) => {
+        const grants = magic.groups.get(id);
+        return (
+          <section className="sheet-tradition" key={id}>
+            <h3>
+              {displayName(id)} {grants ? "Tradition" : "Spells"}
+            </h3>
+            {grants ? (
+              <>
+                <p>{descriptions[id]}</p>
+                <small>
+                  Granted by {grants.map(magic.labelFor).join(" · ")}
+                </small>
+              </>
+            ) : (
+              <small>Individual spells · Tradition not learned</small>
+            )}
+            {rows
+              .sort((a, b) => a.spell!.tier - b.spell!.tier)
+              .map((power) => (
+                <ExpandablePower
+                  key={power.id}
+                  power={power}
+                  encounter={encounter}
+                  bySource
+                />
+              ))}
           </section>
         );
       })}

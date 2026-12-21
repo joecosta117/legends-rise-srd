@@ -35,7 +35,11 @@ export type AddEntry = (
   destination?: { path?: string; fragment: string },
 ) => void;
 
-export function generateIndex(read = ts.sys.readFile) {
+export function generateIndex(
+  read = ts.sys.readFile,
+  spellTiers?: Map<string, number>,
+  traditionDescriptions?: Map<string, string>,
+) {
   const featureIds = new Map<string, ts.Node>();
   const files = new Map<string, ts.SourceFile>();
   function source(path: string): ts.SourceFile {
@@ -138,7 +142,7 @@ export function generateIndex(read = ts.sys.readFile) {
     presets,
     add,
   );
-  const traditions = source("src/pages/BattleSpells/index.tsx");
+  const traditions = source("src/pages/BattleSpells/traditions.tsx");
   for (const group of list(traditions, "entries")) {
     const parent = literal(field(group, "id"));
     if (!/^[a-z0-9]+$/.test(parent))
@@ -146,13 +150,15 @@ export function generateIndex(read = ts.sys.readFile) {
     if (parents.has(parent)) fail(group, "duplicate tradition ID " + parent);
     parents.add(parent);
     const tradition = literal(field(group, "title"));
+    const introduction = description(field(group, "description"));
+    traditionDescriptions?.set(parent, introduction);
     add(
       group,
       "tradition",
       tradition.replace(/ Tradition$/, ""),
       {
         fullName: tradition,
-        description: description(field(group, "description")),
+        description: introduction,
       },
       "",
       { path: routes.tradition, fragment: parent },
@@ -186,6 +192,7 @@ export function generateIndex(read = ts.sys.readFile) {
       if (!ts.isNumericLiteral(tierNode))
         fail(row, "expected literal spell tier");
       const tier = Number(tierNode.text);
+      spellTiers?.set(id, tier);
       const card = field(row, "card");
       if (!ts.isObjectLiteralExpression(card))
         fail(card, "expected spell fields");

@@ -1,3 +1,4 @@
+import SelectionGrant from "./SelectionGrant";
 import { use, useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
 import { loadStyles } from "../../character/abilities";
@@ -349,44 +350,18 @@ export default function TrainingEditor({
   );
 }
 
-function Grant({
-  title,
-  options,
-  action,
-  grant,
-}: {
+function Grant(props: {
   title: string;
   options: Option[];
   action: string;
   grant: (o: Option) => void;
 }) {
-  const [id, setId] = useState("");
-  const label = (o: Option) =>
-    o.style.name + (o.technique ? " · " + o.technique.card.name : "");
-  const selected = options.find((o) => label(o) === id);
-  if (!options.length) return <p>{title} · None available</p>;
   return (
-    <div className="talent-grant">
-      <Dropdown
-        label={title}
-        type={action.toLowerCase().replace(" ", "-")}
-        selected={selected ? id : "Choose"}
-        startLabel="Choose"
-        items={options.map((o) => ({
-          label: label(o),
-          onClick: () => setId(label(o)),
-        }))}
-      />
-      <button
-        className="button button--secondary"
-        disabled={!selected}
-        onClick={() => {
-          if (selected) grant(selected);
-          setId("");
-        }}
-      >
-        {action}
-      </button>
-    </div>
+    <SelectionGrant
+      {...props}
+      label={(o) =>
+        o.style.name + (o.technique ? " · " + o.technique.card.name : "")
+      }
+    />
   );
 }

@@ -121,11 +121,12 @@ export const sections: Section[] = [
     title: "Magic",
     icon: Sparkles,
     guide:
-      "Record your hero’s magical traditions, battle spells and rituals along with their sources.",
+      "Each tradition includes a tier 0 spell. A spell or tradition choice can be spent once in either section.",
     links: [
       ["Magic Rules", "/rules/magic"],
       ["Battle Spells", "/battle-spells"],
       ["Rituals", "/rules/magic#ritual"],
+      ["Train", "/rules/skills#rules/train"],
     ],
   },
   {

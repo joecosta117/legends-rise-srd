@@ -1,6 +1,7 @@
+import { magicPlan, reconcileMagic } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
 import { displayName } from "../../content/classStats";
-import { remainingSlots, ambitious, talentName } from "../../character/talents";
+import { remainingSlots, talentName } from "../../character/talents";
 import { allItems, inventory } from "../../character/inventory";
 import { lazy, Suspense, use, useRef, useState } from "react";
 import {
@@ -33,6 +34,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import type { ClassChoice } from "../../character/model";
+const MagicEditor = lazy(() => import("./MagicEditor"));
 const TrainingEditor = lazy(() => import("./TrainingEditor"));
 const TalentEditor = lazy(() => import("./TalentEditor"));
 const DefenseEditor = lazy(() => import("./DefenseEditor"));
@@ -152,6 +154,20 @@ export default function HeroEditor() {
 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  function changeWithoutClass(
+    next: HeroDraft,
+    title: string,
+    lost: string[] = [],
+    affected: string[] = [],
+  ) {
+    const result = reconcileMagic(next);
+    review({
+      title,
+      lost: [...lost, ...result.lost],
+      affected,
+      commit: () => save(result.updated),
+    });
+  }
   async function select(
     choice: ClassChoice,
     level = draft.level,
@@ -307,7 +323,10 @@ export default function HeroEditor() {
                   onClick: () =>
                     draft.classChoice
                       ? select(draft.classChoice, i + 1)
-                      : save({ ...draft, level: i + 1 }),
+                      : changeWithoutClass(
+                          { ...draft, level: i + 1 },
+                          "Change Level?",
+                        ),
                 }))}
               />
             </div>
@@ -318,24 +337,19 @@ export default function HeroEditor() {
                 draft={draft}
                 save={save}
                 onChange={({ updated, lost, affected }) => {
-                  if (
-                    draft.classChoice &&
-                    draft.sheet?.abilities.some(
-                      (a) => a.talentSlot === ambitious || !!a.talentChoice,
-                    )
-                  ) {
+                  if (draft.classChoice) {
                     return select(draft.classChoice, draft.level, {
                       updated,
                       lost,
                       affected,
                     });
                   }
-                  review({
-                    title: "Change Ancestry?",
+                  changeWithoutClass(
+                    updated,
+                    "Change Ancestry?",
                     lost,
                     affected,
-                    commit: () => save(updated),
-                  });
+                  );
                 }}
               />
             </Suspense>
@@ -370,7 +384,7 @@ export default function HeroEditor() {
             </Suspense>
           ) : id === "styles" ? (
             <Suspense fallback={<p>Loading fighting styles…</p>}>
-              <TrainingSection draft={draft} save={save} review={review} />
+              <LearningSection draft={draft} save={save} review={review} />
               {draft.notes.styles && (
                 <Notes
                   draft={draft}
@@ -460,6 +474,15 @@ export default function HeroEditor() {
                           <Suspense>
                             <TalentReview draft={draft} id={id} />
                           </Suspense>
+                        ) : id === "magic" ? (
+                          [
+                            ...magicPlan(draft).groups.keys(),
+                            ...magicPlan(draft).known,
+                          ]
+                            .map(displayName)
+                            .concat(draft.notes.magic ?? "")
+                            .filter(Boolean)
+                            .join(" · ") || "None learned"
                         ) : id === "styles" ? (
                           [
                             ...trainingPlan(draft).styles.map((s) => s.name),
@@ -493,11 +516,29 @@ export default function HeroEditor() {
           ) : (
             <>
               {id === "magic" && (
-                <Suspense>
-                  <MagicBenefits draft={draft} />
+                <Suspense fallback={<p>Loading magic…</p>}>
+                  <LearningSection
+                    magic
+                    draft={draft}
+                    save={save}
+                    review={review}
+                  />
                 </Suspense>
               )}
-              <Notes draft={draft} save={save} id={id} title={section.title} />
+              {id === "magic" ? (
+                draft.notes.magic && (
+                  <p className="previous-talents">
+                    Previous notes · {draft.notes.magic}
+                  </p>
+                )
+              ) : (
+                <Notes
+                  draft={draft}
+                  save={save}
+                  id={id}
+                  title={section.title}
+                />
+              )}
             </>
           )}
           {id !== "ancestry" && id !== "class" && section.links.length > 0 && (
@@ -618,6 +659,7 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   const missing = [
     ...(references ? use(checkReferences(references)) : []),
     ...(draft.techniques ? use(checkReferences(draft.techniques)) : []),
+    ...(draft.spells ? use(checkReferences(draft.spells)) : []),
     ...(draft.ancestry ? use(checkAncestry(draft.ancestry)).missing : []),
   ];
   if (!missing.length) return null;
@@ -663,7 +705,6 @@ function useTalentSummary(draft: HeroDraft) {
   return {
     details,
     slots: classes.selectionSlots(draft, details),
-    opportunities: () => classes.opportunities(details, draft),
   };
 }
 
@@ -685,6 +726,16 @@ function Navigation({
   const status = sections.map(({ id }, i) => {
     const level = locks[i];
     if (level && draft.level < level) return "Level " + level;
+    if (id === "magic") {
+      const plan = magicPlan(draft, summary?.details);
+      if (plan.remaining) return plan.remaining + " remaining";
+      if (
+        plan.groups.size ||
+        plan.spells.length ||
+        draft.ancestry?.grantIds?.some((id) => id.startsWith("spell."))
+      )
+        return "Complete";
+    }
     if (id === "styles") {
       const plan = trainingPlan(draft, summary?.details);
       if (plan.outstanding.length)
@@ -798,52 +849,27 @@ function TalentReview({
   );
 }
 
-function MagicBenefits({ draft }: { draft: HeroDraft }) {
-  const summary = useTalentSummary(draft);
-  const d = summary?.details;
-  const labels = new Map(
-    [...(d?.acquired ?? []), ...(d?.themeAcquired ?? [])].map(
-      ({ key, talent }) => [key, talentName(talent)],
-    ),
-  );
-  const kinds = ["Battle spell", "Tradition", "Spell or tradition"];
-  const offers = summary
-    ? summary
-        .opportunities()
-        .filter((o) => labels.has(o.sourceId) && kinds.includes(o.kind))
-    : [];
-  return (
-    <>
-      {offers.map((o) => (
-        <p key={o.sourceId}>
-          {labels.get(o.sourceId)} · {o.kind} × {o.count} {o.requirement}
-        </p>
-      ))}
-      {d?.talentTraditions.map(({ id }) => (
-        <p key={id}>Granted tradition · {displayName(id)}</p>
-      ))}
-    </>
-  );
-}
-
-function TrainingSection({
+function LearningSection({
+  magic = false,
   draft,
   save,
   review,
 }: {
+  magic?: boolean;
   draft: HeroDraft;
   save: (draft: HeroDraft) => void;
   review: (change: PendingChange) => void;
 }) {
   const summary = useTalentSummary(draft);
+  const Editor = magic ? MagicEditor : TrainingEditor;
   return (
-    <TrainingEditor
+    <Editor
       key={draft.id}
       draft={draft}
       details={summary?.details}
       change={({ updated, lost }, afterRemoval) =>
         review({
-          title: "Remove Training?",
+          title: magic ? "Change Magic?" : "Remove Training?",
           lost,
           affected: [],
           commit: () => {

@@ -34,6 +34,7 @@ import Dropdown from "../../components/Dropdown";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 import AbilityCard from "../../components/AbilityCard";
+import TierGroups from "./TierGroups";
 import "./talents.scss";
 
 const views = ["Eligible", "All", "Acquired"] as const;
@@ -221,16 +222,21 @@ export default function TalentEditor({
     return (
       <div className="talent-editor">
         <ThemeList groups={saved} />
-        {themeSelections(draft.sheet?.abilities ?? []).map(
-          ({ talent, key }) => (
+        <TierGroups
+          items={themeSelections(draft.sheet?.abilities ?? [])}
+          tierOf={(o) => o.talent.tier}
+          heading="h3"
+        >
+          {({ talent, key, theme }) => (
             <PowerAccordion
               key={key}
               variant="talent"
               title={talent.name}
+              subtitle={theme.name + " · Tier " + talent.tier}
               content={<div className="choice-body">{talent.body}</div>}
             />
-          ),
-        )}
+          )}
+        </TierGroups>
         <p>Choose a class to review learning opportunities.</p>
       </div>
     );
@@ -261,8 +267,7 @@ export default function TalentEditor({
   const remaining = remainingSlots(slots, learned);
   const spent = slots.length - remaining.length;
   const extra = acquired.length - spent;
-  const compact =
-    themeMode && !remaining.length && (!view || view === "Acquired");
+  const compact = themeMode && !remaining.length && !acquired.length && !view;
   const active = compact
     ? "Acquired"
     : (view ?? (remaining.length ? "Eligible" : "Acquired"));
@@ -488,102 +493,108 @@ export default function TalentEditor({
               )}
             </p>
           )}
-          {results.map(({ theme, t, name, copies, offer }) => {
-            const grant = d.features.find(
-              (f) => f.talentGrant === t.id || f.themeGrant === t.id,
-            );
-            const tierLabel =
-              (theme && (!copies.length || !copies[0].entry.talentSlot)
-                ? theme.name + " · "
-                : "") +
-              "Tier " +
-              t.tier +
-              (t.repeatable ? " · Repeatable" : "");
-            const ownedOnly =
-              copies.length > 0 && (!offer.slot || active === "Acquired");
-            const value = offer.choices?.includes(choices[t.id])
-              ? choices[t.id]
-              : undefined;
-            const locked = theme
-              ? offer.reason
-              : t.requiresSubclass && t.requiresSubclass !== choice.subclassId
+          <TierGroups
+            items={results}
+            tierOf={(o) => o.t.tier}
+            heading={themeMode ? "h4" : "h3"}
+          >
+            {({ theme, t, name, copies, offer }) => {
+              const grant = d.features.find(
+                (f) => f.talentGrant === t.id || f.themeGrant === t.id,
+              );
+              const tierLabel =
+                (theme ? theme.name + " · " : "") +
+                "Tier " +
+                t.tier +
+                (t.repeatable ? " · Repeatable" : "");
+              const ownedOnly =
+                copies.length > 0 && (!offer.slot || active === "Acquired");
+              const value = offer.choices?.includes(choices[t.id])
+                ? choices[t.id]
+                : undefined;
+              const locked = theme
                 ? offer.reason
-                : remaining.length
-                  ? "Requires a tier " + t.tier + " or higher selection"
-                  : "No selections remaining";
-            return (
-              <PowerAccordion
-                key={t.id}
-                lazy
-                variant="talent"
-                title={name}
-                subtitle={ownedOnly ? tierLabel : undefined}
-                actType={"card" in t ? t.card.actType : undefined}
-                prerequisite={t.prerequisite}
-                content={
-                  "card" in t ? (
-                    <AbilityCard {...t.card} accordion />
-                  ) : (
-                    <div className="choice-body">{t.body}</div>
-                  )
-                }
-                footer={
-                  <>
-                    {!ownedOnly && offer.slot && offer.choices && (
-                      <div>
-                        <TalentChoice
-                          values={offer.choices}
-                          value={value}
-                          choose={(v) => setChoices({ ...choices, [t.id]: v })}
-                        />
-                      </div>
-                    )}
-                    {!ownedOnly && (
-                      <div>
-                        <span>{tierLabel}</span>
-                        {offer.slot ? (
-                          <button
-                            className="button button--secondary"
-                            aria-label={"Learn " + name}
-                            disabled={!!offer.choices && !value}
-                            onClick={() => learn(t, value)}
-                          >
-                            {copies.length ? "Learn Again" : "Learn"}
-                          </button>
-                        ) : (
-                          <span className="selection-lock">
-                            <LockKeyhole size={14} aria-hidden />
-                            {locked}
+                : t.requiresSubclass && t.requiresSubclass !== choice.subclassId
+                  ? offer.reason
+                  : remaining.length
+                    ? "Requires a tier " + t.tier + " or higher selection"
+                    : "No selections remaining";
+              return (
+                <PowerAccordion
+                  key={t.id}
+                  lazy
+                  variant="talent"
+                  title={name}
+                  subtitle={ownedOnly ? tierLabel : undefined}
+                  actType={"card" in t ? t.card.actType : undefined}
+                  prerequisite={t.prerequisite}
+                  content={
+                    "card" in t ? (
+                      <AbilityCard {...t.card} accordion />
+                    ) : (
+                      <div className="choice-body">{t.body}</div>
+                    )
+                  }
+                  footer={
+                    <>
+                      {!ownedOnly && offer.slot && offer.choices && (
+                        <div>
+                          <TalentChoice
+                            values={offer.choices}
+                            value={value}
+                            choose={(v) =>
+                              setChoices({ ...choices, [t.id]: v })
+                            }
+                          />
+                        </div>
+                      )}
+                      {!ownedOnly && (
+                        <div>
+                          <span>{tierLabel}</span>
+                          {offer.slot ? (
+                            <button
+                              className="button button--secondary"
+                              aria-label={"Learn " + name}
+                              disabled={!!offer.choices && !value}
+                              onClick={() => learn(t, value)}
+                            >
+                              {copies.length ? "Learn Again" : "Learn"}
+                            </button>
+                          ) : (
+                            <span className="selection-lock">
+                              <LockKeyhole size={14} aria-hidden />
+                              {locked}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                      {copies.map(({ entry }) => (
+                        <div key={entry.id}>
+                          <Check size={16} aria-label="Acquired" />
+                          <span>
+                            {grant
+                              ? "Granted by " + featureName(grant)
+                              : (draft.sources.find(
+                                  (s) => s.id === entry.sourceId,
+                                )?.name ?? "Saved selection")}
                           </span>
-                        )}
-                      </div>
-                    )}
-                    {copies.map(({ entry }) => (
-                      <div key={entry.id}>
-                        <Check size={16} aria-label="Acquired" />
-                        <span>
-                          {grant
-                            ? "Granted by " + featureName(grant)
-                            : (draft.sources.find(
-                                (s) => s.id === entry.sourceId,
-                              )?.name ?? "Saved selection")}
-                        </span>
-                        {entry.talentSlot && (
-                          <button
-                            className="button button--tertiary"
-                            aria-label={"Remove " + name}
-                            onClick={() => edit({ remove: entry.id })}
-                          >
-                            Remove
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </>
-                }
-              />
-            );
-          })}
+                          {entry.talentSlot && (
+                            <button
+                              className="button button--tertiary"
+                              aria-label={"Remove " + name}
+                              onClick={() => edit({ remove: entry.id })}
+                            >
+                              Remove
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                    </>
+                  }
+                />
+              );
+            }}
+          </TierGroups>
         </>
       )}
       <Exceptions

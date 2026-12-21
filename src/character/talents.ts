@@ -23,7 +23,7 @@ export type TalentSlot = {
   themes?: readonly string[];
 };
 export function talentSlots(
-  draft: HeroDraft,
+  draft: Pick<HeroDraft, "level" | "ancestry">,
   features: readonly ClassFeature[],
 ) {
   const slots: TalentSlot[] = [];

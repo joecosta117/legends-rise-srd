@@ -142,3 +142,55 @@
     max-width: 100%;
   }
 }
+
+.hero-editor .talent-editor {
+  .selection-tier + .selection-tier {
+    margin-top: 26px;
+  }
+  .selection-tier .selection-tier-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 10px;
+    color: #dbc58d;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    &::before {
+      content: "";
+      order: 1;
+      flex: 1;
+      border-top: 1px solid #555;
+    }
+    span {
+      order: 2;
+      font-size: 14px;
+      font-weight: 400;
+      color: #d8cbb2;
+    }
+  }
+  .magic-choice {
+    color: #dedede;
+    margin: 7px 0;
+    font-size: 15px;
+    line-height: 1.35;
+    small {
+      display: block;
+      color: #bbb;
+      font-size: 13px;
+    }
+  }
+  .magic-choice small.magic-limit {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 12px;
+    padding: 3px 0;
+    span:last-child {
+      color: #d8cbb2;
+    }
+  }
+  .ritual-intro {
+    margin: 4px 0 10px;
+  }
+}
