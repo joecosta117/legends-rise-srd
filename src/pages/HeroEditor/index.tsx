@@ -1,12 +1,16 @@
+import { displayName } from "../../content/classStats";
+import { remainingSlots, ambitious, talentName } from "../../character/talents";
 import { allItems, inventory } from "../../character/inventory";
 import { lazy, Suspense, use, useRef, useState } from "react";
 import {
+  Check,
+  LockKeyhole,
   ArrowLeft,
   ArrowRight,
   Download,
   ExternalLink,
   Plus,
-  Save,
+  Users,
   Upload,
 } from "lucide-react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -18,14 +22,17 @@ import {
   newDraft,
   parseDraft,
   readDrafts,
-  saveDraft,
   type HeroDraft,
 } from "../../character/drafts";
+import HeroSave from "../../components/HeroSave";
+import { useHeroSave } from "../../components/HeroSave/useHeroSave";
+import ManageHeroes from "./ManageHeroes";
 import { sections } from "./sections";
 import { download } from "../../character/download";
 import "./index.scss";
 
 import type { ClassChoice } from "../../character/model";
+const TalentEditor = lazy(() => import("./TalentEditor"));
 const DefenseEditor = lazy(() => import("./DefenseEditor"));
 const Inventory = lazy(() => import("../../components/Inventory"));
 const ExperienceEditor = lazy(() => import("./ExperienceEditor"));
@@ -49,15 +56,16 @@ export default function HeroEditor() {
     if (change.lost.length || change.affected.length) setPending(change);
     else change.commit();
   }
-  const [library, setLibrary] = useState(readDrafts);
-  const [params] = useSearchParams();
-  const [draft, setDraft] = useState(
-    () =>
-      library.drafts.find((item) => item.id === params.get("hero")) ??
-      newDraft(),
+  const [params, setParams] = useSearchParams();
+  const [library] = useState(readDrafts);
+  const [saved, setSaved] = useState(() =>
+    library.drafts.find((item) => item.id === params.get("hero")),
   );
+  const [draft, setDraft] = useState(() => saved ?? newDraft());
+  const [managing, setManaging] = useState(false);
+  const storage = useHeroSave();
   const [error, setError] = useState(
-    params.has("hero") && !library.drafts.includes(draft)
+    params.has("hero") && !saved
       ? "That saved hero is unavailable in this browser. This is a new draft."
       : "",
   );
@@ -67,22 +75,7 @@ export default function HeroEditor() {
   const heading = useRef<HTMLHeadingElement>(null);
   const section = sections[index];
   const { id, icon: Icon } = section;
-  const saved = library.drafts.find((hero) => hero.id === draft.id);
-  const dirty =
-    saved !== draft &&
-    !!(
-      saved ||
-      draft.equipment ||
-      draft.state.gold ||
-      draft.state.miscellaneousGear ||
-      acquiredExperiences(draft).length ||
-      draft.ancestry ||
-      draft.name ||
-      draft.level !== 1 ||
-      Object.keys(draft.notes).length ||
-      draft.sources.length ||
-      Object.keys(draft.overrides).length
-    );
+  const dirty = !!storage.error;
 
   function navigate(next: number) {
     setIndex(next);
@@ -93,40 +86,49 @@ export default function HeroEditor() {
   }
 
   const revision = useRef(0);
-  function open(hero: HeroDraft, imported = false) {
+  function locate(id?: string) {
+    if (params.get("hero") === (id ?? null)) return;
+    const next = new URLSearchParams(params);
+    if (id) next.set("hero", id);
+    else next.delete("hero");
+    setParams(next, { replace: true });
+  }
+
+  function replaceHero(hero?: HeroDraft) {
+    revision.current++;
+    storage.clear();
+    setError("");
+    setNotice("");
+    setSaved(hero);
+    setDraft(hero ?? newDraft());
+    locate(hero?.id);
+    setIndex(0);
+  }
+
+  function open(hero?: HeroDraft, imported = false) {
     review({
       title: "Discard Unsaved Changes?",
       lost: dirty ? ["Unsaved changes to " + title(draft)] : [],
       affected: [],
       commit: () => {
-        revision.current++;
-        setError("");
-        setNotice("");
-        if (imported) save(hero);
-        else setDraft(hero);
+        if (imported && hero) {
+          setNotice("");
+          setError("");
+          save(hero);
+        } else replaceHero(hero);
         navigate(0);
       },
     });
   }
 
-  function save(hero: HeroDraft) {
+  function save(hero: HeroDraft, manual = false) {
     revision.current++;
-    const previous = library.drafts.find((item) => item.id === hero.id);
-    setDraft(hero);
-    try {
-      saveDraft(hero, previous);
-      setLibrary({
-        ...library,
-        drafts: previous
-          ? library.drafts.map((item) => (item === previous ? hero : item))
-          : [...library.drafts, hero],
-      });
-      setError("");
-    } catch {
-      setError(
-        "Couldn’t save. Browser storage may be full or the saved copy may have changed. Export JSON before leaving.",
-      );
-    }
+    const previous = saved?.id === hero.id ? saved : undefined;
+    const result = storage.persist(hero, previous, manual);
+    setDraft(result ?? hero);
+    setSaved(result ?? previous);
+    if (result) setError("");
+    locate((result ?? previous)?.id);
   }
 
   async function importFile(input: HTMLInputElement) {
@@ -148,26 +150,35 @@ export default function HeroEditor() {
 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  async function select(choice: ClassChoice, level = draft.level) {
+  async function select(
+    choice: ClassChoice,
+    level = draft.level,
+    ancestryEdit?: Pick<PendingChange, "lost" | "affected"> & {
+      updated: HeroDraft;
+    },
+  ) {
     const request = ++revision.current;
     setBusy(true);
     try {
       const { changeClass } = await import("../../character/classes");
       const { updated, lost, affected } = await changeClass(
-        draft,
+        ancestryEdit?.updated ?? draft,
         choice,
         level,
       );
       if (request !== revision.current) return;
       review({
-        title:
-          choice.id ===
-          (draft.classChoice?.id ??
-            draft.sources.find((s) => s.kind === "Class")?.contentId)
-            ? "Change Subclass?"
-            : "Change Class?",
-        lost,
-        affected,
+        title: ancestryEdit
+          ? "Change Ancestry?"
+          : level !== draft.level
+            ? "Change Level?"
+            : choice.id ===
+                (draft.classChoice?.id ??
+                  draft.sources.find((s) => s.kind === "Class")?.contentId)
+              ? "Change Subclass?"
+              : "Change Class?",
+        lost: [...(ancestryEdit?.lost ?? []), ...lost],
+        affected: [...(ancestryEdit?.affected ?? []), ...affected],
         commit: () => {
           setNotice(
             affected.length
@@ -186,11 +197,6 @@ export default function HeroEditor() {
       setBusy(false);
     }
   }
-  const items = library.drafts.map((hero, i) => ({
-    label: `${i + 1}. ${title(hero)}`,
-    onClick: () => open(hero),
-  }));
-  const stepLabel = (i: number) => `${i + 1}. ${sections[i].title}`;
   return (
     <main className="hero-editor" aria-busy={busy}>
       <h1>Hero Editor</h1>
@@ -201,22 +207,18 @@ export default function HeroEditor() {
       </p>
       <div className="library">
         <div className="actions">
-          <button
-            className="button button--secondary"
-            onClick={() => open(newDraft())}
-          >
+          <button className="button button--secondary" onClick={() => open()}>
             <Plus size={17} aria-hidden />
             New Hero
           </button>
-          {items.length > 0 && (
-            <Dropdown
-              key={draft.id}
-              type="hero"
-              startLabel="Load Hero"
-              selected="Load Hero"
-              items={items}
-            />
-          )}
+          <button
+            className="button button--secondary"
+            disabled={busy || importing}
+            onClick={() => setManaging(true)}
+          >
+            <Users size={17} aria-hidden />
+            Manage Heroes
+          </button>
           <button
             className="button button--tertiary"
             disabled={importing}
@@ -242,65 +244,41 @@ export default function HeroEditor() {
         </div>
         <div className="actions">
           <strong>{title(draft)}</strong>
-          {saved === draft && (
+          {saved === draft ? (
             <Link
               className="button button--secondary"
               to={"/character-sheet?hero=" + encodeURIComponent(draft.id)}
             >
               Open Sheet
             </Link>
+          ) : (
+            <button className="button button--secondary" disabled>
+              Open Sheet
+            </button>
           )}
-          <span role="status">
-            {saved === draft
-              ? "Saved in this browser"
-              : dirty
-                ? "Unsaved changes"
-                : "New draft"}
-          </span>
-          <button
-            className="button button--primary"
-            onClick={() => save(draft)}
-          >
-            <Save size={17} aria-hidden />
-            Save Draft
-          </button>
+          <HeroSave
+            primary
+            feedback={storage.feedback}
+            onSave={() => save(draft, true)}
+          />
         </div>
         <Suspense fallback={null}>
           <ReferenceWarning draft={draft} />
         </Suspense>
         {library.warning && <div role="alert">{library.warning}</div>}
         {error && <div role="alert">{error}</div>}
+        {storage.error && <div role="alert">{storage.error}</div>}
       </div>
       <div className="workspace">
-        <nav aria-label="Hero editor sections">
-          {sections.map(({ id, icon: Step }, i) => (
-            <button
-              key={id}
-              className="button button--secondary"
-              aria-current={i === index ? "step" : undefined}
-              onClick={() => navigate(i)}
-            >
-              <Step size={18} aria-hidden />
-              {stepLabel(i)}
-            </button>
-          ))}
-          <Dropdown
-            label="Jump to Section"
-            type="section"
-            startLabel={stepLabel(0)}
-            selected={stepLabel(index)}
-            items={sections.map((_, i) => ({
-              label: stepLabel(i),
-              onClick: () => navigate(i),
-            }))}
-          />
-        </nav>
+        <Suspense fallback={<p>Loading sections…</p>}>
+          <Navigation draft={draft} index={index} navigate={navigate} />
+        </Suspense>
         <section>
           <h2 ref={heading} tabIndex={-1}>
             <Icon aria-hidden />
             {section.title}
           </h2>
-          <p>{section.guide}</p>
+          {id !== "talents" && id !== "themes" && <p>{section.guide}</p>}
           {id === "identity" && draft.sheet && !draft.classChoice && (
             <p>
               Changing level won’t recalculate existing stats, resources or
@@ -337,20 +315,56 @@ export default function HeroEditor() {
               <AncestryEditor
                 draft={draft}
                 save={save}
-                onChange={({ updated, lost, affected }) =>
+                onChange={({ updated, lost, affected }) => {
+                  if (
+                    draft.classChoice &&
+                    draft.sheet?.abilities.some(
+                      (a) => a.talentSlot === ambitious || !!a.talentChoice,
+                    )
+                  ) {
+                    return select(draft.classChoice, draft.level, {
+                      updated,
+                      lost,
+                      affected,
+                    });
+                  }
                   review({
                     title: "Change Ancestry?",
                     lost,
                     affected,
                     commit: () => save(updated),
-                  })
-                }
+                  });
+                }}
               />
             </Suspense>
           ) : id === "class" ? (
             <Suspense fallback={<p>Loading classes…</p>}>
               {notice && <p role="status">{notice}</p>}
               <ClassEditor draft={draft} select={select} save={save} />
+            </Suspense>
+          ) : id === "talents" || id === "themes" ? (
+            <Suspense fallback={<p>Loading talents…</p>}>
+              <TalentEditor
+                themeMode={id === "themes"}
+                key={draft.id + id}
+                draft={draft}
+                change={({ updated, lost, affected }) =>
+                  review({
+                    title:
+                      id === "themes"
+                        ? "Review Theme Changes"
+                        : "Remove Talent?",
+                    lost,
+                    affected,
+                    commit: () => save(updated),
+                  })
+                }
+              />
+              {draft.notes[id] && (
+                <p className="previous-talents">
+                  Previous notes · {draft.notes[id]}
+                </p>
+              )}
             </Suspense>
           ) : id === "defenses" ? (
             <Suspense fallback={<p>Loading defenses…</p>}>
@@ -428,6 +442,10 @@ export default function HeroEditor() {
                           ]
                             .filter(Boolean)
                             .join(" · ") || "No experiences yet"
+                        ) : id === "talents" || id === "themes" ? (
+                          <Suspense>
+                            <TalentReview draft={draft} id={id} />
+                          </Suspense>
                         ) : id === "class" && draft.classChoice ? (
                           [
                             ...draft.sources
@@ -450,20 +468,12 @@ export default function HeroEditor() {
             </>
           ) : (
             <>
-              <label>
-                <span className="field-label">{section.title} Notes</span>
-                <textarea
-                  className="field-control"
-                  rows={5}
-                  value={draft.notes[id] ?? ""}
-                  onChange={(e) =>
-                    save({
-                      ...draft,
-                      notes: { ...draft.notes, [id]: e.target.value },
-                    })
-                  }
-                />
-              </label>
+              {(id === "styles" || id === "magic") && (
+                <Suspense>
+                  <TalentBenefits draft={draft} section={id} />
+                </Suspense>
+              )}
+              <Notes draft={draft} save={save} id={id} title={section.title} />
             </>
           )}
           {id !== "ancestry" && id !== "class" && section.links.length > 0 && (
@@ -504,6 +514,18 @@ export default function HeroEditor() {
           </div>
         </section>
       </div>
+      {managing && (
+        <ManageHeroes
+          currentId={draft.id}
+          unsaved={dirty}
+          close={() => setManaging(false)}
+          load={(hero) => {
+            setManaging(false);
+            open(hero);
+          }}
+          reset={() => replaceHero()}
+        />
+      )}
       {pending && (
         <ConfirmationDialog
           title={pending.title}
@@ -579,5 +601,208 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
       Couldn’t load {missing.join(", ")}. All references are preserved. Gear,
       Notes and any recorded experiences remain available on the sheet.
     </div>
+  );
+}
+
+// Keep class code off the initial blank draft. Suspense needs a stable
+// promise across edits, while the actual picks and level can change.
+async function loadSummaryOwner(id: string) {
+  const [classes, abilities] = await Promise.all([
+    import("../../character/classes"),
+    import("../../character/abilities"),
+  ]);
+  if (!abilities.classIds().includes(id)) return;
+  return { classes, owner: await abilities.loadClass(id) };
+}
+const summaryOwners = new Map<string, ReturnType<typeof loadSummaryOwner>>();
+function useTalentSummary(draft: HeroDraft) {
+  const id =
+    draft.classChoice?.id ??
+    draft.sources.find((s) => s.kind === "Class")?.contentId;
+  if (!id) return;
+  let pending = summaryOwners.get(id);
+  if (!pending) {
+    pending = loadSummaryOwner(id).catch(() => undefined);
+    summaryOwners.set(id, pending);
+  }
+  const loaded = use(pending);
+  const choice = loaded?.classes.currentClass(draft);
+  if (!loaded || !choice) return;
+  const { classes, owner } = loaded;
+  const details = classes.classDetails(
+    owner,
+    choice,
+    draft.level,
+    draft.sheet?.abilities,
+  );
+  return {
+    details,
+    slots: classes.selectionSlots(draft, details),
+    opportunities: () => classes.opportunities(details, draft),
+  };
+}
+
+function Navigation({
+  draft,
+  index,
+  navigate,
+}: {
+  draft: HeroDraft;
+  index: number;
+  navigate: (i: number) => void;
+}) {
+  const summary = useTalentSummary(draft);
+
+  const learned = draft.sheet?.abilities ?? [];
+  const locks = sections.map(({ id }) =>
+    id === "heroic" ? 5 : id === "legendary" ? 8 : undefined,
+  );
+  const status = sections.map(({ id }, i) => {
+    const level = locks[i];
+    if (level && draft.level < level) return "Level " + level;
+    if ((id === "talents" || id === "themes") && summary) {
+      const slots = summary.slots.filter(
+        (s) => s.kind !== (id === "themes" ? "Class" : "Theme"),
+      );
+      const remaining = remainingSlots(slots, learned).length;
+      if (slots.length)
+        return remaining ? remaining + " remaining" : "Complete";
+    }
+  });
+  const stepLabel = (i: number) => `${i + 1}. ${sections[i].title}`;
+  const mobile = (i: number) =>
+    stepLabel(i) +
+    (status[i] ? " · " + (status[i] === "Complete" ? "✓" : status[i]) : "");
+  return (
+    <nav aria-label="Hero editor sections">
+      {sections.map(({ id, icon: Step }, i) => (
+        <button
+          key={id}
+          className="button button--secondary"
+          aria-current={i === index ? "step" : undefined}
+          onClick={() => navigate(i)}
+        >
+          <Step size={18} aria-hidden />
+          {stepLabel(i)}
+          {status[i] && (
+            <span className="step-status" aria-label={status[i]}>
+              {status[i] === "Complete" ? (
+                <Check size={16} />
+              ) : locks[i] ? (
+                <>
+                  <LockKeyhole size={13} /> {locks[i]}
+                </>
+              ) : (
+                status[i]?.split(" ")[0]
+              )}
+            </span>
+          )}
+        </button>
+      ))}
+      <Dropdown
+        label="Jump to Section"
+        type="section"
+        startLabel={mobile(0)}
+        selected={mobile(index)}
+        items={sections.map((_, i) => ({
+          label: mobile(i),
+          onClick: () => navigate(i),
+        }))}
+      />
+    </nav>
+  );
+}
+
+function Notes({
+  draft,
+  save,
+  id,
+  title,
+}: {
+  draft: HeroDraft;
+  save: (draft: HeroDraft) => void;
+  id: keyof HeroDraft["notes"];
+  title: string;
+}) {
+  return (
+    <label>
+      <span className="field-label">{title} Notes</span>
+      <textarea
+        className="field-control"
+        rows={5}
+        value={draft.notes[id] ?? ""}
+        onChange={(e) =>
+          save({
+            ...draft,
+            notes: { ...draft.notes, [id]: e.target.value },
+          })
+        }
+      />
+    </label>
+  );
+}
+function TalentReview({
+  draft,
+  id,
+}: {
+  draft: HeroDraft;
+  id: "themes" | "talents";
+}) {
+  const d = useTalentSummary(draft)?.details;
+  const entries = (id === "themes" ? d?.themeAcquired : d?.acquired) ?? [];
+  const names =
+    id === "themes"
+      ? new Set(
+          draft.sources.filter((s) => s.kind === "Theme").map((s) => s.name),
+        )
+      : [];
+  return (
+    [
+      ...names,
+      ...entries.map(({ talent }) => talentName(talent)),
+      draft.notes[id],
+    ]
+      .filter(Boolean)
+      .join(" · ") || "No talents yet"
+  );
+}
+
+function TalentBenefits({
+  draft,
+  section,
+}: {
+  draft: HeroDraft;
+  section: "styles" | "magic";
+}) {
+  const summary = useTalentSummary(draft);
+  const d = summary?.details;
+  const labels = new Map(
+    [...(d?.acquired ?? []), ...(d?.themeAcquired ?? [])].map(
+      ({ key, talent }) => [key, talentName(talent)],
+    ),
+  );
+  const kinds = {
+    styles: ["Fighting style or technique", "Fighting style"],
+    magic: ["Battle spell", "Tradition", "Spell or tradition"],
+  };
+  const offers = summary
+    ? summary
+        .opportunities()
+        .filter(
+          (o) => labels.has(o.sourceId) && kinds[section].includes(o.kind),
+        )
+    : [];
+  return (
+    <>
+      {offers.map((o) => (
+        <p key={o.sourceId}>
+          {labels.get(o.sourceId)} · {o.kind} × {o.count} {o.requirement}
+        </p>
+      ))}
+      {section === "magic" &&
+        d?.talentTraditions.map(({ id }) => (
+          <p key={id}>Granted tradition · {displayName(id)}</p>
+        ))}
+    </>
   );
 }

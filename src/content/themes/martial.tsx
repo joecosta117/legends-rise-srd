@@ -84,6 +84,7 @@ export const martial = {
     },
     {
       id: "theme.martial.rapid-downtime",
+      sharedTalent: "rapid-downtime",
       name: "Rapid Downtime",
       tier: 1,
       body: <>{rapidDowntime}</>,
@@ -181,6 +182,7 @@ export const martial = {
     },
     {
       id: "theme.martial.technique-learner",
+      downtimeTraining: "Fighting style",
       name: "Technique Learner",
       tier: 2,
       body: (
@@ -224,6 +226,7 @@ export const martial = {
     },
     {
       id: "theme.martial.living-legend",
+      extraHeroPoints: 1,
       name: "Living Legend",
       tier: 3,
       body: (

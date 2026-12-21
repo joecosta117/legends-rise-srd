@@ -1,0 +1,131 @@
+.hero-editor {
+  .previous-talents {
+    white-space: pre-wrap;
+  }
+  .talent-editor {
+    max-width: 600px;
+    .power-frame[data-type] .power-header__subtitle {
+      color: #eee;
+    }
+    .allowance {
+      scroll-margin-top: 5rem;
+      &:focus-visible {
+        outline: 2px solid #dbc58d;
+        outline-offset: 2px;
+      }
+      background: #303030;
+      border-left: 3px solid #dbc58d;
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 14px;
+      color: #ccc;
+      strong {
+        color: #dbc58d;
+        font-size: 16px;
+      }
+      .progress {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0 10px;
+        margin-bottom: 3px;
+        span {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          color: #dedede;
+        }
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+    .talent-views {
+      display: flex;
+      gap: 4px;
+      margin: 14px 0 10px;
+      .button {
+        flex: 1 1 auto;
+        padding: 6px 4px;
+        font-size: 14px;
+        min-height: 40px;
+        &[aria-pressed="true"] {
+          background: #dbc58d;
+          color: #242424;
+          border-color: #dbc58d;
+        }
+      }
+    }
+    .identity {
+      margin-bottom: 12px;
+    }
+    .selection-footer {
+      > div {
+        flex-wrap: wrap;
+        > span:first-child {
+          flex: 0 1 auto;
+        }
+        > span:not(:first-child) {
+          flex: 1;
+        }
+      }
+      .selection-lock {
+        justify-content: end;
+        min-width: 110px;
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        text-align: right;
+        svg {
+          color: inherit;
+        }
+      }
+    }
+    [data-info] {
+      margin-top: 16px;
+      .choice-body > p {
+        margin-top: 0;
+      }
+      .spell-accordion__inner:has(.dropdown-button[aria-expanded="true"]) {
+        overflow: visible;
+      }
+    }
+    .talent-grant {
+      display: flex;
+      align-items: center;
+      margin: 8px 0;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .theme-list {
+      display: grid;
+      gap: 10px;
+      section {
+        padding: 10px 12px;
+        border: 1px solid #484848;
+        background: #292929;
+        border-radius: 7px;
+        h3 {
+          display: inline;
+          margin: 0 10px 0 0;
+        }
+        span {
+          display: inline-block;
+          font-size: 14px;
+          color: #bbb;
+        }
+        p {
+          margin: 5px 0 0;
+        }
+      }
+    }
+    .browse-talents {
+      margin: 12px 0;
+    }
+    [data-type="theme-filter"] {
+      margin-bottom: 10px;
+    }
+  }
+}

@@ -6,6 +6,8 @@ export async function checkDrafts(server) {
     newDraft,
     parseDraft,
     saveDraft,
+    deleteDraft,
+    duplicateDraft,
     readDrafts,
     fromCharacter,
     sheetConfig,
@@ -20,12 +22,18 @@ export async function checkDrafts(server) {
       },
       key: (i) => [...data.keys()][i],
       getItem: (key) => data.get(key) ?? null,
+      removeItem: (key) => data.delete(key),
       setItem: (key, value) => data.set(key, value),
     },
   });
   try {
     const empty = newDraft();
-    saveDraft(empty);
+    // Older records can be opened without writing metadata back to storage.
+    data.set("legends-rise:hero:" + empty.id, JSON.stringify(empty));
+    assert.deepEqual(readDrafts().drafts, [empty]);
+    const savedEmpty = saveDraft(empty, empty);
+    assert.ok(Date.parse(savedEmpty.modifiedAt));
+    assert.equal(empty.modifiedAt, undefined);
     const bard = {
       ...newDraft(),
       name: "Ari",
@@ -51,11 +59,12 @@ export async function checkDrafts(server) {
         { id: "air", kind: "Magic Tradition", sourceId: "bonus" },
       ],
     };
-    saveDraft(bard);
-    assert.deepEqual(readDrafts().drafts, [empty, bard]);
+    const savedBard = saveDraft(bard);
+    assert.deepEqual(readDrafts().drafts, [savedEmpty, savedBard]);
     const loaded = readDrafts().drafts[1];
     const edited = { ...loaded, name: "Renamed" };
-    saveDraft(edited, loaded);
+    const savedEdit = saveDraft(edited, loaded);
+    assert.throws(() => deleteDraft(loaded));
     assert.throws(() => saveDraft(bard, loaded));
     assert.throws(() => saveDraft(bard));
     for (const changes of [
@@ -73,7 +82,7 @@ export async function checkDrafts(server) {
     }
     data.set("legends-rise:hero:broken", "{");
     assert.ok(readDrafts().warning);
-    assert.deepEqual(readDrafts().drafts, [empty, edited]);
+    assert.deepEqual(readDrafts().drafts, [savedEmpty, savedEdit]);
     assert.equal(data.get("legends-rise:hero:broken"), "{");
 
     const { vesper } = await server.ssrLoadModule("/src/character/vesper.ts");
@@ -99,9 +108,29 @@ export async function checkDrafts(server) {
     full.state.hp = 7;
     full.state.quantities = { token: 2 };
     full.overrides.guard = 15;
-    saveDraft(full);
+    const savedFull = saveDraft(full);
     const reloaded = readDrafts().drafts.at(-1);
-    assert.deepEqual(reloaded, full);
+    assert.deepEqual(reloaded, { ...full, modifiedAt: savedFull.modifiedAt });
+    const copy = duplicateDraft(reloaded, readDrafts().drafts);
+    assert.notEqual(copy.id, reloaded.id);
+    assert.deepEqual(copy, {
+      ...reloaded,
+      id: copy.id,
+      name: full.name + " (Copy)",
+      modifiedAt: copy.modifiedAt,
+    });
+    assert.deepEqual(readDrafts().drafts.at(-1), copy);
+    const another = duplicateDraft(reloaded, readDrafts().drafts);
+    assert.equal(another.name, full.name + " (Copy 2)");
+    deleteDraft(another);
+    copy.state.hp = 1;
+    assert.equal(reloaded.state.hp, 7);
+    assert.throws(() => deleteDraft(copy));
+    const originalCopy = readDrafts().drafts.at(-1);
+    deleteDraft(originalCopy);
+    assert.throws(() => saveDraft(copy, originalCopy));
+    assert.deepEqual(readDrafts().drafts, [savedEmpty, savedEdit, reloaded]);
+    assert.equal(data.get("legends-rise:hero:broken"), "{");
     assert.equal(sheetConfig(reloaded).statistics.guard, 15);
     assert.equal(full.sheet.statistics.guard, 12);
     assert.deepEqual(await checkReferences(reloaded.sheet), []);
@@ -175,9 +204,9 @@ export async function checkDrafts(server) {
       ...reloaded,
       sheet: { ...reloaded.sheet, experiences: ["Knight of the Rose"] },
     };
-    saveDraft(changed, reloaded);
+    const savedChange = saveDraft(changed, reloaded);
     const saved = readDrafts().drafts.find((d) => d.id === changed.id);
-    assert.deepEqual(saved, changed);
+    assert.deepEqual(saved, { ...changed, modifiedAt: savedChange.modifiedAt });
     assert.deepEqual(saved.state, full.state);
     assert.deepEqual(saved.sheet.abilities, full.sheet.abilities);
     const unavailable = structuredClone(full);

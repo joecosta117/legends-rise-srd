@@ -34,6 +34,7 @@ export type SheetData = Omit<
 
 export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
   version: 1;
+  modifiedAt?: string;
   sheet?: SheetData;
   equipment?: CharacterConfig["equipment"];
   // Before class selection, the draft holds the sheet's ordinary selections.
@@ -119,6 +120,20 @@ export function sheetConfig(
     draft;
   if (!sheet) return;
   const { tier, proficiencyBonus, ...config } = sheet;
+  const statistics = { ...config.statistics, ...calculated };
+  const land = statistics.movement.find((m) => m.type === "Land")?.speed ?? 1;
+  for (const a of config.abilities) {
+    if (!("contentId" in a) || a.contentId !== "theme.nature.primal-talents")
+      continue;
+    const type = a.talentChoice;
+    if (type === "Night Vision") statistics.vision = type;
+    if (type === "Climb" || type === "Swim") {
+      statistics.movement = [
+        ...statistics.movement.filter((m) => m.type !== type),
+        { type, speed: land },
+      ];
+    }
+  }
   return {
     ...config,
     experiences: acquiredExperiences(draft),
@@ -128,7 +143,7 @@ export function sheetConfig(
     ...(ancestry && { ancestry }),
     ...(classChoice && { classChoice }),
     progression: { level, tier, proficiencyBonus },
-    statistics: { ...config.statistics, ...calculated, ...overrides },
+    statistics: { ...statistics, ...overrides },
   };
 }
 
@@ -215,6 +230,9 @@ function isDraft(value: unknown): value is HeroDraft {
   if (
     !record(value) ||
     value.version !== 1 ||
+    (value.modifiedAt !== undefined &&
+      (typeof value.modifiedAt !== "string" ||
+        !Number.isFinite(Date.parse(value.modifiedAt)))) ||
     !identifier(value.id) ||
     typeof value.name !== "string" ||
     typeof value.level !== "number" ||
@@ -301,9 +319,8 @@ export function readDrafts() {
   return { drafts, warning };
 }
 
-export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
-  if (!isDraft(draft)) throw new Error("Invalid hero draft");
-  const key = prefix + draft.id;
+function checkStored(id: string, previous?: HeroDraft) {
+  const key = prefix + id;
   const stored = localStorage.getItem(key);
   if (
     previous
@@ -313,5 +330,31 @@ export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
   ) {
     throw new Error("Saved hero changed");
   }
-  localStorage.setItem(key, JSON.stringify(draft));
+  return key;
+}
+
+export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
+  if (!isDraft(draft)) throw new Error("Invalid hero draft");
+  const key = checkStored(draft.id, previous);
+  const saved = { ...draft, modifiedAt: new Date().toISOString() };
+  localStorage.setItem(key, JSON.stringify(saved));
+  return saved;
+}
+
+export function deleteDraft(draft: HeroDraft) {
+  localStorage.removeItem(checkStored(draft.id, draft));
+}
+
+export function duplicateDraft(
+  draft: HeroDraft,
+  library: readonly HeroDraft[],
+) {
+  const copy = structuredClone(draft);
+  copy.id = crypto.randomUUID();
+  const name = draft.name.trim() || "Unnamed Hero";
+  const names = new Set(library.map((hero) => hero.name.trim()));
+  copy.name = name + " (Copy)";
+  for (let i = 2; names.has(copy.name); i++)
+    copy.name = name + " (Copy " + i + ")";
+  return saveDraft(copy);
 }

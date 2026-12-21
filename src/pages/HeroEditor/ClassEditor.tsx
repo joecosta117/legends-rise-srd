@@ -1,3 +1,5 @@
+import { themeGroups } from "../../character/themeTalents";
+import { talentName } from "../../character/talents";
 import { Fragment, use } from "react";
 import { Check, ChevronDown, LockKeyhole, CircleDashed } from "lucide-react";
 import type { PublishedClass } from "../../content/classes/types";
@@ -120,14 +122,24 @@ export default function ClassEditor({ draft, select, save }: Props) {
       ancestry,
     );
   const labels = new Map(d?.features.map((f) => [f.id, featureName(f)]));
+  for (const { key, talent } of [
+    ...(d?.acquired ?? []),
+    ...(d?.themeAcquired ?? []),
+  ])
+    labels.set(key, talentName(talent));
   function updatePick(key: string, values: string[]) {
     if (!owner || !choice) return;
     const next = { ...choice, picks: { ...choice.picks, [key]: values } };
-    if (key === d?.elementFeature?.id) {
+    if (
+      key === d?.elementFeature?.id ||
+      d?.features.some((f) => f.id === key && f.origin)
+    ) {
       select(next);
       return;
     }
-    save(applyClass(draft, next, owner, ancestry, draft.level, owner).updated);
+    const result = applyClass(draft, next, owner, ancestry, draft.level, owner);
+    if (result.lost.length || result.affected.length) select(next);
+    else save(result.updated);
   }
   return (
     <div className="class-editor">
@@ -187,7 +199,9 @@ export default function ClassEditor({ draft, select, save }: Props) {
             </strong>
             <div>
               <b>Themes</b>{" "}
-              {d.themes.map(displayName).join(", ") || "Choose a subclass"}
+              {themeGroups(draft.sources)
+                .map((g) => g.theme.name)
+                .join(", ") || "Choose a subclass"}
             </div>
             <div>
               <b>Class start</b> {d.maxHP} HP · {d.recoveries} recoveries

@@ -90,6 +90,7 @@ export const cunning = {
     },
     {
       id: "theme.cunning.rapid-downtime",
+      sharedTalent: "rapid-downtime",
       name: "Rapid Downtime",
       tier: 1,
       body: <>{rapidDowntime}</>,
@@ -112,6 +113,8 @@ export const cunning = {
     },
     {
       id: "theme.cunning.jack-of-all-trades",
+      repeatable: true,
+      otherThemeBelowTier: true,
       name: "Jack of All Trades",
       tier: 2,
       body: (

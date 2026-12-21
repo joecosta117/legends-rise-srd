@@ -284,7 +284,16 @@ function ExpandablePower({
 type Props = { hero: CharacterConfig | PowerConfig; encounter: EncounterState };
 export function HeroFeatures({ hero, encounter }: Props) {
   const { powers, sources } = usePowers(hero);
-  const themes = hero.sources.filter((s) => s.kind === "Theme" && s.name);
+  const themes = hero.sources.filter(
+    (s, i, all) =>
+      s.kind === "Theme" &&
+      s.name &&
+      all.findIndex(
+        (t) =>
+          t.kind === "Theme" &&
+          (t.contentId ?? t.name) === (s.contentId ?? s.name),
+      ) === i,
+  );
   return (
     <>
       {sources.map(({ id, kind, name, features = [] }) => {

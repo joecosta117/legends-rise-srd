@@ -16,6 +16,7 @@ interface PowerAccordionProps {
   prerequisite?: string;
   actType?: string;
   content: ReactNode;
+  footer?: ReactNode;
   open?: boolean;
   lazy?: boolean;
   onToggle?: (expanded: boolean) => void;
@@ -30,6 +31,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       title,
       actType,
       content,
+      footer,
       open,
       stacked,
       lazy,
@@ -83,6 +85,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       <div
         id={id ?? destination?.path}
         className="power-frame spell-accordion"
+        data-selection={footer ? true : undefined}
         data-talent={variant === "talent" || undefined}
         data-subclass={variant === "subclass" || undefined}
         data-style={variant === "style" || undefined}
@@ -108,6 +111,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
               ))}
           </div>
         </div>
+        {footer && <div className="selection-footer">{footer}</div>}
       </div>
     );
   },

@@ -1,0 +1,199 @@
+import {
+  talentLevels,
+  type ClassFeature,
+  type ClassTalent,
+  type PublishedClass,
+} from "../content/classes/types";
+import { tierForLevel, type HeroDraft } from "./drafts";
+import type { OfficialAbilityId } from "./abilities";
+import { gmTalent, type LearnedAbility } from "./model";
+
+export const ambitious = "ancestry.human.ambitious";
+
+export const gmLabel = "GM-approved exception";
+export function talentName(t: ClassTalent) {
+  return "card" in t ? t.card.name : t.name;
+}
+
+export type TalentSlot = {
+  id: string;
+  label: string;
+  tier: number;
+  kind: "Class" | "Theme" | "Shared";
+  themes?: readonly string[];
+};
+export function talentSlots(
+  draft: HeroDraft,
+  features: readonly ClassFeature[],
+) {
+  const slots: TalentSlot[] = [];
+  for (const f of features) {
+    if (f.themeTalentChoice)
+      slots.push({
+        id: f.id,
+        label: "card" in f ? f.card.name : f.name,
+        tier: tierForLevel(f.level),
+        kind: "Theme",
+        themes: [f.themeTalentChoice],
+      });
+    if (f.extraTalentTier)
+      slots.push({
+        id: f.id,
+        label: "card" in f ? f.card.name : f.name,
+        tier: f.extraTalentTier,
+        kind: "Class",
+      });
+  }
+  for (const level of talentLevels) {
+    if (level > draft.level) continue;
+    for (const kind of ["Class", "Theme"] as const)
+      slots.push({
+        id: kind + ":" + level,
+        label: "Level " + level,
+        tier: tierForLevel(level),
+        kind,
+      });
+  }
+  if (
+    draft.ancestry?.primary === "ancestry.human" &&
+    draft.ancestry.grantIds?.includes(ambitious)
+  )
+    slots.push({
+      id: ambitious,
+      label: "Human · Ambitious",
+      tier: 1,
+      kind:
+        draft.ancestry.talent === "Theme Talent"
+          ? "Theme"
+          : draft.ancestry.talent === "Class Talent"
+            ? "Class"
+            : "Shared",
+    });
+  return slots;
+}
+
+export function remainingSlots(
+  slots: TalentSlot[],
+  learned: readonly LearnedAbility[],
+) {
+  // Prefer single-category picks, then the lowest sufficient tier. The stable
+  // order keeps earlier progression picks ahead of equivalent later ones.
+  return slots
+    .filter((s) => !learned.some((a) => a.talentSlot === s.id))
+    .sort(
+      (a, b) =>
+        Number(a.kind === "Shared") - Number(b.kind === "Shared") ||
+        a.tier - b.tier ||
+        (a.themes?.length ?? Infinity) - (b.themes?.length ?? Infinity),
+    );
+}
+
+export function acquiredTalents(
+  owner: PublishedClass,
+  learned: readonly LearnedAbility[],
+) {
+  return learned.flatMap((entry) => {
+    if (!("contentId" in entry)) return [];
+    const talent = owner.talents.find((t) => t.id === entry.contentId);
+    return talent ? [{ entry, key: "talent:" + entry.id, talent }] : [];
+  });
+}
+
+export function talentOffer(
+  t: ClassTalent,
+  subclassId: string | undefined,
+  slots: TalentSlot[],
+  learned: readonly LearnedAbility[],
+  theme?: { id: string; owned: boolean; duplicate?: boolean },
+) {
+  if (
+    !t.repeatable &&
+    (theme?.duplicate ||
+      learned.some((a) => "contentId" in a && a.contentId === t.id))
+  )
+    return { reason: "Acquired" };
+  if (t.requiresSubclass && t.requiresSubclass !== subclassId)
+    return {
+      reason: subclassId ? "Different subclass" : "Choose a subclass first",
+    };
+  const available = remainingSlots(slots, learned).filter((s) =>
+    theme
+      ? s.kind !== "Class" &&
+        (s.themes ? s.themes.includes(theme.id) : theme.owned)
+      : s.kind !== "Theme",
+  );
+  if (theme && !available.length)
+    return {
+      reason: theme.owned
+        ? "No selection for this theme"
+        : "Requires access to this theme",
+    };
+  const slot = available.find((s) => s.tier >= t.tier);
+  return slot
+    ? { slot }
+    : { reason: "Needs a tier " + t.tier + " or higher selection" };
+}
+
+export type TalentEdit =
+  | { learn: string; exception?: boolean; slotId?: string; choice?: string }
+  | { remove: string };
+
+// Recheck the original allocation on upstream edits. Never silently substitute
+// another source, even when a different opportunity could cover the loss.
+export function reconcileTalents(
+  draft: HeroDraft,
+  owner: PublishedClass,
+  features: readonly ClassFeature[],
+  subclassId: string | undefined,
+  edit?: TalentEdit,
+) {
+  const slots = talentSlots(draft, features);
+  const learned = draft.sheet?.abilities ?? [];
+  const kept = learned.filter((a) => !a.talentSlot);
+  const removed: LearnedAbility[] = [];
+  const fixed = features.flatMap((f) => (f.talentGrant ? [f.talentGrant] : []));
+  for (const entry of learned) {
+    if (!entry.talentSlot) continue;
+    if ("contentId" in entry && entry.contentId.startsWith("theme.")) {
+      kept.push(entry);
+      continue;
+    }
+    const t = owner.talents.find(
+      (t) => "contentId" in entry && t.id === entry.contentId,
+    );
+    const valid =
+      t &&
+      !fixed.some((id) => id === t.id) &&
+      (entry.talentSlot === gmTalent ||
+        talentOffer(
+          t,
+          subclassId,
+          slots.filter((s) => s.id === entry.talentSlot),
+          kept,
+        ).slot);
+    if (!valid || (edit && "remove" in edit && edit.remove === entry.id))
+      removed.push(entry);
+    else kept.push(entry);
+  }
+  if (edit && "learn" in edit && !edit.learn.startsWith("theme.")) {
+    const t = owner.talents.find((t) => t.id === edit.learn);
+    if (!t || fixed.some((id) => id === t.id))
+      throw new Error("Unavailable talent");
+    const offer = talentOffer(
+      t,
+      subclassId,
+      slots.filter((s) => !edit.slotId || edit.slotId === s.id),
+      kept,
+    );
+    const talentSlot = edit.exception ? gmTalent : offer.slot?.id;
+    if (!talentSlot || offer.reason === "Acquired")
+      throw new Error("Unavailable talent");
+    kept.push({
+      id: crypto.randomUUID(),
+      sourceId: "grant:" + owner.id + ":talents:" + talentSlot,
+      contentId: t.id as OfficialAbilityId,
+      talentSlot,
+    });
+  }
+  return { kept, removed, slots };
+}

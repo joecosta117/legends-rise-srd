@@ -1,0 +1,22 @@
+.hero-save {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  [role="status"] {
+    width: 3em;
+    text-align: right;
+    color: #ccc;
+    font-size: 14px;
+  }
+  .button {
+    width: 138px;
+  }
+  @media (max-width: 740px) {
+    gap: 4px;
+    .button {
+      width: 108px;
+      padding-inline: 6px;
+      font-size: 14px;
+    }
+  }
+}

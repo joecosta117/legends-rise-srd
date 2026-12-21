@@ -1,3 +1,5 @@
+import { checkThemeEditor } from "./check-theme-editor.mjs";
+import { checkTalentEditor } from "./check-talent-editor.mjs";
 import { checkDefenses } from "./check-defenses.mjs";
 import { checkEquipmentEditor } from "./check-equipment-editor.mjs";
 import { checkClassEditor } from "./check-class-editor.mjs";
@@ -35,6 +37,8 @@ try {
   );
   const { themes } = await server.ssrLoadModule("/src/content/themes/index.ts");
   await checkAncestryEditor(server, ancestries);
+  await checkTalentEditor(server, ancestries);
+  await checkThemeEditor(server, ancestries);
   await published("ancestries", ancestries);
   await published("themes", themes);
   const ids = new Set();

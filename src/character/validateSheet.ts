@@ -1,5 +1,10 @@
 import type { SheetData } from "./drafts";
-import type { CharacterConfig, FeatureSource, GameplayState } from "./model";
+import {
+  gmTalent,
+  type CharacterConfig,
+  type FeatureSource,
+  type GameplayState,
+} from "./model";
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -140,7 +145,13 @@ export function validSheet(
   )
     return false;
 
-  if (!validEquipment(equipment)) return false;
+  if (!validEquipment(equipment) || !entries(abilities)) return false;
+  const spent = abilities.flatMap((a) =>
+    a.talentSlot !== undefined && a.talentSlot !== gmTalent
+      ? [a.talentSlot]
+      : [],
+  );
+  if (new Set(spent).size !== spent.length) return false;
   const items = [...equipment.weapons, ...equipment.armor, ...equipment.items];
   const itemIds = new Set(items.map((item) => item.id));
   const weaponIds = new Set(equipment.weapons.map((item) => item.id));
@@ -149,11 +160,18 @@ export function validSheet(
     ...itemIds,
   ]);
   return (
-    entries(abilities) &&
     entries(attacks) &&
     entries([...abilities, ...attacks]) &&
     abilities.every(
       (entry) =>
+        (entry.talentChoice === undefined ||
+          (typeof entry.talentChoice === "string" &&
+            !!entry.talentChoice.trim() &&
+            entry.talentSlot !== undefined)) &&
+        (entry.talentSlot === undefined ||
+          (typeof entry.talentSlot === "string" &&
+            !!entry.talentSlot.trim() &&
+            typeof entry.contentId === "string")) &&
         typeof entry.sourceId === "string" &&
         sourceIds.has(entry.sourceId) &&
         (entry.contentId === undefined

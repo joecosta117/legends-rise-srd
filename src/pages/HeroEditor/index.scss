@@ -18,15 +18,12 @@
       flex: 1 1 180px;
       color: $heading-gold;
     }
-    [role="status"] {
-      color: #ccc;
-      font-size: 0.9rem;
-    }
     [role="alert"] {
       margin-top: 8px;
+      color: #ffbbaa;
     }
-    .dropdown {
-      width: 165px;
+    .hero-save {
+      margin-left: auto;
     }
     .actions + .actions {
       margin-top: 10px;
@@ -131,12 +128,17 @@
         padding-inline: 6px;
         font-size: 14px;
       }
-      .actions:first-child > *:not(input) {
-        flex: 1 1 44%;
-        min-width: 0;
-      }
-      .dropdown-button {
-        font-size: 14px;
+      .actions:first-child {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        .button {
+          width: 100%;
+        }
+        @media (max-width: 349px) {
+          .button:nth-child(2) svg {
+            display: none;
+          }
+        }
       }
       strong {
         flex-basis: 100%;
@@ -233,4 +235,11 @@
     display: block;
     margin-top: 12px;
   }
+}
+.hero-editor .step-status {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.85rem;
 }

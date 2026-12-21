@@ -1047,6 +1047,12 @@ export const summoner = {
     },
     {
       id: "class.summoner.summoner-warrior",
+      benefit: {
+        hp: 12,
+        recoveries: 7,
+        armor: ["Light armor", "Shields"],
+        weapons: ["All weapons"],
+      },
       tier: 1,
       name: "Summoner Warrior",
       body: (

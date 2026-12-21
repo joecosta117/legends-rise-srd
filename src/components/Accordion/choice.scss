@@ -65,3 +65,43 @@
   background: transparent;
   padding: 0;
 }
+
+.power-frame[data-selection] {
+  margin-bottom: 8px;
+  .spell-accordion__button[aria-expanded="false"] .power-header {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .selection-footer {
+    border-top: 1px solid #414141;
+    padding: 4px 8px 4px 10px;
+    font-size: 14px;
+    color: #ccc;
+
+    > div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 32px;
+    }
+    > div + div {
+      border-top: 1px solid #414141;
+      margin-top: 4px;
+      padding-top: 4px;
+    }
+    .button {
+      flex: none;
+      margin-left: auto;
+      min-height: 36px;
+      font-size: 14px;
+      padding: 5px 14px;
+    }
+    svg {
+      flex: none;
+      color: colors.$heading-gold;
+    }
+    .selection-lock {
+      color: #bbb;
+    }
+  }
+}

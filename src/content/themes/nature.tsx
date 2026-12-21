@@ -109,6 +109,8 @@ export const nature = {
     },
     {
       id: "theme.nature.primal-talents",
+      repeatable: true,
+      distinctChoice: ["Climb", "Night Vision", "Swim"],
       name: "Primal Talents",
       tier: 1,
       body: (
@@ -122,6 +124,7 @@ export const nature = {
     },
     {
       id: "theme.nature.rapid-downtime",
+      sharedTalent: "rapid-downtime",
       name: "Rapid Downtime",
       tier: 1,
       body: <>{rapidDowntime}</>,
@@ -157,6 +160,8 @@ export const nature = {
     },
     {
       id: "theme.nature.spell-learner",
+      sharedTalent: "spell-learner",
+      downtimeTraining: "Tradition",
       name: "Spell Learner",
       tier: 2,
       body: <span>{spellLearner} .</span>,

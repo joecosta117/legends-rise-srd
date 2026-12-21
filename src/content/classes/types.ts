@@ -76,6 +76,11 @@ export type ClassTalent = (CardFeature | TextFeature) & {
   prerequisite?: string;
   requiresSubclass?: `subclass.${string}.${string}`;
   repeatable?: true;
+  benefit?: ClassFeature["benefit"] & {
+    hpPerProficiency?: number;
+    extraRecoveries?: number;
+    alignmentByProficiency?: true;
+  };
   learnUpgrades?: number;
   originMagic?: true;
   originThemeTalent?: true;

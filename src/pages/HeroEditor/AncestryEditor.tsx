@@ -84,17 +84,29 @@ export default function AncestryEditor({
       <Dropdown
         type={field}
         label={label}
-        selected={value ? title(value) : "Choose…"}
+        selected={
+          value ? title(value) : field === "talent" ? "Automatic" : "Choose…"
+        }
         startLabel="Choose…"
-        items={values.map((option) => ({
-          label: title(option),
-          onClick: () =>
-            update(
-              field === "size"
-                ? { size: option, automaticSize: undefined }
-                : { [field]: option },
-            ),
-        }))}
+        items={[
+          ...(field === "talent"
+            ? [
+                {
+                  label: "Automatic",
+                  onClick: () => update({ talent: undefined }),
+                },
+              ]
+            : []),
+          ...values.map((option) => ({
+            label: title(option),
+            onClick: () =>
+              update(
+                field === "size"
+                  ? { size: option, automaticSize: undefined }
+                  : { [field]: option },
+              ),
+          })),
+        ]}
       />
     );
   }

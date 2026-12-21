@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10C-3
+# Hero Editor through Phase 10D-2
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -6,11 +6,11 @@ The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
 Review links back to each section.
 
-Name, level, ancestry, class, subclass, experiences and equipment are editable.
+Name, level, ancestry, class, subclass, experiences, equipment, class talents and theme talents are editable.
 Defenses shows calculated scores and any GM overrides. Unfinished sections have temporary
 planning fields. Replace these as each workflow arrives. Preserve prior
-entries for reference. Phase 10A Talents text remains under Class Talents
-(`notes.talents`). Themes and Theme Talents uses `notes.themes`. If an old
+entries for reference. Phase 10A Talents text remains read-only under Class Talents
+(`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
 
 ## Choosing ancestry
@@ -21,7 +21,7 @@ draft has ancestry or class notes, its section shows them read-only.
    Swap Traits reverses the roles. Select a size offered by either parent.
 2. Resolve the choices offered by the selected parents. These include
    Elven Heritage, Draconic Heritage, Elemental Soul, Beastkin characteristics
-   and the category of Human’s Ambitious talent. A partial selection can
+   and an optional reservation for Human’s Ambitious talent. A partial selection can
    be saved. Other Traits shows the unselected alternatives.
 3. Check the summary and the printed benefits. GM-Approved Exceptions
    supports size, creature type and one custom benefit shown as a passive
@@ -151,8 +151,7 @@ Magesmith upgrades use their own learning counts.
 - Ranger's Monster Bestiary allows two creature types initially, three at
   level 5 and four at level 8. Each acquired Diverse Pathfinder instance
   lets the player add two types or one environment. Preserve over-limit picks
-  for review when the allowance drops. These controls read talents already
-  present on a character. Choosing new talents remains a later phase.
+  for review when the allowance drops. The Class section reads the copies learned in Class Talents.
 - Elemental Alignment stores one persistent choice using the published
   elemental tradition IDs. The subclass automatically grants the matching
   starting tradition. The initial battle spell comes from that tradition.
@@ -187,10 +186,92 @@ Summon management and combat resolution remain manual.
 Keep every editor section visible and show eligibility or an unavailable
 message in place. Heroic and Legendary Archetypes normally unlock at levels
 5 and 8 respectively. Show every theme with its source even when no talent
-is available. Additional themes expand the pool without adding picks.
+is available. Additional themes expand the pool without adding selections.
 Ambitious gives a Human one shared tier 1 class-or-theme choice. Count it
 once across both sections. Honor GM exceptions and later sources of access.
-Talent, style, technique, tradition, spell and ritual pickers remain future work.
+Style, technique, tradition, spell and ritual pickers remain future work.
+
+## Themes and Theme Talents
+
+Each Theme source records one grant using the published theme ID and its
+local grantor. [Theme resolution](../src/character/themeTalents.ts) groups
+all grants by published ID for display. Removing one source leaves the
+others intact. There is no limit of two themes. The editor currently
+creates a single class per character.
+
+- Bard automatically receives Arcane and Cunning. At level 2, choose one
+  talent across both. **All Acquired Themes** and the individual theme
+  filters appear when the hero has multiple themes. Summoner receives
+  its theme from the chosen subclass.
+- **Eligible**, **All** and **Acquired** share Class Talents' previews,
+  search, tier filter and allocation rules. With no selections left,
+  review acquired cards or choose **Browse All Talents** to plan ahead.
+  Human Ambitious appears in both sections until used or reserved.
+- The level 2, 4, 6 and 9 selections retain their respective tier limits
+  of 1, 1, 2 and 3. A restricted selection can reach outside the acquired
+  themes. Rogue's Expertise lets the hero choose a Cunning talent and
+  Ranger's Survivalist offers Nature. Neither grants the whole theme.
+  Origin Theme grants both its theme and a selection from that theme.
+  Each Jack of All Trades instance unlocks one lower-tier talent outside
+  Cunning, linked to that instance. Removing the parent previews the loss.
+- Binder’s Familiar, Talented Artificer and Commanding Presence grant
+  published talents directly. They use no selection and follow their
+  granting feature. The sheet resolves talents through the ordinary power
+  registry, including Rapid Construction under actions.
+- Primal Talents and Magic Specialist save distinct options in the optional
+  `talentChoice` field. Magic Specialist uses traditions recorded on the
+  hero. The full Magic picker is future work. Primal Talents derives
+  movement or vision on the sheet. Living Legend increases starting hero
+  points. Spell Learner and Technique Learner describe downtime training
+  opportunities. Resolve conditional effects and downtime at the table.
+- **GM-Approved Exceptions** can grant an extra theme, including a second
+  source for a class theme, or an individual talent outside the usual tier
+  and theme restrictions. The latter leaves ordinary selections and theme
+  access unchanged. Existing notes, independent grants, and unrelated
+  selections survive source edits. Confirm losses before saving the change.
+
+## Choosing class talents
+
+Class Talents summarizes remaining selections and their sources. **Eligible**
+shows talents the hero can learn now. **All** includes locked talents with
+their full rules for planning. **Acquired** shows each learned talent and
+its source. This view opens by default when no selections remain. Search
+by name or filter by tier in any list. The sidebar and mobile menu show
+the remaining count or a check when all available selections are used.
+Heroic and Legendary locks indicate the normal entry levels.
+
+- Learn automatically uses a class-only opportunity before a shared one,
+  then favors the lowest sufficient tier. Each opportunity retains the
+  tier of its level. Levels 2 and 4 allow tier 1, level 6 allows up through
+  tier 2 and level 9 allows all three.
+- A level 1 Human Summoner uses Summon's Adaptation first. Ambitious stays
+  available for either a class or theme talent. Leave it on Automatic in
+  Ancestry or reserve its category there. Themes and Theme Talents shows
+  the same shared opportunity. Removing a talent restores its selection.
+- Repeatable talents share one preview with a separate source and Remove
+  control for each copy. Fixed grants such as Invoker's Sanctified Energy
+  use no selection.
+- For an extra talent, expand **GM-Approved Exceptions**, choose the talent
+  and select **Grant Talent**. This bypasses tier and subclass requirements
+  and preserves ordinary selections. Published repeat limits still apply.
+- Changes that would remove a learned talent or dependent selection show
+  the losses before saving. Cancel keeps the existing draft. The editor
+  never chooses a replacement. Prior notes and older learned entries with
+  no recorded allocation remain available.
+- The sheet uses the ordinary ability resolver and encounter tracking.
+  Review additional choices in Class and Subclass, Fighting Styles and
+  Techniques, Magic or Themes and Theme Talents. Use notes for choices
+  without dedicated controls and resolve situational effects at the table.
+
+The optional `talentSlot` field on a learned ability stores the source
+feature ID, a progression key such as `Class:6`, or `gm`. The ability's
+own ID stays stable across edits and JSON round trips. Its local `sourceId`
+points to a Class Talents group. [Allocation](../src/character/talents.ts)
+checks existing assignments against their original sources and honors an
+explicit `slotId` when supplied. [Class resolution](../src/character/classes.ts)
+rebuilds grants and resources from the selected definitions. Use
+`talent:<instance ID>` for dependent choices so removing one copy leaves
+the others intact.
 
 ## Writing experiences
 
@@ -342,7 +423,8 @@ apply last.
 ## Confirming a change
 
 The editor uses a shared [confirmation dialog](../src/components/ConfirmationDialog/index.tsx)
-for ancestry, class, subclass, experience and equipment removal, and unsaved draft changes. Replacing automatic
+for ancestry, class, subclass, talent, experience and equipment changes,
+unsaved edits and permanent hero deletion. Replacing automatic
 grants or directly editing a choice normally saves immediately. When a change
 would remove another selection, such as a Beastkin characteristic or a mech
 suit, the dialog lists the affected values. It also identifies lost expended
@@ -356,12 +438,22 @@ importing a hero also asks before discarding unsaved edits.
 
 ## Keeping a draft
 
-New Hero starts a blank level 1 draft. The first edit or Save Draft creates
-the browser copy. Further edits save immediately. Load Hero opens a saved
-copy, including an unnamed draft. Export JSON downloads the current draft
-even if saving failed. Import JSON reads a version 1 draft and saves a copy
-under a fresh hero ID, preserving local source IDs. Backups include personal
-notes, so review them before sharing.
+**New Hero** starts a blank level 1 draft. The first edit or **Save Hero**
+creates its browser copy. Further edits save immediately. The editor URL
+tracks the open saved hero so refreshing returns to the same record.
+
+The editor and sheet briefly show **Saved** for three seconds after an
+automatic save. A successful manual save changes **Save Hero** to
+**✓ Saved!** for four seconds. Both indicators wait for the browser write
+to succeed. A failed write leaves edits in memory and shows a persistent
+warning. Use **Export JSON** before leaving or reloading, then check browser
+storage and retry. If another tab changed the record, load the newer copy
+after backing up your work.
+
+**Export JSON** downloads the current draft even if saving failed.
+**Import JSON** reads a version 1 draft and saves a copy under a fresh
+hero ID, preserving local source IDs. Backups include personal notes, so
+review them before sharing.
 
 Open Sheet takes you to `/character-sheet?hero=<id>`. Edit Hero returns to
 the same saved record. A blank draft offers Gear and Notes. Weapons unlock
@@ -376,7 +468,7 @@ Each draft uses a separate `legends-rise:hero:<id>` localStorage key.
 Storage is specific to the browser profile and site. Clearing site data loses
 local drafts. Keep exports for backup and transfers. If another tab changed
 the saved record, export the current changes before reloading. The comparison
-before writing can detect a stale copy. Simultaneous writes can still race.
+before writing or deleting can detect a stale copy. Simultaneous writes can still race.
 Malformed or newer records are skipped with a warning. Add a reader or migration before changing
 the version. Run `npm run check:content` for the draft and content regressions.
 
@@ -436,8 +528,16 @@ Phase 10C-3 preserves the same search digest. [Defense regressions](../scripts/c
 cover class and subclass bonuses, mixed ancestry, armor training, relics,
 duplicate effects, advancement, overrides, Vesper and imported scores.
 
-Stop for visual and functional approval before Phase 10D, Class Talents,
-Themes and Theme Talents.
+Phase 10D-1 retains the same search digest. [Talent regressions](../scripts/check-talent-editor.mjs)
+cover tier limits, shared and reserved picks, repeatable instances, dependent
+grants, exceptions, expenditure and JSON round trips.
+
+Phase 10D-2 adds [theme regressions](../scripts/check-theme-editor.mjs)
+for every published theme talent, duplicate sources, restricted opportunities,
+cross-section allocation, repeated choices, automatic grants, sheet resolution
+and JSON round trips. Run them with `npm run check:content`.
+
+Stop for visual and functional approval before Phase 10E.
 
 ## Adding choices in later phases
 
@@ -485,3 +585,32 @@ abilities on the hero without introducing a separate homebrew content system.
   and JSON import and export.
 
 Custom consumables and miscellaneous items can remain freeform inventory text.
+
+### Phase 10H — Local hero management and save feedback (completed early)
+
+**Manage Heroes** opens the local library. The current hero is marked
+**Currently Open**. Each entry shows its name, level, class when known
+and the last successful save time when available. Older records without
+the optional version 1 `modifiedAt` timestamp remain readable. The next
+successful save adds the timestamp.
+
+- **Load** opens a saved hero in Identity. The editor asks before discarding
+  unsaved changes.
+- **Duplicate** creates an independent saved copy with a new hero ID and
+  a copy suffix. It keeps the original open and preserves the copy’s
+  talents, source associations, inventory, notes and gameplay state.
+- **Export JSON** in the manager downloads that hero’s saved copy. To
+  include unsaved edits, use the editor’s export instead.
+- **Delete** requires the styled confirmation dialog. Confirm permanently
+  deletes only that browser record. Deleting the open hero starts a blank
+  draft with a fresh ID. It stays unsaved until edited or manually saved.
+
+See [Keeping a draft](#keeping-a-draft) for save feedback and recovery.
+This work was brought forward during Phase 10D-1.
+
+### Phase 11 — Optional accounts and cross-device synchronization (future)
+
+Offer optional user accounts with backend character storage and cross-device
+synchronization. Keep local guest characters available without an account
+and retain portable JSON backups through import and export. All backend
+implementation is outside the scope of Phase 10.

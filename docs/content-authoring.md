@@ -41,7 +41,7 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 | Add a technique | `styles/skirmish.tsx` → `techniques`, with ID and card | The style supplies the parent in the book and search. Lookup uses the style prefix. A sixth technique needs no registration or count edits. |
 | Change a universal action | `combat/basic.tsx`, `combat/strike.tsx` or `combat/death.tsx` | New exports need placement in CombatActs or the CombatRules death list. Keep basic anchors and death list IDs. Configured Strike uses weapon outcomes, so also check `character/equipment.ts` under `src/`. |
 | Add a class talent | `classes/warrior.tsx` → `talents`. ID, tier 1–3 and either card or name and block body. | The talents tab groups by tier. Search and lookup follow the list. Keep ascending tier order. |
-| Add a theme talent | `themes/arcane.tsx` → `talents`. ID, name, tier 1–3, inline JSX body. | Neutral book and search presentation. Optional outer `actType` groups Rapid Construction on the sheet. Spell out its cost in the body. |
+| Add a theme talent | `themes/arcane.tsx` → `talents`. ID, name, tier 1–3, inline JSX body. | Neutral book and search presentation. Optional outer `actType` groups Rapid Construction on the sheet. Use `repeatable` only where printed. Set `distinctChoice` for different options and `sharedTalent` for identical non-repeatable entries across themes. Spell out its cost in the body. |
 | Add a subclass feature | In the class file, find the correct `subclasses[]` entry and append to its `features`. Use its full ID prefix, level and a card or named body. | Appears in that subclass in array order, with search and lookup. Level alone won't print a new heading. Follow Summoner for level 3. |
 | Add an ancestry trait | `ancestries/cambion.tsx` → `traits`. ID, `slot` of `features`, `secondary` or `primary`, then a card or named block body. | Book groups by slot. Search includes parent and trait. For named choices follow Beastkin's `choose`, `choices` and special loader. |
 | Add an archetype | New file in `archetypes/` plus registration below | Ordinary features have search destinations. Multiclass lists share one owner result but resolve individually. |
@@ -151,6 +151,24 @@ For Cleansing Touch the result still opens `/classes/paladin#talents/purifying-t
 
 For a **selection change**, start with the written rule. Warrior's Expanded Techniques pairs `prerequisite: "Requirement: weapon master subclass"` with `requiresSubclass: "subclass.warrior.weapon-master"`. Its `training: { choose: 2, from: ["style", "technique"] }` mirrors “Learn two”. A change to three needs both edits. Use `repeatable: true` only when explicitly allowed. Check upgrades' `minimumTier` and `weaponOnly` alongside their prerequisites.
 
+The Hero Editor reads the same class talent list as the book. Keep the full
+rule in the card or body. Add structured fields only for benefits the editor
+applies. See [Class Talents](hero-editor.md#choosing-class-talents).
+
+- Use `talentGrant` on a feature for a specific free talent and `extraTalentTier`
+  for a class pick. Keep Human’s Ambitious as one shared ancestry grant.
+- On a talent, `benefit.hp` and `benefit.recoveries` set starting values.
+  Summoner Warrior also sets `armor` and `weapons`. Tough uses
+  `hpPerProficiency: 1` and `extraRecoveries: 1` for additive bonuses.
+  Seeker's Total Harmony lists both `defenses`. Legendary Relic User uses
+  `alignmentByProficiency: true` for its replacement limit.
+- Expanded Training uses `training: { choose: 1, from: ["style", "technique"] }`
+  for one choice across both lists. Use `spellOrTradition` for the class
+  magic pool, `knownTraditionSpells` for a count, and `traditionChoice` for
+  a restricted list. One listed tradition is granted directly. Keep
+  `learnPerformances`, `learnUpgrades` and other counts on their granting
+  talents. Check repeated copies and removal in `npm run check:content`.
+
 For a **progression change**, review these together.
 
 | Scope | Where to edit |
@@ -168,7 +186,7 @@ The editor and sheet use the same [defense calculation](../src/character/defense
 
 - Use class `stats.defenses` or a feature’s `benefit.defenses` for fixed +1 bonuses. Juggernaut’s Unstoppable lists both `"Guard"` and `"Spirit"`. Keep armor training in the corresponding `armor` list.
 - Use ancestry `benefit.guard` for a fixed increase like Armored Core. For bonuses with the same equipment requirements as Scales or War Magic, use the ancestry field `benefit.guardUnarmored` or class feature field `benefit.guardInRobes`, respectively.
-- Keep armor and relic values on the items below. Leave temporary and situational rules in their published text. For future talent and archetype support, add the acquired source’s name and numeric contributions to the calculation once. Keep derived totals out of saved base statistics.
+- Keep armor and relic values on the items below. Leave temporary and situational rules in their published text. For future archetype support, add the acquired source’s name and numeric contributions to the calculation once. Keep derived totals out of saved base statistics.
 
 Run `npm run check:content` and check the source row in Defenses. For equipment requirements, verify the score with and without the item.
 

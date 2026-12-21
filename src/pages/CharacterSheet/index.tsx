@@ -7,10 +7,11 @@ import {
   acquiredExperiences,
   fromCharacter,
   readDrafts,
-  saveDraft,
   sheetConfig,
   type HeroDraft,
 } from "../../character/drafts";
+import HeroSave from "../../components/HeroSave";
+import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import { download } from "../../character/download";
 import { applyBenefits, ancestrySummary } from "../../character/ancestry";
 import { checkAncestry, checkReferences } from "../../character/references";
@@ -312,7 +313,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
       saved ??
       (id === character.config.id ? fromCharacter(character) : undefined),
   );
-  const [error, setError] = useState("");
+  const storage = useHeroSave();
   // Keep the config and its cached lookups stable across counter and text edits.
   const [ready, setReady] = useState(() => draft && prepare(draft));
   if (!draft || !ready)
@@ -325,17 +326,12 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
       </main>
     );
   const state = draft.state;
-  const save = (next: HeroDraft) => {
+  const save = (next: HeroDraft, manual = false) => {
     if (next.sheet !== draft.sheet || next.equipment !== draft.equipment)
       setReady(prepare(next));
-    setDraft(next);
-    try {
-      saveDraft(next, saved);
-      setSaved(next);
-      setError("");
-    } catch {
-      setError("Changes couldn’t be saved. Export a backup before leaving.");
-    }
+    const result = storage.persist(next, saved, manual);
+    setDraft(result ?? next);
+    if (result) setSaved(result);
   };
   const setState: SheetProps["setState"] = (update) => {
     save({
@@ -345,7 +341,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   };
   return (
     <main className="sheet">
-      {error && <p role="alert">{error}</p>}
+      {storage.error && <p role="alert">{storage.error}</p>}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>
         <SheetBody
           ready={ready}
@@ -356,26 +352,19 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
       </Suspense>
       <div className="sheetActions">
         {saved === draft ? (
-          <>
-            <span>Saved in this browser</span>
-            <Link
-              className="button button--secondary"
-              to={"/hero-editor?hero=" + encodeURIComponent(id)}
-            >
-              Edit Hero
-            </Link>
-          </>
+          <Link
+            className="button button--secondary"
+            to={"/hero-editor?hero=" + encodeURIComponent(id)}
+          >
+            Edit Hero
+          </Link>
         ) : (
-          <>
-            {!error && <span>Sample hero · Edits save a local copy.</span>}
-            <button
-              className="button button--secondary"
-              onClick={() => save(draft)}
-            >
-              Save Hero
-            </button>
-          </>
+          !storage.error && <span>Sample hero · Edits save a local copy.</span>
         )}
+        <HeroSave
+          feedback={storage.feedback}
+          onSave={() => save(draft, true)}
+        />
         <button
           className="button button--tertiary"
           onClick={() => download(draft)}

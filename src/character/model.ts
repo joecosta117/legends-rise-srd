@@ -22,9 +22,14 @@ export interface AbilityDefinition {
   body: string | CardData;
 }
 
+export const gmTalent = "gm";
+
 // Instance IDs stay fixed even when a title changes or a hero learns two
 // configurations of the same power. SRD references identify content only.
 export type LearnedAbility = {
+  // Optional for older saves and fixed grants. Each ordinary slot funds one instance.
+  talentSlot?: string;
+  talentChoice?: string;
   id: string;
   sourceId: string;
 } & ({ contentId: OfficialAbilityId } | { custom: AbilityDefinition });

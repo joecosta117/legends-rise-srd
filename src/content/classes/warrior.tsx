@@ -277,6 +277,7 @@ export const warrior = {
     },
     {
       id: "class.warrior.tough",
+      benefit: { hpPerProficiency: 1, extraRecoveries: 1 },
       tier: 1,
       name: "Tough",
       body: (

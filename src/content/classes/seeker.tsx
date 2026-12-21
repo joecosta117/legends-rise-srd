@@ -526,6 +526,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.total-harmony",
+      benefit: { defenses: ["Guard", "Spirit"] },
       tier: 3,
       name: "Total Harmony",
       body: (

@@ -100,6 +100,7 @@ export const divine = {
     },
     {
       id: "theme.divine.rapid-downtime",
+      sharedTalent: "rapid-downtime",
       name: "Rapid Downtime",
       tier: 1,
       body: <>{rapidDowntime}</>,
@@ -155,6 +156,8 @@ export const divine = {
     },
     {
       id: "theme.divine.spell-learner",
+      sharedTalent: "spell-learner",
+      downtimeTraining: "Tradition",
       name: "Spell Learner",
       tier: 2,
       body: <span>{spellLearner} .</span>,

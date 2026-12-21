@@ -94,6 +94,8 @@ export const arcane = {
     },
     {
       id: "theme.arcane.magic-specialist",
+      repeatable: true,
+      distinctChoice: "knownTradition",
       name: "Magic Specialist",
       tier: 1,
       body: (
@@ -117,6 +119,7 @@ export const arcane = {
     },
     {
       id: "theme.arcane.rapid-downtime",
+      sharedTalent: "rapid-downtime",
       name: "Rapid Downtime",
       tier: 1,
       body: <>{rapidDowntime}</>,
@@ -179,6 +182,8 @@ export const arcane = {
     },
     {
       id: "theme.arcane.spell-learner",
+      sharedTalent: "spell-learner",
+      downtimeTraining: "Tradition",
       name: "Spell Learner",
       tier: 2,
       body: <span>{spellLearner}.</span>,

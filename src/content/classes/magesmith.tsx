@@ -628,6 +628,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.legendary-relic-user",
+      benefit: { alignmentByProficiency: true },
       tier: 3,
       name: "Legendary Relic User",
       body: (
