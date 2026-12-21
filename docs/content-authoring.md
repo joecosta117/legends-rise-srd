@@ -38,7 +38,7 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 | --- | --- | --- |
 | Add a battle spell | `spells/shadow.tsx` → `shadowSpells`, or the matching tradition | Tier grouping, search result and lookup follow the array. Optional `supplement` holds a stat block. Tradition introductions live on the BattleSpells page. |
 | Add a ritual | `spells/rituals.tsx` → `rituals`. Use `ritual.<slug>`, `ritual-<slug>`, a Ritual card with `cast`, `success`, `partial`, `failure` and any `requirement`. | MagicRules, search and lookup share the entry. Learning rules stay on the page. No mana label. |
-| Add a technique | `styles/skirmish.tsx` → `techniques`, with ID and card | The style supplies the parent in the book and search. Lookup uses the style prefix. Tests currently expect five per style. |
+| Add a technique | `styles/skirmish.tsx` → `techniques`, with ID and card | The style supplies the parent in the book and search. Lookup uses the style prefix. A sixth technique needs no registration or count edits. |
 | Change a universal action | `combat/basic.tsx`, `combat/strike.tsx` or `combat/death.tsx` | New exports need placement in CombatActs or the CombatRules death list. Keep basic anchors and death list IDs. Configured Strike uses weapon outcomes, so also check `character/equipment.ts` under `src/`. |
 | Add a class talent | `classes/warrior.tsx` → `talents`. ID, tier 1–3 and either card or name and block body. | The talents tab groups by tier. Search and lookup follow the list. Keep ascending tier order. |
 | Add a theme talent | `themes/arcane.tsx` → `talents`. ID, name, tier 1–3, inline JSX body. | Neutral book and search presentation. Optional outer `actType` groups Rapid Construction on the sheet. Spell out its cost in the body. |
@@ -132,7 +132,15 @@ Ordinary cards require name, actType and descriptor. Add the relevant mechanical
 + name: "Cleansing Touch",
 ```
 
-The result still opens `/classes/paladin#talents/purifying-touch`. The [route](../src/pages/Paladin/index.tsx) also redirects the alternate URL that circulated.
+For a new rename, you can do this in the same record. For example, if Greater Interrupt became Revised Interrupt, keep `class.warrior.greater-interrupt` and add `anchor: "talents/greater-interrupt"`. The search ID remains `classTalent:/classes/warrior#talents/greater-interrupt`. A second, already circulated URL would also need a route redirect.
+
+For Cleansing Touch the result still opens `/classes/paladin#talents/purifying-touch`. The [route](../src/pages/Paladin/index.tsx) also redirects the alternate URL that circulated.
+
+**Where an anchor alone is insufficient**
+
+- A theme or ancestry anchor preserves the owner. Individual talents, traits and choices still depend on their names. Style and technique names, subclass and core feature headings, performances, upgrades and archetype feature headings also contribute to URLs.
+- A relic anchor preserves the parent portion of its ability URL. Renaming a differently named nested card can change its final segment. Consumables use tier and name, so even moving tiers can break a link. Other gear uses page-specific labels.
+- Check all descendants when changing a parent. For these cases, preserve the old destination in both the renderer and extractor or add an explicit redirect and verify the canonical search ID. A redirect alone can keep an old bookmark working while the search ID changes.
 
 ## Grants and progression
 
@@ -176,13 +184,15 @@ A genuinely new collection needs a page or section, typed records, lookup for se
 | Search | Literal names, destinations, supported keywords, classifications, tiers, aliases and readable JSX. Reuse the definition. Don't maintain a second excerpt. |
 | Sheet today | Stable IDs, loader membership, action grouping, spell tier, encounter frequency, item identity and configured weapon data. The sheet displays most outcomes as written. |
 | Guided character creation | Keep levels, tiers, gates, repeat flags, choices and counts, option lists, fixed grants, substitutions, HP, mana and learning schedules. These can tell a future editor what to offer or save. |
-| Review before simplifying | Archetype `freeActions`, Summoner `minorSummonLimits`, Furyspawn `fury` thresholds and `hugeAtLevel` repeat in-play rules. Keep synchronized for now. Consider retiring them if there is no planned counter, prompt or selection that needs them. |
+| In-play conditions | Write timing, exceptions, thresholds and conditional uses in the published body or card. Keep links to the referenced actions. |
 
-Grace of the Heavens is an Encounter Maneuver. Its obsolete Move reference is gone. Opening Flurry still offers Strike **or** Move. Its two IDs cannot convey the choice or timing. Read the whole effect whenever removing or changing a clause. A valid reference can still be wrong.
+**Track the resource separately from its rules.** A player can record current Fury without the sheet deciding when Greater Fury or Apex Fury applies. Edit Fury and Accelerated Fury in [Furyspawn](../src/content/classes/furyspawn.tsx), the size exception in Monstrous Titan, and the summon cap in [Conjure Minions](../src/content/classes/summoner.tsx) directly in their published rules. There is no second threshold or cap to maintain.
+
+For [Opening Flurry](../src/content/archetypes/skirmisher.tsx), keep the first-turn condition and the choice between Strike and Move in the sentence. A limited use of an existing action doesn't teach a new ability. Keep actual grants, learning levels and selections structured. Monster free-action lists still supply printed stat blocks.
 
 ## Check and troubleshoot
 
-With dependencies installed and Node 22.6+ run from the root.
+Use Node 22.6+ with dependencies installed. Run this from the repository root.
 
 ```sh
 npm run check:content
@@ -191,9 +201,14 @@ npm run check:content
 The command stops at the first failed stage. Fix it and rerun.
 
 1. **TypeScript** checks required properties and allowed values on typed definitions. Check spelling, nesting and the copied type ending. Free-form strings, general numbers and missing optional mechanics can still pass.
-2. **Character checks** catch duplicate traversed IDs, missing loaders for exercised definitions, broken tested grants, unexpected order, levels, counts and selected prerequisite mismatches. Check the owner prefix, array placement, nested loader and target ID. A file omitted from both registration and traversal can escape.
-3. **Search checks** exercise extraction, unique URLs and search IDs, rankings, representative links, excerpts and rename behavior. If missing, check the named import, literal array and JSX shape. If present, clear filters and open the result. See the [index inspection command](../scripts/search/README.md#checking-changes).
+2. **Inventory and character checks** compare files in the eight shared content folders with search inputs and character imports. They check collection membership, official IDs, resolution, grants, order, levels and selected prerequisites. They also match the loaded definitions with individual search results, including owner associations and card actions. Some results intentionally combine content, such as multiclass benefits.
+3. **Search checks** exercise unique URLs and search IDs, rankings, representative links, excerpts and rename behavior. If a result is missing, check the named import, literal array and JSX shape. If present, clear filters and open the result. See the [index inspection command](../scripts/search/README.md#checking-changes).
 
-**An intentional addition can fail a snapshot.** For example, a sixth Skirmish technique changes the character library total, search total for techniques and five-per-style assertion. Verify the new ID, result and destination before updating the specific expectations in [character checks](../scripts/check-character-content.mjs) and [search checks](../scripts/search/check.mjs). Preserve coverage for unchanged styles. Exact wording used by a substitution test may also need updating.
+### When a check fails
+
+- **Missing publication or loader.** For example, a new style needs both its import and placement in `FightingStyles` and a dynamic import in `src/character/abilities.tsx`. Fix both even if the page already renders. Check the owner prefix if lookup fails. Keep independent owners directly in their existing folder. A new helper will need an explicit exception in [check-inventory.mjs](../scripts/check-inventory.mjs). A new folder needs validation coverage too.
+- **Missing or misclassified result.** Look up the ID printed in the error and compare its name, parent, action, tier and anchor to the expected fields. Check the search adapter if a new JSX pattern is involved.
+- **Unexpected order or inventory.** Adding an ordinary battle spell, technique or class talent to its existing list requires no count updates. Insert talents in tier order. Historical minimums catch losses and existing talent IDs retain their relative order, tiers, gates and repeat flags. A new class needs progression expectations and a new equipment source needs an inventory entry. Intentional progression changes, new special cases or revised wording used by a targeted test may need a matching change in [character checks](../scripts/check-character-content.mjs) or [search checks](../scripts/search/check.mjs). Verify the affected entries before revising the expectation.
+- **A check passed but a link changed.** Minimum counts cannot catch every deletion offset by another addition. Check the diff for removed IDs and test old links. A green check doesn't guarantee the same meaning or destination.
 
 Finally, read the rendered rules, compare any mirrored values and test affected links with `npm run dev`. Check the sheet if the example hero has the option. The command can't verify prose meaning, every historical URL, browser behavior or a complete legal build. Run strict lint, production build and Git whitespace checks before release.

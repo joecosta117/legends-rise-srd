@@ -83,7 +83,6 @@ export const skirmisher = {
     {
       id: "archetype.skirmisher.opening-flurry",
       level: 7,
-      freeActions: ["combat.strike", "combat.move"],
       name: "Opening Flurry",
       body: (
         <p>

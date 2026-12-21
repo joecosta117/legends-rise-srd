@@ -5,6 +5,35 @@ Legends Rise 1.5 (Action + Maneuver). Preserve its mechanics, wording, order,
 links, tooltips, public routes and approved UI. Report discrepancies to the
 owner. Do not commit, push or deploy without instruction.
 
+## Authoring update after Phase 9C
+
+Use [the designer guide](content-authoring.md) and `npm run check:content`.
+The earlier inventories and measurements below describe their respective
+checkpoints. The current library retains 1,317 official IDs, 1,147 resolved
+definitions and the same 1,975 search records and digest as the localized
+corrections.
+
+- Removed archetype `freeActions`, class `minorSummonLimits`, `fury` thresholds
+  and `hugeAtLevel`. Their rules remain in the published rich text. The
+  archetype suite now resolves 63 distinct external references. Conditional
+  uses of Move, Strike, Study and Rally need no learned copies. Monster
+  stat-block action arrays, the Fury feature ID and multiclass grants remain.
+  A future resource counter can store a current value independently of
+  interpreting thresholds, timing and exceptions.
+- [Inventory validation](../scripts/check-inventory.mjs) runs inside the
+  character suite. It scans the direct TS and TSX files of the eight
+  supported folders, excluding types and listed shared or collection files.
+  It compares search source reads and explicit character imports, checks
+  collection exports and consumes matching index records once per expected
+  result. Runtime lookup still exercises actual IDs. Strike loads through
+  basic. Add new helper exceptions or collection coverage here. No discovery
+  code ships to the browser.
+- The migration minimums and ordered original ID subsets guard against loss.
+  Current definitions drive completeness checks. Preserve the targeted
+  progression, reference, ranking and excerpt probes. Counts alone cannot
+  detect every substitution. Continue checking old URLs and rendered targets
+  for renames. No broad anchor migration or Hero Editor work was undertaken.
+
 ## Status through Phase 9C
 
 Phase 9C is approved. The [localized corrections](#localized-corrections)

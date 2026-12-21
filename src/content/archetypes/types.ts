@@ -27,7 +27,6 @@ type Benefits = Pick<
       | ClassFeature["training"]
       | { spellOrTradition: true };
     techniqueGrant?: `technique.${string}.${string}`;
-    freeActions?: readonly `combat.${string}`[];
     ifSpellKnown?: { tier: 0; tradition: string };
     ifTechniqueKnown?: {
       contentId: `technique.${string}.${string}`;

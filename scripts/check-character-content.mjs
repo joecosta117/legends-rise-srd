@@ -1,6 +1,6 @@
 // Run from the repository root with node scripts/check-character-content.mjs.
 // Use Vite's TSX and asset loaders without opening a browser or HTTP server.
-import { readdirSync } from "node:fs";
+import { checkInventory } from "./check-inventory.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
 
@@ -15,6 +15,7 @@ const server = await createServer({
 });
 
 try {
+  const { files, published, indexed, complete } = await checkInventory(server);
   const { loadAbilities } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",
   );
@@ -22,6 +23,8 @@ try {
     "/src/content/ancestries/index.ts",
   );
   const { themes } = await server.ssrLoadModule("/src/content/themes/index.ts");
+  await published("ancestries", ancestries);
+  await published("themes", themes);
   const ids = new Set();
   function unique(id) {
     assert.match(id, /^[a-z0-9-]+(\.[a-z0-9-]+)+$/);
@@ -33,12 +36,28 @@ try {
   const expected = [];
   for (const owner of [...ancestries, ...themes]) {
     unique(owner.id);
+    if (owner.traits)
+      indexed("ancestry", owner, { href: "/ancestries#" + owner.anchor });
     const features =
       owner.talents ??
       owner.traits.flatMap((trait) => [trait, ...(trait.choices ?? [])]);
     for (const feature of features) {
       unique(feature.id);
       assert.ok(feature.id.startsWith(owner.id + "."), feature.id);
+      if (owner.talents)
+        indexed("themeTalent", feature, {
+          theme: owner.name,
+          tier: feature.tier,
+        });
+      else
+        indexed("ancestryTrait", feature, {
+          parent: owner.name,
+          classification: feature.slot
+            ? { primary: "Primary Trait", secondary: "Secondary Trait" }[
+                feature.slot
+              ]
+            : "Trait Choice",
+        });
       selections.push({
         id: "instance-" + selections.length,
         sourceId: owner.id,
@@ -48,7 +67,10 @@ try {
       grants.push(...(feature.spellGrants ?? []));
     }
   }
-  assert.equal(selections.length, 123);
+  assert.ok(
+    selections.length >= 123,
+    "Below migration inventory: selections.length",
+  );
   const pending = loadAbilities(selections);
   assert.equal(loadAbilities(selections), pending);
   const resolved = await pending;
@@ -87,38 +109,92 @@ try {
   // Check the full set of powers available to class selections and grants.
   const library = [];
   for (const group of ["spells", "styles"]) {
-    for (const file of readdirSync("src/content/" + group).filter((name) =>
-      name.endsWith(".tsx"),
-    )) {
+    for (const file of files[group]) {
       const module = await server.ssrLoadModule(
         "/src/content/" + group + "/" + file,
       );
       for (const source of Object.values(module)) {
         if (group === "styles") {
           unique(source.id);
+          assert.equal(source.id, "style." + file.split(".")[0]);
+          assert.ok(source.techniques.length, file);
+          indexed("style", source);
+          for (const technique of source.techniques) {
+            assert.ok(
+              technique.id.startsWith("technique." + source.id.slice(6) + "."),
+            );
+            indexed("technique", technique, { parent: source.name });
+          }
           library.push(...source.techniques);
-        } else library.push(...source);
+        } else {
+          const ritual = file === "rituals.tsx";
+          const slug = file.split(".")[0];
+          const tradition = ritual
+            ? null
+            : indexed(
+                "tradition",
+                { id: slug },
+                { href: "/battle-spells#" + slug },
+              );
+          assert.ok(source.length, file);
+          for (const spell of source) {
+            if (ritual)
+              indexed("ritual", spell, {
+                href: "/rules/magic#" + spell.anchor,
+              });
+            else {
+              assert.ok(
+                Number.isInteger(spell.tier) &&
+                  spell.tier >= 0 &&
+                  spell.tier <= 3,
+                spell.id,
+              );
+              indexed("spell", spell, {
+                href: "/battle-spells#" + spell.anchor,
+                tradition: tradition.fullName,
+                tier: spell.tier,
+              });
+            }
+          }
+          library.push(...source);
+        }
       }
     }
   }
   // Basic re-exports Strike, so collect its ID only through that module.
   for (const group of ["basic", "death"]) {
-    library.push(
-      ...Object.values(
-        await server.ssrLoadModule("/src/content/combat/" + group + ".tsx"),
-      ),
+    const actions = Object.values(
+      await server.ssrLoadModule("/src/content/combat/" + group + ".tsx"),
     );
+    for (const action of actions)
+      indexed(
+        "generalAction",
+        action,
+        group === "death"
+          ? { actionType: "Death Action" }
+          : { href: "/combat-abilities#" + action.anchor },
+      );
+    library.push(...actions);
   }
-  assert.equal(library.length, 276);
+  assert.ok(library.length >= 276, "Below migration inventory: library.length");
   const available = await loadAbilities(
     library.map((f) => {
       unique(f.id);
       return { id: "library-" + f.id, sourceId: "library", contentId: f.id };
     }),
   );
-  available.forEach((result, i) =>
-    assert.equal(result.name, library[i].name ?? library[i].card.name),
-  );
+  available.forEach((result, i) => {
+    const entry = library[i];
+    assert.equal(result.name, entry.name ?? entry.card.name);
+    const action = entry.actionType ?? entry.card?.actType;
+    assert.equal(
+      result.type,
+      action === "Free" ? "Free Action" : action,
+      entry.id,
+    );
+    if (entry.card)
+      assert.equal(result.body.effect, entry.card.effect, entry.id);
+  });
   for (const id of [
     "spell.shadow.animate-shadow",
     "spell.illusion.illusionary-creature",
@@ -253,15 +329,30 @@ try {
         "expanded-training greater-interrupt tough unmatched-precision warriors-charge comeback-technique expanded-techniques undying unerring-accuracy unyielding greater-technique juggernauts-comeback mega-critical swift-interrupt weapon-flexibility",
     },
   };
-  const classGrants = new Map();
+  const grantRecords = [];
   let classEntries = 0;
-  assert.equal(Object.keys(classes).length, 15);
-  for (const [slug, snapshot] of Object.entries(classes)) {
+  for (const slug of Object.keys(classes))
+    assert.ok(files.classes.includes(slug + ".tsx"), "Missing class " + slug);
+  for (const file of files.classes) {
+    const slug = file.split(".")[0];
+    const snapshot = classes[slug];
+    assert.ok(
+      snapshot,
+      "Add progression checks for " +
+        file +
+        " in scripts/check-character-content.mjs",
+    );
     const owner = (
       await server.ssrLoadModule("/src/content/classes/" + slug + ".tsx")
     )[slug];
     const prefix = "class." + slug;
     unique(owner.id);
+    indexed("class", owner, { href: "/classes/" + slug + "#details" });
+    // Preserve the original order, tiers and gates without capping new choices.
+    const originalIds = snapshot.talents
+      .split(" ")
+      .map((id) => prefix + "." + id);
+    const original = owner.talents.filter((t) => originalIds.includes(t.id));
     for (const tradition of snapshot.traditions ?? []) {
       assert.ok(
         library.some((f) => f.id.startsWith("spell." + tradition + ".")),
@@ -274,7 +365,7 @@ try {
       assert.deepEqual(magic.spellOrTraditionLevels, [2, 4, 6, 9]);
       assert.equal(magic.startingTraditions, 2);
       assert.equal(magic.startingSpellsFromTradition, 1);
-      assert.equal(owner.talents.filter((t) => t.spellOrTradition).length, 1);
+      assert.equal(original.filter((t) => t.spellOrTradition).length, 1);
       for (const id of [
         magic.fixedTradition,
         ...(magic.traditions ?? []),
@@ -319,14 +410,14 @@ try {
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [3, 6, 9],
       });
-      assert.equal(owner.talents.filter((t) => t.spellOrTradition).length, 1);
+      assert.equal(original.filter((t) => t.spellOrTradition).length, 1);
     }
     if (["summoner", "bard"].includes(slug)) {
       assert.deepEqual(magic.mana, { 1: 1, 5: 3, 8: 5 });
       assert.deepEqual(magic.spellOrTraditionLevels, [3, 6, 9]);
       assert.equal(magic.startingTraditions, 1);
       assert.equal(magic.startingSpellsFromTradition, 1);
-      assert.equal(owner.talents.filter((t) => t.spellOrTradition).length, 1);
+      assert.equal(original.filter((t) => t.spellOrTradition).length, 1);
     }
     if (snapshot.repeat.includes("expanded-training")) {
       assert.deepEqual(owner.features[0].training, {
@@ -334,7 +425,7 @@ try {
         from: ["style"],
       });
       assert.deepEqual(
-        owner.talents.filter((t) => t.training).map((t) => t.training.choose),
+        original.filter((t) => t.training).map((t) => t.training.choose),
         slug === "warrior" ? [1, 2] : [1],
       );
     }
@@ -356,17 +447,19 @@ try {
       snapshot.subclasses.map((id) => "subclass." + slug + "." + id),
     );
     assert.deepEqual(
-      owner.talents.map((t) => t.id),
-      snapshot.talents.split(" ").map((id) => prefix + "." + id),
+      original.map((t) => t.id),
+      originalIds,
     );
     assert.deepEqual(
-      owner.talents.filter((t) => t.repeatable).map((t) => t.id),
+      original.filter((t) => t.repeatable).map((t) => t.id),
       snapshot.repeat.map((id) => prefix + "." + id),
     );
     const powers = [...owner.features, ...owner.talents];
+    const subclassNames = new Map();
     for (const f of powers) assert.ok(f.id.startsWith(prefix + "."));
     for (const sub of owner.subclasses) {
       unique(sub.id);
+      indexed("subclass", sub, { className: owner.name });
       assert.deepEqual(
         sub.features.map((f) => f.level),
         slug === "summoner"
@@ -379,10 +472,13 @@ try {
       );
       for (const f of sub.features) {
         assert.ok(f.id.startsWith(sub.id + "."));
+        subclassNames.set(f.id, sub.name);
+        for (const suit of f.suits ?? [])
+          subclassNames.set(suit.ability.id, sub.name);
         powers.push(f);
       }
       assert.deepEqual(
-        owner.talents
+        original
           .filter((t) => t.requiresSubclass === sub.id)
           .map((t) => t.tier),
         [2, 3],
@@ -395,13 +491,26 @@ try {
           ? [8, 7, 7]
           : [5, 5, 5];
     assert.deepEqual(
-      owner.talents.map((t) => t.tier),
+      original.map((t) => t.tier),
       counts.flatMap((count, index) => Array(count).fill(index + 1)),
     );
-    owner.talents.forEach((t) => {
+    owner.talents.forEach((t, i) => {
+      assert.ok(
+        t.tier >= (owner.talents[i - 1]?.tier ?? 1),
+        "Out of tier order: " + t.id,
+      );
+      if (t.training)
+        assert.ok(
+          Number.isInteger(t.training.choose) &&
+            t.training.choose > 0 &&
+            t.training.from.length,
+          t.id,
+        );
       const required = owner.subclasses.find(
         (s) => s.id === t.requiresSubclass,
       );
+      if (t.requiresSubclass)
+        assert.ok(required, "Unknown subclass for " + t.id);
       assert.equal(
         t.prerequisite,
         required
@@ -421,10 +530,6 @@ try {
       assert.deepEqual(
         powers.filter((f) => f.creature).map((f) => f.creature.props.name),
         ["Minor Summons", "Major Summons"],
-      );
-      assert.deepEqual(
-        powers.find((f) => f.minorSummonLimits).minorSummonLimits,
-        { 1: 4, 2: 5, 3: 6 },
       );
       assert.equal(powers.find((f) => f.adaptations).adaptations.length, 5);
       assert.deepEqual(
@@ -447,15 +552,6 @@ try {
       }
     }
     if (slug === "furyspawn") {
-      assert.deepEqual(owner.features.find((f) => f.fury).fury, {
-        greater: 4,
-        apex: 8,
-      });
-      assert.deepEqual(owner.talents.find((t) => t.fury).fury, {
-        greater: 3,
-        apex: 7,
-      });
-      assert.equal(owner.talents.find((t) => t.hugeAtLevel).hugeAtLevel, 8);
       for (const sub of owner.subclasses) {
         const origin = sub.features[0].origin;
         assert.ok(themes.some((t) => t.id === origin.theme));
@@ -542,7 +638,7 @@ try {
         owner.features.find((f) => f.upgradesLearned).upgradesLearned,
         { 1: 4, 5: 1, 8: 1 },
       );
-      assert.equal(owner.talents[0].learnUpgrades, 2);
+      assert.equal(original[0].learnUpgrades, 2);
       assert.equal(upgrades.filter((u) => u.minimumTier === 2).length, 7);
       assert.equal(upgrades.filter((u) => u.weaponOnly).length, 3);
       for (const u of upgrades) {
@@ -566,18 +662,28 @@ try {
     }
     classEntries += powers.length;
     for (const f of powers) {
+      if (owner.talents.includes(f))
+        indexed("classTalent", f, {
+          className: owner.name,
+          tier: f.tier,
+          ...(f.anchor && { href: "/classes/" + slug + "#" + f.anchor }),
+        });
+      else
+        indexed("classFeature", f, {
+          className: owner.name,
+          subclass: subclassNames.get(f.id),
+        });
       const grants = [
         f.talentGrant,
         f.themeGrant,
         ...(f.spellGrants ?? []).map((g) => g.contentId),
       ].filter(Boolean);
-      for (const grant of grants) {
-        assert.ok(
-          !classGrants.has(f.id),
-          "Unexpected additional grant from " + f.id,
-        );
-        classGrants.set(f.id, grant);
-      }
+      for (const contentId of grants)
+        grantRecords.push({
+          id: "grant-" + grantRecords.length,
+          sourceId: f.id,
+          contentId,
+        });
       if (f.talentGrant)
         assert.ok(owner.talents.some((t) => t.id === f.talentGrant));
       for (const grant of f.spellGrants ?? [])
@@ -624,30 +730,39 @@ try {
       "class features and options resolved",
     );
   }
-  assert.equal(classEntries, 388);
-  assert.deepEqual(Object.fromEntries(classGrants), {
-    "class.commander.commanding-presence": "theme.martial.natural-leader",
-    "class.cleric.prayer-of-healing": "spell.life.quick-heal",
-    "subclass.cleric.invoker.divine-wrath": "class.cleric.sanctified-energy",
-    "subclass.occultist.binder.binders-familiar": "theme.arcane.familiar",
-    "class.magesmith.talented-artificer": "theme.arcane.artificer",
-    "class.magesmith.dimensional-upgrade":
-      "spell.teleportation.dimensional-step",
-  });
-  const grantRecords = Array.from(classGrants, ([sourceId, contentId]) => ({
-    id: "grant-" + sourceId,
-    sourceId,
-    contentId,
-  }));
+  assert.ok(classEntries >= 388, "Below migration inventory: classEntries");
   const benefits = await loadAbilities(grantRecords);
-  assert.deepEqual(benefits.map((b) => b.name).sort(), [
-    "Artificer",
-    "Dimensional Step",
-    "Familiar",
-    "Natural Leader",
-    "Quick Heal",
-    "Sanctified Energy",
-  ]);
+  const originalGrantsBySource = {
+    "class.commander.commanding-presence": [
+      "theme.martial.natural-leader",
+      "Natural Leader",
+    ],
+    "class.cleric.prayer-of-healing": ["spell.life.quick-heal", "Quick Heal"],
+    "subclass.cleric.invoker.divine-wrath": [
+      "class.cleric.sanctified-energy",
+      "Sanctified Energy",
+    ],
+    "subclass.occultist.binder.binders-familiar": [
+      "theme.arcane.familiar",
+      "Familiar",
+    ],
+    "class.magesmith.talented-artificer": [
+      "theme.arcane.artificer",
+      "Artificer",
+    ],
+    "class.magesmith.dimensional-upgrade": [
+      "spell.teleportation.dimensional-step",
+      "Dimensional Step",
+    ],
+  };
+  for (const [source, [target, name]] of Object.entries(
+    originalGrantsBySource,
+  )) {
+    const index = grantRecords.findIndex(
+      (r) => r.sourceId === source && r.contentId === target,
+    );
+    assert.equal(benefits[index]?.name, name, source);
+  }
   console.log(
     classEntries,
     "class entries and",
@@ -662,6 +777,7 @@ try {
   );
   // Owners identify selections. Only their features and named choices resolve.
   const owners = [...heroicArchetypes, ...legendaryArchetypes];
+  await published("archetypes", owners);
   const records = [];
   const references = new Set();
   const training = { choose: 1, from: ["style", "technique"] };
@@ -701,16 +817,21 @@ try {
     ],
   };
   const ownerSlugs = owners.map((o) => o.id.slice("archetype.".length));
-  assert.equal(heroicArchetypes.length, 48);
-  assert.equal(legendaryArchetypes.length, 20);
-  assert.deepEqual(
-    ownerSlugs,
+  const originalOwners =
     "ambusher arcanist-multiclass archer bard-multiclass brawler chronomancer cleric-multiclass combat-medic commander-multiclass cryomancer demonologist draconic-scion dreadnought druid-multiclass dual-wielder duelist enchanter geomancer graviturgist hydromancer illusionist jumper knave lifeweaver magesmith-multiclass mage-knight necromancer occultist-multiclass paladin-multiclass poisoner protector psychic pyromancer ranger-multiclass rogue-multiclass seeker-multiclass seraph shadowmancer skirmisher solarian stormancer summoner-multiclass swordmage-multiclass thrower furyspawn-multiclass warder warrior-multiclass wrecker archangel archmage avatar-of-war demigod demon-lord dragon-ascendant emergent-primordial eternal-trickster faerie-lord forged-eternal godslayer infinite-wanderer legendary-hero legendary-sovereign lich nameless-one primal-aspect saint timeless-oracle warden-of-the-veil".split(
       " ",
-    ),
+    );
+  assert.deepEqual(
+    ownerSlugs.filter((slug) => originalOwners.includes(slug)),
+    originalOwners,
   );
   for (const owner of owners) {
     unique(owner.id);
+    indexed("archetype", owner, {
+      name: owner.title,
+      classification: owner.classification,
+      reference: owner.category,
+    });
     const heroic = heroicArchetypes.includes(owner);
     assert.equal(owner.classification, heroic ? "Heroic" : "Legendary");
     assert.equal(owner.level, heroic ? 5 : 8);
@@ -787,6 +908,11 @@ try {
     ])) {
       unique(feature.id);
       assert.equal(feature.id.slice(0, feature.id.lastIndexOf(".")), owner.id);
+      if (!owner.secondClass)
+        indexed("archetypeFeature", feature, {
+          parent: owner.title,
+          level: feature.level,
+        });
       records.push(feature);
       const magic = feature.magic;
       if (magic) {
@@ -813,7 +939,6 @@ try {
       for (const ref of [
         ...(feature.classGrants ?? []),
         ...(feature.spellGrants ?? []).map((g) => g.contentId),
-        ...(feature.freeActions ?? []),
         feature.ritualGrant,
         feature.techniqueGrant,
         feature.ifTechniqueKnown?.contentId,
@@ -827,7 +952,7 @@ try {
     (f) => f.id === "archetype.archangel.grace-of-the-heavens",
   );
   assert.equal(grace.card.actType, "Maneuver");
-  assert.equal(grace.freeActions, undefined);
+  assert.equal(grace.card.frequency, "Encounter");
   const grantIds = records.flatMap((f) =>
     [
       ...(f.spellGrants ?? []).map((g) => g.contentId),
@@ -835,7 +960,7 @@ try {
       f.techniqueGrant,
     ].filter(Boolean),
   );
-  assert.deepEqual(grantIds, [
+  const originalGrants = [
     "spell.time.chronal-adjustment",
     "technique.medic.doctors-visit",
     "ritual.wish",
@@ -845,11 +970,13 @@ try {
     "ritual.realm-shift",
     "spell.eldritch.twist-reality",
     "spell.holy.banish",
-  ]);
-  assert.equal(references.size, 67);
-  assert.equal(records.length, 224);
-  assert.equal(records.filter((f) => f.card).length, 25);
-  assert.equal(records.filter((f) => f.magic).length, 35);
+  ];
+  for (const id of originalGrants)
+    assert.ok(grantIds.includes(id), "Missing archetype grant " + id);
+  assert.ok(references.size >= 63);
+  assert.ok(records.length >= 224);
+  assert.ok(records.filter((f) => f.card).length >= 25);
+  assert.ok(records.filter((f) => f.magic).length >= 35);
   const learned = records.map((f) => ({
     id: "test-" + f.id,
     contentId: f.id,
@@ -894,6 +1021,7 @@ try {
   const {
     vesper: { config: hero },
   } = await server.ssrLoadModule("/src/character/vesper.ts");
+  // Migration lower bounds guard against losses even if both consumers agree.
   const inventory = {
     weapons: 6,
     groups: 11,
@@ -907,6 +1035,12 @@ try {
     relicImplements: 9,
     relicOther: 27,
   };
+  for (const file of files.equipment)
+    assert.ok(
+      file.split(".")[0] in inventory,
+      "Missing equipment inventory in scripts/check-character-content.mjs for " +
+        file,
+    );
   const beforeEquipment = ids.size;
   const itemPowers = [];
   const itemGrants = [];
@@ -914,7 +1048,7 @@ try {
     const rows = (
       await server.ssrLoadModule("/src/content/equipment/" + source + ".tsx")
     )[source];
-    assert.equal(rows.length, count);
+    assert.ok(rows.length >= count, "Below migration inventory for " + source);
     let tier = 1;
     for (const row of rows) {
       unique(row.id);
@@ -924,12 +1058,22 @@ try {
         assert.ok(row.tier >= tier && row.tier <= 3);
         tier = row.tier;
         assert.ok(row.body || row.ability);
-      }
-      if (row.creature)
+
+        const parent = indexed("magicItem", row, {
+          tier: row.tier,
+          parent: undefined,
+        });
+        if (row.ability && row.ability.card.name !== row.name) {
+          const child = indexed("magicItem", row.ability, { parent: row.name });
+          assert.ok(child.href.startsWith(parent.href + "/"), child.href);
+        }
+      } else if (row.creature) {
         assert.ok(
           row.creature.props.name.endsWith("(Tier " + row.tier + " Mount)"),
         );
-      if (row.grants) itemGrants.push([row.id, ...row.grants]);
+        indexed("equipment", row, { fullName: row.creature.props.name });
+      } else indexed(source === "groups" ? "property" : "equipment", row);
+      for (const grant of row.grants ?? []) itemGrants.push([row.id, grant]);
       if (!row.ability) continue;
       const { id, card } = row.ability;
       unique(id);
@@ -948,15 +1092,21 @@ try {
   );
   assert.equal(gauntlets.name, "Greater Gauntlets of Giant Strength");
   assert.equal(gauntlets.ability.id, gauntlets.id + ".giant-form");
-  assert.equal(itemPowers.length, 15);
-  assert.deepEqual(itemGrants, [
+  assert.ok(
+    itemPowers.length >= 15,
+    "Below migration inventory: itemPowers.length",
+  );
+  assert.deepEqual(
+    itemGrants.filter(([id]) => id === "item.relicother.dimensional-boots"),
     [
-      "item.relicother.dimensional-boots",
-      "spell.teleportation.dimensional-step",
+      [
+        "item.relicother.dimensional-boots",
+        "spell.teleportation.dimensional-step",
+      ],
     ],
-  ]);
+  );
   for (const [sourceId, contentId] of itemGrants)
-    await loadAbilities([{ sourceId, contentId, id: "boots" }]);
+    await loadAbilities([{ sourceId, contentId, id: "grant-" + sourceId }]);
   await assert.rejects(
     loadEquipment("item.armor.missing"),
     /Unknown official equipment/,
@@ -967,8 +1117,9 @@ try {
     ]),
     /Unknown official ability/,
   );
+  complete();
   const equipmentCount = ids.size - beforeEquipment;
-  assert.equal(equipmentCount, 136);
+  assert.ok(equipmentCount >= 136, "Below migration inventory: equipmentCount");
   assert.deepEqual(hero.equipment.equippedIds, ["scimitar", "light"]);
   assert.equal(await itemLabel(hero.equipment.armor[0]), "Light armor");
   assert.equal(await itemLabel(hero.equipment.items[0]), "Rope");

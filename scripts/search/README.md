@@ -167,7 +167,7 @@ route slug. Furyspawn uses the legacy Vessel folder and CSS class.
 - In `ClassMagic`, list the chosen traditions separately from fixed or
   excluded ones. Faith and subclass restrictions stay explicit. Keep
   mechanical values and labels in the prose synchronized with selection
-  metadata. Fury thresholds, form options, adaptations and learning counts
+  metadata. Form options, adaptations and learning counts
   describe the published choices. Save selected options on the character.
 - Register one dynamic owner loader in `src/character/abilities.tsx`.
   Include nested cards when present. Test each ID, ownership, learning
@@ -316,7 +316,10 @@ one entry.
 
 ## Checking changes
 
-Run from the repository root with Node 22.6+.
+Run `npm run check:content` from the repository root with Node 22.6+ for
+TypeScript, inventory, character and search validation. See the
+[designer guide](../../docs/content-authoring.md#check-and-troubleshoot).
+For search alone and pre-release checks use the following commands.
 
 ```sh
 node --experimental-strip-types scripts/search/check.mjs

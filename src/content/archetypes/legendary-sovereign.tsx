@@ -22,7 +22,6 @@ export const legendarySovereign = {
     {
       id: "archetype.legendary-sovereign.rally-to-me",
       level: 8,
-      freeActions: ["combat.rally"],
       name: "Rally to Me!",
       body: (
         <p>

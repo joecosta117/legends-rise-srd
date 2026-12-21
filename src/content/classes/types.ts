@@ -2,7 +2,6 @@ import type { ClassName } from "../../components/ClassComplexity";
 import type { BattleSpell } from "../spells/types";
 import type { CardFeature, TextFeature } from "../abilities";
 
-type FuryThresholds = { greater: number; apex: number };
 type Training = { choose: number; from: readonly ("style" | "technique")[] };
 
 // Starting spell counts are per tradition and additional to the general
@@ -23,7 +22,6 @@ export interface ClassMagic {
 
 export type ClassFeature = (CardFeature | TextFeature) & {
   level: 1 | 3;
-  fury?: FuryThresholds;
   // Origin options describe the subclass. Its talents unlock magic and theme picks.
   origin?: { theme: `theme.${string}` } & (
     | { tradition: string; forms?: readonly string[] }
@@ -38,7 +36,6 @@ export type ClassFeature = (CardFeature | TextFeature) & {
   environments?: readonly string[];
   learnPerformances?: number;
   extraTalentTier?: 1;
-  minorSummonLimits?: Readonly<Record<1 | 2 | 3, number>>;
   // Keep the published title hierarchy and the boundaries of search excerpts.
   heading?: string;
   separateHeading?: true;
@@ -70,11 +67,9 @@ export type ClassTalent = (CardFeature | TextFeature) & {
   requiresSubclass?: `subclass.${string}.${string}`;
   repeatable?: true;
   learnUpgrades?: number;
-  fury?: FuryThresholds;
   originMagic?: true;
   originThemeTalent?: true;
   additionalCalamity?: true;
-  hugeAtLevel?: number;
   adaptations?: readonly string[];
   chooseDeityDamageType?: true;
   attunementCount?: number;

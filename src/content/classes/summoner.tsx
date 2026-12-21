@@ -120,7 +120,6 @@ export const summoner = {
           summons
         />
       ),
-      minorSummonLimits: { 1: 4, 2: 5, 3: 6 },
       card: {
         name: "Conjure Minions",
         actType: "Action",

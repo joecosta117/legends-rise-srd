@@ -61,7 +61,6 @@ export const timelessOracle = {
     {
       id: "archetype.timeless-oracle.prophetic-knowledge",
       level: 10,
-      freeActions: ["combat.study"],
       name: "Prophetic Knowledge",
       body: (
         <p>

@@ -158,7 +158,6 @@ export const furyspawn = {
     {
       id: "class.furyspawn.fury",
       level: 1,
-      fury: { greater: 4, apex: 8 },
       name: "Fury",
       body: (
         <>
@@ -433,7 +432,6 @@ export const furyspawn = {
     {
       id: "class.furyspawn.accelerated-fury",
       tier: 1,
-      fury: { greater: 3, apex: 7 },
       name: "Accelerated Fury",
       body: (
         <>
@@ -585,7 +583,6 @@ export const furyspawn = {
     {
       id: "class.furyspawn.monstrous-titan",
       tier: 2,
-      hugeAtLevel: 8,
       name: "Monstrous Titan",
       body: (
         <>

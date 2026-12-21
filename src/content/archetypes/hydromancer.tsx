@@ -60,7 +60,6 @@ export const hydromancer = {
     {
       id: "archetype.hydromancer.wave-magic",
       level: 7,
-      freeActions: ["combat.move"],
       name: "Wave Magic",
       body: (
         <p>
