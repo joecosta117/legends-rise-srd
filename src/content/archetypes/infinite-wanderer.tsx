@@ -45,6 +45,7 @@ export const infiniteWanderer = {
     },
     {
       id: "archetype.infinite-wanderer.wanderers-step",
+      benefit: { speed: 1 },
       level: 8,
       name: "Wanderer\u2019s Step",
       body: (

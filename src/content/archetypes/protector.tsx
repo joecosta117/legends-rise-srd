@@ -37,6 +37,7 @@ export const protector = {
     },
     {
       id: "archetype.protector.protector-training",
+      benefit: { armor: ["All armor"], weapons: ["All melee weapons"] },
       level: 5,
       name: "Protector Training",
       body: (

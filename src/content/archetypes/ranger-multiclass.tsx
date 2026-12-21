@@ -12,6 +12,7 @@ export const rangerMulticlass = {
   features: [
     {
       id: "archetype.ranger-multiclass.5th-level-features",
+      benefit: { armor: ["Light armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.ranger.studied-attack",

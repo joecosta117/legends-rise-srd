@@ -36,6 +36,7 @@ export const thrower = {
     },
     {
       id: "archetype.thrower.thrower-training",
+      benefit: { armor: ["Light armor"], weapons: ["Thrown ranged weapons"] },
       level: 5,
       ifTechniqueKnown: {
         contentId: "technique.throwing.ricochet-throw",
@@ -82,6 +83,13 @@ export const thrower = {
       id: "archetype.thrower.master-thrower",
       level: 7,
       name: "Master Thrower",
+      benefit: {
+        weapon: {
+          id: "item.weapons.thrown-ranged",
+          extra: 1,
+          range: "engaged or 2 zones",
+        },
+      },
       body: (
         <p>
           You excel at throwing your weapons. The range and base damage of your

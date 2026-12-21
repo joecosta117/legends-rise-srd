@@ -381,9 +381,14 @@ export default function Inventory({
           {removing.section === "weapons" && (
             <p>This removes its Strike and any custom attack overrides.</p>
           )}
-          {draft.classChoice?.picks["class.swordmage.arcane-weapon"]?.includes(
-            removing.item.id,
-          ) && <p>You’ll need to choose another Arcane Weapon.</p>}
+          {(draft.sources.some(
+            (s) =>
+              s.archetype?.picks["class.swordmage.arcane-weapon"] ===
+              removing.item.id,
+          ) ||
+            draft.classChoice?.picks["class.swordmage.arcane-weapon"]?.includes(
+              removing.item.id,
+            )) && <p>You’ll need to choose another Arcane Weapon.</p>}
           {sheet?.abilities
             .filter((a) => a.sourceId === removing.item.id)
             .map((a) => (

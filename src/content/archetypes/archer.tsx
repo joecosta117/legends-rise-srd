@@ -37,6 +37,7 @@ export const archer = {
     },
     {
       id: "archetype.archer.archer-training",
+      benefit: { armor: ["Light armor"], weapons: ["All ranged weapons"] },
       level: 5,
       name: "Archer Training",
       body: (

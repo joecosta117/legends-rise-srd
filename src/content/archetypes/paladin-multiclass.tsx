@@ -12,6 +12,7 @@ export const paladinMulticlass = {
   features: [
     {
       id: "archetype.paladin-multiclass.5th-level-features",
+      benefit: { armor: ["All armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.paladin.protective-smite",

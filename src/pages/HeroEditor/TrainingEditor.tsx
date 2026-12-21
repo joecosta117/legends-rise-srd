@@ -197,22 +197,24 @@ export default function TrainingEditor({
                     <div>
                       <Check size={16} aria-label="Acquired" />
                       <span>{plan.labelFor(entry)}</span>
-                      <button
-                        className="button button--tertiary"
-                        aria-label={"Remove " + name}
-                        onClick={() =>
-                          change(
-                            reconcileTraining(draft, details, entry.id),
-                            () => {
-                              clear();
-                              setStyleView(undefined);
-                              setTechView(undefined);
-                            },
-                          )
-                        }
-                      >
-                        Remove
-                      </button>
+                      {!entry.id.startsWith("path:") && (
+                        <button
+                          className="button button--tertiary"
+                          aria-label={"Remove " + name}
+                          onClick={() =>
+                            change(
+                              reconcileTraining(draft, details, entry.id),
+                              () => {
+                                clear();
+                                setStyleView(undefined);
+                                setTechView(undefined);
+                              },
+                            )
+                          }
+                        >
+                          Remove
+                        </button>
+                      )}
                     </div>
                   ) : slot ? (
                     <div>

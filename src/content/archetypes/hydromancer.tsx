@@ -41,6 +41,7 @@ export const hydromancer = {
     },
     {
       id: "archetype.hydromancer.aquatic-soul",
+      benefit: { swim: "land", resistances: ["Fire"] },
       level: 5,
       name: "Aquatic Soul",
       body: (

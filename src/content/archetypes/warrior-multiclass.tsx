@@ -12,6 +12,7 @@ export const warriorMulticlass = {
   features: [
     {
       id: "archetype.warrior-multiclass.5th-level-features",
+      benefit: { armor: ["All armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.warrior.precision-attack",

@@ -12,6 +12,7 @@ export const commanderMulticlass = {
   features: [
     {
       id: "archetype.commander-multiclass.5th-level-features",
+      benefit: { armor: ["All armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.commander.commanding-attack",
@@ -22,7 +23,9 @@ export const commanderMulticlass = {
       name: "5th-Level Features",
       body: (
         <>
-          <p>You gain the following features from the commander at 5th level:</p>
+          <p>
+            You gain the following features from the commander at 5th level:
+          </p>
           <ul>
             <li>
               <span>Your hit points increase by +12</span>

@@ -12,6 +12,10 @@ export const rogueMulticlass = {
   features: [
     {
       id: "archetype.rogue-multiclass.5th-level-features",
+      benefit: {
+        armor: ["Light armor"],
+        weapons: ["Standard melee weapons", "All ranged weapons"],
+      },
       level: 5,
       classGrants: [
         "class.rogue.cloak-and-dagger",

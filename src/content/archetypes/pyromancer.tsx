@@ -40,6 +40,7 @@ export const pyromancer = {
     },
     {
       id: "archetype.pyromancer.fiery-soul",
+      benefit: { resistances: ["Fire"] },
       level: 5,
       name: "Fiery Soul",
       body: (

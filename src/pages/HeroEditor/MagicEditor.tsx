@@ -569,7 +569,10 @@ function LearningChoices({
         const grant = plan.traditions.find((t) => "zero:" + t.id === s.id);
         const source = grant
           ? plan.labelFor(grant)
-          : feature && s.kind === "Battle spell" && s.eligible?.length === 1
+          : !s.id.startsWith("archetype.") &&
+              feature &&
+              s.kind === "Battle spell" &&
+              s.eligible?.length === 1
             ? featureName(feature)
             : s.label;
         const pool =

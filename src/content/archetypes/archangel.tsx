@@ -21,6 +21,7 @@ export const archangel = {
   features: [
     {
       id: "archetype.archangel.empyreal-soul",
+      benefit: { creatureType: "Angel", fly: "land", resistances: ["Holy"] },
       level: 8,
       name: "Empyreal Soul",
       body: (

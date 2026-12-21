@@ -23,6 +23,7 @@ export const demigod = {
   features: [
     {
       id: "archetype.demigod.divine-body",
+      benefit: { proficiency: 1 },
       level: 8,
       name: "Divine Body",
       body: (

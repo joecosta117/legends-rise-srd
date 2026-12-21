@@ -20,6 +20,10 @@ export const draconicScion = {
   features: [
     {
       id: "archetype.draconic-scion.draconic-power",
+      benefit: {
+        weapon: { id: "item.weapons.natural-melee", base: 3 },
+        guardUnarmored: 1,
+      },
       level: 5,
       energyTypes: ["cold", "fire", "lightning", "toxic"],
       name: "Draconic Power",
@@ -84,6 +88,7 @@ export const draconicScion = {
     },
     {
       id: "archetype.draconic-scion.greater-dragon-power",
+      benefit: { fly: 1 },
       level: 7,
       name: "Greater Dragon Power",
       body: (

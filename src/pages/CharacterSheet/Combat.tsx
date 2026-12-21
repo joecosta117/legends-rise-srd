@@ -115,6 +115,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
           choice,
           hero.progression.level,
           hero.abilities,
+          hero.sources,
         )
       : undefined;
   const picks =
@@ -147,7 +148,7 @@ function usePowers(hero: CharacterConfig | PowerConfig) {
     };
   });
   const training = trainingPlan(
-    { sources: hero.sources, sheet: hero },
+    { sources: hero.sources, sheet: hero, level: hero.progression.level },
     details,
   );
   // Earlier drafts already recorded the element, before it also granted a tradition.

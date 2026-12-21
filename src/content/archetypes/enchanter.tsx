@@ -37,6 +37,7 @@ export const enchanter = {
     },
     {
       id: "archetype.enchanter.potent-enchantments",
+      benefit: { resistances: ["Psychic"] },
       level: 5,
       name: "Potent Enchantments",
       body: (

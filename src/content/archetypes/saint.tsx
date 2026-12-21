@@ -46,6 +46,7 @@ export const saint = {
     },
     {
       id: "archetype.saint.saintly-grace",
+      benefit: { resistances: ["Holy", "Necrotic", "Unholy"] },
       level: 8,
       name: "Saintly Grace",
       body: (

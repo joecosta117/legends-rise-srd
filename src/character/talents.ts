@@ -1,3 +1,5 @@
+import { displayName } from "../content/classStats";
+import { paths } from "./archetypes";
 import {
   talentLevels,
   type ClassFeature,
@@ -23,7 +25,8 @@ export type TalentSlot = {
   themes?: readonly string[];
 };
 export function talentSlots(
-  draft: Pick<HeroDraft, "level" | "ancestry">,
+  draft: Pick<HeroDraft, "level" | "ancestry"> &
+    Partial<Pick<HeroDraft, "sources">>,
   features: readonly ClassFeature[],
 ) {
   const slots: TalentSlot[] = [];
@@ -69,6 +72,28 @@ export function talentSlots(
             ? "Class"
             : "Shared",
     });
+  for (const p of paths(draft.sources ?? [], draft.level)) {
+    for (const f of p.features)
+      if (f.talents)
+        for (const kind of ["Class", "Theme"] as const) {
+          const count = kind === "Class" ? f.talents.class : f.talents.theme;
+          for (let i = 0; i < count; i++)
+            slots.push({
+              id: f.id + ":" + kind + ":" + i,
+              label: p.owner.title + " · " + displayName(f.id),
+              tier: tierForLevel(f.level),
+              kind,
+            });
+        }
+    for (const e of p.exchanges)
+      if (
+        p.picks[e.key] === e.kind ||
+        (e.upgrades && p.picks[e.key] === "Upgrades")
+      ) {
+        const index = slots.findIndex((s) => s.id === e.key);
+        if (index >= 0) slots.splice(index, 1);
+      }
+  }
   return slots;
 }
 

@@ -251,7 +251,7 @@ export default function TalentEditor({
     ? use(checkAncestry(draft.ancestry)).details
     : undefined;
   const learned = draft.sheet.abilities;
-  const d = classDetails(owner, choice, draft.level, learned);
+  const d = classDetails(owner, choice, draft.level, learned, draft.sources);
   const groups = themeGroups(draft.sources, d.acquired);
   const allSlots = selectionSlots(draft, d);
   const acquired = themeMode ? d.themeAcquired : d.acquired;

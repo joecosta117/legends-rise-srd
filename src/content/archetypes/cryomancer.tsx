@@ -37,6 +37,7 @@ export const cryomancer = {
     },
     {
       id: "archetype.cryomancer.frozen-soul",
+      benefit: { resistances: ["Cold"] },
       level: 5,
       name: "Frozen Soul",
       body: (

@@ -37,6 +37,7 @@ export const dreadnought = {
     },
     {
       id: "archetype.dreadnought.dreadnought-training",
+      benefit: { armor: ["All armor"], weapons: ["All melee weapons"] },
       level: 5,
       name: "Dreadnought Training",
       body: (

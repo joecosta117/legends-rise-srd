@@ -1,3 +1,11 @@
+import {
+  paths,
+  pathGrants,
+  selections,
+  pathMagic,
+  prepareArchetype,
+  type Selection,
+} from "./archetypes";
 import { magicPlan, reconcileMagic } from "./magic";
 import { trainingPlan, reconcileTraining } from "./training";
 import {
@@ -97,6 +105,7 @@ export function classDetails(
   choice: ClassChoice,
   level: number,
   learned: readonly LearnedAbility[] = [],
+  sources: readonly FeatureSource[] = [],
 ) {
   const { sub, all, features } = classFeatures(owner, choice, level);
   const subclassGrants = (sub?.features ?? []).filter((f) =>
@@ -131,9 +140,16 @@ export function classDetails(
       : form && Object.prototype.hasOwnProperty.call(origin.byForm, form)
         ? origin.byForm[form]
         : undefined);
-  const talentBenefits = acquired.flatMap(({ talent }) =>
-    talent.benefit ? [talent.benefit] : [],
-  );
+  const active = paths(sources, level);
+  const inherited = active
+    .flatMap((p) => p.inherited)
+    .filter((f) => !features.some((item) => item.id === f.id));
+  const talentBenefits = [
+    ...acquired.flatMap(({ talent }) =>
+      talent.benefit ? [talent.benefit] : [],
+    ),
+    ...active.flatMap((p) => p.benefits),
+  ];
   const pathfinders = acquired.flatMap(({ key, talent }) =>
     talent.additionalChoices && "name" in talent
       ? [
@@ -180,10 +196,16 @@ export function classDetails(
     }),
   );
   const tier = tierForLevel(level);
-  const proficiencyBonus = tier * 2;
+  const proficiencyBonus =
+    tier * 2 +
+    active
+      .flatMap((p) => p.benefits)
+      .reduce((n, b) => n + (b.proficiency ?? 0), 0);
   const stats = owner.stats;
   const bonuses = [
-    ...features.flatMap((f) => (f.benefit ? [f.benefit] : [])),
+    ...[...features, ...inherited].flatMap((f) =>
+      f.benefit ? [f.benefit] : [],
+    ),
     ...talentBenefits,
   ];
   const defense = (source: string, values: readonly string[]) => ({
@@ -193,6 +215,11 @@ export function classDetails(
   });
   const defenseBonuses = [
     defense(owner.name, stats.defenses),
+    ...active.flatMap((p) =>
+      p.benefits.flatMap((b) =>
+        b.defenses ? [defense(p.owner.title, b.defenses)] : [],
+      ),
+    ),
     ...acquired.flatMap(({ talent }) =>
       talent.benefit?.defenses
         ? [defense(talentName(talent), talent.benefit.defenses)]
@@ -212,12 +239,24 @@ export function classDetails(
     ),
   ];
   const magic = features.find((f) => f.magic)?.magic;
+  const baseMana = magic?.mana[level >= 8 ? 8 : level >= 5 ? 5 : 1];
+  const schedule = pathMagic(active, baseMana)?.magic?.withoutMana.mana;
+  const mana =
+    baseMana ??
+    (level >= 8 ? schedule?.[8] : undefined) ??
+    schedule?.[5] ??
+    schedule?.[8];
   const alignmentCapacity = talentBenefits.some((b) => b.alignmentByProficiency)
     ? proficiencyBonus
     : tier + bonuses.reduce((n, b) => n + (b.extraAlignment ?? 0), 0);
   const speed = 1 + bonuses.reduce((n, b) => n + (b.speed ?? 0), 0);
   return {
     all,
+    baseMana,
+    active,
+    classHP: bonuses.find((b) => b.hp)?.hp ?? stats.hp,
+    classRecoveries:
+      bonuses.find((b) => b.recoveries)?.recoveries ?? stats.recoveries,
     acquired,
     themeAcquired,
     origin,
@@ -271,6 +310,7 @@ export function classDetails(
     ],
     maxHP:
       (bonuses.find((b) => b.hp)?.hp ?? stats.hp) +
+      active.reduce((n, p) => n + p.hp, 0) +
       talentBenefits.reduce(
         (n, b) => n + (b.hpPerProficiency ?? 0) * proficiencyBonus,
         0,
@@ -278,8 +318,14 @@ export function classDetails(
     recoveries:
       (bonuses.find((b) => b.recoveries)?.recoveries ?? stats.recoveries) +
       talentBenefits.reduce((n, b) => n + (b.extraRecoveries ?? 0), 0),
-    mana: magic?.mana[level >= 8 ? 8 : level >= 5 ? 5 : 1],
-    counters: features.flatMap((f) =>
+    mana:
+      mana === undefined
+        ? undefined
+        : mana +
+          active
+            .flatMap((p) => p.benefits)
+            .reduce((n, b) => n + (b.extraMana ?? 0), 0),
+    counters: [...features, ...inherited].flatMap((f) =>
       f.benefit?.counter
         ? [{ id: "grant:" + f.id, label: f.benefit.counter }]
         : [],
@@ -370,6 +416,7 @@ export function opportunities(d: Details, draft: HeroDraft) {
   for (const slot of remaining) {
     if (
       slot.themes ||
+      slot.id.startsWith("archetype.") ||
       slot.id === ambitious ||
       d.features.some((f) => f.id === slot.id)
     )
@@ -399,6 +446,16 @@ export function opportunities(d: Details, draft: HeroDraft) {
         count: 1,
         requirement: "Only when training during downtime",
       });
+  for (const p of d.active) {
+    const count = p.classOptions.filter((o) => !p.picks[o.key]).length;
+    if (count)
+      result.push({
+        sourceId: p.owner.id,
+        kind: p.features.some((f) => f.upgrades) ? "Upgrade" : "Performance",
+        count,
+        label: p.owner.title,
+      });
+  }
   for (const f of d.features) {
     const sourceId = f.id;
     if (f.upgradesLearned)
@@ -603,7 +660,11 @@ export async function changeClass(
   draft: HeroDraft,
   requested: ClassChoice,
   level = draft.level,
+  roots = selections(draft.sources),
 ) {
+  await Promise.all(
+    [...selections(draft.sources), ...roots].map(prepareArchetype),
+  );
   const owner = await loadClass(requested.id);
   const previous = currentClass(draft);
   const oldOwner =
@@ -613,7 +674,16 @@ export async function changeClass(
   const ancestry = draft.ancestry
     ? (await checkAncestry(draft.ancestry)).details
     : undefined;
-  return applyClass(draft, requested, owner, ancestry, level, oldOwner);
+  return applyClass(
+    draft,
+    requested,
+    owner,
+    ancestry,
+    level,
+    oldOwner,
+    undefined,
+    roots,
+  );
 }
 
 // In-section edits already have the published owner and ancestry in memory.
@@ -626,8 +696,31 @@ export function applyClass(
   level: number,
   oldOwner: PublishedClass | undefined,
   edit?: TalentEdit,
+  roots = selections(draft.sources),
 ) {
+  const original = draft;
   const initial = classFeatures(owner, requested, level);
+  const grantsForPaths = pathGrants(
+    draft,
+    roots,
+    level,
+    initial.features.flatMap((f) => [
+      f.id,
+      ...(f.spellGrants ?? []).map((g) => g.contentId),
+    ]),
+  );
+  if (roots.length || selections(draft.sources).length) {
+    const { sources, retained, abilities, state } = grantsForPaths;
+    draft = {
+      ...draft,
+      sources,
+      state,
+      ...(draft.sheet
+        ? { sheet: { ...draft.sheet, abilities: [...retained, ...abilities] } }
+        : { spells: undefined, techniques: undefined }),
+    };
+  }
+
   const {
     kept: classLearned,
     removed,
@@ -639,7 +732,13 @@ export function applyClass(
     requested.subclassId,
     edit,
   );
-  const projected = classDetails(owner, requested, level, classLearned);
+  const projected = classDetails(
+    owner,
+    requested,
+    level,
+    classLearned,
+    draft.sources,
+  );
   if (requested.subclassId && !projected.sub)
     throw new Error("Unknown subclass");
   const previous = currentClass(draft);
@@ -647,7 +746,13 @@ export function applyClass(
     previous?.id !== owner.id || previous?.subclassId !== projected.sub?.id;
   const old =
     oldOwner && previous
-      ? classDetails(oldOwner, previous, draft.level, draft.sheet?.abilities)
+      ? classDetails(
+          oldOwner,
+          previous,
+          draft.level,
+          original.sheet?.abilities,
+          original.sources,
+        )
       : undefined;
   const priorRoot = draft.sources.find(
     (s) => s.kind === "Class" && s.contentId === previous?.id,
@@ -694,7 +799,7 @@ export function applyClass(
   const d =
     themeResult.removed.length ||
     (edit && "learn" in edit && edit.learn.startsWith("theme."))
-      ? classDetails(owner, requested, level, learned)
+      ? classDetails(owner, requested, level, learned, draft.sources)
       : projected;
   const removedKeys = changed
     ? Object.keys(previous?.picks ?? {}).filter(
@@ -718,6 +823,7 @@ export function applyClass(
       ) ?? []
     );
   });
+  lost.push(...grantsForPaths.lost);
   for (const a of removed) {
     const talent =
       old?.acquired.find((t) => t.entry.id === a.id)?.talent ??
@@ -855,6 +961,9 @@ export function applyClass(
         ...a,
         sourceId: aliases.get(a.sourceId) ?? a.sourceId,
       })),
+      ...(!base && roots.length
+        ? [...grantsForPaths.retained, ...grantsForPaths.abilities]
+        : []),
       ...(draft.techniques ?? []),
       ...(draft.spells ?? []),
       ...next.abilities,
@@ -900,5 +1009,45 @@ export function applyClass(
     updated: magic.updated,
     lost: [...lost, ...training.lost, ...magic.lost],
     affected,
+  };
+}
+
+export async function changePaths(
+  draft: HeroDraft,
+  roots: Selection[],
+  level = draft.level,
+) {
+  const choice = currentClass(draft);
+  if (choice && classIds().includes(choice.id))
+    return changeClass(draft, choice, level, roots);
+  await Promise.all(
+    [...selections(draft.sources), ...roots].map(prepareArchetype),
+  );
+  const { sources, abilities, retained, lost, state } = pathGrants(
+    draft,
+    roots,
+    level,
+  );
+  const all = [...retained, ...abilities];
+  const pending = (prefix: string) =>
+    all.filter((a) => "contentId" in a && a.contentId.startsWith(prefix));
+  const next = {
+    ...draft,
+    level,
+    sources,
+    state,
+    ...(draft.sheet
+      ? { sheet: { ...draft.sheet, abilities: all } }
+      : {
+          techniques: pending("technique."),
+          spells: [...pending("spell."), ...pending("ritual.")],
+        }),
+  };
+  const training = reconcileTraining(next);
+  const magic = reconcileMagic(training.updated);
+  return {
+    updated: magic.updated,
+    lost: [...lost, ...training.lost, ...magic.lost],
+    affected: [],
   };
 }

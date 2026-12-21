@@ -20,6 +20,11 @@ export const faerieLord = {
   features: [
     {
       id: "archetype.faerie-lord.green-body",
+      benefit: {
+        creatureType: "Faerie",
+        nightVision: true,
+        resistances: ["Psychic"],
+      },
       level: 8,
       name: "Green Body",
       body: (

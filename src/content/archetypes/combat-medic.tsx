@@ -37,6 +37,14 @@ export const combatMedic = {
     },
     {
       id: "archetype.combat-medic.medic-training",
+      benefit: {
+        armor: ["Light armor"],
+        weapons: [
+          "Standard melee weapons",
+          "Thrown ranged weapons",
+          "Short ranged weapons",
+        ],
+      },
       level: 5,
       name: "Medic Training",
       body: (

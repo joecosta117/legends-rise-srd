@@ -60,8 +60,8 @@ export async function checkMagicEditor(server, ancestries) {
   const details = (d) =>
     owner(d) &&
     classDetails(owner(d), currentClass(d), d.level, d.sheet.abilities);
-  const plan = (d, g) => magicPlan(d, details(d), g);
-  const learn = (d, id, mode, g) => round(learnMagic(d, plan(d, g), id, mode));
+  const plan = (d) => magicPlan(d, details(d));
+  const learn = (d, id, mode) => round(learnMagic(d, plan(d), id, mode));
   const start = async (
     name,
     level = 1,
@@ -140,16 +140,20 @@ export async function checkMagicEditor(server, ancestries) {
   const fifth = (await changeClass(full, full.classChoice, 5)).updated;
   assert.deepEqual(tierCount(fifth, "Spell or tradition"), [1, 1]);
   assert.throws(() => learn(fifth, "spell.fire.fire-wall"));
-  const pyro = [pyromancer.features[0]],
-    chrono = [chronomancer.features[0]];
-  const firePlan = plan(fifth, pyro);
+  const { changePaths } = await load("character/classes.ts");
+  const { selectPath } = await load("character/archetypes.ts");
+  const acquire = async (hero, owner) =>
+    round((await changePaths(hero, [selectPath(owner)])).updated);
+  const firePlan = plan(await acquire(fifth, pyromancer));
   assert.equal(firePlan.groups.get("fire").length, 2);
   assert.equal(firePlan.remaining, 4);
   assert.equal(firePlan.offer("spell.fire.fire-burst").tier, 0);
   assert.equal(firePlan.offer("spell.fire.fire-wall").tier, 2);
-  const time = learn(fifth, "spell.time.temporal-harm", "selection", chrono);
-  assert.equal(plan(time, chrono).remaining, 3);
-  assert.ok(plan(time, chrono).offer("spell.time.haste"));
+  const actualTime = await acquire(fifth, chronomancer);
+  assert.ok(plan(actualTime).known.has("spell.time.chronal-adjustment"));
+  const time = learn(actualTime, "spell.time.temporal-harm");
+  assert.equal(plan(time).remaining, 3);
+  assert.ok(plan(time).offer("spell.time.haste"));
   // Both tier 0 spells predate Flame Magic. Only its separate Fire spell remains.
   const exhausted = learn(
     learn(
@@ -159,33 +163,39 @@ export async function checkMagicEditor(server, ancestries) {
     "spell.fire.blazing-arrow",
   );
   const before = plan(exhausted);
-  const after = plan(exhausted, pyro);
+  const realPyro = await acquire(exhausted, pyromancer);
+  const after = plan(realPyro);
   assert.equal(after.groups.size, before.groups.size);
   assert.equal(after.groups.get("fire").length, 2);
   assert.equal(after.remaining, before.remaining + 1);
-  assert.ok(!after.slots.some((s) => s.id === "zero:" + pyro[0].id));
+  assert.ok(
+    !after.slots.some(
+      (s) =>
+        s.id ===
+        "zero:" + after.groups.get("fire").find((t) => !t.magicSlot).id,
+    ),
+  );
   assert.deepEqual(
     after.outstanding
-      .filter((s) => s.id.startsWith(pyro[0].id))
+      .filter((s) => s.id.startsWith(pyromancer.features[0].id))
       .map((s) => [s.kind, s.eligible, s.tier]),
     [["Battle spell", ["fire"], 2]],
   );
-  const completed = learn(exhausted, "spell.fire.fire-wall", "selection", pyro);
+  const completed = learn(realPyro, "spell.fire.fire-wall");
   assert.equal(before.remaining, 0);
   assert.equal(after.remaining, 1);
-  assert.equal(plan(completed, pyro).remaining, 0);
-  assert.deepEqual(plan(completed, pyro).outstanding, before.outstanding);
+  assert.equal(plan(completed).remaining, 0);
+  assert.deepEqual(plan(completed).outstanding, before.outstanding);
   assert.deepEqual(
-    reconcileMagic(completed, details(completed), undefined, pyro).lost,
+    reconcileMagic(completed, details(completed), undefined).lost,
     [],
   );
   const kept = reconcileMagic(
     completed,
     details(completed),
-    plan(completed, pyro).groups.get("fire")[0].id,
-    pyro,
+    plan(completed).groups.get("fire")[0].id,
   );
-  const retained = plan(round(kept.updated), pyro);
+  const retained = plan(round(kept.updated));
   assert.equal(retained.groups.get("fire").length, 1);
   assert.ok(retained.known.has("spell.fire.fire-wall"));
   assert.ok(retained.known.has("spell.fire.fire-burst"));

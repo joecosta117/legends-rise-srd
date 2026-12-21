@@ -41,6 +41,7 @@ export const geomancer = {
     },
     {
       id: "archetype.geomancer.one-with-the-earth",
+      benefit: { hpPerProficiency: 1 },
       level: 5,
       name: "One with the Earth",
       body: (

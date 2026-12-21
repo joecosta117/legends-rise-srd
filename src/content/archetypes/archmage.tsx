@@ -50,6 +50,7 @@ export const archmage = {
     },
     {
       id: "archetype.archmage.master-of-magic",
+      benefit: { extraMana: 1 },
       level: 10,
       name: "Master of Magic",
       body: (

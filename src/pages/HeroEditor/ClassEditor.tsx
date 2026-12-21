@@ -1,3 +1,4 @@
+import { selections, type Selection } from "../../character/archetypes";
 import { themeGroups } from "../../character/themeTalents";
 import { talentName } from "../../character/talents";
 import { Fragment, use } from "react";
@@ -29,6 +30,7 @@ import Dropdown from "../../components/Dropdown";
 import "./class.scss";
 
 type Props = {
+  changePaths: (roots: Selection[], title: string) => void;
   draft: HeroDraft;
   select: (choice: ClassChoice) => void;
   save: (hero: HeroDraft) => void;
@@ -95,7 +97,12 @@ function CompareSubclasses({
   );
 }
 
-export default function ClassEditor({ draft, select, save }: Props) {
+export default function ClassEditor({
+  draft,
+  select,
+  save,
+  changePaths,
+}: Props) {
   const choice = currentClass(draft);
   const ancestry = draft.ancestry
     ? use(checkAncestry(draft.ancestry)).details
@@ -105,7 +112,13 @@ export default function ClassEditor({ draft, select, save }: Props) {
     choice && ids.includes(choice.id) ? use(loadClass(choice.id)) : undefined;
   const d =
     owner && choice
-      ? classDetails(owner, choice, draft.level, draft.sheet?.abilities)
+      ? classDetails(
+          owner,
+          choice,
+          draft.level,
+          draft.sheet?.abilities,
+          draft.sources,
+        )
       : undefined;
   const sub = d?.sub;
   const weapons = draft.sheet?.equipment.weapons;
@@ -204,7 +217,7 @@ export default function ClassEditor({ draft, select, save }: Props) {
                 .join(", ") || "Choose a subclass"}
             </div>
             <div>
-              <b>Class start</b> {d.maxHP} HP · {d.recoveries} recoveries
+              <b>Class start</b> {d.classHP} HP · {d.classRecoveries} recoveries
             </div>
             <div>
               <b>Maximums</b> {maximum?.maxHP} HP · {maximum?.recoveries}{" "}
@@ -243,7 +256,6 @@ export default function ClassEditor({ draft, select, save }: Props) {
             <small>
               Maximums include ancestry. Base defenses exclude ancestry,
               equipment and overrides.
-              {draft.level >= 5 && " Archetype gains are not included."}
             </small>
           </div>
           <h3>{sub?.name ?? "Subclass"}</h3>
@@ -425,6 +437,52 @@ export default function ClassEditor({ draft, select, save }: Props) {
                 "Choose one element for your summons and starting magic tradition."
               )}
             </p>
+          )}
+          {d.active.map(
+            ({ source, owner: archetype, classOptions, picks }) =>
+              classOptions.length > 0 && (
+                <div key={source.id}>
+                  <h3>{archetype.title}</h3>
+                  {classOptions.map(({ key, label, values }, i) => (
+                    <div className="class-pick" key={key}>
+                      <Dropdown
+                        type={key}
+                        label={label + " · " + (i + 1)}
+                        startLabel="Choose"
+                        selected={
+                          picks[key] ? displayName(picks[key]) : "Choose"
+                        }
+                        items={values
+                          .filter(
+                            (id) =>
+                              id === picks[key] ||
+                              !draft.sheet?.abilities.some(
+                                (a) => "contentId" in a && a.contentId === id,
+                              ),
+                          )
+                          .map((id) => ({
+                            label: displayName(id),
+                            onClick: () =>
+                              changePaths(
+                                selections(draft.sources).map((s) =>
+                                  s === source
+                                    ? {
+                                        ...s,
+                                        archetype: {
+                                          ...s.archetype,
+                                          picks: { ...picks, [key]: id },
+                                        },
+                                      }
+                                    : s,
+                                ),
+                                "Change " + label + "?",
+                              ),
+                          }))}
+                      />
+                    </div>
+                  ))}
+                </div>
+              ),
           )}
           <h3>Learning Opportunities</h3>
           {d.features.map(

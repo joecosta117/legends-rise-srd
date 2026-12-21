@@ -1,3 +1,10 @@
+import {
+  paths,
+  pathMagic,
+  pathName,
+  pathGrants,
+  selections,
+} from "./archetypes";
 import tiers from "virtual:spell-tiers";
 import type { classDetails, Opportunity } from "./classes";
 import { acquiredExperiences, tierForLevel, type HeroDraft } from "./drafts";
@@ -16,12 +23,6 @@ type Slot = Opportunity & {
   anyTradition?: boolean;
 };
 type Tradition = FeatureSource & { contentId: string };
-export type FixedMagicGrant = {
-  id: string;
-  name: string;
-  level: number;
-  magic: { fixedTradition: string; startingSpellsFromTradition: number };
-};
 const traditionOf = (id: string) => id.split(".")[1];
 const zeroes = new Map<string, string[]>();
 for (const [id, tier] of Object.entries(tiers)) {
@@ -40,7 +41,6 @@ export function magicPlan(
     "level" | "ancestry" | "sources" | "classChoice" | "spells"
   > & { sheet?: { abilities: LearnedAbility[] } },
   d?: Details,
-  grants: readonly FixedMagicGrant[] = [],
 ) {
   const tier = tierForLevel(draft.level);
   const slots: Slot[] = [];
@@ -202,23 +202,62 @@ export function magicPlan(
         anyTradition: talent.spellFromAnyTradition,
       });
   }
-  for (const grant of grants) {
-    if (grant.level > draft.level) continue;
-    const id = grant.magic.fixedTradition;
-    if (!traditions.some((t) => t.id === grant.id))
-      traditions.push({
-        id: grant.id,
-        kind: "Magic Tradition",
-        contentId: id,
-        name: displayName(id),
-      });
-    starting(
-      grant.id,
-      grant.name,
-      id,
-      grant.magic.startingSpellsFromTradition,
-      tierForLevel(grant.level),
-    );
+  const active = paths(draft.sources, draft.level);
+  const firstMagic = pathMagic(active, d?.baseMana);
+  for (const p of active) {
+    for (const f of p.features) {
+      const name = p.owner.title + " · " + pathName(f);
+      if (f.magic) {
+        const key = f.id + ":start";
+        const id =
+          p.fixed ?? traditions.find((t) => t.magicSlot === key)?.contentId;
+        if (!p.fixed)
+          add(
+            key,
+            name +
+              (p.element || p.traditions?.length === 0
+                ? " · Choose in Heroic Archetype"
+                : ""),
+            "Tradition",
+            tierForLevel(f.level),
+            { eligible: p.element ? [] : p.traditions },
+          );
+        if (id)
+          starting(
+            f.id,
+            name,
+            id,
+            f.magic.startingSpellsFromTradition,
+            tierForLevel(f.level),
+          );
+        if (f === firstMagic)
+          for (const [at, tiers] of Object.entries(
+            f.magic.withoutMana.spellTiers,
+          )) {
+            if (Number(at) > Math.max(draft.level, f.level)) continue;
+            for (const limit of tiers)
+              add(
+                f.id + ":mana:" + limit,
+                name + " · Level " + at,
+                "Battle spell",
+                limit,
+                { exact: true },
+              );
+          }
+      }
+      if (f.spellFromAnyTradition)
+        add(f.id, name, "Battle spell", tierForLevel(f.level), {
+          anyTradition: true,
+        });
+    }
+    for (const e of p.exchanges)
+      if (e.kind === "Magic" && p.picks[e.key] === e.kind)
+        add(
+          p.owner.id + ":" + e.key,
+          p.owner.title + " · Level " + e.level + " class talent",
+          "Spell or tradition",
+          tierForLevel(e.level),
+        );
   }
   const fixedLabels = new Map<string, string>(
     d?.features.flatMap((f) =>
@@ -243,7 +282,6 @@ export function magicPlan(
         "Saved selection"
       );
     return (
-      grants.find((g) => g.id === a.id)?.name ??
       fixedLabels.get(a.id) ??
       talentLabels.get(a.sourceId ?? "") ??
       source(a.sourceId)?.name ??
@@ -276,6 +314,24 @@ export function magicPlan(
       eligible: [id],
     });
   }
+  for (const p of active)
+    for (const f of p.features) {
+      if (
+        !f.ifSpellKnown ||
+        !f.spellGrants?.some((g) =>
+          spells.some(
+            (a) => a.contentId === g.contentId && a.sourceId !== p.source.id,
+          ),
+        )
+      )
+        continue;
+      const id = f.ifSpellKnown.tradition;
+      if (used.has(f.id) || (available.get(id) ?? 0) > 0)
+        add(f.id, p.owner.title + " · " + pathName(f), "Battle spell", 0, {
+          eligible: [id],
+          exact: true,
+        });
+    }
   const outstanding = slots
     .filter((s) => !used.has(s.id))
     .sort(
@@ -367,10 +423,7 @@ export function learnMagic(
       (!ritual || plan.tier < 3 || !acquiredExperiences(draft).length))
   )
     throw new Error("Unavailable magic");
-  const sources = [
-    ...draft.sources,
-    ...plan.traditions.filter((t) => !draft.sources.includes(t)),
-  ];
+  const sources = [...draft.sources];
   const instance = crypto.randomUUID();
   if (!spell && !ritual) {
     sources.push({
@@ -404,13 +457,8 @@ export function learnMagic(
   });
   return save(draft, sources, abilities);
 }
-export function reconcileMagic(
-  draft: HeroDraft,
-  d?: Details,
-  remove?: string,
-  grants: readonly FixedMagicGrant[] = [],
-) {
-  const plan = magicPlan(draft, d, grants);
+export function reconcileMagic(draft: HeroDraft, d?: Details, remove?: string) {
+  const plan = magicPlan(draft, d);
   const removed = new Set<string>();
   const lost: string[] = [];
   function drop(a: LearnedAbility | FeatureSource, id: string) {
@@ -435,9 +483,7 @@ export function reconcileMagic(
   const sources = draft.sources.filter((s) => !removed.has(s.id));
   if (!removed.size && !plan.spells.some((a) => a.magicSlot))
     return { updated: draft, lost };
-  const next = removed.size
-    ? magicPlan({ ...draft, sources }, d, grants)
-    : plan;
+  const next = removed.size ? magicPlan({ ...draft, sources }, d) : plan;
   // If an equivalent fixed grant remains, it can still support the same
   // tier 0 choice. Never spend an unrelated spell or flexible pick.
   const occupied = new Set(
@@ -495,6 +541,24 @@ export function reconcileMagic(
     )
   )
     return { updated: draft, lost };
+  // Restore a conditional fixed spell if the independent copy was removed.
+  const roots = selections(sources);
+  if (roots.length && removed.size) {
+    const projected = save(draft, sources, abilities);
+    const fixed = pathGrants(projected, roots, draft.level);
+    const conditional = paths(roots, draft.level).flatMap((p) =>
+      p.features.flatMap((f) =>
+        f.ifSpellKnown ? (f.spellGrants?.map((g) => g.contentId) ?? []) : [],
+      ),
+    );
+    for (const a of fixed.abilities)
+      if (
+        "contentId" in a &&
+        conditional.some((id) => id === a.contentId) &&
+        !abilities.some((b) => b.id === a.id)
+      )
+        abilities.push(a);
+  }
   const updated = save(
     draft,
     sources.filter(

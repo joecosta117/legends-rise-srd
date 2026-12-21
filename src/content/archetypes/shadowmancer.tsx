@@ -43,6 +43,7 @@ export const shadowmancer = {
     },
     {
       id: "archetype.shadowmancer.child-of-darkness",
+      benefit: { nightVision: true },
       level: 5,
       name: "Child of Darkness",
       body: (

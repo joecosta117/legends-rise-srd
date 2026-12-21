@@ -40,6 +40,7 @@ export const stormancer = {
     },
     {
       id: "archetype.stormancer.heart-of-the-storm",
+      benefit: { resistances: ["Lightning"] },
       level: 5,
       name: "Heart of the Storm",
       body: (

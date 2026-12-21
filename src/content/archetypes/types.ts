@@ -20,6 +20,16 @@ type Benefits = Pick<
   "training" | "spellGrants" | "learnPerformances"
 > &
   Pick<ClassTalent, "spellFromAnyTradition"> & {
+    benefit?: ClassTalent["benefit"] & {
+      proficiency?: number;
+      extraMana?: number;
+      weapon?: { id: string; base?: number; extra?: number; range?: string };
+      guardUnarmored?: number;
+      resistances?: readonly string[];
+      creatureType?: string;
+      fly?: 1 | "land";
+      swim?: "land";
+    };
     magic?: Magic;
     style?: `style.${string}`;
     ifStyleKnown?: ClassFeature["training"];

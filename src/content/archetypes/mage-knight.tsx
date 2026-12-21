@@ -38,6 +38,7 @@ export const mageKnight = {
     },
     {
       id: "archetype.mage-knight.magic-warrior",
+      benefit: { armor: ["Light armor", "Shields"], weapons: ["All weapons"] },
       level: 5,
       name: "Magic Warrior",
       body: <p>You gain training in light armor, shields, and all weapons.</p>,

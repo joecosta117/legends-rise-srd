@@ -41,6 +41,7 @@ export const demonologist = {
     },
     {
       id: "archetype.demonologist.infernal-soul",
+      benefit: { resistances: ["Unholy"] },
       level: 5,
       name: "Infernal Soul",
       body: (
@@ -59,6 +60,7 @@ export const demonologist = {
     },
     {
       id: "archetype.demonologist.profane-transformation",
+      benefit: { fly: 1, nightVision: true },
       level: 7,
       name: "Profane Transformation",
       body: (

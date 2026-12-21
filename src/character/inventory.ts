@@ -146,6 +146,23 @@ export function changeItem(
         : s,
     );
   }
+  if (old)
+    next.sources = next.sources.map((s) => {
+      if (!s.archetype || s.archetype.picks[arcane] !== id) return s;
+      const picks = { ...s.archetype.picks };
+      if (!item) delete picks[arcane];
+      return {
+        ...s,
+        archetype: { ...s.archetype, picks },
+        features: s.features?.flatMap((label) =>
+          label === "Arcane Weapon · " + old.name
+            ? item
+              ? ["Arcane Weapon · " + item.name]
+              : []
+            : [label],
+        ),
+      };
+    });
   if (!item) {
     const removed =
       next.sheet?.abilities.filter((a) => a.sourceId === id) ?? [];

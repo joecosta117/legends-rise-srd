@@ -13,6 +13,7 @@ export const swordmageMulticlass = {
   features: [
     {
       id: "archetype.swordmage-multiclass.5th-level-features",
+      benefit: { armor: ["Light armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.swordmage.enspell-weapon",
@@ -28,7 +29,9 @@ export const swordmageMulticlass = {
       name: "5th-Level Features",
       body: (
         <>
-          <p>You gain the following features from the swordmage at 5th level:</p>
+          <p>
+            You gain the following features from the swordmage at 5th level:
+          </p>
           <ul>
             <li>
               <span>Your hit points increase by +12</span>

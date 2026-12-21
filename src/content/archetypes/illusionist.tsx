@@ -40,6 +40,7 @@ export const illusionist = {
     },
     {
       id: "archetype.illusionist.illusory-mastery",
+      benefit: { resistances: ["Psychic"] },
       level: 5,
       name: "Illusory Mastery",
       body: (

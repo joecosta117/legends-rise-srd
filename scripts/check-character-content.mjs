@@ -1,3 +1,4 @@
+import { checkArchetypeEditor } from "./check-archetype-editor.mjs";
 import { checkMagicEditor } from "./check-magic-editor.mjs";
 import { checkTrainingEditor } from "./check-training-editor.mjs";
 import { checkThemeEditor } from "./check-theme-editor.mjs";
@@ -43,6 +44,7 @@ try {
   await checkThemeEditor(server, ancestries);
   await checkTrainingEditor(server, ancestries);
   await checkMagicEditor(server, ancestries);
+  await checkArchetypeEditor(server);
   await published("ancestries", ancestries);
   await published("themes", themes);
   const ids = new Set();

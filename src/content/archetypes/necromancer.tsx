@@ -40,6 +40,7 @@ export const necromancer = {
     },
     {
       id: "archetype.necromancer.deaths-presence",
+      benefit: { resistances: ["Necrotic"] },
       level: 5,
       name: "Death\u2019s Presence",
       body: (

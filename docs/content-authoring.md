@@ -183,6 +183,25 @@ For a **progression change**, review these together.
 | Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
+### Archetype benefits
+
+Keep the printed text and [feature data](../src/content/archetypes/types.ts)
+together. Only the acquisition level gates the catalog. Record HP once on
+the owner or on each applicable branch. Put permanent changes on the
+granting feature’s `benefit`, including training, movement, resistance and
+resource changes. Use `weapon` for base damage or range adjustments to a
+published weapon type. Leave temporary forms and triggered effects in prose.
+
+Use `style` with `ifStyleKnown` for style grants, `training` for free choices
+and `insteadOfClassTalent` for substitutions. Keep additional techniques
+and spells independent of the included technique and tier 0 spell. Reuse
+`heroicMana` or `legendaryMana` in `magic.withoutMana`. Use `classGrants`
+for multiclass references and preserve explicit exceptions to class rules.
+Check [the editor workflow](hero-editor.md#heroic-and-legendary-archetypes)
+and extend the archetype regressions for new kinds of choices.
+
+### Magic traditions
+
 Use `fixedTradition` for a mandatory class tradition and `startingSpellTier`
 only for an exact starting tier. Count only additional spells in
 `startingSpellsFromTradition`. The editor derives tier 0 choices from the
@@ -199,7 +218,7 @@ The editor and sheet use the same [defense calculation](../src/character/defense
 
 - Use class `stats.defenses` or a feature’s `benefit.defenses` for fixed +1 bonuses. Juggernaut’s Unstoppable lists both `"Guard"` and `"Spirit"`. Keep armor training in the corresponding `armor` list.
 - Use ancestry `benefit.guard` for a fixed increase like Armored Core. For bonuses with the same equipment requirements as Scales or War Magic, use the ancestry field `benefit.guardUnarmored` or class feature field `benefit.guardInRobes`, respectively.
-- Keep armor and relic values on the items below. Leave temporary and situational rules in their published text. For future archetype support, add the acquired source’s name and numeric contributions to the calculation once. Keep derived totals out of saved base statistics.
+- Keep armor and relic values on the items below. Leave temporary and situational rules in their published text. Use archetype feature `benefit.defenses` for fixed bonuses or `guardUnarmored` for Draconic Power’s unarmored or mystic robes bonus. Keep derived totals out of saved base statistics.
 
 Run `npm run check:content` and check the source row in Defenses. For equipment requirements, verify the score with and without the item.
 
@@ -231,7 +250,7 @@ Copy a complete neighboring module. Keep its named export and `as const satisfie
 | Tradition | Follow Water. Export `waterSpells` from `spells/water.tsx` with the new slug substituted throughout. In `src/pages/BattleSpells/traditions.tsx` import it and add `id`, `title`, `description` and `tiers: spellTiers(waterSpells)`. Register `spell.water` with the array. Review eligible magic lists. |
 | Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `styleLoader` returning the whole published style. The picker and sheet share this registry. |
 | Ancestry or theme | Add to the folder's `index.ts`. Both need ID, anchor, name and description. Include ancestry size and traits or theme summary and talents. Load traits or talents. Include nested choices explicitly and review overview prose. |
-| Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Load `.features` plus any named choices. |
+| Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Register the owner with `archetypeLoader` and include named choices as in Legendary Hero. |
 | Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Include extra reference cards explicitly as in Bard and Magesmith. |
 | Equipment source | Match filename and array export. Use a lowercase ID prefix, wire the page, [equipment loader](../src/character/equipment.ts), `scripts/search/equipment.ts` and character test inventory. |
 

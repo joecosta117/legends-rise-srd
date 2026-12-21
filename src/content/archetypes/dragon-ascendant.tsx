@@ -20,6 +20,7 @@ export const dragonAscendant = {
   features: [
     {
       id: "archetype.dragon-ascendant.dragon-soul",
+      benefit: { creatureType: "Dragon", nightVision: true, fly: "land" },
       level: 8,
       energyTypes: ["cold", "fire", "lightning", "toxic"],
       name: "Dragon Soul",

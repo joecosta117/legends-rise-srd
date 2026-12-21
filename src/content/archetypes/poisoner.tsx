@@ -39,6 +39,7 @@ export const poisoner = {
     },
     {
       id: "archetype.poisoner.potent-poison",
+      benefit: { resistances: ["Toxic"] },
       level: 5,
       name: "Potent Poison",
       body: (

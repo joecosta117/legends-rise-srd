@@ -59,6 +59,7 @@ export const seraph = {
     },
     {
       id: "archetype.seraph.heavenly-aspect",
+      benefit: { fly: 1, resistances: ["Holy"] },
       level: 7,
       name: "Heavenly Aspect",
       body: (

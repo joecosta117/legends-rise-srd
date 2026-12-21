@@ -184,6 +184,16 @@ function validSources(value: unknown): value is FeatureSource[] {
     if (
       !record(source) ||
       !identifier(source.id) ||
+      (source.archetype !== undefined &&
+        (!record(source.archetype) ||
+          !identifier(source.contentId) ||
+          !["Heroic Archetype", "Legendary Archetype"].includes(
+            String(source.kind),
+          ) ||
+          (source.archetype.gm !== undefined &&
+            typeof source.archetype.gm !== "boolean") ||
+          !record(source.archetype.picks) ||
+          !Object.values(source.archetype.picks).every(identifier))) ||
       (source.trainingSlot !== undefined &&
         (source.kind !== "Fighting Style" ||
           !identifier(source.trainingSlot) ||
@@ -201,6 +211,13 @@ function validSources(value: unknown): value is FeatureSource[] {
       return false;
     ids.add(source.id);
   }
+  const roots = value.filter((s) => s.archetype);
+  const standard = roots.filter((s) => !s.archetype.gm);
+  if (
+    new Set(standard.map((s) => s.kind)).size !== standard.length ||
+    new Set(roots.map((s) => s.contentId)).size !== roots.length
+  )
+    return false;
   return value.every(
     ({ id, sourceId }) =>
       sourceId === undefined || (sourceId !== id && ids.has(sourceId)),

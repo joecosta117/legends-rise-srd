@@ -32,6 +32,10 @@ export const ambusher = {
     },
     {
       id: "archetype.ambusher.ambusher-training",
+      benefit: {
+        armor: ["Light armor"],
+        weapons: ["Standard melee weapons", "All ranged weapons"],
+      },
       level: 5,
       name: "Ambusher Training",
       body: (

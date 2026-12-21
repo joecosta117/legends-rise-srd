@@ -36,6 +36,15 @@ export const skirmisher = {
     },
     {
       id: "archetype.skirmisher.skirmisher-training",
+      benefit: {
+        armor: ["Light armor"],
+        weapons: [
+          "Standard melee weapons",
+          "Thrown ranged weapons",
+          "Short ranged weapons",
+        ],
+        speed: 1,
+      },
       level: 5,
       name: "Skirmisher Training",
       body: (

@@ -14,9 +14,16 @@
     border-left: 3px solid $heading-gold;
     border-radius: 7px;
     margin-bottom: 20px;
-    strong {
+    .hero-summary {
       flex: 1 1 180px;
-      color: $heading-gold;
+      strong {
+        color: $heading-gold;
+      }
+      small {
+        display: block;
+        color: #bbb;
+        font-size: 0.9em;
+      }
     }
     [role="alert"] {
       margin-top: 8px;
@@ -140,7 +147,7 @@
           }
         }
       }
-      strong {
+      .hero-summary {
         flex-basis: 100%;
       }
     }

@@ -21,6 +21,11 @@ export const demonLord = {
   features: [
     {
       id: "archetype.demon-lord.devil-soul",
+      benefit: {
+        creatureType: "Fiend",
+        nightVision: true,
+        resistances: ["Unholy"],
+      },
       level: 8,
       name: "Devil Soul",
       body: (

@@ -40,6 +40,7 @@ export const psychic = {
     },
     {
       id: "archetype.psychic.touched-by-the-void",
+      benefit: { resistances: ["Psychic"] },
       level: 5,
       name: "Touched by the Void",
       body: (

@@ -21,6 +21,7 @@ export const avatarOfWar = {
   features: [
     {
       id: "archetype.avatar-of-war.training-in-violence",
+      benefit: { armor: ["All armor"], weapons: ["All weapons"] },
       level: 8,
       training: trainingChoice,
       insteadOfClassTalent: trainingChoice,
@@ -39,6 +40,11 @@ export const avatarOfWar = {
     },
     {
       id: "archetype.avatar-of-war.war-never-ends",
+      benefit: {
+        hpPerProficiency: 1,
+        extraRecoveries: 1,
+        defenses: ["Guard", "Spirit"],
+      },
       level: 8,
       name: "War Never Ends",
       body: (

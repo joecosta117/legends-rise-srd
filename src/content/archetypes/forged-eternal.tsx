@@ -44,6 +44,11 @@ export const forgedEternal = {
     },
     {
       id: "archetype.forged-eternal.forged-ascension",
+      benefit: {
+        creatureType: "Construct",
+        defenses: ["Guard"],
+        resistances: ["Arcane"],
+      },
       level: 8,
       name: "Forged Ascension",
       body: (

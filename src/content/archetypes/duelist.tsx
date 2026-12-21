@@ -37,6 +37,7 @@ export const duelist = {
     },
     {
       id: "archetype.duelist.duelist-training",
+      benefit: { armor: ["Light armor"], weapons: ["Standard melee weapons"] },
       level: 5,
       name: "Duelist Training",
       body: (

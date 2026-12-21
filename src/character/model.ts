@@ -53,6 +53,7 @@ export const sourceKinds = [
 ] as const;
 
 export type FeatureSource = {
+  archetype?: { gm?: boolean; picks: Record<string, string> };
   magicSlot?: string;
   trainingSlot?: string;
   id: string;
@@ -63,6 +64,20 @@ export type FeatureSource = {
   name?: string;
   features?: string[];
 };
+
+export function identityNames(
+  sources: readonly FeatureSource[],
+  kinds: readonly FeatureSource["kind"][],
+) {
+  return kinds
+    .flatMap((kind) =>
+      sources
+        .filter((source) => source.kind === kind)
+        .map((source) => source.name),
+    )
+    .filter(Boolean)
+    .join(" · ");
+}
 
 // An instance may have a personal label, a base weapon and a relic enchantment.
 export type Item = {

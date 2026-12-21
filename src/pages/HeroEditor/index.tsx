@@ -1,3 +1,10 @@
+import {
+  prepareArchetype,
+  selections,
+  paths,
+  kindOf,
+  type Selection,
+} from "../../character/archetypes";
 import { magicPlan, reconcileMagic } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
 import { displayName } from "../../content/classStats";
@@ -33,7 +40,8 @@ import { sections } from "./sections";
 import { download } from "../../character/download";
 import "./index.scss";
 
-import type { ClassChoice } from "../../character/model";
+import { identityNames, type ClassChoice } from "../../character/model";
+const ArchetypeEditor = lazy(() => import("./ArchetypeEditor"));
 const MagicEditor = lazy(() => import("./MagicEditor"));
 const TrainingEditor = lazy(() => import("./TrainingEditor"));
 const TalentEditor = lazy(() => import("./TalentEditor"));
@@ -66,6 +74,7 @@ export default function HeroEditor() {
     library.drafts.find((item) => item.id === params.get("hero")),
   );
   const [draft, setDraft] = useState(() => saved ?? newDraft());
+  for (const source of selections(draft.sources)) use(prepareArchetype(source));
   const [managing, setManaging] = useState(false);
   const storage = useHeroSave();
   const [error, setError] = useState(
@@ -80,6 +89,17 @@ export default function HeroEditor() {
   const section = sections[index];
   const { id, icon: Icon } = section;
   const dirty = !!storage.error;
+  const identity = identityNames(draft.sources, [
+    "Ancestry",
+    "Class",
+    "Subclass",
+    "Heroic Archetype",
+    "Legendary Archetype",
+  ]);
+  const pathSummary = useTalentSummary(
+    draft,
+    id === "heroic" || id === "legendary",
+  );
 
   function navigate(next: number) {
     setIndex(next);
@@ -154,6 +174,37 @@ export default function HeroEditor() {
 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  async function changeArchetypes(
+    roots: Selection[],
+    title: string,
+    done?: () => void,
+    level = draft.level,
+  ) {
+    const request = ++revision.current;
+    setBusy(true);
+    try {
+      const { changePaths } = await import("../../character/classes");
+      const { updated, lost, affected } = await changePaths(
+        draft,
+        roots,
+        level,
+      );
+      if (request === revision.current)
+        review({
+          title,
+          lost,
+          affected,
+          commit: () => {
+            save(updated);
+            done?.();
+          },
+        });
+    } catch {
+      setError("Couldn’t load the archetype. Your selections are unchanged.");
+    } finally {
+      setBusy(false);
+    }
+  }
   function changeWithoutClass(
     next: HeroDraft,
     title: string,
@@ -261,7 +312,10 @@ export default function HeroEditor() {
           </button>
         </div>
         <div className="actions">
-          <strong>{title(draft)}</strong>
+          <div className="hero-summary">
+            <strong>{title(draft)}</strong>
+            {identity && <small>{identity}</small>}
+          </div>
           {saved === draft ? (
             <Link
               className="button button--secondary"
@@ -296,7 +350,10 @@ export default function HeroEditor() {
             <Icon aria-hidden />
             {section.title}
           </h2>
-          {id !== "talents" && id !== "themes" && <p>{section.guide}</p>}
+          {id !== "talents" &&
+            id !== "themes" &&
+            id !== "heroic" &&
+            id !== "legendary" && <p>{section.guide}</p>}
           {id === "identity" && draft.sheet && !draft.classChoice && (
             <p>
               Changing level won’t recalculate existing stats, resources or
@@ -321,12 +378,19 @@ export default function HeroEditor() {
                 items={Array.from({ length: 10 }, (_, i) => ({
                   label: String(i + 1),
                   onClick: () =>
-                    draft.classChoice
-                      ? select(draft.classChoice, i + 1)
-                      : changeWithoutClass(
-                          { ...draft, level: i + 1 },
+                    selections(draft.sources).length
+                      ? changeArchetypes(
+                          selections(draft.sources),
                           "Change Level?",
-                        ),
+                          undefined,
+                          i + 1,
+                        )
+                      : draft.classChoice
+                        ? select(draft.classChoice, i + 1)
+                        : changeWithoutClass(
+                            { ...draft, level: i + 1 },
+                            "Change Level?",
+                          ),
                 }))}
               />
             </div>
@@ -356,7 +420,12 @@ export default function HeroEditor() {
           ) : id === "class" ? (
             <Suspense fallback={<p>Loading classes…</p>}>
               {notice && <p role="status">{notice}</p>}
-              <ClassEditor draft={draft} select={select} save={save} />
+              <ClassEditor
+                changePaths={changeArchetypes}
+                draft={draft}
+                select={select}
+                save={save}
+              />
             </Suspense>
           ) : id === "talents" || id === "themes" ? (
             <Suspense fallback={<p>Loading talents…</p>}>
@@ -381,6 +450,17 @@ export default function HeroEditor() {
                   Previous notes · {draft.notes[id]}
                 </p>
               )}
+            </Suspense>
+          ) : id === "heroic" || id === "legendary" ? (
+            <Suspense fallback={<p>Loading archetypes…</p>}>
+              <ArchetypeEditor
+                details={pathSummary?.details}
+                key={draft.id + id}
+                section={id}
+                draft={draft}
+                change={changeArchetypes}
+                navigate={navigate}
+              />
             </Suspense>
           ) : id === "styles" ? (
             <Suspense fallback={<p>Loading fighting styles…</p>}>
@@ -505,6 +585,15 @@ export default function HeroEditor() {
                           ]
                             .filter(Boolean)
                             .join(" · ")
+                        ) : id === "heroic" || id === "legendary" ? (
+                          [
+                            ...selections(draft.sources)
+                              .filter((s) => s.kind === kindOf(id))
+                              .map((s) => s.name),
+                            draft.notes[id],
+                          ]
+                            .filter(Boolean)
+                            .join(" · ") || "None chosen"
                         ) : (
                           draft.notes[id]?.trim() || "No notes"
                         )}
@@ -682,7 +771,8 @@ async function loadSummaryOwner(id: string) {
   return { classes, owner: await abilities.loadClass(id) };
 }
 const summaryOwners = new Map<string, ReturnType<typeof loadSummaryOwner>>();
-function useTalentSummary(draft: HeroDraft) {
+function useTalentSummary(draft: HeroDraft, enabled = true) {
+  if (!enabled) return;
   const id =
     draft.classChoice?.id ??
     draft.sources.find((s) => s.kind === "Class")?.contentId;
@@ -701,6 +791,7 @@ function useTalentSummary(draft: HeroDraft) {
     choice,
     draft.level,
     draft.sheet?.abilities,
+    draft.sources,
   );
   return {
     details,
@@ -726,6 +817,25 @@ function Navigation({
   const status = sections.map(({ id }, i) => {
     const level = locks[i];
     if (level && draft.level < level) return "Level " + level;
+    if (id === "heroic" || id === "legendary") {
+      const selected = paths(draft.sources, draft.level).filter(
+        (p) => p.source.kind === kindOf(id),
+      );
+      const remaining =
+        Number(!selected.some((p) => !p.source.archetype.gm)) +
+        selected.reduce(
+          (n, p) => n + p.options.filter((o) => !p.picks[o.key]).length,
+          0,
+        );
+      return remaining ? remaining + " remaining" : "Complete";
+    }
+    if (id === "class") {
+      const count = paths(draft.sources, draft.level).reduce(
+        (n, p) => n + p.classOptions.filter((o) => !p.picks[o.key]).length,
+        0,
+      );
+      if (count) return count + " remaining";
+    }
     if (id === "magic") {
       const plan = magicPlan(draft, summary?.details);
       if (plan.remaining) return plan.remaining + " remaining";
@@ -770,7 +880,7 @@ function Navigation({
             <span className="step-status" aria-label={status[i]}>
               {status[i] === "Complete" ? (
                 <Check size={16} />
-              ) : locks[i] ? (
+              ) : locks[i] && draft.level < locks[i] ? (
                 <>
                   <LockKeyhole size={13} /> {locks[i]}
                 </>

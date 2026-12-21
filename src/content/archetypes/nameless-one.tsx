@@ -21,6 +21,7 @@ export const namelessOne = {
   features: [
     {
       id: "archetype.nameless-one.void-body",
+      benefit: { creatureType: "Aberration", resistances: ["Psychic"] },
       level: 8,
       name: "Void Body",
       body: (

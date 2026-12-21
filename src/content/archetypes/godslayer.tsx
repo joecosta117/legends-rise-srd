@@ -22,6 +22,7 @@ export const godslayer = {
   features: [
     {
       id: "archetype.godslayer.slayers-training",
+      benefit: { armor: ["All armor"], weapons: ["All weapons"] },
       level: 8,
       training: trainingChoice,
       insteadOfClassTalent: trainingChoice,

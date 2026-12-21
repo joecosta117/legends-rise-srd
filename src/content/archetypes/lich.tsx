@@ -42,6 +42,11 @@ export const lich = {
     },
     {
       id: "archetype.lich.soulprison",
+      benefit: {
+        creatureType: "Undead",
+        nightVision: true,
+        resistances: ["Necrotic"],
+      },
       level: 8,
       name: "Soulprison",
       body: (

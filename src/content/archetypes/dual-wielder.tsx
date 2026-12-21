@@ -36,6 +36,14 @@ export const dualWielder = {
     },
     {
       id: "archetype.dual-wielder.dual-wielder-training",
+      benefit: {
+        armor: ["Light armor"],
+        weapons: [
+          "Standard melee weapons",
+          "Thrown ranged weapons",
+          "Short ranged weapons",
+        ],
+      },
       level: 5,
       name: "Dual Wielder Training",
       body: (

@@ -1,4 +1,4 @@
-# Hero Editor through Phase 10E-2
+# Hero Editor through Phase 10F
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. All sections stay available at every level.
@@ -6,10 +6,8 @@ The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
 Review links back to each section.
 
-Name, level, ancestry, class, subclass, experiences, equipment, class talents, theme talents, fighting styles and techniques are editable.
-Defenses shows calculated scores and any GM overrides. Unfinished sections have temporary
-planning fields. Replace these as each workflow arrives. Preserve prior
-entries for reference. Phase 10A Talents text remains read-only under Class Talents
+Name, level, ancestry, class, subclass, experiences, equipment, class talents, theme talents, fighting styles, techniques, magic and both archetypes are editable.
+Defenses shows calculated scores and any GM overrides. Previous planning notes remain available for reference. Phase 10A Talents text remains read-only under Class Talents
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
 
@@ -80,7 +78,7 @@ one block of published prose, as in Chosen Calamity, the complete text stays
 available for reference. Read it for conditions and exceptions.
 
 Class start shows the class and subclass starting values. Maximums include
-applicable ancestry adjustments and level-based mana. Base defenses exclude
+applicable ancestry and archetype adjustments and level-based mana. Base defenses exclude
 ancestry, equipment and overrides. The sheet uses current / maximum values
 for resources with a limit and groups the hero’s themes under Themes. Use GM-Approved
 Exceptions in Defenses to override Guard or Spirit. Clearing a field restores calculation.
@@ -102,7 +100,7 @@ Exceptions in Defenses to override Guard or Spirit. Clearing a field restores ca
   Class, subclass, feature choice and level edits refresh these defaults.
   Class features unlock at levels 1 and 3. Tier, proficiency, defenses, mana
   totals and relic capacity follow the published breakpoints. Starting HP
-  excludes later archetype gains until those selections exist. Conditional
+  excludes later archetype gains. Conditional
   effects, session resets and equipment acquisition
   remain manual. Starting instructions and suggested loadouts are shown
   verbatim. No inventory item is created or replaced by a class edit.
@@ -190,6 +188,41 @@ is available. Additional themes expand the pool without adding selections.
 Ambitious gives a Human one shared tier 1 class-or-theme choice. Count it
 once across both sections. Honor GM exceptions and later sources of access.
 See [Learning magic](#learning-magic) for traditions, spells and rituals.
+
+## Heroic and Legendary Archetypes
+
+Choose one heroic archetype at level 5 and one legendary archetype at level 8.
+All heroes can choose any entry. Use **Browse Archetypes** before those levels
+to plan ahead. Search by name, feature or heroic category. Expand previews
+to compare the published features, including those at levels 7 and 10.
+
+After selection, use the links under **Learning and Grants**. Learn spells
+and traditions in Magic, styles and techniques in Fighting Styles and
+Techniques, and talents in the appropriate talent section. Class and Subclass
+handles extra Bard performances and Magesmith upgrades. Use the archetype
+section to record its personal choices or spend an available class talent
+on an alternative granted by the archetype. Applying upgrades and resolving
+conditional effects during play remain manual.
+
+**Change Archetype** reopens the catalog. Replacement, removal and level
+reduction preview losses before confirmation. **GM-Approved Exceptions**
+adds an independent selection, including before the normal level. An early
+grant gives the initial features immediately. Later features follow their
+printed levels. Previous heroic and legendary notes remain read-only.
+
+[Archetype resolution](../src/character/archetypes.ts) uses a version 1
+feature source with a local ID, published owner ID, optional GM marker and
+personal picks. Generated children use the local ID in their `path:` prefix.
+Learned choices retain their own IDs and original slots. The editor loads
+catalogs on demand. Restoring a saved hero loads just the selected owners
+and any referenced second class. A second class grants only listed features
+and leaves theme and class talent access unchanged.
+
+The first magic archetype in progression order supplies its conditional
+mana and exact-tier spells when the class gives no mana. Fixed traditions
+and explicit spell grants apply independently. Repeated fixed styles use
+their printed alternative. The sheet groups features by source under Hero
+and uses the same learned instances and encounter state in Combat.
 
 ## Themes and Theme Talents
 
@@ -320,7 +353,7 @@ counts each flexible choice once. Earlier Magic notes remain visible as text.
   are known, the grant adds no choice, warning or replacement benefit.
   An independent spell from that feature remains available. For example,
   an Arcanist with Fire Burst and Flame Bolt can still learn one Fire spell
-  through Pyromancer. Archetype grants are simulated in tests pending Phase 10F.
+  through Pyromancer.
 - Starting spells are separate choices for each starting tradition.
   Arcanists must pick tier 1 for these. Later choices keep the tier of the
   granting level. A spell or tradition choice pays for either path. Picking
@@ -336,7 +369,7 @@ counts each flexible choice once. Earlier Magic notes remain visible as text.
 - Review losses before confirming changes. The sheet groups learned spells
   by action and lists rituals under Rituals. The Hero tab lists learned
   spells by tradition and tier with acquisition sources. A standalone spell
-  leaves its tradition unlearned. Mana follows class progression.
+  leaves its tradition unlearned. Mana follows class progression or the applicable archetype schedule.
 
 [Magic resolution](../src/character/magic.ts) uses optional version 1
 `magicSlot` values on tradition sources and learned abilities. A dependent
@@ -616,7 +649,13 @@ incomplete drafts, legacy IDs and JSON round trips.
 [Magic regressions](../scripts/check-magic-editor.mjs) cover the published
 catalog, source changes, progression, ritual study, simulated Flame Magic
 and Time Magic, legacy Vesper and JSON round trips. Phase 10E-2 preserves
-the search digest. Stop for visual and functional approval before Phase 10F.
+the search digest.
+
+[Archetype regressions](../scripts/check-archetype-editor.mjs) cover all 68
+owners, level gates, feature progression, HP, multiclass exceptions, talent
+and training choices, retained state and JSON round trips. Magic checks now
+select Pyromancer and Chronomancer through the editor resolver. Phase 10F
+retains the same search digest. Review before beginning Phase 10G.
 
 ## Adding choices in later phases
 

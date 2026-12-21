@@ -23,6 +23,7 @@ export const wardenOfTheVeil = {
   features: [
     {
       id: "archetype.warden-of-the-veil.wardens-training",
+      benefit: { armor: ["Light armor"], weapons: ["All weapons"] },
       level: 8,
       training: trainingChoice,
       insteadOfClassTalent: trainingChoice,

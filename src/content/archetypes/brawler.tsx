@@ -37,6 +37,10 @@ export const brawler = {
     },
     {
       id: "archetype.brawler.brawler-training",
+      benefit: {
+        weapon: { id: "item.weapons.natural-melee", extra: 1 },
+        armor: ["Light armor"],
+      },
       level: 5,
       name: "Brawler Training",
       body: (

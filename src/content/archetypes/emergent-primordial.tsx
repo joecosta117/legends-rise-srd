@@ -19,6 +19,7 @@ export const emergentPrimordial = {
   features: [
     {
       id: "archetype.emergent-primordial.elemental-body",
+      benefit: { creatureType: "Elemental" },
       level: 8,
       realms: ["air", "earth", "fire", "ice", "water"],
       name: "Elemental Body",

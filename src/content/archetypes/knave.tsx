@@ -37,6 +37,7 @@ export const knave = {
     },
     {
       id: "archetype.knave.knave-training",
+      benefit: { armor: ["Light armor"], weapons: ["All weapons"] },
       level: 5,
       name: "Knave Training",
       body: (

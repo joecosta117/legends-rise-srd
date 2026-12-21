@@ -1,3 +1,4 @@
+import { paths, prepareArchetype, selections } from "./archetypes";
 import { classIds, loadClass } from "./abilities";
 import { currentChoice } from "./ancestry";
 import {
@@ -19,6 +20,7 @@ import {
 import { checkAncestry } from "./references";
 
 async function resolve(draft: HeroDraft) {
+  await Promise.all(selections(draft.sources).map(prepareArchetype));
   const choice = currentClass(draft);
   const ancestry = currentChoice(draft);
   const gear = inventory(draft);
@@ -34,7 +36,7 @@ async function resolve(draft: HeroDraft) {
   const details =
     owner &&
     choice &&
-    classDetails(owner, choice, draft.level, sheet?.abilities);
+    classDetails(owner, choice, draft.level, sheet?.abilities, draft.sources);
   const notes: string[] = [];
   // Stored scores on older characters can already include worn gear. Rebuild
   // from the class when known, never add armor to an opaque imported total.
@@ -76,6 +78,18 @@ async function resolve(draft: HeroDraft) {
               : " has no known armor type."),
         );
     }
+    for (const p of paths(draft.sources, draft.level))
+      for (const b of p.benefits) {
+        if (
+          b.guardUnarmored &&
+          (!body || body.base?.id === "item.armor.mystic-robes")
+        )
+          rows.push({
+            source: p.owner.title,
+            guard: b.guardUnarmored,
+            spirit: 0,
+          });
+      }
     for (const b of origin?.details?.benefits ?? []) {
       const guard = (b.guard ?? 0) + (!body ? (b.guardUnarmored ?? 0) : 0);
       if (guard)

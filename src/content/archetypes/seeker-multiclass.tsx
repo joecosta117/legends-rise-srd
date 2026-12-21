@@ -12,6 +12,7 @@ export const seekerMulticlass = {
   features: [
     {
       id: "archetype.seeker-multiclass.5th-level-features",
+      benefit: { armor: ["Light armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.seeker.spirit-strike",

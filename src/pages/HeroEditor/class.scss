@@ -226,3 +226,35 @@
     }
   }
 }
+
+.hero-editor .path-editor {
+  .path-actions,
+  .talent-grant {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0;
+  }
+  .subclass-name h3 {
+    margin: 0;
+  }
+  .class-summary button {
+    margin-top: 10px;
+  }
+  .class-rules {
+    margin: 12px 0 20px;
+  }
+  .class-pick input {
+    width: 100%;
+  }
+  .subclass-option {
+    overflow-wrap: anywhere;
+  }
+  .subclass-option small {
+    color: #ccc;
+  }
+  .subclass-option .button {
+    white-space: normal;
+  }
+}

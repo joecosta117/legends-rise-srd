@@ -19,6 +19,7 @@ export const furyspawnMulticlass = {
   features: [
     {
       id: "archetype.furyspawn-multiclass.5th-level-features",
+      benefit: { armor: ["All armor"], weapons: ["All weapons"] },
       level: 5,
       classGrants: [
         "class.furyspawn.reckless-attack",

@@ -234,6 +234,19 @@ export function validEquipment(
 }
 
 // A style and a directly learned technique can spend the same kind of slot.
+function fixedPathGrant(
+  a: Record<string, unknown>,
+  sources: FeatureSource[],
+  pattern: RegExp,
+) {
+  return (
+    typeof a.contentId === "string" &&
+    pattern.test(a.contentId) &&
+    a.id === "path:" + a.sourceId + ":" + a.contentId &&
+    sources.some((s) => s.archetype && s.id === a.sourceId) &&
+    a.custom === undefined
+  );
+}
 export function validTraining(
   sources: FeatureSource[],
   pending: unknown,
@@ -267,7 +280,10 @@ export function validTraining(
     used.add(slot);
   }
   return abilities.every((a) => {
-    if (a.trainingSlot === undefined) return pending === undefined;
+    if (a.trainingSlot === undefined)
+      return (
+        pending === undefined || fixedPathGrant(a, sources, /^technique\./)
+      );
     if (
       a.talentChoice !== undefined ||
       a.custom !== undefined ||
@@ -320,7 +336,8 @@ export function validMagic(
     ) &&
     abilities.every((a) =>
       a.magicSlot === undefined
-        ? pending === undefined
+        ? pending === undefined ||
+          fixedPathGrant(a, sources, /^(spell|ritual)\./)
         : valid(a.magicSlot) &&
           a.trainingSlot === undefined &&
           a.talentSlot === undefined &&

@@ -1,3 +1,4 @@
+import { paths } from "./archetypes";
 import type { Weapon, WeaponGroup, Relic } from "../content/equipment/types";
 import type { Attack, CharacterConfig, Item } from "./model";
 
@@ -64,7 +65,10 @@ export type Equipment = CharacterConfig["equipment"];
 export type StrikeConfig = Pick<
   CharacterConfig,
   "equipment" | "attacks" | "progression"
-> & { statistics?: CharacterConfig["statistics"] };
+> & {
+  sources?: CharacterConfig["sources"];
+  statistics?: CharacterConfig["statistics"];
+};
 export type ConfiguredAttack = Attack & {
   training?: string;
   criticalEffect?: string | React.ReactElement;
@@ -136,10 +140,19 @@ async function configure(
   )
     return attack;
   const benefit = relic && "benefit" in relic ? relic.benefit : undefined;
-  const profile =
+  let profile: Weapon =
     armor && "strikeDamage" in armor
       ? { ...type, damage: armor.strikeDamage }
       : type;
+  for (const p of paths(hero.sources ?? [], hero.progression.level))
+    for (const { weapon } of p.benefits) {
+      if (weapon?.id === type.id)
+        profile = {
+          ...profile,
+          damage: (weapon.base ?? profile.damage) + (weapon.extra ?? 0),
+          range: weapon.range ?? profile.range,
+        };
+    }
   const { tier, proficiencyBonus } = hero.progression;
   const hands =
     type.hands === "—"
@@ -163,7 +176,7 @@ async function configure(
       target:
         type.range === "engaged"
           ? "1 engaged creature"
-          : "1 creature · " + type.range,
+          : "1 creature · " + profile.range,
       ...damageProfile(
         profile,
         group,

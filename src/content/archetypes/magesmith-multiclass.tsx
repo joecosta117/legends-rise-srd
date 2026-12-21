@@ -13,6 +13,7 @@ export const magesmithMulticlass = {
   features: [
     {
       id: "archetype.magesmith-multiclass.5th-level-features",
+      benefit: { armor: ["Light armor"], weapons: ["All weapons"] },
       level: 5,
       upgrades: { initial: 2, perClassTalent: 2 },
       classGrants: ["class.magesmith.arcane-upgrades"],
@@ -26,7 +27,9 @@ export const magesmithMulticlass = {
       name: "5th-Level Features",
       body: (
         <>
-          <p>You gain the following features from the magesmith at 5th level:</p>
+          <p>
+            You gain the following features from the magesmith at 5th level:
+          </p>
           <ul>
             <li>
               <span>Your hit points increase by +12</span>

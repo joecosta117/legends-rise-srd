@@ -41,6 +41,7 @@ export const primalAspect = {
     },
     {
       id: "archetype.primal-aspect.one-with-the-elements",
+      benefit: { resistances: ["Cold", "Fire", "Lightning", "Toxic"] },
       level: 8,
       name: "One with the Elements",
       body: (

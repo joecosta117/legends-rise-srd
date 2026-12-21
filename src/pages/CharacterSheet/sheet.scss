@@ -16,6 +16,13 @@
     margin-bottom: 12px;
     flex-wrap: wrap;
   }
+  .archetypeNames {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.9em;
+    color: #bbb;
+    overflow-wrap: anywhere;
+  }
   .portrait {
     width: 88px;
     height: 88px;

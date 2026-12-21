@@ -1,3 +1,4 @@
+import { paths, pathName, pathGrants, selections } from "./archetypes";
 import type { classDetails, Opportunity } from "./classes";
 import type { HeroDraft } from "./drafts";
 import type { FeatureSource, LearnedAbility } from "./model";
@@ -15,6 +16,7 @@ type Slot = Opportunity & {
 };
 export function trainingPlan(
   draft: Pick<HeroDraft, "sources" | "techniques"> & {
+    level?: number;
     sheet?: { abilities: LearnedAbility[] };
   },
   details?: Details,
@@ -73,6 +75,58 @@ export function trainingPlan(
       )
         used.add(id);
     }
+  }
+  for (const p of paths(draft.sources, draft.level ?? 10)) {
+    for (const f of p.features) {
+      const label = p.owner.title + " · " + pathName(f);
+      const training =
+        f.training ??
+        (f.style &&
+        styles.some(
+          (s) => s.contentId === f.style && s.sourceId !== p.source.id,
+        )
+          ? f.ifStyleKnown
+          : undefined);
+      if (training)
+        for (let i = 0; i < training.choose; i++)
+          slots.push({
+            id: f.id + ":" + i,
+            sourceId: f.id,
+            parentId: p.source.id,
+            label,
+            kind: "Fighting style or technique",
+            count: 1,
+          });
+      const replacement = f.ifTechniqueKnown;
+      if (
+        replacement &&
+        techniques.some(
+          (a) =>
+            a.contentId === replacement.contentId &&
+            a.sourceId !== p.source.id &&
+            a.trainingSlot !== f.id,
+        )
+      )
+        slots.push({
+          id: f.id,
+          sourceId: f.id,
+          parentId: p.source.id,
+          label,
+          kind: "Technique",
+          count: 1,
+          eligible: [replacement.style],
+        });
+    }
+    for (const e of p.exchanges)
+      if (e.kind === "Training" && p.picks[e.key] === e.kind)
+        slots.push({
+          id: p.owner.id + ":" + e.key,
+          sourceId: p.owner.id,
+          parentId: p.source.id,
+          label: p.owner.title + " · Level " + e.level + " class talent",
+          kind: "Fighting style or technique",
+          count: 1,
+        });
   }
   for (const { key, talent, entry } of details?.themeAcquired ?? []) {
     if (talent.downtimeTraining === "Fighting style")
@@ -212,7 +266,7 @@ export function reconcileTraining(
   draft: HeroDraft,
   details?: Details,
   remove?: string,
-) {
+): { updated: HeroDraft; lost: string[] } {
   const plan = trainingPlan(draft, details);
   const invalid = (entry: FeatureSource | LearnedAbility) =>
     entry.id === remove ||
@@ -221,7 +275,12 @@ export function reconcileTraining(
       !plan.slots.some((s) => s.id === entry.trainingSlot));
   const styles = plan.styles.filter(invalid);
   const techniques = plan.techniques.filter(
-    (t) => invalid(t) || styles.some((s) => s.id === t.sourceId),
+    (t) =>
+      invalid(t) ||
+      styles.some((s) => s.id === t.sourceId) ||
+      (!!t.trainingSlot &&
+        t.trainingSlot !== "gm" &&
+        !plan.styles.some((s) => s.id === t.sourceId)),
   );
   const lost = [
     ...styles.map((s) => s.name ?? displayName(s.contentId)),
@@ -254,5 +313,30 @@ export function reconcileTraining(
       (id) => !techniques.some((t) => t.id === id),
     ),
   };
+  // Losing a previously known style or technique can turn its alternative
+  // pick back into a fixed grant. Recheck picks funded by that alternative.
+  const roots = selections(sources);
+  if (roots.length) {
+    const fixed = pathGrants(updated, roots, updated.level);
+    const missingStyles = fixed.sources.filter(
+      (s) =>
+        s.kind === "Fighting Style" && !sources.some((old) => old.id === s.id),
+    );
+    const missingTechniques = fixed.abilities.filter(
+      (a) =>
+        "contentId" in a &&
+        a.contentId.startsWith("technique.") &&
+        !abilities.some((old) => old.id === a.id),
+    );
+    const next = reconcileTraining(
+      saveTraining(
+        updated,
+        [...sources, ...missingStyles],
+        [...abilities, ...missingTechniques],
+      ),
+      details,
+    );
+    return { updated: next.updated, lost: [...lost, ...next.lost] };
+  }
   return { updated, lost };
 }

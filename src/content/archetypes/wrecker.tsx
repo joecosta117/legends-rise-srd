@@ -37,6 +37,11 @@ export const wrecker = {
     },
     {
       id: "archetype.wrecker.wrecker-training",
+      benefit: {
+        weapon: { id: "item.weapons.heavy-melee", extra: 1 },
+        armor: ["All armor"],
+        weapons: ["Heavy melee weapons"],
+      },
       level: 5,
       name: "Wrecker Training",
       body: (

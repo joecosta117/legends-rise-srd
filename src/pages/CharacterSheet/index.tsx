@@ -13,6 +13,11 @@ import {
 import HeroSave from "../../components/HeroSave";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import { download } from "../../character/download";
+import {
+  pathStatistics,
+  pathGrants,
+  selections,
+} from "../../character/archetypes";
 import { applyBenefits, ancestrySummary } from "../../character/ancestry";
 import { checkAncestry, checkReferences } from "../../character/references";
 import {
@@ -33,10 +38,11 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import type {
-  CharacterConfig,
-  GameplayState,
-  Character,
+import {
+  identityNames,
+  type CharacterConfig,
+  type GameplayState,
+  type Character,
 } from "../../character/model";
 import { vesper } from "../../character/vesper";
 import { Dashboard } from "./Dashboard";
@@ -54,16 +60,16 @@ export type SheetProps = {
   setState: Dispatch<SetStateAction<GameplayState>>;
 };
 
+function ArchetypeNames({ sources }: Pick<CharacterConfig, "sources">) {
+  const names = identityNames(sources, [
+    "Heroic Archetype",
+    "Legendary Archetype",
+  ]);
+  return names ? <small className="archetypeNames">{names}</small> : null;
+}
+
 function HeroHeader({ hero }: { hero: CharacterConfig }) {
-  const { portrait, progression } = hero;
-  const identity = ["Ancestry", "Class", "Subclass"]
-    .flatMap((kind) =>
-      hero.sources
-        .filter((source) => source.kind === kind)
-        .map((source) => source.name),
-    )
-    .filter(Boolean)
-    .join(" · ");
+  const { portrait, progression, sources } = hero;
   return (
     <header>
       {portrait ? (
@@ -73,7 +79,8 @@ function HeroHeader({ hero }: { hero: CharacterConfig }) {
       )}
       <div>
         <h1>{hero.name}</h1>
-        {identity}
+        {identityNames(sources, ["Ancestry", "Class", "Subclass"])}
+        <ArchetypeNames sources={sources} />
       </div>
       <div className="stats">
         <span>
@@ -400,14 +407,22 @@ async function prepare(draft: HeroDraft) {
   const base = sheetConfig(draft, defense.calculated);
   const equipped =
     base && !missing.length ? applyRelics(base, active, draft.overrides) : base;
-  const hero =
+  const withAncestry =
     equipped && d && !missing.length
       ? applyBenefits(equipped, d, draft.overrides)
       : equipped;
+  const hero =
+    withAncestry &&
+    pathStatistics(
+      withAncestry,
+      draft.overrides,
+      draft.sheet?.proficiencyBonus,
+    );
   const tier = tierForLevel(draft.level);
   const partial: PowerConfig | undefined =
     !base &&
-    (d ||
+    (selections(draft.sources).length ||
+      d ||
       draft.sources.some(
         (s) => s.kind === "Fighting Style" || s.kind === "Magic Tradition",
       ) ||
@@ -419,6 +434,15 @@ async function prepare(draft: HeroDraft) {
       ? {
           sources: draft.sources,
           abilities: relicPowers(gear, active, [
+            ...pathGrants(
+              draft,
+              selections(draft.sources),
+              draft.level,
+            ).abilities.filter(
+              (a) =>
+                "contentId" in a &&
+                !/^(spell|ritual|technique)\./.test(a.contentId),
+            ),
             ...(d?.abilities ?? []),
             ...(draft.techniques ?? []),
             ...(draft.spells ?? []),
@@ -472,6 +496,7 @@ function SheetBody({
                 : acquiredExperiences(draft).length
                   ? "Hero, Gear and Notes are available while you plan your hero."
                   : "Gear and Notes are available while you plan your hero."}
+            <ArchetypeNames sources={draft.sources} />
           </p>
         </>
       )}

@@ -38,6 +38,7 @@ export const solarian = {
     },
     {
       id: "archetype.solarian.radiant-soul",
+      benefit: { resistances: ["Fire"] },
       level: 5,
       name: "Radiant Soul",
       body: (

@@ -43,6 +43,10 @@ export const legendaryHero = {
         },
         {
           id: "archetype.legendary-hero.martial-hero",
+          benefit: {
+            armor: ["Light armor", "Shields"],
+            weapons: ["All weapons"],
+          },
           level: 8,
           training: trainingChoice,
           insteadOfClassTalent: trainingChoice,
