@@ -44,6 +44,13 @@ export type ClassFeature = (CardFeature | TextFeature) & {
     | { byForm: Readonly<Record<string, string>> }
   );
   creature?: React.ReactElement;
+  companionTraits?: readonly {
+    only?: string;
+    name: string;
+    description: string | React.ReactElement;
+  }[];
+  minionCaps?: readonly number[];
+  temporaryHPOnStrike?: "ally" | "major";
   elementChoice?: true;
   companionTypes?: readonly string[];
   bestiary?: {
@@ -78,6 +85,31 @@ export type ClassFeature = (CardFeature | TextFeature) & {
   magic?: ClassMagic;
   training?: Training;
 };
+export type SummonBenefit = {
+  type?: string;
+  guard?: number;
+  guardAndSpirit?: number;
+  resistance?: string;
+  weakness?: string;
+  strike?: string;
+  critical?: "ongoing" | "seized";
+  majorHpPerPB?: number;
+  majorDamagePerTier?: number;
+  fly?: number | "land";
+  swim?: number;
+  climb?: number;
+  land?: number;
+  underwaterBreathing?: true;
+  nightVision?: true;
+  farStrikeRange?: number;
+  hugeAtLevel?: number;
+  largeMisfortune?: string;
+  allyOvercomeFortune?: string;
+  enhancementCondition?: "taunted" | "hindered";
+  coverMisfortune?: string;
+  explosion?: { damageType: string; perTier: number; majorMultiplier: number };
+};
+
 export type ClassTalent = (CardFeature | TextFeature) & {
   anchor?: `talents/${string}`;
   tier: 1 | 2 | 3;
@@ -99,7 +131,10 @@ export type ClassTalent = (CardFeature | TextFeature) & {
   originMagic?: true;
   originThemeTalent?: true;
   additionalCalamity?: true;
-  adaptations?: readonly string[];
+  chooseAuraDamageType?: true;
+  greaterFamiliar?: typeof import("./shared").greaterFamiliar;
+  adaptations?: Readonly<Record<string, SummonBenefit>>;
+  summonBenefit?: SummonBenefit;
   chooseDeityDamageType?: true;
   attunementCount?: number;
   additionalChoices?: { environments: number; creatureTypes: number };
@@ -138,6 +173,8 @@ export interface PublishedClass {
     name: string;
     subtitle: string;
     alignment?: {
+      summons?: SummonBenefit;
+      elements?: Readonly<Record<string, SummonBenefit>>;
       theme: `theme.${string}`;
       traditions: readonly string[];
     };

@@ -203,7 +203,17 @@ export interface CharacterConfig {
     alignmentCapacity: number;
   };
 }
+export type CompanionSlot = "major" | "secondMajor" | "beast" | "empowered";
+export type CompanionPlay = Partial<
+  Record<CompanionSlot, { hp: number; temporaryHP?: number }>
+> & { doubleConjuringUsed?: boolean };
+
+export function validCompanionHP(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
 export interface GameplayState {
+  companions?: CompanionPlay;
   hp: number;
   temporaryHP: number;
   recoveries: number;

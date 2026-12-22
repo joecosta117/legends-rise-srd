@@ -6,6 +6,27 @@ import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
 const entries = generateIndex();
+// Companion formulas are shared with the reference. Preserve the original
+// searchable fields and the placement of rich traits in each excerpt.
+for (const [name, text] of [
+  ["Conjure Minions", "Minor Summons\n1 physical per tier"],
+  ["Conjure Summons", "Major Summons\nPB physical"],
+  [
+    "Primal Beast",
+    "PB physical\nfly 1 (Air only), swim 1 (Water only)\nAquatic (Water only)",
+  ],
+  [
+    "Empower Familiar",
+    "holy (fiend and undead only)\nHex Challenger\nThe target of your hex is taunted by your familiar\nPB physical",
+  ],
+  ["Celestial Alignment", "Guard and Spirit increase by +1"],
+  ["Special Adaptations", "Land speed increases to 2"],
+]) {
+  assert.ok(
+    entries.some((e) => e.name === name && e.mechanics.includes(text)),
+    name,
+  );
+}
 const archetypes = entries.filter((e) => e.category === "archetype");
 const archetypeFeatures = entries.filter(
   (e) => e.category === "archetypeFeature",

@@ -95,7 +95,7 @@ const ruleProps = new Set([
 ]);
 
 export function rules(
-  nodes: (ts.Node | undefined)[],
+  nodes: (ts.Node | string | undefined)[],
   presets: Map<string, string>,
 ) {
   const keywords = new Set<string>();
@@ -130,7 +130,9 @@ export function rules(
         (p) => ts.isJsxAttribute(p) && p.name.getText() === "count",
       );
       if (count && ts.isJsxAttribute(count) && count.initializer) {
-        const value = literal(count.initializer);
+        const value = literal(
+          shared.get(count.initializer) ?? count.initializer,
+        );
         if (value !== "1") parts.push(value + " ");
       }
       parts.push(literal(type.initializer) === "f" ? "fortune" : "misfortune");
@@ -163,7 +165,10 @@ export function rules(
     }
     ts.forEachChild(node, visit);
   }
-  for (const node of nodes) if (node) visit(node);
+  for (const node of nodes) {
+    if (typeof node === "string") parts.push("\n", node, "\n");
+    else if (node) visit(node);
+  }
   return {
     keywords: keywords.size ? [...keywords] : undefined,
     mechanics: parts
@@ -246,15 +251,17 @@ export function bindFeatures(
         .flatMap((s) => [...s.declarationList.declarations])
         .find((d) => d.name.getText() === name);
       const value = declaration?.initializer;
-      // Selection metadata does not contribute to indexed prose.
+      // Bind shared constants only where JSX actually displays a value.
       if (
         local &&
         path === "./shared" &&
         value &&
         ts.isAsExpression(value) &&
         ts.isObjectLiteralExpression(value.expression)
-      )
+      ) {
+        records.set(binding.name.text, value.expression);
         continue;
+      }
       // Identical rules can be embedded in more than one owner's talent.
       if (
         local &&
@@ -290,6 +297,24 @@ export function bindFeatures(
     }
   }
   walk(page, (node) => {
+    // Keep card strings intact when the reference interpolates shared values.
+    if (
+      ts.isTemplateExpression(node) &&
+      ts.isPropertyAssignment(node.parent) &&
+      page.fileName.startsWith("src/content/classes/")
+    ) {
+      let text = node.head.text;
+      for (const span of node.templateSpans) {
+        const value = resolve(span.expression);
+        if (
+          !value ||
+          !(ts.isNumericLiteral(value) || ts.isStringLiteral(value))
+        )
+          fail(span, "expected a shared class constant");
+        text += value.text + span.literal.text;
+      }
+      shared.set(node, ts.factory.createStringLiteral(text));
+    }
     if (ts.isIdentifier(node) && ts.isArrayLiteralExpression(node.parent)) {
       const record = records.get(node.text);
       if (record) shared.set(node, record);

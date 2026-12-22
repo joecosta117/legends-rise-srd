@@ -1,3 +1,11 @@
+import {
+  minionCaps,
+  elements,
+  summons,
+  adaptations,
+  summonTalents,
+} from "./shared";
+import { companionBlocks } from "../companions";
 import { ElementBenefit } from "../../components/ClassHeader/ElementBenefit";
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
 import Modifier from "../../components/Modifier";
@@ -86,19 +94,8 @@ export const summoner = {
       id: "class.summoner.conjure-minions",
       level: 1,
       separateHeading: true,
-      creature: (
-        <Monster
-          name="Minor Summons"
-          type="Medium Creature (type determined by your subclass)"
-          hp="your proficiency bonus (PB)"
-          evn="10 + PB"
-          mgt="12 + PB"
-          res="8 + PB"
-          pb="PB"
-          basicMelee="1 physical per tier"
-          summons
-        />
-      ),
+      minionCaps: [minionCaps.one, minionCaps.two, minionCaps.three],
+      creature: <Monster {...companionBlocks.minor} />,
       card: {
         name: "Conjure Minions",
         actType: "Action",
@@ -108,8 +105,7 @@ export const summoner = {
         duration:
           "Until you dismiss the minor summons as a free action or until the minor summons dies",
         keywords: "Magical, Range, Summon",
-        effect:
-          "You conjure a number of minor summons equal to your proficiency bonus within 1 zone of you, which uses the minor summons stat block. When you command a minor summons, you command all of your minor summons. Your maximum number of minor summons is 4, increasing to 5 at tier 2 and 6 at tier 3. All of your minor summons are treated as one minion group.",
+        effect: `You conjure a number of minor summons equal to your proficiency bonus within 1 zone of you, which uses the minor summons stat block. When you command a minor summons, you command all of your minor summons. Your maximum number of minor summons is ${minionCaps.one}, increasing to ${minionCaps.two} at tier 2 and ${minionCaps.three} at tier 3. All of your minor summons are treated as one minion group.`,
       },
     },
     {
@@ -168,19 +164,7 @@ export const summoner = {
       id: "class.summoner.conjure-summons",
       level: 1,
       separateHeading: true,
-      creature: (
-        <Monster
-          name="Major Summons"
-          type="Medium Creature (type determined by your subclass)"
-          hp="10 per your tier"
-          evn="10 + your proficiency bonus (PB)"
-          mgt="12 + PB"
-          res="8 + PB"
-          pb="PB"
-          basicMelee="PB physical"
-          summons
-        />
-      ),
+      creature: <Monster {...companionBlocks.major} />,
       card: {
         name: "Conjure Summons",
         actType: "Action",
@@ -250,6 +234,7 @@ export const summoner = {
     {
       id: "subclass.summoner.elementals",
       alignment: {
+        elements: elements,
         theme: "theme.nature",
         traditions: ["air", "earth", "fire", "ice", "water"],
       },
@@ -309,8 +294,8 @@ export const summoner = {
                 <li>
                   <span>
                     <b>Summons:</b> Your minor and major summons are elemental
-                    creatures and gain the following modifications based on
-                    your chosen element:
+                    creatures and gain the following modifications based on your
+                    chosen element:
                   </span>
                   <ul style={{ marginLeft: "10px", marginTop: "0" }}>
                     <ElementBenefit element="air">
@@ -322,14 +307,15 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to lightning damage and a fly speed of 1.
+                        to {elements.air.resistance} damage and a fly speed of{" "}
+                        {elements.air.fly}.
                       </span>
                     </ElementBenefit>
                     <ElementBenefit element="earth">
                       <span>
-                        <i>Earth:</i> Your summons’ guard increases by 2, and
-                        your major summons’ maximum hit points increase by your
-                        proficiency bonus.
+                        <i>Earth:</i> Your summons’ guard increases by{" "}
+                        {elements.earth.guard}, and your major summons’ maximum
+                        hit points increase by your proficiency bonus.
                       </span>
                     </ElementBenefit>
                     <ElementBenefit element="fire">
@@ -341,23 +327,24 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to fire damage,{" "}
+                        to {elements.fire.resistance} damage,{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#resistances-and-weaknesses"
                         >
                           weakness
                         </Link>{" "}
-                        to cold damage, and their strike damage deals fire
-                        damage. On a critical successful strike from the major
-                        summons, the target takes{" "}
+                        to {elements.fire.weakness} damage, and their strike
+                        damage deals {elements.fire.strike} damage. On a
+                        critical successful strike from the major summons, the
+                        target takes{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#ongoing-damage"
                         >
-                          ongoing
+                          {elements.fire.critical}
                         </Link>{" "}
-                        fire damage equal to your tier.
+                        {elements.fire.strike} damage equal to your tier.
                       </span>
                     </ElementBenefit>
                     <ElementBenefit element="ice">
@@ -369,40 +356,40 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to cold damage,{" "}
+                        to {elements.ice.resistance} damage,{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#resistances-and-weaknesses"
                         >
                           weakness
                         </Link>{" "}
-                        to fire damage, and their strike damage deals cold
-                        damage. On a critical successful strike from the major
-                        summons, the target is{" "}
+                        to {elements.ice.weakness} damage, and their strike
+                        damage deals {elements.ice.strike} damage. On a critical
+                        successful strike from the major summons, the target is{" "}
                         <Link className="internal-link" to="/conditions#seized">
-                          seized
+                          {elements.ice.critical}
                         </Link>{" "}
                         (next turn ends).
                       </span>
                     </ElementBenefit>
                     <ElementBenefit element="water">
                       <span>
-                        <i>Water:</i> Swim speed of 1, can breathe underwater,
-                        and{" "}
+                        <i>Water:</i> Swim speed of {elements.water.swim}, can
+                        breathe underwater, and{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#resistances-and-weaknesses"
                         >
                           resistance
                         </Link>{" "}
-                        to fire damage but{" "}
+                        to {elements.water.resistance} damage but{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#resistances-and-weaknesses"
                         >
                           weakness
                         </Link>{" "}
-                        to cold damage.
+                        to {elements.water.weakness} damage.
                       </span>
                     </ElementBenefit>
                   </ul>
@@ -433,6 +420,7 @@ export const summoner = {
     {
       id: "subclass.summoner.angels",
       alignment: {
+        summons: summons.angels,
         theme: "theme.divine",
         traditions: ["holy", "life", "protection"],
       },
@@ -481,7 +469,10 @@ export const summoner = {
                   </span>
                   <ul style={{ marginLeft: "10px", marginTop: "0" }}>
                     <li>
-                      <span>Guard and Spirit increase by +1</span>
+                      <span>
+                        Guard and Spirit increase by +
+                        {summons.angels.guardAndSpirit}
+                      </span>
                     </li>
                     <li>
                       <span>
@@ -491,26 +482,34 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to holy damage, but,{" "}
+                        to {summons.angels.resistance} damage, but,{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#resistances-and-weaknesses"
                         >
                           weakness
                         </Link>{" "}
-                        to unholy damage
+                        to {summons.angels.weakness} damage
                       </span>
                     </li>
                     <li>
-                      <span>Strike damage deals holy damage</span>
+                      <span>
+                        Strike damage deals {summons.angels.strike} damage
+                      </span>
                     </li>
                     <li>
-                      <span>Summons creature type is angel</span>
+                      <span>
+                        Summons creature type is {summons.angels.type}
+                      </span>
                     </li>
                     <li>
                       <span>
                         Allies within major summons’ zone gain{" "}
-                        <Modifier type="f" count="1" /> to{" "}
+                        <Modifier
+                          type="f"
+                          count={summons.angels.allyOvercomeFortune}
+                        />{" "}
+                        to{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#overcome"
@@ -543,7 +542,7 @@ export const summoner = {
                 Your major summons can melee strike, and on a success or higher,
                 the target becomes{" "}
                 <Link className="internal-link" to="/conditions#taunted">
-                  taunted
+                  {summons.angels.enhancementCondition}
                 </Link>{" "}
                 by your major summons (next turn ends)
               </span>
@@ -555,6 +554,7 @@ export const summoner = {
     {
       id: "subclass.summoner.constructs",
       alignment: {
+        summons: summons.constructs,
         theme: "theme.arcane",
         traditions: ["arcane", "enchantment", "protection"],
       },
@@ -612,7 +612,9 @@ export const summoner = {
 
                   <ul style={{ marginLeft: "10px", marginTop: "0" }}>
                     <li>
-                      <span>Guard increases by +2</span>
+                      <span>
+                        Guard increases by +{summons.constructs.guard}
+                      </span>
                     </li>
                     <li>
                       <span>
@@ -622,11 +624,13 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to arcane
+                        to {summons.constructs.resistance}
                       </span>
                     </li>
                     <li>
-                      <span>Summons creature type is construct</span>
+                      <span>
+                        Summons creature type is {summons.constructs.type}
+                      </span>
                     </li>
                     <li>
                       <span>
@@ -642,6 +646,7 @@ export const summoner = {
         },
         {
           id: "subclass.summoner.constructs.sentrys-slam",
+          temporaryHPOnStrike: "ally",
           level: 3,
           grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
@@ -662,6 +667,7 @@ export const summoner = {
     {
       id: "subclass.summoner.fiends",
       alignment: {
+        summons: summons.fiends,
         theme: "theme.divine",
         traditions: ["fire", "toxic", "unholy"],
       },
@@ -718,23 +724,26 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to unholy damage, but{" "}
+                        to {summons.fiends.resistance} damage, but{" "}
                         <Link
                           className="internal-link"
                           to="/rules/combat#resistances-and-weaknesses"
                         >
                           weakness
                         </Link>{" "}
-                        to holy damage,
+                        to {summons.fiends.weakness} damage,
                       </span>
                     </li>
                     <li>
-                      <span>Summons creature type is fiend</span>
+                      <span>
+                        Summons creature type is {summons.fiends.type}
+                      </span>
                     </li>
                     <li>
                       <span>
-                        Strike deals unholy damage, and major summons deals 3
-                        damage per your tier
+                        Strike deals {summons.fiends.strike} damage, and major
+                        summons deals {summons.fiends.majorDamagePerTier} damage
+                        per your tier
                       </span>
                     </li>
                     <li>
@@ -764,7 +773,7 @@ export const summoner = {
                 Your major summons can melee strike, and on a success or higher,
                 the target becomes{" "}
                 <Link className="internal-link" to="/conditions#hindered">
-                  hindered
+                  {summons.fiends.enhancementCondition}
                 </Link>{" "}
                 (next turn ends)
               </span>
@@ -776,6 +785,7 @@ export const summoner = {
     {
       id: "subclass.summoner.shadows",
       alignment: {
+        summons: summons.shadows,
         theme: "theme.arcane",
         traditions: ["death", "illusion", "shadow"],
       },
@@ -837,11 +847,13 @@ export const summoner = {
                         >
                           Resistance
                         </Link>{" "}
-                        to necrotic damage
+                        to {summons.shadows.resistance} damage
                       </span>
                     </li>
                     <li>
-                      <span>Strike damage deals necrotic damage</span>
+                      <span>
+                        Strike damage deals {summons.shadows.strike} damage
+                      </span>
                     </li>
                     <li>
                       <span>
@@ -849,7 +861,9 @@ export const summoner = {
                       </span>
                     </li>
                     <li>
-                      <span>Summons creature type is undead</span>
+                      <span>
+                        Summons creature type is {summons.shadows.type}
+                      </span>
                     </li>
                     <li>
                       <span>
@@ -861,7 +875,10 @@ export const summoner = {
                           cover
                         </Link>
                         , the penalty to target the summons increases to{" "}
-                        <Modifier type="mf" count="2" />
+                        <Modifier
+                          type="mf"
+                          count={summons.shadows.coverMisfortune}
+                        />
                       </span>
                     </li>
                   </ul>
@@ -872,6 +889,7 @@ export const summoner = {
         },
         {
           id: "subclass.summoner.shadows.draining-touch",
+          temporaryHPOnStrike: "major",
           level: 3,
           grantedBy: "class.summoner.summons-enhancement",
           levelHeading: <h5>3rd-Level Feature</h5>,
@@ -940,6 +958,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.explosive-sacrifice",
+      summonBenefit: summonTalents.explosiveSacrifice,
       tier: 1,
       card: {
         name: "Explosive Sacrifice",
@@ -950,13 +969,13 @@ export const summoner = {
         keywords: "Magical",
         target: "1d4+1 enemies in the same zone as your minor or major summons",
         defense: "Spirit",
-        damage:
-          "1 arcane damage per your tier (minor summons) or double the same damage (major summons)",
+        damage: `${summonTalents.explosiveSacrifice.explosion.perTier} ${summonTalents.explosiveSacrifice.explosion.damageType} damage per your tier (minor summons) or double the same damage (major summons)`,
         effect: "The attacking summons immediately dies as it explodes",
       },
     },
     {
       id: "class.summoner.loyal-defender",
+      summonBenefit: summonTalents.loyalDefender,
       tier: 1,
       name: "Loyal Defender",
       body: (
@@ -988,14 +1007,16 @@ export const summoner = {
     },
     {
       id: "class.summoner.ranged-combatant",
+      summonBenefit: summonTalents.rangedCombatant,
       tier: 1,
       name: "Ranged Combatant",
       body: (
         <>
           <p>
             Your minor and major summons gain an action called far strike
-            (keywords: magical, ranged) that targets a creature within 3 zones
-            and deals the same damage and type of damage as their melee strike.
+            (keywords: magical, ranged) that targets a creature within{" "}
+            {summonTalents.rangedCombatant.farStrikeRange} zones and deals the
+            same damage and type of damage as their melee strike.
           </p>
         </>
       ),
@@ -1004,7 +1025,7 @@ export const summoner = {
       id: "class.summoner.special-adaptations",
       tier: 1,
       repeatable: true,
-      adaptations: ["fly", "climb", "land", "swim", "night-vision"],
+      adaptations: adaptations,
       name: "Special Adaptations",
       body: (
         <>
@@ -1013,16 +1034,19 @@ export const summoner = {
           </p>
           <ul>
             <li>
-              <span>Fly speed of 1</span>
+              <span>Fly speed of {adaptations.fly.fly}</span>
             </li>
             <li>
-              <span>Climb speed of 1</span>
+              <span>Climb speed of {adaptations.climb.climb}</span>
             </li>
             <li>
-              <span>Land speed increases to 2</span>
+              <span>Land speed increases to {adaptations.land.land}</span>
             </li>
             <li>
-              <span>Swim speed of 1, and can breathe underwater</span>
+              <span>
+                Swim speed of {adaptations.swim.swim}, and can breathe
+                underwater
+              </span>
             </li>
             <li>
               <span>
@@ -1092,9 +1116,9 @@ export const summoner = {
       body: (
         <>
           <p>
-            When a creature dies within your major summons’ zone, your summons{" "}
-            <ToolTip preset="heals" /> equal to your tier. It can only heal in
-            this way once per turn.
+            When a creature dies within your major summons’ zone, your major
+            summons <ToolTip preset="heals" /> equal to your tier. It can only
+            heal in this way once per turn.
           </p>
         </>
       ),
@@ -1121,6 +1145,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.destructive-aura",
+      chooseAuraDamageType: true,
       tier: 2,
       name: "Destructive Aura",
       body: (
@@ -1265,15 +1290,20 @@ export const summoner = {
     },
     {
       id: "class.summoner.supernatural-growth",
+      summonBenefit: summonTalents.supernaturalGrowth,
       tier: 2,
       name: "Supernatural Growth",
       body: (
         <>
           <p>
             You can choose your major summons’ size to become large, or huge
-            starting at 8th level. While large, your summons can melee strike
-            with <Modifier type="mf" count="1" /> to target any creature within
-            their zone.{" "}
+            starting at {summonTalents.supernaturalGrowth.hugeAtLevel}th level.
+            While large, your summons can melee strike with{" "}
+            <Modifier
+              type="mf"
+              count={summonTalents.supernaturalGrowth.largeMisfortune}
+            />{" "}
+            to target any creature within their zone.{" "}
           </p>
         </>
       ),
@@ -1327,6 +1357,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.greater-angels",
+      summonBenefit: summonTalents.greaterAngels,
       tier: 3,
       prerequisite: "Requirement: angels subclass",
       requiresSubclass: "subclass.summoner.angels",
@@ -1335,7 +1366,8 @@ export const summoner = {
         <>
           <p>
             All of your summons gain a fly speed equal to their land speed, and
-            the Guard of your summons increases by +1.
+            the Guard of your summons increases by +
+            {summonTalents.greaterAngels.guard}.
           </p>
         </>
       ),
@@ -1382,6 +1414,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.winged-terrors",
+      summonBenefit: summonTalents.wingedTerrors,
       tier: 3,
       prerequisite: "Requirement: fiends subclass",
       requiresSubclass: "subclass.summoner.fiends",
@@ -1390,7 +1423,8 @@ export const summoner = {
         <>
           <p>
             All of your summons gain a fly speed equal to their land speed, and
-            your major summons' strike damage increases to 4 unholy damage per
+            your major summons' strike damage increases to{" "}
+            {summonTalents.wingedTerrors.majorDamagePerTier} unholy damage per
             your tier.
           </p>
         </>

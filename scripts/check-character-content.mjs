@@ -1,3 +1,5 @@
+import { checkCompanionResolver } from "./check-companion-resolver.mjs";
+import { checkCompanionContent } from "./check-companion-content.mjs";
 import { checkArchetypeLearning } from "./check-archetype-learning.mjs";
 import { checkPermanentBenefits } from "./check-permanent-benefits.mjs";
 import { checkStatAdjustments } from "./check-stat-adjustments.mjs";
@@ -144,6 +146,8 @@ try {
   const { themes } = await server.ssrLoadModule("/src/content/themes/index.ts");
   await checkAncestryEditor(server, ancestries);
   await checkTalentEditor(server, ancestries);
+  await checkCompanionContent(server);
+  await checkCompanionResolver(server);
   await checkThemeEditor(server, ancestries);
   await checkTrainingEditor(server, ancestries);
   await checkMagicEditor(server, ancestries);
@@ -662,7 +666,10 @@ try {
         powers.filter((f) => f.creature).map((f) => f.creature.props.name),
         ["Minor Summons", "Major Summons"],
       );
-      assert.equal(powers.find((f) => f.adaptations).adaptations.length, 5);
+      assert.deepEqual(
+        Object.keys(powers.find((f) => f.adaptations).adaptations),
+        ["fly", "climb", "land", "swim", "night-vision"],
+      );
       assert.deepEqual(
         owner.subclasses.map((s) => [
           s.alignment.theme,

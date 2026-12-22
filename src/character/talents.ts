@@ -260,6 +260,7 @@ export function reconcileTalents(
       removed.push(entry);
     else kept.push(entry);
   }
+  let learnedId: string | undefined;
   if (edit && "learn" in edit && !edit.learn.startsWith("theme.")) {
     const t = owner.talents.find((t) => t.id === edit.learn);
     if (!t || fixed.some((id) => id === t.id))
@@ -270,11 +271,18 @@ export function reconcileTalents(
       slots.filter((s) => !edit.slotId || edit.slotId === s.id),
       kept,
     );
+    if (
+      t.adaptations &&
+      kept.filter((a) => "contentId" in a && a.contentId === t.id).length >=
+        Object.keys(t.adaptations).length
+    )
+      throw new Error("All adaptations acquired");
     const talentSlot = edit.exception ? gmTalent : offer.slot?.id;
     if (!talentSlot || offer.reason === "Acquired")
       throw new Error("Unavailable talent");
+    learnedId = crypto.randomUUID();
     kept.push({
-      id: crypto.randomUUID(),
+      id: learnedId,
       sourceId: "grant:" + owner.id + ":talents:" + talentSlot,
       contentId: t.id as OfficialAbilityId,
       talentSlot,
@@ -283,5 +291,5 @@ export function reconcileTalents(
         : {}),
     });
   }
-  return { kept, removed, slots };
+  return { kept, removed, slots, learnedId };
 }

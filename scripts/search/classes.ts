@@ -1,8 +1,10 @@
 import ts from "typescript";
+import { companionBlocks } from "../../src/content/companions.ts";
 import { coreLines } from "../../src/content/classStats.ts";
 import { contentId } from "../../src/utils/contentId.ts";
 import type { SearchCategory, SearchEntry } from "../../src/search/model.ts";
 import {
+  list,
   array,
   field,
   optionalField,
@@ -88,6 +90,48 @@ export function classEntries(
   return records;
 }
 
+// Class Monster props come from the same reference formatter as the page.
+// Leave rich trait JSX to the regular reader, preserving the original order.
+function creatureText(node: ts.Node): (ts.Node | string)[] {
+  if (!ts.isJsxSelfClosingElement(node) || tag(node) !== "Monster")
+    return [node];
+  const spread = node.attributes.properties.find(ts.isJsxSpreadAttribute);
+  if (!spread) return [node];
+  const block = Object.entries(companionBlocks).find(
+    ([key]) => spread.expression.getText() === "companionBlocks." + key,
+  )?.[1];
+  if (!block) fail(node, "unknown class companion block");
+  const traits = prop(node, "traits");
+  const traitFields: (ts.Node | string)[] = [];
+  if (traits) {
+    if (!ts.isJsxExpression(traits) || !traits.expression)
+      fail(traits, "expected class traits");
+    for (const trait of list(
+      node.getSourceFile(),
+      traits.expression.getText(),
+    )) {
+      traitFields.push(
+        literal(field(trait, "name")),
+        field(trait, "description"),
+      );
+    }
+  }
+  return "resistances" in block
+    ? [
+        block.name,
+        block.resistances,
+        block.weaknesses,
+        ...traitFields,
+        block.basicMelee,
+      ]
+    : [
+        block.name,
+        block.basicMelee,
+        ...("speeds" in block ? [block.speeds] : []),
+        ...traitFields,
+      ];
+}
+
 function publishedEntries(
   owner: ts.Node,
   path: string,
@@ -132,10 +176,13 @@ function publishedEntries(
     },
   });
   function body(nodes: ts.Node[]) {
-    const data = rules(nodes, presets);
+    const data = rules(nodes.flatMap(creatureText), presets);
     return {
       ...data,
-      mechanics: data.mechanics.replace(/ +([.,;:!?])/g, "$1"),
+      mechanics: data.mechanics
+        .replace(/ +([.,;:!?])/g, "$1")
+        // JSX line breaks between the sign and a shared bonus are invisible.
+        .replace(/by \+ (\d)/g, "by +$1"),
     };
   }
   const collection = optionalField(owner, "reference");

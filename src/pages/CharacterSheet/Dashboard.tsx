@@ -1,3 +1,4 @@
+import type { CompanionProfiles } from "../../character/companions";
 import type { SheetProps } from "./index";
 import { Counter } from "./Counter";
 import { formula, breakdown } from "./dice";
@@ -9,13 +10,17 @@ import { X, Check } from "lucide-react";
 export function SheetRoller({
   bonus,
   heroName,
+  profiles,
+  companionTab,
   children,
 }: {
   bonus: number;
   heroName: string;
+  profiles: CompanionProfiles;
+  companionTab: boolean;
   children: ReactNode;
 }) {
-  const roller = useSheetRoller(bonus, heroName);
+  const roller = useSheetRoller(bonus, heroName, profiles, companionTab);
   return (
     <RollerContext.Provider value={roller}>{children}</RollerContext.Provider>
   );
@@ -125,6 +130,7 @@ function DiceRoller() {
     misfortune,
     setMisfortune,
     latest,
+    context,
     options,
     roll,
     keepHigher,
@@ -145,6 +151,9 @@ function DiceRoller() {
           <small>{result ? breakdown(result) : "Roll d20"}</small>
         </output>
       </div>
+      {context && latest?.ability && (
+        <small className="resource-key rollOrigin">{latest.ability}</small>
+      )}
       {result && (
         <button
           className="button button--secondary reroll"
@@ -169,8 +178,23 @@ function DiceRoller() {
         Proficient ({bonus >= 0 ? "+" : ""}
         {bonus})
       </button>
-      <Counter label="Fortune" value={fortune} onChange={setFortune} />
-      <Counter label="Misfortune" value={misfortune} onChange={setMisfortune} />
+      {context && (
+        <div className="resource-key" key={context}>
+          {context} modifiers
+        </div>
+      )}
+      <Counter
+        key={context + "fortune"}
+        label="Fortune"
+        value={fortune}
+        onChange={setFortune}
+      />
+      <Counter
+        key={context + "misfortune"}
+        label="Misfortune"
+        value={misfortune}
+        onChange={setMisfortune}
+      />
       <RollSharing />
     </div>
   );
@@ -183,7 +207,9 @@ export function RollerPanel() {
   useEffect(() => {
     const query = matchMedia("(max-width: 899px)");
     const update = () => {
-      dialog.current?.close();
+      // React controls the desktop open attribute. Only close a mobile
+      // modal here, including when media changes are batched by the browser.
+      if (dialog.current?.matches(":modal")) dialog.current.close();
       setMobile(query.matches);
     };
     query.addEventListener("change", update);

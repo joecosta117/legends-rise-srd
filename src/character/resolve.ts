@@ -1,3 +1,5 @@
+import { reconcileCompanions } from "./companionState";
+import { resolveCompanions } from "./companions";
 import { defenses, defenseScores } from "./defenses";
 import { sheetConfig, tierForLevel, type HeroDraft } from "./drafts";
 import { applyBenefits, resourceTotals, adjustCounters } from "./ancestry";
@@ -43,6 +45,15 @@ async function resolve(draft: HeroDraft) {
       resourceTotals(draft.sheet, adjustments, d, active, hpPerProficiency);
     const raw = maximum?.calculated;
     return {
+      adjustCompanions: (current: HeroDraft, updated: HeroDraft) =>
+        reconcileCompanions(
+          current,
+          updated,
+          defense.classDetails,
+          defense.classDetails,
+          active,
+          [],
+        ),
       calculated: {
         ...calculated,
         maxHP: raw?.maxHP ?? 0,
@@ -111,6 +122,7 @@ async function resolve(draft: HeroDraft) {
     pathStatistics({ ...withAncestry, progression }, draft.overrides);
   return {
     hero,
+    companions: resolveCompanions(hero, defense.classDetails, active),
     missing,
     gear,
     active,
@@ -139,11 +151,10 @@ export function changeAdjustments(
   adjustments: HeroDraft["adjustments"],
   project: ProjectStats,
 ): HeroDraft {
-  const previous = project(draft.adjustments).resources;
-  const next = project(adjustments).resources;
-  return {
-    ...draft,
-    adjustments,
-    state: next ? adjustCounters(draft.state, previous, next) : draft.state,
-  };
+  const previous = project(draft.adjustments);
+  const next = project(adjustments);
+  const state = next.resources
+    ? adjustCounters(draft.state, previous.resources, next.resources)
+    : draft.state;
+  return next.adjustCompanions(draft, { ...draft, adjustments, state });
 }

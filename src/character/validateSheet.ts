@@ -1,6 +1,7 @@
 import type { SheetData } from "./drafts";
 import {
   gmTalent,
+  validCompanionHP,
   type CharacterConfig,
   type FeatureSource,
   type GameplayState,
@@ -35,9 +36,29 @@ function entries(
   );
 }
 
+function validCompanions(value: unknown) {
+  return (
+    value === undefined ||
+    (record(value) &&
+      Object.entries(value).every(([key, health]) =>
+        key === "doubleConjuringUsed"
+          ? typeof health === "boolean"
+          : ["major", "secondMajor", "beast", "empowered"].includes(key) &&
+            record(health) &&
+            Object.keys(health).every(
+              (k) => k === "hp" || k === "temporaryHP",
+            ) &&
+            validCompanionHP(health.hp) &&
+            (health.temporaryHP === undefined ||
+              validCompanionHP(health.temporaryHP)),
+      ))
+  );
+}
+
 export function validState(value: unknown): value is GameplayState {
   return (
     record(value) &&
+    validCompanions(value.companions) &&
     [
       value.hp,
       value.temporaryHP,

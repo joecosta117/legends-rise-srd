@@ -950,3 +950,7 @@ html:has(.sheet dialog:modal) {
     }
   }
 }
+.sheet .roller .rollOrigin {
+  display: block;
+  overflow-wrap: anywhere;
+}

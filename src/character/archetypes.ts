@@ -248,6 +248,7 @@ export function paths(sources: readonly FeatureSource[], level: number) {
           features,
           options,
           inherited,
+          subclass,
           benefits,
           fixed,
           traditions,

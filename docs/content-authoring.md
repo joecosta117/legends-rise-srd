@@ -326,6 +326,19 @@ text never change statistics. Existing Guard and Spirit overrides remain
 final scores. Test grant, removal, stacking and spent counters in the
 [stat regressions](../scripts/check-stat-adjustments.mjs).
 
+## Class companions and summons
+
+Edit the four base profiles in [companion definitions](../src/content/companions.ts). A numeric `hp` or `melee.amount` is multiplied by tier. The literal `"PB"` uses effective proficiency, including adjustments. Guard and Spirit add effective PB to the listed bases. The published `companionBlocks` format these same values. Keep movement, familiar resistances and the weakness type and affected forms here. Pass the same rich trait array to both `Monster` and `companionTraits`, as in [Ranger](../src/content/classes/ranger.tsx) and [Binder](../src/content/classes/occultist.tsx).
+
+For [Summoner](../src/content/classes/summoner.tsx), start with [shared values](../src/content/classes/shared.tsx) and [class metadata](../src/content/classes/types.ts).
+
+- Use `minionCaps` for the level brackets in Conjure Minions. Keep alignment effects on the subclass's `alignment` and companion talent effects in `summonBenefit`. The hero's `elementBenefits` describe a separate recipient.
+- Add `majorHpPerPB` bonuses independently. A `majorDamagePerTier` value replaces the damage formula. Use `fly: "land"` when flight follows final land speed. Keep conditional riders off base statistics.
+- Preserve feature IDs and purchase IDs. Each Special Adaptations purchase has a distinct choice from `adaptations` under `classChoice.picks["talent:" + entry.id]`. Use `chooseAuraDamageType` for Destructive Aura at acquisition. Inherited element choices belong to the archetype. Leave missing choices unresolved.
+- Mark enhancements that use a melee Strike with `attackRoll` and specify the recipient of `temporaryHPOnStrike` where applicable. Elemental Burst uses its own attack. The [resolver](../src/character/companions.ts) checks grants and derives Far Strike from the completed Strike. The [attack cards](../src/pages/CharacterSheet/companionAttacks.tsx) supply the same results to the sheet and chat. Keep calculated values out of saves.
+
+Run `npm run check:content` after editing. Update [content checks](../scripts/check-companion-content.mjs) and [numerical fixtures](../scripts/check-companion-resolver.mjs) for approved rules changes. Check [search extraction](../scripts/search/README.md) when moving bindings or JSX spreads. With a production build and Playwright available, run `node scripts/check-companion-sheet.mjs dist` for counters, rolls and sharing.
+
 ## Equipment benefits
 
 Edit the original [equipment entry](../src/content/equipment) and keep its ID stable. Write the full published rule first. In the same entry, mirror only the values the sheet can apply directly. Omit unused fields. Keep situational effects, timing and wear or wield requirements in the printed rules for players to resolve.
@@ -370,7 +383,7 @@ A genuinely new collection needs a page or section, typed records, lookup for se
 | Guided character creation | Keep levels, tiers, gates, repeat flags, choices and counts, option lists, fixed grants, substitutions, HP, mana and learning schedules. These can tell a future editor what to offer or save. |
 | In-play conditions | Write timing, exceptions, thresholds and conditional uses in the published body or card. Keep links to the referenced actions. |
 
-**Track the resource separately from its rules.** A player can record current Fury without the sheet deciding when Greater Fury or Apex Fury applies. Edit Fury and Accelerated Fury in [Furyspawn](../src/content/classes/furyspawn.tsx), the size exception in Monstrous Titan, and the summon cap in [Conjure Minions](../src/content/classes/summoner.tsx) directly in their published rules. There is no second threshold or cap to maintain.
+**Track the resource separately from its rules.** A player can record current Fury without the sheet deciding when Greater Fury or Apex Fury applies. Edit Fury, Accelerated Fury and the size exception in Monstrous Titan directly in the published [Furyspawn rules](../src/content/classes/furyspawn.tsx). For Conjure Minions, use the shared caps described under [Class companions and summons](#class-companions-and-summons).
 
 For [Opening Flurry](../src/content/archetypes/skirmisher.tsx), keep the first-turn condition and the choice between Strike and Move in the sentence. A limited use of an existing action doesn't teach a new ability. Keep actual grants, learning levels and selections structured. Monster free-action lists still supply printed stat blocks.
 

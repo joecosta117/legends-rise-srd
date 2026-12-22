@@ -1,3 +1,4 @@
+import { reconcileCompanions } from "./companionState";
 import { activeRelics, inventory, type Active } from "./inventory";
 import { upgradePlan } from "./upgrades";
 import {
@@ -29,6 +30,7 @@ import {
   talentLevels,
   type PublishedClass,
   type ClassFeature,
+  type ClassTalent,
   type ChoiceBenefit,
 } from "../content/classes/types";
 import { displayName } from "../content/classStats";
@@ -115,6 +117,50 @@ const damageTypes = [
   "Toxic",
   "Unholy",
 ];
+
+// These purchases use the same per-instance keys as other class picks.
+// Aura damage never grants a resistance to the hero.
+export function summonOptions(talent: ClassTalent) {
+  if (talent.adaptations) return Object.keys(talent.adaptations);
+  return talent.chooseAuraDamageType ? damageTypes : undefined;
+}
+
+function summonSelections(
+  acquired: ReturnType<typeof acquiredTalents>,
+  choice: ClassChoice,
+) {
+  let adaptationNumber = 0;
+  return acquired.flatMap(({ entry, talent, key }) => {
+    const all = summonOptions(talent);
+    if (!all) return [];
+    const options = all.filter(
+      (value) =>
+        !acquired.some(
+          (other) =>
+            other.talent === talent &&
+            other.key !== key &&
+            choice.picks[other.key]?.[0] === value,
+        ),
+    );
+    const values = choice.picks[key] ?? [];
+    const value =
+      values.length === 1 && options.includes(values[0])
+        ? values[0]
+        : undefined;
+    return [
+      {
+        id: entry.id,
+        key,
+        name: talentName(talent),
+        options,
+        value,
+        label: talent.adaptations
+          ? "Choice " + ++adaptationNumber
+          : "Damage Type",
+      },
+    ];
+  });
+}
 
 export function classDetails(
   owner: PublishedClass,
@@ -363,6 +409,7 @@ export function classDetails(
     element,
     elementSource,
     pathfinders,
+    summonChoices: summonSelections(acquired, choice),
     damageChoices,
     choiceBenefits,
     featureCount,
@@ -799,6 +846,7 @@ export function applyClass(
 
   const {
     kept: classLearned,
+    learnedId,
     removed,
     slots,
   } = reconcileTalents(
@@ -808,6 +856,15 @@ export function applyClass(
     requested.subclassId,
     edit,
   );
+  if (learnedId && edit && "learn" in edit && edit.choice) {
+    const talent = owner.talents.find((t) => t.id === edit.learn);
+    if (!talent || !summonOptions(talent))
+      throw new Error("Unexpected talent choice");
+    requested = {
+      ...requested,
+      picks: { ...requested.picks, ["talent:" + learnedId]: [edit.choice] },
+    };
+  }
   const projected = classDetails(
     owner,
     requested,
@@ -815,6 +872,16 @@ export function applyClass(
     classLearned,
     draft.sources,
   );
+  // Allow older saves with missing choices to be repaired in place.
+  // A new purchase or a changed selection must be valid and distinct.
+  for (const pick of projected.summonChoices) {
+    const before = draft.classChoice?.picks[pick.key] ?? [];
+    const after = requested.picks[pick.key] ?? [];
+    const changedPick =
+      before.length !== after.length || before.some((v, i) => after[i] !== v);
+    if ((pick.id === learnedId || changedPick) && !pick.value)
+      throw new Error("Choose an available option for " + pick.name);
+  }
   if (requested.subclassId && !projected.sub)
     throw new Error("Unknown subclass");
   const previous = currentClass(draft);
@@ -883,6 +950,7 @@ export function applyClass(
           !(key === "faith" && d.features.some((f) => f.faithTraditions)) &&
           !d.all.some((f) => f.id === key) &&
           !d.performanceSlots.some((slot) => slot.key === key) &&
+          !d.summonChoices.some((p) => p.key === key) &&
           !d.damageChoices.some((p) => p.key === key) &&
           !d.pathfinders.some((p) => p.key === key),
       )
@@ -892,6 +960,7 @@ export function applyClass(
     const name = f
       ? featureName(f)
       : (old?.performanceSlots.find((slot) => slot.key === key)?.name ??
+        old?.summonChoices.find((p) => p.key === key)?.name ??
         old?.damageChoices.find((p) => p.key === key)?.name ??
         old?.pathfinders.find((p) => p.key === key)?.name ??
         displayName(key));
@@ -1118,7 +1187,7 @@ export function applyClass(
   const training = reconcileTraining(updated, d);
   const magic = reconcileMagic(training.updated, d);
   return {
-    updated: magic.updated,
+    updated: reconcileCompanions(original, magic.updated, old, d, active, lost),
     lost: [...lost, ...training.lost, ...magic.lost],
     affected,
   };

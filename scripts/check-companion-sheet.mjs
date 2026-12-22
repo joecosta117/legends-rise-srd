@@ -1,0 +1,456 @@
+// Run against a production build with the same Chrome setup as check-sheet-dice.mjs.
+// An optional second argument is an existing directory for review screenshots.
+import assert from "node:assert/strict";
+import { createServer, preview } from "vite";
+import { readFile } from "node:fs/promises";
+
+async function fixtures() {
+  const vite = await createServer({
+    server: { middlewareMode: true, ws: false, watch: null },
+    ssr: {
+      noExternal: ["react-router-dom", "react-router"],
+      resolve: { conditions: ["module", "import"] },
+    },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const load = (name) => vite.ssrLoadModule("/src/character/" + name);
+    const { newDraft } = await load("drafts.ts");
+    const { changeClass, applyClass, changePaths } = await load("classes.ts");
+    const { loadClass } = await load("abilities.tsx");
+    const { catalog, selectPath } = await load("archetypes.ts");
+    async function create(name, owner, sub, picks, ...talents) {
+      const id = "class." + owner;
+      const content = await loadClass(id);
+      let d = (
+        await changeClass(
+          { ...newDraft(), name },
+          { id, subclassId: "subclass." + owner + "." + sub, picks },
+          9,
+        )
+      ).updated;
+      for (const slug of talents)
+        d = applyClass(d, d.classChoice, content, undefined, d.level, content, {
+          learn: id + "." + slug,
+          exception: true,
+        }).updated;
+      return d;
+    }
+    const summoner = await create(
+      "Sera Ashfall",
+      "summoner",
+      "elementals",
+      { "subclass.summoner.elementals.elemental-alignment": ["fire"] },
+      "double-conjuring",
+      "ranged-combatant",
+      "explosive-sacrifice",
+    );
+    summoner.adjustments = { proficiencyBonus: 1 };
+    summoner.customFeatures = [
+      {
+        id: "custom:hero-test",
+        custom: {
+          name: "Hero Test",
+          type: "Action",
+          body: { descriptor: "", defense: "Guard", damage: "1 physical" },
+        },
+      },
+    ];
+    const beast = await create(
+      "Orin",
+      "ranger",
+      "beastheart",
+      { "subclass.ranger.beastheart.primal-beast": ["land"] },
+      "dual-predators",
+      "undying-companion",
+    );
+    const binder = await create(
+      "Kestrel",
+      "occultist",
+      "binder",
+      { "subclass.occultist.binder.binders-familiar": ["fiend"] },
+      "defensive-sacrifice",
+      "greater-familiar",
+    );
+    const root = selectPath(
+      (await catalog("heroic")).find((o) => o.title === "Summoner Multiclass"),
+    );
+    root.archetype.picks = { subclass: "subclass.summoner.angels" };
+    const mixed = (await changePaths(beast, [root])).updated;
+    const other = await create("Vale", "ranger", "hunter", {});
+    const invalid = await create("Granite", "summoner", "constructs", {});
+    invalid.adjustments = { proficiencyBonus: -37 };
+    invalid.state.companions = { major: { hp: 12, temporaryHP: 2 } };
+    return { summoner, mixed, binder, other, invalid };
+  } finally {
+    await vite.close();
+  }
+}
+const heroes = await fixtures();
+const { chromium } = await import(
+  process.env.PLAYWRIGHT_MODULE || "playwright"
+);
+const browser = await chromium.launch({ channel: "chrome" });
+const server = await preview({
+  build: { outDir: process.argv[2] || "dist" },
+  preview: { host: "127.0.0.1", port: 4336 },
+});
+const url = server.resolvedUrls.local[0];
+try {
+  await Promise.all([320, 360, 375, 390, 768, 1280].map(check));
+} finally {
+  await browser.close();
+  await server.close();
+}
+async function check(width) {
+  const page = await browser.newPage({
+    viewport: { width, height: 960 },
+    hasTouch: true,
+    reducedMotion: "reduce",
+  });
+  page.setDefaultTimeout(13000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript((heroes) => {
+    for (const d of Object.values(heroes)) {
+      const key = "legends-rise:hero:" + d.id;
+      if (!localStorage.getItem(key))
+        localStorage.setItem(key, JSON.stringify(d));
+    }
+  }, heroes);
+  const btn = (name) => page.getByRole("button", { name, exact: true });
+  const counter = (name) => page.getByRole("spinbutton", { name, exact: true });
+  const nav = page.getByRole("navigation", { name: "Character sections" });
+  const panel = page.locator(".companions");
+  const fit = async () =>
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "overflow " + width,
+    );
+  async function open(hero) {
+    await page.goto(url + "character-sheet?hero=" + hero.id);
+    await nav.waitFor();
+    const eligible = hero !== heroes.other;
+    assert.deepEqual(await nav.locator("button").allTextContents(), [
+      "Combat",
+      ...(eligible ? ["Companions"] : []),
+      "Hero",
+      "Gear",
+      "Notes",
+    ]);
+    if (!eligible) return;
+    await btn("Companions").press("Enter");
+    await panel.waitFor();
+    assert.doesNotMatch(await panel.innerText(), /glancing (blow|damage)/i);
+    await fit();
+  }
+  const shot = async (name) => {
+    if (process.argv[3] && [375, 1280].includes(width)) {
+      await page.evaluate(() =>
+        document.fonts.ready.then(() => window.scrollTo(0, 0)),
+      );
+      await page.screenshot({
+        path: process.argv[3] + "/" + name + "-" + width + ".png",
+        fullPage: true,
+      });
+    }
+  };
+  await page.goto(url + "rules/combat#rules/glancing-blows");
+  const rule = page.locator('[id="rules/glancing-blows"] + p');
+  assert(
+    (await rule.innerText()).includes(
+      "Creatures controlled or summoned by heroes also benefit from glancing damage.",
+    ),
+  );
+  await open(heroes.summoner);
+  assert.equal(await panel.locator("section").count(), 2);
+  assert.equal(
+    await panel.locator("section").first().locator("input").count(),
+    0,
+  );
+  assert.equal(await panel.locator(".quickRoll").count(), 7);
+  assert.equal(await panel.locator(".shareAbility").count(), 0);
+  const first = counter("Major Summon 1 HP"),
+    second = counter("Major Summon 2 HP");
+  assert.equal(await first.inputValue(), "30");
+  await first.fill("0");
+  await counter("Major Summon 1 Temp HP").fill("5");
+  await second.fill("18");
+  await counter("Major Summon 2 Temp HP").fill("3");
+  await btn("Restore Major Summon 1 to Full HP").tap();
+  assert.equal(await first.inputValue(), "30");
+  assert.equal(await counter("Major Summon 1 Temp HP").inputValue(), "5");
+  await btn("Decrease Major Summon 1 HP").press("Space");
+  assert.equal(await first.inputValue(), "29");
+  const safe = panel.getByRole("checkbox");
+  await safe.check();
+  await btn("Conjure Summons · Ready").tap();
+  await shot("summoner");
+  const card = panel
+    .locator(".spell-accordion__button")
+    .filter({ hasText: "Conjure Summons" });
+  await card.press("Enter");
+  assert.equal(await card.getAttribute("aria-expanded"), "true");
+  await fit();
+  await first.focus();
+  const scroll = () => page.evaluate(() => window.scrollY);
+  const y = await scroll();
+  await first.fill("0");
+  assert.equal(await scroll(), y);
+  await btn("Combat").tap();
+  await btn("Conjure Summons · Expended").waitFor();
+  await btn("Reset Powers").tap();
+  await btn("Companions").tap();
+  await btn("Conjure Summons · Ready").waitFor();
+  assert.equal(await card.getAttribute("aria-expanded"), "true");
+  await card.press("Space");
+  assert.equal(await card.getAttribute("aria-expanded"), "false");
+  assert(await safe.isChecked());
+  assert.equal(await first.inputValue(), "0");
+  await page.reload();
+  await btn("Companions").tap();
+  assert.equal(await second.inputValue(), "18");
+  assert(await safe.isChecked());
+  const pending = page.waitForEvent("download");
+  await btn("Export JSON").last().tap();
+  const exported = JSON.parse(
+    await readFile(await (await pending).path(), "utf8"),
+  );
+  assert.deepEqual(exported.state.companions, {
+    major: { hp: 0, temporaryHP: 5 },
+    secondMajor: { hp: 18, temporaryHP: 3 },
+    doubleConjuringUsed: true,
+  });
+  if (width === 375 || width === 1280) {
+    await page.goto(url + "hero-editor");
+    await page
+      .locator('main.hero-editor input[type="file"][accept*="json"]')
+      .setInputFiles(await (await pending).path());
+    const name = page.getByRole("textbox", { name: "Hero Name" });
+    await page
+      .getByText(heroes.summoner.name + " · Level 9", { exact: true })
+      .first()
+      .waitFor();
+    assert.equal(await name.inputValue(), heroes.summoner.name);
+    await name.fill("Imported Sera");
+    await btn("Save Hero").first().tap();
+    await page.getByRole("link", { name: "Open Sheet" }).first().tap();
+    await btn("Companions").tap();
+    assert.equal(await first.inputValue(), "0");
+    assert.equal(await second.inputValue(), "18");
+    assert(await safe.isChecked());
+    assert(!page.url().includes(heroes.summoner.id));
+  }
+  await open(heroes.other);
+  await open(heroes.invalid);
+  assert.match(await panel.innerText(), /Recorded HP is unchanged/);
+  assert.equal(await panel.locator("input").count(), 0);
+  await open(heroes.mixed);
+  assert.equal(await panel.locator("section").count(), 3);
+  assert.equal(await counter("Major Summons HP").inputValue(), "30");
+  await counter("Primal Beast HP").fill("9");
+  await btn("Undying Companion · Ready").tap();
+  await btn("Hero").tap();
+  await btn("Undying Companion · Expended").waitFor();
+  await open(heroes.binder);
+  assert.equal(await panel.locator("section").count(), 1);
+  await counter("Empowered Familiar HP").fill("13");
+  await btn("Defensive Sacrifice · Ready").tap();
+  await shot("binder");
+  await btn("Combat").tap();
+  await btn("Defensive Sacrifice · Expended").tap();
+  await btn("Companions").tap();
+  await btn("Defensive Sacrifice · Ready").waitFor();
+  await open(heroes.summoner);
+  assert.equal(await first.inputValue(), "0");
+  assert.equal(await second.inputValue(), "18");
+  // Simulate the extension boundary, never a live campaign.
+  const mobile = width < 900;
+  const roller = page.locator(".roller");
+  const requests = () => page.evaluate(() => window.requests);
+  const last = async () => (await requests()).at(-1);
+  const show = async () => {
+    if (mobile) await btn("Open dice roller").tap();
+  };
+  const close = async () => {
+    if (mobile) await btn("Close dice roller").tap();
+  };
+  async function detect() {
+    await page.evaluate(() => {
+      window.requests = [];
+      document.addEventListener("Beyond20_SendMessage", (e) =>
+        window.requests.push(...e.detail),
+      );
+      document.dispatchEvent(new CustomEvent("Beyond20_Loaded"));
+      Math.random = () => 0.5;
+    });
+  }
+  async function quick(name, expected) {
+    await btn("Roll attack for " + name).press("Enter");
+    await roller.waitFor();
+    assert.equal(await roller.locator("output").textContent(), expected);
+    assert.equal(await roller.locator(".rollOrigin").textContent(), name);
+    await fit();
+    await close();
+  }
+  await detect();
+  await show();
+  await roller.getByText("Companion modifiers").waitFor();
+  await btn("Increase Misfortune").tap();
+  await roller.getByRole("button", { name: "Roll d20", exact: true }).tap();
+  assert.equal(
+    await roller.locator("output").textContent(),
+    "8d20 (11) − d4 (3)",
+  );
+  await close();
+  const minor = "Minor Summons - ",
+    major = "Major Summons - ";
+  const hit = "15d20 (11) + 7 − d4 (3)";
+  await quick(minor + "Melee Strike", hit);
+  assert.deepEqual(await requests(), []);
+  await btn("Combat").tap();
+  await show();
+  await roller.getByText("Hero modifiers").waitFor();
+  assert.equal(await counter("Misfortune").inputValue(), "0");
+  await counter("Fortune").fill("2");
+  await roller.getByLabel("Share Rolls with Roll20").check();
+  await close();
+  await quick("Hero Test", "22d20 (11) + 7 + d6 (4)");
+  await quick(major + "Elemental Burst", hit);
+  assert.match((await last()).message, /Defense=Guard.*Attack=3 fire damage/);
+  assert.doesNotMatch((await last()).message, /Critical/);
+  await quick("Minor Summons or Major Summons - Explosive Sacrifice", hit);
+  assert.match(
+    (await last()).message,
+    /Defense=Spirit.*Minor Summons · 3 arcane damage\nMajor Summons · 6 arcane damage/,
+  );
+  await btn("Companions").tap();
+  await show();
+  assert.equal(await counter("Misfortune").inputValue(), "1");
+  assert.equal(await counter("Fortune").inputValue(), "0");
+  await close();
+  await quick(minor + "Far Strike", hit);
+  assert.equal((await last()).character.name, heroes.summoner.name);
+  assert.match(
+    (await last()).message,
+    /3 fire damage per attacking minion.*Same zone and target.*Multiply base damage/,
+  );
+  const snapshot = await requests();
+  await btn("Share Ability for " + minor + "Far Strike").tap();
+  assert.equal((await requests()).length, snapshot.length + 1);
+  assert.match(
+    (await last()).message,
+    /Frequency=At-will.*Keywords=Magical, Ranged.*Target=1 creature within 3 zones.*Defense=Guard.*Group attack/,
+  );
+  assert.doesNotMatch((await last()).message, /Total=|Dice=|glancing/i);
+  await quick(major + "Explosive Sacrifice", hit);
+  assert.match(
+    (await last()).message,
+    /Defense=Spirit.*Attack=6 arcane damage.*immediately dies/,
+  );
+  await quick(minor + "Explosive Sacrifice", hit);
+  assert.match((await last()).message, /Attack=3 arcane damage/);
+  await quick(major + "Far Strike", hit);
+  assert.match(
+    (await last()).message,
+    /Attack=7 fire damage.*Critical=3 ongoing fire damage/,
+  );
+  await show();
+  await counter("Misfortune").fill("3");
+  await close();
+  await btn("Hero").tap();
+  await show();
+  assert.equal(await counter("Fortune").inputValue(), "2");
+  await page.evaluate(() => {
+    Math.random = () => 0.9;
+  });
+  await roller.locator(".reroll").tap();
+  assert.equal(
+    await roller.locator("output").textContent(),
+    "23d20 (11, 19) → 19 + 7 − d4 (3)",
+  );
+  assert.match(
+    (await last()).message,
+    /Major Summons - Far Strike • Hero Point.*Critical=3 ongoing fire damage/,
+  );
+  await page.evaluate(() => {
+    Math.random = () => 0.5;
+  });
+  await close();
+  await quick(major + "Elemental Burst", "13d20 (11) + 7 − d8 (5)");
+  await btn("Companions").tap();
+  const burst = panel
+    .locator(".sheetPower")
+    .filter({ hasText: "Elemental Burst" });
+  await burst.locator(".spell-accordion__button").tap();
+  await burst.getByRole("button", { name: "Share Ability", exact: true }).tap();
+  assert.match(
+    (await last()).message,
+    /Elemental Burst.*Target=1d4\+1 enemies.*Attack=3 fire damage/,
+  );
+  await burst.getByRole("button", { name: "Roll d20", exact: true }).tap();
+  assert.equal(
+    await roller.locator("output").textContent(),
+    "13d20 (11) + 7 − d8 (5)",
+  );
+  await close();
+  await fit();
+  if (width === 1280) {
+    await page.setViewportSize({ width: 390, height: 960 });
+    await btn("Open dice roller").tap();
+    await roller.getByText("Companion modifiers").waitFor();
+    assert.equal(await counter("Misfortune").inputValue(), "3");
+    await page.setViewportSize({ width, height: 960 });
+    await btn("Open dice roller").waitFor({ state: "detached" });
+    await roller.waitFor();
+    assert.equal(
+      await roller.locator("output").textContent(),
+      "13d20 (11) + 7 − d8 (5)",
+    );
+    assert.equal(await counter("Misfortune").inputValue(), "3");
+  }
+  await shot("attacks");
+  await show();
+  await roller.locator("summary").tap();
+  await roller.getByLabel("Use Plain Text").check();
+  await close();
+  await quick(major + "Melee Strike", "13d20 (11) + 7 − d8 (5)");
+  assert.match(
+    (await last()).message,
+    /^Legends Rise .*Major Summons - Melee Strike.*Critical: 3 ongoing fire damage/,
+  );
+  assert.doesNotMatch((await last()).message, /[\r\n{}]/);
+  await open(heroes.mixed);
+  await detect();
+  await show();
+  await counter("Fortune").fill("1");
+  await close();
+  await quick("Primal Beast - Melee Strike", "20d20 (11) + 6 + d4 (3)");
+  assert.match(
+    (await last()).message,
+    /Attack: 6 physical damage.*marked prey · \+3 damage.*knocked prone/,
+  );
+  await quick(major + "Celestial Challenge", "20d20 (11) + 6 + d4 (3)");
+  assert.match(
+    (await last()).message,
+    /Defense: Guard.*6 holy damage.*taunted/,
+  );
+  await open(heroes.binder);
+  await detect();
+  await quick("Empowered Familiar - Melee Strike", "17d20 (11) + 6");
+  assert.match(
+    (await last()).message,
+    /Attack: 6 physical damage.*Against a Hex target · \+3 damage/,
+  );
+  await show();
+  await roller.getByLabel("Share Rolls with Roll20").uncheck();
+  await close();
+  await quick("Empowered Familiar - Melee Strike", "17d20 (11) + 6");
+  assert.equal((await requests()).length, 1);
+  assert.equal(await panel.locator(".shareAbility").count(), 0);
+  assert.deepEqual(errors, []);
+  await page.close();
+  console.log(width, "companion sheet passed");
+}
