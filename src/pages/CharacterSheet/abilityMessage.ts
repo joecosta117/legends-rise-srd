@@ -15,11 +15,19 @@ import { GrantContext } from "../../components/ClassHeader/grantContext";
 import { ElementBenefit } from "../../components/ClassHeader/ElementBenefit";
 
 export type SharedAbility = SheetAbility & {
+  attacker?: string;
+  meleeOption?: string;
   customText?: boolean;
   selection?: string;
   element?: string;
   spell?: { tradition: string; tier: number };
 };
+
+export function abilityTitle(ability: SharedAbility) {
+  return ability.attacker
+    ? ability.attacker + " - " + ability.name
+    : ability.name;
+}
 
 type Inline = {
   children?: ReactNode;
@@ -147,6 +155,7 @@ export function abilityFields(power: SharedAbility, full: boolean) {
   }
   add("Defense", body.defense);
   add("Attack", body.damage);
+  add("Optional size", power.meleeOption);
   add("Effect", body.effect);
   for (const [label, value] of outcomeFields(body, power.customText))
     add(label, value);

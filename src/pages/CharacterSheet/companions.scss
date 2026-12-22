@@ -1,0 +1,144 @@
+.sheet {
+  nav[data-companions="true"] {
+    flex-wrap: wrap;
+    @media (max-width: 420px) {
+      gap: 3px;
+      button {
+        font-size: clamp(12px, 3.7vw, 15px);
+        padding-inline: 2px;
+        flex: 1 0 auto;
+      }
+    }
+  }
+  .companions {
+    container-type: inline-size;
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    section + section {
+      margin-top: 16px;
+    }
+    .sectionTitle {
+      flex-wrap: wrap;
+      gap: 2px 10px;
+    }
+    .sectionTitle small {
+      color: #d8cbb2;
+      font-size: 14px;
+    }
+    .companionStats,
+    .companionVitals {
+      padding: 8px 12px;
+      background: #292929;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      margin-bottom: 6px;
+    }
+    .companionStats {
+      display: grid;
+      gap: 3px;
+      color: #ccc;
+      b {
+        color: #dbc58d;
+      }
+      .profileLine {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px 18px;
+      }
+      .strikeLine {
+        border-top: 1px solid #484848;
+        margin-top: 3px;
+        padding-top: 5px;
+      }
+    }
+    .companionVitals {
+      > b {
+        color: #d8cbb2;
+        font-size: 14px;
+      }
+      .companionHealth + b {
+        display: block;
+        border-top: 1px solid #484848;
+        padding-top: 6px;
+        margin-top: 8px;
+      }
+      > label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 40px;
+        cursor: pointer;
+      }
+      input[type="checkbox"] {
+        margin: 0;
+        width: 18px;
+        height: 18px;
+        accent-color: #dbc58d;
+      }
+    }
+    .companionHealth {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      align-items: start;
+      > button {
+        min-height: 42px;
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      @container (max-width: 590px) {
+        grid-template-columns: 1fr auto;
+        gap: 0 8px;
+        .counter {
+          grid-column: 1/-1;
+        }
+        > button {
+          grid-column: 2;
+          grid-row: 1;
+        }
+        .counter[data-resource="HP"] {
+          grid-column: 1;
+        }
+      }
+      @container (max-width: 390px) {
+        grid-template-columns: 1fr 1fr;
+        .counter[data-resource="HP"] {
+          grid-column: 1/-1;
+        }
+        .counter[data-resource="Temp HP"] {
+          grid-column: 1;
+          flex-direction: column;
+          align-items: start;
+          margin-top: 6px;
+        }
+        .stepper {
+          margin: 0;
+        }
+        > button {
+          grid-row: 2;
+          align-self: end;
+          justify-self: end;
+        }
+      }
+    }
+  }
+}
+.sheet .companionStrike {
+  display: flex;
+  align-items: center;
+  > span {
+    flex: 1;
+    min-width: 0;
+  }
+  button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex: none;
+  }
+  .quickRoll svg {
+    width: 27px;
+    height: 29px;
+  }
+}

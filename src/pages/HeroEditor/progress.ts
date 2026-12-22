@@ -124,6 +124,7 @@ export function sectionProgress(
     for (const p of [
       ...summary.details.pathfinders,
       ...summary.details.damageChoices,
+      ...summary.details.summonChoices,
     ])
       if (!p.value && required(p.key)) classChoices.push(p.name);
   }

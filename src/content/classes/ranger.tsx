@@ -1,9 +1,24 @@
+import { companionBlocks, beastTypes } from "../companions";
 import { expandedTraining } from "./shared";
 import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import type { PublishedClass } from "./types";
+
+export const beastTraits = [
+  {
+    only: "water",
+    name: "Aquatic (Water only)",
+    description: "The primal beast can breathe only underwater.",
+  },
+  {
+    only: "land",
+    name: "Pounce (Land only)",
+    description:
+      "When the primal beast gets a success on a melee strike, the target is knocked prone.",
+  },
+];
 
 export const ranger = {
   id: "class.ranger",
@@ -343,32 +358,9 @@ export const ranger = {
         {
           id: "subclass.ranger.beastheart.primal-beast",
           level: 1,
-          creature: (
-            <Monster
-              name="Primal Beast"
-              type="Medium Animal"
-              hp="8 per your tier"
-              evn="10 + PB"
-              // mgt="12 + PB"
-              res="8 + PB"
-              pb="PB"
-              basicMelee="PB physical"
-              speeds="fly 1 (Air only), swim 1 (Water only)"
-              traits={[
-                {
-                  name: "Aquatic (Water only)",
-                  description: "The primal beast can breathe only underwater.",
-                },
-                {
-                  name: "Pounce (Land only)",
-                  description:
-                    "When the primal beast gets a success on a melee strike, the target is knocked prone.",
-                },
-              ]}
-              summons
-            />
-          ),
-          companionTypes: ["air", "water", "land"],
+          companionTraits: beastTraits,
+          creature: <Monster {...companionBlocks.beast} traits={beastTraits} />,
+          companionTypes: beastTypes,
           name: "Primal Beast",
           body: (
             <>

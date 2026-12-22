@@ -337,15 +337,25 @@ export default function ClassEditor({
               ))}
             </div>
           )}
-          {d.damageChoices.map(({ key, name, value, options }) => (
+          {[
+            ...d.damageChoices.map((p) => ({
+              ...p,
+              label: "Deity Damage Type",
+              type: "deity-damage",
+            })),
+            ...d.summonChoices.map((p, index) => ({
+              ...p,
+              type: "summon-choice-" + index,
+            })),
+          ].map(({ key, name, label, type, value, options }) => (
             <div key={key} className="class-pick single-choice">
               <Dropdown
-                type="deity-damage"
-                label={name + " · Deity Damage Type"}
+                type={type}
+                label={name + " · " + label}
                 startLabel="Choose One"
-                selected={value ?? "Choose One"}
+                selected={value ? displayName(value) : "Choose One"}
                 items={options.map((label) => ({
-                  label,
+                  label: displayName(label),
                   onClick: () => updatePick(key, [label]),
                 }))}
               />

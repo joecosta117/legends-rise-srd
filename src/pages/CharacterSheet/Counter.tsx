@@ -3,12 +3,21 @@ import { Minus, Plus } from "lucide-react";
 
 type Props = {
   label: string;
+  context?: string;
   value: number;
   max?: number;
   health?: boolean;
   onChange: (value: number) => void;
 };
-export function Counter({ label, value, max, health, onChange }: Props) {
+export function Counter({
+  label,
+  context,
+  value,
+  max,
+  health,
+  onChange,
+}: Props) {
+  const name = context ? context + " " + label : label;
   const [blank, setBlank] = useState(false);
   const text = blank && value === 0 ? "" : String(value);
   const threshold = Math.floor((max ?? 0) / 2);
@@ -33,7 +42,7 @@ export function Counter({ label, value, max, health, onChange }: Props) {
         <button
           type="button"
           className="button button--tertiary"
-          aria-label={"Decrease " + label}
+          aria-label={"Decrease " + name}
           disabled={value <= 0}
           onClick={() => update(String(value - 1))}
         >
@@ -50,7 +59,7 @@ export function Counter({ label, value, max, health, onChange }: Props) {
             inputMode="numeric"
             min={0}
             max={max}
-            aria-label={label}
+            aria-label={name}
             aria-description={
               max === undefined ? undefined : "Current value, maximum " + max
             }
@@ -64,14 +73,20 @@ export function Counter({ label, value, max, health, onChange }: Props) {
         <button
           type="button"
           className="button button--tertiary"
-          aria-label={"Increase " + label}
+          aria-label={"Increase " + name}
           disabled={value === max}
           onClick={() => update(String(value + 1))}
         >
           <Plus size={17} />
         </button>
       </div>
-      {health && <progress aria-label="Health" max={max} value={value} />}
+      {health && (
+        <progress
+          aria-label={context ? context + " Health" : "Health"}
+          max={max}
+          value={value}
+        />
+      )}
     </div>
   );
 }

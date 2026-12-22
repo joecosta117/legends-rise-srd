@@ -140,6 +140,9 @@ export default function Review({
             ),
         ),
       ...classSelections,
+      ...(details?.summonChoices ?? []).map((p) =>
+        compact([p.name, p.value ? displayName(p.value) : "Choice needed"]),
+      ),
       ...(details?.damageChoices ?? []).map((p) => compact([p.name, p.value])),
       ...(details?.upgrades.acquired ?? [])
         .filter((a) => a.entry.upgradeSlot)

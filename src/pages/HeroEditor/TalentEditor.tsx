@@ -18,6 +18,7 @@ import {
   classDetails,
   currentClass,
   featureName,
+  summonOptions,
 } from "../../character/classes";
 import { resolveHero } from "../../character/resolve";
 import type { HeroDraft } from "../../character/drafts";
@@ -52,7 +53,9 @@ function TalentChoice({
   values,
   value,
   choose,
+  talent,
 }: {
+  talent?: ClassTalent;
   values: string[];
   value?: string;
   choose: (value: string) => void;
@@ -60,7 +63,13 @@ function TalentChoice({
   return (
     <Dropdown
       type="talent-choice"
-      label="Talent Option"
+      label={
+        talent?.chooseAuraDamageType
+          ? "Damage Type"
+          : talent?.adaptations
+            ? "Adaptation"
+            : "Talent Option"
+      }
       startLabel="Choose Option"
       selected={value ? displayName(value) : "Choose Option"}
       items={values.map((v) => ({
@@ -155,7 +164,12 @@ function Exceptions({
               }))}
             />
             {choices && (
-              <TalentChoice values={choices} value={value} choose={setValue} />
+              <TalentChoice
+                talent={selected?.t}
+                values={choices}
+                value={value}
+                choose={setValue}
+              />
             )}
             <button
               className="button button--secondary"
@@ -330,12 +344,25 @@ export default function TalentEditor({
         copies: d.themeAcquired.filter((a) => a.talent === t),
         offer: themeOffer(t, slots, learned, draft.sources),
       }))
-    : owner.talents.map((t) => ({
-        t,
-        name: talentName(t),
-        copies: d.acquired.filter((a) => a.talent === t),
-        offer: talentOffer(t, choice.subclassId, slots, learned),
-      }));
+    : owner.talents.map((t) => {
+        const copies = d.acquired.filter((a) => a.talent === t);
+        const available = summonOptions(t)?.filter(
+          (v) => !copies.some((c) => choice.picks[c.key]?.[0] === v),
+        );
+        const full =
+          t.adaptations && copies.length >= Object.keys(t.adaptations).length;
+        return {
+          t,
+          name: talentName(t),
+          copies,
+          offer: full
+            ? { reason: "All options acquired", choices: [] }
+            : {
+                ...talentOffer(t, choice.subclassId, slots, learned),
+                choices: available,
+              },
+        };
+      });
   const selectedTheme =
     groups.length > 1 && groups.find((g) => g.theme.id === filter)?.theme;
   const results = options.filter(
@@ -620,6 +647,7 @@ export default function TalentEditor({
                       {!ownedOnly && offer.slot && offer.choices && (
                         <div>
                           <TalentChoice
+                            talent={t}
                             values={offer.choices}
                             value={value}
                             choose={(v) =>
@@ -648,27 +676,45 @@ export default function TalentEditor({
                           )}
                         </div>
                       )}
-                      {copies.map(({ entry }) => (
-                        <div key={entry.id}>
-                          <Check size={16} aria-label="Acquired" />
-                          <span>
-                            {grant
-                              ? "Granted by " + featureName(grant)
-                              : (draft.sources.find(
-                                  (s) => s.id === entry.sourceId,
-                                )?.name ?? "Saved selection")}
-                          </span>
-                          {entry.talentSlot && (
-                            <button
-                              className="button button--tertiary"
-                              aria-label={"Remove " + name}
-                              onClick={() => edit({ remove: entry.id })}
-                            >
-                              Remove
-                            </button>
-                          )}
-                        </div>
-                      ))}
+                      {copies.map(({ entry }) => {
+                        const pick = d.summonChoices.find(
+                          (p) => p.id === entry.id,
+                        );
+                        return (
+                          <div key={entry.id}>
+                            <Check size={16} aria-label="Acquired" />
+                            <span>
+                              {grant
+                                ? "Granted by " + featureName(grant)
+                                : (draft.sources.find(
+                                    (s) => s.id === entry.sourceId,
+                                  )?.name ?? "Saved selection")}
+                            </span>
+                            {pick && (
+                              <span>
+                                {pick.value
+                                  ? displayName(pick.value)
+                                  : "Choose in Class"}
+                              </span>
+                            )}
+                            {entry.talentSlot && (
+                              <button
+                                className="button button--tertiary"
+                                aria-label={
+                                  "Remove " +
+                                  name +
+                                  (pick?.value
+                                    ? " · " + displayName(pick.value)
+                                    : "")
+                                }
+                                onClick={() => edit({ remove: entry.id })}
+                              >
+                                Remove
+                              </button>
+                            )}
+                          </div>
+                        );
+                      })}
                     </>
                   }
                 />

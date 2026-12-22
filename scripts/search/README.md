@@ -159,6 +159,10 @@ route slug. Furyspawn uses the legacy Vessel folder and CSS class.
   inside the rules with a real fallback href and the correct destination
   tab. The default is reference. Summon's Adaptation uses talents.
 - Put an embedded Monster element in `creature` on the owning feature.
+  The four class companions spread `companionBlocks.<profile>` from
+  `src/content/companions.ts`. Keep their rich traits in a named array
+  in the owning class module. The reader uses the shared block formatter
+  and reads the array's names and descriptions in published order.
   Preserve all stat props, JSX arrays and summons flags. The block contributes
   to the published search excerpt. The Cleric deity table uses `supplement`
   because the original heading ended the indexed prose. The Druid table

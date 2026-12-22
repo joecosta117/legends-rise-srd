@@ -14,7 +14,10 @@ import { strike } from "../../content/combat/strike";
 import type { AbilityContent } from "../../content/abilities";
 import { breakdown } from "./dice";
 import { Die } from "./Dashboard";
-import { useRoller } from "./roller";
+import { useRoller, rollSource } from "./roller";
+import { abilityTitle, type SharedAbility } from "./abilityMessage";
+import { companionAction } from "./companionAttacks";
+import { Send } from "lucide-react";
 import { isValidElement, use, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
@@ -62,16 +65,50 @@ function strikeContent(
   };
 }
 
-function AttackControls({ power, quick }: { power: Power; quick?: boolean }) {
+export function ShareAbility({
+  power,
+  compact,
+}: {
+  power: SharedAbility;
+  compact?: boolean;
+}) {
+  const { sharing } = useRoller();
+  if (!sharing.enabled) return null;
+  const label = "Share Ability for " + abilityTitle(power);
+  return (
+    <button
+      type="button"
+      className={
+        compact
+          ? "button button--tertiary shareAbility"
+          : "button button--secondary shareAbility"
+      }
+      aria-label={compact ? label : undefined}
+      title={compact ? label : undefined}
+      onClick={() => sharing.shareAbility(power)}
+    >
+      {compact ? <Send size={17} aria-hidden /> : "Share Ability"}
+    </button>
+  );
+}
+
+export function AttackControls({
+  power,
+  quick,
+}: {
+  power: SharedAbility & { id: string };
+  quick?: boolean;
+}) {
   const { latest, roll, keepHigher } = useRoller();
-  const result = latest?.source === power.id ? latest.result : undefined;
+  const result =
+    latest?.source === rollSource(power) ? latest.result : undefined;
   const attack = () => roll(power);
   if (quick)
     return (
       <button
         type="button"
         className="button die quickRoll"
-        aria-label={"Roll attack for " + power.name}
+        aria-label={"Roll attack for " + abilityTitle(power)}
         onClick={attack}
       >
         <Die />
@@ -102,6 +139,7 @@ function AttackControls({ power, quick }: { power: Power; quick?: boolean }) {
 }
 
 type Power = SheetAbility & {
+  attacker?: string;
   element?: string;
   limit?: ReturnType<typeof powerLimit>;
   rollable?: boolean;
@@ -126,6 +164,7 @@ const groups = [
 export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources"> &
   StrikeConfig;
 function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
+  const { profiles } = useRoller();
   const customs = alignedCustomRelics(hero.equipment);
   const configured = loadAttacks(hero);
   const active = use(activeRelics(hero.equipment));
@@ -208,7 +247,13 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
     const original = definitions[index];
     const conditional = combat ? original.wielder : undefined;
     const upgrade = details?.upgrades.acquired.find((a) => a.entry.id === id);
-    const definition = conditional ?? original;
+    const entry = hero.abilities[index];
+    const definition = companionAction(
+      conditional ?? original,
+      id,
+      "contentId" in entry ? entry.contentId : undefined,
+      profiles,
+    );
     const damage = details?.damageChoices.find((p) => p.id === id);
     const pick = picks.find((p) => id === "grant:" + p.feature.id);
     const enhancement = enhancements.find((f) => id === "grant:" + f.id);
@@ -217,7 +262,6 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
       details?.features.find((f) => f.id === enhancement.grantedBy);
     const source = hero.sources.find((group) => group.id === sourceId);
     const relic = active.find((a) => a.item.id === sourceId)?.relic;
-    const entry = hero.abilities[index];
     const spellLabels =
       "contentId" in entry && !relic
         ? spellSources.get(entry.contentId)
@@ -387,7 +431,7 @@ export function FeaturePower({
     />
   );
 }
-function ExpandablePower({
+export function ExpandablePower({
   power,
   encounter,
   bySource = false,
@@ -396,7 +440,6 @@ function ExpandablePower({
   encounter: EncounterState;
   bySource?: boolean;
 }) {
-  const { sharing } = useRoller();
   const used = encounter.expended.includes(power.id);
   const spellSource =
     power.spell && (bySource || power.spell.relic) ? power.source : undefined;
@@ -440,15 +483,7 @@ function ExpandablePower({
           <>
             {power.content}
             {power.rollable && <AttackControls power={power} />}
-            {sharing.enabled && (
-              <button
-                type="button"
-                className="button button--secondary shareAbility"
-                onClick={() => sharing.shareAbility(power)}
-              >
-                Share Ability
-              </button>
-            )}
+            <ShareAbility power={power} />
             {provenance && (
               <div className="power-source">Source · {provenance}</div>
             )}

@@ -1,3 +1,5 @@
+import { greaterFamiliar } from "./shared";
+import { companionBlocks, familiarTypes } from "../companions";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
@@ -5,6 +7,21 @@ import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
 import ToolTip from "../../components/ToolTip";
 import type { PublishedClass } from "./types";
+
+export const empoweredTraits = [
+  {
+    name: "Hex Challenger",
+    description: (
+      <span>
+        The target of your hex is{" "}
+        <Link className="internal-link" to="/conditions#taunted">
+          taunted
+        </Link>{" "}
+        by your familiar
+      </span>
+    ),
+  },
+];
 
 export const occultist = {
   id: "class.occultist",
@@ -262,7 +279,7 @@ export const occultist = {
           id: "subclass.occultist.binder.binders-familiar",
           level: 1,
           themeGrant: "theme.arcane.familiar",
-          companionTypes: ["aberration", "fiend", "undead"],
+          companionTypes: familiarTypes,
           name: "Binder’s Familiar",
           body: (
             <>
@@ -278,34 +295,9 @@ export const occultist = {
           id: "subclass.occultist.binder.empower-familiar",
           level: 1,
           grantedBy: "subclass.occultist.binder.binders-familiar",
+          companionTraits: empoweredTraits,
           creature: (
-            <Monster
-              name="Empowered Familiar"
-              type="Medium Aberration, Fiend, or Undead (same as your familiar)"
-              hp="8 per your tier"
-              evn="10 + your proficiency bonus (PB)"
-              // mgt="12 + PB"
-              res="8 + PB"
-              pb="PB"
-              resistances="unholy (fiend only), necrotic (undead only), psychic (aberration only)"
-              weaknesses="holy (fiend and undead only)"
-              traits={[
-                {
-                  name: "Hex Challenger",
-                  description: (
-                    <span>
-                      The target of your hex is{" "}
-                      <Link className="internal-link" to="/conditions#taunted">
-                        taunted
-                      </Link>{" "}
-                      by your familiar
-                    </span>
-                  ),
-                },
-              ]}
-              summons
-              basicMelee="PB physical"
-            />
+            <Monster {...companionBlocks.empowered} traits={empoweredTraits} />
           ),
           card: {
             name: "Empower Familiar",
@@ -581,6 +573,7 @@ export const occultist = {
       prerequisite: "Requirement: binder subclass",
       requiresSubclass: "subclass.occultist.binder",
       name: "Greater Familiar",
+      greaterFamiliar: greaterFamiliar,
       body: (
         <>
           <p>
@@ -596,16 +589,16 @@ export const occultist = {
                 </Link>{" "}
                 against your hex target, the target becomes{" "}
                 <Link className="internal-link" to="/conditions#dazed">
-                  dazed
+                  {greaterFamiliar.aberration.condition}
                 </Link>{" "}
                 (next turn ends).
               </span>
             </li>
             <li>
               <span>
-                <i>Fiend:</i> Your familiar gains a fly speed of 1 and deals
-                additional damage equal to your tier when it strikes the target
-                of your hex.
+                <i>Fiend:</i> Your familiar gains a fly speed of{" "}
+                {greaterFamiliar.fiend.fly} and deals additional damage equal to
+                your tier when it strikes the target of your hex.
               </span>
             </li>
             <li>
@@ -615,9 +608,9 @@ export const occultist = {
                 <Link className="internal-link" to="/rules/combat#overcome">
                   overcome roll
                 </Link>
-                . On a success, your familiar is instead reduced to 1 hit point.
-                Any damage from a critical success or holy damage ignores this
-                feature.
+                . On a success, your familiar is instead reduced to{" "}
+                {greaterFamiliar.undead.surviveAt} hit point. Any damage from a
+                critical success or holy damage ignores this feature.
               </span>
             </li>
           </ul>

@@ -161,6 +161,7 @@ async function resolve(draft: HeroDraft) {
     automatic,
     ...defenseScores(draft, automatic),
     active,
+    classDetails: details,
     choiceBenefits: details?.choiceBenefits ?? [],
     hpPerProficiency: details?.hpPerProficiency ?? 0,
   };

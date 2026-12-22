@@ -469,10 +469,11 @@ function CombatRules() {
             damage
           </b>
           , representing a glancing strike or partial effect of their attack.
-          This ensures every turn feels impactful and cinematic, letting players
-          feel heroic and keep the action flowing. From a meta perspective,
-          missing isn't fun for players, especially after waiting for their
-          turn.
+          Creatures controlled or summoned by heroes also benefit from glancing
+          damage. This ensures every turn feels impactful and cinematic, letting
+          players feel heroic and keep the action flowing. From a meta
+          perspective, missing isn't fun for players, especially after waiting
+          for their turn.
         </p>
         <p>
           Monsters, on the other hand, only deal damage on successful attacks.

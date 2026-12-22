@@ -1,3 +1,4 @@
+import type { CompanionProfiles } from "../../character/companions";
 import IdentityActions from "./IdentityActions";
 import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
@@ -200,7 +201,11 @@ function toggleEntry<T>(entries: T[], value: T) {
     : [...entries, value];
 }
 const Inventory = lazy(() => import("../../components/Inventory"));
+const Companions = lazy(() => import("./Companions"));
 function CharacterTabs({
+  selected,
+  set,
+  companions,
   project,
   draft,
   save,
@@ -211,6 +216,9 @@ function CharacterTabs({
   state,
   setState,
 }: Omit<SheetProps, "hero"> & {
+  selected?: string;
+  set: (name: string) => void;
+  companions: CompanionProfiles;
   project: ProjectStats;
   hero?: CharacterConfig;
   draft: HeroDraft;
@@ -229,11 +237,19 @@ function CharacterTabs({
     reset: () => setState((prev) => ({ ...prev, expended: [] })),
   };
   const powers = hero ?? partial;
-  const tabs = [...(powers ? ["Combat"] : []), "Hero", "Gear", "Notes"];
-  const [active, set] = useState(tabs[0]);
+  const eligible = hero && Object.keys(companions).length > 0;
+  const tabs = [
+    ...(powers ? ["Combat"] : []),
+    ...(eligible ? ["Companions"] : []),
+    "Hero",
+    "Gear",
+    "Notes",
+  ];
+  const active = selected && tabs.includes(selected) ? selected : tabs[0];
+  const [visited, visit] = useState(false);
   return (
     <div>
-      <nav aria-label="Character sections">
+      <nav aria-label="Character sections" data-companions={eligible}>
         {tabs.map((name) => (
           <button
             key={name}
@@ -241,7 +257,10 @@ function CharacterTabs({
               "button button--" + (name === active ? "primary" : "secondary")
             }
             aria-pressed={name === active}
-            onClick={() => set(name)}
+            onClick={() => {
+              if (name === "Companions") visit(true);
+              set(name);
+            }}
           >
             {name}
           </button>
@@ -256,6 +275,19 @@ function CharacterTabs({
           />
         )}
       </div>
+      {eligible && visited && (
+        <div hidden={active !== "Companions"}>
+          <Suspense fallback={<p role="status">Loading companions…</p>}>
+            <Companions
+              profiles={companions}
+              hero={hero}
+              state={state}
+              setState={setState}
+              encounter={encounter}
+            />
+          </Suspense>
+        </div>
+      )}
       {!hero && active === "Hero" && (
         <div className="overview">
           <Experiences names={experiences} />
@@ -483,8 +515,17 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
 }
 
 async function prepare(draft: HeroDraft) {
-  const { hero, missing, gear, active, d, progression, base, project } =
-    await resolveHero(draft);
+  const {
+    hero,
+    companions,
+    missing,
+    gear,
+    active,
+    d,
+    progression,
+    base,
+    project,
+  } = await resolveHero(draft);
   const partial: PowerConfig | undefined =
     !base &&
     (selections(draft.sources).length ||
@@ -522,6 +563,7 @@ async function prepare(draft: HeroDraft) {
       : undefined;
   return {
     bonus: progression.proficiencyBonus,
+    companions,
     hero,
     project,
     partial,
@@ -542,7 +584,9 @@ function SheetBody({
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
 }) {
-  const { bonus, hero, partial, missing, summary, project } = use(ready);
+  const { bonus, companions, hero, partial, missing, summary, project } =
+    use(ready);
+  const [selected, set] = useState<string>();
   const playable = missing.length ? undefined : hero;
   const state = draft.state;
   return (
@@ -576,7 +620,12 @@ function SheetBody({
         </p>
       )}
 
-      <SheetRoller bonus={bonus} heroName={hero?.name || draft.name}>
+      <SheetRoller
+        profiles={playable ? companions : {}}
+        companionTab={selected === "Companions"}
+        bonus={bonus}
+        heroName={hero?.name || draft.name}
+      >
         <div className={playable ? "sheetLayout" : undefined}>
           {playable && (
             <Dashboard
@@ -590,6 +639,9 @@ function SheetBody({
             <RollerPanel />
           )}
           <CharacterTabs
+            selected={selected}
+            set={set}
+            companions={companions}
             project={project}
             experiences={playable?.experiences ?? acquiredExperiences(draft)}
             partial={missing.length ? undefined : partial}

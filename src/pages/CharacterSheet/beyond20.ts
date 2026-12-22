@@ -3,7 +3,11 @@ import {
   beyond20Detected,
   subscribeBeyond20,
 } from "../../utils/beyond20Detection";
-import { abilityFields, type SharedAbility } from "./abilityMessage";
+import {
+  abilityTitle,
+  abilityFields,
+  type SharedAbility,
+} from "./abilityMessage";
 import { breakdown, type Roll } from "./dice";
 
 const key = "legends-rise.roll20";
@@ -93,7 +97,7 @@ export function useRollSharing(heroName: string) {
     if (!enabled) return;
     const hero = chatName(heroName, "Unnamed Hero");
     const name = chatName(
-      typeof ability === "string" ? ability : (ability?.name ?? ""),
+      typeof ability === "object" ? abilityTitle(ability) : (ability ?? ""),
       "d20 Roll",
     );
     const title =

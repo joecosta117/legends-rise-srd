@@ -1,26 +1,63 @@
 import { createContext, use, useRef, useState } from "react";
 import { modifiers, rollDice, reroll, type Roll } from "./dice";
-import type { SharedAbility } from "./abilityMessage";
+import type { CompanionProfiles } from "../../character/companions";
+import { abilityTitle, type SharedAbility } from "./abilityMessage";
 import { useRollSharing } from "./beyond20";
 
-export function useSheetRoller(bonus: number, heroName: string) {
-  const sharing = useRollSharing(heroName);
-  const [proficient, setProficient] = useState(false);
+function useCounts() {
   const [fortune, setFortune] = useState(0);
   const [misfortune, setMisfortune] = useState(0);
+  return { fortune, setFortune, misfortune, setMisfortune };
+}
+
+// A learned power can have separate attacks but only one expenditure.
+export function rollSource(power: SharedAbility & { id: string }) {
+  return power.attacker ? power.attacker + ":" + power.id : power.id;
+}
+
+export function useSheetRoller(
+  bonus: number,
+  heroName: string,
+  profiles: CompanionProfiles,
+  companionTab: boolean,
+) {
+  const sharing = useRollSharing(heroName);
+  const [proficient, setProficient] = useState(false);
+  const hero = useCounts();
+  const companion = useCounts();
+  const eligible = Object.keys(profiles).length > 0;
+  const counts = eligible && companionTab ? companion : hero;
   const [latest, setLatest] = useState<{
     source?: string;
     ability?: string;
+    companionAttack?: SharedAbility;
     result: Roll;
   }>();
   const dialog = useRef<HTMLDialogElement>(null);
-  const options = modifiers(proficient ? bonus : 0, fortune, misfortune);
+  const options = modifiers(
+    proficient ? bonus : 0,
+    counts.fortune,
+    counts.misfortune,
+  );
   function roll(power?: SharedAbility & { id: string }) {
+    // The tab controls manual dice. The attacking creature controls power rolls
+    // even when the player activates an enhancement from Combat or Hero.
+    const actor = power?.attacker ? companion : hero;
     const result = rollDice(
-      power ? { ...options, proficiency: bonus } : options,
+      power ? modifiers(bonus, actor.fortune, actor.misfortune) : options,
     );
-    setLatest({ source: power?.id, ability: power?.name, result });
-    sharing.shareRoll(result, power);
+    const ability = power
+      ? abilityTitle(power)
+      : counts === companion
+        ? "Companions - d20 Roll"
+        : undefined;
+    setLatest({
+      source: power && rollSource(power),
+      ability,
+      companionAttack: power?.attacker ? power : undefined,
+      result,
+    });
+    sharing.shareRoll(result, power ?? ability);
     if (power && dialog.current && !dialog.current.open)
       dialog.current.showModal();
   }
@@ -28,17 +65,20 @@ export function useSheetRoller(bonus: number, heroName: string) {
     if (!latest) return;
     const result = reroll(latest.result);
     setLatest({ ...latest, result });
-    sharing.shareRoll(result, latest.ability);
+    sharing.shareRoll(result, latest.companionAttack ?? latest.ability);
   }
   return {
     sharing,
     bonus,
     proficient,
     setProficient,
-    fortune,
-    setFortune,
-    misfortune,
-    setMisfortune,
+    ...counts,
+    profiles,
+    context: eligible
+      ? counts === companion
+        ? "Companion"
+        : "Hero"
+      : undefined,
     latest,
     options,
     roll,

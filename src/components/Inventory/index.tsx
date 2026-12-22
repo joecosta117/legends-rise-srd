@@ -1,3 +1,4 @@
+import { reconcileCompanions } from "../../character/companionState";
 import {
   currentClass,
   classDetails,
@@ -84,7 +85,7 @@ function Starting({
 }
 export default function Inventory({
   draft,
-  save,
+  save: persist,
   editor = false,
 }: {
   draft: HeroDraft;
@@ -124,6 +125,24 @@ export default function Inventory({
     owner &&
     choice &&
     classDetails(owner, choice, draft.level, sheet?.abilities, draft.sources);
+  function save(next: HeroDraft) {
+    if (!state.companions || inventory(next) === gear) return persist(next);
+    const aligned = allItems(inventory(next)).flatMap((item) => {
+      const relic = item.active && relicFor(book, item);
+      return relic ? [{ item, relic }] : [];
+    });
+    persist(
+      reconcileCompanions(
+        draft,
+        next,
+        details,
+        details,
+        activeItems,
+        [],
+        aligned,
+      ),
+    );
+  }
   const limit = alignmentLimit(draft, details, activeItems);
   const aligned = items.filter((i) => i.active).length;
   const reserved = state.aligned.length;
