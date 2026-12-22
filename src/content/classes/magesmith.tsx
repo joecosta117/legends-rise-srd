@@ -1,6 +1,6 @@
+import Modifier from "../../components/Modifier";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
-import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import type { PublishedClass } from "./types";
 
@@ -119,9 +119,7 @@ export const magesmith = {
           <p>
             You gain the artificer theme talent, and the bonus from this talent
             increases to{" "}
-            <b>
-              +2 <img className="icon" src={fortune} alt="fortune icon" />
-            </b>
+            <Modifier type="f" count="2" />
             .
           </p>
         </>
@@ -402,14 +400,7 @@ export const magesmith = {
                   <li>
                     <span>
                       <i>Strength:</i> The target gains{" "}
-                      <b>
-                        +1{" "}
-                        <img
-                          className="icon"
-                          src={fortune}
-                          alt="fortune icon"
-                        />
-                      </b>{" "}
+                      <Modifier type="f" count="1" />{" "}
                       to{" "}
                       <Link
                         className="internal-link"
@@ -685,9 +676,7 @@ export const magesmith = {
           <p>
             When wearing your mech suit, you gain a fly speed equal to your land
             speed and you gain{" "}
-            <b>
-              +1 <img className="icon" src={fortune} alt="fortune icon" />
-            </b>{" "}
+            <Modifier type="f" count="1" />{" "}
             to
             <Link className="internal-link" to="/rules/combat#overcome">
               overcome rolls

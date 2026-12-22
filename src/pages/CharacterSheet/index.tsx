@@ -50,8 +50,8 @@ import {
   HeroFeatures,
   FeaturePower,
   type EncounterState,
-  type PowerConfig,
 } from "./Combat";
+import type { PowerConfig } from "./powers";
 import "./sheet.scss";
 
 export type SheetProps = {

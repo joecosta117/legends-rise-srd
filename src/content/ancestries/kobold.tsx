@@ -1,5 +1,5 @@
+import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
-import fortune from "../../assets/fortune-icon-v2.png";
 import type { Ancestry } from "./types";
 
 export const kobold = {
@@ -21,9 +21,7 @@ export const kobold = {
       body: (
         <p>
           You gain{" "}
-          <b>
-            +1 <img className="icon" src={fortune} alt="fortune icon" />
-          </b>{" "}
+          <Modifier type="f" count="1" />{" "}
           to{" "}
           <Link className="internal-link" to="/rules/combat#attack-roll">
             attack rolls

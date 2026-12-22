@@ -1,3 +1,4 @@
+import { ModifierText } from "../Modifier";
 import { outcomeFields, escalationRule, isEscalation } from "./fields";
 import { useContentTarget } from "../../utils/contentTarget";
 import "./index.scss";
@@ -5,8 +6,6 @@ import "./card.scss";
 import { AbilityHeader } from "./AbilityHeader";
 import { Flame } from "lucide-react";
 import { JSX } from "react";
-import misfortune from "../../assets/misfortune-icon-v2.png";
-import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 
 interface AbilityCardProps {
@@ -62,38 +61,6 @@ function AbilityCard({
   requirement,
 }: AbilityCardProps) {
   const destination = useContentTarget(accordion ? undefined : name);
-  const transformEffect = (effect: string) => {
-    const fortuneRegex = /(\+?\d*)\s*(fortune)/gi;
-    const misfortuneRegex = /(\+?\d*)\s*(misfortune)/gi;
-
-    return effect.split(" ").map((word, index, array) => {
-      if (misfortuneRegex.test(word)) {
-        return (
-          <span key={index}>
-            <img className="icon" src={misfortune} alt="misfortune icon" />{" "}
-          </span>
-        );
-      } else if (fortuneRegex.test(word)) {
-        return (
-          <span key={index}>
-            <img className="icon" src={fortune} alt="fortune icon" />{" "}
-          </span>
-        );
-      } else if (
-        array[index + 1] === "fortune" ||
-        array[index + 1] === "misfortune"
-      ) {
-        return (
-          <span key={index}>
-            <b>{word}</b>{" "}
-          </span>
-        );
-      } else {
-        return <span key={index}>{word} </span>;
-      }
-    });
-  };
-
   const terms =
     keywords
       ?.split(",")
@@ -109,7 +76,7 @@ function AbilityCard({
     .match(/^(at-will|encounter|spell|recharge)\b/)?.[1];
 
   const formatted = (value: string | JSX.Element) =>
-    typeof value === "string" ? transformEffect(value) : value;
+    typeof value === "string" ? <ModifierText text={value} /> : value;
 
   function outcome(
     label: string,

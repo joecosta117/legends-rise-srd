@@ -14,7 +14,7 @@ import type {
 } from "../content/classes/types";
 import type { classDetails } from "./classes";
 import type { Active } from "./inventory";
-import { gmTalent, type CharacterConfig } from "./model";
+import { shakenThreshold, gmTalent, type CharacterConfig } from "./model";
 
 type Details = ReturnType<typeof classDetails>;
 type Progression = CharacterConfig["progression"];
@@ -84,7 +84,7 @@ function primalBeast(hero: CharacterConfig, grant: Grant, talents: Talents) {
     type,
     traits: grant.feature.companionTraits?.filter((t) => t.only === type),
     underwaterOnly: type === "water",
-    shaken: Math.floor(base.maxHP / 2),
+    shaken: shakenThreshold(base.maxHP),
     melee: {
       ...melee("beast", progression),
       pounceOnSuccess: type === "land",
@@ -119,7 +119,7 @@ function empoweredFamiliar(
     creatureType: type,
     traits: grant.feature.companionTraits,
     manaCost: progression.tier,
-    shaken: Math.floor(base.maxHP / 2),
+    shaken: shakenThreshold(base.maxHP),
     melee: {
       ...melee("empowered", progression),
       againstHex:
@@ -296,7 +296,7 @@ function summonProfile(
               }),
         }
       : undefined;
-  const shaken = Math.floor(base.maxHP / 2);
+  const shaken = shakenThreshold(base.maxHP);
   return {
     ...base,
     inherited: inputs.inherited,

@@ -13,6 +13,7 @@ const groups = [
       ["/hero-creation-steps", "Hero Creation Guide"],
       ["/hero-editor", "Hero Editor"],
       ["/character-sheet", "Character Sheet"],
+      ["/printable-character-sheets", "Printable Character Sheets"],
     ],
   },
   {

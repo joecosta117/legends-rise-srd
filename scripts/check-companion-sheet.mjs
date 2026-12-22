@@ -157,6 +157,166 @@ async function check(width) {
       });
     }
   };
+  await page.goto(url + "character-sheet?hero=" + heroes.summoner.id);
+  const printLink = page.getByRole("link", {
+    name: "Print Character Sheet",
+    exact: true,
+  });
+  await printLink.waitFor();
+  const storageSnapshot = () =>
+    page.evaluate(() =>
+      JSON.stringify(
+        Object.entries(localStorage).filter(([key]) =>
+          key.startsWith("legends-rise:hero:"),
+        ),
+      ),
+    );
+  const before = await storageSnapshot();
+  const opened = page.waitForEvent("popup");
+  if (width === 1280) await printLink.press("Enter");
+  else await printLink.tap();
+  const paper = await opened;
+  paper.setDefaultTimeout(10000);
+  paper.on("pageerror", (e) => errors.push(e.message));
+  const checkPaper = async (name, expected) => {
+    await paper
+      .locator(".paper")
+      .filter({ hasText: expected })
+      .first()
+      .waitFor();
+    assert.match(await paper.locator("main").innerText(), expected);
+    assert(
+      await paper.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      name + width,
+    );
+    if (width === 1280 && process.argv[3]) {
+      for (const format of ["Letter", "A4"]) {
+        await paper.pdf({
+          format,
+          path: process.argv[3] + "/" + name + "-" + format + ".pdf",
+          printBackground: true,
+        });
+      }
+    }
+  };
+  async function compareReferences(name, expected) {
+    await paper.locator('.reference[data-columns="2"]').waitFor();
+    await paper.getByRole("button", { name: "One Column" }).press("Enter");
+    await paper.locator('.reference[data-columns="1"]').waitFor();
+    await checkPaper(name + "-single", expected);
+    const text = await paper.locator(".reference").innerText();
+    await paper.getByRole("button", { name: "Two Columns" }).press("Enter");
+    await paper.locator('.reference[data-columns="2"]').waitFor();
+    assert.equal(await paper.locator(".reference").innerText(), text);
+    await checkPaper(name + "-double", expected);
+  }
+  await compareReferences("level9", /Major Summon/i);
+  const profiles = paper.locator(".paper-companion");
+  assert.equal(await profiles.count(), 2);
+  assert.equal(await profiles.first().locator(".companion-track").count(), 0);
+  assert.match(await profiles.first().innerText(), /7 HP each/);
+  assert.equal(await profiles.last().locator(".companion-track").count(), 2);
+  assert.equal(await profiles.last().locator(".use-box").count(), 1);
+  assert.equal(await paper.locator(".print-power .monster:visible").count(), 0);
+  assert.match(
+    await paper.locator(".reference").innerText(),
+    /You beckon a powerful creature/,
+  );
+  await paper.evaluate(() => {
+    window.print = () => document.body.setAttribute("data-printed", "true");
+  });
+  await paper
+    .getByRole("button", { name: "Print / Save as PDF" })
+    .press("Space");
+  assert.equal(
+    await paper.locator("body").getAttribute("data-printed"),
+    "true",
+  );
+  assert.equal(await storageSnapshot(), before);
+  await paper.goto(url + "printable-character-sheets?hero=vesper-vale");
+  await compareReferences("vesper", /Scimitar/);
+  const coreText = await paper.locator(".paper.core").innerText();
+  assert.match(coreText, /Skirmish/);
+  assert.match(coreText, /arcane weapon and implement/);
+  assert.match(coreText, /MAGIC TRADITIONS\s*Air/);
+  assert.doesNotMatch(
+    await paper.locator(".reference").innerText(),
+    /Scimitar|Long Ranged Bow|Equipment & Relics|Hero Details/,
+  );
+  assert.deepEqual(
+    await paper
+      .locator(".paper-attacks tbody")
+      .first()
+      .locator("tr")
+      .first()
+      .locator("td")
+      .allTextContents(),
+    ["1 engaged creature", "physical", "6", "3", "1"],
+  );
+  assert.match(
+    await paper.locator(".paper-attacks").innerText(),
+    /1d20 \+ 2 vs Guard.*speed is halved/,
+  );
+  assert.match(await paper.locator(".combat-strip").innerText(), /SHAKEN\s*6/);
+  await paper
+    .getByRole("link", { name: "Blank Character Sheet", exact: true })
+    .tap();
+  await paper
+    .locator('nav[aria-label="Printable pages"] a[aria-current="page"]')
+    .waitFor();
+  await checkPaper("blank", /Target \/ Range/i);
+  await paper
+    .getByRole("link", { name: "Ability Reference", exact: true })
+    .press("Enter");
+  await checkPaper("abilities", /Ability Reference/);
+  await paper.getByRole("link", { name: "Companion", exact: true }).tap();
+  await checkPaper("companion", /Companion Statistics/);
+  assert.equal(await paper.locator(".combat-strip").count(), 1);
+  await paper
+    .getByRole("link", { name: "Basic Combat Reference", exact: true })
+    .tap();
+  await checkPaper("combat", /Disrupt/);
+  assert.equal(await paper.locator(".print-power").count(), 10);
+  const modifiers = (name) =>
+    paper
+      .locator(".print-power")
+      .filter({ hasText: name })
+      .locator(".paper-modifier")
+      .allTextContents();
+  assert.deepEqual(await modifiers("Rally"), ["+1 Misfortune"]);
+  assert.deepEqual(await modifiers("Help"), ["+1 Fortune"]);
+  assert.deepEqual(await modifiers("Overpower"), [
+    "+1 Fortune",
+    "+1 Misfortune",
+  ]);
+  assert.equal(await paper.locator(".paper img.icon").count(), 0);
+  if (width === 1280) {
+    await paper.goto(url + "combat-abilities#overpower");
+    await paper.locator('#overpower img[alt="misfortune icon"]').waitFor();
+    assert.equal(
+      await paper.locator('#overpower img[alt="fortune icon"]').count(),
+      1,
+    );
+    assert.equal(await paper.locator(".paper-modifier").count(), 0);
+    for (const [hero, label] of [
+      [heroes.mixed, "Primal Beast"],
+      [heroes.binder, "Empowered Familiar"],
+    ]) {
+      await paper.goto(url + "printable-character-sheets?hero=" + hero.id);
+      const profile = profiles.filter({ hasText: label });
+      await profile.waitFor();
+      assert.equal(await profile.locator(".companion-track").count(), 1);
+      assert.equal(
+        await paper
+          .locator(".print-power[data-calculated] .monster:visible")
+          .count(),
+        0,
+      );
+    }
+  }
+  await paper.close();
   await page.goto(url + "rules/combat#rules/glancing-blows");
   const rule = page.locator('[id="rules/glancing-blows"] + p');
   assert(

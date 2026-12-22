@@ -109,6 +109,12 @@ export async function checkEquipmentEditor(server) {
       const [strike] = await loadAttacks(hero);
       assert.equal(strike.card.success, 3 * tier + " physical damage");
       assert.equal(strike.training === "Trained", name !== "arcanist");
+      assert.equal(
+        strike.attackBonus,
+        name === "arcanist" ? 0 : hero.progression.proficiencyBonus,
+      );
+      assert.equal(strike.damage.type, "physical");
+      assert.equal(strike.damage.success, 3 * tier);
     }
     if (name === "swordmage") {
       const renamed = changeItem(d, sword.id, "weapons", {

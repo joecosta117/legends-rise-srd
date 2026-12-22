@@ -123,7 +123,7 @@ export const vesper: Character = {
         },
         {
           id: "bow",
-          name: "long ranged bow",
+          name: "Long Ranged Bow",
           weaponType: "item.weapons.long-ranged",
           weaponGroup: "item.groups.bows",
         },

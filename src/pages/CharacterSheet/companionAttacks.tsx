@@ -1,3 +1,4 @@
+import { displayName } from "../../content/classStats";
 import { isValidElement } from "react";
 import type { CompanionProfiles } from "../../character/companions";
 import { strike } from "../../content/combat/strike";
@@ -149,5 +150,97 @@ export function companionAction(
           </span>
         ),
     },
+  };
+}
+
+export function strikeText(attack: {
+  attackBonus: number;
+  defense?: string;
+  damage: number;
+  damageType?: string;
+}) {
+  return (
+    (attack.attackBonus >= 0 ? "+" : "") +
+    attack.attackBonus +
+    " vs " +
+    attack.defense +
+    " · " +
+    attack.damage +
+    " " +
+    attack.damageType
+  );
+}
+
+export function summonReferences(p: Summon) {
+  const c = p.conditional;
+  const action = p.enhancement;
+  const effect = action?.onSuccess;
+  const extra = effect?.temporaryHP
+    ? " · " +
+      effect.temporaryHP +
+      " temp HP for " +
+      (effect.recipient === "ally" ? "ally" : "summon") +
+      " on success"
+    : effect?.condition
+      ? " · " + displayName(effect.condition) + " on success"
+      : "";
+
+  const talent = (slug: string, detail?: string) => ({
+    id: "class.summoner." + slug,
+    detail,
+  });
+  const talents = [
+    p.group?.masterConjurer && talent("master-conjurer"),
+    p.group?.endlessArmy && talent("endless-army"),
+    p.doubleConjuring && talent("double-conjuring"),
+    c.absorbLife &&
+      talent("absorb-life", "Heal summon " + c.absorbLife.heal + " HP"),
+    c.destructiveAura &&
+      talent(
+        "destructive-aura",
+        c.destructiveAura.damage +
+          " " +
+          c.destructiveAura.damageType +
+          " damage",
+      ),
+    c.elementalThroes &&
+      talent(
+        "elemental-throes",
+        c.elementalThroes.damage +
+          " " +
+          c.elementalThroes.damageType +
+          " on death",
+      ),
+    c.damningSummons &&
+      talent("damning-summons", c.damningSummons.targets + " targets"),
+    c.invigoratingSummons &&
+      talent(
+        "invigorating-summons",
+        c.invigoratingSummons.temporaryHP + " temporary HP",
+      ),
+    c.rapidReconstruction &&
+      talent(
+        "rapid-reconstruction",
+        c.rapidReconstruction.manaCost +
+          " mana · Heal " +
+          c.rapidReconstruction.heal +
+          " HP",
+      ),
+    c.sentinelsSacrifice && talent("sentinels-sacrifice"),
+    c.umbralEntrance && talent("umbral-entrance"),
+    c.loyalDefender && talent("loyal-defender"),
+    c.coordinatedMovement && talent("coordinated-movement"),
+    c.spellConduit && talent("spell-conduit"),
+  ].filter((entry) => !!entry);
+  return {
+    action: action && {
+      id: action.abilityId,
+      detail: strikeText(action) + extra,
+    },
+    explosion: p.explosiveSacrifice && {
+      id: p.explosiveSacrifice.sourceId,
+      detail: strikeText(p.explosiveSacrifice),
+    },
+    talents,
   };
 }

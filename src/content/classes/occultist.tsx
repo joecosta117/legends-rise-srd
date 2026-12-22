@@ -1,7 +1,6 @@
 import { greaterFamiliar } from "./shared";
 import { companionBlocks, familiarTypes } from "../companions";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
-import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
@@ -254,9 +253,7 @@ export const occultist = {
               <p>
                 When you make a roll, you can take direct damage equal to your
                 proficiency bonus to gain{" "}
-                <b>
-                  +1 <img className="icon" src={fortune} alt="fortune icon" />
-                </b>{" "}
+                <Modifier type="f" count="1" />{" "}
                 to the roll.
               </p>
             </>

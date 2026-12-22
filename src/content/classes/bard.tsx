@@ -1,6 +1,4 @@
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
-import fortune from "../../assets/fortune-icon-v2.png";
-import misfortune from "../../assets/misfortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
 import type { PublishedClass } from "./types";
@@ -528,13 +526,9 @@ export const bard = {
         <>
           <p>
             Any bonus granted by a bardic performance increases to{" "}
-            <b>
-              +2 <img className="icon" src={fortune} alt="fortune icon" />
-            </b>
+            <Modifier type="f" count="2" />
             , and any penalty from a bardic performance increases to{" "}
-            <b>
-              +2 <img className="icon" src={misfortune} alt="misfortune icon" />
-            </b>
+            <Modifier type="mf" count="2" />
             . The{" "}
             <Link
               className="internal-link"

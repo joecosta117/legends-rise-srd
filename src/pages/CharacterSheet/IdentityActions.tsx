@@ -61,6 +61,18 @@ export default function IdentityActions({
             Level Up
           </button>
         )}
+        {draft.sheet && (
+          <Link
+            className="button button--secondary"
+            target="_blank"
+            rel="noopener"
+            to={
+              "/printable-character-sheets?hero=" + encodeURIComponent(draft.id)
+            }
+          >
+            Print Character Sheet
+          </Link>
+        )}
         {failed && (
           <span role="alert">Couldn’t preview advancement. Try again.</span>
         )}

@@ -1,3 +1,4 @@
+import { shakenThreshold } from "../../character/model";
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 
@@ -20,7 +21,7 @@ export function Counter({
   const name = context ? context + " " + label : label;
   const [blank, setBlank] = useState(false);
   const text = blank && value === 0 ? "" : String(value);
-  const threshold = Math.floor((max ?? 0) / 2);
+  const threshold = shakenThreshold(max ?? 0);
   const shaken = health && value <= threshold;
   function update(raw: string) {
     const next = Math.max(
