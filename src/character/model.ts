@@ -22,6 +22,25 @@ export interface AbilityDefinition {
   body: string | CardData;
 }
 
+// Older custom records may carry only the encounter flag. The card's
+// published frequency takes precedence when available.
+export function powerLimit(ability: {
+  body: unknown;
+  encounter?: boolean;
+  frequency?: string;
+}) {
+  const { body } = ability;
+  const frequency =
+    ability.frequency ??
+    (body && typeof body === "object" && "frequency" in body
+      ? body.frequency
+      : undefined);
+  if (frequency === "Once per scene" || frequency === "Scene")
+    return "Once per scene";
+  if (frequency === "Encounter" || (!frequency && ability.encounter))
+    return "Encounter";
+}
+
 export const gmTalent = "gm";
 
 // Instance IDs stay fixed even when a title changes or a hero learns two

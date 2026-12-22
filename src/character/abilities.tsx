@@ -18,6 +18,7 @@ import type {
   AbilityContent,
   AttackEffect,
   CardFeature,
+  SceneUse,
   TextFeature,
 } from "../content/abilities";
 import type { ThemeTalent } from "../content/themes/types";
@@ -603,7 +604,8 @@ export type OfficialAbilityId =
   | Awaited<ReturnType<(typeof sources)[keyof typeof sources]>>[number]["id"];
 
 export type SheetAbility = Omit<AbilityDefinition, "body"> &
-  AttackEffect & {
+  AttackEffect &
+  SceneUse & {
     // Conditional item powers are for combat reference only. They never
     // become learned spells or change the wielder's permanent statistics.
     wielder?: SheetAbility;
@@ -628,7 +630,11 @@ type PublishedAbility =
   | ThemeTalent;
 
 function present(feature: PublishedAbility): SheetAbility {
-  return { ...presentation(feature), attackRoll: feature.attackRoll };
+  return {
+    ...presentation(feature),
+    attackRoll: feature.attackRoll,
+    ...("frequency" in feature && { frequency: feature.frequency }),
+  };
 }
 
 function presentation(feature: PublishedAbility): SheetAbility {
@@ -733,7 +739,14 @@ async function resolve(
         { ...entry, contentId: grant.contentId as OfficialAbilityId },
         entries,
       );
-      return { ...result, wielder: { ...spell, detail: grant.wielderCast } };
+      return {
+        ...result,
+        wielder: {
+          ...spell,
+          detail: grant.wielderCast,
+          frequency: result.frequency,
+        },
+      };
     }
   }
   if ("level" in feature && "body" in feature) {

@@ -71,6 +71,7 @@ export const combatMedic = {
     },
     {
       id: "archetype.combat-medic.emergency-visit",
+      frequency: "Once per scene",
       level: 5,
       techniqueGrant: "technique.medic.doctors-visit",
       ifTechniqueKnown: {

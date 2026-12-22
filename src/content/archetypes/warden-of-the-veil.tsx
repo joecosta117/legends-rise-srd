@@ -42,6 +42,7 @@ export const wardenOfTheVeil = {
     },
     {
       id: "archetype.warden-of-the-veil.exile-to-the-beyond",
+      frequency: "Once per scene",
       level: 8,
       spellGrants: [{ contentId: "spell.holy.banish" }],
       name: "Exile to the Beyond",

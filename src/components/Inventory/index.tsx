@@ -3,7 +3,7 @@ import {
   classDetails,
   defenseTotals,
 } from "../../character/classes";
-import { use, useRef, useState } from "react";
+import { startTransition, use, useRef, useState } from "react";
 import type { Relic } from "../../content/equipment/types";
 import {
   Pencil,
@@ -148,6 +148,10 @@ export default function Inventory({
       return { item, section, kind, name: names.get(item.id) ?? item.id };
     }),
   );
+  // Keep the current gear list visible while the updated hero resolves.
+  function toggleGear(next: HeroDraft) {
+    startTransition(() => save(next));
+  }
   function row({ item, section, kind, name }: (typeof entries)[number]) {
     const relic: Relic | undefined = relicFor(book, item);
     const base = armorFor(book, item);
@@ -232,7 +236,9 @@ export default function Inventory({
               <button
                 className="button button--secondary"
                 aria-pressed={worn}
-                onClick={() => save(withEquipment(draft, equip(gear, item)))}
+                onClick={() =>
+                  toggleGear(withEquipment(draft, equip(gear, item)))
+                }
               >
                 {worn ? "Unequip" : "Equip"}{" "}
                 {isShield(item) ? "Shield" : "Armor"}
@@ -244,7 +250,7 @@ export default function Inventory({
                 aria-pressed={!!item.active}
                 disabled={blocked}
                 onClick={() =>
-                  save(
+                  toggleGear(
                     changeItem(draft, item.id, section, {
                       ...item,
                       active: !item.active,

@@ -32,7 +32,30 @@ async function fixtures() {
         );
       return (await changePaths(updated, roots)).updated;
     }
+    const warrior = (
+      await changeClass(
+        { ...newDraft(), name: "Vale", experiences: ["Scout", "Guide"] },
+        {
+          id: "class.warrior",
+          subclassId: "subclass.warrior.slayer",
+          picks: {},
+        },
+        4,
+      )
+    ).updated;
+    warrior.sheet.equipment.armor.push({
+      id: "mail",
+      contentId: "item.armor.light-armor",
+    });
+    warrior.sheet.equipment.items.push({
+      id: "boots",
+      contentId: "item.relicother.dimensional-boots",
+      active: false,
+    });
+    warrior.state.campaignNotes = "Before advancement";
+    warrior.state.hp = 3;
     return {
+      warrior,
       rogue: await hero(
         "class.rogue",
         6,
@@ -357,6 +380,153 @@ async function check(width) {
     saved.sheet.abilities.some(
       (a) => a.contentId === "spell.air.lightning-bolt",
     ),
+  );
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const center = async (locator) =>
+    locator.evaluate((el) => {
+      el.scrollIntoView({ block: "center" });
+      return window.scrollY;
+    });
+  await page.setViewportSize({ width, height: 620 });
+  await page.goto(url + "hero-editor");
+  await jump("3. Class");
+  const trigger = dropdown("class");
+  await trigger.evaluate((el) =>
+    window.scrollBy(0, el.getBoundingClientRect().bottom - innerHeight + 44),
+  );
+  await trigger.tap();
+  const menu = main.locator('[data-type="class"] .dropdown-content');
+  const bounds = await menu.boundingBox();
+  assert.ok(
+    bounds.y >= 56 && bounds.y + bounds.height <= 620,
+    JSON.stringify(bounds),
+  );
+  await menu.evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const warrior = btn("Warrior");
+  const last = await warrior.boundingBox();
+  assert.ok(
+    last.y >= bounds.y && last.y + last.height <= bounds.y + bounds.height,
+  );
+  await warrior.tap();
+  await dropdown("subclass").waitFor();
+  await trigger.press("ArrowUp");
+  await page.waitForFunction(
+    () => document.activeElement?.textContent === "Warrior",
+  );
+  await page.keyboard.press("Escape");
+  assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+
+  await open("warrior");
+  await jump("5. Equipment");
+  async function gear() {
+    const properties = button("Relic Properties");
+    await properties.tap();
+    await button("Add Relic").tap();
+    const category = page.locator(
+      '[data-type="relic-category"] .dropdown-button',
+    );
+    await category.tap();
+    await page
+      .locator('[data-type="relic-category"]')
+      .getByRole("button", { name: "Other", exact: true })
+      .tap();
+    for (const [from, to] of [
+      ["Align", "Unalign"],
+      ["Unalign", "Align"],
+      ["Equip Armor", "Unequip Armor"],
+      ["Unequip Armor", "Equip Armor"],
+    ]) {
+      const y = await center(button(from));
+      await button(from).tap();
+      await button(to).waitFor();
+      const now = await page.evaluate(() => window.scrollY);
+      assert.ok(
+        y > 0 && Math.abs(now - y) < 48,
+        [width, from, y, now].join(" "),
+      );
+      assert.equal(await properties.getAttribute("aria-expanded"), "true");
+      assert.equal(await category.innerText(), "Other");
+    }
+  }
+  await gear();
+  await jump("13. Review");
+  const bottom = main.locator(".hero-review");
+  const manual = bottom.getByRole("button", { name: "Save Hero" });
+  const beforeSave = await center(manual);
+  await manual.tap();
+  await bottom.getByText("Saved!").waitFor();
+  assert.ok(
+    beforeSave > 0 &&
+      Math.abs((await page.evaluate(() => window.scrollY)) - beforeSave) < 2,
+  );
+  await bottom.getByRole("link", { name: "Open Sheet" }).tap();
+  await button("Gear").tap();
+  await gear();
+  await button("Align").tap();
+  await button("Unalign").waitFor();
+  await button("Combat").tap();
+  await button("Dimensional Step · Ready").tap();
+  await button("Comeback Attack · Ready").tap();
+  if (process.env.SHOT_DIR)
+    await page.screenshot({
+      path: process.env.SHOT_DIR + "/scene-" + width + ".png",
+    });
+  await page.reload();
+  await button("Comeback Attack · Expended").waitFor();
+  await button("Dimensional Step · Expended").waitFor();
+  await button("Reset Powers").tap();
+  await button("Comeback Attack · Ready").waitFor();
+  await button("Dimensional Step · Ready").waitFor();
+  await levelUp.tap();
+  await confirm.tap();
+  await heading("Experiences");
+  await pager("Next");
+  await heading("Heroic Archetype");
+  await pager("Back");
+  await heading("Experiences");
+  await btn("Add Experience").tap();
+  await main.getByLabel("Experience 3", { exact: true }).fill("Sage");
+  await pager("Next");
+  await btn("Choose Pyromancer").tap();
+  await main.locator(".path-editor [aria-current=true]").waitFor();
+  await pager("Next");
+  await heading("Magic");
+  await pager("Next");
+  await heading("Review");
+  await pager("Back");
+  await heading("Magic");
+  await jump("1. Identity");
+  const fifth = await reading();
+  await choose("level", "4");
+  const reduce = page.getByRole("dialog", { name: "Reduce to Level 4?" });
+  await reduce.waitFor();
+  assert.equal(await reduce.evaluate((el) => el.scrollTop), 0);
+  if (process.env.SHOT_DIR)
+    await page.screenshot({
+      path: process.env.SHOT_DIR + "/reduce-" + width + ".png",
+    });
+  assert.match(await reduce.innerText(), /Tier · 2 → 1/);
+  assert.match(await reduce.innerText(), /Flame Magic/);
+  assert.match(await reduce.innerText(), /Pyromancer/);
+  await page.keyboard.press("Escape");
+  assert.deepEqual(await reading(), fifth);
+  await choose("level", "4");
+  await confirm.tap();
+  await main
+    .getByText(/Vale · Level 4/)
+    .first()
+    .waitFor();
+  const fourth = await reading();
+  assert.equal(fourth.state.hp, 3);
+  assert.equal(fourth.state.campaignNotes, "Before advancement");
+  assert.deepEqual(fourth.sheet.equipment.items, fifth.sheet.equipment.items);
+  assert.ok(
+    !fourth.sources.some((s) => s.contentId === "archetype.pyromancer"),
+  );
+  await fit();
+  console.log(
+    width,
+    "dropdown, scroll, gear, scene use, advancement and reduction passed",
   );
   console.log(
     width,

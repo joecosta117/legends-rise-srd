@@ -145,6 +145,7 @@ export const martial = {
     },
     {
       id: "theme.martial.mighty-deed",
+      frequency: "Once per scene",
       name: "Mighty Deed",
       tier: 2,
       body: (

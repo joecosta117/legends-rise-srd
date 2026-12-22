@@ -355,6 +355,24 @@ async function check(width) {
     all.at(-1).message.split(" • Defense:")[0],
     `Legends Rise • ${first.character.name} • Test Bolt 1d20 r • d20 (3) + 3 − d12 (2) = 4`,
   );
+
+  await button("Hero").tap();
+  await button("Add Custom Feature").tap();
+  await page.getByLabel("Ability Name", { exact: true }).fill("Scene Ward");
+  await button("Frequency, At-will").tap();
+  await button("Once per scene").tap();
+  await page.getByLabel("Effect", { exact: true }).fill("Protect an ally.");
+  await button("Save Ability").tap();
+  await button("Scene Ward · Ready").tap();
+  await button("Combat").tap();
+  await button("Scene Ward · Expended").tap();
+  await button(rawAbility + " · Expended").waitFor();
+  await button("Scene Ward · Ready").tap();
+  await button("Scene Ward · Expended").waitFor();
+  await button("Reset Powers").tap();
+  await button("Scene Ward · Ready").waitFor();
+  await ready.waitFor();
+
   // Exercise the persisted hero name independently of custom ability names.
   const rawHero = "Míra [[1d20]] @{HP} /r";
   await page.evaluate((name) => {

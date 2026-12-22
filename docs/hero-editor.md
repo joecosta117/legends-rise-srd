@@ -19,7 +19,16 @@ On the sheet, **Edit Hero** opens the editor. Below level 10, **Level Up**
 previews changes to resolved statistics, automatic features and new choices.
 Cancel leaves the hero unchanged. Confirm saves the reconciled hero and
 opens the first section with new choices, or Review when none are due.
+During advancement, **Next** and **Back** follow outstanding choices added
+by that level and any follow-up choices unlocked along the way. Choosing
+Pyromancer, for example, adds Magic to the route. Review still lists all
+unfinished choices. Opening **Edit Hero** starts ordinary editing again.
 Editing the sample or confirming its advancement saves a local copy.
+
+To undo an accidental advance, choose the previous level in **Identity**.
+Review the changed statistics, lost features and dependent selections before
+confirming. Experiences over the new allowance remain available for GM review.
+Saving at the bottom of Review keeps **Open Sheet** in reach.
 
 Ability attacks always use effective proficiency with the current Fortune
 and Misfortune. The proficiency toggle applies to manual rolls. Rerolls
@@ -767,7 +776,8 @@ preferences are local to the editor and are omitted from hero saves.
 
 Run [the learning browser checks](../scripts/check-learning-context.mjs)
 with `node scripts/check-learning-context.mjs` after building. These also cover
-sheet advancement, cancellation, guided steps and manual navigation. The Chrome,
+sheet advancement, level reduction, cancellation, guided steps, dropdowns,
+Review and equipment scroll position, and scene resets. The Chrome,
 Playwright and build directory settings match the recovery checks below.
 
 ## Review checkpoint
@@ -901,10 +911,16 @@ or abilities. Each **Save Ability** updates the open relic form. Finish with
 - Use **Partial Success (skill rolls only)** only when the ability calls for a
   skill roll. Leave it blank for attacks. The preview and both sheet tabs
   show **Partial Success** when filled. Existing saves keep their outcome text.
-- Encounter uses are shared across Combat and Hero. Unaligning or unequipping
-  preserves each use until reset. Editing names or rules text also preserves
-  spent uses. Changing an Encounter ability to another frequency clears its
-  spent marker. Removing a custom relic ends access.
+- **Encounter** and **Once per scene** uses are shared across Combat and Hero.
+  Tap **Ready** or **Expended** to switch an individual use. Both frequencies
+  refresh at the start of the next scene. Tap **Reset Powers** in Combat
+  to restore both together, including powers hidden by equipment changes.
+  A limited free cast belongs to its granting feature or item. Learning the same spell separately
+  leaves it available for ordinary casting.
+- Unaligning or unequipping a relic keeps its spent uses until the next reset.
+  Editing names, rules text or switching between the two equivalent frequencies
+  preserves spent uses. Switching to an unlimited power clears its spent marker.
+  Removing a custom relic ends access.
   **Removed Custom Relics → Restore** returns it unaligned with its original
   definitions. As with other equipment, removal clears spent uses and Strike overrides.
 

@@ -64,6 +64,7 @@ export const dragonAscendant = {
     },
     {
       id: "archetype.dragon-ascendant.dragon-form",
+      frequency: "Once per scene",
       level: 8,
       spellGrants: [{ contentId: "spell.arcane.dragon-transformation" }],
       name: "Dragon Form",

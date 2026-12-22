@@ -40,6 +40,27 @@ try {
   const { loadAbilities, requiresAttack } = await server.ssrLoadModule(
     "/src/character/abilities.tsx",
   );
+  const { powerLimit } = await server.ssrLoadModule("/src/character/model.ts");
+  const limited = await loadAbilities(
+    [
+      "theme.martial.mighty-deed",
+      "class.cleric.prayer-of-healing",
+      "ancestry.umbraling.umbral-magic",
+      "archetype.dragon-ascendant.dragon-form",
+      "class.magesmith.dimensional-upgrade",
+    ].map((contentId) => ({ contentId })),
+  );
+  for (const ability of limited)
+    assert.equal(powerLimit(ability), "Once per scene", ability.name);
+  assert.equal(powerLimit(limited.at(-1).wielder), "Once per scene");
+  assert.equal(
+    powerLimit({ body: "Legacy ability", encounter: true }),
+    "Encounter",
+  );
+  assert.equal(
+    powerLimit({ body: { frequency: "Once per spell" } }),
+    undefined,
+  );
   const attacks = [
     "combat.charge",
     "combat.disrupt",

@@ -1,41 +1,64 @@
 import ConfirmationDialog from "../../components/ConfirmationDialog";
-import { useProgress } from "../HeroEditor/progress";
-import { newBenefits, type preview } from "./advancement";
+import {
+  outstanding,
+  useProgress,
+  type Advancement,
+} from "../HeroEditor/progress";
+import { newBenefits, type LevelPreview } from "./advancement";
 
 export default function LevelUp({
   change,
   cancel,
   confirm,
 }: {
-  change: Awaited<ReturnType<typeof preview>>;
+  change: LevelPreview;
   cancel: () => void;
-  confirm: (target: string) => void;
+  confirm: (focus: Advancement) => void;
 }) {
   const { draft, updated, lost, affected, stats, missing } = change;
   const before = useProgress(draft);
   const after = useProgress(updated);
-  const { automatic, choices, waiting } = newBenefits(before, after);
+  const reducing = updated.level < draft.level;
+  const { automatic, choices, waiting } = reducing
+    ? newBenefits(after, before)
+    : newBenefits(before, after);
   const groups: [string, string[]][] = [
     ["Statistics", stats],
-    ["Automatic Features", automatic],
+    [reducing ? "Features Lost" : "Automatic Features", automatic],
     [
-      "New Selections",
+      reducing ? "Opportunities Lost" : "New Selections",
       choices.map((c) => c.title + " · " + c.labels.join(", ")),
     ],
-    ["Magic awaits", waiting],
+    ["Magic awaits", reducing ? [] : waiting],
     ["Removed", lost],
+    [
+      "Kept above the new allowance",
+      reducing && after.excess > 0 && after.excess > before.excess
+        ? ["Experiences · " + after.excess]
+        : [],
+    ],
     ["Kept for GM review after losing their source", affected],
   ];
   return (
     <ConfirmationDialog
-      title={"Advance to Level " + updated.level + "?"}
+      title={
+        (reducing ? "Reduce to Level " : "Advance to Level ") +
+        updated.level +
+        "?"
+      }
       onCancel={cancel}
-      onConfirm={() => confirm(choices[0]?.id ?? "review")}
+      onConfirm={() =>
+        confirm({
+          level: updated.level,
+          baseline: outstanding(before),
+          steps: choices.map((c) => c.id),
+        })
+      }
     >
       {draft.sheet && !draft.classChoice && updated.classChoice && (
         <p>
           This legacy hero will adopt published class features and statistics.
-          Check equipment and training after advancing.
+          Check equipment and training after the level change.
         </p>
       )}
       {!!missing.length && (
@@ -56,7 +79,11 @@ export default function LevelUp({
             </div>
           ),
       )}
-      <p>Continue to {choices[0]?.title ?? "Review"}.</p>
+      {reducing ? (
+        <p>Check Review for any remaining choices after reducing your level.</p>
+      ) : (
+        <p>Continue to {choices[0]?.title ?? "Review"}.</p>
+      )}
     </ConfirmationDialog>
   );
 }
