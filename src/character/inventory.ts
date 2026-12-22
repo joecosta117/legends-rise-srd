@@ -1,4 +1,5 @@
 import { type HeroDraft, tierForLevel } from "./drafts";
+import { powerLimit } from "./model";
 import type { CharacterConfig, Item, LearnedAbility } from "./model";
 import {
   isShield,
@@ -174,7 +175,7 @@ export function changeItem(
     const lost = old.customRelic.grants.filter(
       (g) =>
         !item.customRelic?.grants.some(
-          (next) => next.id === g.id && next.custom.encounter,
+          (next) => next.id === g.id && powerLimit(next.custom),
         ),
     );
     next.state = {
@@ -197,6 +198,7 @@ export function changeItem(
       ...draft.state,
       expended: draft.state.expended.filter(
         (key) =>
+          key !== "passive:" + id &&
           !key.startsWith("relic:" + id + ":") &&
           !removed.some((a) => a.id === key),
       ),

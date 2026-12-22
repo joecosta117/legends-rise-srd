@@ -55,6 +55,7 @@ export const elementalkin = {
     },
     {
       id: "ancestry.elementalkin.elemental-magic",
+      frequency: "Once per scene",
       slot: "primary",
       name: "Elemental Magic",
       spellGrants: [

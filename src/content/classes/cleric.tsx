@@ -213,6 +213,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.prayer-of-healing",
+      frequency: "Once per scene",
       level: 1,
       spellGrants: [{ contentId: "spell.life.quick-heal" }],
       name: "Prayer of Healing",
@@ -638,6 +639,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.plentiful-prayers",
+      frequency: "Once per scene",
       tier: 3,
       name: "Plentiful Prayers",
       body: (

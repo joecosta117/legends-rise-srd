@@ -351,6 +351,7 @@ export const relicOther = [
   },
   {
     id: "item.relicother.greater-cloak-of-shadows",
+    frequency: "Once per scene",
     name: "Greater Cloak of Shadows",
     tier: 2,
     description: (

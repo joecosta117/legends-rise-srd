@@ -164,6 +164,22 @@ async function check(width) {
     await toggle("Test Bolt").getAttribute("aria-expanded"),
     "false",
   );
+  await button("Hero").tap();
+  await button("Add Custom Feature").tap();
+  await page.getByLabel("Ability Name", { exact: true }).fill("Scene Ward");
+  await button("Frequency, At-will").tap();
+  await button("Once per scene").tap();
+  await page.getByLabel("Effect", { exact: true }).fill("Protect an ally.");
+  await button("Save Ability").tap();
+  await button("Scene Ward · Ready").tap();
+  await button("Combat").tap();
+  await button("Scene Ward · Expended").tap();
+  await button("Test Bolt · Expended").waitFor();
+  await button("Scene Ward · Ready").tap();
+  await button("Scene Ward · Expended").waitFor();
+  await button("Reset Powers").tap();
+  await button("Scene Ward · Ready").waitFor();
+  await button("Test Bolt · Ready").waitFor();
   assert.deepEqual(errors, []);
   console.log(width, "sheet dice passed");
   await context.close();

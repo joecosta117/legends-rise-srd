@@ -2,16 +2,16 @@ import { changePaths, featureName } from "../../character/classes";
 import { pathName, selections } from "../../character/archetypes";
 import type { HeroDraft } from "../../character/drafts";
 import { resolveHero } from "../../character/resolve";
-import type { useProgress } from "../HeroEditor/progress";
 import { reviewStats } from "../HeroEditor/reviewStats";
-import { sections } from "../HeroEditor/sections";
+import {
+  added,
+  newChoices,
+  outstanding,
+  type useProgress,
+} from "../HeroEditor/progress";
 
-export async function preview(draft: HeroDraft) {
-  const change = await changePaths(
-    draft,
-    selections(draft.sources),
-    draft.level + 1,
-  );
+export async function preview(draft: HeroDraft, level = draft.level + 1) {
+  const change = await changePaths(draft, selections(draft.sources), level);
   const [before, after] = await Promise.all([
     resolveHero(draft),
     resolveHero(change.updated),
@@ -29,6 +29,8 @@ export async function preview(draft: HeroDraft) {
   return { ...change, stats, draft, missing: after.missing };
 }
 
+export type LevelPreview = Awaited<ReturnType<typeof preview>>;
+
 type Progress = ReturnType<typeof useProgress>;
 function features(progress: Progress) {
   return new Map([
@@ -44,33 +46,12 @@ function features(progress: Progress) {
   ]);
 }
 
-// Repeated labels represent separate slots. Match each old choice only once.
-function added(before: string[], after: string[]) {
-  const unmatched = [...before];
-  return after.filter((label) => {
-    const i = unmatched.indexOf(label);
-    if (i < 0) return true;
-    unmatched.splice(i, 1);
-    return false;
-  });
-}
-
 export function newBenefits(before: Progress, after: Progress) {
   const known = features(before);
   const automatic = [...features(after)]
     .filter(([id]) => !known.has(id))
     .map(([, name]) => name);
-  const choices = sections.flatMap(({ id, title }) => {
-    if (id === "review") return [];
-    const items = (p: Progress) => [
-      ...(p.pending[id] ?? []),
-      ...(id === "talents"
-        ? p.shared.map((s) => s.label + " · Class or theme talent")
-        : []),
-    ];
-    const labels = added(items(before), items(after));
-    return labels.length ? [{ id, title, labels }] : [];
-  });
+  const choices = newChoices(outstanding(before), after);
   const waiting = added(before.prerequisites, after.prerequisites);
   return { automatic, choices, waiting };
 }

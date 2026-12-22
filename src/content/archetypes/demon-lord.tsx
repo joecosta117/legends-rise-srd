@@ -101,6 +101,7 @@ export const demonLord = {
     },
     {
       id: "archetype.demon-lord.summon-underlings",
+      frequency: "Once per scene",
       level: 10,
       spellGrants: [{ contentId: "spell.unholy.summon-fiend" }],
       name: "Summon Underlings",

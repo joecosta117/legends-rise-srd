@@ -132,10 +132,12 @@ function AbilityForm({
             type="custom-frequency"
             selected={frequency}
             startLabel="Choose Frequency"
-            items={["At-will", "Encounter", "Spell"].map((label) => ({
-              label,
-              onClick: () => setFields({ ...fields, frequency: label }),
-            }))}
+            items={["At-will", "Encounter", "Once per scene", "Spell"].map(
+              (label) => ({
+                label,
+                onClick: () => setFields({ ...fields, frequency: label }),
+              }),
+            )}
           />
         )}
       </div>

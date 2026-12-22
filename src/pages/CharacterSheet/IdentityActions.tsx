@@ -2,7 +2,7 @@ import { Suspense, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { HeroDraft } from "../../character/drafts";
 
-async function advancement(draft: HeroDraft) {
+async function loadAdvancement(draft: HeroDraft) {
   const [{ default: Dialog }, { preview }] = await Promise.all([
     import("./LevelUp"),
     import("./advancement"),
@@ -21,7 +21,7 @@ export default function IdentityActions({
 }) {
   const navigate = useNavigate();
   const [preview, setPreview] =
-    useState<Awaited<ReturnType<typeof advancement>>>();
+    useState<Awaited<ReturnType<typeof loadAdvancement>>>();
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const editor = "/hero-editor?hero=" + encodeURIComponent(draft.id);
@@ -50,7 +50,7 @@ export default function IdentityActions({
               setLoading(true);
               setFailed(false);
               try {
-                setPreview(await advancement(draft));
+                setPreview(await loadAdvancement(draft));
               } catch {
                 setFailed(true);
               } finally {
@@ -70,10 +70,10 @@ export default function IdentityActions({
           <preview.Dialog
             change={preview.change}
             cancel={() => setPreview(undefined)}
-            confirm={(advanceTo) => {
+            confirm={(advancement) => {
               setPreview(undefined);
               if (save(preview.change.updated))
-                navigate(editor, { state: { advanceTo } });
+                navigate(editor, { state: { advancement } });
             }}
           />
         </Suspense>

@@ -520,6 +520,7 @@ export const arcanist = {
     },
     {
       id: "class.arcanist.unparalleled-magic",
+      frequency: "Once per scene",
       tier: 3,
       name: "Unparalleled Magic",
       body: (

@@ -3,8 +3,15 @@ import {
   selections,
   type Selection,
 } from "../../character/archetypes";
+import type { LevelPreview } from "../CharacterSheet/advancement";
 import { reconcileMagic } from "../../character/magic";
-import { guidedSection, useTalentSummary, useProgress } from "./progress";
+import {
+  type Advancement,
+  newChoices,
+  guidedSection,
+  useTalentSummary,
+  useProgress,
+} from "./progress";
 import { lazy, startTransition, Suspense, use, useRef, useState } from "react";
 import {
   Check,
@@ -36,6 +43,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import { identityNames, type ClassChoice } from "../../character/model";
+const LevelChange = lazy(() => import("../CharacterSheet/LevelUp"));
 const Review = lazy(() => import("./Review"));
 const ArchetypeEditor = lazy(() => import("./ArchetypeEditor"));
 const MagicEditor = lazy(() => import("./MagicEditor"));
@@ -82,14 +90,16 @@ export default function HeroEditor() {
   );
   const [importing, setImporting] = useState(false);
   const location = useLocation();
+  const [focus, setFocus] = useState<Advancement | undefined>(() => {
+    const session: Advancement | undefined = location.state?.advancement;
+    return saved && session?.level === saved.level ? session : undefined;
+  });
   const [index, setIndex] = useState(() =>
-    saved
-      ? Math.max(
-          0,
-          sections.findIndex((s) => s.id === location.state?.advanceTo),
-        )
+    focus
+      ? sections.findIndex((s) => s.id === (focus.steps[0] ?? "review"))
       : 0,
   );
+  const [reduction, setReduction] = useState<LevelPreview>();
   const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const section = sections[index];
@@ -142,6 +152,7 @@ export default function HeroEditor() {
   function replaceHero(hero?: HeroDraft) {
     revision.current++;
     storage.clear();
+    setFocus(undefined);
     setError("");
     setNotice("");
     setSaved(hero);
@@ -168,6 +179,7 @@ export default function HeroEditor() {
 
   function save(hero: HeroDraft, manual = false) {
     revision.current++;
+    if (hero.id !== draft.id || hero.level !== draft.level) setFocus(undefined);
     const previous = saved?.id === hero.id ? saved : undefined;
     const result = storage.persist(hero, previous, manual);
     setDraft(result ?? hero);
@@ -210,6 +222,12 @@ export default function HeroEditor() {
     const request = ++revision.current;
     setBusy(true);
     try {
+      if (level < draft.level) {
+        const { preview } = await import("../CharacterSheet/advancement");
+        const result = await preview(draft, level);
+        if (request === revision.current) setReduction(result);
+        return;
+      }
       const { changePaths } = await import("../../character/classes");
       const { updated, lost, affected } = await changePaths(
         draft,
@@ -281,9 +299,13 @@ export default function HeroEditor() {
     <main className="hero-editor" aria-busy={busy}>
       <h1>Hero Editor</h1>
       <p>
-        Follow the steps in order or jump to any section. Edits save
-        automatically in this browser. Open Review to see your remaining
-        choices.
+        {focus
+          ? "Next and Back follow new choices for level " +
+            draft.level +
+            ". You can still jump to any section."
+          : "Follow the steps in order or jump to any section."}{" "}
+        Edits save automatically in this browser. Open Review to see your
+        remaining choices.
       </p>
       <div className="library">
         <div className="actions">
@@ -331,7 +353,7 @@ export default function HeroEditor() {
           <HeroSave
             primary
             feedback={storage.feedback}
-            onSave={() => save(draft, true)}
+            onSave={() => startTransition(() => save(draft, true))}
           />
         </div>
         {id !== "review" && (
@@ -507,7 +529,7 @@ export default function HeroEditor() {
                 <HeroSave
                   primary
                   feedback={storage.feedback}
-                  onSave={() => save(draft, true)}
+                  onSave={() => startTransition(() => save(draft, true))}
                 />
                 {openSheet()}
               </Review>
@@ -546,10 +568,28 @@ export default function HeroEditor() {
             </div>
           )}
           <Suspense fallback={null}>
-            <Pager draft={draft} index={index} navigate={navigate} />
+            <Pager
+              key={draft.id + ":" + draft.level}
+              focus={focus}
+              draft={draft}
+              index={index}
+              navigate={navigate}
+            />
           </Suspense>
         </section>
       </div>
+      {reduction && reduction.draft === draft && (
+        <Suspense fallback={<p role="status">Loading level change…</p>}>
+          <LevelChange
+            change={reduction}
+            cancel={() => setReduction(undefined)}
+            confirm={() => {
+              setReduction(undefined);
+              save(reduction.updated);
+            }}
+          />
+        </Suspense>
+      )}
       {managing && (
         <ManageHeroes
           currentId={draft.id}
@@ -618,22 +658,40 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   );
 }
 
-function Pager({ draft, index, navigate }: SectionNavigation) {
+function Pager({
+  draft,
+  index,
+  navigate,
+  focus,
+}: SectionNavigation & { focus?: Advancement }) {
   const progress = useProgress(draft);
+  const [order, setOrder] = useState(focus?.steps ?? []);
+  const id = sections[index].id;
+  // A new grant can unlock a section earlier in creation order, e.g. Magic
+  // after Heroic Archetype. Append it and retain its place as choices close.
+  const open = focus
+    ? newChoices(focus.baseline, progress).map((c) => c.id)
+    : [];
+  const unlocked = open.filter((step) => !order.includes(step));
+  if (unlocked.length) setOrder([...order, ...unlocked]);
+  const route = focus
+    ? [...order.filter((step) => step === id || open.includes(step)), "review"]
+    : sections
+        .filter((s) => s.id === id || guidedSection(s.id, progress))
+        .map((s) => s.id);
+  const position = route.indexOf(id);
   function step(direction: 1 | -1) {
-    let next = index + direction;
-    while (!guidedSection(sections[next].id, progress)) next += direction;
-    navigate(next);
+    navigate(sections.findIndex((s) => s.id === route[position + direction]));
   }
   return (
     <div className="actions pager">
-      {index > 0 && (
+      {position > 0 && (
         <button className="button button--secondary" onClick={() => step(-1)}>
           <ArrowLeft size={17} aria-hidden />
           Back
         </button>
       )}
-      {index < sections.length - 1 && (
+      {position < route.length - 1 && (
         <button className="button button--primary" onClick={() => step(1)}>
           Next
           <ArrowRight size={17} aria-hidden />

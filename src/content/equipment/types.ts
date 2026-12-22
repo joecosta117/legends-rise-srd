@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import type { AttackEffect, CardFeature } from "../abilities";
+import type { AttackEffect, CardFeature, SceneUse } from "../abilities";
 type Entry = { id: `item.${string}.${string}`; name: string };
 type Tier = 1 | 2 | 3;
 export type Weapon = Entry & {
@@ -36,7 +36,7 @@ export type Good = Entry & {
   description: string;
 };
 export type Consumable = Entry & { tier: Tier; body: ReactElement | string };
-export type Relic = Entry & AttackEffect & {
+export type Relic = Entry & AttackEffect & SceneUse & {
   shield?: true;
   requires?: "ranged" | "blades";
   benefit?: {

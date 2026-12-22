@@ -29,6 +29,7 @@ export const umbraling = {
     },
     {
       id: "ancestry.umbraling.umbral-magic",
+      frequency: "Once per scene",
       slot: "primary",
       name: "Umbral Magic",
       spellGrants: [{ contentId: "spell.shadow.darkness" }],

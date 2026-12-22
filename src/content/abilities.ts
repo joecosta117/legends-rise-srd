@@ -25,7 +25,13 @@ export interface CardFeature extends AttackEffect {
   card: AbilityContent & { name: string; actType: AbilityAction | "Free" };
 }
 
-export interface TextFeature extends AttackEffect {
+// Limited uses in prose belong to the granting feature, not the spell or
+// technique it may also teach.
+export interface SceneUse {
+  frequency?: "Once per scene";
+}
+
+export interface TextFeature extends AttackEffect, SceneUse {
   experienceChoices?: number;
   readonly id: string;
   name: string;

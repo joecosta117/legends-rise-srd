@@ -799,6 +799,7 @@ export const magesmith = {
       },
       {
         id: "class.magesmith.dimensional-upgrade",
+        frequency: "Once per scene",
         spellGrants: [
           {
             contentId: "spell.teleportation.dimensional-step",

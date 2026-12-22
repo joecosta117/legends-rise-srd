@@ -1,4 +1,4 @@
-import { Fragment, useId, useRef, useState } from "react";
+import { Fragment, useId, useLayoutEffect, useRef, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import "./index.scss";
 
@@ -29,9 +29,42 @@ export default function Dropdown({
   const value = selected || choice;
   const display = (text: string) => (label && text === "-" ? "All" : text);
 
+  useLayoutEffect(() => {
+    const button = trigger.current;
+    const list = menu.current;
+    if (!open || !button || !list || !button.closest(".hero-editor, .sheet"))
+      return;
+    const viewport = window.visualViewport;
+    const header = document.getElementById("nav");
+    const position = () => {
+      const rect = button.getBoundingClientRect();
+      const top = viewport?.offsetTop ?? 0;
+      const bottom = top + (viewport?.height ?? window.innerHeight);
+      // Reserve the fixed navigation bar even when scrolling has hidden it.
+      const above = rect.top - top - (header?.offsetHeight ?? 0) - 12;
+      const below = bottom - rect.bottom - 12;
+      const up = below < Math.min(340, list.scrollHeight + 2) && above > below;
+      list.style.bottom = up ? rect.height + 4 + "px" : "";
+      list.style.maxHeight =
+        Math.max(0, Math.min(340, up ? above : below)) + "px";
+    };
+    position();
+    list.scrollTop = 0;
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position);
+    viewport?.addEventListener("resize", position);
+    viewport?.addEventListener("scroll", position);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position);
+      viewport?.removeEventListener("resize", position);
+      viewport?.removeEventListener("scroll", position);
+    };
+  }, [open]);
+
   function close() {
     setOpen(false);
-    trigger.current?.focus();
+    trigger.current?.focus({ preventScroll: true });
   }
 
   return (

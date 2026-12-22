@@ -37,6 +37,7 @@ import {
 } from "react";
 import {
   identityNames,
+  powerLimit,
   type CharacterConfig,
   type GameplayState,
   type Character,
@@ -290,7 +291,7 @@ function CharacterTabs({
                   const lost = draft.customFeatures?.filter(
                     (old) =>
                       !customFeatures.some(
-                        (f) => f.id === old.id && f.custom.encounter,
+                        (f) => f.id === old.id && powerLimit(f.custom),
                       ),
                   );
                   save({

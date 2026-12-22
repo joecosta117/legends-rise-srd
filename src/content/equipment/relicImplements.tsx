@@ -4,6 +4,7 @@ import type { Relic } from "./types";
 export const relicImplements = [
   {
     id: "item.relicimplements.magic-wand",
+    frequency: "Once per scene",
     name: "Magic Wand",
     tier: 1,
     description: (
@@ -113,6 +114,7 @@ export const relicImplements = [
   },
   {
     id: "item.relicimplements.greater-magic-wand",
+    frequency: "Once per scene",
     name: "Greater Magic Wand",
     tier: 2,
     description: (
@@ -202,6 +204,7 @@ export const relicImplements = [
   },
   {
     id: "item.relicimplements.superior-magic-wand",
+    frequency: "Once per scene",
     name: "Superior Magic Wand",
     tier: 3,
     description: (
