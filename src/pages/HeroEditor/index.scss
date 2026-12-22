@@ -85,6 +85,9 @@
       color: $heading-gold;
     }
   }
+  .spell-accordion__inner:has(.dropdown-button[aria-expanded="true"]) {
+    overflow: visible;
+  }
   .identity {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 86px;

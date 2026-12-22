@@ -45,6 +45,7 @@ export const cunning = {
     },
     {
       id: "theme.cunning.flashback",
+      frequency: "Once per scene",
       name: "Flashback",
       tier: 1,
       body: (
@@ -75,6 +76,7 @@ export const cunning = {
     },
     {
       id: "theme.cunning.right-tool-for-the-job",
+      frequency: "Once per scene",
       name: "Right Tool for the Job",
       tier: 1,
       body: (

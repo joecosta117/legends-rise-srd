@@ -28,6 +28,9 @@
     box-sizing: border-box;
     max-height: min(45vh, 340px);
     overflow-y: auto;
+    :is(.hero-editor, .sheet) & {
+      overscroll-behavior: contain;
+    }
     border: 1px solid #555;
     border-radius: 7px;
     background: #363636;

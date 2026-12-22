@@ -1,3 +1,4 @@
+import { sections } from "./sections";
 import { use } from "react";
 import type { HeroDraft, NoteSection } from "../../character/drafts";
 import { paths, kindOf } from "../../character/archetypes";
@@ -266,4 +267,43 @@ export function guidedSection(id: NoteSection | "review", progress: Progress) {
     default:
       return true;
   }
+}
+
+// Repeated labels represent separate slots. Match each old choice only once.
+export function added(before: string[], after: string[]) {
+  const unmatched = [...before];
+  return after.filter((label) => {
+    const i = unmatched.indexOf(label);
+    if (i < 0) return true;
+    unmatched.splice(i, 1);
+    return false;
+  });
+}
+
+// Only the selection labels travel in router state. Drafts retain no wizard state.
+export function outstanding({ pending, shared }: Progress) {
+  return {
+    ...pending,
+    talents: [
+      ...(pending.talents ?? []),
+      ...shared.map((s) => s.label + " · Class or theme talent"),
+    ],
+  };
+}
+export type Advancement = {
+  level: number;
+  baseline: ReturnType<typeof outstanding>;
+  steps: NoteSection[];
+};
+
+export function newChoices(
+  baseline: Advancement["baseline"],
+  progress: Progress,
+) {
+  const current = outstanding(progress);
+  return sections.flatMap(({ id, title }) => {
+    if (id === "review") return [];
+    const labels = added(baseline[id] ?? [], current[id] ?? []);
+    return labels.length ? [{ id, title, labels }] : [];
+  });
 }

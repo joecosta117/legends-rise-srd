@@ -131,6 +131,7 @@ export const nature = {
     },
     {
       id: "theme.nature.shapeshifter",
+      frequency: "Once per scene",
       name: "Shapeshifter",
       tier: 2,
       body: (

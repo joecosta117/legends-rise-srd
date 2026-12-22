@@ -22,7 +22,11 @@ export default function ConfirmationDialog({
   useLayoutEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
-    cancel.current?.focus();
+    // Focusing the footer can skip the warnings in a tall confirmation.
+    if (modal.scrollHeight > modal.clientHeight) {
+      modal.focus({ preventScroll: true });
+      modal.scrollTop = 0;
+    } else cancel.current?.focus();
     return () => modal.close();
   }, []);
 
@@ -41,7 +45,10 @@ export default function ConfirmationDialog({
         if (event.key !== "Tab") return;
         const first = cancel.current,
           last = confirm.current;
-        if (event.target === (event.shiftKey ? first : last)) {
+        if (
+          event.target === event.currentTarget ||
+          event.target === (event.shiftKey ? first : last)
+        ) {
           event.preventDefault();
           (event.shiftKey ? last : first)?.focus();
         }

@@ -18,6 +18,7 @@ import { isValidElement, use, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
+import { powerLimit } from "../../character/model";
 import type {
   CustomFeature,
   CharacterConfig,
@@ -108,6 +109,7 @@ function AttackControls({ power, quick }: { power: Power; quick?: boolean }) {
 }
 
 type Power = Omit<SheetAbility, "body" | "attackRoll"> & {
+  limit?: ReturnType<typeof powerLimit>;
   rollable?: boolean;
   id: string;
   source: string;
@@ -230,6 +232,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
     const { body, supplement, ...info } = definition;
     return {
       ...info,
+      limit: (freeSpell && relic?.freeCastAtHeroTier) || powerLimit(definition),
       rollable: requiresAttack(definition),
       customText: "custom" in entry,
       spell:
@@ -329,6 +332,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
               {
                 id: "passive:" + item.id,
                 name: relic.name,
+                limit: relic.frequency,
                 rollable: relic.attackRoll,
                 sourceId: item.id,
                 source: "Relic",
@@ -354,6 +358,7 @@ export type EncounterState = {
 function independent({ id, custom }: CustomFeature): Power {
   return {
     ...custom,
+    limit: powerLimit(custom),
     rollable: requiresAttack(custom),
     id,
     source: "Custom Feature",
@@ -410,7 +415,9 @@ function ExpandablePower({
     !detailedSpellSource && spellSource,
     power.selection && "Selected · " + power.selection,
     power.choiceStatus,
-    power.encounter ? "Encounter" : undefined,
+    power.limit && !power.detail?.startsWith(power.limit)
+      ? power.limit
+      : undefined,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -437,7 +444,7 @@ function ExpandablePower({
           </>
         }
       />
-      {power.encounter && (
+      {power.limit && (
         <button
           className="button usage"
           aria-label={power.name + " · " + (used ? "Expended" : "Ready")}
@@ -594,12 +601,13 @@ export function Combat({
         <section key={group.heading}>
           <div className="sectionTitle">
             <h2>{group.heading}</h2>
-            {index === 0 && powers.some((power) => power.encounter) && (
+            {index === 0 && powers.some((power) => power.limit) && (
               <button
                 className="button button--tertiary reset"
+                title="Restore encounter and scene powers at the start of the next scene"
                 onClick={encounter.reset}
               >
-                Reset Encounter Powers
+                Reset Powers
               </button>
             )}
           </div>

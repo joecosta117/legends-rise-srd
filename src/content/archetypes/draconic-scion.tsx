@@ -88,6 +88,7 @@ export const draconicScion = {
     },
     {
       id: "archetype.draconic-scion.greater-dragon-power",
+      frequency: "Once per scene",
       benefit: { fly: 1 },
       level: 7,
       name: "Greater Dragon Power",

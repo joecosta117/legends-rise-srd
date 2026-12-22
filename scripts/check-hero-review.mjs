@@ -387,6 +387,25 @@ export async function checkHeroReview(server, ancestries) {
     );
     assert.ok((await progress(dropped)).magic.known.has(spell));
   }
+  const pyro = await add(five, await path("heroic", "Pyromancer"));
+  const caster = await learn(
+    await learn(pyro, "spell.fire.flame-bolt"),
+    "spell.fire.fireball",
+  );
+  caster.state.expended = [first.training.techniques[0].id];
+  const snapshot = JSON.stringify(caster);
+  const down = await preview(caster, 4);
+  assert.equal(JSON.stringify(caster), snapshot);
+  assert.ok(down.stats.includes("Tier · 2 → 1"));
+  for (const name of ["Pyromancer", "Flame Bolt", "Fireball"])
+    assert.ok(
+      down.lost.some((item) => item.includes(name)),
+      down.lost.join(", "),
+    );
+  assert.deepEqual(round(down.updated).state.expended, caster.state.expended);
+  assert.ok(
+    !(await progress(down.updated)).magic.known.has("spell.fire.fireball"),
+  );
   const extra = await learn(martial, "fire", "gm");
   assert.equal(guidedSection("magic", await progress(extra)), true);
   extra.gmExperiences = ["Navigator"];
