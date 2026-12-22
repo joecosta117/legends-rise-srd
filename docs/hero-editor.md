@@ -5,6 +5,8 @@ sections or jump directly to one. All sections stay available at every level.
 The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same 13 destinations.
 Review links directly to the sections with outstanding selections.
+**Next** and **Back** skip inapplicable learning sections and locked
+archetypes. Use the full menu for browsing or GM-approved exceptions.
 
 Name, level, ancestry, class, subclass, experiences, equipment, class talents, theme talents, fighting styles, techniques, magic and both archetypes are editable.
 Defenses shows calculated scores and any GM overrides. Previous planning notes remain available for reference. Phase 10A Talents text remains read-only under Class Talents
@@ -12,6 +14,17 @@ Defenses shows calculated scores and any GM overrides. Previous planning notes r
 draft has ancestry or class notes, its section shows them read-only.
 
 ## Review and advancement
+
+On the sheet, **Edit Hero** opens the editor. Below level 10, **Level Up**
+previews changes to resolved statistics, automatic features and new choices.
+Cancel leaves the hero unchanged. Confirm saves the reconciled hero and
+opens the first section with new choices, or Review when none are due.
+Editing the sample or confirming its advancement saves a local copy.
+
+Ability attacks always use effective proficiency with the current Fortune
+and Misfortune. The proficiency toggle applies to manual rolls. Rerolls
+retain the original modifiers and extra die. Battle spell labels show base
+mana costs. Apply casting effects and track expenditure manually.
 
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
@@ -246,8 +259,6 @@ Upgrader changes active capacity only.
   The sheet substitutes the owned card's name while retaining the enclosing
   conditions. The rulebook, editor and search keep the full wording.
 
-A future read-only view could calculate summon and companion statistics
-from the hero's level, tier and proficiency bonus. Defer those calculations.
 Summon management and combat resolution remain manual.
 
 Keep every editor section visible and show eligibility or an unavailable
@@ -755,7 +766,8 @@ preferences are local to the editor and are omitted from hero saves.
 | Level 9 Arcanist with Archer and Saint | Both actions appear. Opening either leaves the saved hero unchanged. Spending the level 9 talent on Nature leaves only the level 6 martial choice. Spending it on Bastion hides both actions. |
 
 Run [the learning browser checks](../scripts/check-learning-context.mjs)
-with `node scripts/check-learning-context.mjs` after building. The Chrome,
+with `node scripts/check-learning-context.mjs` after building. These also cover
+sheet advancement, cancellation, guided steps and manual navigation. The Chrome,
 Playwright and build directory settings match the recovery checks below.
 
 ## Review checkpoint
@@ -930,3 +942,13 @@ Offer optional user accounts with backend character storage and cross-device
 synchronization. Keep local guest characters available without an account
 and retain portable JSON backups through import and export. All backend
 implementation is outside the scope of Phase 10.
+
+### Future sheet enhancements
+
+- Spell summons may depend on the effective casting tier. Account for
+  upcasting, High Magic and Warlock features before deriving statistics.
+  The printed spell tier alone may give the wrong result.
+- Class summons and companions whose statistics depend on proficiency
+  bonus may support deterministic scaling from the hero’s effective PB.
+- Let players reorder combat abilities and persist their preferred order
+  per hero across sessions.

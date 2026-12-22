@@ -101,13 +101,11 @@ async function check(width) {
   const box = main.locator(".talent-editor .allowance");
   async function open(file) {
     await page.goto(url + "hero-editor");
-    await main
-      .locator("input[type=file]")
-      .setInputFiles({
-        name: file + ".json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(heroes[file])),
-      });
+    await main.locator("input[type=file]").setInputFiles({
+      name: file + ".json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(heroes[file])),
+    });
     await main
       .getByText(/Vale · Level/)
       .first()
@@ -292,6 +290,78 @@ async function check(width) {
   assert.equal(await btn(styles).count(), 0);
   assert.equal(await btn(magic).count(), 0);
   assert.match(await box.innerText(), /2 of 4 class talent selections spent/);
+  const levelUp = page.getByRole("button", { name: "Level Up", exact: true });
+  const sheet = () =>
+    main.getByRole("link", { name: "Open Sheet" }).first().tap();
+  const confirm = page.getByRole("button", { name: "Confirm", exact: true });
+  const heading = (name) =>
+    main.getByRole("heading", { name, exact: true }).first().waitFor();
+  await sheet();
+  await levelUp.tap();
+  await page.getByRole("dialog", { name: "Advance to Level 10?" }).waitFor();
+  await confirm.tap();
+  await main
+    .getByText(/Vale · Level 10/)
+    .first()
+    .waitFor();
+  await sheet();
+  await page.getByRole("link", { name: "Edit Hero" }).waitFor();
+  assert.equal(await levelUp.count(), 0);
+
+  await page.goto(url + "character-sheet");
+  await levelUp.waitFor();
+  await fit();
+  const sample = () =>
+    page.evaluate(() => localStorage.getItem("legends-rise:hero:vesper-vale"));
+  if (process.env.SHOT_DIR)
+    await page.screenshot({
+      path: process.env.SHOT_DIR + "/sheet-" + width + ".png",
+    });
+  await levelUp.press("Enter");
+  const dialog = page.getByRole("dialog", { name: "Advance to Level 2?" });
+  await dialog.waitFor();
+  assert.match(await dialog.innerText(), /Class Talents/);
+  assert.equal(
+    await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    true,
+  );
+  if (process.env.SHOT_DIR)
+    await page.screenshot({
+      path: process.env.SHOT_DIR + "/advance-" + width + ".png",
+    });
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await sample(), null);
+  await page.getByRole("button", { name: "Edit Hero" }).tap();
+  await jump("6. Defenses");
+  const pager = (name) =>
+    main.locator(".pager").getByRole("button", { name, exact: true }).tap();
+  await pager("Next");
+  await heading("Fighting Styles and Techniques");
+  await pager("Back");
+  await heading("Defenses");
+  await jump("10. Magic");
+  await pager("Next");
+  await heading("Review");
+  await jump("11. Heroic");
+  await heading("Heroic Archetype");
+  await sheet();
+  await levelUp.tap();
+  await confirm.tap();
+  await heading("Class Talents");
+  await fit();
+  const saved = await reading();
+  assert.equal(saved.level, 2);
+  assert.equal(saved.state.miscellaneousGear, "Rope, lantern, journal");
+  assert.ok(
+    saved.sheet.abilities.some(
+      (a) => a.contentId === "spell.air.lightning-bolt",
+    ),
+  );
+  console.log(
+    width,
+    "sheet advancement, guided steps and manual navigation passed",
+  );
   console.log(width, "learning context and class talent navigation passed");
   await context.close();
   assert.deepEqual(errors, []);

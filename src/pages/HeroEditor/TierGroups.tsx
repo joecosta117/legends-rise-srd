@@ -26,7 +26,7 @@ export default function TierGroups<T>({
       <div className="selection-tier" key={tier}>
         <Heading className="selection-tier-heading">
           Tier {tier}
-          {showMana && <span>{tier} mana</span>}
+          {showMana && <span>Base {tier} mana</span>}
         </Heading>
         {group.map(children)}
       </div>

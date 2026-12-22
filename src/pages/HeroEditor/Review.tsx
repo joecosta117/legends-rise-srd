@@ -12,6 +12,7 @@ import { allItems, alignmentLimit } from "../../character/inventory";
 import { itemLabel } from "../../character/equipment";
 import { talentName } from "../../character/talents";
 import { displayName } from "../../content/classStats";
+import { reviewStats } from "./reviewStats";
 import { sections } from "./sections";
 import { useProgress } from "./progress";
 import "./review.scss";
@@ -36,15 +37,8 @@ export default function Review({
   navigate: (i: number) => void;
   children: ReactNode;
 }) {
-  const {
-    hero,
-    progression,
-    gear,
-    missing,
-    defense,
-    d,
-    active: relics,
-  } = use(resolveHero(draft));
+  const resolved = use(resolveHero(draft));
+  const { gear, missing, defense, d, active: relics } = resolved;
   const {
     pending,
     prerequisites,
@@ -56,24 +50,7 @@ export default function Review({
     active,
     overLimit,
   } = useProgress(draft);
-  const { level, tier, proficiencyBonus } = progression;
-  const resources = hero?.resources;
-  const { guard, spirit } = defense.scores;
-  const stats = [
-    ["Level", level],
-    ["Tier", tier],
-    [
-      "Proficiency Bonus",
-      (proficiencyBonus >= 0 ? "+" : "") + proficiencyBonus,
-    ],
-    ["Guard", guard],
-    ["Spirit", spirit],
-    ["Max HP", resources?.maxHP],
-    ["Recoveries", resources?.recoveries],
-    ["Mana", resources?.mana],
-    ["Starting Hero Points", resources?.startingHeroPoints],
-    ...(resources?.extras ?? []).map((r) => [r.label, r.max ?? "—"]),
-  ];
+  const stats = reviewStats(resolved);
   const choices = sections.flatMap(({ id, title }, i) => {
     const items = id !== "review" && pending[id];
     return items && items.length ? [{ id, title, i, items }] : [];

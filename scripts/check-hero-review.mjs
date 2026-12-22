@@ -15,8 +15,10 @@ export async function checkHeroReview(server, ancestries) {
   const { catalog, selectPath, selections } = await load("archetypes.ts");
   const { learnTraining, reconcileTraining } = await load("training.ts");
   const { learnMagic, reconcileMagic } = await load("magic.ts");
-  const { sectionProgress, classSummary } = await server.ssrLoadModule(
-    "/src/pages/HeroEditor/progress.ts",
+  const { sectionProgress, classSummary, guidedSection } =
+    await server.ssrLoadModule("/src/pages/HeroEditor/progress.ts");
+  const { preview, newBenefits } = await server.ssrLoadModule(
+    "/src/pages/CharacterSheet/advancement.ts",
   );
   const round = (d) => parseDraft(JSON.stringify(d));
   const advance = async (d, level) =>
@@ -157,6 +159,32 @@ export async function checkHeroReview(server, ancestries) {
   assert.equal((await resolveHero(equipped)).hero.resources.maxHP, 23);
   const martial = await train(await train(fighter), 0);
   await complete(martial);
+  const first = await progress(martial);
+  for (const id of ["talents", "magic", "heroic", "legendary"])
+    assert.equal(guidedSection(id, first), false, id);
+  assert.equal(guidedSection("styles", first), true);
+  const original = JSON.stringify(martial);
+  const second = await preview(martial);
+  assert.equal(JSON.stringify(martial), original);
+  assert.deepEqual(round(second.updated), await advance(martial, 2));
+  const next = await progress(second.updated);
+  assert.equal(guidedSection("talents", next), true);
+  assert.deepEqual(
+    newBenefits(first, next).choices.map((c) => c.id),
+    ["talents", "themes"],
+  );
+  const third = await preview(second.updated);
+  assert.ok(newBenefits(next, await progress(third.updated)).automatic.length);
+  const fourth = await advance(martial, 4);
+  const tier = await preview(fourth);
+  assert.ok(tier.stats.includes("Tier · 1 → 2"));
+  assert.ok(tier.stats.some((s) => s.startsWith("Max HP")));
+  assert.ok(
+    newBenefits(
+      await progress(fourth),
+      await progress(tier.updated),
+    ).choices.some((c) => c.id === "heroic"),
+  );
   assert.equal(
     (await resolveHero(martial)).hero.resources.maxHP,
     martial.sheet.resources.maxHP + 2,
@@ -241,6 +269,7 @@ export async function checkHeroReview(server, ancestries) {
   const bard = await start("bard", "muse-of-lore", "human");
   const bardPlan = await progress(bard);
   assert.equal(bardPlan.shared.length, 1);
+  assert.equal(guidedSection("talents", bardPlan), true);
   assert.deepEqual(bardPlan.pending.ancestry, ["Size"]);
   assert.equal(bardPlan.pending.class.length, 1);
   assert.equal(bard.sources.filter((s) => s.kind === "Theme").length, 2);
@@ -359,6 +388,7 @@ export async function checkHeroReview(server, ancestries) {
     assert.ok((await progress(dropped)).magic.known.has(spell));
   }
   const extra = await learn(martial, "fire", "gm");
+  assert.equal(guidedSection("magic", await progress(extra)), true);
   extra.gmExperiences = ["Navigator"];
   extra.overrides.spirit = 17;
   extra.notes.styles = "Preserve this note";
@@ -396,7 +426,59 @@ export async function checkHeroReview(server, ancestries) {
   assert.deepEqual(restored.sheet.equipment, extra.sheet.equipment);
   assert.equal((await resolveHero(restored)).hero.statistics.spirit, 17);
   await complete(await add(martial, await path("heroic", "Pyromancer", true)));
+  // Advance one level at a time, keeping earlier open choices out of the preview.
+  for (const [initial, heroic, legendary, finalFeature] of [
+    [
+      await start("paladin", "guardian"),
+      "Seraph",
+      "Archangel",
+      "Aura of Revelation",
+    ],
+    [
+      await start("arcanist", "wizard", "drakkin"),
+      "Draconic Scion",
+      "Dragon Ascendant",
+      "Greater Dragon Form",
+    ],
+  ]) {
+    let current = initial;
+    Object.assign(current.state, {
+      hp: 3,
+      temporaryHP: 2,
+      heroPoints: 0,
+      campaignNotes: "Keep this",
+    });
+    for (let level = 2; level <= 10; level++) {
+      const change = await preview(current);
+      const after = await progress(change.updated);
+      const benefits = newBenefits(await progress(current), after);
+      assert.equal(change.updated.level, level);
+      assert.equal(change.updated.state.hp, 3);
+      assert.equal(change.updated.state.temporaryHP, 2);
+      assert.equal(change.updated.state.heroPoints, 0);
+      assert.equal(change.updated.state.campaignNotes, "Keep this");
+      assert.equal(guidedSection("heroic", after), level >= 5);
+      assert.equal(guidedSection("legendary", after), level >= 8);
+      if (level === 10) assert.ok(benefits.automatic.includes(finalFeature));
+      if (level > 2)
+        assert.ok(
+          !benefits.choices.some((c) => c.labels.includes("Level 2 · Tier 1")),
+        );
+      current = round(change.updated);
+      if (level === 5) {
+        current = await add(current, await path("heroic", heroic));
+        assert.equal(guidedSection("magic", await progress(current)), true);
+      }
+      if (level === 8)
+        current = await add(current, await path("legendary", legendary));
+    }
+  }
   const legacy = round(fromCharacter((await load("vesper.ts")).vesper));
+  assert.ok(
+    !(await preview(legacy)).stats.some((s) =>
+      s.startsWith("Starting Hero Points"),
+    ),
+  );
   const oldLevel = round((await changePaths(legacy, [], 5)).updated);
   assert.equal(oldLevel.sheet.tier, 2);
   assert.deepEqual(

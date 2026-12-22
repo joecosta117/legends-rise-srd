@@ -234,3 +234,36 @@ export function useProgress(draft: HeroDraft) {
     excess: experiences.count - experiences.limit,
   };
 }
+
+type Progress = ReturnType<typeof sectionProgress>;
+
+export function guidedSection(id: NoteSection | "review", progress: Progress) {
+  const { pending, training, magic, shared, details } = progress;
+  switch (id) {
+    case "talents":
+      return !!(pending.talents || shared.length || details?.acquired.length);
+    case "themes":
+      return !!(
+        pending.themes ||
+        shared.length ||
+        details?.themeAcquired.length
+      );
+    case "styles":
+      return !!(
+        pending.styles ||
+        training.outstanding.length ||
+        training.alternatives.length
+      );
+    case "magic":
+      return !!(
+        pending.magic ||
+        magic.outstanding.length ||
+        magic.alternatives.length
+      );
+    case "heroic":
+    case "legendary":
+      return !!pending[id];
+    default:
+      return true;
+  }
+}

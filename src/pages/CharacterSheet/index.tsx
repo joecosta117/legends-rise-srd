@@ -1,3 +1,4 @@
+import IdentityActions from "./IdentityActions";
 import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
 import { resolveHero, type ProjectStats } from "../../character/resolve";
@@ -410,6 +411,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   const state = draft.state;
   const save = (next: HeroDraft, manual = false) => {
     if (
+      next.level !== draft.level ||
       next.adjustments !== draft.adjustments ||
       next.customFeatures !== draft.customFeatures ||
       next.sheet !== draft.sheet ||
@@ -420,6 +422,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
     unsaved.current = !result;
     setDraft(result ?? next);
     if (result) setSaved(result);
+    return result;
   };
   const setState: SheetProps["setState"] = (update) => {
     save({
@@ -444,6 +447,15 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
       )}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>
         <SheetBody
+          actions={
+            !storage.error && (
+              <IdentityActions
+                draft={draft}
+                saved={saved === draft}
+                save={save}
+              />
+            )
+          }
           ready={ready}
           save={save}
           draft={draft}
@@ -452,16 +464,7 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
       </Suspense>
       {!storage.error && (
         <div className="sheetActions">
-          {saved === draft ? (
-            <Link
-              className="button button--secondary"
-              to={"/hero-editor?hero=" + encodeURIComponent(id)}
-            >
-              Edit Hero
-            </Link>
-          ) : (
-            <span>Sample hero · Edits save a local copy.</span>
-          )}
+          {!saved && <span>Sample hero · Edits save a local copy.</span>}
           <HeroSave
             feedback={storage.feedback}
             onSave={() => save(draft, true)}
@@ -526,11 +529,13 @@ async function prepare(draft: HeroDraft) {
   };
 }
 function SheetBody({
+  actions,
   ready,
   draft,
   save,
   setState,
 }: {
+  actions: React.ReactNode;
   ready: ReturnType<typeof prepare>;
   draft: HeroDraft;
   save: (next: HeroDraft) => void;
@@ -562,6 +567,7 @@ function SheetBody({
           </p>
         </>
       )}
+      {actions}
       {missing.length > 0 && (
         <p role="alert">
           Couldn’t load {missing.join(", ")}. References are preserved. Gear,

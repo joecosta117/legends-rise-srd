@@ -118,12 +118,15 @@ async function check(width) {
     "25d20 (11, 19, 3) → 19 + 2 + d6 (4)",
   );
   await expanded("Gust").tap();
+  await result("1d20", "5d20 (3) + 2");
+  await roller.getByRole("button", { name: "Roll d20", exact: true }).tap();
   await result("1d20", "3d20 (3)");
   await page.getByLabel("Misfortune", { exact: true }).fill("9");
   await close();
   await quick("Scimitar").tap();
-  await result("1d20 − 1d12", "1d20 (3) − d12 (2)");
-  await button("Proficient (+2)").tap();
+  await result("1d20 − 1d12", "3d20 (3) + 2 − d12 (2)");
+  await roller.locator(".reroll").tap();
+  await result("1d20 − 1d12", "3d20 (3, 3) → 3 + 2 − d12 (2)");
   await close();
   assert.equal(await card("Gust").locator("output").count(), 0);
   await button("Hero").tap();
@@ -141,7 +144,8 @@ async function check(width) {
   await page.getByLabel("Damage", { exact: true }).fill("1");
   await button("Save Ability").tap();
   await quick("Test Bolt").tap();
-  await result("1d20 + 3 − 1d12", "4d20 (3) + 3 − d12 (2)");
+  await result("1d20 − 1d12", "4d20 (3) + 3 − d12 (2)");
+  await button("Proficient (+3)").tap();
   await close();
   await button("Combat").tap();
   await quick("Test Bolt").tap();
