@@ -1,3 +1,4 @@
+import type { HeroDraft } from "../../character/drafts";
 import type { CompanionProfiles } from "../../character/companions";
 import tiers from "virtual:spell-tiers";
 import { magicPlan } from "../../character/magic";
@@ -74,7 +75,7 @@ const groups = [
   { heading: "Free Actions", type: "Free Action" },
   { heading: "Traits & Passives", type: undefined },
   { heading: "Rituals", type: "Ritual" },
-];
+] as const;
 export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources"> &
   StrikeConfig;
 export function usePowers(
@@ -338,7 +339,10 @@ export function independent({ id, custom }: CustomFeature): Power {
 export function useCombatSections(
   hero: PowerConfig,
   profiles: CompanionProfiles,
-  features: CustomFeature[] = [],
+  {
+    customFeatures = [],
+    abilityOrder,
+  }: Pick<HeroDraft, "customFeatures" | "abilityOrder">,
 ) {
   const {
     attacks,
@@ -347,12 +351,22 @@ export function useCombatSections(
     magic,
     training,
   } = usePowers(hero, profiles, true);
-  const powers = [...resolved, ...features.map(independent)];
+  const powers = [...resolved, ...customFeatures.map(independent)];
   const sections = groups
-    .map((group) => ({
-      ...group,
-      powers: powers.filter((power) => power.type === group.type),
-    }))
+    .map((group) => {
+      const category = group.type ?? "Passive";
+      const rows = powers.filter((power) => power.type === group.type);
+      const order = abilityOrder?.[category];
+      if (order) {
+        // Stable sort leaves unranked additions in their usual order at the end.
+        const rank = new Map(order.map((id, index) => [id, index]));
+        rows.sort(
+          (a, b) =>
+            (rank.get(a.id) ?? order.length) - (rank.get(b.id) ?? order.length),
+        );
+      }
+      return { ...group, category, powers: rows } as const;
+    })
     .filter((group) => group.powers.length);
   return { sections, powers, attacks, sources, magic, training };
 }

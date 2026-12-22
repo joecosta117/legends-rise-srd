@@ -1,5 +1,6 @@
 import { sourceKinds } from "./model";
 import type {
+  ActionType,
   AncestryChoices,
   CustomFeature,
   ClassChoice,
@@ -58,6 +59,7 @@ export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
   modifiedAt?: string;
   adjustments?: Adjustments;
   customFeatures?: CustomFeature[];
+  abilityOrder?: Partial<Record<ActionType | "Passive", string[]>>;
   sheet?: SheetData;
   equipment?: CharacterConfig["equipment"];
   // Before class selection, the draft holds the sheet's ordinary selections.
@@ -307,6 +309,21 @@ function isDraft(value: unknown): value is HeroDraft {
     (value.techniques !== undefined && value.sheet !== undefined) ||
     !validMagic(value.sources, value.spells, value.sheet) ||
     !validTraining(value.sources, value.techniques, value.sheet) ||
+    (value.abilityOrder !== undefined &&
+      (!record(value.abilityOrder) ||
+        !Object.entries(value.abilityOrder).every(
+          ([category, ids]) =>
+            [
+              "Action",
+              "Maneuver",
+              "Reaction",
+              "Free Action",
+              "Passive",
+              "Ritual",
+            ].includes(category) &&
+            Array.isArray(ids) &&
+            ids.every((id) => typeof id === "string"),
+        ))) ||
     (value.customFeatures !== undefined &&
       !validFeatures(value.customFeatures)) ||
     !validState(value.state) ||

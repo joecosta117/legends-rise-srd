@@ -269,7 +269,8 @@ function CharacterTabs({
       <div hidden={active !== "Combat"}>
         {powers && (
           <Combat
-            features={draft.customFeatures}
+            draft={draft}
+            setOrder={(abilityOrder) => save({ ...draft, abilityOrder })}
             hero={powers}
             encounter={encounter}
           />

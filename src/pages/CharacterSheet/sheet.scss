@@ -954,3 +954,58 @@ html:has(.sheet dialog:modal) {
   display: block;
   overflow-wrap: anywhere;
 }
+
+.sheet {
+  .orderControls,
+  .orderList li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .orderControls {
+    margin-top: 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  // Keep spoken position updates from shifting the rows between taps.
+  .orderNotice [role="status"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .orderNotice,
+  .orderList small {
+    display: block;
+    font-size: 14px;
+    font-weight: 400;
+    color: #bbb;
+    overflow-wrap: anywhere;
+  }
+  .orderList {
+    padding: 0;
+    margin: 0 0 12px;
+    li {
+      background: #292929;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      padding: 5px 6px 5px 10px;
+      margin-bottom: 5px;
+    }
+    span {
+      flex: 1;
+      overflow-wrap: anywhere;
+      font-weight: 600;
+      color: #dbc58d;
+    }
+    button {
+      width: 44px;
+      padding: 0;
+      &[aria-disabled="true"] {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+    }
+  }
+}

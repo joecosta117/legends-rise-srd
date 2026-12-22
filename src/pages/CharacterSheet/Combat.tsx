@@ -4,7 +4,7 @@ import { breakdown } from "./dice";
 import { Die } from "./Dashboard";
 import { useRoller, rollSource } from "./roller";
 import { abilityTitle, type SharedAbility } from "./abilityMessage";
-import { Send } from "lucide-react";
+import { ArrowUp, ArrowDown, ArrowUpDown, Send } from "lucide-react";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import "../../components/Accordion/choice.scss";
 import type {
@@ -12,7 +12,8 @@ import type {
   CharacterConfig,
   GameplayState,
 } from "../../character/model";
-import { use } from "react";
+import type { HeroDraft } from "../../character/drafts";
+import { use, useRef, useState } from "react";
 import { loadStyle } from "../../character/abilities";
 import {
   independent,
@@ -315,20 +316,96 @@ export function HeroFeatures({ hero, encounter }: Props) {
 export function Combat({
   hero,
   encounter,
-  features = [],
-}: Props & { features?: CustomFeature[] }) {
+  draft,
+  setOrder,
+}: Props & {
+  draft: HeroDraft;
+  setOrder: (order: HeroDraft["abilityOrder"]) => void;
+}) {
   const { sections, powers } = useCombatSections(
     hero,
     useRoller().profiles,
-    features,
+    draft,
   );
+  const [editing, setEditing] = useState(false);
+  const [notice, announce] = useState("");
+  const toggle = useRef<HTMLButtonElement>(null);
+  function move(
+    group: (typeof sections)[number],
+    index: number,
+    offset: number,
+  ) {
+    const target = index + offset;
+    if (!group.powers[target]) return;
+    // Remember the current baseline even for categories the player hasn't moved yet.
+    const order: NonNullable<HeroDraft["abilityOrder"]> = {};
+    for (const section of sections) {
+      const ids = section.powers.map((power) => power.id);
+      if (section === group) {
+        [ids[index], ids[target]] = [ids[target], ids[index]];
+      }
+      order[section.category] = ids;
+    }
+    setOrder(order);
+    announce(
+      group.powers[index].name +
+        " moved to " +
+        (target + 1) +
+        " of " +
+        group.powers.length +
+        " in " +
+        group.heading,
+    );
+  }
   return (
     <>
+      <div className="orderControls">
+        <button
+          type="button"
+          ref={toggle}
+          className={
+            editing ? "button button--primary" : "button button--tertiary reset"
+          }
+          onClick={() => {
+            setEditing(!editing);
+            announce("");
+          }}
+        >
+          {editing ? (
+            "Done"
+          ) : (
+            <>
+              <ArrowUpDown size={16} aria-hidden />
+              Reorder Abilities
+            </>
+          )}
+        </button>
+        {editing && (
+          <button
+            type="button"
+            className="button button--tertiary reset"
+            disabled={!draft.abilityOrder}
+            onClick={() => {
+              setOrder(undefined);
+              announce("Default order restored.");
+              toggle.current?.focus();
+            }}
+          >
+            Restore Default Order
+          </button>
+        )}
+      </div>
+      {editing && (
+        <div className="orderNotice">
+          Move abilities within each category. Changes save automatically.
+          <span role="status">{notice}</span>
+        </div>
+      )}
       {sections.map((group, index) => (
         <section key={group.heading}>
           <div className="sectionTitle">
             <h2>{group.heading}</h2>
-            {index === 0 && powers.some((power) => power.limit) && (
+            {!editing && index === 0 && powers.some((power) => power.limit) && (
               <button
                 className="button button--tertiary reset"
                 title="Restore encounter and scene powers at the start of the next scene"
@@ -338,15 +415,63 @@ export function Combat({
               </button>
             )}
           </div>
-          {group.powers.map((power) => (
-            <ExpandablePower
-              key={power.id}
-              power={power}
-              encounter={encounter}
-            />
-          ))}
+          {editing && (
+            <ol className="orderList">
+              {group.powers.map((power, position) => (
+                <li key={power.id}>
+                  <span>
+                    {power.name}
+                    <small>
+                      {[power.source, power.detail].filter(Boolean).join(" · ")}
+                    </small>
+                  </span>
+                  {group.powers.length > 1 &&
+                    [-1, 1].map((offset) => {
+                      const Icon = offset < 0 ? ArrowUp : ArrowDown;
+                      return (
+                        <button
+                          type="button"
+                          key={offset}
+                          className="button button--secondary"
+                          aria-label={
+                            "Move " +
+                            power.name +
+                            (offset < 0 ? " up" : " down")
+                          }
+                          aria-disabled={!group.powers[position + offset]}
+                          onClick={() => move(group, position, offset)}
+                        >
+                          <Icon size={19} aria-hidden />
+                        </button>
+                      );
+                    })}
+                </li>
+              ))}
+            </ol>
+          )}
+          <div hidden={editing}>
+            {group.powers.map((power) => (
+              <ExpandablePower
+                key={power.id}
+                power={power}
+                encounter={encounter}
+              />
+            ))}
+          </div>
         </section>
       ))}
+      {editing && (
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={() => {
+            setEditing(false);
+            toggle.current?.focus();
+          }}
+        >
+          Done
+        </button>
+      )}
     </>
   );
 }
