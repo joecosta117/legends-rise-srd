@@ -108,7 +108,7 @@ export async function checkMagicEditor(server, ancestries) {
       assert.throws(() => learn(known, s.id, "gm"));
       const [a] = await loadAbilities(known.spells);
       assert.equal(a.type, s.actionType);
-      assert.equal(a.detail, s.tier + " mana");
+      assert.equal(a.detail, "Base " + s.tier + " mana");
     }
   }
   assert.equal(count, 198);
@@ -532,8 +532,11 @@ export async function checkMagicEditor(server, ancestries) {
   );
   const { vesper } = await load("character/vesper.ts");
   const sample = round(fromCharacter(vesper));
-  assert.equal(plan(sample).spells[0].id, "gust");
-  assert.ok(!plan(sample).outstanding.some((s) => s.tier === 0));
+  assert.deepEqual(
+    plan(sample).spells.map((s) => s.contentId),
+    ["spell.air.gust", "spell.air.lightning-bolt"],
+  );
+  assert.deepEqual(plan(sample).outstanding, []);
   console.log(
     "Magic editor passed",
     entries.length,

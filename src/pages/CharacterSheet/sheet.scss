@@ -899,3 +899,17 @@ html:has(.sheet dialog:modal) {
     right: 122px;
   }
 }
+
+.sheet .identityActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  @media (max-width: 600px) {
+    .button {
+      flex: 1;
+      white-space: nowrap;
+    }
+  }
+}

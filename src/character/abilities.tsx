@@ -636,7 +636,7 @@ function presentation(feature: PublishedAbility): SheetAbility {
     return {
       name: feature.name,
       type: feature.actionType,
-      detail: feature.tier + " mana",
+      detail: "Base " + feature.tier + " mana",
       body: feature.card,
       supplement: feature.supplement,
     };

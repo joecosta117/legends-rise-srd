@@ -9,7 +9,10 @@ export function useSheetRoller(bonus: number) {
   const dialog = useRef<HTMLDialogElement>(null);
   const options = modifiers(proficient ? bonus : 0, fortune, misfortune);
   function roll(source?: string) {
-    setLatest({ source, result: rollDice(options) });
+    setLatest({
+      source,
+      result: rollDice(source ? { ...options, proficiency: bonus } : options),
+    });
     if (source && dialog.current && !dialog.current.open)
       dialog.current.showModal();
   }

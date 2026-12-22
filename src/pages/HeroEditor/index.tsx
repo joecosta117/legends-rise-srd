@@ -4,7 +4,7 @@ import {
   type Selection,
 } from "../../character/archetypes";
 import { reconcileMagic } from "../../character/magic";
-import { useTalentSummary, useProgress } from "./progress";
+import { guidedSection, useTalentSummary, useProgress } from "./progress";
 import { lazy, startTransition, Suspense, use, useRef, useState } from "react";
 import {
   Check,
@@ -18,7 +18,7 @@ import {
   Users,
   Upload,
 } from "lucide-react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { checkAncestry, checkReferences } from "../../character/references";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import Dropdown from "../../components/Dropdown";
@@ -81,7 +81,15 @@ export default function HeroEditor() {
       : "",
   );
   const [importing, setImporting] = useState(false);
-  const [index, setIndex] = useState(0);
+  const location = useLocation();
+  const [index, setIndex] = useState(() =>
+    saved
+      ? Math.max(
+          0,
+          sections.findIndex((s) => s.id === location.state?.advanceTo),
+        )
+      : 0,
+  );
   const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const section = sections[index];
@@ -537,26 +545,9 @@ export default function HeroEditor() {
               ))}
             </div>
           )}
-          <div className="actions pager">
-            {index > 0 && (
-              <button
-                className="button button--secondary"
-                onClick={() => navigate(index - 1)}
-              >
-                <ArrowLeft size={17} aria-hidden />
-                Back
-              </button>
-            )}
-            {index < sections.length - 1 && (
-              <button
-                className="button button--primary"
-                onClick={() => navigate(index + 1)}
-              >
-                Next
-                <ArrowRight size={17} aria-hidden />
-              </button>
-            )}
-          </div>
+          <Suspense fallback={null}>
+            <Pager draft={draft} index={index} navigate={navigate} />
+          </Suspense>
         </section>
       </div>
       {managing && (
@@ -627,15 +618,38 @@ function ReferenceWarning({ draft }: { draft: HeroDraft }) {
   );
 }
 
-function Navigation({
-  draft,
-  index,
-  navigate,
-}: {
+function Pager({ draft, index, navigate }: SectionNavigation) {
+  const progress = useProgress(draft);
+  function step(direction: 1 | -1) {
+    let next = index + direction;
+    while (!guidedSection(sections[next].id, progress)) next += direction;
+    navigate(next);
+  }
+  return (
+    <div className="actions pager">
+      {index > 0 && (
+        <button className="button button--secondary" onClick={() => step(-1)}>
+          <ArrowLeft size={17} aria-hidden />
+          Back
+        </button>
+      )}
+      {index < sections.length - 1 && (
+        <button className="button button--primary" onClick={() => step(1)}>
+          Next
+          <ArrowRight size={17} aria-hidden />
+        </button>
+      )}
+    </div>
+  );
+}
+
+type SectionNavigation = {
   draft: HeroDraft;
   index: number;
   navigate: (i: number) => void;
-}) {
+};
+
+function Navigation({ draft, index, navigate }: SectionNavigation) {
   const { pending, shared, prerequisites, magic, training } =
     useProgress(draft);
   const alternative = (id: string) =>

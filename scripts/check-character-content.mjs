@@ -1095,7 +1095,7 @@ try {
     "/src/character/equipment.ts",
   );
   const {
-    vesper: { config: hero },
+    vesper: { config: hero, state: sampleState },
   } = await server.ssrLoadModule("/src/character/vesper.ts");
   // Migration lower bounds guard against losses even if both consumers agree.
   const inventory = {
@@ -1198,7 +1198,8 @@ try {
   assert.ok(equipmentCount >= 136, "Below migration inventory: equipmentCount");
   assert.deepEqual(hero.equipment.equippedIds, ["scimitar", "light"]);
   assert.equal(await itemLabel(hero.equipment.armor[0]), "Light armor");
-  assert.equal(await itemLabel(hero.equipment.items[0]), "Rope");
+  assert.deepEqual(hero.equipment.items, []);
+  assert.equal(sampleState.miscellaneousGear, "Rope, lantern, journal");
   for (const w of hero.equipment.weapons) {
     assert.ok((await loadEquipment(w.weaponType)).damage);
     assert.ok((await loadEquipment(w.weaponGroup)).examples);

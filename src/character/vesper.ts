@@ -73,6 +73,12 @@ export const vesper: Character = {
         contentId: "spell.air.gust",
       },
       {
+        id: "lightning-bolt",
+        magicSlot: "class.swordmage.swordmage-magic:start:0:spell:0",
+        sourceId: "tradition-air",
+        contentId: "spell.air.lightning-bolt",
+      },
+      {
         id: "enspell-weapon",
         sourceId: "class",
         contentId: "class.swordmage.enspell-weapon",
@@ -128,11 +134,7 @@ export const vesper: Character = {
           contentId: "item.armor.light-armor",
         },
       ],
-      items: [
-        { id: "rope", name: "Rope" },
-        { id: "lantern", name: "lantern" },
-        { id: "journal", name: "journal" },
-      ],
+      items: [],
       alignmentCapacity: 1,
     },
   },
@@ -144,6 +146,7 @@ export const vesper: Character = {
     heroPoints: 1,
     extras: {},
     gold: 12,
+    miscellaneousGear: "Rope, lantern, journal",
     aligned: [],
     backstory: "",
     campaignNotes: "",
