@@ -1,7 +1,6 @@
+import { ModifierText } from "../Modifier";
 import "./index.scss";
 import React, { useState, useRef, useEffect, forwardRef, JSX } from "react";
-import misfortune from "../../assets/misfortune-icon-v2.png";
-import fortune from "../../assets/fortune-icon-v2.png";
 import { BREAKPOINTS } from "../../utils/getBreakpoint";
 
 interface AccordionProps {
@@ -76,42 +75,6 @@ const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
       return <span>{title}</span>;
     };
 
-    const transformEffect = (effect: string) => {
-      const fortuneRegex = /(\+?\d*)\s*(fortune)/gi;
-      const misfortuneRegex = /(\+?\d*)\s*(misfortune)/gi;
-
-      return effect.split(" ").map((word, index, array) => {
-        if (misfortuneRegex.test(word)) {
-          return (
-            <span key={index}>
-              <img
-                className="icon"
-                src={misfortune}
-                alt="misfortune icon"
-              />{" "}
-            </span>
-          );
-        } else if (fortuneRegex.test(word)) {
-          return (
-            <span key={index}>
-              <img className="icon" src={fortune} alt="fortune icon" />{" "}
-            </span>
-          );
-        } else if (
-          array[index + 1] === "fortune" ||
-          array[index + 1] === "misfortune"
-        ) {
-          return (
-            <span key={index}>
-              <b>{word}</b>{" "}
-            </span>
-          );
-        } else {
-          return <span key={index}>{word} </span>;
-        }
-      });
-    };
-
     const getTier = () => {
       if (tier && window.innerWidth < BREAKPOINTS.MOBILE) {
         return `T${tier}`;
@@ -151,7 +114,7 @@ const Accordion = forwardRef<HTMLDivElement, AccordionProps>(
         >
           <div className="accordion__content__container">
             {typeof content === "string" ? (
-              <p>{transformEffect(content)}</p>
+              <p><ModifierText text={content} /></p>
             ) : (
               content
             )}

@@ -8,7 +8,7 @@ import {
 import { featureName } from "../../character/classes";
 import { resolveHero } from "../../character/resolve";
 import { selections } from "../../character/archetypes";
-import { allItems, alignmentLimit } from "../../character/inventory";
+import { allItems, alignmentLimit, alignmentUsed } from "../../character/inventory";
 import { itemLabel } from "../../character/equipment";
 import { talentName } from "../../character/talents";
 import { displayName } from "../../content/classStats";
@@ -85,8 +85,7 @@ export default function Review({
     ),
   ];
   const equipment = allItems(gear);
-  const aligned =
-    equipment.filter((item) => item.active).length + draft.state.aligned.length;
+  const aligned = alignmentUsed(equipment, draft.state);
   const warnings = [
     aligned > alignmentLimit(draft, details, relics)
       ? "More relics are aligned than the current allowance. Check Equipment."

@@ -27,6 +27,7 @@ import {
   activeRelics,
   effectiveProficiency,
   alignmentLimit,
+  alignmentUsed,
   allItems,
   wornArmor,
   armorTraining,
@@ -144,9 +145,9 @@ export default function Inventory({
     );
   }
   const limit = alignmentLimit(draft, details, activeItems);
-  const aligned = items.filter((i) => i.active).length;
+  const used = alignmentUsed(items, state);
   const reserved = state.aligned.length;
-  const atLimit = aligned + reserved >= limit;
+  const atLimit = used >= limit;
   const tier = sheet?.tier ?? tierForLevel(draft.level);
   const proficiency = effectiveProficiency(draft, activeItems);
   const equipped = gear.equippedIds ?? [];
@@ -348,7 +349,7 @@ export default function Inventory({
         <div>
           <strong>Relic Alignment</strong>
           <small>
-            {aligned + reserved} of {limit}{" "}
+            {used} of {limit}{" "}
             {reserved ? "slots used" : "aligned"}
           </small>
         </div>

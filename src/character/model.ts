@@ -135,6 +135,10 @@ export interface Attack {
   properties?: string;
   card: Omit<CardData, "descriptor" | "frequency" | "defense" | "damage">;
 }
+export function shakenThreshold(maxHP: number) {
+  return Math.floor(maxHP / 2);
+}
+
 export interface Resource {
   id: string;
   label: string;

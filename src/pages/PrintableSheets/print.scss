@@ -1,0 +1,484 @@
+@use "../../styles/variables/colors";
+@use "../../styles/rich-rules";
+
+.print-sheets {
+  text-align: left;
+  max-width: 210mm;
+  margin: auto;
+  padding: 16px;
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .print-actions,
+  .print-actions > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .print-actions {
+    justify-content: space-between;
+  }
+  > p {
+    @include rich-rules.links;
+    .internal-link {
+      color: colors.$heading-gold;
+    }
+  }
+}
+
+#page-content .print-sheets .paper {
+  background: white;
+  color: #161616;
+  font:
+    10pt/1.27 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+  margin-top: 16px;
+  padding: 12mm;
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4mm;
+    padding-bottom: 1.5mm;
+    border-bottom: 1.5pt solid;
+    break-after: avoid;
+    strong {
+      font:
+        bold 20pt Georgia,
+        serif;
+      white-space: nowrap;
+      letter-spacing: 0.055em;
+    }
+    span {
+      font:
+        italic 12pt Georgia,
+        serif;
+      text-align: right;
+    }
+  }
+  h2,
+  h3 {
+    margin: 3mm 0 0;
+    color: inherit;
+    padding: 0;
+    font:
+      bold 13pt/1.2 Georgia,
+      serif;
+    border-bottom: 0.85pt solid;
+    break-after: avoid;
+  }
+  h3 {
+    margin: 0 0 1mm;
+    border: none;
+    font-size: 12pt;
+  }
+  small {
+    font:
+      bold 8pt/1.25 Arial,
+      sans-serif;
+    letter-spacing: 0.065em;
+    text-transform: uppercase;
+    color: #444;
+  }
+  h2 small,
+  h3 small {
+    margin-left: 2mm;
+    font:
+      normal 9pt Arial,
+      sans-serif;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .paper-row {
+    display: flex;
+    gap: 4mm;
+    break-inside: avoid;
+    > * {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+  .identity > :first-child {
+    flex: 5;
+    font-size: 14pt;
+    font-weight: bold;
+  }
+  &.core .paper-row .paper-field {
+    min-height: 9.5mm;
+    padding: 1.2mm 0 0.5mm;
+  }
+  .paper-field {
+    min-height: 10mm;
+    padding: 1.8mm 0 0.6mm;
+    border-bottom: 0.5pt solid #888;
+    break-inside: avoid;
+    small {
+      display: block;
+      margin-bottom: 0.8mm;
+    }
+  }
+  .combat-strip,
+  .hit-points,
+  .resource-strip,
+  .companion-track {
+    display: flex;
+    gap: 2.5mm;
+    break-inside: avoid;
+  }
+  .combat-strip {
+    margin: 3mm 0 2mm;
+    text-align: center;
+    > * {
+      flex: 1;
+      min-width: 0;
+      border: 1.2pt solid;
+      border-radius: 2mm;
+    }
+    .paper-field {
+      font:
+        bold 19pt/1.1 Georgia,
+        serif;
+      padding: 2mm 0;
+      min-height: 13mm;
+      small {
+        font-size: 9pt;
+      }
+    }
+    .hit-points {
+      flex: 3.7;
+      gap: 0;
+      border: 1.6pt solid;
+      .paper-field {
+        flex: 1;
+        border-bottom: none;
+        & + * {
+          border-left: 0.6pt solid #888;
+        }
+        &:first-child {
+          flex: 1.65;
+        }
+      }
+    }
+  }
+  .resource-strip {
+    flex-wrap: wrap;
+    row-gap: 1.5mm;
+  }
+  .resource {
+    flex: 1 1 30mm;
+    border: 0.65pt solid #666;
+    border-radius: 1.4mm;
+    padding: 1.2mm 1.5mm;
+    small {
+      display: block;
+    }
+    > div {
+      display: flex;
+      gap: 1mm;
+    }
+    span {
+      flex: 1;
+      font:
+        8pt/1.2 Arial,
+        sans-serif;
+      color: #444;
+      min-height: 8mm;
+      padding-top: 0.5mm;
+      & + span {
+        border-left: 0.5pt solid #aaa;
+        padding-left: 1.4mm;
+      }
+      b {
+        display: block;
+        font-size: 11pt;
+        color: #111;
+      }
+    }
+  }
+  .writing-line {
+    min-height: 7mm;
+    display: flex;
+    align-items: end;
+    border-bottom: 0.5pt solid #999;
+  }
+  .paper-attacks {
+    margin: 0;
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border: 0;
+      border-collapse: collapse;
+      font:
+        9pt/1.2 Arial,
+        sans-serif;
+    }
+    table,
+    th,
+    td {
+      background: white;
+      color: inherit;
+      border-radius: 0;
+    }
+    th,
+    td {
+      padding: 1mm 1.4mm;
+      border: 0.5pt solid #999;
+    }
+    thead th {
+      font-size: 8pt;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      border-top: none;
+    }
+    thead th:nth-child(1),
+    thead th:nth-child(2) {
+      width: 20%;
+    }
+    thead th:nth-child(3) {
+      width: 16%;
+    }
+    tbody {
+      break-inside: avoid;
+    }
+    thead th:nth-child(n + 4),
+    tbody tr:first-child td:nth-child(n + 4) {
+      text-align: center;
+      font-weight: bold;
+    }
+    tbody tr:last-child td {
+      font-size: 8.5pt;
+      border-bottom: 0.8pt solid #555;
+    }
+    .write-attack td {
+      height: 6mm;
+    }
+    @media screen {
+      table {
+        min-width: 152mm;
+      }
+    }
+    @media print {
+      overflow: visible;
+      contain: none;
+    }
+  }
+  .reference {
+    h2 {
+      margin-top: 2mm;
+    }
+    h3 {
+      margin-bottom: 0.5mm;
+    }
+  }
+  .reference[data-columns="2"] {
+    column-count: 2;
+    column-gap: 7mm;
+    column-rule: 0.5pt solid #aaa;
+    @media print {
+      column-fill: auto;
+    }
+    @media screen and (max-width: 700px) {
+      column-count: 1;
+    }
+  }
+  .print-power[data-calculated] .monster {
+    display: none;
+  }
+  .paper-modifier {
+    white-space: nowrap;
+    font-weight: bold;
+  }
+  .use-box {
+    display: inline-block;
+    width: 3mm;
+    height: 3mm;
+    border: 1px solid;
+    margin-right: 2mm;
+  }
+  .paper-companion {
+    .sectionTitle {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 1mm 3mm;
+      border-bottom: 0.85pt solid;
+    }
+    h2 {
+      border: none;
+    }
+    .profileLine {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 3mm;
+    }
+    .companionStats {
+      margin: 1.5mm 0;
+    }
+    .companion-track {
+      align-items: center;
+      gap: 1.5mm;
+      margin-bottom: 1.5mm;
+      > b,
+      .paper-field {
+        flex: 1;
+        font-size: 9pt;
+      }
+      .paper-field {
+        min-width: 15mm;
+      }
+      > b {
+        min-width: 18mm;
+      }
+      .resource {
+        flex: 2;
+        span {
+          min-height: 11mm;
+        }
+      }
+    }
+  }
+  .custom-text {
+    white-space: pre-wrap;
+  }
+  .reference {
+    .table-scroll {
+      overflow: visible;
+      contain: none;
+    }
+    table {
+      width: 100%;
+      table-layout: fixed;
+    }
+    th,
+    td {
+      padding: 1mm;
+    }
+    h4,
+    h5 {
+      break-after: avoid;
+    }
+    .power-frame {
+      max-width: 100%;
+      overflow: visible;
+    }
+    .item__description {
+      color: inherit;
+    }
+  }
+  article {
+    break-inside: avoid;
+  }
+  .print-power {
+    padding: 1.3mm 0;
+    & + article {
+      border-top: 0.5pt solid #aaa;
+    }
+    * {
+      background: transparent !important;
+      color: inherit !important;
+      box-shadow: none !important;
+      text-decoration: none !important;
+    }
+    .power-card,
+    .power-card__body,
+    .power-card__meta,
+    .power-frequency,
+    .power-card__descriptor,
+    .power-card__footer {
+      padding: 0;
+      margin: 0;
+      max-width: none;
+      font: inherit;
+      border: none;
+    }
+    .power-frequency {
+      font-weight: bold;
+    }
+    .power-card__descriptor {
+      font-style: italic;
+    }
+    p,
+    ul,
+    ol {
+      margin: 0;
+    }
+
+    img.icon {
+      filter: grayscale(1) brightness(0.4);
+    }
+  }
+  @media screen and (max-width: 700px) {
+    padding: 12px;
+    header,
+    .paper-row {
+      flex-wrap: wrap;
+      gap: 0 10px;
+    }
+    .paper-row > * {
+      flex-basis: 42%;
+    }
+    .combat-strip {
+      flex-wrap: wrap;
+      .hit-points {
+        flex-basis: 100%;
+      }
+    }
+    .resource-strip .resource {
+      flex-basis: 35%;
+    }
+    .companion-track {
+      flex-wrap: wrap;
+      > b {
+        flex-basis: 100%;
+      }
+    }
+    header strong {
+      font-size: 16pt;
+    }
+  }
+}
+
+@media print {
+  html:has(.print-sheets),
+  body:has(.print-sheets),
+  #root:has(.print-sheets),
+  #page-content:has(.print-sheets) {
+    display: block;
+    background: white;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    max-width: none;
+  }
+  #root:has(.print-sheets) > :not(#page-content),
+  #page-content .print-sheets > :not(.paper) {
+    display: none;
+  }
+  #page-content .print-sheets,
+  #page-content .print-sheets .paper {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
+  // WebKit adds enough padding to push the last core row onto a new page.
+  // Include it in the field heights while retaining the ruled writing space.
+  @supports (-webkit-nbsp-mode: space) {
+    .print-sheets .core {
+      .paper-field,
+      .writing-line,
+      .resource,
+      .resource span {
+        box-sizing: border-box;
+      }
+    }
+  }
+  .paper:has(> .reference:empty) {
+    display: none;
+  }
+  .paper + .paper {
+    break-before: page;
+  }
+}

@@ -27,6 +27,9 @@ export function allItems(gear: Equipment) {
 export function isRelic(item: Item) {
   return item.contentId?.startsWith("item.relic") || item.active !== undefined;
 }
+export function alignmentUsed(items: Item[], state: HeroDraft["state"]) {
+  return items.filter((item) => item.active).length + state.aligned.length;
+}
 export function alignmentLimit(
   draft: HeroDraft,
   details: { alignmentByProficiency: boolean } | undefined,

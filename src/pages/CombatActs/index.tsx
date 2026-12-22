@@ -17,6 +17,7 @@ import {
   study,
 } from "../../content/combat/basic";
 import { strike } from "../../content/combat/strike";
+import { CombatIntroduction } from "./CombatIntroduction";
 import useAccordionTarget from "../../utils/useAccordionTarget";
 
 function CombatActs() {
@@ -38,6 +39,7 @@ function BasicAbilities({ target }: { target: string }) {
     overpower,
     study,
   ];
+
   const allContent = [...actionsContent, ...maneuversContent].sort((a, b) =>
     a.card.name.localeCompare(b.card.name),
   );
@@ -53,11 +55,7 @@ function BasicAbilities({ target }: { target: string }) {
     <div className="acts">
       <div className="acts-content">
         <h1 id="rules">Basic Combat Abilities</h1>
-        <p>
-          All heroes and enemies have access to basic abilities. Each turn in
-          combat, you can use <b>two maneuvers, or a maneuver and an action</b>.
-          You also have <b>one reaction per round</b>.
-        </p>
+        <CombatIntroduction />
 
         <InfoAccordion
           id="rules/types-of-basic-abilities"

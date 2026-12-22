@@ -1,3 +1,4 @@
+import { ModifierText } from "../Modifier";
 import "./index.scss";
 import React, { type JSX, type ReactNode } from "react";
 import {
@@ -10,8 +11,6 @@ import {
   Crown,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import misfortune from "../../assets/misfortune-icon-v2.png";
-import fortune from "../../assets/fortune-icon-v2.png";
 interface Abilities {
   basic?: boolean;
   requirement?: string;
@@ -36,38 +35,6 @@ interface Traits {
   name: string;
   description: string | JSX.Element;
 }
-
-const transformEffect = (effect: string) => {
-  const fortuneRegex = /(\+?\d*)\s*(fortune)/gi;
-  const misfortuneRegex = /(\+?\d*)\s*(misfortune)/gi;
-
-  return effect.split(" ").map((word, index, array) => {
-    if (misfortuneRegex.test(word)) {
-      return (
-        <span key={index}>
-          <img className="icon" src={misfortune} alt="misfortune icon" />{" "}
-        </span>
-      );
-    } else if (fortuneRegex.test(word)) {
-      return (
-        <span key={index}>
-          <img className="icon" src={fortune} alt="fortune icon" />{" "}
-        </span>
-      );
-    } else if (
-      array[index + 1] === "fortune" ||
-      array[index + 1] === "misfortune"
-    ) {
-      return (
-        <span key={index}>
-          <b>{word}</b>{" "}
-        </span>
-      );
-    } else {
-      return <span key={index}>{word} </span>;
-    }
-  });
-};
 
 interface BlockProps {
   id?: string;
@@ -98,7 +65,7 @@ export function Stat({
   );
 }
 const renderText = (text: ReactNode) =>
-  typeof text === "string" ? transformEffect(text) : text;
+  typeof text === "string" ? <ModifierText text={text} /> : text;
 
 function Ability({ item: a }: { item: Abilities }) {
   return (

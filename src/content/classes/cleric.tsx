@@ -1,5 +1,5 @@
+import Modifier from "../../components/Modifier";
 import ScrollableTable from "../../components/ScrollableTable";
-import fortune from "../../assets/fortune-icon-v2.png";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import type { PublishedClass } from "./types";
@@ -243,9 +243,7 @@ export const cleric = {
         <>
           <p>
             At the start of an encounter, you and all allies gain{" "}
-            <b>
-              +1 <img className="icon" src={fortune} alt="fortune icon" />
-            </b>{" "}
+            <Modifier type="f" count="1" />{" "}
             to all rolls until the end of their first turns.
           </p>
         </>
@@ -608,9 +606,7 @@ export const cleric = {
         <>
           <p>
             For opening prayer, the bonus increases to{" "}
-            <b>
-              +2 <img className="icon" src={fortune} alt="fortune icon" />
-            </b>
+            <Modifier type="f" count="2" />
             .
           </p>
         </>

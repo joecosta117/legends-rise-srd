@@ -12,6 +12,7 @@ import ScrollToTop from "./components/ScrollToTop";
 import PageBoundary from "./components/PageBoundary";
 
 const HeroEditor = lazy(() => import("./pages/HeroEditor"));
+const PrintableSheets = lazy(() => import("./pages/PrintableSheets"));
 const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
 const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
 const Ancestries = lazy(() => import("./pages/Ancestries"));
@@ -78,6 +79,7 @@ const router = createBrowserRouter(
       }
     >
       <Route path="/hero-editor" element={<HeroEditor />} />
+      <Route path="/printable-character-sheets" element={<PrintableSheets />} />
       <Route path="/character-sheet" element={<CharacterSheet />} />
       <Route path="/hero-creation-steps" element={<HeroCreationSteps />} />
       <Route path="/ancestries" element={<Ancestries />} />

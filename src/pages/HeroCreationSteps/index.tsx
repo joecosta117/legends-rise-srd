@@ -63,7 +63,10 @@ function HeroCreationSteps() {
         <p>
           Who will you bring to the table? Follow these five steps to create your
           1st-level adventurer, or use the Hero Editor to guide you through
-          character creation and advancement.
+          character creation and advancement. Prefer pencil and paper?{" "}
+          <Link className="internal-link" to="/printable-character-sheets">
+            Print a blank character sheet
+          </Link>.
         </p>
         <aside className="sheet">
           <div>

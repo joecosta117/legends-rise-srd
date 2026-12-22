@@ -1,6 +1,5 @@
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { expandedTraining } from "./shared";
-import fortune from "../../assets/fortune-icon-v2.png";
 import ToolTip from "../../components/ToolTip";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
@@ -353,9 +352,7 @@ export const commander = {
               help
             </Link>{" "}
             an ally, the bonus increases to{" "}
-            <b>
-              +2 <img className="icon" src={fortune} alt="fortune icon" />
-            </b>
+            <Modifier type="f" count="2" />
             .
           </p>
         </>

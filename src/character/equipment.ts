@@ -70,26 +70,34 @@ export type StrikeConfig = Pick<
   statistics?: CharacterConfig["statistics"];
 };
 export type ConfiguredAttack = Attack & {
+  damage?: ReturnType<typeof weaponDamage>;
+  attackBonus?: number;
   training?: string;
   criticalEffect?: string | React.ReactElement;
 };
 
-export function weaponTraining(type: Weapon, training?: string[]) {
-  if (type.id === "item.weapons.natural-melee") return "Trained";
-  if (!training) return "Check training";
-  return training.some((value) =>
+function isTrained(type: Weapon, training?: string[]) {
+  if (type.id === "item.weapons.natural-melee") return true;
+  return training?.some((value) =>
     [
       "weapons",
       "all weapons",
       type.name.toLowerCase() + " weapons",
       type.range === "engaged" ? "all melee weapons" : "all ranged weapons",
     ].includes(value.toLowerCase()),
-  )
-    ? "Trained"
-    : "Untrained · No PB on the attack roll";
+  );
 }
 
-export function damageProfile(
+function trainingLabel(trained?: boolean) {
+  if (trained === undefined) return "Check training";
+  return trained ? "Trained" : "Untrained · No PB on the attack roll";
+}
+
+export function weaponTraining(type: Weapon, training?: string[]) {
+  return trainingLabel(isTrained(type, training));
+}
+
+function weaponDamage(
   type: Weapon,
   group: WeaponGroup | undefined,
   tier: number,
@@ -107,17 +115,29 @@ export function damageProfile(
     benefit?.damageType === "attuned"
       ? attunement || "attuned"
       : (benefit?.damageType ?? "physical");
-  const suffix = " " + damage + " damage";
   return {
-    failure: Math.floor(hit / 2) + suffix,
-    success: hit + suffix,
-    critical:
-      hit +
-      extra +
-      blade +
-      suffix +
-      (blade ? " including the blade critical effect" : ""),
+    type: damage,
+    failure: Math.floor(hit / 2),
+    success: hit,
+    critical: hit + extra + blade,
+    criticalNote: blade ? "including the blade critical effect" : "",
   };
+}
+
+function damageText(values: ReturnType<typeof weaponDamage>) {
+  const suffix = " " + values.type + " damage";
+  return {
+    failure: values.failure + suffix,
+    success: values.success + suffix,
+    critical:
+      values.critical +
+      suffix +
+      (values.criticalNote ? " " + values.criticalNote : ""),
+  };
+}
+
+export function damageProfile(...args: Parameters<typeof weaponDamage>) {
+  return damageText(weaponDamage(...args));
 }
 
 async function configure(
@@ -163,10 +183,26 @@ async function configure(
     type.name.slice(1).toLowerCase() +
     (group ? " " + group.name.toLowerCase().replace(/s$/, "") : "") +
     hands;
+  const damage = weaponDamage(
+    profile,
+    group,
+    tier,
+    proficiencyBonus,
+    benefit,
+    item?.attunement,
+  );
+  const trained = isTrained(type, hero.statistics?.weaponTraining);
+  // Keep authored outcome overrides intact instead of summarizing them as base damage.
+  const custom = ["failure", "success", "critical"].some(
+    (key) => key in attack.card,
+  );
   return {
     ...attack,
+    damage: custom ? undefined : damage,
     properties: attack.properties ?? properties,
-    training: weaponTraining(type, hero.statistics?.weaponTraining),
+    training: trainingLabel(trained),
+    attackBonus:
+      trained === undefined ? undefined : trained ? proficiencyBonus : 0,
     criticalEffect:
       !attack.card.critical && group && "critical" in group
         ? group.critical
@@ -177,14 +213,7 @@ async function configure(
         type.range === "engaged"
           ? "1 engaged creature"
           : "1 creature · " + profile.range,
-      ...damageProfile(
-        profile,
-        group,
-        tier,
-        proficiencyBonus,
-        benefit,
-        item?.attunement,
-      ),
+      ...damageText(damage),
       ...attack.card,
     },
   };
