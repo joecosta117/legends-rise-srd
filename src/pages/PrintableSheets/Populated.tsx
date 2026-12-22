@@ -142,7 +142,7 @@ function Document({
   acquisitionLabels,
   gear,
 }: NonNullable<Awaited<ReturnType<typeof prepare>>>) {
-  const collection = useCombatSections(hero, companions, draft.customFeatures);
+  const collection = useCombatSections(hero, companions, draft);
   const { sections, attacks } = collection;
   const ids = new Map(
     hero.abilities.map((entry) => [

@@ -249,7 +249,12 @@ export async function checkClassEditor(server, owner) {
   if (owner.name === "Ranger") {
     const bestiary = owner.features.find((f) => f.bestiary);
     const environment = owner.features.find((f) => f.environments);
-    let hero = start.updated;
+    let hero = {
+      ...start.updated,
+      abilityOrder: {
+        Passive: start.updated.sheet.abilities.map((a) => a.id).reverse(),
+      },
+    };
     for (const [level, count] of [
       [1, 2],
       [4, 2],
@@ -261,6 +266,7 @@ export async function checkClassEditor(server, owner) {
       const previous = hero.classChoice.picks[bestiary.id] ?? [];
       const advanced = (await changeClass(hero, hero.classChoice, level))
         .updated;
+      assert.deepEqual(advanced.abilityOrder, hero.abilityOrder);
       assert.deepEqual(advanced.classChoice.picks[bestiary.id] ?? [], previous);
       const details = classDetails(owner, advanced.classChoice, level);
       assert.equal(featureOptions(bestiary, details, level).count, count);

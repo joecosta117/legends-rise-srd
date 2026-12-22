@@ -139,6 +139,19 @@ export async function checkDrafts(server) {
         grants: structuredClone(full.customFeatures),
       },
     });
+    full.abilityOrder = {
+      Action: ["personal", "strike:bow", "strike-scimitar"],
+      Reaction: ["custom:star"],
+    };
+    assert.deepEqual(parseDraft(JSON.stringify(full)), full);
+    assert.throws(() =>
+      parseDraft(
+        JSON.stringify({
+          ...full,
+          abilityOrder: { Action: [full.customFeatures[0]] },
+        }),
+      ),
+    );
     const savedFull = saveDraft(full);
     const reloaded = readDrafts().drafts.at(-1);
     assert.deepEqual(reloaded, { ...full, modifiedAt: savedFull.modifiedAt });
