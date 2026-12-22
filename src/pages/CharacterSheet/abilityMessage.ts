@@ -1,0 +1,156 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
+import { isValidElement, type ReactNode, type ComponentProps } from "react";
+import type { SheetAbility } from "../../character/abilities";
+import { displayName } from "../../content/classStats";
+import {
+  escalationRule,
+  isEscalation,
+  outcomeFields,
+} from "../../components/AbilityCard/fields";
+import { tooltipLabels } from "../../components/ToolTip/labels";
+import { AncestryTraitBody } from "../../components/AncestryTraitBody";
+import { ClassFeatureBody } from "../../components/ClassHeader/ClassFeatureBody";
+import { GrantReference } from "../../components/ClassHeader/GrantReference";
+import { GrantContext } from "../../components/ClassHeader/grantContext";
+import { ElementBenefit } from "../../components/ClassHeader/ElementBenefit";
+
+export type SharedAbility = SheetAbility & {
+  customText?: boolean;
+  selection?: string;
+  element?: string;
+  spell?: { tradition: string; tier: number };
+};
+
+type Inline = {
+  children?: ReactNode;
+  text?: string;
+  preset?: string;
+  type?: string;
+  count?: string;
+  alt?: string;
+  element?: string;
+  value?: string;
+};
+
+// Walk the authored React values, never the mounted card. Links contribute
+// their labels only. Tooltips and icons contribute their visible game terms.
+function rulesText(node: ReactNode, element?: string, grant?: string): string {
+  const read = (child: ReactNode) => rulesText(child, element, grant);
+  // Only structural nodes may start lines. Keep literal user input inline.
+  if (typeof node === "string" || typeof node === "number")
+    return String(node).replace(/\s+/g, " ");
+  if (Array.isArray(node)) return node.map(read).join("");
+  if (!isValidElement<Inline>(node)) return "";
+  const { type, props } = node;
+  if (
+    type === AncestryTraitBody &&
+    isValidElement<ComponentProps<typeof AncestryTraitBody>>(node)
+  ) {
+    const { trait } = node.props;
+    return [
+      read(trait.body),
+      ...(trait.choices ?? []).map(
+        (c) => "• " + c.name + ": " + read(c.body).trim(),
+      ),
+    ].join("\n");
+  }
+  if (
+    type === ClassFeatureBody &&
+    isValidElement<ComponentProps<typeof ClassFeatureBody>>(node)
+  ) {
+    const { entry } = node.props;
+    return (
+      read(entry.body) + ("supplement" in entry ? read(entry.supplement) : "")
+    );
+  }
+  if (type === GrantContext.Provider)
+    return rulesText(props.children, element, props.value);
+  if (type === GrantReference && grant) return grant + ".";
+  if (type === ElementBenefit && element && element !== props.element)
+    return "";
+  if (props.preset) return tooltipLabels[props.preset] ?? props.text ?? "";
+  if (props.text) return props.text;
+  if (type === "img") return props.alt?.replace(/ icon$/, "") ?? "";
+  if (props.type === "f" || props.type === "mf") {
+    return (
+      (props.count ? "+" + props.count + " " : "") +
+      (props.type === "f" ? "Fortune" : "Misfortune")
+    );
+  }
+  const value = read(props.children);
+  if (type === "li" || type === ElementBenefit)
+    return "\n• " + value.trim() + "\n";
+  if (type === "p" || type === "br" || type === "div")
+    return "\n" + value + "\n";
+  return typeof type === "string" && /^(td|th|h[1-6])$/.test(type)
+    ? " " + value + " "
+    : value;
+}
+
+function attackExcerpt(node: ReactNode): ReactNode {
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const excerpt = attackExcerpt(child);
+      if (excerpt) return excerpt;
+    }
+  }
+  if (isValidElement<Inline>(node)) {
+    return node.type === AttackText
+      ? node.props.children
+      : attackExcerpt(node.props.children);
+  }
+}
+
+export function abilityFields(power: SharedAbility, full: boolean) {
+  const fields: [string, string][] = [];
+  function add(label: string, value: ReactNode) {
+    const text = rulesText(value, power.element)
+      .split("\n")
+      .map((line) => line.replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join("\n");
+    if (text) fields.push([label, text]);
+  }
+  const { body, spell } = power;
+  if (full) {
+    add("Type", power.type);
+    if (spell)
+      add("Spell", displayName(spell.tradition) + " · Tier " + spell.tier);
+    add("Details", power.detail);
+  }
+  add("Selected", power.selection);
+  if (typeof body === "string" || isValidElement(body)) {
+    if (full && power.encounter) add("Frequency", "Encounter");
+    add("Effect", full ? body : (attackExcerpt(body) ?? body));
+    if (full && power.wielder) {
+      const granted = abilityFields(power.wielder, true);
+      fields.push([
+        "While Equipped",
+        [
+          rulesText(power.wielder.name),
+          ...granted.map(([key, value]) => key + ": " + value),
+        ].join(" · "),
+      ]);
+    }
+    return fields;
+  }
+  if (full) {
+    add("Frequency", body.frequency || (power.encounter ? "Encounter" : ""));
+    add("Keywords", body.keywords);
+    add("Description", body.descriptor);
+    add("Cast", body.cast);
+    add("Requirement", body.requirement);
+    add("Trigger", body.trigger);
+    add("Target", body.target);
+    add("Mana Cost", body.mana);
+    add("Duration", body.duration);
+  }
+  add("Defense", body.defense);
+  add("Attack", body.damage);
+  add("Effect", body.effect);
+  for (const [label, value] of outcomeFields(body, power.customText))
+    add(label, value);
+  if (body.keywords?.split(",").some(isEscalation))
+    add("Escalation · Round 3+", escalationRule);
+  return fields;
+}

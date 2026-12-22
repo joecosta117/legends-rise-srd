@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import type { LegendaryArchetype } from "./types";
 import ToolTip from "../../components/ToolTip";
 import { Link } from "react-router-dom";
@@ -128,19 +129,23 @@ export const dragonAscendant = {
             <Link className="internal-link" to="/rules/adventuring#resting">
               safe rest
             </Link>
-            , when you die, your body explodes in elemental energy. Make an{" "}
-            <Link className="internal-link" to="/rules/combat#attack-roll">
-              attack roll
-            </Link>{" "}
-            against each enemy’s Guard within 1 zone, dealing 2 damage per tier
-            and 1{" "}
-            <Link className="internal-link" to="/rules/combat#ongoing-damage">
-              ongoing
-            </Link>{" "}
-            damage per tier. Both damage types are either cold, fire, lightning,
-            or toxic (your choice) as appropriate to your type of dragon. At the
-            end of the scene, elements coalesce to reform your body with hit
-            points equal to your <ToolTip preset="shakenVal" />.
+            , when you die, your body explodes in elemental energy.{" "}
+            <AttackText>
+              Make an{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack roll
+              </Link>{" "}
+              against each enemy’s Guard within 1 zone, dealing 2 damage per
+              tier and 1{" "}
+              <Link className="internal-link" to="/rules/combat#ongoing-damage">
+                ongoing
+              </Link>{" "}
+              damage per tier. Both damage types are either cold, fire,
+              lightning, or toxic (your choice) as appropriate to your type of
+              dragon.
+            </AttackText>{" "}
+            At the end of the scene, elements coalesce to reform your body with
+            hit points equal to your <ToolTip preset="shakenVal" />.
           </p>
           <p>
             At the end of your adventures, you shed your mortal body and become

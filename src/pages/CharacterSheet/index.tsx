@@ -576,7 +576,7 @@ function SheetBody({
         </p>
       )}
 
-      <SheetRoller bonus={bonus}>
+      <SheetRoller bonus={bonus} heroName={hero?.name || draft.name}>
         <div className={playable ? "sheetLayout" : undefined}>
           {playable && (
             <Dashboard

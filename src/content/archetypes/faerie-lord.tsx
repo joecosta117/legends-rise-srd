@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import type { LegendaryArchetype } from "./types";
 import ToolTip from "../../components/ToolTip";
 import { Link } from "react-router-dom";
@@ -100,17 +101,20 @@ export const faerieLord = {
       body: (
         <p>
           At the start of your turn, you can call upon faerie spirits to
-          distract your foes. When an enemy starts their turn in your zone or
-          enters your zone on their turn, you can make an{" "}
-          <Link className="internal-link" to="/rules/combat#attack-roll">
-            attack roll
-          </Link>
-          against their Spirit. On a success, the target is{" "}
-          <Link className="internal-link" to="/conditions#vulnerable">
-            vulnerable
-          </Link>{" "}
-          (next turn ends). You can only make this attack roll against the same
-          target once per turn.
+          distract your foes.{" "}
+          <AttackText>
+            When an enemy starts their turn in your zone or enters your zone on
+            their turn, you can make an{" "}
+            <Link className="internal-link" to="/rules/combat#attack-roll">
+              attack roll
+            </Link>
+            against their Spirit. On a success, the target is{" "}
+            <Link className="internal-link" to="/conditions#vulnerable">
+              vulnerable
+            </Link>{" "}
+            (next turn ends). You can only make this attack roll against the
+            same target once per turn.
+          </AttackText>
         </p>
       ),
     },

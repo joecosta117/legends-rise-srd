@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import type { Relic } from "./types";
@@ -187,15 +188,18 @@ export const relicImplements = [
           </li>
           <li>
             <span>
-              As an action, you can permanently destroy the staff to unleash an
-              arcane explosion. Make an{" "}
-              <Link className="internal-link" to="/rules/combat#attack-roll">
-                attack roll
-              </Link>{" "}
-              against the Spirit of each creature within 1 zone, including
-              yourself, dealing 30 arcane damage. If a creature becomes{" "}
-              <ToolTip preset="shaken" /> by this damage or is already shaken,
-              then they are instead reduced to 0 hit points.
+              {" "}
+              <AttackText>
+                As an action, you can permanently destroy the staff to unleash
+                an arcane explosion. Make an{" "}
+                <Link className="internal-link" to="/rules/combat#attack-roll">
+                  attack roll
+                </Link>{" "}
+                against the Spirit of each creature within 1 zone, including
+                yourself, dealing 30 arcane damage. If a creature becomes{" "}
+                <ToolTip preset="shaken" /> by this damage or is already shaken,
+                then they are instead reduced to 0 hit points.
+              </AttackText>
             </span>
           </li>
         </ul>

@@ -1,3 +1,4 @@
+import { tooltipLabels } from "../../src/components/ToolTip/labels.ts";
 import { ruleEntries } from "./ruleEntries.ts";
 import { equipmentEntries } from "./equipment.ts";
 import ts from "typescript";
@@ -60,22 +61,7 @@ export function generateIndex(
     return file;
   }
   // Use the rendered tooltip trigger labels without copying their definitions.
-  const presets = new Map<string, string>();
-  function collectPreset(node: ts.Node) {
-    if (ts.isCaseClause(node)) {
-      for (const statement of node.statements) {
-        if (!ts.isExpressionStatement(statement)) continue;
-        const call = statement.expression;
-        if (
-          ts.isCallExpression(call) &&
-          call.expression.getText() === "setInitText"
-        )
-          presets.set(literal(node.expression), literal(call.arguments[0]));
-      }
-    }
-    ts.forEachChild(node, collectPreset);
-  }
-  collectPreset(source("src/components/ToolTip/index.tsx"));
+  const presets = new Map(Object.entries(tooltipLabels));
   const app = source("src/App.tsx");
   const active = new Set<string>();
   function visit(node: ts.Node) {

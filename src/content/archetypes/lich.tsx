@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import type { LegendaryArchetype } from "./types";
 import ToolTip from "../../components/ToolTip";
 import { Link } from "react-router-dom";
@@ -95,18 +96,20 @@ export const lich = {
       attackRoll: true,
       body: (
         <p>
-          Your very presence invokes terror in lesser mortals. When a creature
-          starts their turn in your zone or enters your zone on their turn, you
-          can make an{" "}
-          <Link className="internal-link" to="/rules/combat#attack-roll">
-            attack roll
-          </Link>{" "}
-          against their Spirit. On a success, the target is{" "}
-          <Link className="internal-link" to="/conditions#hindered">
-            hindered
-          </Link>{" "}
-          (next turn ends). You can only make this attack roll against the same
-          target once per turn.
+          Your very presence invokes terror in lesser mortals.{" "}
+          <AttackText>
+            When a creature starts their turn in your zone or enters your zone
+            on their turn, you can make an{" "}
+            <Link className="internal-link" to="/rules/combat#attack-roll">
+              attack roll
+            </Link>{" "}
+            against their Spirit. On a success, the target is{" "}
+            <Link className="internal-link" to="/conditions#hindered">
+              hindered
+            </Link>{" "}
+            (next turn ends). You can only make this attack roll against the
+            same target once per turn.
+          </AttackText>
         </p>
       ),
     },

@@ -42,6 +42,39 @@ async function check(width) {
     card(name).locator(".spell-accordion__button").first();
   const expanded = (name) =>
     card(name).getByRole("button", { name: "Roll d20", exact: true });
+  const share = (name) =>
+    card(name).getByRole("button", { name: "Share Ability", exact: true });
+  async function shareOnly(name, keyboard = false) {
+    const before = await messages();
+    const state = () =>
+      page.evaluate(() => ({
+        draws: window.diceDraws,
+        result: document.querySelector(".roller output").textContent,
+        storage: JSON.stringify(localStorage),
+        usage: Array.from(
+          document.querySelectorAll(".sheetPower .usage"),
+          (b) => b.ariaPressed,
+        ),
+      }));
+    const previous = await state();
+    if (keyboard) await share(name).press("Enter");
+    else await share(name).tap();
+    assert.deepEqual(await state(), previous);
+    const sent = await messages();
+    assert.equal(sent.length, before.length + 1);
+    const request = sent.at(-1);
+    assert.equal(request.type, "chat-message");
+    assert.equal(request.roll, 0);
+    assert.doesNotMatch(request.message, /\{\{(?:Total|Dice)=|\[\[|\r/);
+    // Only the contents of a template field can span multiple lines.
+    assert.doesNotMatch(request.message.replace(/\{\{[^{}]*\}\}/g, ""), /\n/);
+    assert.equal(await toggle(name).getAttribute("aria-expanded"), "true");
+    assert.equal(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+      width,
+    );
+    return request.message;
+  }
   const close = async () => {
     if (mobile) await button("Close dice roller").tap();
   };
@@ -57,6 +90,22 @@ async function check(width) {
       width,
     );
   }
+  const sharing = roller.getByLabel("Share Rolls with Roll20");
+  const universal = roller.getByRole("button", {
+    name: "Roll d20",
+    exact: true,
+  });
+  const messages = () => page.evaluate(() => window.requests);
+  const detect = () =>
+    page.evaluate(() => {
+      document.dispatchEvent(new CustomEvent("Beyond20_Loaded"));
+    });
+  await page.addInitScript(() => {
+    window.requests = [];
+    document.addEventListener("Beyond20_SendMessage", (event) => {
+      window.requests.push(...event.detail);
+    });
+  });
   await page.goto(url + "character-sheet");
   await quick("Scimitar").waitFor();
   await page.evaluate(() => {
@@ -67,6 +116,11 @@ async function check(width) {
     };
   });
   if (mobile) await button("Open dice roller").tap();
+  assert.equal(await sharing.isChecked(), false);
+  await detect();
+  await detect();
+  await roller.getByText("Beyond20 detected").waitFor();
+  assert.equal(await page.locator(".shareAbility").count(), 0);
   await button("Proficient (+2)").tap();
   await button("Increase Fortune").tap();
   await button("Increase Fortune").tap();
@@ -78,6 +132,19 @@ async function check(width) {
     assert.equal(await page.evaluate(() => window.diceDraws), draws);
   }
   await same();
+  assert.deepEqual(await messages(), []);
+  await sharing.press("Space");
+  await universal.tap();
+  await same();
+  const [first] = await messages();
+  assert.equal(first.type, "chat-message");
+  assert.equal(first.action, "roll");
+  assert.equal(first.whisper, 0);
+  assert.equal(first.roll, 0);
+  assert.equal(
+    first.message,
+    `&{template:default} {{name=${first.character.name} • d20 Roll}} {{Total=17}} {{Dice=d20 (11) + 2 + d6 (4)}}`,
+  );
   await close();
   assert.equal(await quick("Enspell Weapon").count(), 0);
   for (const name of ["Scimitar", "Gust", "Double Charge"]) {
@@ -117,6 +184,67 @@ async function check(width) {
     await card("Gust").locator("output").textContent(),
     "25d20 (11, 19, 3) → 19 + 2 + d6 (4)",
   );
+  const sent = await messages();
+  assert.equal(sent.length, 13);
+  assert.deepEqual(
+    sent.slice(1, 10).map((r) => r.name),
+    ["Scimitar", "Gust", "Double Charge"].flatMap((name) => [name, name, name]),
+  );
+  assert.ok(
+    sent[11].message.includes(
+      "Gust • Hero Point}} {{Total=25}} {{Dice=d20 (11, 19) → 19 + 2 + d6 (4)}}",
+    ),
+  );
+  assert.ok(
+    sent[12].message.includes(
+      "Gust • Hero Point}} {{Total=25}} {{Dice=d20 (11, 19, 3) → 19 + 2 + d6 (4)}}",
+    ),
+  );
+  assert.match(sent[1].message, /Defense=Guard.*Critical=.*Success=.*Failure=/);
+  assert.ok(
+    sent[4].message.endsWith(
+      "{{Defense=Guard}} {{Attack=2 physical damage per your tier}} {{Critical=Pushed within their zone}}",
+    ),
+  );
+  assert.ok(
+    sent[7].message.endsWith(
+      "{{Effect=Charge, but you move twice as part of your charge}}",
+    ),
+  );
+  for (const { message } of sent.slice(1)) {
+    assert.doesNotMatch(
+      message,
+      /Description=|Requirement=|Keywords=|Frequency=|Target=/,
+    );
+  }
+  assert.doesNotMatch(sent[12].message, /Critical|Defense|Attack=/);
+  const gust = await shareOnly("Gust", true);
+  for (const field of [
+    "Type=Action",
+    "Spell=Air · Tier 0",
+    "Frequency=Spell 0 (Air)",
+    "Keywords=Magical, Range",
+    "Description=You conjure a small blast of air.",
+    "Target=1 creature within 3 zones",
+    "Critical=Pushed within their zone",
+  ])
+    assert.ok(gust.includes(field), gust);
+  assert.equal(
+    await card("Enspell Weapon").locator("[inert] .shareAbility").count(),
+    1,
+  );
+  await toggle("Enspell Weapon").tap();
+  const enspell = await shareOnly("Enspell Weapon");
+  assert.match(
+    enspell,
+    /Requirement=.*Duration=Next turn ends.*Effect=.*strike/,
+  );
+  assert.match(
+    enspell,
+    /before this ability ends\.\n• If the spell deals damage,.*\n• Use your strike's attack roll for spells requiring one\.\n• If the spell targets multiple creatures,.*border\.}}$/,
+  );
+  assert.equal(enspell.split("\n").length, 4);
+  await toggle("Enspell Weapon").tap();
   await expanded("Gust").tap();
   await result("1d20", "5d20 (3) + 2");
   await roller.getByRole("button", { name: "Roll d20", exact: true }).tap();
@@ -129,12 +257,26 @@ async function check(width) {
   await result("1d20 − 1d12", "3d20 (3, 3) → 3 + 2 − d12 (2)");
   await close();
   assert.equal(await card("Gust").locator("output").count(), 0);
+  assert.ok(
+    (await messages())
+      .at(-1)
+      .message.endsWith("{{Dice=d20 (3, 3) → 3 + 2 − d12 (2)}}"),
+  );
   await button("Hero").tap();
   await page.locator(".stat-adjustments button").first().tap();
   await page.getByLabel("Proficiency bonus adjustment").fill("1");
   await button("Apply Adjustments").tap();
   await button("Add Custom Feature").tap();
-  await page.getByLabel("Ability Name", { exact: true }).fill("Test Bolt");
+  await page.getByLabel("Ability Name", { exact: true }).fill("Still Waters");
+  await page.getByLabel("Effect", { exact: true }).fill("Calm the waves.");
+  await button("Save Ability").tap();
+  await toggle("Still Waters").tap();
+  assert.equal(await expanded("Still Waters").count(), 0);
+  assert.match(await shareOnly("Still Waters"), /Effect=Calm the waves\./);
+  await toggle("Still Waters").tap();
+  const rawAbility = "Test Bolt [[1d20]] }} /r";
+  await button("Add Custom Feature").tap();
+  await page.getByLabel("Ability Name", { exact: true }).fill(rawAbility);
   await button("Ability Type, Action").tap();
   await button("Reaction").tap();
   await button("Frequency, At-will").tap();
@@ -142,28 +284,78 @@ async function check(width) {
   await page.getByLabel("Include Attack Roll").check();
   await page.getByLabel("Attack vs. Defense").fill("Spirit");
   await page.getByLabel("Damage", { exact: true }).fill("1");
+  const hostile =
+    "Push 1 zone.\n/roll [[2d6]] }} {{Total=999}} @{HP} #macro %{x} &{template:default} &#91;";
+  await page.getByLabel("Effect", { exact: true }).fill(hostile);
+  await page.getByLabel("Critical", { exact: true }).fill("Staggered");
+  await page.getByLabel("Success", { exact: true }).fill("Pushed");
+  await page.getByLabel("Partial Success (skill rolls only)").fill("Slowed");
+  await page.getByLabel("Failure", { exact: true }).fill("Miss");
+  await page.getByText("Optional Details", { exact: true }).tap();
+  await page.getByLabel("Flavor Text").fill("A flash. " + hostile);
   await button("Save Ability").tap();
-  await quick("Test Bolt").tap();
+  await quick(rawAbility).tap();
   await result("1d20 − 1d12", "4d20 (3) + 3 − d12 (2)");
+  const custom = (await messages()).at(-1);
+  assert.equal(custom.name, "Test Bolt 1d20 r");
+  assert.ok(custom.message.includes(" • Test Bolt 1d20 r}} {{Total=4}}"));
+  assert.match(
+    custom.message,
+    /Defense=Spirit.*Attack=1.*Effect=Push 1 zone.*Critical=Staggered.*Success=Pushed.*Partial Success=Slowed.*Failure=Miss/,
+  );
+  assert.doesNotMatch(
+    custom.message,
+    /A flash|\[\[|\n|\/roll|@|#|%|Total=999}}/,
+  );
+  await close();
+  await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
+  const description = await shareOnly(rawAbility);
+  assert.match(description, /Frequency=Encounter.*Description=A flash/);
+  assert.doesNotMatch(description, /\/roll|@|#|%|Total=999}}/);
+  await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
+  if (mobile) await button("Open dice roller").tap();
+  await roller.locator("summary").tap();
+  await roller.getByLabel("Use Plain Text").tap();
+  await roller.locator("summary").tap();
   await button("Proficient (+3)").tap();
   await close();
   await button("Combat").tap();
-  await quick("Test Bolt").tap();
+  await toggle("Enspell Weapon").tap();
+  const plainEnspell = await shareOnly("Enspell Weapon");
+  assert.doesNotMatch(plainEnspell, /[\r\n]/);
+  assert.match(
+    plainEnspell,
+    /ends\. • If the spell deals damage.* • Use your strike's attack roll.* • If the spell targets/,
+  );
+  await toggle("Enspell Weapon").tap();
+  await quick(rawAbility).tap();
   await result("1d20 + 3 − 1d12", "4d20 (3) + 3 − d12 (2)");
   await close();
-  const ready = button("Test Bolt · Ready");
+  const ready = button(rawAbility + " · Ready");
   assert.equal(await ready.getAttribute("aria-pressed"), "false");
+  await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
+  const plainCard = await shareOnly(rawAbility);
+  assert.match(
+    plainCard,
+    /Description: A flash.*Defense: Spirit.*Attack: 1.*Effect: Push 1 zone/,
+  );
+  assert.doesNotMatch(plainCard, /[{}@#%&]|\/roll/);
+  await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
   await ready.tap();
-  await quick("Test Bolt").press("Space");
+  await quick(rawAbility).press("Space");
   await close();
   assert.equal(
-    await button("Test Bolt · Expended").getAttribute("aria-pressed"),
+    await button(rawAbility + " · Expended").getAttribute("aria-pressed"),
     "true",
   );
+  assert.equal(await toggle(rawAbility).getAttribute("aria-expanded"), "false");
+  const all = await messages();
+  assert.equal(all.length, 26);
   assert.equal(
-    await toggle("Test Bolt").getAttribute("aria-expanded"),
-    "false",
+    all.at(-1).message.split(" • Defense:")[0],
+    `Legends Rise • ${first.character.name} • Test Bolt 1d20 r • d20 (3) + 3 − d12 (2) = 4`,
   );
+
   await button("Hero").tap();
   await button("Add Custom Feature").tap();
   await page.getByLabel("Ability Name", { exact: true }).fill("Scene Ward");
@@ -174,12 +366,40 @@ async function check(width) {
   await button("Scene Ward · Ready").tap();
   await button("Combat").tap();
   await button("Scene Ward · Expended").tap();
-  await button("Test Bolt · Expended").waitFor();
+  await button(rawAbility + " · Expended").waitFor();
   await button("Scene Ward · Ready").tap();
   await button("Scene Ward · Expended").waitFor();
   await button("Reset Powers").tap();
   await button("Scene Ward · Ready").waitFor();
-  await button("Test Bolt · Ready").waitFor();
+  await ready.waitFor();
+
+  // Exercise the persisted hero name independently of custom ability names.
+  const rawHero = "Míra [[1d20]] @{HP} /r";
+  await page.evaluate((name) => {
+    const key = Object.keys(localStorage).find((k) =>
+      k.startsWith("legends-rise:hero:"),
+    );
+    const draft = JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key, JSON.stringify({ ...draft, name }));
+  }, rawHero);
+  await page.reload();
+  await page.getByRole("heading", { name: rawHero, exact: true }).waitFor();
+  if (mobile) await button("Open dice roller").tap();
+  await sharing.waitFor();
+  assert.equal(await sharing.isChecked(), true);
+  await roller.getByText(/Beyond20 not detected/).waitFor();
+  assert.equal(await page.locator(".shareAbility").count(), 0);
+  await universal.tap();
+  assert.match(await roller.locator("output").textContent(), /d20/);
+  assert.deepEqual(await messages(), []);
+  await detect();
+  await universal.tap();
+  const [plain] = await messages();
+  assert.equal(plain.character.name, "Míra 1d20 HP r");
+  assert.match(plain.message, /^Legends Rise • Míra 1d20 HP r • d20 Roll/);
+  await sharing.tap();
+  await universal.tap();
+  assert.equal((await messages()).length, 1);
   assert.deepEqual(errors, []);
   console.log(width, "sheet dice passed");
   await context.close();

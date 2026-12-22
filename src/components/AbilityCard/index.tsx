@@ -1,3 +1,4 @@
+import { outcomeFields, escalationRule, isEscalation } from "./fields";
 import { useContentTarget } from "../../utils/contentTarget";
 import "./index.scss";
 import "./card.scss";
@@ -98,7 +99,6 @@ function AbilityCard({
       ?.split(",")
       .map((term) => term.trim())
       .filter(Boolean) ?? [];
-  const isEscalation = (term: string) => term.toLowerCase() === "escalation";
   const escalation = terms.some(isEscalation);
   const ordinary = escalation
     ? terms.filter((term) => !isEscalation(term)).join(", ")
@@ -111,10 +111,14 @@ function AbilityCard({
   const formatted = (value: string | JSX.Element) =>
     typeof value === "string" ? transformEffect(value) : value;
 
-  function outcome(label: string, value?: string | JSX.Element) {
+  function outcome(
+    label: string,
+    value: string | JSX.Element | undefined,
+    index: number,
+  ) {
     if (!value) return null;
     return (
-      <div>
+      <div key={index}>
         <b data-outcome={label}>{label}:</b> {formatted(value)}
       </div>
     );
@@ -123,16 +127,10 @@ function AbilityCard({
   const outcomes = (
     <>
       {cast && <b>Ritual Skill Roll</b>}
-      {outcome("Critical", critical)}
-      {outcome("Success", success)}
-      {outcome(cast ? "Partial Success" : "Failure", partial)}
-      {/* Keep the saved field and published outcome labels compatible. */}
-      {!cast &&
-        outcome(
-          custom ? "Partial Success" : "Partial or Lower",
-          partialOrLower,
-        )}
-      {outcome("Failure", failure)}
+      {outcomeFields(
+        { cast, critical, success, partial, partialOrLower, failure },
+        custom,
+      ).map(([label, value], index) => outcome(label, value, index))}
     </>
   );
 
@@ -230,7 +228,7 @@ function AbilityCard({
               <Flame size={16} aria-hidden="true" />
               Escalation · Round 3+
             </Link>
-            <div>Treat the attack roll result as one result higher.</div>
+            <div>{escalationRule}</div>
           </div>
         )}
       </div>
