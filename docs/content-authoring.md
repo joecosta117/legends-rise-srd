@@ -59,6 +59,56 @@ When adding or revising an ability, check whether its user makes an attack roll.
 - **The effect or body calls for an attack without a printed defense field.** Set `attackRoll: true` on the published ability, alongside `card` or `body`. This includes attacks made through another action, such as [Double Charge](../src/content/styles/skirmish.tsx), and conditional attacks, such as [Wind Wall](../src/content/spells/air.tsx). Keep the conditions in the rules text.
 - **The user makes no attack.** Leave both fields off. This includes abilities that only modify a future attack, grant a reroll, or direct an ally to attack. Remove a copied flag if the new ability no longer calls for an attack.
 
+### Choosing the attack passage for Roll20
+
+Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while an initial attack sends a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
+
+| Published content | What to author | Example |
+| --- | --- | --- |
+| A structured attack | Use `defense`, `damage`, `effect` and the applicable outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
+| A structured effect that calls for an attack | Set `attackRoll: true` beside `card`. Keep the instruction in `card.effect`. | [Double Charge](../src/content/styles/skirmish.tsx) includes the linked Charge and move instructions. |
+| Prose entirely about the attack | Set `attackRoll: true` beside `body`. The whole passage is relevant, so leave it unmarked. | [Frightening Howl](../src/content/classes/furyspawn.tsx) includes an introductory paragraph and a list of outcomes. |
+| Prose mixing an attack with other benefits or story text | Set `attackRoll: true` beside `body` and wrap the attack passage in a single `<AttackText>` marker. | [Celestial Ascension](../src/content/archetypes/archangel.tsx) separates the attack from the hero's return and eventual ascension. |
+
+**The flag enables rolling. The marker selects prose.** Adding a marker alone never creates a roll control. The [message formatter](../src/pages/CharacterSheet/abilityMessage.ts) looks for the first marker in a prose body. It uses the entire body if none is present. Structured cards use their own fields.
+
+#### Marking and revising prose
+
+1. Import [AttackText](../src/components/AbilityCard/AttackText.tsx) alongside the other components. From an archetype or equipment file, use `import { AttackText } from "../../components/AbilityCard/AttackText";`.
+2. Wrap the existing passage in place. Include the attack instruction, defense, conditions needed to interpret the roll, and all associated results. Keep unrelated text outside. Preserve links, tooltip terms, modifiers and spaces at both edges.
+3. Use one contiguous marker. It can sit inside a paragraph or surround several paragraphs and a list. Keep a complete list together. The marker renders its children in place on the sheet.
+4. When revising the feature, check both ends of the marker. Move them if an outcome or restriction moves. Remove the wrapper if the whole body becomes attack text. If the ability stops calling for an attack, revisit the flag and defense as well.
+
+This abbreviated example shows the structure of [Dread Presence](../src/content/archetypes/lich.tsx). The opening sentence stays in the full feature. The attack and its once-per-turn limitation travel together.
+
+```tsx
+attackRoll: true,
+body: (
+  <p>
+    Your very presence invokes terror in lesser mortals.{" "}
+    <AttackText>
+      {/* Existing trigger, linked attack roll, defense and success text */}
+      {/* Keep the per-target limit inside this same marker. */}
+    </AttackText>
+  </p>
+),
+```
+
+#### Paragraphs, lists and outcomes
+
+Use JSX paragraphs for separate thoughts and one `<li>` per item inside a list. [Enspell Weapon](../src/content/classes/swordmage.tsx) has an introduction and three list items in its effect. It modifies a subsequent strike, so it needs neither an attack flag nor a marker. Keep inline links and spans within the sentence they belong to.
+
+Keep general attack text in `damage` or `effect` and conditional results in their existing outcome fields. Check the [shared outcome labels](../src/components/AbilityCard/fields.ts) before changing a legacy partial-result field. Preserve the published distinction between Failure, Partial Success and Partial or Lower.
+
+The default Roll20 template uses line breaks inside a field for structured paragraphs and bullets. Plain chat keeps inline separators so the message stays together. Literal text is sanitized. Avoid embedded HTML, macro syntax, manual bullet separators and Roll20-specific escape sequences.
+
+#### Verifying the two messages
+
+1. Run `npm run check:content`, then `npm run build` and `node scripts/check-sheet-dice.mjs` with Chrome and Playwright available. The browser check accepts `PLAYWRIGHT_MODULE` for an external Playwright installation.
+2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the defense, general effect, individual outcomes and any restrictions. Confirm a Hero Point reroll stays compact.
+3. Use **Share Ability** on the same card. Confirm the surrounding prose and applicable card fields return, with no new roll, expenditure or change to the latest result. Share Enspell Weapon and check that all three bullets start on separate lines within one Effect field.
+4. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
+
 ## Copyable entries
 
 Replace every placeholder. Insert **one object** into the matching array and keep the file's `as const satisfies` ending. Use literal strings and numbers, direct JSX, and the existing Link, ToolTip and Modifier patterns. Preserve field order for search excerpts. Avoid computed labels, spreads and new wrappers. Search reads the code without running React.

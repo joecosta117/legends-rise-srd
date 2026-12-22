@@ -79,6 +79,44 @@ try {
       examples[index],
     ),
   );
+  const { abilityFields } = await server.ssrLoadModule(
+    "/src/pages/CharacterSheet/abilityMessage.ts",
+  );
+  const fields = (id, full = false) =>
+    Object.fromEntries(abilityFields(cards[examples.indexOf(id)], full));
+  // Reuse the published list to check identical formatting in each card field.
+  const enspell = "class.swordmage.enspell-weapon";
+  const list = cards[examples.indexOf(enspell)].body.effect;
+  const lines = fields(enspell, true).Effect;
+  assert.equal(lines.split("\n• ").length, 4);
+  for (const full of [false, true]) {
+    const formatted = Object.fromEntries(
+      abilityFields(
+        { body: { damage: list, effect: list, success: list } },
+        full,
+      ),
+    );
+    assert.deepEqual(formatted, {
+      Attack: lines,
+      Effect: lines,
+      Success: lines,
+    });
+  }
+  const angel = "archetype.archangel.celestial-ascension";
+  assert.match(fields(angel).Effect, /^Make an attack roll.*Spirit.*blinded/);
+  assert.doesNotMatch(fields(angel).Effect, /safe rest|heavens/);
+  assert.match(
+    fields(angel, true).Effect,
+    /safe rest.*shaken value\.\nAt the end.*heavens/,
+  );
+  assert.match(
+    fields("combat.rally", true).Effect,
+    /attack rolls against you take \+1 Misfortune/,
+  );
+  assert.match(
+    fields("class.furyspawn.frightening-howl").Effect,
+    /\n• Critical:.*hindered.*\n• Success:/,
+  );
   const { ancestries } = await server.ssrLoadModule(
     "/src/content/ancestries/index.ts",
   );

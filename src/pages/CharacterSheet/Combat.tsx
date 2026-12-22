@@ -11,6 +11,7 @@ import {
   type ConfiguredAttack,
 } from "../../character/equipment";
 import { strike } from "../../content/combat/strike";
+import type { AbilityContent } from "../../content/abilities";
 import { breakdown } from "./dice";
 import { Die } from "./Dashboard";
 import { useRoller } from "./roller";
@@ -32,13 +33,10 @@ import {
   loadStyle,
   type SheetAbility,
 } from "../../character/abilities";
-function StrikeCard({
-  attack,
-  weapon,
-}: {
-  attack: ConfiguredAttack;
-  weapon?: string;
-}) {
+function strikeContent(
+  attack: ConfiguredAttack,
+  weapon?: string,
+): AbilityContent {
   const requirement = [
     weapon,
     attack.properties,
@@ -47,31 +45,26 @@ function StrikeCard({
   ]
     .filter(Boolean)
     .join(" · ");
-  return (
-    <AbilityCard
-      accordion
-      descriptor={strike.card.descriptor}
-      frequency={strike.card.frequency}
-      defense={strike.card.defense}
-      {...attack.card}
-      critical={
-        attack.criticalEffect ? (
-          <span>
-            {attack.card.critical} · {attack.criticalEffect}
-          </span>
-        ) : (
-          attack.card.critical
-        )
-      }
-      requirement={requirement}
-    />
-  );
+  return {
+    descriptor: strike.card.descriptor,
+    frequency: strike.card.frequency,
+    defense: strike.card.defense,
+    ...attack.card,
+    critical: attack.criticalEffect ? (
+      <span>
+        {attack.card.critical} · {attack.criticalEffect}
+      </span>
+    ) : (
+      attack.card.critical
+    ),
+    requirement,
+  };
 }
 
 function AttackControls({ power, quick }: { power: Power; quick?: boolean }) {
   const { latest, roll, keepHigher } = useRoller();
   const result = latest?.source === power.id ? latest.result : undefined;
-  const attack = () => roll(power.id);
+  const attack = () => roll(power);
   if (quick)
     return (
       <button
@@ -107,7 +100,8 @@ function AttackControls({ power, quick }: { power: Power; quick?: boolean }) {
   );
 }
 
-type Power = Omit<SheetAbility, "body" | "attackRoll"> & {
+type Power = SheetAbility & {
+  element?: string;
   rollable?: boolean;
   id: string;
   source: string;
@@ -117,7 +111,7 @@ type Power = Omit<SheetAbility, "body" | "attackRoll"> & {
   sourceId?: string;
   selection?: string;
   choiceStatus?: string;
-  body: ReactNode;
+  content: ReactNode;
 };
 const groups = [
   { heading: "Actions", type: "Action" },
@@ -166,13 +160,15 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
         ? (hero.equipment.armor.find((item) => item.id === attack.weaponId)
             ?.name ?? "Shield")
         : undefined);
+    const body = strikeContent(attack, weapon);
     return {
       id: attack.id,
       rollable: requiresAttack({ name: strike.card.name, body: strike.card }),
       name: weapon || strike.card.name,
       type: strike.card.actType,
       source: weapon ? strike.card.name : "",
-      body: <StrikeCard attack={attack} weapon={weapon} />,
+      body,
+      content: <AbilityCard accordion {...body} />,
     };
   });
   const training = trainingPlan(
@@ -230,6 +226,7 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
     const { body, supplement, ...info } = definition;
     return {
       ...info,
+      element: details?.element,
       rollable: requiresAttack(definition),
       customText: "custom" in entry,
       spell:
@@ -266,7 +263,9 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
           relic?.name ??
           source?.kind ??
           ""),
-      body:
+      body,
+      supplement,
+      content:
         typeof body === "string" ? (
           <div className="sheet-rules">
             <p>{body}</p>
@@ -318,7 +317,8 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
                 name: item.name ?? "Properties",
                 sourceId: item.id,
                 source: "Relic",
-                body: <div className="custom-text">{relic.properties}</div>,
+                body: relic.properties,
+                content: <div className="custom-text">{relic.properties}</div>,
               },
             ]
           : [],
@@ -332,7 +332,8 @@ function usePowers(hero: CharacterConfig | PowerConfig, combat = false) {
                 rollable: relic.attackRoll,
                 sourceId: item.id,
                 source: "Relic",
-                body: <div className="sheet-rules">{relic.body}</div>,
+                body: relic.body,
+                content: <div className="sheet-rules">{relic.body}</div>,
               },
             ]
           : [],
@@ -358,7 +359,7 @@ function independent({ id, custom }: CustomFeature): Power {
     id,
     source: "Custom Feature",
     customText: true,
-    body:
+    content:
       typeof custom.body === "string" ? (
         <div className="custom-text">{custom.body}</div>
       ) : (
@@ -390,6 +391,7 @@ function ExpandablePower({
   encounter: EncounterState;
   bySource?: boolean;
 }) {
+  const { sharing } = useRoller();
   const used = encounter.expended.includes(power.id);
   const spellSource =
     power.spell && (bySource || power.spell.relic) ? power.source : undefined;
@@ -429,8 +431,17 @@ function ExpandablePower({
         actType={power.type}
         content={
           <>
-            {power.body}
+            {power.content}
             {power.rollable && <AttackControls power={power} />}
+            {sharing.enabled && (
+              <button
+                type="button"
+                className="button button--secondary shareAbility"
+                onClick={() => sharing.shareAbility(power)}
+              >
+                Share Ability
+              </button>
+            )}
             {provenance && (
               <div className="power-source">Source · {provenance}</div>
             )}

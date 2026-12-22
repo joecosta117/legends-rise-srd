@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import type { LegendaryArchetype } from "./types";
 import ToolTip from "../../components/ToolTip";
 import { Link } from "react-router-dom";
@@ -118,19 +119,21 @@ export const archangel = {
             <Link className="internal-link" to="/rules/adventuring#resting">
               safe rest
             </Link>
-            , when you die, your body disappears in a flash of radiant light.
-            Make an{" "}
-            <Link className="internal-link" to="/rules/combat#attack-roll">
-              attack roll
-            </Link>{" "}
-            against each foe’s Spirit within 1 zone, dealing holy damage equal
-            to your proficiency bonus. On a success, a target is also{" "}
-            <Link className="internal-link" to="/rules/combat#stealth">
-              blinded
-            </Link>{" "}
-            (scene ends). At the end of the scene, you appear in a column of
-            heavenly fire with hit points equal to your{" "}
-            <ToolTip preset="shakenVal" />.
+            , when you die, your body disappears in a flash of radiant light.{" "}
+            <AttackText>
+              Make an{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack roll
+              </Link>{" "}
+              against each foe’s Spirit within 1 zone, dealing holy damage equal
+              to your proficiency bonus. On a success, a target is also{" "}
+              <Link className="internal-link" to="/rules/combat#stealth">
+                blinded
+              </Link>{" "}
+              (scene ends).
+            </AttackText>{" "}
+            At the end of the scene, you appear in a column of heavenly fire
+            with hit points equal to your <ToolTip preset="shakenVal" />.
           </p>
           <p>
             At the end of your adventures, you ascend to the upper realms to

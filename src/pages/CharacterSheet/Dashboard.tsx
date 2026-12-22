@@ -8,12 +8,14 @@ import { X, Check } from "lucide-react";
 
 export function SheetRoller({
   bonus,
+  heroName,
   children,
 }: {
   bonus: number;
+  heroName: string;
   children: ReactNode;
 }) {
-  const roller = useSheetRoller(bonus);
+  const roller = useSheetRoller(bonus, heroName);
   return (
     <RollerContext.Provider value={roller}>{children}</RollerContext.Provider>
   );
@@ -46,6 +48,70 @@ export function Die() {
         20
       </text>
     </svg>
+  );
+}
+
+function RollSharing() {
+  const {
+    sharing: { detected, mode, change, unsaved },
+  } = useRoller();
+  return (
+    <div className="rollSharing">
+      <label>
+        <input
+          type="checkbox"
+          checked={mode !== "off"}
+          onChange={(event) => change(event.target.checked ? "card" : "off")}
+        />
+        Share Rolls with Roll20
+      </label>
+      <small role="status">
+        {detected
+          ? "Beyond20 detected"
+          : "Beyond20 not detected · Local rolls only"}
+        {unsaved && " · Preference couldn’t be saved"}
+      </small>
+      <details>
+        <summary>Roll20 Setup</summary>
+        <ol>
+          <li>
+            <a
+              href="https://beyond20.here-for-more.info/install"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Install Beyond20
+            </a>{" "}
+            in your browser.
+          </li>
+          <li>
+            In Beyond20’s advanced options, add <code>{location.origin}/*</code>{" "}
+            to custom domains. Select Apply, allow access and reload this page.
+          </li>
+          <li>
+            Keep your Roll20 campaign open in this browser. In Beyond20 on that
+            tab, choose This Specific Tab and check any other forwarding
+            settings.
+          </li>
+          <li>
+            Enable sharing for this browser. Check public chat to confirm
+            delivery.
+          </li>
+        </ol>
+        {mode !== "off" && (
+          <label>
+            <input
+              type="checkbox"
+              checked={mode === "text"}
+              onChange={(event) =>
+                change(event.target.checked ? "text" : "card")
+              }
+            />
+            Use Plain Text
+          </label>
+        )}
+      </details>
+    </div>
   );
 }
 
@@ -105,6 +171,7 @@ function DiceRoller() {
       </button>
       <Counter label="Fortune" value={fortune} onChange={setFortune} />
       <Counter label="Misfortune" value={misfortune} onChange={setMisfortune} />
+      <RollSharing />
     </div>
   );
 }

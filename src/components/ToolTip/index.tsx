@@ -1,3 +1,4 @@
+import { tooltipLabels } from "./labels";
 import { Info } from "lucide-react";
 import React, { useState, useEffect, useRef, useId, JSX } from "react";
 import "./index.scss";
@@ -30,35 +31,30 @@ const Tooltip: React.FC<TooltipProps> = ({
 
   useEffect(() => {
     if (preset) {
+      if (typeof tooltipLabels[preset] === "string")
+        setInitText(tooltipLabels[preset]);
       switch (preset) {
         case "shaken":
-          setInitText("shaken");
           setToolText("Half or less than maximum hit points");
           break;
         case "shakenVal":
-          setInitText("shaken value");
           setToolText("Half maximum hit points");
           break;
         case "regen":
-          setInitText("regeneration");
           setToolText("Heal stated amount at the start of each of your turns");
           break;
         case "heal":
-          setInitText("heal");
           setToolText("Regain stated amount of hit points");
           break;
         case "heals":
-          setInitText("heals");
           setToolText("Regain stated amount of hit points");
           break;
         case "night":
-          setInitText("night vision");
           setToolText(
             "You can see in mundane darkness, but not magical darkness",
           );
           break;
         case "blind":
-          setInitText("blind vision");
           setToolText(
             "You can sense your environment perfectly without sight.",
           );

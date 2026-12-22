@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import type { LegendaryArchetype } from "./types";
 import ToolTip from "../../components/ToolTip";
 import { Link } from "react-router-dom";
@@ -131,19 +132,21 @@ export const demonLord = {
             <Link className="internal-link" to="/rules/adventuring#resting">
               safe rest
             </Link>
-            , when you die, your body disappears in a flash of unholy energy.
-            Make an{" "}
-            <Link className="internal-link" to="/rules/combat#attack-roll">
-              attack roll
-            </Link>{" "}
-            against each foe’s Spirit within 1 zone, dealing unholy damage equal
-            to your proficiency bonus. On a success, a target is also
-            <Link className="internal-link" to="/conditions#hindered">
-              hindered
-            </Link>{" "}
-            (scene ends). At the end of the scene, the ground opens up to hell,
-            and you step out with hit points equal to your{" "}
-            <ToolTip preset="shakenVal" />.
+            , when you die, your body disappears in a flash of unholy energy.{" "}
+            <AttackText>
+              Make an{" "}
+              <Link className="internal-link" to="/rules/combat#attack-roll">
+                attack roll
+              </Link>{" "}
+              against each foe’s Spirit within 1 zone, dealing unholy damage
+              equal to your proficiency bonus. On a success, a target is also
+              <Link className="internal-link" to="/conditions#hindered">
+                hindered
+              </Link>{" "}
+              (scene ends).
+            </AttackText>{" "}
+            At the end of the scene, the ground opens up to hell, and you step
+            out with hit points equal to your <ToolTip preset="shakenVal" />.
           </p>
           <p>
             At the end of your adventures, you descend to the lower realms to

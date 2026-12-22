@@ -1,3 +1,4 @@
+import { AttackText } from "../../components/AbilityCard/AttackText";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import Modifier from "../../components/Modifier";
@@ -299,23 +300,26 @@ export const relicOther = [
     body: (
       <>
         <p>
-          As an action, you can apply these shackles to an{" "}
-          <Link className="internal-link" to="/rules/combat#engaged">
-            engaged
-          </Link>{" "}
-          creature by making an{" "}
-          <Link className="internal-link" to="/rules/combat#attack-roll">
-            attack roll
-          </Link>{" "}
-          against the target’s Guard. On a success, the target is{" "}
-          <Link className="internal-link" to="/conditions#seized">
-            seized
-          </Link>{" "}
-          (overcome ends) and can’t{" "}
-          <Link className="internal-link" to="/rules/combat#special-movement">
-            teleport
-          </Link>{" "}
-          while seized.
+          {" "}
+          <AttackText>
+            As an action, you can apply these shackles to an{" "}
+            <Link className="internal-link" to="/rules/combat#engaged">
+              engaged
+            </Link>{" "}
+            creature by making an{" "}
+            <Link className="internal-link" to="/rules/combat#attack-roll">
+              attack roll
+            </Link>{" "}
+            against the target’s Guard. On a success, the target is{" "}
+            <Link className="internal-link" to="/conditions#seized">
+              seized
+            </Link>{" "}
+            (overcome ends) and can’t{" "}
+            <Link className="internal-link" to="/rules/combat#special-movement">
+              teleport
+            </Link>{" "}
+            while seized.
+          </AttackText>
         </p>
         <p>
           You can also apply these shackles to a willing or helpless creature
