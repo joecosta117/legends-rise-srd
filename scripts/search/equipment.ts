@@ -1,5 +1,4 @@
 import { bladeEffect } from "../../src/content/equipment/weaponText.ts";
-import { hazardProficiency } from "../../src/components/Hazard/proficiency.ts";
 import ts from "typescript";
 import type { AddEntry } from "./extract.ts";
 import {
@@ -310,34 +309,6 @@ export function equipmentEntries(
           );
         }
       }
-    });
-  }
-  for (const row of list(
-    source("src/pages/Hazards/hazardList.tsx"),
-    "HazardList",
-  )) {
-    const get = (key: string) => literal(field(row, key));
-    const block = field(row, "statBlock");
-    if (!element(block) || tag(block) !== "Hazard")
-      fail(block, "expected hazard stat block");
-    const data = rules(
-      [block, optionalField(row, "secondaryMonster")],
-      presets,
-    );
-    const tier = Number(get("tier"));
-    if (!Number.isInteger(tier)) fail(row, "invalid hazard tier");
-    add(row, "hazard", get("name"), {
-      tier,
-      kind: "Hazard",
-      threat: get("threat"),
-      description: get("description"),
-      ...data,
-      mechanics: [
-        "Countdown Die " + required(block, "countdown"),
-        "PB +" + hazardProficiency(required(block, "tier")),
-        "Consequence: " + required(block, "consequence"),
-        data.mechanics,
-      ].join("\n"),
     });
   }
 }

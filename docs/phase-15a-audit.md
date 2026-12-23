@@ -1,8 +1,24 @@
 # Phase 15A · GM encounter content audit and migration proposal
 
+**Implementation status** — [Phase 15A-1 and 15A-2 review](phase-15a-pilot.md) covers the completed foundation and pilot. The [15A-3 and 15A-4 review](phase-15a-batches-3-4.md) covers all hazards and five more monster families. The [15A-5 and 15A-6 review](phase-15a-batches-5-6.md) covers the final seven families. All 262 official statblocks now use shared definitions. See the [15A-7 release review](phase-15a-release.md) for the final architecture and verification. The audit counts below describe the pre-migration catalog.
+
 **Recommendation** — Move the two catalogs into typed, readonly content modules, one source family at a time. Keep the published Bestiary and compact statblocks. Change their input from prebuilt components to definitions shared with future tools. Migrate universal search in the same batches. No gameplay or interface changes are necessary for 15A.
 
 [Complete inventory](phase-15a-inventory.md) · [Monster page](../src/pages/Monsters/index.tsx) · [Hazard page](../src/pages/Hazards/index.tsx) · [Building Encounters](../src/pages/EncounterDesign/index.tsx)
+
+## Revised Phase 15 roadmap
+
+The GM utilities will supplement the published rules and the GM’s existing workflow. Each utility should work independently on the relevant reference page. 15A is ready for designer review.
+
+| Phase | Location and scope |
+| --- | --- |
+| 15A · Shared bestiary migration | Preserve the existing Monsters and Hazards interfaces. Give each published statblock one authoritative definition and keep embedded creatures with their owners. |
+| 15B · Copy Statblock | Provide formatted clipboard content and a plain-text fallback on the reference pages. Preserve numbered options, bullets and the meaning of links, modifiers and tooltip labels in both formats. |
+| 15C · Monster Stat Generator | Embed in [Building Monsters](../src/pages/BuildingMonsters/index.tsx). Use the published creation guidelines for recommended statistics, damage and major feature counts. |
+| 15D · Encounter Calculator | Embed in [Building Encounters](../src/pages/EncounterDesign/index.tsx). Use party size, party tier and quantities by threat level. Require no individual monster selection. |
+| 15E · Generic GM dice roller | Offer local rolls on Monsters and Hazards with optional Beyond20/Roll20 sharing. |
+
+Saved encounters, encounter runners, custom monster libraries, mutable encounter state, HP tracking, condition tracking, initiative management and campaign management are deferred indefinitely. These features impose no requirements on the content schema. No utilities from 15B through 15E have been implemented.
 
 ## Catalog baseline after approved corrections
 
@@ -42,7 +58,7 @@ Counts are individual records. Parentheses count records with a defense field.
 
 ### Hazard behavior and embedded creatures
 
-[HazardList](../src/pages/Hazards/hazardList.tsx) contains 13 standard d4 and three major d8 countdowns. All have a separate typed-damage consequence for failed or partially successful skill rolls and one action. The guide rules out basic actions, maneuvers and reactions. Major hazards carry an explicit two-turn and half-damage trait. Consequence, action damage and remaining countdown are separate concepts.
+[Hazards](../src/content/bestiary/hazards.tsx) contains 13 standard d4 and three major d8 countdowns. All have a separate typed-damage consequence for failed or partially successful skill rolls and one action. The guide rules out basic actions, maneuvers and reactions. Major hazards carry an explicit two-turn and half-damage trait. Consequence, action damage and remaining countdown are separate concepts.
 
 | Hazard | Distinction to preserve |
 | --- | --- |
@@ -78,14 +94,14 @@ These are sibling blocks under the same accordion. None has a standalone destina
 
 [Bestiary](../src/components/Bestiary/index.tsx) owns controlled CollectionSearch, Dropdown filters, counts, reset, empty state, sort buttons and Pagination. Local search trims and lowercases a name substring. Filters apply immediately and combine with AND. Tier compares a prefixed string, role and threat match exactly, and type uses substring inclusion. Hazard threat options are Standard and Major. [useSortedEntries](../src/utils/useSortedEntries.ts) sorts a copy by locale name or tier with ascending name ties. Default is name ascending. Results page in twenties. Reset clears search and filters and returns to page one while preserving sort.
 
-Both pages supply a render callback with lazy, neutral PowerAccordion panels. They omit Standard in subtitles, show descriptions, include monster tactics, and clone the block with its heading hidden only for an exact name match. An extra block retains its heading. [StatBlock](../src/components/Monster/StatBlock.tsx) renders the grid's surrounding frame, traits and compact action groups, icons, keyword and recharge treatment, outcome labels and boss guidance. Keep that presentation. Reuse Bestiary in 15B with a selection action outside the accordion button. Isolate routing in a thin wrapper or optional navigation input so two catalogs in a builder never compete for the same hash. Keep a single implementation of filtering, sorting and paging.
+Both pages supply a render callback with lazy, neutral PowerAccordion panels. They omit Standard in subtitles, show descriptions, include monster tactics, and suppress the primary statblock heading because it repeats the accordion title. An extra block retains its heading. [StatBlock](../src/components/Monster/StatBlock.tsx) renders the grid's surrounding frame, traits and compact action groups, icons, keyword and recharge treatment, outcome labels and boss guidance. Keep that presentation. Keep a single implementation of filtering, sorting and paging.
 
 ### Public identity and universal search
 
 1. Preserve `/monsters`, `/hazards`, both `#rules` headings and `#rules/reading-monster-entries` and `#rules/reading-hazard-entries` on their respective routes. The Building Monsters page links to both collections. The inventory records all public hashes. Current [collectionId](../src/utils/collectionId.ts) lowercases and replaces literal spaces with hyphens. No duplicate public fragments within either route.
 2. Give each definition a permanent literal ID such as `monster.air-elemental` or `hazard.restless-tomb` and store the existing fragment as literal `anchor`. Seed once, independent of family, future display names and ordering. Use owner-scoped child IDs such as `hazard.restless-tomb.ghostly-warrior` and permanent local ability and trait IDs. Never use an array index or inner name as identity.
 3. Use the same anchor for Bestiary target lookup, accordion DOM ID and search destination. Keep [useCollectionTarget](../src/utils/useCollectionTarget.ts) normalization, location key handling, selective clearing of incompatible criteria, page selection, lazy opening and scrolling. Keep search IDs like `monster:air-elemental` by passing the fragment without a path override to the current add function. Retain old anchors through renames. Resolve child links to the parent.
-4. [extract.ts](../scripts/search/extract.ts) requires MonsterList spreads through specific relative imports. [equipment.ts](../scripts/search/equipment.ts) expects HazardList and literal Hazard JSX. Both use [syntax.ts](../scripts/search/syntax.ts) on primary and secondary blocks. Monster tactics are outside that extraction. Hazards prepend countdown, derived PB and consequence. Move these readers to a focused bestiary adapter in the existing build pipeline. Read explicit fields in published order, resolve shared passages, exclude internal IDs and preserve keyword sets, excerpt text, metadata, result order and parent ownership. Keep ruleEntries reading the introductory pages. Preserve plugin invalidation and lazy virtual modules. No second hand-maintained index.
+4. [The bestiary search adapter](../scripts/search/bestiary.ts) reads all 14 shared monster families, plus the separate hazard catalog. It uses [syntax.ts](../scripts/search/syntax.ts) on primary and additional blocks, resolving shared traits and list markers. Monster tactics stay outside the excerpt. Hazards prepend countdown, derived PB and consequence. Preserve the existing search order, plugin invalidation and lazy virtual modules.
 
 ## Proposed architecture
 
@@ -99,7 +115,6 @@ Follow [content authoring](content-authoring.md), [abilities.ts](../src/content/
 | `src/content/bestiary/monsters/index.ts` and `hazards.tsx` | Separate ordered public arrays. Keep imports independent so loading hazards never imports all monsters |
 | `src/components/Bestiary/` | Existing browsing controls, shared entry panel and small mappings into Monster, Hazard and StatBlock |
 | `scripts/search/bestiary.ts` | Build-only source adapter for both categories |
-| Future `src/encounters/` | Definition lookup by ID, validation of custom input, encounter plans and runner state in separate modules as each phase needs them |
 
 ### Definition contract
 
@@ -107,16 +122,15 @@ Follow [content authoring](content-authoring.md), [abilities.ts](../src/content/
 - Monster definitions carry numeric tier 1–3, HP, `guard`, `spirit` and PB, size text and ordered creature type tags. Use a discriminated union for roleless Minion versus Minor, Standard, Major or Boss with a role. Keep optional movement, vision, resistance and weakness text with rich movement where needed. Use optional melee and ranged strike records with amount, damage type and optional zone range for regular cases, or an exclusive authored-text variant for exceptions. Generate the existing line from one representation. Keep conditional prose intact.
 - Hazard definitions constrain threat to Standard or Major, store countdown die and consequence independently, and supply one action plus optional traits. Preserve the literal die as the initial value and derive PB through the existing helper. Validate official die and threat pairings. Never derive consequences from attack damage or the creation table.
 - Give traits an ID, name and rich description or a shared reference. Retain ordered ability groups matching StatBlock. Use the group as the sole source of action type. Reuse the applicable [AbilityContent](../src/content/abilities.ts) fields, including keywords, trigger, requirement, target, duration, defense, damage, effect, frequency and outcomes. Narrow defense to Guard or Spirit where present. Require round 1, 3 or 5 on boss entries. Support Boss Action locally without adding it to player choices. Keep trait, action and strike IDs stable through reordering.
-- Use [outcomeFields](../src/components/AbilityCard/fields.ts) for non-cast labels after parity tests. Supply the same fields to AbilityCard when a full card is needed. Preserve StatBlock's compact groups on public pages. Accept readonly arrays at the component boundary or map to the existing prop types. Keep string and JSX handling, heading suppression and special boss instructions. Avoid a second authoring format for runner cards.
-- For 15D, validate versioned custom JSON at load and import. Use generated IDs in a separate custom namespace, plain text for rich leaves and the same numeric fields and ordered groups. Normalize to the shared read model. Never serialize JSX, accept executable markup or mutate official definitions. Cloning gives a new ID. Keep private records outside public search. Resolve missing IDs explicitly and keep unresolved plans recoverable.
+- Use [outcomeFields](../src/components/AbilityCard/fields.ts) for non-cast labels after parity tests. Supply the same fields to AbilityCard when a full card is needed. Preserve StatBlock's compact groups on public pages. Accept readonly arrays at the component boundary or map to the existing prop types. Keep string and JSX handling, heading suppression and special boss instructions.
 
-### Future consumers and rules boundary
+### Reference boundaries for the revised utilities
 
-**15B** stores party size and tier, definition references, counts, grouping and optional objective or notes. Keep budget policy in one future pure rules module. The [encounter rules](../src/pages/EncounterDesign/index.tsx) use same-tier adversaries. No CR, XP or fixed per-monster budget property is needed.
+The eventual generator should follow the [published creation tables](../src/pages/BuildingMonsters/index.tsx#L127) and [major feature guidelines](../src/pages/BuildingMonsters/index.tsx#L554). Keep those recommendations separate from individual authored exceptions. The calculator uses same-tier adversaries as described in the [encounter rules](../src/pages/EncounterDesign/index.tsx). The following is a rules summary for 15D.
 
 | Threat | Adversaries | Consequences for future tools |
 | --- | --- | --- |
-| Minion | One per 4 / 5 / 6 at party tier 1 / 2 / 3 | Monster only. Distinguish purchased groups from individual bodies and same-type turn groups |
+| Minion | One per 4 / 5 / 6 at party tier 1 / 2 / 3 | Monster only. Use party tier to size each group |
 | Minor | ½ each | Pair two for one adversary and one shared turn |
 | Standard | 1 | Monster or hazard |
 | Major | 2 | Monster or hazard, two nonconsecutive turns and half damage on failed attacks |
@@ -124,15 +138,11 @@ Follow [content authoring](content-authoring.md), [abilities.ts](../src/content/
 
 Easy spans half the hero count up to but excluding equality. Medium equals the count. Hard exceeds it up to twice the count, with explicit latitude for a climactic battle. Flag tier mismatches as outside the guidelines. Summons from threat abilities add no separate budget, even when their definition also exists as a selectable public monster. Party adjustments belong on a particular encounter. For two or three heroes the guide removes half or a quarter of boss HP respectively. Four to five is the baseline. Six to seven adds a third and a third turn, eight or more doubles HP and gives a fourth turn. Extra lackeys are an alternative for larger parties. Preserve the distinction between planned allies and in-play summons. Safe-rest guidance, combat objectives and skill encounter progress dice do not change these base values.
 
-**15C** resolves a plan into independently keyed instances. Keep a reference to the definition, optional source instance and group ID, per-instance overrides, current HP or remaining countdown, manual shaken and other conditions, notes, recharge and usage marks keyed by ability ID. Track round, turn slots and optional objective counters separately. Two identical monsters must never share wounds or recharge. Minions need individual shaken/dead state, the choice of action or maneuver, same-zone group strikes and manual overkill. Allow the GM to record boss turns, direct damage to end effects, summons, caps and removal without scripting them. Keep zone choice, targeting, outcomes, damage, countdown changes and victory decisions manual. For saved encounters record a schema version and custom revision or snapshot so an edit cannot silently rewrite an active fight.
-
-**Dice and publication** — Reuse [dice.ts](../src/pages/CharacterSheet/dice.ts) for PB, fortune and misfortune cancellation, d20 rolls, formula and breakdown. Use strike presence and explicit defense for ordinary attack affordances. Review prose-only attacks individually using the existing AttackEffect pattern. Never infer rolls from damage, names or rendered text. Keep hero-point rerolls and hero-specific adjustments out of GM defaults. Countdown tracking and variable target dice are separate from d20 resolution.
-
-Extract only the reusable parts of [abilityMessage](../src/pages/CharacterSheet/abilityMessage.ts) and [useRollSharing](../src/pages/CharacterSheet/beyond20.ts) when the runner needs them. Project authored nodes to labeled fields before transport. Keep tooltip labels, modifiers, links as text, detection, local fallback, literal escaping, card and text modes and publication of the actual roll result. Avoid importing the entire hero feature graph. The current hook has a hero fallback name, a Hero Point suffix, a stored hero preference and public whisper value 0. Give GM sharing a separate explicit opt-in and speaker. Never publish hidden tactics, state or notes by default.
+For 15B, project the published fields into both clipboard formats from the shared records. For 15E, assess reuse of the [existing dice helpers](../src/pages/CharacterSheet/dice.ts) and [sharing transport](../src/pages/CharacterSheet/beyond20.ts). Keep local rolling independent of extension availability. Preserve user control over sharing and avoid carrying hero-specific preferences or labels into the GM tools.
 
 ## Suggested batches and estimate
 
-Estimates are focused engineering days for one developer, assuming a one-off source transformation with manual review, unchanged rules and reuse of existing controls. Review wait time and phases 15B–D are excluded.
+Estimates are focused engineering days for one developer, assuming a one-off source transformation with manual review, unchanged rules and reuse of existing controls. Review wait time and phases 15B–E are excluded.
 
 | Batch | Scope | Days |
 | --- | --- | ---: |
@@ -152,14 +162,14 @@ Estimates are focused engineering days for one developer, assuming a one-off sou
 2. Add a permanent bestiary check to `npm run check:content` alongside character and search checks. Keep a reviewed ID-to-anchor manifest, per-entry semantic digests and readable exception fixtures. Check unique IDs and destinations, resolvable references, valid tiers, roles and types, numeric stats, ordered groups and rounds, hazard dice, missing strikes and parent-only children. Require deliberate baseline updates for authorized content edits. Keep full transitional exports out of production.
 3. Extend `scripts/search/check.mjs` to compare indexed names, routes, IDs, summaries, tags, keywords and mechanics, including child-only matches, derived hazard headings and both storm dragons. Verify no extra child hits or internal IDs. Keep the existing Air Elemental and Raging Fire tests. Exercise the Vite development watcher and production lazy search.
 4. Use a browser regression script against the old and new builds. Compare text, links, icons, tooltips and accessible states for every expanded entry and capture representative screenshots. Test 320, 360, 375, 390, 768 and 1280 px. Cover keyboard and touch, simultaneous expansion, inert collapsed panels, pagination, all filters including dual types, sort ties, reset, no results, direct and repeated hashes, conflicting filters, back/forward and scrolling. Include examples, a mount and a player summon as shared-renderer controls.
-5. Run strict lint, content checks, production build, existing companion checks and Git whitespace checks per batch. Compare route and search chunk sizes and first-load requests. Later extend sheet dice and sharing tests for GM speakers, opt-in, escaping and isolation of repeated instances. No calculator or runner is required to prove content parity.
+5. Run strict lint, content checks, production build, existing companion checks and Git whitespace checks per batch. Compare route and search chunk sizes and first-load requests.
 
 ## Designer rulings applied before migration
 
 These corrections update the existing TSX and establish the new parity baseline. No definitions were relocated, no shared schema was implemented and no gameplay automation was added.
 
-- **Editorial correction.** The [Ancient Storm Dragon](../src/pages/Monsters/AllMonsters/dragons.tsx#L1239) inner name now matches its outer name. The accordion supplies the heading, so the page suppresses the redundant inner heading. Adult Storm Dragon remains a separate creature. Both original fragments survive. Search now reads the correct inner name.
-- **Hazard guidance.** The [creation table](../src/pages/BuildingMonsters/index.tsx#L725) now recommends 2, 4 and 6 consequence damage for tiers 1, 2 and 3. That equals PB. Double PB was too punishing because a partial success can advance the countdown and still inflict damage. All 16 published hazard values, attack damage recommendations and [skill encounter complications](../src/pages/EncounterDesign/index.tsx) remain unchanged. Future custom defaults can suggest PB while preserving authored consequences.
+- **Editorial correction.** The [Ancient Storm Dragon](../src/content/bestiary/monsters/dragons.tsx#L1144) inner name now matches its outer name. The accordion supplies the heading, so the page suppresses the redundant inner heading. Adult Storm Dragon remains a separate creature. Both original fragments survive. Search now reads the correct inner name.
+- **Hazard guidance.** The [creation table](../src/pages/BuildingMonsters/index.tsx#L725) now recommends 2, 4 and 6 consequence damage for tiers 1, 2 and 3. That equals PB. Double PB was too punishing because a partial success can advance the countdown and still inflict damage. All 16 published hazard values, attack damage recommendations and [skill encounter complications](../src/pages/EncounterDesign/index.tsx) remain unchanged.
 - **Terminology.** Removed both hazard-specific TN references from [Reading Hazard Entries](../src/pages/Hazards/index.tsx). The normal skill roll thresholds are 10–14 for partial success and 15+ for success. Neither the shared schema nor future editor should add a hazard TN or vary thresholds by tier.
 - **Obsolete field cleanup.** A source and script reference check found 267 authored Might values and one optional Monster prop declaration. The renderer, search field allowlist and calculations did not consume them. Removed all 246 catalog values including secondary creatures, 17 spell summon values, three equipment mount values, one mount example value and the declaration.
 - **Defense field cleanup.** Renamed Evasion (`evn`) to `guard` and Resolve (`res`) to `spirit` across Monster props, the renderer and all 268 explicit pairs. These comprise 240 public monsters, six additional creatures, 17 spell summons, three equipment mounts and two instructional examples. The four [companion profiles](../src/content/companions.ts) already used Guard and Spirit internally. Their reference formatter now uses those names too. Mount search extraction and spell supplement checks follow the new fields. The shared schema needs no legacy defense adapter.
@@ -167,18 +177,13 @@ These corrections update the existing TSX and establish the new parity baseline.
 
 ## Designer-approved automatic damage
 
-Both cases now use the existing Effect field. Neither has a separate damage field, defense or attack roll. Keep these effects in the shared content, reference, search and future runner exactly as authored. Do not infer a roll from the damage text or the owner's failed-attack trait. The existing StatBlock ability renderer needs no change.
+Both cases now use the existing Effect field. Neither has a separate damage field, defense or attack roll. Keep these effects in the shared content, reference, search and eventual clipboard output exactly as authored. Do not infer a roll from the damage text or the owner's failed-attack trait. The existing StatBlock ability renderer needs no change.
 
-- [Void Herald · Psychic Death Throes](../src/pages/Monsters/AllMonsters/aberrations.tsx#L1022) is a magical, range reaction. It triggers when the void herald sees an ally reduced to 0 HP within one zone. All **enemies** engaged to the triggering ally take 3 psychic damage. The effect specifies the affected enemies directly. The previous separate all-creatures target is gone.
-- [Kraken · Constrict](../src/pages/Monsters/AllMonsters/monstrosities.tsx#L1794) is a maneuver targeting all creatures seized by the kraken’s tentacles. Each target takes 6 physical damage. A target holding their breath also loses 1d4 rounds of air. The separate Tentacle attack retains its Guard defense. The Serpentfolk Abomination's same-name Constrict is also a separate ability.
+- [Void Herald · Psychic Death Throes](../src/content/bestiary/monsters/aberrations.tsx#L938) is a magical, range reaction. It triggers when the void herald sees an ally reduced to 0 HP within one zone. All **enemies** engaged to the triggering ally take 3 psychic damage. The effect specifies the affected enemies directly. The previous separate all-creatures target is gone.
+- [Kraken · Constrict](../src/content/bestiary/monsters/monstrosities.tsx#L1677) is a maneuver targeting all creatures seized by the kraken’s tentacles. Each target takes 6 physical damage. A target holding their breath also loses 1d4 rounds of air. The separate Tentacle attack retains its Guard defense. The Serpentfolk Abomination's same-name Constrict is also a separate ability.
 
 ### Verification before migration
 
 The comparison baseline includes the designer's edits to Rolling Rules and both automatic effects. All 256 entries and six additional blocks matched after mapping the two defense keys. The complete generated search index matched byte for byte across 1,975 entries, including destinations and mechanics. No character save fields changed. The statblock names are presentation inputs, and calculated companion profiles remain derived from hero choices.
 
 Production browser checks covered both storm dragons, both automatic effects, the Restless Tomb's Ghostly Warrior, hazard guidance and the creation table at 320, 360, 375, 390, 768 and 1280 px. Companion sheet checks passed at the same widths. Printable sheet tests passed for martial, caster, summoner and stress fixtures. Strict lint, TypeScript and the production build passed with only the existing Sass import deprecations during build.
-
-## Future tool decisions
-
-- Before 15B, decide how to handle incomplete groups, fractional boss HP, below-half or mixed-tier rosters and adjusted solo bosses outside the normal range. Keep these decisions out of content records.
-- Before 15C, confirm GM speaker and disclosure preferences, including whether private rolls are needed. Keep local play independent.

@@ -1,6 +1,6 @@
 # Universal search authoring
 
-Edit migrated spells and features under `src/content`. Other published
+Edit migrated spells, features, monsters and hazards under `src/content`. Other published
 content still lives under `src/pages`. Vite runs `generateIndex()` in
 `extract.ts` through `plugin.ts`. It reads TypeScript syntax without rendering
 pages. Four virtual data modules and the engine load on first search.
@@ -13,13 +13,21 @@ Restart Vite after changing the plugin or registering a new source.
 Follow a neighboring entry in the same collection. Keep names, identifiers,
 array entries and supported JSX props statically readable.
 
-- `extract.ts` reads magic traditions, battle spells and monsters.
+- `extract.ts` reads magic traditions and battle spells.
+- `bestiary.ts` follows the ordered family spreads in
+  `src/content/bestiary/monsters/index.ts`. Each spread uses the default
+  import matching the family file name. The hazard reader indexes
+  `src/content/bestiary/hazards.tsx` separately, including countdown, PB and
+  consequence. Bestiary files use a literal array named after
+  the file, shared trait identifiers and explicit fields. The public anchor
+  determines the destination. Additional blocks contribute to the parent.
+  See the [authoring guide](../../docs/content-authoring.md#shared-bestiary).
 - `ancestries.ts` reads ancestry summaries, traits, features and nested choices.
 - `classes.ts` reads class pages, subclasses, features, talents and dedicated
   collections such as bardic performances and magesmith upgrades.
 - `options.ts` handles archetypes and their features, theme
   talents, fighting styles, techniques and rituals.
-- `equipment.ts` covers equipment, properties, magic items and hazards.
+- `equipment.ts` covers equipment, properties and magic items.
   Weapon examples are aliases for their rows. Monster and hazard abilities
   stay with their owning entries.
 - `ruleEntries.ts` reads registered player and GM pages, including conditions,

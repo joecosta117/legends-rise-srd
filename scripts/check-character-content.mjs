@@ -1,3 +1,4 @@
+import { checkBestiary } from "./check-bestiary.mjs";
 import { checkCompanionResolver } from "./check-companion-resolver.mjs";
 import { checkCompanionContent } from "./check-companion-content.mjs";
 import { checkArchetypeLearning } from "./check-archetype-learning.mjs";
@@ -32,6 +33,7 @@ const server = await createServer({
 });
 
 try {
+  await checkBestiary(server);
   const { GrantContext } = await server.ssrLoadModule(
     "/src/components/ClassHeader/grantContext.ts",
   );

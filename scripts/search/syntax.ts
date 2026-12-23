@@ -101,6 +101,16 @@ export function rules(
   const keywords = new Set<string>();
   const parts: string[] = [];
   function visit(node: ts.Node, cardField = false): void {
+    // Native ordered markers carry rule information such as die results.
+    if (ts.isJsxElement(node) && tag(node) === "ol") {
+      let number = 1;
+      for (const child of node.children) {
+        if (ts.isJsxElement(child) && tag(child) === "li")
+          parts.push(` ${number++}. `);
+        visit(child);
+      }
+      return;
+    }
     const target = shared.get(node);
     if (target) {
       if (ts.isNumericLiteral(target)) {

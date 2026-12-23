@@ -42,12 +42,12 @@ interface BlockProps {
   classification?: string;
   embedded?: boolean;
   children: ReactNode;
-  traits?: Traits[];
-  actions?: Abilities[];
-  maneuvers?: Abilities[];
-  freeActions?: Abilities[];
-  reactions?: Abilities[];
-  bossActions?: Abilities[];
+  traits?: readonly Traits[];
+  actions?: readonly Abilities[];
+  maneuvers?: readonly Abilities[];
+  freeActions?: readonly Abilities[];
+  reactions?: readonly Abilities[];
+  bossActions?: readonly Abilities[];
 }
 export function Stat({
   label,
@@ -161,9 +161,9 @@ function Ability({ item: a }: { item: Abilities }) {
         </p>
       )}
       {a.effect && (
-        <p>
+        <div className="stat-effect">
           <b>Effect:</b> {renderText(a.effect)}
-        </p>
+        </div>
       )}
     </div>
   );

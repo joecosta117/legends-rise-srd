@@ -1,3 +1,4 @@
+import { hazardEntries, monsterEntries } from "./bestiary.ts";
 import { tooltipLabels } from "../../src/components/ToolTip/labels.ts";
 import { ruleEntries } from "./ruleEntries.ts";
 import { equipmentEntries } from "./equipment.ts";
@@ -206,40 +207,7 @@ export function generateIndex(
       );
     }
   }
-  const monsters = source("src/pages/Monsters/index.tsx");
-  for (const item of list(monsters, "MonsterList")) {
-    if (!ts.isSpreadElement(item))
-      fail(item, "expected monster collection spread");
-    const binding = item.expression.getText();
-    const statement = monsters.statements.find(
-      (s) =>
-        ts.isImportDeclaration(s) && s.importClause?.name?.text === binding,
-    );
-    if (!statement || !ts.isImportDeclaration(statement))
-      fail(item, "missing monster import");
-    const path = literal(statement.moduleSpecifier);
-    if (!/^\.\/AllMonsters\/\w+$/.test(path))
-      fail(statement, "unexpected monster module");
-    const file = source("src/pages/Monsters/" + path.slice(2) + ".tsx");
-    const exported = file.statements.find(ts.isExportAssignment);
-    if (!exported) fail(file, "missing monster default export");
-    for (const row of list(file, exported.expression.getText())) {
-      const get = (key: string) => literal(field(row, key));
-      const tier = Number(get("tier"));
-      if (!Number.isInteger(tier)) fail(row, "invalid monster tier");
-      add(row, "monster", get("name"), {
-        tier,
-        creatureType: get("type"),
-        role: get("role"),
-        threat: get("threat"),
-        description: get("description"),
-        ...rules(
-          [field(row, "statBlock"), optionalField(row, "secondaryMonster")],
-          presets,
-        ),
-      });
-    }
-  }
+  monsterEntries(source, presets, add);
   for (const { node, category, name, metadata, path, fragment } of classEntries(
     app,
     source,
@@ -249,6 +217,7 @@ export function generateIndex(
   }
   optionEntries(source, presets, add, addTraits);
   equipmentEntries(source, presets, add);
+  hazardEntries(source, presets, add);
   ruleEntries(source, presets, add);
   for (const category of Object.keys(routes)) {
     if (!entries.some((entry) => entry.category === category))

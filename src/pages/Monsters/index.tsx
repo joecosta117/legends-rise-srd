@@ -1,56 +1,15 @@
 import Bestiary from "../../components/Bestiary";
 import "./index.scss";
-import UndeadMonsters from "./AllMonsters/undead";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
-import { cloneElement } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
-import HumanoidMonsters from "./AllMonsters/humanoids";
-import DragonMonsters from "./AllMonsters/dragons";
-import DemonMonsters from "./AllMonsters/demons";
-import ElementalMonsters from "./AllMonsters/elementals";
-import GiantMonsters from "./AllMonsters/giants";
-import ConstructMonsters from "./AllMonsters/constructs";
-import MonstrosityMonsters from "./AllMonsters/monstrosities";
-import OozeMonsters from "./AllMonsters/oozes";
-import PlantMonsters from "./AllMonsters/plants";
-import AberrationMonsters from "./AllMonsters/aberrations";
-import AngelMonsters from "./AllMonsters/angels";
-import FaerieMonsters from "./AllMonsters/faeries";
-import BeastMonsters from "./AllMonsters/beasts";
-import { JSX } from "react";
+import { monsters } from "../../content/bestiary/monsters";
+import { monsterEntry } from "../../components/Bestiary/monsterEntry";
 import Monster from "../../components/Monster";
 import { Link } from "react-router-dom";
 import ToolTip from "../../components/ToolTip";
 import { Sword, BowArrow } from "lucide-react";
 
-interface MonsterListProps {
-  name: string;
-  tier: string;
-  type: string;
-  description: string;
-  role: string;
-  tactics: string | JSX.Element;
-  threat: string;
-  statBlock: JSX.Element;
-  secondaryMonster?: JSX.Element;
-}
-
-const MonsterList = [
-  ...AberrationMonsters,
-  ...AngelMonsters,
-  ...BeastMonsters,
-  ...ConstructMonsters,
-  ...DragonMonsters,
-  ...DemonMonsters,
-  ...ElementalMonsters,
-  ...FaerieMonsters,
-  ...GiantMonsters,
-  ...HumanoidMonsters,
-  ...MonstrosityMonsters,
-  ...OozeMonsters,
-  ...PlantMonsters,
-  ...UndeadMonsters,
-];
+const MonsterList = monsters.map(monsterEntry);
 
 function Monsters() {
   return (
@@ -214,7 +173,7 @@ function Monsters() {
           }
         />
 
-        <Bestiary<MonsterListProps> kind="monsters" entries={MonsterList}>
+        <Bestiary kind="monsters" entries={MonsterList}>
           {(
             {
               name,
@@ -240,9 +199,7 @@ function Monsters() {
                 <div>
                   <p className="bestiary__description">{description}</p>
                   <p className="monsters-content__tactics">{tactics}</p>
-                  {cloneElement(statBlock, {
-                    embedded: statBlock.props.name === name,
-                  })}
+                  {statBlock}
                   {secondaryMonster && (
                     <div style={{ marginTop: "20px" }}>{secondaryMonster}</div>
                   )}
