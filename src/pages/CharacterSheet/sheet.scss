@@ -92,39 +92,6 @@
     border-bottom: 1px solid #484848;
     margin-bottom: 6px;
   }
-  .rollSharing {
-    margin-top: 8px;
-    font-size: 0.875rem;
-    overflow-wrap: anywhere;
-    label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      min-height: 32px;
-    }
-    input {
-      width: 17px;
-      height: 17px;
-      margin: 0;
-      accent-color: #dbc58d;
-    }
-    summary {
-      cursor: pointer;
-      color: #dbc58d;
-      padding-block: 6px;
-    }
-    summary:focus-visible {
-      outline: 2px solid #dbc58d;
-    }
-    ol {
-      margin: 4px 0;
-      padding-left: 20px;
-    }
-    li + li {
-      margin-top: 6px;
-    }
-  }
   .rollLine {
     justify-content: space-around;
     margin-bottom: 8px;
@@ -139,10 +106,6 @@
   nav button {
     flex: 1;
     padding-inline: 3px;
-  }
-  input::-webkit-inner-spin-button,
-  input::-webkit-outer-spin-button {
-    appearance: none;
   }
   small {
     color: #bbb;
@@ -223,48 +186,6 @@
       flex: 1;
       min-width: 215px;
     }
-    // Float in the gap before the search and menu buttons, clear of sheet controls.
-    .floating {
-      position: fixed;
-      right: 104px;
-      top: 6px;
-      z-index: 101;
-      width: 44px;
-      height: 44px;
-      svg {
-        width: 39px;
-        height: 42px;
-      }
-    }
-    dialog {
-      position: fixed;
-      margin: auto auto 0;
-      max-width: 480px;
-      border-radius: 14px 14px 0 0;
-      max-height: 90dvh;
-      overscroll-behavior: contain;
-    }
-    dialog::backdrop {
-      background: #000a;
-    }
-    .rollerPanel {
-      padding: 12px 14px max(14px, env(safe-area-inset-bottom));
-    }
-    .roller {
-      margin: 0;
-      border: 0;
-      padding: 0;
-    }
-    .roller .rollLine {
-      padding-right: 42px;
-    }
-    .closeRoller {
-      position: absolute;
-      right: 4px;
-      top: 4px;
-      padding: 10px;
-      z-index: 1;
-    }
     nav {
       gap: 4px;
     }
@@ -272,9 +193,6 @@
 }
 .sheet .power-frame[data-type] .power-header__subtitle {
   color: #eee;
-}
-html:has(.sheet dialog:modal) {
-  overflow: hidden;
 }
 #page-content .sheet {
   header h1 {
@@ -306,39 +224,10 @@ html:has(.sheet dialog:modal) {
   }
 }
 .sheet {
-  .die {
-    background: transparent;
-    color: #dbc58d;
-    padding: 0;
-    flex: none;
-    border: 0;
-  }
-  .die:hover {
-    color: #ffe1a2;
-  }
-  .die:active {
-    transform: scale(0.95);
-  }
-  .roller .rollLine {
-    justify-content: center;
-    gap: 24px;
-  }
-  .roller output {
-    flex: none;
-    min-width: 100px;
-    font-size: 2rem;
-  }
   output small,
   [data-resource="HP"] small {
     display: block;
     font-weight: 400;
-  }
-  [data-resource="Fortune"] > span {
-    color: #a9cf9f;
-  }
-  [data-resource="Misfortune"] > span,
-  [data-shaken="true"] small {
-    color: #f4a29a;
   }
   progress {
     display: block;
@@ -435,74 +324,11 @@ html:has(.sheet dialog:modal) {
   }
 }
 
-@media (max-width: 899px) {
-  body:has(.sheet) .navigation.is-hidden {
-    transform: none;
-  }
-  #page-content[inert] .sheet .floating {
-    visibility: hidden;
-  }
-}
 .sheet {
-  .counter,
-  .stepper,
-  .amount,
-  .formulaPreview,
-  .proficiency,
   .slots,
   .chips {
     display: flex;
     align-items: center;
-  }
-  .counter,
-  .formulaPreview {
-    justify-content: space-between;
-  }
-  .counter {
-    flex-wrap: wrap;
-    overflow-wrap: anywhere;
-  }
-  .stepper {
-    margin-left: auto;
-  }
-  .stepper .button {
-    padding: 0;
-    width: 40px;
-    min-height: 42px;
-    color: #dbc58d;
-  }
-  .stepper .button:disabled {
-    opacity: 0.45;
-  }
-  .amount {
-    justify-content: center;
-    width: 68px;
-    height: 42px;
-    font-variant-numeric: tabular-nums;
-    font-size: 17px;
-    color: #dedede;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: text;
-  }
-  .amount input {
-    font: inherit;
-    background: transparent;
-    border: 0;
-    border-radius: 4px;
-    color: inherit;
-    padding: 0;
-    appearance: textfield;
-    text-align: center;
-    width: 64px;
-    height: 40px;
-  }
-  .amount:focus-within {
-    outline: 2px solid #dbc58d;
-    border-radius: 5px;
-  }
-  .amount input:focus-visible {
-    outline: none;
   }
   [data-resource="HP"] .amount,
   .inventory .counter {
@@ -514,46 +340,13 @@ html:has(.sheet dialog:modal) {
     margin-bottom: 4px;
     flex-basis: 100%;
   }
-  .roller .rollLine {
-    gap: 12px;
-  }
-  .roller output {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .roller .die {
-    flex-shrink: 0;
-  }
   .reroll {
     width: 100%;
     padding: 5px;
     min-height: 40px;
   }
-  .formulaPreview {
-    padding: 8px 0;
-    border-bottom: 1px solid #484848;
-    font-size: 14px;
-  }
-  .formulaPreview b,
   .notes label {
     color: #dbc58d;
-  }
-  .proficiency {
-    width: 100%;
-    position: relative;
-    margin-block: 6px;
-    padding: 7px;
-    min-height: 42px;
-  }
-  .proficiency svg {
-    position: absolute;
-    left: 14px;
-  }
-  .proficiency[aria-pressed="false"] {
-    color: #c3c3c3;
-  }
-  .proficiency[aria-pressed="false"] svg {
-    visibility: hidden;
   }
   .sheetPower .rollLine {
     flex-wrap: wrap;

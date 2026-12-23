@@ -115,7 +115,16 @@ async function check(width) {
       return 0.5;
     };
   });
-  if (mobile) await button("Open dice roller").tap();
+  if (mobile) {
+    await button("Open dice roller").tap();
+    assert(
+      await page
+        .locator(".sheet dialog:modal")
+        .evaluate(
+          (el) => Math.round(el.getBoundingClientRect().bottom) === innerHeight,
+        ),
+    );
+  }
   assert.equal(await sharing.isChecked(), false);
   await detect();
   await detect();

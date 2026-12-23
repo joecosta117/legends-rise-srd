@@ -1,3 +1,4 @@
+import GMRoller from "./GMRoller";
 import { useState, type ReactNode } from "react";
 import { useLocation } from "react-router-dom";
 import { RotateCcw } from "lucide-react";
@@ -109,6 +110,7 @@ export default function Bestiary<T extends Entry>({
   }
   return (
     <div className="bestiary-list">
+      <GMRoller />
       <CollectionSearch
         label={"Search " + kind}
         value={search}

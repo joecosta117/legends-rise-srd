@@ -71,3 +71,78 @@
     }
   }
 }
+
+.gmRoller {
+  text-align: left;
+  dialog {
+    color: #dedede;
+    background: #292929;
+    padding: 0;
+    border: 1px solid #484848;
+    width: 100%;
+    box-sizing: border-box;
+    box-shadow: 0 8px 24px #0008;
+  }
+  .rollLine {
+    display: flex;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  output {
+    color: #dbc58d;
+    text-align: center;
+    small {
+      display: block;
+    }
+  }
+  small {
+    color: #bbb;
+    font-size: 0.8rem;
+  }
+  .gmBonus {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 6px;
+    .button {
+      flex: 1;
+    }
+  }
+  @media (min-width: 900px) {
+    .floating {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 10;
+      background: #292929;
+      border: 1px solid #756747;
+      padding: 6px 12px;
+      box-shadow: 0 3px 12px #0006;
+      svg {
+        width: 32px;
+        height: 36px;
+      }
+    }
+    dialog {
+      position: fixed;
+      margin: 0;
+      inset: auto 14px 78px auto;
+      width: 310px;
+      max-height: calc(100dvh - 146px);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border-radius: 7px;
+    }
+    .rollerPanel {
+      padding: 14px;
+    }
+    .closeRoller {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      padding: 10px;
+    }
+    .rollLine {
+      padding-right: 42px;
+    }
+  }
+}
