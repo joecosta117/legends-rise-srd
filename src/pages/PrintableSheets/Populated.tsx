@@ -1,3 +1,4 @@
+import { mythicalSummary } from "../../character/mythicalSummary";
 import { Suspense, use, useState } from "react";
 import { fromCharacter, readDrafts } from "../../character/drafts";
 import { equipmentReference } from "./Equipment";
@@ -162,11 +163,19 @@ function Document({
       })
       .map((attack) => attack.id),
   );
+  const mythical = mythicalSummary(
+    hero.mythicalTalents,
+    hero.sources,
+    hero.abilities,
+  );
   const referenceSections = sections
     .map((group) => ({
       ...group,
       powers: group.powers.filter(
         (power) =>
+          !mythical.some(
+            (s) => s.pick.slot === power.sourceId && !power.spell,
+          ) &&
           !tableOnly.has(power.id) &&
           !acquisitionIds.has(ids.get(power.id) ?? ""),
       ),
@@ -201,6 +210,38 @@ function Document({
             <Companion profile={profile} key={profile.abilityId} />
           ))}
           {companions.minor && !hasMinionRules && <MinionRules />}
+          {!!mythical.length && (
+            <section>
+              <h2>Mythical Talents</h2>
+              {mythical.map(({ talent, pick, label }) => {
+                const power = collection.powers.find(
+                  (p) => p.id === pick.slot + ":power",
+                );
+                return (
+                  <article
+                    key={pick.slot}
+                    className="print-power"
+                    data-power={power?.id}
+                  >
+                    <h3>
+                      {power?.limit && <span className="use-box" />}
+                      {talent.name}{" "}
+                      <small>
+                        {label}
+                        {power?.limit &&
+                          " · " +
+                            power.limit +
+                            " · Tier " +
+                            hero.progression.tier +
+                            " · No mana"}
+                      </small>
+                    </h3>
+                    {talent.body}
+                  </article>
+                );
+              })}
+            </section>
+          )}
           {referenceSections.map((group) => (
             <section key={group.heading}>
               <h2>{group.heading}</h2>

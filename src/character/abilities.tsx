@@ -1,3 +1,4 @@
+import { mythicalTalents } from "../content/mythicalTalents";
 import type {
   HeroicArchetype,
   LegendaryArchetype,
@@ -600,6 +601,8 @@ const sources = {
     (await import("../content/spells/water")).waterSpells,
 };
 export type OfficialAbilityId =
+  | "mythical.magic"
+  | "mythical.sight"
   | ItemAbilityId
   | Awaited<ReturnType<(typeof sources)[keyof typeof sources]>>[number]["id"];
 
@@ -609,6 +612,9 @@ export type SheetAbility = Omit<AbilityDefinition, "body"> &
     // Conditional item powers are for combat reference only. They never
     // become learned spells or change the wielder's permanent statistics.
     wielder?: SheetAbility;
+    // The granting feature owns the use. Link only its actual spell instance
+    // (e.g. the selected elemental soul), never another source's copy.
+    freeSpellId?: string;
     body: string | AbilityContent | React.ReactElement;
     supplement?: React.ReactElement;
   };
@@ -690,6 +696,22 @@ async function resolve(
   entries: LearnedAbility[],
 ): Promise<SheetAbility> {
   if ("custom" in entry) return entry.custom;
+  if (
+    entry.contentId === "mythical.magic" ||
+    entry.contentId === "mythical.sight"
+  ) {
+    const { name, body } = mythicalTalents.find(
+      (t) => t.id === entry.contentId,
+    )!;
+    return {
+      name,
+      body,
+      ...(entry.contentId === "mythical.magic" && {
+        frequency: "Once per scene",
+        freeSpellId: entry.sourceId + ":spell",
+      }),
+    };
+  }
   if (entry.contentId.startsWith("item."))
     return present(await loadItemAbility(entry.contentId));
   const [kind, owner] = entry.contentId.split(".");
@@ -734,7 +756,24 @@ async function resolve(
     return { ...result, wielder: present(feature.wielderAbility) };
   if ("spellGrants" in feature) {
     for (const grant of feature.spellGrants ?? []) {
-      if (!("wielderCast" in grant) || !grant.wielderCast) continue;
+      if (!("wielderCast" in grant) || !grant.wielderCast) {
+        // Distort Reality grants an unlimited free cast. Time Dilation
+        // changes action timing only and has no casting permission to track.
+        if (
+          result.frequency ||
+          feature.id === "archetype.nameless-one.distort-reality"
+        ) {
+          const spell = entries.find(
+            (a) =>
+              a.sourceId === entry.sourceId &&
+              "contentId" in a &&
+              a.contentId === grant.contentId &&
+              !a.magicSlot,
+          );
+          if (spell) return { ...result, freeSpellId: spell.id };
+        }
+        continue;
+      }
       const spell = await resolve(
         { ...entry, contentId: grant.contentId as OfficialAbilityId },
         entries,

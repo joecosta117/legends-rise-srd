@@ -124,6 +124,7 @@ export default function ClassEditor({
           draft.level,
           draft.sheet?.abilities,
           draft.sources,
+          draft.mythicalTalents,
         )
       : undefined;
   const sub = d?.sub;

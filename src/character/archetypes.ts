@@ -1,3 +1,5 @@
+import { heroSlots } from "./mythicalTalents";
+import { normalProgressionLevel } from "./progression";
 import type {
   ArchetypeFeature,
   HeroicArchetype,
@@ -70,13 +72,20 @@ export function selectPath(owner: Path, gm = false): Selection {
 }
 export const pathName = (f: ArchetypeFeature) =>
   "card" in f ? f.card.name : f.name;
-export function paths(sources: readonly FeatureSource[], level: number) {
+export function paths(
+  sources: readonly FeatureSource[],
+  level: number,
+  mythicalTalents?: HeroDraft["mythicalTalents"],
+) {
+  const extra = heroSlots(mythicalTalents, level);
+  level = normalProgressionLevel(level);
   const roots = selections(sources);
   // Permissions apply from the printed unlock level, even on a hero created
   // at a higher level. Include class talents granted by other active paths.
   const levels = talentLevels
     .filter((n) => n <= level)
     .map((n) => ({ key: "Class:" + n, level: Number(n) }));
+  levels.push(...extra);
   for (const root of roots) {
     const path = owners.get(root.contentId!);
     if (!path || level < path.level) continue;
@@ -362,6 +371,7 @@ export function pathGrants(
   roots: Selection[],
   level: number,
   primary: readonly string[] = [],
+  previousMythical = draft.mythicalTalents,
 ) {
   const lost: string[] = [];
   const previous = selections(draft.sources);
@@ -384,8 +394,8 @@ export function pathGrants(
       )
       .map((s) => s.id),
   );
-  const prior = paths(previous, draft.level);
-  const active = paths(roots, level);
+  const prior = paths(previous, draft.level, previousMythical);
+  const active = paths(roots, level, draft.mythicalTalents);
   // Older reservations named the authorizing archetype in the purchase ID.
   // Keep the very same class talent when another path still authorizes it.
   // Explicitly restoring a reserved talent must still release its purchase.

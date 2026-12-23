@@ -1,3 +1,4 @@
+import { normalProgressionLevel } from "./progression";
 import {
   paths,
   pathMagic,
@@ -43,11 +44,19 @@ const special = new Map([
 export function magicPlan(
   draft: Pick<
     HeroDraft,
-    "level" | "ancestry" | "sources" | "classChoice" | "spells" | "techniques"
+    | "level"
+    | "mythicalTalents"
+    | "ancestry"
+    | "sources"
+    | "classChoice"
+    | "spells"
+    | "techniques"
   > & { sheet?: { abilities: LearnedAbility[] } },
   d?: Details,
+  preferredSlot?: string,
 ) {
-  const tier = tierForLevel(draft.level);
+  const normalLevel = normalProgressionLevel(draft.level);
+  const tier = tierForLevel(normalLevel);
   const slots: Slot[] = [];
   const traditions = draft.sources.filter(
     (s): s is Tradition => s.kind === "Magic Tradition" && !!s.contentId,
@@ -58,6 +67,13 @@ export function magicPlan(
   );
   const known = new Set([
     ...spells.map((a) => String(a.contentId)),
+    ...(draft.mythicalTalents ?? []).flatMap((p) =>
+      p.contentId === "mythical.magic" &&
+      p.spellId &&
+      tiers[p.spellId] !== undefined
+        ? [p.spellId]
+        : [],
+    ),
     ...(draft.ancestry?.grantIds ?? []).filter((id) => id.startsWith("spell.")),
   ]);
   const used = new Set([...spells, ...traditions].map((a) => a.magicSlot));
@@ -189,7 +205,7 @@ export function magicPlan(
       }
     }
     for (const level of magic.spellOrTraditionLevels)
-      if (level <= draft.level)
+      if (level <= normalLevel)
         add(
           feature.id + ":" + level,
           name + " · Level " + level,
@@ -224,7 +240,7 @@ export function magicPlan(
         anyTradition: talent.spellFromAnyTradition,
       });
   }
-  const active = paths(draft.sources, draft.level);
+  const active = paths(draft.sources, draft.level, draft.mythicalTalents);
   const firstMagic = pathMagic(active, d?.baseMana);
   for (const p of active) {
     for (const f of p.features) {
@@ -258,7 +274,7 @@ export function magicPlan(
           for (const [at, tiers] of Object.entries(
             f.magic.withoutMana.spellTiers,
           )) {
-            if (Number(at) > Math.max(draft.level, f.level)) continue;
+            if (Number(at) > Math.max(normalLevel, f.level)) continue;
             for (const limit of tiers)
               add(
                 f.id + ":mana:" + limit,
@@ -412,6 +428,7 @@ export function magicPlan(
   ).map((s) => ({ ...s, kind: "Spell or tradition" }));
   slots.push(...shared);
   const alternatives = shared.filter((s) => !used.has(s.id));
+  const preferred = alternatives.find((s) => s.id === preferredSlot);
   function accepts(s: Slot, id: string) {
     const spell = id.startsWith("spell.");
     const tradition = spell ? traditionOf(id) : id;
@@ -433,7 +450,8 @@ export function magicPlan(
       return;
     return groups.has(id)
       ? outstanding.find((s) => s.repeatChoices?.includes(id))
-      : (outstanding.find((s) => accepts(s, id)) ??
+      : ((preferred && accepts(preferred, id) ? preferred : undefined) ??
+          outstanding.find((s) => accepts(s, id)) ??
           alternatives.find((s) => accepts(s, id)));
   }
   // Keep blocked slots for reconciliation. Their prerequisite already has

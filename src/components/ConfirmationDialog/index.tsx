@@ -43,7 +43,9 @@ export default function ConfirmationDialog({
       onKeyDown={(event) => {
         event.stopPropagation();
         if (event.key !== "Tab") return;
-        const first = cancel.current,
+        const first =
+            event.currentTarget.querySelector<HTMLAnchorElement>("a[href]") ??
+            cancel.current,
           last = confirm.current;
         if (
           event.target === event.currentTarget ||

@@ -329,7 +329,14 @@ async function check(width) {
     .waitFor();
   await sheet();
   await page.getByRole("link", { name: "Edit Hero" }).waitFor();
-  assert.equal(await levelUp.count(), 0);
+  await levelUp.press("Enter");
+  const mythic = page.getByRole("dialog", { name: "Advance to Level 11?" });
+  await mythic.waitFor();
+  assert.match(await mythic.innerText(), /GM's permission/);
+  assert.match(await mythic.innerText(), /1 mythical talent/);
+  await confirm.tap();
+  await heading("Mythical Talents");
+  assert.equal((await reading()).level, 11);
 
   await page.goto(url + "character-sheet");
   await levelUp.waitFor();

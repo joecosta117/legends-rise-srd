@@ -1,3 +1,8 @@
+import { normalLevelLimit } from "../../character/progression";
+import {
+  availableMythicalTalents,
+  slotLevel,
+} from "../../character/mythicalTalents";
 import { sections } from "./sections";
 import { use } from "react";
 import type { HeroDraft, NoteSection } from "../../character/drafts";
@@ -7,6 +12,10 @@ import { trainingPlan } from "../../character/training";
 import { remainingSlots, talentAlternatives } from "../../character/talents";
 import { checkAncestry } from "../../character/references";
 import { useExperiences } from "./useExperiences";
+
+export function mythicAllowance(n: number) {
+  return n === 1 ? "1 mythical talent" : n + " mythical talents";
+}
 
 // Keep class code off the initial blank draft. Suspense needs a stable
 // promise across edits, while the actual picks and level can change.
@@ -47,6 +56,7 @@ export function classSummary(
     draft.level,
     draft.sheet?.abilities,
     draft.sources,
+    draft.mythicalTalents,
   );
   return {
     details,
@@ -64,13 +74,14 @@ export function sectionProgress(
   summary: ReturnType<typeof useTalentSummary>,
   ancestry: string[] | undefined,
   experiences: number,
+  preferredSlot?: string,
 ) {
   const { sources, level } = draft;
   const details = summary?.details;
   const learned = draft.sheet?.abilities ?? [];
-  const active = paths(sources, level);
-  const magic = magicPlan(draft, details);
-  const training = trainingPlan(draft, details);
+  const active = paths(sources, level, draft.mythicalTalents);
+  const magic = magicPlan(draft, details, preferredSlot);
+  const training = trainingPlan(draft, details, preferredSlot);
   const classChoices: string[] = [];
   const pending: Partial<Record<NoteSection, string[]>> = {
     identity: draft.name.trim() ? [] : ["Hero name"],
@@ -143,6 +154,21 @@ export function sectionProgress(
     for (const o of path.classOptions)
       if (!path.picks[o.key]) classChoices.push(o.label);
   }
+  const available = availableMythicalTalents(draft);
+  if (level > normalLevelLimit) {
+    const choices: string[] = [];
+    pending.mythical = choices;
+    for (const pick of draft.mythicalTalents ?? []) {
+      const label = "Level " + slotLevel(pick.slot) + " · ";
+      if (pick.contentId === "mythical.magic" && !pick.spellId)
+        choices.push(label + "Battle spell");
+      if (pick.contentId === "mythical.resistance")
+        for (let i = pick.damageTypes?.length ?? 0; i < 2; i++)
+          choices.push(label + "Resistance " + (i + 1));
+      if (!summary && pick.contentId === "mythical.hero")
+        choices.push(label + "Choose a class for Mythical Hero");
+    }
+  }
   const slots = summary?.slots.filter((s) => required(s.id)) ?? [];
   const unspent = remainingSlots(slots, learned);
   const shared = unspent.filter((s) => s.kind === "Shared");
@@ -207,6 +233,7 @@ export function sectionProgress(
       ),
     ];
   return {
+    available,
     pending,
     shared,
     training,
@@ -220,7 +247,7 @@ export function sectionProgress(
   };
 }
 
-export function useProgress(draft: HeroDraft) {
+export function useProgress(draft: HeroDraft, preferredSlot?: string) {
   const summary = useTalentSummary(draft);
   const ancestry = draft.ancestry && use(checkAncestry(draft.ancestry));
   const experiences = useExperiences(draft);
@@ -230,6 +257,7 @@ export function useProgress(draft: HeroDraft) {
       summary,
       ancestry?.pending,
       experiences.outstanding,
+      preferredSlot,
     ),
     overLimit:
       summary?.picks.filter((p) => p.remaining < 0).map((p) => p.label) ?? [],
@@ -264,6 +292,7 @@ export function guidedSection(id: NoteSection | "review", progress: Progress) {
       );
     case "heroic":
     case "legendary":
+    case "mythical":
       return !!pending[id];
     default:
       return true;
@@ -281,10 +310,11 @@ export function added(before: string[], after: string[]) {
   });
 }
 
-// Only the selection labels travel in router state. Drafts retain no wizard state.
-export function outstanding({ pending, shared }: Progress) {
+// Only selection labels and the unspent mythic count travel in router state. Drafts retain no wizard state.
+export function outstanding({ pending, shared, available }: Progress) {
   return {
     ...pending,
+    available,
     talents: [
       ...(pending.talents ?? []),
       ...shared.map((s) => s.label + " · Class or theme talent"),
@@ -305,6 +335,8 @@ export function newChoices(
   return sections.flatMap(({ id, title }) => {
     if (id === "review") return [];
     const labels = added(baseline[id] ?? [], current[id] ?? []);
+    if (id === "mythical" && current.available > baseline.available)
+      labels.unshift(mythicAllowance(current.available - baseline.available));
     return labels.length ? [{ id, title, labels }] : [];
   });
 }

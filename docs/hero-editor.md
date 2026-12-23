@@ -1,9 +1,9 @@
-# Hero Editor through Phase 10G-4
+# Hero Editor
 
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
-sections or jump directly to one. All sections stay available at every level.
+sections or jump directly to one. Mythical Talents appears above level 10.
 The sidebar stays in view on desktop and scrolls locally on shorter
-screens. The mobile section dropdown offers the same 13 destinations.
+screens. The mobile section dropdown offers the same destinations as the desktop menu.
 Review links directly to the sections with outstanding selections.
 **Next** and **Back** skip inapplicable learning sections and locked
 archetypes. Use the full menu for browsing or GM-approved exceptions.
@@ -12,6 +12,42 @@ Name, level, ancestry, class, subclass, experiences, equipment, class talents, t
 Defenses shows calculated scores and any GM overrides. Previous planning notes remain available for reference. Phase 10A Talents text remains read-only under Class Talents
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
+
+## Mythic levels
+
+With GM permission, select **11+** in Identity, enter the actual level and
+choose **Apply Level**, or use **Level Up** from the sheet. The hero keeps
+level 10 ordinary progression. Level 11 opens one mythical talent opportunity,
+level 12 opens a second and so on. Unspent opportunities remain available.
+Review lists unfinished choices separately from unspent opportunities.
+
+**Mythical Talents** assigns the earliest open level. Replacing a pick keeps
+its level. Lowering level removes picks above the new level. Review any
+dependent losses before confirming. Removing Mythical Relic User can leave
+a hero over the alignment limit. The hero keeps the equipment.
+
+- For **Mythical Hero**, spend the shared tier 3 opportunity once in Class
+  Talents or Theme Talents, including authorized archetype exchanges. Follow
+  the usual learning prompts for any further choices.
+- For **Mythical Resistance**, choose two different nonphysical types per
+  purchase. Shared types remain while any source supplies them.
+- For **Mythical Magic**, choose any battle spell, including a known one.
+  The hero learns no tradition and spends no ordinary learning slot.
+- **Mythical Mana** requires at least one maximum mana before its bonus.
+  Spending the last mana is safe. Losing the underlying maximum can remove
+  the talent. **Mythical Luck** changes starting Hero Points. Reloading a
+  spent counter does not award points.
+
+### Fixed spell grants
+
+On the sheet, a spell available only through a free cast shows the source,
+frequency and no-mana cost in its header. A spell the hero can also cast
+normally keeps its base mana cost. Expand the single card for the published
+spell. Mark each free use on the spell or granting trait. Both controls
+reference the same entry in `state.expended` for that grant. Elemental Magic
+and Mythical Magic can grant separate uses of the same spell. **Reset Powers**
+restores the uses. Mythical Magic uses the hero's tier once per scene. No
+control deducts mana automatically. In Magic, check **Acquired** for sources.
 
 ## Review and advancement
 
@@ -32,8 +68,8 @@ Saving at the bottom of Review keeps **Open Sheet** in reach.
 
 Ability attacks always use effective proficiency with the current Fortune
 and Misfortune. The proficiency toggle applies to manual rolls. Rerolls
-retain the original modifiers and extra die. Battle spell labels show base
-mana costs. Apply casting effects and track expenditure manually.
+retain the original modifiers and extra die. Apply casting effects and track
+expenditure manually. See [fixed spell grants](#fixed-spell-grants).
 
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
@@ -736,9 +772,15 @@ the version. Run `npm run check:content` for the draft and content regressions.
 
 - Identity, sources, planning notes, explicit overrides and mutable
   gameplay state live once in the record. The optional `sheet` adds the rest
-  of CharacterConfig, including tier and proficiency bonus. A level edit
-  refreshes class defaults for drafts with `classChoice`. Older sheets keep
-  their stored values until a class edit or a confirmed level change with a recognized class.
+  of CharacterConfig, including tier and proficiency bonus. Changing normal
+  progression refreshes recognized class defaults. A level-only change within
+  levels 10 and above preserves the base sheet when sources are unchanged.
+- Version 1 accepts older heroes without `mythicalTalents`. Each purchase
+  uses a stable `mythical:<level>` slot and catalog ID. Only the spell ID
+  or resistance choices live with the pick when applicable. Mythical Hero
+  purchases stay with their usual owners. Import validates safe integer
+  levels, slot bounds, uniqueness, repeatability and choice shape. Missing
+  references remain recoverable. See [authoring and tests](content-authoring.md#mythical-talents).
 - `fromCharacter` converts an existing character to this format.
   `sheetConfig` assembles the play view and overlays explicit defenses
   without mutating stored base scores. Learned and equipped instances use

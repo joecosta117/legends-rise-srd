@@ -1,3 +1,4 @@
+import type { MythicalSelection } from "./mythicalTalents";
 import type {
   NamedItemId,
   OfficialItemId,
@@ -60,6 +61,7 @@ export type LearnedAbility = {
 
 export const sourceKinds = [
   "Ancestry",
+  "Mythical Talents",
   "Class",
   "Subclass",
   "Class Talents",
@@ -165,6 +167,7 @@ export interface ClassChoice {
   picks: Record<string, string[]>;
 }
 export interface CharacterConfig {
+  mythicalTalents?: MythicalSelection[];
   classChoice?: ClassChoice;
   ancestry?: AncestryChoices;
   id: string;

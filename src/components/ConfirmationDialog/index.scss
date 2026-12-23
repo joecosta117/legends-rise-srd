@@ -34,6 +34,10 @@ html:has(.confirmation-dialog[open]) {
     margin: 4px 0 12px;
     padding-left: 22px;
   }
+  .internal-link {
+    color: $heading-gold;
+    text-decoration: underline;
+  }
   li::marker {
     color: $heading-gold;
   }

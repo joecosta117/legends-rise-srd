@@ -1,3 +1,4 @@
+import { mythicalSummary } from "../../character/mythicalSummary";
 import descriptions from "virtual:tradition-descriptions";
 import { displayName } from "../../content/classStats";
 import { breakdown } from "./dice";
@@ -115,6 +116,28 @@ export function FeaturePower({
     />
   );
 }
+function Usage({
+  id,
+  name,
+  encounter,
+}: {
+  id: string;
+  name: string;
+  encounter: EncounterState;
+}) {
+  const used = encounter.expended.includes(id);
+  return (
+    <button
+      type="button"
+      className="button usage"
+      aria-label={name + " · " + (used ? "Expended" : "Ready")}
+      aria-pressed={used}
+      onClick={() => encounter.toggle(id)}
+    >
+      <span>{used ? "Expended" : "Ready"}</span>
+    </button>
+  );
+}
 export function ExpandablePower({
   power,
   encounter,
@@ -124,23 +147,35 @@ export function ExpandablePower({
   encounter: EncounterState;
   bySource?: boolean;
 }) {
-  const used = encounter.expended.includes(power.id);
+  const grants = power.spell?.grants;
+  const single =
+    power.spell?.freeOnly && grants?.length === 1 ? grants[0] : undefined;
+  const used = single
+    ? !!single.frequency && encounter.expended.includes(single.id)
+    : encounter.expended.includes(power.id);
   const spellSource =
-    power.spell && (bySource || power.spell.relic) ? power.source : undefined;
+    !grants && power.spell && (bySource || power.spell.relic)
+      ? power.source
+      : undefined;
   const detailedSpellSource = spellSource?.includes(" · ")
     ? spellSource
     : undefined;
-  const provenance = power.provenance ?? detailedSpellSource;
+  const provenance =
+    power.provenance ??
+    (grants && bySource ? power.source : detailedSpellSource);
   const subtitle = [
-    power.spell
-      ? bySource
-        ? "Tier " + power.spell.tier
-        : displayName(power.spell.tradition)
-      : bySource
-        ? power.type
-        : power.source,
-    power.detail,
-    power.spell && bySource ? power.type : undefined,
+    single
+      ? single.name
+      : power.spell
+        ? bySource
+          ? "Tier " + power.spell.tier
+          : displayName(power.spell.tradition)
+        : bySource
+          ? power.type
+          : power.source,
+    single?.frequency,
+    power.spell?.freeOnly ? "No mana" : power.detail,
+    power.spell && bySource && !single ? power.type : undefined,
     !detailedSpellSource && spellSource,
     power.selection && "Selected · " + power.selection,
     power.choiceStatus,
@@ -162,6 +197,25 @@ export function ExpandablePower({
         headerAction={power.rollable && <AttackControls power={power} quick />}
         title={power.name}
         subtitle={subtitle}
+        footer={
+          !single &&
+          grants?.map((grant) => (
+            <div className="casting-grant" key={grant.id}>
+              <span>
+                {grant.name}
+                {grant.frequency && " · " + grant.frequency}
+                {!power.spell?.freeOnly && " · No mana"}
+              </span>
+              {grant.frequency && (
+                <Usage
+                  encounter={encounter}
+                  id={grant.id}
+                  name={power.name + " · " + grant.name}
+                />
+              )}
+            </div>
+          ))
+        }
         actType={power.type}
         content={
           <>
@@ -174,15 +228,16 @@ export function ExpandablePower({
           </>
         }
       />
-      {power.limit && (
-        <button
-          className="button usage"
-          aria-label={power.name + " · " + (used ? "Expended" : "Ready")}
-          aria-pressed={used}
-          onClick={() => encounter.toggle(power.id)}
-        >
-          <span>{used ? "Expended" : "Ready"}</span>
-        </button>
+      {single?.frequency ? (
+        <Usage
+          encounter={encounter}
+          id={single.id}
+          name={power.name + " · " + single.name}
+        />
+      ) : (
+        power.limit && (
+          <Usage encounter={encounter} id={power.id} name={power.name} />
+        )
       )}
     </div>
   );
@@ -217,7 +272,42 @@ export function HeroFeatures({ hero, encounter }: Props) {
   });
   return (
     <>
+      {"mythicalTalents" in hero && !!hero.mythicalTalents?.length && (
+        <section>
+          <h3>Mythical Talents</h3>
+          {mythicalSummary(
+            hero.mythicalTalents,
+            hero.sources,
+            hero.abilities,
+          ).map(({ talent, pick, label, level }) => {
+            const power = otherPowers.find((p) => p.sourceId === pick.slot);
+            return power ? (
+              <ExpandablePower
+                key={pick.slot}
+                power={{
+                  ...power,
+                  detail: ["Level " + level, power.detail]
+                    .filter(Boolean)
+                    .join(" · "),
+                }}
+                encounter={encounter}
+                bySource
+              />
+            ) : (
+              <div key={pick.slot} className="sheetPower">
+                <PowerAccordion
+                  variant="info"
+                  title={talent.name}
+                  subtitle={label}
+                  content={<div className="choice-body">{talent.body}</div>}
+                />
+              </div>
+            );
+          })}
+        </section>
+      )}
       {sources.map(({ id, kind, name, features = [] }) => {
+        if (kind === "Mythical Talents") return null;
         const source = training.styles.find((s) => s.id === id);
         const style = source && loadStyle(source.contentId);
         const rows = otherPowers.filter((power) => power.sourceId === id);

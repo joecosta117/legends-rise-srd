@@ -1,3 +1,4 @@
+import { normalProgressionLevel } from "./progression";
 import type {
   ClassFeature,
   PublishedClass,
@@ -32,6 +33,7 @@ export function upgradePlan(
   sources: readonly FeatureSource[],
   level: number,
 ) {
+  level = normalProgressionLevel(level);
   const catalog: readonly Upgrade[] =
     owner.reference && "upgrades" in owner.reference
       ? owner.reference.upgrades

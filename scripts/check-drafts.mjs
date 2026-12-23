@@ -69,7 +69,7 @@ export async function checkDrafts(server) {
     assert.throws(() => saveDraft(bard));
     for (const changes of [
       { version: 2 },
-      { level: 11 },
+      { level: Number.MAX_SAFE_INTEGER + 1 },
       { experiences: ["Pilot", null] },
       { gmExperiences: "Extra" },
       { trainedExperiences: [{}] },
@@ -95,6 +95,28 @@ export async function checkDrafts(server) {
     );
     const full = fromCharacter(structuredClone(vesper));
     assert.deepEqual(sheetConfig(full), vesper.config);
+    const mythic = saveDraft({
+      ...full,
+      level: 15,
+      mythicalTalents: [
+        { slot: "mythical:11", contentId: "mythical.hero" },
+        {
+          slot: "mythical:15",
+          contentId: "mythical.magic",
+          spellId: "spell.fire.fireball",
+        },
+      ],
+    });
+    assert.deepEqual(readDrafts().drafts.at(-1), mythic);
+    const mythicCopy = duplicateDraft(mythic, readDrafts().drafts);
+    assert.deepEqual(mythicCopy.mythicalTalents, mythic.mythicalTalents);
+    const config = sheetConfig(mythic);
+    assert.deepEqual(
+      fromCharacter({ config, state: mythic.state }).mythicalTalents,
+      mythic.mythicalTalents,
+    );
+    deleteDraft(mythicCopy);
+    deleteDraft(mythic);
     full.sheet.abilities.push({
       id: "personal",
       sourceId: "class",

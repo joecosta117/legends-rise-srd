@@ -66,7 +66,7 @@ export default function ArchetypeEditor({
   const magic = magicPlan(draft, details);
   const training = trainingPlan(draft, details);
   const roots = selections(draft.sources);
-  const acquired = paths(roots, draft.level).filter(
+  const acquired = paths(roots, draft.level, draft.mythicalTalents).filter(
     (p) => p.source.kind === kindOf(section),
   );
   const standard = acquired.find((p) => !p.source.archetype.gm);

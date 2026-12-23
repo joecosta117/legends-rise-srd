@@ -42,7 +42,7 @@ export default function IdentityActions({
             Edit Hero
           </button>
         )}
-        {draft.level < 10 && (
+        {draft.level < Number.MAX_SAFE_INTEGER && (
           <button
             className="button button--secondary"
             disabled={loading}

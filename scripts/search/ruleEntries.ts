@@ -352,6 +352,27 @@ export function ruleEntries(
         "",
         destination,
       );
+      if (page === "Classes" && fragment === "rules/mythical-talents") {
+        for (const talent of list(
+          source("src/content/mythicalTalents.tsx"),
+          "mythicalTalents",
+        )) {
+          const slug = literal(field(talent, "id")).replace(".", "-");
+          add(
+            talent,
+            category,
+            literal(field(talent, "name")),
+            {
+              parent: title,
+              reference: name,
+              description: "",
+              mechanics: prose(field(talent, "body")),
+            },
+            "",
+            { path, fragment: fragment + "/" + slug },
+          );
+        }
+      }
       if (adjustments) {
         const header =
           children(node).find((b) => tag(b) === "thead") ??

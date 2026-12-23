@@ -1,3 +1,5 @@
+import { normalLevelLimit } from "../../character/progression";
+import { PermissionReminder } from "../HeroEditor/LevelPicker";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import {
   outstanding,
@@ -55,6 +57,9 @@ export default function LevelUp({
         })
       }
     >
+      {draft.level <= normalLevelLimit && updated.level > normalLevelLimit && (
+        <PermissionReminder />
+      )}
       {draft.sheet && !draft.classChoice && updated.classChoice && (
         <p>
           This legacy hero will adopt published class features and statistics.

@@ -1,3 +1,5 @@
+import { heroSlots } from "./mythicalTalents";
+import { normalProgressionLevel } from "./progression";
 import { displayName } from "../content/classStats";
 import { paths } from "./archetypes";
 import {
@@ -28,7 +30,7 @@ export type TalentSlot = {
   themes?: readonly string[];
 };
 export function talentSlots(
-  draft: Pick<HeroDraft, "level" | "ancestry"> &
+  draft: Pick<HeroDraft, "level" | "ancestry" | "mythicalTalents"> &
     Partial<Pick<HeroDraft, "sources" | "techniques" | "spells">> & {
       sheet?: { abilities: LearnedAbility[] };
     },
@@ -53,7 +55,7 @@ export function talentSlots(
       });
   }
   for (const level of talentLevels) {
-    if (level > draft.level) continue;
+    if (level > normalProgressionLevel(draft.level)) continue;
     for (const kind of ["Class", "Theme"] as const)
       slots.push({
         id: kind + ":" + level,
@@ -77,7 +79,14 @@ export function talentSlots(
             ? "Class"
             : "Shared",
     });
-  const active = paths(draft.sources ?? [], draft.level);
+  for (const { key, level } of heroSlots(draft.mythicalTalents, draft.level))
+    slots.push({
+      id: key,
+      label: "Mythical Hero · Level " + level,
+      tier: 3,
+      kind: "Shared",
+    });
+  const active = paths(draft.sources ?? [], draft.level, draft.mythicalTalents);
   for (const p of active) {
     for (const f of p.features)
       if (f.talents)

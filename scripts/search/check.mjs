@@ -71,6 +71,33 @@ for (const owner of archetypes) {
   }
 }
 const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+const mythical = "/classes#rules/mythical-talents/mythical-";
+assert.deepEqual(
+  entries
+    .filter((e) => e.href.startsWith(mythical))
+    .map((e) => e.href.slice(mythical.length)),
+  [
+    "flight",
+    "fortitude",
+    "hero",
+    "luck",
+    "magic",
+    "mana",
+    "proficiency",
+    "relic-user",
+    "resistance",
+    "sight",
+    "speed",
+  ],
+);
+assert.match(
+  byHref.get(mythical + "mana").mechanics,
+  /Requirement: Your maximum mana is 1 or higher\. Your mana increases/,
+);
+assert.match(
+  byHref.get(mythical + "magic").mechanics,
+  /Choose one of your known battle spells or learn a battle spell from any magic tradition/,
+);
 const eyeRay = byHref.get("/monsters#void-seer").mechanics;
 assert.match(eyeRay, /1\. Control Ray \(Spirit\).*8\. Wither \(Spirit\)/s);
 const touchHref = "/classes/paladin#talents/purifying-touch";

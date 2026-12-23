@@ -53,6 +53,11 @@ function strikeContent(
   };
 }
 
+type CastingGrant = {
+  id: string;
+  name: string;
+  frequency?: SheetAbility["frequency"];
+};
 export type Power = SheetAbility & {
   attacker?: string;
   element?: string;
@@ -62,7 +67,13 @@ export type Power = SheetAbility & {
   source: string;
   customText?: boolean;
   provenance?: string;
-  spell?: { tradition: string; tier: number; relic: boolean };
+  spell?: {
+    tradition: string;
+    tier: number;
+    relic: boolean;
+    grants?: CastingGrant[];
+    freeOnly?: boolean;
+  };
   sourceId?: string;
   selection?: string;
   choiceStatus?: string;
@@ -87,6 +98,8 @@ export function usePowers(
   const configured = loadAttacks(hero);
   const active = use(activeRelics(hero.equipment));
   const definitions = use(loadAbilities(hero.abilities));
+  const mythicalTalents =
+    "mythicalTalents" in hero ? hero.mythicalTalents : undefined;
   const choice = "classChoice" in hero ? hero.classChoice : undefined;
   const details =
     choice && classIds().includes(choice.id)
@@ -96,6 +109,7 @@ export function usePowers(
           hero.progression.level,
           hero.abilities,
           hero.sources,
+          mythicalTalents,
         )
       : undefined;
   const picks =
@@ -136,7 +150,12 @@ export function usePowers(
     },
   );
   const training = trainingPlan(
-    { sources: hero.sources, sheet: hero, level: hero.progression.level },
+    {
+      sources: hero.sources,
+      sheet: hero,
+      level: hero.progression.level,
+      mythicalTalents,
+    },
     details,
   );
   // Earlier drafts already recorded the element, before it also granted a tradition.
@@ -148,6 +167,7 @@ export function usePowers(
   const magic = magicPlan(
     {
       level: hero.progression.level,
+      mythicalTalents,
       sources,
       sheet: hero,
       classChoice: choice,
@@ -156,10 +176,27 @@ export function usePowers(
   );
   // A new fixed grant can overlap an earlier learned spell. Retain both
   // records for future edits, but show one card with both granting sources.
+  const permissions = new Map<string, CastingGrant>();
+  definitions.forEach(({ freeSpellId, name, frequency }, i) => {
+    if (freeSpellId)
+      permissions.set(freeSpellId, {
+        id: hero.abilities[i].id,
+        name,
+        frequency,
+      });
+  });
+  const grants = new Map<string, CastingGrant[]>();
+  const ordinary = new Set<string>();
   const spellSources = new Map<string, string[]>();
   const duplicate = new Set<string>();
   for (const a of magic.spells) {
     if (active.some(({ item }) => item.id === a.sourceId)) continue;
+    const permission = permissions.get(a.id);
+    if (permission) {
+      const list = grants.get(a.contentId) ?? [];
+      list.push(permission);
+      grants.set(a.contentId, list);
+    } else ordinary.add(a.contentId);
     const labels = spellSources.get(a.contentId);
     if (labels) {
       duplicate.add(a.id);
@@ -189,9 +226,19 @@ export function usePowers(
       "contentId" in entry && !relic
         ? spellSources.get(entry.contentId)
         : undefined;
+    const mythicSpell =
+      original.freeSpellId &&
+      "contentId" in entry &&
+      entry.contentId === "mythical.magic"
+        ? definitions[
+            hero.abilities.findIndex((a) => a.id === original.freeSpellId)
+          ]
+        : undefined;
     const freeSpell =
       "contentId" in entry &&
       relic?.grants?.some((grant) => grant === entry.contentId);
+    const casts =
+      "contentId" in entry && !relic ? grants.get(entry.contentId) : undefined;
     const { body, supplement, ...info } = definition;
     return {
       ...info,
@@ -205,16 +252,26 @@ export function usePowers(
               tradition: entry.contentId.split(".")[1],
               tier: tiers[entry.contentId],
               relic: !!relic,
+              grants: casts,
+              // Fixed spells are learned. A caster can pay their base cost
+              // even without a second purchase or the spell's tradition.
+              freeOnly:
+                !!casts &&
+                !ordinary.has(entry.contentId) &&
+                tiers[entry.contentId] >
+                  (("resources" in hero && hero.resources.mana) || 0),
             }
           : undefined,
-      detail: parent
-        ? featureName(parent)
-        : freeSpell && relic?.freeCastAtHeroTier
-          ? relic.freeCastAtHeroTier +
-            " · Tier " +
-            hero.progression.tier +
-            " · No mana"
-          : (info.detail ?? (conditional ? undefined : upgrade?.slot?.label)),
+      detail: mythicSpell
+        ? mythicSpell.name + " · Tier " + hero.progression.tier + " · No mana"
+        : parent
+          ? featureName(parent)
+          : freeSpell && relic?.freeCastAtHeroTier
+            ? relic.freeCastAtHeroTier +
+              " · Tier " +
+              hero.progression.tier +
+              " · No mana"
+            : (info.detail ?? (conditional ? undefined : upgrade?.slot?.label)),
       provenance:
         entry.trainingSlot &&
         !entry.trainingSlot.startsWith("style:") &&

@@ -128,7 +128,6 @@ const router = createBrowserRouter(
       <Route path="/encounters" element={<EncounterDesign />} />
       <Route path="/building-threats" element={<BuildingMonsters />} />
       <Route path="/hazards" element={<Hazards />} />
-      {/* <Route path="/mythical-talents" element={<MythicalTalents />} /> */}
       <Route path="/optional-rules" element={<OptionalRules />} />
       <Route path="/gm-advice" element={<GMGuidance />} />
       <Route path="*" element={null} />

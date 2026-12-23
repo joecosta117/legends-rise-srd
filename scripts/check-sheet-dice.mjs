@@ -410,6 +410,99 @@ async function check(width) {
   await universal.tap();
   assert.equal((await messages()).length, 1);
   assert.deepEqual(errors, []);
-  console.log(width, "sheet dice passed");
+  // The same published spell now has ordinary, ancestry and mythical sources.
+  const key = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      k.startsWith("legends-rise:hero:"),
+    );
+    const draft = JSON.parse(localStorage.getItem(key));
+    draft.level = 12;
+    draft.sheet.tier = 3;
+    draft.sheet.proficiencyBonus = 6;
+    draft.ancestry = {
+      primary: "ancestry.elementalkin",
+      soul: "air",
+      size: "Medium",
+    };
+    draft.mythicalTalents = [
+      {
+        slot: "mythical:11",
+        contentId: "mythical.magic",
+        spellId: "spell.air.lightning-bolt",
+      },
+      { slot: "mythical:12", contentId: "mythical.proficiency" },
+    ];
+    localStorage.setItem(key, JSON.stringify(draft));
+    return key;
+  });
+  await page.reload();
+  await button("Combat").tap();
+  const free = button("Mythical Magic · Ready");
+  await free.waitFor();
+  assert.match(
+    await card("Mythical Magic").innerText(),
+    /Lightning Bolt · Tier 3 · No mana/,
+  );
+  assert.equal(
+    await page
+      .locator(".sheetPower:visible .power-header__name")
+      .filter({ hasText: /^Lightning Bolt/ })
+      .count(),
+    1,
+  );
+  const bolt = card("Lightning Bolt");
+  assert.match(await bolt.innerText(), /Base 1 mana/);
+  await button("Reorder Abilities").tap();
+  const move = button("Move Lightning Bolt up");
+  await move.press("Space");
+  await button("Done").first().tap();
+  assert(
+    (
+      await page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)).abilityOrder.Action,
+        key,
+      )
+    ).length > 1,
+  );
+  await button("Lightning Bolt · Mythical Magic · Ready").press("Space");
+  await button("Mythical Magic · Expended").waitFor();
+  await button("Lightning Bolt · Elemental Magic · Ready").waitFor();
+  if (process.argv[3] && [390, 1280].includes(width)) {
+    await bolt.evaluate((el) =>
+      window.scrollBy(0, el.getBoundingClientRect().top - 115),
+    );
+    await page.screenshot({
+      path: process.argv[3] + "/overlap-" + width + ".png",
+    });
+  }
+  await button("Elemental Magic · Ready").waitFor();
+  const saved = () =>
+    page.evaluate((key) => JSON.parse(localStorage.getItem(key)).state, key);
+  assert.deepEqual((await saved()).expended, ["mythical:11:power"]);
+  await page.reload();
+  await button("Combat").tap();
+  await button("Mythical Magic · Expended").waitFor();
+  await button("Elemental Magic · Ready").tap();
+  await button("Lightning Bolt · Elemental Magic · Expended").waitFor();
+  await button("Lightning Bolt · Mythical Magic · Expended").waitFor();
+  assert.equal((await saved()).expended.length, 2);
+  await button("Reset Powers").tap();
+  await free.waitFor();
+  await button("Elemental Magic · Ready").waitFor();
+  assert.deepEqual((await saved()).expended, []);
+  if (mobile) await button("Open dice roller").tap();
+  // Base 6, Mythical Proficiency and the +1 adjustment saved above.
+  await button("Proficient (+8)").waitFor();
+  await detect();
+  await sharing.tap();
+  await close();
+  await quick("Lightning Bolt").tap();
+  assert.match(await roller.locator("output").innerText(), /\+ 8/);
+  await close();
+  await toggle("Lightning Bolt").tap();
+  assert.match(await shareOnly("Lightning Bolt"), /5 lightning damage/);
+  assert.deepEqual((await saved()).expended, []);
+  assert.deepEqual(errors, []);
+  console.log(width, "sheet dice and mythical casting passed");
   await context.close();
 }

@@ -1,3 +1,5 @@
+import { Fragment } from "react";
+import { mythicalTalents } from "../../content/mythicalTalents";
 import {
   ClassComplexity,
   ComplexityInfo,
@@ -346,97 +348,17 @@ function Classes() {
                 You can choose each mythical talent only once unless otherwise
                 specified.
               </p>
-              <h3
-                id="rules/mythical-talents/mythical-flight"
-                className="header"
-              >
-                Mythical Flight
-              </h3>
-              <p>You gain a fly speed equal to your land speed.</p>
-
-              <h3
-                id="rules/mythical-talents/mythical-fortitude"
-                className="header"
-              >
-                Mythical Fortitude
-              </h3>
-              <p>Your hit points increase by +12 and recoveries by +1.</p>
-
-              <h3 id="rules/mythical-talents/mythical-hero" className="header">
-                Mythical Hero
-              </h3>
-              <p>
-                You gain a class talent or theme talent. You can take this
-                mythical talent multiple times.
-              </p>
-
-              <h3 id="rules/mythical-talents/mythical-luck" className="header">
-                Mythical Luck
-              </h3>
-              <p>
-                You start off each game session with two additional hero points.
-              </p>
-
-              <h3 id="rules/mythical-talents/mythical-magic" className="header">
-                Mythical Magic
-              </h3>
-              <p>
-                You learn a battle spell from any magic tradition. Once per
-                scene, you can cast this spell at spell tier equal to your tier
-                without spending mana.
-              </p>
-
-              <h3 id="rules/mythical-talents/mythical-mana" className="header">
-                Mythical Mana
-              </h3>
-              <p>Your mana increases by +1.</p>
-
-              <h3
-                id="rules/mythical-talents/mythical-proficiency"
-                className="header"
-              >
-                Mythical Proficiency
-              </h3>
-              <p>Your proficiency bonus increases by +1.</p>
-
-              <h3
-                id="rules/mythical-talents/mythical-relic-user"
-                className="header"
-              >
-                Mythical Relic User
-              </h3>
-              <p>
-                Your{" "}
-                <Link className="internal-link" to="/relics">
-                  align limit
-                </Link>{" "}
-                for relics increases by +1. You can take this mythical talent
-                multiple times.
-              </p>
-
-              <h3
-                id="rules/mythical-talents/mythical-resistance"
-                className="header"
-              >
-                Mythical Resistance
-              </h3>
-              <p>
-                You gain resistance to two damage types of your choice (except
-                for physical). You can take this mythical talent multiple times.
-              </p>
-
-              <h3 id="rules/mythical-talents/mythical-sight" className="header">
-                Mythical Sight
-              </h3>
-              <p>
-                You gain night vision and can see through magical darkness. You
-                can also see any invisible creatures or objects.
-              </p>
-
-              <h3 id="rules/mythical-talents/mythical-speed" className="header">
-                Mythical Speed
-              </h3>
-              <p>Increase all of your speeds by +1.</p>
+              {mythicalTalents.map(({ id, name, body }) => (
+                <Fragment key={id}>
+                  <h3
+                    id={"rules/mythical-talents/" + id.replace(".", "-")}
+                    className="header"
+                  >
+                    {name}
+                  </h3>
+                  {body}
+                </Fragment>
+              ))}
             </div>
           }
         />
