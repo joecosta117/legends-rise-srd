@@ -5,10 +5,7 @@ import CollectionSearch from "../CollectionSearch";
 import Dropdown from "../Dropdown";
 import Pagination from "../Pagination";
 import useSortedEntries from "../../utils/useSortedEntries";
-import {
-  collectionId,
-  useCollectionTarget,
-} from "../../utils/useCollectionTarget";
+import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 
 const options = {
@@ -41,6 +38,7 @@ const labels = {
 const defaults = { tier: "-", role: "-", threat: "-", type: "-" };
 const size = 20;
 type Entry = {
+  anchor: string;
   name: string;
   tier: string;
   role?: string;
@@ -92,7 +90,7 @@ export default function Bestiary<T extends Entry>({
   // Clear conflicting criteria first, then locate the entry in the updated results.
   if (navigation !== destination) {
     const entry =
-      target && sorted.find((item) => collectionId(item.name) === target);
+      target && sorted.find((item) => item.anchor === target);
     const index = entry ? results.indexOf(entry) : -1;
     if (entry && index < 0) {
       if (!entry.name.toLowerCase().includes(query)) setSearch("");
@@ -180,7 +178,7 @@ export default function Bestiary<T extends Entry>({
       </div>
       {!results.length && <p>No {kind} match your search and filters.</p>}
       {results.slice((page - 1) * size, page * size).map((entry) => {
-        const id = collectionId(entry.name);
+        const id = entry.anchor;
         return (
           <div className="bestiary" key={target === id ? destination : id}>
             {children(entry, { id, open: target === id })}

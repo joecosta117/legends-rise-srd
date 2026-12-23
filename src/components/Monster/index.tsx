@@ -1,15 +1,16 @@
+import { shakenThreshold } from "./rules";
 import { type JSX, type ReactNode } from "react";
 import { Sword, BowArrow } from "lucide-react";
 import { StatBlock, Stat } from "./StatBlock";
 interface MonsterProps
   extends Omit<React.ComponentProps<typeof StatBlock>, "children"> {
+  tools?: ReactNode;
   summons?: boolean;
   accordion?: boolean;
   mount?: boolean;
   hp?: ReactNode;
-  evn?: ReactNode;
-  mgt?: string;
-  res?: ReactNode;
+  guard?: ReactNode;
+  spirit?: ReactNode;
   pb?: ReactNode;
   vision?: string;
   type?: string;
@@ -24,9 +25,10 @@ interface MonsterProps
 }
 
 function Monster({
+  tools,
   hp,
-  evn,
-  res,
+  guard,
+  spirit,
   pb,
   summons,
   mount,
@@ -46,7 +48,7 @@ function Monster({
     !summons &&
     (typeof hp === "number" || typeof hp === "string") &&
     Number.isFinite(+hp)
-      ? Math.floor(+hp / 2)
+      ? shakenThreshold(+hp)
       : null;
   return (
     <StatBlock
@@ -59,7 +61,12 @@ function Monster({
               .join(" ")
       }
     >
-      {type && <p className="stat-type">{type}</p>}
+      {tools ? (
+        <div className="stat-tools">
+          <p className="stat-type">{type}</p>
+          {tools}
+        </div>
+      ) : type && <p className="stat-type">{type}</p>}
       <dl className="stat-grid">
         <Stat label="HP">
           {shaken === null ? (
@@ -70,8 +77,8 @@ function Monster({
             </>
           )}
         </Stat>
-        <Stat label="Guard">{evn}</Stat>
-        <Stat label="Spirit">{res}</Stat>
+        <Stat label="Guard">{guard}</Stat>
+        <Stat label="Spirit">{spirit}</Stat>
         {pb != null && <Stat label="PB">+{pb}</Stat>}
       </dl>
       {basicMelee && (

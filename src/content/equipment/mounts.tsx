@@ -11,9 +11,8 @@ export const mounts = [
         type="Large Animal"
         mount
         hp="5"
-        evn="12"
-        mgt="14"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         basicMelee="2 physical"
         actions={[
@@ -53,9 +52,8 @@ export const mounts = [
         mount
         type="Large Animal"
         hp="10"
-        evn="14"
-        mgt="16"
-        res="12"
+        guard="14"
+        spirit="12"
         pb="4"
         speeds="fly 1"
         basicMelee="4 physical"
@@ -90,9 +88,8 @@ export const mounts = [
         type="Large Dragon"
         mount
         hp="15"
-        evn="16"
-        mgt="18"
-        res="14"
+        guard="16"
+        spirit="14"
         pb="6"
         resistances="fire"
         speeds="fly 1"

@@ -1,4 +1,5 @@
 import ts from "typescript";
+import { adjustmentRows, tierRows } from "../../src/content/monsterCreation.ts";
 import type { AddEntry } from "./extract.ts";
 import { contentId } from "../../src/utils/contentId.ts";
 import {
@@ -164,6 +165,13 @@ export function ruleEntries(
           break;
         }
       }
+      // Building Monsters maps these rows from the same rules as the generator.
+      const adjustments =
+        page === "BuildingMonsters" &&
+        (fragment === "rules/monster-roles" ||
+          fragment === "rules/threat-levels")
+          ? adjustmentRows[fragment]
+          : undefined;
       if (heading(node)) {
         name = text(node);
         const blocks: Element[] = [];
@@ -282,6 +290,18 @@ export function ruleEntries(
             .find(heading);
           if (section) reference = text(section);
         }
+      } else if (
+        type === "ScrollableTable" &&
+        page === "BuildingMonsters" &&
+        (adjustments || fragment === "rules/monster-tiers")
+      ) {
+        name = need(node, "label");
+        mechanics = adjustments
+          ? adjustments.map((row) => row[0]).join(", ")
+          : [
+              body(children(node)),
+              ...tierRows.map((row) => row.join(" · ")),
+            ].join("\n");
       } else if (type === "ScrollableTable") {
         name = need(node, "label");
         const rows = children(node)
@@ -329,6 +349,29 @@ export function ruleEntries(
         "",
         destination,
       );
+      if (adjustments) {
+        const header =
+          children(node).find((b) => tag(b) === "thead") ??
+          fail(node, "missing header");
+        const columns = children(children(header)[0]).map(text);
+        for (const [label, ...values] of adjustments) {
+          add(
+            node,
+            category,
+            label,
+            {
+              parent: title,
+              reference: name,
+              description: "",
+              mechanics: values
+                .map((v, i) => columns[i + 1] + ": " + v)
+                .join("\n"),
+            },
+            "",
+            { path, fragment: fragment + "/" + label.toLowerCase() },
+          );
+        }
+      }
     }
     for (const theme of themes) {
       add(

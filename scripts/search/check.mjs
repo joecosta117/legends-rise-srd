@@ -71,6 +71,8 @@ for (const owner of archetypes) {
   }
 }
 const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+const eyeRay = byHref.get("/monsters#void-seer").mechanics;
+assert.match(eyeRay, /1\. Control Ray \(Spirit\).*8\. Wither \(Spirit\)/s);
 const touchHref = "/classes/paladin#talents/purifying-touch";
 const touch = byHref.get(touchHref);
 assert.equal(touch.name, "Cleansing Touch");
@@ -172,7 +174,16 @@ for (const entry of entries) {
 }
 const byCategory = Object.groupBy(entries, (entry) => entry.category);
 assert.ok(byCategory.ancestry.length >= 20);
-assert.equal(byCategory.monster.length, 240);
+const bestiary = JSON.parse(
+  readFileSync(new URL("../bestiary-baseline.json", import.meta.url), "utf8"),
+);
+for (const kind of ["monster", "hazard"]) {
+  const route = kind + "s";
+  assert.deepEqual(
+    byCategory[kind].map((entry) => entry.href),
+    Object.keys(bestiary[route]).map((anchor) => "/" + route + "#" + anchor),
+  );
+}
 assert.equal(new Set(entries.map((e) => e.href)).size, entries.length);
 assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
 assert.equal(
@@ -250,7 +261,15 @@ assert.ok(
     (e) => e.name === "Heavy Melee",
   ),
 );
-assert.equal(search("major hazard", "hazard").length, 3);
+assert.deepEqual(
+  search("major hazard", "hazard")
+    .map((entry) => entry.href)
+    .sort(),
+  byCategory.hazard
+    .filter((entry) => entry.threat === "Major")
+    .map((entry) => entry.href)
+    .sort(),
+);
 assert.equal(search("poison", "hazard")[0].name, "Sporespawn Fungus");
 assert.ok(
   search("dazed", "hazard").some(
@@ -338,6 +357,19 @@ const cases = {
   "animated shield": "/relics#armor/animated-shield",
   "animate shield": "/relics#armor/animated-shield/animate-shield",
   "raging fire": "/hazards#raging-fire",
+  "necro slime": "/monsters#necro-ooze",
+  "ghostly warrior": "/hazards#restless-tomb",
+  "detached limb": "/monsters#flesh-golem",
+  "rot spawn minion": "/monsters#rot-woodlord",
+  "animated statue": "/monsters#medusa",
+  "lesser werewolf": "/monsters#alpha-werewolf",
+  "ancient storm dragon": "/monsters#ancient-storm-dragon",
+  "adult storm dragon": "/monsters#adult-storm-dragon",
+  "psychic death throes": "/monsters#void-herald",
+  "eye ray": "/monsters#void-seer",
+  "pixie dust": "/monsters#pixie",
+  "bear charge": "/monsters#giant-bear",
+  "giant wolf": "/monsters#giant-wolf",
   paladin: "/classes/paladin#details",
   warrior: "/classes/warrior#details",
   swordmage: "/classes/swordmage#details",

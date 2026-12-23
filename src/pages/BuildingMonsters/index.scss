@@ -11,3 +11,145 @@
     text-align: left;
   }
 }
+
+.monster-generator {
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  min-width: 0;
+  justify-self: center;
+  background: #292929;
+  border: 1px solid #484848;
+  border-radius: 7px;
+  padding: 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #dedede;
+  text-align: left;
+
+  > h3:first-child {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    margin: 0 0 12px;
+    svg {
+      flex-shrink: 0;
+    }
+  }
+  .generator-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1.6fr;
+    gap: 10px;
+    .dropdown-button:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .dropdown {
+      max-width: none;
+    }
+  }
+  .generator-stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr) 1.65fr;
+    gap: 5px;
+    margin: 12px 0 6px;
+    div {
+      display: grid;
+      align-content: space-between;
+      background: #363636;
+      text-align: center;
+      border-radius: 5px;
+      padding: 6px 3px;
+    }
+    dt {
+      font-size: 13px;
+      color: #ccc;
+    }
+    dd {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    div:last-child dd {
+      color: $heading-gold;
+    }
+  }
+  p {
+    margin: 0;
+  }
+  .generator-note {
+    font-size: 14px;
+    color: #ccc;
+  }
+  .generator-note + .generator-note,
+  .generator-tips p + p {
+    margin-top: 5px;
+  }
+  .generator-damage {
+    margin: 12px 0 6px;
+    table {
+      width: 100%;
+    }
+    th,
+    td {
+      padding: 5px 8px;
+    }
+    td,
+    th:not(:first-child) {
+      text-align: center;
+    }
+  }
+  .generator-tips {
+    margin-top: 12px;
+    border-left: 3px solid $softred;
+    padding-left: 10px;
+    strong {
+      color: $heading-champagne;
+    }
+    .generator-boss h4 {
+      margin: 8px 0 3px;
+    }
+    .generator-boss div + div {
+      margin-top: 4px;
+    }
+  }
+  .generator-copy {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: end;
+    margin-top: 14px;
+    label {
+      flex: 1 1 210px;
+      margin: 0;
+    }
+    input {
+      margin-top: 4px;
+    }
+    .button {
+      min-width: 184px;
+    }
+    .stat-copy [role="status"] {
+      display: block;
+    }
+  }
+  @media (max-width: 560px) {
+    padding: 10px;
+    .generator-stats {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .generator-inputs {
+      grid-template-columns: 1fr 1.6fr;
+      .dropdown:last-child {
+        grid-column: 1/-1;
+      }
+    }
+    .generator-copy .stat-copy,
+    .generator-copy .button {
+      width: 100%;
+    }
+    .generator-damage :is(th, td) {
+      padding-inline: 5px;
+    }
+  }
+}

@@ -258,7 +258,7 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   [Weapons](../src/content/equipment/relicWeapons.tsx) · `/relics#weapons/bane-weapon`
 
-  The creature list says “fairie”. The [bestiary](../src/pages/Monsters/AllMonsters/faeries.tsx)
+  The creature list says “fairie”. The [bestiary](../src/content/bestiary/monsters/faeries.tsx)
   uses “Faerie”. Confirm the intended label and standardize its spelling.
 
 - [x] **CR-14 · Editorial · Energy Weapon variants** (Phase 8)

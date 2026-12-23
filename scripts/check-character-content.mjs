@@ -1,3 +1,4 @@
+import { checkBestiary } from "./check-bestiary.mjs";
 import { checkCompanionResolver } from "./check-companion-resolver.mjs";
 import { checkCompanionContent } from "./check-companion-content.mjs";
 import { checkArchetypeLearning } from "./check-archetype-learning.mjs";
@@ -32,6 +33,7 @@ const server = await createServer({
 });
 
 try {
+  await checkBestiary(server);
   const { GrantContext } = await server.ssrLoadModule(
     "/src/components/ClassHeader/grantContext.ts",
   );
@@ -334,10 +336,10 @@ try {
     "spell.illusion.illusionary-creature",
     "spell.death.word-of-death",
   ]) {
-    const { evn, res, pb } =
+    const { guard, spirit, pb } =
       available[library.findIndex((f) => f.id === id)].supplement.props;
-    assert.equal(evn, "10 + double ST");
-    assert.equal(res, "8 + double ST");
+    assert.equal(guard, "10 + double ST");
+    assert.equal(spirit, "8 + double ST");
     assert.equal(pb, "double ST");
   }
   const { talentLevels } = await server.ssrLoadModule(

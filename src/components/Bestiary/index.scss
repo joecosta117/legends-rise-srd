@@ -40,3 +40,34 @@
     }
   }
 }
+
+.bestiary .stat-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  .stat-type {
+    margin-right: auto;
+  }
+  .stat-copy {
+    margin-left: auto;
+    text-align: right;
+    .button {
+      min-height: 34px;
+      min-width: 144px;
+      padding: 6px 10px;
+      font-size: 14px;
+      line-height: 1.3;
+    }
+    [role="status"]:not(:empty) {
+      display: block;
+      font-size: 14px;
+    }
+  }
+  @media (pointer: coarse) {
+    .stat-copy .button {
+      min-height: 44px;
+    }
+  }
+}

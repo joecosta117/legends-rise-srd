@@ -182,9 +182,8 @@ export const eldritchSpells = [
         name="Aberration"
         type="Large Aberration"
         hp="10 per spell tier (ST)"
-        evn="10 + double ST"
-        mgt="10 + double ST"
-        res="8 + double ST"
+        guard="10 + double ST"
+        spirit="8 + double ST"
         resistances="psychic"
         pb="double ST"
         summons

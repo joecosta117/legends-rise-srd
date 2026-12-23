@@ -1,21 +1,13 @@
 import Bestiary from "../../components/Bestiary";
 import "./index.scss";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
-import { cloneElement } from "react";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
-import { JSX } from "react";
-import HazardList from "./hazardList";
+import hazards from "../../content/bestiary/hazards";
+import { hazardEntry } from "../../components/Bestiary/hazardEntry";
 import Hazard from "../../components/Hazard";
 import { Link } from "react-router-dom";
 
-interface SortedHazardsProps {
-  name: string;
-  tier: string;
-  description: string;
-  threat: string;
-  statBlock: JSX.Element;
-  secondaryMonster?: JSX.Element;
-}
+const HazardList = hazards.map(hazardEntry);
 
 function Hazards() {
   return (
@@ -33,9 +25,9 @@ function Hazards() {
             <div>
               <p>
                 Each hazard entry begins with its name, tier, and threat level.
-                Each hazard also has a brief description of the danger. Their
-                stat block provides essential information such as their TN and
-                special abilities.
+                A brief description of the danger precedes the stat block, which
+                lists the hazard's countdown die, proficiency bonus, consequence,
+                and special abilities.
               </p>
               <Hazard
                 name="Hazard Example"
@@ -81,11 +73,6 @@ function Hazards() {
                 </li>
                 <li>
                   <span>
-                    <b>TN:</b> The TN for skill rolls made against the hazard.
-                  </span>
-                </li>
-                <li>
-                  <span>
                     <b>Proficiency Bonus:</b> Will be abbreviated as PB. Add
                     this bonus to all attack rolls the hazard makes.
                   </span>
@@ -110,7 +97,7 @@ function Hazards() {
           }
         />
 
-        <Bestiary<SortedHazardsProps> kind="hazards" entries={HazardList}>
+        <Bestiary kind="hazards" entries={HazardList}>
           {(
             { name, statBlock, tier, threat, description, secondaryMonster },
             link,
@@ -130,9 +117,7 @@ function Hazards() {
               content={
                 <div>
                   <p className="bestiary__description">{description}</p>
-                  {cloneElement(statBlock, {
-                    embedded: statBlock.props.name === name,
-                  })}
+                  {statBlock}
                   {secondaryMonster && (
                     <div style={{ marginTop: "20px" }}>{secondaryMonster}</div>
                   )}

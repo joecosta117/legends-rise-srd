@@ -1,3 +1,4 @@
+import { bossActionRule } from "./rules";
 import { ModifierText } from "../Modifier";
 import "./index.scss";
 import React, { type JSX, type ReactNode } from "react";
@@ -42,12 +43,12 @@ interface BlockProps {
   classification?: string;
   embedded?: boolean;
   children: ReactNode;
-  traits?: Traits[];
-  actions?: Abilities[];
-  maneuvers?: Abilities[];
-  freeActions?: Abilities[];
-  reactions?: Abilities[];
-  bossActions?: Abilities[];
+  traits?: readonly Traits[];
+  actions?: readonly Abilities[];
+  maneuvers?: readonly Abilities[];
+  freeActions?: readonly Abilities[];
+  reactions?: readonly Abilities[];
+  bossActions?: readonly Abilities[];
 }
 export function Stat({
   label,
@@ -161,9 +162,9 @@ function Ability({ item: a }: { item: Abilities }) {
         </p>
       )}
       {a.effect && (
-        <p>
+        <div className="stat-effect">
           <b>Effect:</b> {renderText(a.effect)}
-        </p>
+        </div>
       )}
     </div>
   );
@@ -224,10 +225,7 @@ export function StatBlock({
                 {type}s
               </h4>
               {type === "Boss Action" && (
-                <p>
-                  Boss actions are unique abilities the boss uses in order at
-                  the start of round 1, 3, and 5 in combat.
-                </p>
+                <p>{bossActionRule}</p>
               )}
               {items.map((item, i) => (
                 <Ability key={i} item={item} />

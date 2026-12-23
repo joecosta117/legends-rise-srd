@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import misfortune from "../../assets/misfortune-icon-v2.png";
 import fortune from "../../assets/fortune-icon-v2.png";
 import "./index.scss";
+import { modifierName } from "../../utils/inlineRuleLabel";
 import { PrintModifiers } from "./printContext";
 
 interface ModifierProps {
@@ -13,7 +14,7 @@ function PrintedModifier({ count, type }: ModifierProps) {
   return (
     <strong className="paper-modifier">
       {count}
-      {type === "f" ? "Fortune" : "Misfortune"}
+      {modifierName(type)}
     </strong>
   );
 }

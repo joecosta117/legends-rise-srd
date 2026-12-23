@@ -63,9 +63,8 @@ function Mounts() {
           name="Mount"
           type="Large Creature (depends on mount)"
           hp="5 per mount’s tier (T)"
-          evn="10 + double T"
-          mgt="12 + double T"
-          res="8 + double T"
+          guard="10 + double T"
+          spirit="8 + double T"
           pb="double T"
           basicMelee="2 physical per T"
           summons

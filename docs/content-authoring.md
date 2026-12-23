@@ -49,7 +49,41 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 | Add a relic | `equipment/relicArmor.tsx`, `relicWeapons.tsx`, `relicImplements.tsx` or `relicOther.tsx`. ID, name, tier, optional flavor `description`, and `body` or `ability` or both. | Order both item lists by tier. Nested cards resolve separately. Search adds a child result only for a different name. |
 | Edit other gear | `equipment/{weapons,groups,armor,goods,mountCosts,mounts}.tsx` and `prices.ts` | Keep numeric fields numeric. Check book tables, search excerpts and equipment labels. Blade damage also affects configured attacks. |
 
-General rules, introductions, acquisition instructions, monsters and hazards still live under [src/pages](../src/pages/). See the [search guide](../scripts/search/README.md) for coverage outside the shared library.
+General rules, introductions and acquisition instructions still live under [src/pages](../src/pages/). See the [search guide](../scripts/search/README.md) for coverage outside the shared library.
+
+### Shared bestiary
+
+Edit the existing array in the appropriate [monster family](../src/content/bestiary/monsters/) or [hazards](../src/content/bestiary/hazards.tsx). The published pages and universal search read these sources. For an existing family, change only the definition and its reviewed [regression baseline](../scripts/bestiary-baseline.json). Keep the arrays and their properties statically readable. Follow the [entry types](../src/content/bestiary/types.ts) and the surrounding entries.
+
+#### Adding and editing entries
+
+1. Add one object in source order. Set a literal public `anchor`, a plain-text `description` and the `primary` definition. Monsters also have `tactics`, which may contain JSX. Edit the name, tier, threat, statistics and abilities on the definition itself. The page derives its headings and filters from these values.
+2. Choose permanent lowercase IDs with hyphenated words. Use `monster.giant-wolf` or `hazard.restless-tomb` as a pattern. The anchor controls the URL, such as `/monsters#giant-wolf`. Keep both values when renaming, moving or reordering an entry. Do not include the route or `#` in the anchor. Check that the destination is unique on its page.
+3. Give each trait, ability and strike a literal ID unique within its definition. Examples include `trait.pack-tactics`, `action.fist`, `boss-action.create-spawn` and `strike.melee`. Preserve these IDs when editing text or changing order. Use the definition ID and local ID together when referring to a member.
+4. Put an owned statblock in the parent's `additional` array with a complete monster definition and a permanent ID such as `monster.necro-ooze.necro-slime`. [Necro Ooze](../src/content/bestiary/monsters/oozes.tsx#L176) and [Restless Tomb](../src/content/bestiary/hazards.tsx#L206) show both parent kinds. The child has no separate public row or anchor. [findDefinition](../src/content/bestiary/lookup.ts) accepts the relevant catalog and a primary or child ID and returns both the definition and its public owner. Keep references to other public monsters in the authored text without copying their statblocks.
+
+#### Statistics and mechanics
+
+- **Monsters** — Follow [Giant Wolf](../src/content/bestiary/monsters/beasts.tsx#L610). Set `kind` to `"monster"`. Use numbers for `hp`, `guard`, `spirit`, `pb` and `tier`. Put the full size, including alternatives, in `size` and list creature tags in display order in `types`. Omit role on minions. Preserve special movement, vision, resistances and weaknesses where present.
+- **Hazards** — Use `kind: "hazard"`, a numeric tier, the authored consequence and a single action in `actions`. Standard hazards use `"d4"` and Major hazards use `"d8"` for `countdown`. PB derives from tier. Keep consequence damage separate from action damage. Do not add a hazard skill TN.
+- **Threat traits** — Import the appropriate [shared trait](../src/content/bestiary/traits.tsx) directly into the ordered `traits` array. Use `majorMonster`, `bossMonster` or `majorHazard`. Give unique mechanics their own literal records.
+- **Strikes** — Use `melee` or `ranged` with an ID, numeric `amount`, `damageType` and numeric `zones` when printed. Use the [text form](../src/content/bestiary/strike.ts) for exceptions such as `{ id: "strike.melee", text: "9 physical (birth only)" }` or [conditional elemental damage](../src/content/bestiary/monsters/elementals.tsx#L390). Omit missing strikes and ranges.
+- **Abilities** — Keep each ability in its authored group and order. Use `actions`, `maneuvers`, `freeActions`, `reactions` and `bossActions` as appropriate. Preserve requirements, triggers, targets, keywords including recharge, outcomes and effects. Boss rounds are the strings `"1"`, `"3"`, `"5"` in that order.
+- **Attacks** — Use `defense` for structured attacks. Add `attackRoll: true` on a trait or ability when the creature makes an attack described in prose, including conditional or delegated attacks. [Eye Ray](../src/content/bestiary/monsters/aberrations.tsx#L729) keeps each defense with its ray. An attack bonus, a trigger involving another creature's attack or the presence of damage alone does not establish a roll.
+- **Automatic effects** — Write the complete outcome, including damage, in `effect`. [Psychic Death Throes](../src/content/bestiary/monsters/aberrations.tsx#L938) and [Kraken’s Constrict](../src/content/bestiary/monsters/monstrosities.tsx#L1677) have no attack flag, defense or separate damage field.
+- **Rich text** — Preserve links, ToolTip presets, Modifier counts and deliberate spaces at JSX boundaries. For a list effect, put the introductory text and list beside each other in a fragment. Use `<ol>` for numbered results and `<ul>` for choices such as [Pixie Dust](../src/content/bestiary/monsters/faeries.tsx#L548). Put each option in a separate `<li>` and let the list supply its marker.
+
+#### Discovery and review
+
+Local search matches the displayed name. [Universal search](../scripts/search/README.md) reads literal fields, shared traits and authored mechanics, including embedded creatures under their parent's destination. Tactics remain page-only. Keep normal edits in the TSX source. Dynamic builders and computed properties need explicit extractor support.
+
+Run `npm run check:content`. For an intentional change, run `PRINT_BESTIARY_BASELINE=1 node scripts/check-character-content.mjs` from the repository root. The candidate JSON prints before the comparison fails. Review the actual definition and rendered result, then copy only affected records into the corresponding `monsters` or `hazards` section of the baseline in source order. Each public anchor records a semantic digest covering its statblocks, a search digest and ordered member IDs by definition. An asterisk marks explicit attack metadata. Investigate unexpected changes before accepting them.
+
+Rerun `npm run check:content`, strict lint and the production build. With Playwright and Chrome available, run `node scripts/check-bestiary-browser.mjs dist` against that build. Check the direct URL, global search destination and relevant filters. Review narrow and wide layouts for new rich text. Update targeted fixtures when an approved change affects a specific assertion.
+
+#### Adding a source family
+
+Only a new family needs registration. Create `src/content/bestiary/monsters/<family>.tsx` with a literal array named after the file, ending in `as const satisfies readonly MonsterEntry[]`, and default-export it. In the [catalog](../src/content/bestiary/monsters/index.ts), import it under that same name and spread it once into `monsters` in source order. Both consumers follow this order. A family is independent of creature type. A genuinely new type also needs the type union and Bestiary filter choices updated. Run the same review as for a new entry.
 
 ### Attack rolls on the character sheet
 
