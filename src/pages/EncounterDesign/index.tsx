@@ -1,3 +1,5 @@
+import EncounterCalculator from "./EncounterCalculator";
+import { encounterValues } from "../../content/encounterRules";
 import { useCollectionTarget } from "../../utils/useCollectionTarget";
 import "./index.scss";
 import { Link } from "react-router-dom";
@@ -67,18 +69,33 @@ function EncounterDesign() {
           </li>
           <li id="rules/encounter-difficulty/hard-encounters">
             <span>
-              <b>Hard Encounters:</b> A really tough challenge that endangers
-              the heroes, but they should prevail with good tactics. This is a
-              good standard for boss fights or significant challenge of a story
-              arc.
+              <b>Hard Encounters:</b> A dangerous battle that pushes the heroes
+              to their limits, but they should prevail with good tactics. This
+              is a good standard for boss fights and significant challenges.
             </span>
           </li>
         </ul>
         <p>
-          Heroes can typically handle a maximum of 4 to 6 medium encounters
-          between safe rests. Two easy encounters equals a medium encounter, and
-          a hard encounter is worth two medium encounters.
+          When building a hard encounter, aim for one and a half times as many
+          adversaries as heroes. For example, a hard encounter for four heroes
+          consists of six adversaries, equivalent to a single boss monster.
         </p>
+        <p>
+          Encounters exceeding this guideline are particularly deadly and should
+          generally be reserved for climactic battles that end a story arc or
+          campaign. Be especially cautious with tier 1 heroes, as they have
+          fewer abilities to overcome overwhelming threats. Never include more
+          than twice as many adversaries as heroes. This presents an
+          exceptionally dangerous challenge.
+        </p>
+        <p>
+          Heroes can typically handle a maximum of 4 to 6 medium encounters
+          between safe rests. Two easy encounters are equivalent to one medium
+          encounter, and a hard encounter is equivalent to two medium
+          encounters.
+        </p>
+
+        <EncounterCalculator />
 
         <h2 id="combat-encounter">Combat Encounters</h2>
         <p>
@@ -132,17 +149,20 @@ function EncounterDesign() {
           <ul style={{ marginTop: "0" }}>
             <li>
               <span>
-                <b>Tier 1:</b> 4 minions equal one adversary
+                <b>Tier 1:</b> {encounterValues.minions1} minions equal one
+                adversary
               </span>
             </li>
             <li>
               <span>
-                <b>Tier 2:</b> 5 minions equal one adversary
+                <b>Tier 2:</b> {encounterValues.minions2} minions equal one
+                adversary
               </span>
             </li>
             <li>
               <span>
-                <b>Tier 3:</b> 6 minions equal one adversary
+                <b>Tier 3:</b> {encounterValues.minions3} minions equal one
+                adversary
               </span>
             </li>
           </ul>
@@ -230,7 +250,9 @@ function EncounterDesign() {
         <h4 id="rules/major-threats" className="header">
           Major Threats
         </h4>
-        <b className="encounter-content__subtitle">2 Adversaries</b>
+        <b className="encounter-content__subtitle">
+          {encounterValues.majorValue} Adversaries
+        </b>
         <p>
           Major monsters and hazards are stronger than standard threats, but
           weaker than bosses. Major threats always get two turns per round, but
@@ -240,7 +262,9 @@ function EncounterDesign() {
         <h4 id="rules/boss-threats" className="header">
           Boss Threats
         </h4>
-        <b className="encounter-content__subtitle">6 Adversaries</b>
+        <b className="encounter-content__subtitle">
+          {encounterValues.bossValue} Adversaries
+        </b>
         <p>
           Boss threats are the strongest monster heroes can face. Only monsters
           can be bosses. Like major monsters, boss monsters get two turns per
@@ -254,9 +278,10 @@ function EncounterDesign() {
           content={
             <div>
               <p>
-                Boss monsters are meant to be a solo threat for a group of 4-5
-                heroes, and provide a hard encounter. However, for smaller or
-                larger groups of heroes, you can make some adjustments.
+                Boss monsters are meant to be a solo threat for a group of{" "}
+                {encounterValues.typical} heroes, and provide a hard encounter.
+                However, for smaller or larger groups of heroes, you can make
+                some adjustments.
               </p>
               <h3
                 id="rules/bosses-for-different-sized-parties/smaller-number-of-heroes"
@@ -265,8 +290,9 @@ function EncounterDesign() {
                 Smaller Number of Heroes
               </h3>
               <p>
-                If you have 3 heroes, then remove a fourth of the boss's hit
-                points. For 2 heroes, instead remove half the boss's hit points.
+                If you have {encounterValues.quarterOff} heroes, then remove a
+                fourth of the boss's hit points. For {encounterValues.halfHP}{" "}
+                heroes, instead remove half the boss's hit points.
               </p>
               <h3
                 id="rules/bosses-for-different-sized-parties/larger-number-of-heroes"
@@ -275,12 +301,12 @@ function EncounterDesign() {
                 Larger Number of Heroes
               </h3>
               <p>
-                If you have 6-7 heroes, then add the boss's hit points by a
-                third, and give it a third turn per round. For 8 or more heroes,
-                double the boss's hit points and give it a fourth turn.
-                Alternatively, for larger groups of heroes, keep the boss
-                monster as is, and instead add lackeys to the fight like a group
-                of minions or two.
+                If you have {encounterValues.thirdTurn} heroes, then add the
+                boss's hit points by a third, and give it a third turn per
+                round. For {encounterValues.fourthTurn} or more heroes, double
+                the boss's hit points and give it a fourth turn. Alternatively,
+                for larger groups of heroes, keep the boss monster as is, and
+                instead add lackeys to the fight like a group of minions or two.
               </p>
             </div>
           }

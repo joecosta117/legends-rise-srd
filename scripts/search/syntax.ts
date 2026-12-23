@@ -406,3 +406,22 @@ export function bindPrices(page: ts.SourceFile, prices: ts.SourceFile) {
     if (price) shared.set(n, price);
   });
 }
+
+// Keep numerical JSX references in the published encounter excerpts.
+export function bindEncounterValues(
+  page: ts.SourceFile,
+  values: Record<string, string | number>,
+) {
+  walk(page, (node) => {
+    if (
+      !ts.isJsxExpression(node) ||
+      !node.expression ||
+      !ts.isPropertyAccessExpression(node.expression)
+    )
+      return;
+    const { expression, name } = node.expression;
+    if (expression.getText() !== "encounterValues") return;
+    const value = values[name.text] ?? fail(node, "Unknown encounter value");
+    shared.set(node, ts.factory.createStringLiteral(String(value)));
+  });
+}

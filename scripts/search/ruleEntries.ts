@@ -1,8 +1,10 @@
+import { encounterValues } from "../../src/content/encounterRules.ts";
 import ts from "typescript";
 import { adjustmentRows, tierRows } from "../../src/content/monsterCreation.ts";
 import type { AddEntry } from "./extract.ts";
 import { contentId } from "../../src/utils/contentId.ts";
 import {
+  bindEncounterValues,
   type Element,
   array,
   cardRules,
@@ -103,6 +105,7 @@ export function ruleEntries(
   }
   for (const [page, path] of Object.entries(pages)) {
     const file = source("src/pages/" + page + "/index.tsx");
+    if (page === "EncounterDesign") bindEncounterValues(file, encounterValues);
     const bindings = new Map<string, ts.Expression>();
     const targets: Element[] = [];
     function bind(n: ts.Node) {

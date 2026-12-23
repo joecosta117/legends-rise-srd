@@ -11,3 +11,128 @@
     text-align: left;
   }
 }
+.encounter-calculator {
+  box-sizing: border-box;
+  width: min(100%, 600px);
+  min-width: 0;
+  justify-self: center;
+  background: #292929;
+  border: 1px solid #484848;
+  border-radius: 7px;
+  padding: 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: #dedede;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 19px;
+    margin: 0;
+  }
+  p {
+    margin: 5px 0;
+  }
+  .party,
+  dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .quantity {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 3px;
+  }
+  .quantity .button,
+  input {
+    width: 100%;
+    padding-inline: 0;
+    text-align: center;
+  }
+  input {
+    appearance: textfield;
+  }
+  input::-webkit-inner-spin-button,
+  input::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+  .threat-row {
+    display: grid;
+    grid-template-columns: 1fr minmax(126px, 1.3fr) 1fr;
+    align-items: center;
+    text-align: center;
+    gap: 4px;
+    padding: 5px 0;
+    border-bottom: 1px solid #414141;
+    > :first-child {
+      text-align: left;
+    }
+    > :last-child {
+      overflow-wrap: anywhere;
+    }
+  }
+  .labels {
+    color: $heading-gold;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  dl div {
+    background: #363636;
+    border-radius: 5px;
+    text-align: center;
+    padding: 6px 3px;
+  }
+  dt,
+  .notes {
+    font-size: 14px;
+    color: #ccc;
+  }
+  dd {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  dl div:last-child dd,
+  strong {
+    color: $heading-gold;
+  }
+  .encounter-warning {
+    border-left: 3px solid $softred;
+    padding-left: 10px;
+    font-size: 14px;
+    strong,
+    p:first-child {
+      color: #ffbbaa;
+    }
+  }
+  .notes {
+    margin-top: 10px;
+  }
+  > .button {
+    display: flex;
+    margin: 6px auto -6px;
+  }
+  @media (max-width: 420px) {
+    padding: 10px;
+    .party {
+      grid-template-columns: minmax(126px, 1.3fr) 1fr;
+    }
+    .quantity {
+      grid-template-columns: 36px minmax(0, 1fr) 36px;
+    }
+    .threat-row {
+      grid-template-columns: 1fr 114px 1fr;
+      font-size: 14px;
+    }
+    .labels,
+    dt {
+      font-size: 12px;
+    }
+  }
+}
