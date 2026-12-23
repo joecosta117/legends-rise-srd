@@ -1,3 +1,4 @@
+import { normalLevelLimit } from "./progression";
 import { paths, pathName, pathGrants, selections } from "./archetypes";
 import type { classDetails, Opportunity } from "./classes";
 import type { HeroDraft } from "./drafts";
@@ -17,9 +18,11 @@ type Slot = Opportunity & {
 export function trainingPlan(
   draft: Pick<HeroDraft, "sources" | "techniques" | "spells"> & {
     level?: number;
+    mythicalTalents?: HeroDraft["mythicalTalents"];
     sheet?: { abilities: LearnedAbility[] };
   },
   details?: Details,
+  preferredSlot?: string,
 ) {
   const styles = draft.sources.filter(
     (s): s is FeatureSource & { contentId: string } =>
@@ -76,7 +79,11 @@ export function trainingPlan(
         used.add(id);
     }
   }
-  for (const p of paths(draft.sources, draft.level ?? 10)) {
+  for (const p of paths(
+    draft.sources,
+    draft.level ?? normalLevelLimit,
+    draft.mythicalTalents,
+  )) {
     for (const f of p.features) {
       const label = p.owner.title + " · " + pathName(f);
       const training =
@@ -181,7 +188,7 @@ export function trainingPlan(
   const outstanding = remaining.filter((s) => !s.downtime);
   const shared: Slot[] = learningTalents(
     talentSlots(
-      { ...draft, level: draft.level ?? 10 },
+      { ...draft, level: draft.level ?? normalLevelLimit },
       details?.features ?? [],
     ),
     "Training",
@@ -192,11 +199,13 @@ export function trainingPlan(
   function offer(styleId: string, technique: boolean) {
     if (technique && !styles.some((s) => s.contentId === styleId)) return;
     return (
+      alternatives.find((s) => s.id === preferredSlot) ??
       outstanding.find(
         (s) =>
           (technique ? s.kind !== "Fighting style" : s.kind !== "Technique") &&
           (!s.eligible || s.eligible.includes(styleId)),
-      ) ?? alternatives[0]
+      ) ??
+      alternatives[0]
     );
   }
   return {

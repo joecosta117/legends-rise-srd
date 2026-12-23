@@ -1,3 +1,8 @@
+import {
+  hasMythical,
+  reconcileMythicalMana,
+} from "../../character/mythicalTalents";
+import { resourceTotals } from "../../character/ancestry";
 import { reconcileCompanions } from "../../character/companionState";
 import {
   currentClass,
@@ -125,13 +130,33 @@ export default function Inventory({
   const details =
     owner &&
     choice &&
-    classDetails(owner, choice, draft.level, sheet?.abilities, draft.sources);
+    classDetails(
+      owner,
+      choice,
+      draft.level,
+      sheet?.abilities,
+      draft.sources,
+      draft.mythicalTalents,
+    );
   function save(next: HeroDraft) {
-    if (!state.companions || inventory(next) === gear) return persist(next);
+    const mana = hasMythical(draft.mythicalTalents, "mythical.mana");
+    if ((!mana && !state.companions) || inventory(next) === gear)
+      return persist(next);
     const aligned = allItems(inventory(next)).flatMap((item) => {
       const relic = item.active && relicFor(book, item);
       return relic ? [{ item, relic }] : [];
     });
+    if (mana && next.sheet) {
+      const totals = resourceTotals(
+        next.sheet,
+        next.adjustments,
+        undefined,
+        aligned,
+        0,
+        next.mythicalTalents,
+      );
+      next = reconcileMythicalMana(next, totals.manaEligible);
+    }
     persist(
       reconcileCompanions(
         draft,
@@ -349,8 +374,7 @@ export default function Inventory({
         <div>
           <strong>Relic Alignment</strong>
           <small>
-            {used} of {limit}{" "}
-            {reserved ? "slots used" : "aligned"}
+            {used} of {limit} {reserved ? "slots used" : "aligned"}
           </small>
         </div>
       </div>

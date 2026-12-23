@@ -1,3 +1,5 @@
+import { normalLevelLimit } from "../../character/progression";
+import LevelPicker from "./LevelPicker";
 import {
   prepareArchetype,
   selections,
@@ -43,6 +45,7 @@ import { download } from "../../character/download";
 import "./index.scss";
 
 import { identityNames, type ClassChoice } from "../../character/model";
+const MythicalEditor = lazy(() => import("./MythicalEditor"));
 const LevelChange = lazy(() => import("../CharacterSheet/LevelUp"));
 const Review = lazy(() => import("./Review"));
 const ArchetypeEditor = lazy(() => import("./ArchetypeEditor"));
@@ -132,7 +135,9 @@ export default function HeroEditor() {
       </button>
     );
   }
-  function navigate(next: number) {
+  const [target, setTarget] = useState<string>();
+  function navigate(next: number, slot?: string) {
+    setTarget(slot);
     setIndex(next);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
@@ -395,24 +400,18 @@ export default function HeroEditor() {
                   onChange={(e) => save({ ...draft, name: e.target.value })}
                 />
               </label>
-              <Dropdown
-                label="Level"
-                type="level"
-                startLabel="1"
-                selected={String(draft.level)}
-                items={Array.from({ length: 10 }, (_, i) => ({
-                  label: String(i + 1),
-                  onClick: () => {
-                    if (i + 1 !== draft.level)
-                      changeArchetypes(
-                        selections(draft.sources),
-                        "Change Level?",
-                        undefined,
-                        i + 1,
-                      );
-                  },
-                }))}
-              />
+              <LevelPicker
+                key={draft.id + ":" + draft.level}
+                level={draft.level}
+                change={(level) =>
+                  changeArchetypes(
+                    selections(draft.sources),
+                    "Change Level?",
+                    undefined,
+                    level,
+                  )
+                }
+              />{" "}
             </div>
           )}
           {id === "ancestry" ? (
@@ -459,6 +458,7 @@ export default function HeroEditor() {
           ) : id === "talents" || id === "themes" ? (
             <Suspense fallback={<p>Loading talents…</p>}>
               <TalentEditor
+                target={target}
                 navigate={navigate}
                 themeMode={id === "themes"}
                 key={draft.id + id}
@@ -495,6 +495,7 @@ export default function HeroEditor() {
           ) : id === "styles" ? (
             <Suspense fallback={<p>Loading fighting styles…</p>}>
               <LearningSection
+                target={target}
                 draft={draft}
                 save={saveSelection}
                 review={review}
@@ -523,6 +524,37 @@ export default function HeroEditor() {
                 }
               />
             </Suspense>
+          ) : id === "mythical" ? (
+            <Suspense fallback={<p>Loading mythical talents…</p>}>
+              <MythicalEditor
+                draft={draft}
+                navigate={navigate}
+                change={async (picks) => {
+                  const request = ++revision.current;
+                  setBusy(true);
+                  try {
+                    const { changeMythicalTalents } = await import(
+                      "../../character/classes"
+                    );
+                    const { updated, lost, affected } =
+                      await changeMythicalTalents(draft, picks);
+                    if (request === revision.current)
+                      review({
+                        title: "Review Mythical Changes",
+                        lost,
+                        affected,
+                        commit: () => saveSelection(updated),
+                      });
+                  } catch {
+                    setError(
+                      "Couldn’t apply this choice. Check the talent requirements and try again.",
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+              />
+            </Suspense>
           ) : id === "review" ? (
             <Suspense fallback={<p>Loading review…</p>}>
               <Review draft={draft} identity={identity} navigate={navigate}>
@@ -537,6 +569,7 @@ export default function HeroEditor() {
           ) : id === "magic" ? (
             <Suspense fallback={<p>Loading magic…</p>}>
               <LearningSection
+                target={target}
                 magic
                 navigate={navigate}
                 draft={draft}
@@ -681,7 +714,21 @@ function Pager({
         .map((s) => s.id);
   const position = route.indexOf(id);
   function step(direction: 1 | -1) {
-    navigate(sections.findIndex((s) => s.id === route[position + direction]));
+    const next = route[position + direction];
+    const shared =
+      focus && next === "talents"
+        ? progress.shared.find(
+            (s) =>
+              s.id.startsWith("mythical:") &&
+              !focus.baseline.talents.includes(
+                s.label + " · Class or theme talent",
+              ),
+          )
+        : undefined;
+    navigate(
+      sections.findIndex((s) => s.id === next),
+      shared?.id,
+    );
   }
   return (
     <div className="actions pager">
@@ -704,11 +751,11 @@ function Pager({
 type SectionNavigation = {
   draft: HeroDraft;
   index: number;
-  navigate: (i: number) => void;
+  navigate: (i: number, slot?: string) => void;
 };
 
 function Navigation({ draft, index, navigate }: SectionNavigation) {
-  const { pending, shared, prerequisites, magic, training } =
+  const { pending, shared, prerequisites, magic, training, available } =
     useProgress(draft);
   const alternative = (id: string) =>
     (id === "magic" && magic.alternatives.length > 0) ||
@@ -721,7 +768,9 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
     if (level && draft.level < level) return "Level " + level;
     const choices = id !== "review" ? pending[id] : undefined;
     const count =
-      (choices?.length ?? 0) + (id === "talents" ? shared.length : 0);
+      (id === "mythical" ? available : 0) +
+      (choices?.length ?? 0) +
+      (id === "talents" ? shared.length : 0);
     const waiting = id === "magic" && prerequisites.length > 0;
     if (waiting && !count) return "Awaiting prerequisites";
     if (count)
@@ -730,12 +779,18 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
         " remaining" +
         (waiting ? " · Awaiting prerequisites" : "") +
         (alternative(id) ? " · Class talent available" : "") +
-        (id === "talents" && shared.length ? " (one shared with themes)" : "")
+        (id === "talents" && shared.length
+          ? " (" + shared.length + " shared with themes)"
+          : "")
       );
     if (alternative(id)) return "Class talent available";
     if (choices) return "Complete";
   });
-  const stepLabel = (i: number) => `${i + 1}. ${sections[i].title}`;
+  const visible = sections
+    .map((s, i) => ({ ...s, i }))
+    .filter((s) => s.id !== "mythical" || draft.level > normalLevelLimit);
+  const stepLabel = (i: number) =>
+    `${visible.findIndex((s) => s.i === i) + 1}. ${sections[i].title}`;
   const mobile = (i: number) =>
     stepLabel(i) +
     (status[i]
@@ -748,7 +803,7 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
       : "");
   return (
     <nav aria-label="Hero editor sections">
-      {sections.map(({ id, icon: Step }, i) => (
+      {visible.map(({ id, icon: Step, i }) => (
         <button
           key={id}
           className="button button--secondary"
@@ -784,7 +839,8 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
       )}
       {shared.length > 0 && (
         <small className="shared-hint">
-          * One talent can be chosen in either talent section.
+          * {shared.length === 1 ? "One talent" : shared.length + " talents"}{" "}
+          can be chosen in either talent section.
         </small>
       )}
       <Dropdown
@@ -792,7 +848,7 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
         type="section"
         startLabel={mobile(0)}
         selected={mobile(index)}
-        items={sections.map((_, i) => ({
+        items={visible.map(({ i }) => ({
           label: mobile(i),
           onClick: () => navigate(i),
         }))}
@@ -802,6 +858,7 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
 }
 
 function LearningSection({
+  target,
   magic = false,
   navigate,
   draft,
@@ -809,12 +866,13 @@ function LearningSection({
   review,
 }: {
   magic?: boolean;
+  target?: string;
   navigate?: (index: number) => void;
   draft: HeroDraft;
   save: (draft: HeroDraft) => void;
   review: (change: PendingChange) => void;
 }) {
-  const progress = useProgress(draft);
+  const progress = useProgress(draft, target);
   const change = ({ updated, lost }: { updated: HeroDraft; lost: string[] }) =>
     review({
       title: magic ? "Change Magic?" : "Remove Training?",
@@ -834,6 +892,7 @@ function LearningSection({
     <TrainingEditor
       key={draft.id}
       draft={draft}
+      plan={progress.training}
       details={progress.details}
       change={change}
     />

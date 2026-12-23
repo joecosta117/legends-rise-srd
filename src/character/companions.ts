@@ -1,3 +1,4 @@
+import { normalProgressionLevel } from "./progression";
 import {
   beastSpeeds,
   beastTypes,
@@ -344,7 +345,7 @@ function summonProfile(
       growth: growth?.hugeAtLevel
         ? {
             largeMisfortune: Number(growth.largeMisfortune),
-            huge: level >= growth.hugeAtLevel,
+            huge: normalProgressionLevel(level) >= growth.hugeAtLevel,
           }
         : undefined,
       destructiveAura: auraType

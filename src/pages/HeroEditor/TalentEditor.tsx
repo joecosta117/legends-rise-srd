@@ -26,7 +26,6 @@ import {
   remainingSlots,
   talentName,
   talentOffer,
-  ambitious,
   type TalentSlot,
   type TalentEdit,
 } from "../../character/talents";
@@ -208,8 +207,9 @@ function ThemeList({ groups }: { groups: ReturnType<typeof themeGroups> }) {
 }
 
 type Props = {
+  target?: string;
   themeMode?: boolean;
-  navigate: (index: number) => void;
+  navigate: (index: number, slot?: string) => void;
   draft: HeroDraft;
   change: (result: ReturnType<typeof applyClass>) => void;
 };
@@ -218,7 +218,7 @@ function TalentAlternatives({
   remaining,
   navigate,
 }: Pick<Props, "draft" | "navigate"> & { remaining: TalentSlot[] }) {
-  const active = paths(draft.sources, draft.level);
+  const active = paths(draft.sources, draft.level, draft.mythicalTalents);
   return (["Magic", "Training"] as const).map((kind) => {
     const slots = remaining.filter((s) => s.alternatives?.includes(kind));
     if (!slots.length) return null;
@@ -251,7 +251,14 @@ function TalentAlternatives({
         <button
           type="button"
           className="button button--secondary"
-          onClick={() => navigate(target)}
+          onClick={() =>
+            navigate(
+              target,
+              slots.length === 1 && slots[0].id.startsWith("mythical:")
+                ? slots[0].id
+                : undefined,
+            )
+          }
         >
           {magic ? "Learn Magic" : "Learn Fighting Styles or Techniques"}
           <ArrowRight aria-hidden size={16} />
@@ -265,6 +272,7 @@ export default function TalentEditor({
   draft,
   change,
   themeMode = false,
+  target,
   navigate,
 }: Props) {
   const cardState = useLearningCards();
@@ -314,24 +322,35 @@ export default function TalentEditor({
     return <p>Review your unavailable subclass before changing talents.</p>;
   const { d: ancestry, active: relics } = use(resolveHero(draft));
   const learned = draft.sheet.abilities;
-  const d = classDetails(owner, choice, draft.level, learned, draft.sources);
+  const d = classDetails(
+    owner,
+    choice,
+    draft.level,
+    learned,
+    draft.sources,
+    draft.mythicalTalents,
+  );
   const groups = themeGroups(draft.sources, d.acquired);
   const allSlots = selectionSlots(draft, d);
   const acquired = themeMode ? d.themeAcquired : d.acquired;
   const other = themeMode ? "class" : "theme";
-  const sharedUsed = (themeMode ? d.acquired : d.themeAcquired).some(
-    (a) => a.entry.talentSlot === ambitious,
+  const sharedUsed = new Set(
+    (themeMode ? d.acquired : d.themeAcquired).map((a) => a.entry.talentSlot),
   );
+  const reserved = target
+    ? remainingSlots(allSlots, learned).find((s) => s.id === target)
+    : undefined;
   const slots = allSlots.filter(
     (s) =>
+      (!reserved || reserved.id === s.id) &&
       s.kind !== (themeMode ? "Class" : "Theme") &&
-      !(sharedUsed && s.id === ambitious),
+      !(s.kind === "Shared" && sharedUsed.has(s.id)),
   );
   const remaining = remainingSlots(slots, learned);
   const spent = slots.length - remaining.length;
   const exchanged = slots.filter((s) => s.spentOn);
   const alternatives = remaining.some((s) => s.alternatives?.length);
-  const extra = acquired.length - (spent - exchanged.length);
+  const extra = reserved ? 0 : acquired.length - (spent - exchanged.length);
   const compact = themeMode && !remaining.length && !acquired.length && !view;
   const active = compact
     ? "Acquired"
@@ -419,13 +438,26 @@ export default function TalentEditor({
     ({ offer }) => offer.reason !== "Acquired" && offer.choices?.length !== 0,
   );
   function learn(t: ClassTalent, value?: string) {
-    edit({ learn: t.id, choice: value });
+    edit({ learn: t.id, choice: value, slotId: reserved?.id });
     if (active === "Eligible" && (!t.repeatable || remaining.length === 1)) {
       summary.current?.focus({ preventScroll: true });
     }
   }
   return (
     <div className="talent-editor">
+      {target?.startsWith("mythical:") && (
+        <div className="actions">
+          <button
+            className="button button--secondary"
+            onClick={() =>
+              navigate(sections.findIndex((s) => s.id === "mythical"))
+            }
+          >
+            Back to Mythical Talents
+          </button>
+          {!reserved && "Mythical Hero selection spent"}
+        </div>
+      )}
       {themeMode && (
         <>
           <ThemeList groups={groups} />

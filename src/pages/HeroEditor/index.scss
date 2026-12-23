@@ -88,6 +88,20 @@
   .spell-accordion__inner:has(.dropdown-button[aria-expanded="true"]) {
     overflow: visible;
   }
+  .mythic-level {
+    display: grid;
+    grid-template-columns: minmax(0, 180px) auto;
+    justify-content: start;
+    align-items: end;
+    gap: 12px;
+    label {
+      min-width: 0;
+    }
+    .button {
+      min-height: 44px;
+      padding-block: 9px;
+    }
+  }
   .identity {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 86px;
@@ -262,5 +276,23 @@
   padding: 4px;
   @media (max-width: 740px) {
     display: none;
+  }
+}
+
+.hero-editor .mythical-editor {
+  max-width: 600px;
+  .mythical-pick {
+    margin: 12px 0 18px;
+  }
+  .mythical-types {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 8px;
+  }
+  .selection-footer .actions .button {
+    margin-left: 0;
+  }
+  .actions {
+    justify-content: flex-end;
   }
 }

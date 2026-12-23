@@ -1,8 +1,15 @@
+import { mythicalTalents } from "../content/mythicalTalents";
+import { hasMythical, reconcileMythicalMana } from "./mythicalTalents";
 import { reconcileCompanions } from "./companionState";
 import { resolveCompanions } from "./companions";
 import { defenses, defenseScores } from "./defenses";
 import { sheetConfig, tierForLevel, type HeroDraft } from "./drafts";
-import { applyBenefits, resourceTotals, adjustCounters } from "./ancestry";
+import {
+  fixedGrant,
+  applyBenefits,
+  resourceTotals,
+  adjustCounters,
+} from "./ancestry";
 import { pathStatistics } from "./archetypes";
 import {
   grantSpeed,
@@ -14,18 +21,24 @@ import { checkAncestry, checkReferences } from "./references";
 
 async function resolve(draft: HeroDraft) {
   const gear = inventory(draft);
-  const [ancestry, unresolved, defense, techniques, spells] = await Promise.all(
-    [
+  const mythicalSpells = draft.mythicalTalents?.flatMap((pick) =>
+    pick.contentId === "mythical.magic" && pick.spellId
+      ? [fixedGrant(pick.slot + ":spell", pick.slot, pick.spellId)]
+      : [],
+  );
+  const [ancestry, unresolved, defense, techniques, spells, mythical] =
+    await Promise.all([
       draft.ancestry && checkAncestry(draft.ancestry),
       checkReferences(draft.sheet ?? gear),
       defenses(draft),
       draft.techniques ? checkReferences(draft.techniques) : [],
       draft.spells ? checkReferences(draft.spells) : [],
-    ],
-  );
+      mythicalSpells?.length ? checkReferences(mythicalSpells) : [],
+    ]);
   const d = ancestry?.details;
   const missing = [
     ...unresolved,
+    ...mythical,
     ...techniques,
     ...spells,
     ...(ancestry?.missing ?? []),
@@ -42,7 +55,14 @@ async function resolve(draft: HeroDraft) {
     const { calculated, scores } = defenseScores(next, defense.automatic);
     const maximum =
       draft.sheet &&
-      resourceTotals(draft.sheet, adjustments, d, active, hpPerProficiency);
+      resourceTotals(
+        draft.sheet,
+        adjustments,
+        d,
+        active,
+        hpPerProficiency,
+        draft.mythicalTalents,
+      );
     const raw = maximum?.calculated;
     return {
       adjustCompanions: (current: HeroDraft, updated: HeroDraft) =>
@@ -64,6 +84,7 @@ async function resolve(draft: HeroDraft) {
       scores,
       proficiencyBonus: effectiveProficiency(next, active),
       resources: maximum?.resources,
+      manaEligible: maximum?.manaEligible ?? false,
     };
   }
   const totals = project(draft.adjustments);
@@ -85,6 +106,19 @@ async function resolve(draft: HeroDraft) {
   // an existing speed. Only the projected sheet receives these benefits.
   if (withAncestry) {
     const stats = withAncestry.statistics;
+    const picks = draft.mythicalTalents;
+    if (hasMythical(picks, "mythical.flight")) grantSpeed(stats, "Fly", "land");
+    if (hasMythical(picks, "mythical.sight") && stats.vision === "Normal")
+      stats.vision = "Night Vision";
+    for (const pick of picks ?? []) {
+      if (
+        pick.contentId === "mythical.resistance" &&
+        pick.damageTypes?.length === 2
+      )
+        stats.resistances = [
+          ...new Set([...stats.resistances, ...pick.damageTypes]),
+        ];
+    }
     for (const a of withAncestry.abilities) {
       if (!("contentId" in a) || a.contentId !== "theme.nature.primal-talents")
         continue;
@@ -120,6 +154,33 @@ async function resolve(draft: HeroDraft) {
   const hero =
     withAncestry &&
     pathStatistics({ ...withAncestry, progression }, draft.overrides);
+  // Like Elemental Magic, the passive owns the expended use. The spell
+  // itself stays a normal fixed grant, even when another source knows it.
+  if (hero && draft.mythicalTalents?.length) {
+    hero.abilities = [...hero.abilities];
+    hero.sources = [...hero.sources];
+    for (const { contentId, slot } of draft.mythicalTalents) {
+      if (contentId !== "mythical.magic" && contentId !== "mythical.sight")
+        continue;
+      const spell = mythicalSpells?.find((s) => s.sourceId === slot);
+      if (contentId === "mythical.magic" && (!spell || mythical.length))
+        continue;
+      hero.sources.push({
+        id: slot,
+        kind: "Mythical Talents",
+        contentId,
+        name: mythicalTalents.find((t) => t.id === contentId)?.name,
+      });
+      hero.abilities.push(fixedGrant(slot + ":power", slot, contentId));
+      if (spell) hero.abilities.push(spell);
+    }
+  }
+  // Apply once after land-based copies and archetype enhancements.
+  if (hero && hasMythical(draft.mythicalTalents, "mythical.speed"))
+    hero.statistics.movement = hero.statistics.movement.map((m) => ({
+      ...m,
+      speed: m.speed + 1,
+    }));
   return {
     hero,
     companions: resolveCompanions(hero, defense.classDetails, active),
@@ -156,5 +217,8 @@ export function changeAdjustments(
   const state = next.resources
     ? adjustCounters(draft.state, previous.resources, next.resources)
     : draft.state;
-  return next.adjustCompanions(draft, { ...draft, adjustments, state });
+  return next.adjustCompanions(
+    draft,
+    reconcileMythicalMana({ ...draft, adjustments, state }, next.manaEligible),
+  );
 }

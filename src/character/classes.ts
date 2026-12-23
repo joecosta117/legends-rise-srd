@@ -1,3 +1,15 @@
+import { resolveHero } from "./resolve";
+import {
+  levelFields,
+  validMythicalSelections,
+  hasMythical,
+  heroSlots,
+  reconcileMythicalUses,
+  reconcileMythicalMana,
+  type MythicalSelection,
+} from "./mythicalTalents";
+import { damageTypes } from "../content/damageTypes";
+import { normalProgressionLevel } from "./progression";
 import { reconcileCompanions } from "./companionState";
 import { activeRelics, inventory, type Active } from "./inventory";
 import { upgradePlan } from "./upgrades";
@@ -100,23 +112,11 @@ export function classFeatures(
   choice: ClassChoice,
   level: number,
 ) {
+  level = normalProgressionLevel(level);
   const sub = owner.subclasses.find((s) => s.id === choice.subclassId);
   const all = [...owner.features, ...(sub?.features ?? [])];
   return { sub, all, features: all.filter((f) => f.level <= level) };
 }
-
-const damageTypes = [
-  "Arcane",
-  "Cold",
-  "Fire",
-  "Holy",
-  "Lightning",
-  "Necrotic",
-  "Physical",
-  "Psychic",
-  "Toxic",
-  "Unholy",
-];
 
 // These purchases use the same per-instance keys as other class picks.
 // Aura damage never grants a resistance to the hero.
@@ -168,7 +168,10 @@ export function classDetails(
   level: number,
   learned: readonly LearnedAbility[] = [],
   sources: readonly FeatureSource[] = [],
+  mythicalTalents?: HeroDraft["mythicalTalents"],
 ) {
+  const active = paths(sources, level, mythicalTalents);
+  level = normalProgressionLevel(level);
   const { sub, all, features } = classFeatures(owner, choice, level);
   const subclassGrants = (sub?.features ?? []).filter((f) =>
     owner.features.some((parent) => parent.id === f.grantedBy),
@@ -202,7 +205,6 @@ export function classDetails(
       : form && Object.prototype.hasOwnProperty.call(origin.byForm, form)
         ? origin.byForm[form]
         : undefined);
-  const active = paths(sources, level);
   const inherited = active
     .flatMap((p) => p.inherited)
     .filter((f) => !features.some((item) => item.id === f.id));
@@ -256,6 +258,7 @@ export function classDetails(
     ...acquired.map((a) => a.talent.attunementCount ?? 1),
   );
   function featureCount(f: ClassFeature, level: number) {
+    level = normalProgressionLevel(level);
     if (f.attunements) return attunementCount;
     const extra = f.bestiary
       ? "creatureTypes"
@@ -545,6 +548,7 @@ export function opportunities(d: Details, draft: HeroDraft) {
       slot.themes ||
       slot.id.startsWith("archetype.") ||
       slot.id === ambitious ||
+      slot.kind === "Shared" ||
       d.features.some((f) => f.id === slot.id)
     )
       result.push({
@@ -777,12 +781,129 @@ function grants(
   return { sources, abilities };
 }
 
+// A level-only change above the ordinary boundary must not rebuild a
+// recognized legacy class or replace saved statistics with published ones.
+function mythicLevelChange(
+  draft: HeroDraft,
+  roots: Selection[],
+  level: number,
+) {
+  if (
+    level === draft.level ||
+    normalProgressionLevel(level) !== normalProgressionLevel(draft.level)
+  )
+    return;
+  const prior = selections(draft.sources);
+  if (
+    roots.length !== prior.length ||
+    roots.some((root, i) => root !== prior[i])
+  )
+    return;
+  const lost: string[] = [];
+  return {
+    updated: { ...draft, ...levelFields(draft, level, lost) },
+    lost,
+    affected: [],
+  };
+}
+
+// Only a lost Hero opportunity needs to rebuild dependent class purchases.
+// Pure stat edits also work on incomplete drafts and opaque legacy sheets.
+export async function changeMythicalTalents(
+  draft: HeroDraft,
+  picks: MythicalSelection[],
+): Promise<{ updated: HeroDraft; lost: string[]; affected: string[] }> {
+  if (!validMythicalSelections(picks, draft.level))
+    throw new Error("Invalid mythical selection");
+  const before = await resolveHero(draft);
+  const next = { ...draft, mythicalTalents: picks };
+  const lost: string[] = [];
+  const removed = new Set<string>(
+    heroSlots(draft.mythicalTalents, draft.level).map((s) => s.key),
+  );
+  for (const slot of heroSlots(picks, draft.level)) removed.delete(slot.key);
+  const spent = [...draft.sources, ...(draft.sheet?.abilities ?? [])].some(
+    (a) =>
+      removed.has(a.magicSlot ?? "") ||
+      removed.has(a.trainingSlot ?? "") ||
+      ("talentSlot" in a && removed.has(a.talentSlot ?? "")) ||
+      ("archetype" in a &&
+        Object.keys(a.archetype?.picks ?? {}).some((k) => removed.has(k))),
+  );
+  const change = spent
+    ? await changePaths(
+        next,
+        selections(next.sources),
+        next.level,
+        draft.mythicalTalents,
+      )
+    : { updated: next, lost, affected: [] };
+  const after = await resolveHero(change.updated);
+  const maximum = after.project(draft.adjustments);
+  const spell = picks.find((p) => p.contentId === "mythical.magic");
+  if (
+    spell?.spellId &&
+    after.missing.includes(spell.spellId) &&
+    !draft.mythicalTalents?.some(
+      (p) =>
+        p.contentId === "mythical.magic" &&
+        p.slot === spell.slot &&
+        p.spellId === spell.spellId,
+    )
+  )
+    throw new Error("Unavailable battle spell");
+  if (
+    hasMythical(picks, "mythical.mana") &&
+    !maximum.manaEligible &&
+    !hasMythical(draft.mythicalTalents, "mythical.mana")
+  )
+    throw new Error("Mythical Mana requires maximum mana of 1 or higher");
+  let updated = reconcileMythicalMana(
+    change.updated,
+    maximum.manaEligible,
+    change.lost,
+  );
+  if (maximum.resources) {
+    const counters = adjustCounters(
+      draft.state,
+      before.hero?.resources,
+      maximum.resources,
+    );
+    updated = {
+      ...updated,
+      state: { ...counters, expended: updated.state.expended },
+    };
+    updated = reconcileCompanions(
+      draft,
+      updated,
+      before.defense.classDetails,
+      after.defense.classDetails,
+      after.active,
+      change.lost,
+    );
+  }
+  return {
+    ...change,
+    updated: reconcileMythicalUses(draft, updated, change.lost),
+  };
+}
+
 export async function changeClass(
   draft: HeroDraft,
   requested: ClassChoice,
   level = draft.level,
   roots = selections(draft.sources),
+  previousMythical = draft.mythicalTalents,
 ) {
+  const choice = currentClass(draft);
+  if (
+    choice?.id === requested.id &&
+    choice.subclassId === requested.subclassId &&
+    JSON.stringify(choice.picks) === JSON.stringify(requested.picks)
+  ) {
+    const onlyLevel = mythicLevelChange(draft, roots, level);
+    if (onlyLevel) return reconcileLevel(draft, onlyLevel);
+  }
   await Promise.all(
     [...selections(draft.sources), ...roots].map(prepareArchetype),
   );
@@ -805,6 +926,7 @@ export async function changeClass(
     undefined,
     roots,
     await activeRelics(inventory(draft)),
+    previousMythical,
   );
 }
 
@@ -820,7 +942,19 @@ export function applyClass(
   edit?: TalentEdit,
   roots = selections(draft.sources),
   active: Active[] = [],
+  previousMythical = draft.mythicalTalents,
 ) {
+  if (!edit && level !== draft.level) {
+    const previous = currentClass(draft);
+    if (
+      previous?.id === requested.id &&
+      previous.subclassId === requested.subclassId &&
+      JSON.stringify(previous.picks) === JSON.stringify(requested.picks)
+    ) {
+      const onlyLevel = mythicLevelChange(draft, roots, level);
+      if (onlyLevel && !onlyLevel.lost.length) return onlyLevel;
+    }
+  }
   const original = draft;
   const initial = classFeatures(owner, requested, level);
   const grantsForPaths = pathGrants(
@@ -831,6 +965,7 @@ export function applyClass(
       f.id,
       ...(f.spellGrants ?? []).map((g) => g.contentId),
     ]),
+    previousMythical,
   );
   if (roots.length || selections(draft.sources).length) {
     const { sources, retained, abilities, state } = grantsForPaths;
@@ -871,6 +1006,7 @@ export function applyClass(
     level,
     classLearned,
     draft.sources,
+    draft.mythicalTalents,
   );
   // Allow older saves with missing choices to be repaired in place.
   // A new purchase or a changed selection must be valid and distinct.
@@ -895,6 +1031,7 @@ export function applyClass(
           draft.level,
           original.sheet?.abilities,
           original.sources,
+          previousMythical,
         )
       : undefined;
   const priorRoot = draft.sources.find(
@@ -942,7 +1079,14 @@ export function applyClass(
   const d =
     themeResult.removed.length ||
     (edit && "learn" in edit && edit.learn.startsWith("theme."))
-      ? classDetails(owner, requested, level, learned, draft.sources)
+      ? classDetails(
+          owner,
+          requested,
+          level,
+          learned,
+          draft.sources,
+          draft.mythicalTalents,
+        )
       : projected;
   const removedKeys = changed
     ? Object.keys(previous?.picks ?? {}).filter(
@@ -1146,6 +1290,16 @@ export function applyClass(
       alignmentCapacity: d.alignmentCapacity,
     },
   };
+  const fields = levelFields(original, level, lost);
+  const picksAfter = fields.mythicalTalents ?? draft.mythicalTalents;
+  const totals = resourceTotals(
+    sheet,
+    draft.adjustments,
+    ancestry,
+    active,
+    d.hpPerProficiency,
+    picksAfter,
+  );
   const state = adjustCounters(
     draft.state,
     draft.sheet &&
@@ -1155,14 +1309,9 @@ export function applyClass(
         ancestry,
         active,
         old?.hpPerProficiency,
+        original.mythicalTalents,
       ).resources,
-    resourceTotals(
-      sheet,
-      draft.adjustments,
-      ancestry,
-      active,
-      d.hpPerProficiency,
-    ).resources,
+    totals.resources,
   );
   state.expended = state.expended.flatMap((id) => {
     if (removed.some((a) => a.id === id)) return [];
@@ -1178,13 +1327,20 @@ export function applyClass(
     spells: undefined,
     equipment: undefined,
     experiences: undefined,
-    level,
+    ...fields,
     classChoice: choice,
     sheet,
     state,
     sources: [...sources, ...next.sources],
   };
-  const training = reconcileTraining(updated, d);
+  const training = reconcileTraining(
+    reconcileMythicalMana(
+      reconcileMythicalUses(original, updated, lost),
+      totals.manaEligible,
+      lost,
+    ),
+    d,
+  );
   const magic = reconcileMagic(training.updated, d);
   return {
     updated: reconcileCompanions(original, magic.updated, old, d, active, lost),
@@ -1193,14 +1349,33 @@ export function applyClass(
   };
 }
 
+async function reconcileLevel(
+  draft: HeroDraft,
+  change: NonNullable<ReturnType<typeof mythicLevelChange>>,
+) {
+  if (!change.lost.length) return change;
+  const result = await changeMythicalTalents(
+    draft,
+    change.updated.mythicalTalents ?? [],
+  );
+  return {
+    ...result,
+    updated: { ...result.updated, level: change.updated.level },
+    lost: [...change.lost, ...result.lost],
+  };
+}
+
 export async function changePaths(
   draft: HeroDraft,
   roots: Selection[],
   level = draft.level,
+  previousMythical = draft.mythicalTalents,
 ) {
+  const onlyLevel = mythicLevelChange(draft, roots, level);
+  if (onlyLevel) return reconcileLevel(draft, onlyLevel);
   const choice = currentClass(draft);
   if (choice && classIds().includes(choice.id))
-    return changeClass(draft, choice, level, roots);
+    return changeClass(draft, choice, level, roots, previousMythical);
   await Promise.all(
     [...selections(draft.sources), ...roots].map(prepareArchetype),
   );
@@ -1208,13 +1383,15 @@ export async function changePaths(
     draft,
     roots,
     level,
+    [],
+    previousMythical,
   );
   const all = [...retained, ...abilities];
   const pending = (prefix: string) =>
     all.filter((a) => "contentId" in a && a.contentId.startsWith(prefix));
   const next = {
     ...draft,
-    level,
+    ...levelFields(draft, level, lost),
     sources,
     state,
     ...(draft.sheet
@@ -1224,7 +1401,7 @@ export async function changePaths(
           spells: [...pending("spell."), ...pending("ritual.")],
         }),
   };
-  const training = reconcileTraining(next);
+  const training = reconcileTraining(reconcileMythicalUses(draft, next, lost));
   const magic = reconcileMagic(training.updated);
   return {
     updated: magic.updated,

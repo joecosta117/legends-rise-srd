@@ -4,6 +4,7 @@ import { entries } from "../BattleSpells/traditions";
 import { rituals } from "../../content/spells/rituals";
 import { displayName } from "../../content/classStats";
 import { acquiredExperiences, type HeroDraft } from "../../character/drafts";
+import { slotLevel } from "../../character/mythicalTalents";
 import { resolveHero } from "../../character/resolve";
 import { loadClass } from "../../character/abilities";
 import {
@@ -118,6 +119,9 @@ export default function MagicEditor({
   const [study, setStudy] = useState(false);
   const experiences = acquiredExperiences(draft);
   const canStudy = plan.tier === 3 && !!experiences.length;
+  const mythicalMagic = draft.mythicalTalents?.find(
+    (p) => p.contentId === "mythical.magic",
+  );
   const acquired = (o: Option) => plan.groups.has(o.id) || plan.known.has(o.id);
   const empty =
     !plan.outstanding.length &&
@@ -262,6 +266,14 @@ export default function MagicEditor({
                   <div>
                     <Check size={16} aria-label="Acquired" />
                     <span>{ancestryLabel}</span>
+                  </div>
+                )}
+                {mythicalMagic?.spellId === o.id && (
+                  <div>
+                    <Check size={16} aria-label="Acquired" />
+                    <span>
+                      Mythical Magic · Level {slotLevel(mythicalMagic.slot)}
+                    </span>
                   </div>
                 )}
               </>

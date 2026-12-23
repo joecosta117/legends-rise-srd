@@ -1,3 +1,5 @@
+import { normalProgressionLevel } from "./progression";
+import { validMythicalSelections } from "./mythicalTalents";
 import { sourceKinds } from "./model";
 import type {
   ActionType,
@@ -32,13 +34,20 @@ export const noteSections = [
   "magic",
   "heroic",
   "legendary",
+  "mythical",
 ] as const;
 export type NoteSection = (typeof noteSections)[number];
 
 // Identity and sources have one owner, even when a complete sheet is attached.
 export type SheetData = Omit<
   CharacterConfig,
-  "id" | "name" | "sources" | "progression" | "ancestry" | "classChoice"
+  | "id"
+  | "name"
+  | "sources"
+  | "progression"
+  | "mythicalTalents"
+  | "ancestry"
+  | "classChoice"
 > &
   Omit<CharacterConfig["progression"], "level">;
 
@@ -54,7 +63,8 @@ export type Adjustments = Partial<Record<keyof typeof statLabels, number>> & {
   notes?: string;
 };
 
-export interface HeroDraft extends Pick<CharacterConfig, "id" | "name"> {
+export interface HeroDraft
+  extends Pick<CharacterConfig, "id" | "name" | "mythicalTalents"> {
   version: 1;
   modifiedAt?: string;
   adjustments?: Adjustments;
@@ -105,6 +115,7 @@ export function fromCharacter({ config, state }: Character): HeroDraft {
     sources,
     classChoice,
     ancestry,
+    mythicalTalents,
     progression: { level, ...progression },
     ...rest
   } = config;
@@ -116,6 +127,7 @@ export function fromCharacter({ config, state }: Character): HeroDraft {
     notes: {},
     sources,
     overrides: {},
+    ...(mythicalTalents && { mythicalTalents }),
     ...(ancestry && { ancestry }),
     ...(classChoice && { classChoice }),
     sheet: { ...rest, ...progression },
@@ -136,6 +148,7 @@ export function acquiredExperiences(draft: HeroDraft) {
 }
 
 export function tierForLevel(level: number) {
+  level = normalProgressionLevel(level);
   return level >= 8 ? 3 : level >= 5 ? 2 : 1;
 }
 
@@ -143,8 +156,17 @@ export function sheetConfig(
   draft: HeroDraft,
   calculated?: Pick<CharacterConfig["statistics"], "guard" | "spirit">,
 ): CharacterConfig | undefined {
-  const { sheet, id, name, level, sources, overrides, ancestry, classChoice } =
-    draft;
+  const {
+    sheet,
+    id,
+    name,
+    level,
+    sources,
+    overrides,
+    ancestry,
+    classChoice,
+    mythicalTalents,
+  } = draft;
   if (!sheet) return;
   const { tier, proficiencyBonus, ...config } = sheet;
   const statistics = { ...config.statistics, ...calculated };
@@ -154,6 +176,7 @@ export function sheetConfig(
     id,
     name,
     sources,
+    ...(mythicalTalents && { mythicalTalents }),
     ...(ancestry && { ancestry }),
     ...(classChoice && { classChoice }),
     progression: { level, tier, proficiencyBonus },
@@ -271,9 +294,9 @@ function isDraft(value: unknown): value is HeroDraft {
     !identifier(value.id) ||
     typeof value.name !== "string" ||
     typeof value.level !== "number" ||
-    !Number.isInteger(value.level) ||
+    !Number.isSafeInteger(value.level) ||
     value.level < 1 ||
-    value.level > 10 ||
+    !validMythicalSelections(value.mythicalTalents, value.level) ||
     (value.equipment !== undefined &&
       (value.sheet !== undefined || !validEquipment(value.equipment))) ||
     (value.sheet !== undefined && value.experiences !== undefined) ||
@@ -330,6 +353,30 @@ function isDraft(value: unknown): value is HeroDraft {
     (value.sheet !== undefined && !validSheet(value.sheet, value.sources))
   ) {
     return false;
+  }
+  // Direct purchases and explicit path reservations spend the same slot.
+  const available = new Set<string>(
+    value.mythicalTalents
+      ?.filter((p) => p.contentId === "mythical.hero")
+      .map((p) => p.slot),
+  );
+  for (const source of value.sources) {
+    if (source.kind === "Mythical Talents") return false;
+    for (const key of Object.keys(source.archetype?.picks ?? {}))
+      if (/^mythical:[^:]+$/.test(key) && !available.delete(key)) return false;
+  }
+  for (const entry of [...value.sources, ...(value.sheet?.abilities ?? [])]) {
+    for (const key of [
+      entry.magicSlot,
+      entry.trainingSlot,
+      "talentSlot" in entry ? entry.talentSlot : undefined,
+    ])
+      if (
+        typeof key === "string" &&
+        key.startsWith("mythical:") &&
+        !available.delete(key)
+      )
+        return false;
   }
   return true;
 }

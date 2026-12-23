@@ -234,6 +234,48 @@ For Cleansing Touch the result still opens `/classes/paladin#talents/purifying-t
 - A relic anchor preserves the parent portion of its ability URL. Renaming a differently named nested card can change its final segment. Consumables use tier and name, so even moving tiers can break a link. Other gear uses page-specific labels.
 - Check all descendants when changing a parent. For these cases, preserve the old destination in both the renderer and extractor or add an explicit redirect and verify the canonical search ID. A redirect alone can keep an old bookmark working while the search ID changes.
 
+## Mythical talents
+
+Edit the ordered [mythical talent catalog](../src/content/mythicalTalents.tsx)
+for published names, rules bodies, links, repeatability and the minimum mana
+requirement. Keep stable `mythical.*` IDs. The optional rule and editor share
+this content. Preserve existing IDs and check search destinations after edits.
+
+1. For a new talent, add one catalog entry. Omit `repeatable` for a unique
+   choice. Keep prerequisites in the visible text and enforce them in
+   eligibility and reconciliation. Changing prose alone does not change stats.
+2. Use [progression](../src/character/progression.ts) for the boundary.
+   `draft.level` is the actual level for identity, advancement and ownership.
+   Use `normalProgressionLevel` for ordinary scaling, capped at 10.
+   `mythicalTalentCount` counts levels above 10 without allocating slots.
+3. Keep version 1 saves sparse. Each selected level owns one
+   `mythical:<level>` entry regardless of class or array order. Extend the
+   [selection type and validator](../src/character/mythicalTalents.ts) together
+   for new dependent fields, including incomplete editor choices. Update
+   MythicalEditor, Review and the summary. Keep derived benefits out of saves.
+4. Route permanent benefits through existing calculations. Use movement grants
+   for Flight, resourceTotals for Fortitude, Luck and Mana, proficiencyAdjustment
+   for PB changes and the final alignment limit for Relic User. Check Mana
+   before adding its own bonus. Keep changes to starting values separate
+   from current counters. Use the [damage catalog](../src/content/damageTypes.ts)
+   for Resistance. Deduplicate only the resolved result.
+5. Mythical Hero supplies one shared tier 3 talent slot. Keep its purchase in
+   the normal learning system, keyed to the slot. Use `changeMythicalTalents`
+   for edits so losing an owner reconciles its dependent grants.
+6. For fixed free casts, follow [ability resolution](../src/character/abilities.tsx)
+   and [sheet grouping](../src/pages/CharacterSheet/powers.tsx). Associate
+   `freeSpellId` with the specific spell instance. Group by published spell
+   ID for display and track expenditure by granting ability ID. Mythical
+   Magic uses `mythical:<level>:power`. Preserve the original card and each
+   independent permission. See [sheet behavior](hero-editor.md#fixed-spell-grants).
+
+Run `npm run check:content` for ordinary parity, sparse saves, mechanics and
+spell compatibility. Against a production build run
+`node scripts/check-mythic-editor.mjs dist` and
+`node scripts/check-print-sheets.mjs dist` with Playwright and Chrome.
+The former covers six widths and overlapping sources. The latter checks
+complete Warrior, Arcanist and Summoner builds through level 15 and back.
+
 ## Grants and progression
 
 - **Revise the power everywhere** by editing its original definition. For a change limited to one source, put the exception on that source. A free use of Move doesn't change Move's normal cost.

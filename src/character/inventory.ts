@@ -1,3 +1,4 @@
+import { mythicalProficiency } from "./mythicalTalents";
 import { type HeroDraft, tierForLevel } from "./drafts";
 import { powerLimit } from "./model";
 import type { CharacterConfig, Item, LearnedAbility } from "./model";
@@ -35,11 +36,15 @@ export function alignmentLimit(
   details: { alignmentByProficiency: boolean } | undefined,
   active: Active[] = [],
 ) {
-  if (!draft.sheet) return tierForLevel(draft.level);
+  const extra =
+    draft.mythicalTalents?.filter((p) => p.contentId === "mythical.relic-user")
+      .length ?? 0;
   // Keep stored capacity for legacy sheets and fixed allowances.
-  return details?.alignmentByProficiency
-    ? effectiveProficiency(draft, active)
-    : draft.sheet.equipment.alignmentCapacity;
+  const base =
+    draft.sheet && details?.alignmentByProficiency
+      ? effectiveProficiency(draft, active)
+      : (draft.sheet?.equipment.alignmentCapacity ?? tierForLevel(draft.level));
+  return base + extra;
 }
 function trainedArmor(armor: Armor, training: string[]) {
   const name = armor.name === "Shield" ? "Shields" : armor.name;
@@ -323,11 +328,24 @@ export function proficiencyBonusFromRelics(active: Active[]) {
   );
 }
 
+export function proficiencyAdjustment(
+  active: Active[],
+  picks: HeroDraft["mythicalTalents"],
+  manual = 0,
+) {
+  return (
+    mythicalProficiency(picks) + proficiencyBonusFromRelics(active) + manual
+  );
+}
+
 export function effectiveProficiency(draft: HeroDraft, active: Active[]) {
   return (
     (draft.sheet?.proficiencyBonus ?? tierForLevel(draft.level) * 2) +
-    proficiencyBonusFromRelics(active) +
-    (draft.adjustments?.proficiencyBonus ?? 0)
+    proficiencyAdjustment(
+      active,
+      draft.mythicalTalents,
+      draft.adjustments?.proficiencyBonus,
+    )
   );
 }
 

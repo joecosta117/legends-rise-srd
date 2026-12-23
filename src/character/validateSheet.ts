@@ -151,6 +151,7 @@ export function validSheet(
 ): value is SheetData {
   if (
     !record(value) ||
+    value.mythicalTalents !== undefined ||
     !Number.isFinite(value.tier) ||
     !Number.isFinite(value.proficiencyBonus) ||
     !optionalText(value.portrait) ||
@@ -175,6 +176,14 @@ export function validSheet(
     return false;
 
   if (!validEquipment(equipment) || !entries(abilities)) return false;
+  // Projected mythical abilities are never additional purchased records.
+  if (
+    abilities.some(
+      (a) =>
+        typeof a.contentId === "string" && a.contentId.startsWith("mythical."),
+    )
+  )
+    return false;
   const upgrades = abilities.filter((a) => a.upgradeSlot !== undefined);
   if (
     upgrades.some(
@@ -358,7 +367,12 @@ export function validTraining(
   for (const entry of [...sources, ...abilities]) {
     const slot = entry.trainingSlot;
     if (slot === undefined) continue;
-    if (typeof slot !== "string" || !slot.trim()) return false;
+    if (
+      typeof slot !== "string" ||
+      !slot.trim() ||
+      (!sheet && slot.startsWith("mythical:"))
+    )
+      return false;
     if (slot === "gm" || slot === "train" || slot.startsWith("train:"))
       continue;
     if (used.has(slot)) return false;
@@ -403,7 +417,12 @@ export function validMagic(
   if (!entries(abilities)) return false;
   const used = new Set<string>();
   function valid(slot: unknown) {
-    if (typeof slot !== "string" || !slot.trim() || used.has(slot))
+    if (
+      typeof slot !== "string" ||
+      !slot.trim() ||
+      (!sheet && slot.startsWith("mythical:")) ||
+      used.has(slot)
+    )
       return false;
     if (!["gm", "train", "study"].includes(slot) && !slot.startsWith("train:"))
       used.add(slot);

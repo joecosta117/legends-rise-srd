@@ -1,3 +1,4 @@
+import { mythicalProficiency } from "./mythicalTalents";
 import { paths, prepareArchetype, selections } from "./archetypes";
 import { classIds, loadClass } from "./abilities";
 import { currentChoice } from "./ancestry";
@@ -53,7 +54,14 @@ async function resolve(draft: HeroDraft) {
   const details =
     owner &&
     choice &&
-    classDetails(owner, choice, draft.level, sheet?.abilities, draft.sources);
+    classDetails(
+      owner,
+      choice,
+      draft.level,
+      sheet?.abilities,
+      draft.sources,
+      draft.mythicalTalents,
+    );
   const notes: string[] = [];
   // Stored scores on older characters can already include worn gear. Rebuild
   // from the class when known, never add armor to an opaque imported total.
@@ -151,6 +159,13 @@ async function resolve(draft: HeroDraft) {
       spirit,
     });
   }
+  const mythicPB = mythicalProficiency(draft.mythicalTalents);
+  if (mythicPB)
+    rows.push({
+      source: "Mythical Proficiency",
+      guard: mythicPB,
+      spirit: mythicPB,
+    });
   const automatic = defenseTotals(rows);
   const pb = draft.adjustments?.proficiencyBonus;
   if (pb)

@@ -7,7 +7,7 @@ import type { HeroDraft } from "../../character/drafts";
 import {
   learnTraining,
   reconcileTraining,
-  trainingPlan,
+  type trainingPlan,
 } from "../../character/training";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
 import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
@@ -23,14 +23,16 @@ type Option = { style: Style; technique?: Style["techniques"][number] };
 export default function TrainingEditor({
   draft,
   details,
+  plan,
   change,
 }: {
   draft: HeroDraft;
   details?: ReturnType<typeof classDetails>;
+  plan: ReturnType<typeof trainingPlan>;
   change: (result: ReturnType<typeof reconcileTraining>) => void;
 }) {
   const styles = use(catalog);
-  const plan = trainingPlan(draft, details);
+
   const cardState = useLearningCards();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("");

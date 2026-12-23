@@ -1,3 +1,4 @@
+import { checkMythicalTalents } from "./check-mythical-talents.mjs";
 import { checkBestiary } from "./check-bestiary.mjs";
 import { checkCompanionResolver } from "./check-companion-resolver.mjs";
 import { checkCompanionContent } from "./check-companion-content.mjs";
@@ -17,6 +18,7 @@ import { checkClassEditor } from "./check-class-editor.mjs";
 // Run from the repository root with node scripts/check-character-content.mjs.
 // Use Vite's TSX and asset loaders without opening a browser or HTTP server.
 import { checkAncestryEditor } from "./check-ancestry-editor.mjs";
+import { checkMythicProgression } from "./check-mythic-progression.mjs";
 import { checkDrafts } from "./check-drafts.mjs";
 import { checkInventory } from "./check-inventory.mjs";
 import assert from "node:assert/strict";
@@ -38,6 +40,8 @@ try {
     "/src/components/ClassHeader/grantContext.ts",
   );
   await checkDrafts(server);
+  await checkMythicProgression(server);
+  await checkMythicalTalents(server);
   await checkEquipmentEditor(server);
   await checkDefenses(server);
   const { files, published, indexed, complete } = await checkInventory(server);

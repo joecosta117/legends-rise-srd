@@ -17,6 +17,7 @@ async function fixtures(server) {
   );
   const { learnMagic } = await load("magic.ts");
   const { learnTraining } = await load("training.ts");
+  const { changeItem } = await load("inventory.ts");
   const { resolveHero } = await load("resolve.ts");
   const dwarf = await loadAncestry("ancestry.dwarf");
   const styles = await loadStyles();
@@ -206,6 +207,114 @@ async function fixtures(server) {
     "nature",
     "apothecary consult-spirits speak-with-nature legendary-naturalist",
   );
+  // Start from complete level 10 builds. Exercise the same previews as Level Up
+  // with spent counters and stable purchases, then print the completed heroes.
+  const { preview } = await server.ssrLoadModule(
+    "/src/pages/CharacterSheet/advancement.ts",
+  );
+  async function mythic(base, last) {
+    const round = (d) => parseDraft(JSON.stringify(d));
+    const start = structuredClone(base);
+    start.id += "-mythic";
+    Object.assign(start.state, {
+      hp: 4,
+      temporaryHP: 2,
+      heroPoints: 0,
+      campaignNotes: "Beyond the mountains.",
+    });
+    if (base === summoner)
+      start.state.companions = {
+        major: { hp: 3, temporaryHP: 2 },
+        secondMajor: { hp: 0 },
+        doubleConjuringUsed: true,
+      };
+    const original = await resolveHero(start);
+    let d = start;
+    for (const level of [11, 12, 13, 14, 15]) {
+      const change = await preview(d);
+      assert.deepEqual(change.stats, []);
+      assert.deepEqual(change.lost, []);
+      d = round(change.updated);
+      assert.deepEqual(d, { ...start, level });
+    }
+    const picks = ["proficiency", "fortitude", "relic-user", "magic", last].map(
+      (slug, i) => ({
+        slot: "mythical:" + (11 + i),
+        contentId: "mythical." + slug,
+      }),
+    );
+    picks[3].spellId =
+      base === caster
+        ? base.sheet.abilities.find(
+            (a) => a.magicSlot && tiers[a.contentId] > 0,
+          ).contentId
+        : "spell.fire.meteor-fall";
+    d = round((await classes.changeMythicalTalents(d, picks)).updated);
+    if (base === martial) {
+      const owner = await loadClass(d.classChoice.id);
+      d = round(
+        classes.applyClass(
+          d,
+          d.classChoice,
+          owner,
+          original.d,
+          15,
+          owner,
+          { learn: "class.warrior.swift-interrupt", slotId: "mythical:15" },
+          undefined,
+          original.active,
+        ).updated,
+      );
+    }
+    const resolved = await resolveHero(d);
+    assert.deepEqual(resolved.missing, []);
+    assert.equal(
+      resolved.progression.proficiencyBonus,
+      original.progression.proficiencyBonus + 1,
+    );
+    assert.equal(resolved.progression.tier, 3);
+    assert.deepEqual(d.state.companions, start.state.companions);
+    assert.equal(d.state.hp, 4);
+    assert.equal(d.state.heroPoints, 0);
+    const boots = changeItem(d, "boots", "items", {
+      id: "boots",
+      contentId: "item.relicother.boots-of-speed",
+      active: true,
+    });
+    const equipped = await resolveHero(round(boots));
+    assert.equal(
+      equipped.hero.statistics.movement.find((m) => m.type === "Land").speed,
+      resolved.hero.statistics.movement.find((m) => m.type === "Land").speed +
+        1,
+    );
+    assert.deepEqual(round(changeItem(boots, "boots", "items")), d);
+    if (base === martial) {
+      const swapped = round(
+        (await classes.changeClass(d, caster.classChoice)).updated,
+      );
+      assert.deepEqual(swapped.mythicalTalents, d.mythicalTalents);
+      assert.deepEqual(swapped.sheet.equipment, d.sheet.equipment);
+      assert.deepEqual(swapped.adjustments, d.adjustments);
+      const { resources, abilities } = (await resolveHero(swapped)).hero;
+      assert.deepEqual(swapped.state, {
+        ...d.state,
+        recoveries: resources.recoveries,
+        mana: resources.mana,
+      });
+      assert(
+        !swapped.sheet.abilities.some((a) => a.talentSlot === "mythical:15"),
+      );
+      assert(abilities.some((a) => a.contentId === picks[3].spellId));
+    }
+    const reduced = round((await preview(d, 10)).updated);
+    assert.deepEqual(reduced.state, start.state);
+    assert.deepEqual(reduced.sheet.equipment, start.sheet.equipment);
+    assert.deepEqual(
+      reduced.sheet.abilities.map((a) => a.id).sort(),
+      start.sheet.abilities.map((a) => a.id).sort(),
+    );
+    return d;
+  }
   const stress = structuredClone(martial);
   stress.id = "long-hero";
   stress.name =
@@ -266,6 +375,9 @@ async function fixtures(server) {
     caster,
     summoner,
     stress: parseDraft(JSON.stringify(stress)),
+    "martial-mythic": await mythic(martial, "hero"),
+    "caster-mythic": await mythic(caster, "mana"),
+    "summoner-mythic": await mythic(summoner, "speed"),
   };
 }
 
@@ -315,7 +427,22 @@ try {
   const before = await snapshot();
   const reference = page.locator(".reference");
   page.setDefaultTimeout(12000);
-  for (const [name, d] of Object.entries(heroes)) {
+  for (const [fixture, d] of Object.entries(heroes)) {
+    const name = fixture.split("-")[0];
+    if (d.mythicalTalents) {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(site.resolvedUrls.local[0] + "hero-editor?hero=" + d.id);
+      await page
+        .locator(".hero-editor nav")
+        .getByRole("button", { name: /Review/ })
+        .click();
+      await page.locator(".review-complete").waitFor();
+      await page.getByRole("link", { name: "Open Sheet" }).first().click();
+      await page.getByRole("button", { name: "Hero", exact: true }).click();
+      await page
+        .getByRole("heading", { name: "Mythical Talents", exact: true })
+        .waitFor();
+    }
     await page.goto(url + "?hero=" + d.id);
     await page.locator('.reference[data-columns="2"]').waitFor();
     const text = await page.locator(".print-sheets").innerText();
@@ -364,7 +491,22 @@ try {
     assert.deepEqual(missing.sort(), omitted.sort());
     const core = await page.locator(".paper.core").innerText();
     assert.match(core, /GOLD\s*47/);
-    assert.match(core, /RELIC ALIGNMENT\s*[12] \/ 3/);
+    if (d.mythicalTalents) {
+      assert.match(core, /LEVEL\s*15/);
+      assert.match(core, /RELIC ALIGNMENT\s*[12] \/ 4/);
+      assert.match(text, /Mythical Magic Level 14 .*Once per scene/);
+      assert.equal(
+        await reference
+          .locator('[data-power="mythical:14:power"] .use-box')
+          .count(),
+        1,
+      );
+      if (name === "martial")
+        assert.match(
+          text,
+          /Swift Interrupt Class Talent · Mythical Hero · Level 15/,
+        );
+    } else assert.match(core, /RELIC ALIGNMENT\s*[12] \/ 3/);
     for (const source of d.sources.filter(
       (s) => s.kind === "Magic Tradition" || s.kind === "Fighting Style",
     ))
@@ -386,7 +528,7 @@ try {
       assert.match(await elemental.innerText(), /triple ST fire/);
     }
     assert.equal((await reference.locator(".use-box").count()) > 0, true);
-    console.log(name, ids.length, "printed powers");
+    console.log(fixture, ids.length, "printed powers");
     assert.equal(
       await reference.locator("[data-calculated] .monster:visible").count(),
       0,
@@ -463,7 +605,7 @@ try {
             path:
               process.argv[3] +
               "/" +
-              name +
+              fixture +
               "-" +
               label +
               "-" +

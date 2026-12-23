@@ -1,3 +1,4 @@
+import { hasMythical, minimumMythicalMana } from "./mythicalTalents";
 import type {
   Ancestry,
   AncestryBenefit,
@@ -12,7 +13,7 @@ import type {
 import type { HeroDraft, SheetData, Adjustments } from "./drafts";
 import {
   type Active,
-  proficiencyBonusFromRelics,
+  proficiencyAdjustment,
   relicResources,
 } from "./inventory";
 import { displayName } from "../content/classStats";
@@ -96,6 +97,16 @@ export function normalize(
   return next;
 }
 
+// Fixed grants share the published definition while retaining a separate
+// instance and source from a spell learned through ordinary progression.
+export function fixedGrant(
+  id: string,
+  sourceId: string,
+  contentId: OfficialAbilityId,
+): LearnedAbility {
+  return { id, sourceId, contentId };
+}
+
 export function ancestryDetails(
   owners: readonly Ancestry[],
   choice: AncestryChoices,
@@ -119,11 +130,9 @@ export function ancestryDetails(
         owner.id === choice.primary ? "Primary trait" : "Secondary trait",
       );
     function grant(id: string, label: string) {
-      abilities.push({
-        id: "origin:" + id,
-        sourceId: source.id,
-        contentId: id as OfficialAbilityId,
-      });
+      abilities.push(
+        fixedGrant("origin:" + id, source.id, id as OfficialAbilityId),
+      );
       labels.push(label);
     }
     for (const trait of owner.traits) {
@@ -269,14 +278,29 @@ export function resourceTotals(
   details: Details | undefined,
   active: Active[],
   hpPerProficiency = 0,
+  picks?: HeroDraft["mythicalTalents"],
 ) {
-  const extra =
-    proficiencyBonusFromRelics(active) + (changes?.proficiencyBonus ?? 0);
+  const extra = proficiencyAdjustment(active, picks, changes?.proficiencyBonus);
   const pb = sheet.proficiencyBonus + extra;
   const resources = relicResources(sheet.resources, active, pb);
   resources.maxHP += extra * hpPerProficiency;
   const calculated = ancestryResources(resources, pb, details);
-  return { calculated, resources: adjustedResources(calculated, changes) };
+  if (hasMythical(picks, "mythical.fortitude")) {
+    calculated.maxHP += 12;
+    calculated.recoveries += 1;
+  }
+  if (hasMythical(picks, "mythical.luck"))
+    calculated.startingHeroPoints = (calculated.startingHeroPoints ?? 1) + 2;
+  // Test the adjusted maximum without allowing the talent to qualify itself.
+  const manaEligible =
+    (calculated.mana ?? 0) + (changes?.mana ?? 0) >= minimumMythicalMana;
+  if (manaEligible && hasMythical(picks, "mythical.mana"))
+    calculated.mana = (calculated.mana ?? 0) + 1;
+  return {
+    calculated,
+    resources: adjustedResources(calculated, changes),
+    manaEligible,
+  };
 }
 
 export function adjustCounters(
@@ -447,6 +471,7 @@ export function changeAncestry(
               old,
               context?.active ?? [],
               context?.hpPerProficiency,
+              draft.mythicalTalents,
             ).resources,
             resourceTotals(
               sheet,
@@ -454,6 +479,7 @@ export function changeAncestry(
               next,
               context?.active ?? [],
               context?.hpPerProficiency,
+              draft.mythicalTalents,
             ).resources,
           )
         : draft.state),

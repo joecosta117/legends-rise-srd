@@ -1,3 +1,4 @@
+import { mythicalSummary } from "../../character/mythicalSummary";
 import { use, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
 import {
@@ -8,13 +9,17 @@ import {
 import { featureName } from "../../character/classes";
 import { resolveHero } from "../../character/resolve";
 import { selections } from "../../character/archetypes";
-import { allItems, alignmentLimit, alignmentUsed } from "../../character/inventory";
+import {
+  allItems,
+  alignmentLimit,
+  alignmentUsed,
+} from "../../character/inventory";
 import { itemLabel } from "../../character/equipment";
 import { talentName } from "../../character/talents";
 import { displayName } from "../../content/classStats";
 import { reviewStats } from "./reviewStats";
 import { sections } from "./sections";
-import { useProgress } from "./progress";
+import { useProgress, mythicAllowance } from "./progress";
 import "./review.scss";
 
 function compact(values: (string | undefined)[]) {
@@ -34,13 +39,14 @@ export default function Review({
 }: {
   draft: HeroDraft;
   identity: string;
-  navigate: (i: number) => void;
+  navigate: (i: number, slot?: string) => void;
   children: ReactNode;
 }) {
   const resolved = use(resolveHero(draft));
   const { gear, missing, defense, d, active: relics } = resolved;
   const {
     pending,
+    available,
     prerequisites,
     shared,
     training,
@@ -52,8 +58,14 @@ export default function Review({
   } = useProgress(draft);
   const stats = reviewStats(resolved);
   const choices = sections.flatMap(({ id, title }, i) => {
-    const items = id !== "review" && pending[id];
-    return items && items.length ? [{ id, title, i, items }] : [];
+    if (id === "review") return [];
+    const pendingItems = pending[id] ?? [];
+    const unspent = id === "mythical" ? available : 0;
+    const count = pendingItems.length + unspent;
+    const items = unspent
+      ? [mythicAllowance(unspent), ...pendingItems]
+      : pendingItems;
+    return count ? [{ id, title, i, items, count }] : [];
   });
   const { sources, ancestry } = draft;
   const exceptions = [
@@ -158,6 +170,11 @@ export default function Review({
       draft.state.miscellaneousGear,
       draft.state.gold + " gold",
     ],
+    mythical: mythicalSummary(
+      draft.mythicalTalents,
+      sources,
+      draft.sheet?.abilities,
+    ).map((s) => s.talent.name + " · " + s.label),
     talents: details?.acquired.map((a) => talentName(a.talent)),
     themes: [
       ...new Set(sources.filter((s) => s.kind === "Theme").map((s) => s.name)),
@@ -216,13 +233,13 @@ export default function Review({
         <>
           <h3>Outstanding Selections</h3>
           <div className="review-choices">
-            {choices.map(({ id, title, i, items }) => (
+            {choices.map(({ id, title, i, items, count }) => (
               <button
                 key={title}
                 className="button button--secondary"
                 onClick={() => navigate(i)}
               >
-                <b>{items.length}</b>
+                <b>{count}</b>
                 <span>
                   {title}
                   {id === "magic"
@@ -247,7 +264,14 @@ export default function Review({
                         <button
                           key={id}
                           className="button button--secondary"
-                          onClick={() => navigate(i)}
+                          onClick={() =>
+                            navigate(
+                              i,
+                              slot.id.startsWith("mythical:")
+                                ? slot.id
+                                : undefined,
+                            )
+                          }
                         >
                           {id === "talents" ? "Class Talent" : "Theme Talent"}{" "}
                           <ArrowRight size={16} aria-hidden />

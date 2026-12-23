@@ -10,6 +10,7 @@ import {
   Sparkles,
   ChevronsUp,
   Crown,
+  Orbit,
   Layers,
   ClipboardCheck,
   type LucideIcon,
@@ -24,6 +25,7 @@ type Section = {
   links: [string, string][];
 };
 
+export const mythicRules = "/classes#rules/optional-rule-mythic-levels";
 export const sections: Section[] = [
   {
     id: "identity",
@@ -141,9 +143,10 @@ export const sections: Section[] = [
     links: [["Legendary Archetypes", "/legendary-archetypes"]],
   },
   {
-    id: "review",
-    title: "Review",
-    icon: ClipboardCheck,
-    links: [],
+    id: "mythical",
+    title: "Mythical Talents",
+    icon: Orbit,
+    links: [["Optional Rule: Mythic Levels", mythicRules]],
   },
+  { id: "review", title: "Review", icon: ClipboardCheck, links: [] },
 ];
