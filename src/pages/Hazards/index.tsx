@@ -33,9 +33,9 @@ function Hazards() {
             <div>
               <p>
                 Each hazard entry begins with its name, tier, and threat level.
-                Each hazard also has a brief description of the danger. Their
-                stat block provides essential information such as their TN and
-                special abilities.
+                A brief description of the danger precedes the stat block, which
+                lists the hazard's countdown die, proficiency bonus, consequence,
+                and special abilities.
               </p>
               <Hazard
                 name="Hazard Example"
@@ -77,11 +77,6 @@ function Hazards() {
                   <span>
                     <b>Countdown Die:</b> The size of the hazard's countdown die
                     before it is defeated.
-                  </span>
-                </li>
-                <li>
-                  <span>
-                    <b>TN:</b> The TN for skill rolls made against the hazard.
                   </span>
                 </li>
                 <li>

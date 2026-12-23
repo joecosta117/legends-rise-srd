@@ -7,9 +7,8 @@ interface MonsterProps
   accordion?: boolean;
   mount?: boolean;
   hp?: ReactNode;
-  evn?: ReactNode;
-  mgt?: string;
-  res?: ReactNode;
+  guard?: ReactNode;
+  spirit?: ReactNode;
   pb?: ReactNode;
   vision?: string;
   type?: string;
@@ -25,8 +24,8 @@ interface MonsterProps
 
 function Monster({
   hp,
-  evn,
-  res,
+  guard,
+  spirit,
   pb,
   summons,
   mount,
@@ -70,8 +69,8 @@ function Monster({
             </>
           )}
         </Stat>
-        <Stat label="Guard">{evn}</Stat>
-        <Stat label="Spirit">{res}</Stat>
+        <Stat label="Guard">{guard}</Stat>
+        <Stat label="Spirit">{spirit}</Stat>
         {pb != null && <Stat label="PB">+{pb}</Stat>}
       </dl>
       {basicMelee && (

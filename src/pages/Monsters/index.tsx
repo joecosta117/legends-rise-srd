@@ -75,8 +75,8 @@ function Monsters() {
               <Monster
                 name="Monster Example"
                 hp="12"
-                evn="12"
-                res="10"
+                guard="12"
+                spirit="10"
                 pb="2"
                 type="Size and Creature Type"
                 tier="1"

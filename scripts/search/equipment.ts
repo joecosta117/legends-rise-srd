@@ -175,8 +175,8 @@ export function equipmentEntries(
         const data = rules([n], presets);
         const stats = [
           "HP " + required(n, "hp"),
-          "Guard " + required(n, "evn"),
-          "Spirit " + required(n, "res"),
+          "Guard " + required(n, "guard"),
+          "Spirit " + required(n, "spirit"),
           "PB +" + required(n, "pb"),
         ];
         add(

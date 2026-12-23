@@ -735,19 +735,19 @@ function BuildingMonsters() {
             <tr>
               <td>1</td>
               <td>+2</td>
-              <td>4</td>
+              <td>2</td>
               <td>melee 3, range 2, multi 1</td>
             </tr>
             <tr>
               <td>2</td>
               <td>+4</td>
-              <td>8</td>
+              <td>4</td>
               <td>melee 6, range 4, multi 2</td>
             </tr>
             <tr>
               <td>3</td>
               <td>+6</td>
-              <td>12</td>
+              <td>6</td>
               <td>melee 9, range 6, multi 3</td>
             </tr>
           </tbody>

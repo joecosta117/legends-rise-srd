@@ -22,9 +22,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Basilisk"
         hp="20"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -136,9 +135,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Medusa"
         hp="60"
-        evn="10"
-        mgt="11"
-        res="12"
+        guard="10"
+        spirit="12"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -280,9 +278,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Animated Statue"
         hp="2"
-        evn="12"
-        mgt="11"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Medium Construct"
         tier="1"
@@ -314,9 +311,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Harpy"
         hp="10"
-        evn="12"
-        mgt="11"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -380,9 +376,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Chimera"
         hp="72"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -500,9 +495,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Spiderling"
         hp="12"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -557,9 +551,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Griffon"
         hp="10"
-        evn="12"
-        mgt="13"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -611,9 +604,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Minotaur Exile"
         hp="12"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -663,9 +655,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Hydra"
         hp="72"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Huge Monstrosity"
         tier="1"
@@ -772,9 +763,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Serpentfolk Whisper"
         hp="10"
-        evn="10"
-        mgt="11"
-        res="12"
+        guard="10"
+        spirit="12"
         resistances="toxic"
         pb="2"
         type="Medium Monstrosity"
@@ -853,9 +843,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Serpentfolk Priest"
         hp="20"
-        evn="10"
-        mgt="11"
-        res="12"
+        guard="10"
+        spirit="12"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -929,9 +918,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Serpentfolk Abomination"
         hp="24"
-        evn="12"
-        mgt="11"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Large Monstrosity"
         tier="1"
@@ -1030,9 +1018,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Wererat"
         hp="10"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Small or Medium Monstrosity"
         tier="1"
@@ -1095,9 +1082,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Werewolf"
         hp="24"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Small or Medium Monstrosity"
         tier="1"
@@ -1177,9 +1163,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Alpha Werewolf"
         hp="72"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Small or Medium Monstrosity"
         tier="1"
@@ -1283,9 +1268,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Lesser Werewolf"
         hp="2"
-        evn="12"
-        mgt="17"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         type="Medium Monstrosity"
         tier="1"
@@ -1318,9 +1302,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Cave Worm"
         hp="180"
-        evn="14"
-        mgt="17"
-        res="12"
+        guard="14"
+        spirit="12"
         pb="4"
         type="Colossal Monstrosity"
         tier="2"
@@ -1480,9 +1463,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Sphinx"
         hp="156"
-        evn="13"
-        mgt="15"
-        res="13"
+        guard="13"
+        spirit="13"
         pb="4"
         type="Large Monstrosity"
         tier="2"
@@ -1615,9 +1597,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Storm Eagle"
         hp="44"
-        evn="14"
-        mgt="15"
-        res="12"
+        guard="14"
+        spirit="12"
         pb="4"
         type="Huge Monstrosity"
         tier="2"
@@ -1708,9 +1689,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Kraken"
         hp="288"
-        evn="15"
-        mgt="17"
-        res="15"
+        guard="15"
+        spirit="15"
         pb="6"
         type="Colossal Monstrosity"
         tier="3"
@@ -1813,9 +1793,8 @@ const MonstrosityMonsters = [
           {
             name: "Constrict",
             target: "All creatures seized by the kraken’s tentacles",
-            damage: "6 physical damage",
             effect:
-              "If the target is holding their breath, then they lose 1d4 rounds of air",
+              "Each target takes 6 physical damage. If a target is holding their breath, then they lose 1d4 rounds of air",
           },
         ]}
         bossActions={[
@@ -1902,9 +1881,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Terror That Walks"
         hp="324"
-        evn="16"
-        mgt="19"
-        res="14"
+        guard="16"
+        spirit="14"
         pb="6"
         type="Colossal Monstrosity"
         tier="3"
@@ -2085,9 +2063,8 @@ const MonstrosityMonsters = [
       <Monster
         name="Astral Worm"
         hp="108"
-        evn="16"
-        mgt="19"
-        res="14"
+        guard="16"
+        spirit="14"
         pb="6"
         type="Colossal Monstrosity"
         tier="3"

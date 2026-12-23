@@ -56,8 +56,8 @@ function bookBlock(key: keyof typeof companions) {
     name,
     type: size + " " + type,
     hp: hp === "PB" ? pb : hp + " per your tier",
-    evn: guard + " + " + (key === "major" || key === "empowered" ? pb : "PB"),
-    res: spirit + " + PB",
+    guard: guard + " + " + (key === "major" || key === "empowered" ? pb : "PB"),
+    spirit: spirit + " + PB",
     pb: "PB",
     basicMelee:
       melee.amount +

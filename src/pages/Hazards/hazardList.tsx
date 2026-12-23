@@ -253,9 +253,8 @@ const HazardList = [
       <Monster
         name="Ghostly Warrior"
         hp="4"
-        evn="14"
-        mgt="17"
-        res="12"
+        guard="14"
+        spirit="12"
         pb="4"
         type="Medium Undead"
         tier="2"

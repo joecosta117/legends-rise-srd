@@ -27,9 +27,8 @@ const AberrationMonsters = [
       <Monster
         name="Deep One"
         hp="24"
-        evn="12"
-        mgt="15"
-        res="10"
+        guard="12"
+        spirit="10"
         pb="2"
         vision="night"
         type="Large Aberration"
@@ -129,10 +128,9 @@ const AberrationMonsters = [
       <Monster
         name="Void Cursed"
         hp="12"
-        evn="12"
+        guard="12"
         vision="night"
-        mgt="15"
-        res="10"
+        spirit="10"
         pb="2"
         speeds="swim 1"
         type="Medium Aberration"
@@ -203,9 +201,8 @@ const AberrationMonsters = [
       <Monster
         name="Deep Lurker"
         hp="60"
-        evn="12"
-        mgt="13"
-        res="12"
+        guard="12"
+        spirit="12"
         pb="2"
         type="Large Aberration"
         tier="1"
@@ -345,9 +342,8 @@ const AberrationMonsters = [
       <Monster
         name="Brain Reaper"
         hp="26"
-        evn="12"
-        mgt="13"
-        res="14"
+        guard="12"
+        spirit="14"
         pb="4"
         type="Medium Aberration"
         tier="2"
@@ -437,9 +433,8 @@ const AberrationMonsters = [
       <Monster
         name="Brain Spawn"
         hp="15"
-        evn="14"
-        mgt="17"
-        res="12"
+        guard="14"
+        spirit="12"
         pb="4"
         type="Small Aberration"
         tier="2"
@@ -515,9 +510,8 @@ const AberrationMonsters = [
       <Monster
         name="Brain Abomination"
         hp="60"
-        evn="14"
-        mgt="17"
-        res="12"
+        guard="14"
+        spirit="12"
         pb="4"
         type="Huge Aberration"
         tier="2"
@@ -626,9 +620,8 @@ const AberrationMonsters = [
       <Monster
         name="Elder Reaper"
         hp="156"
-        evn="12"
-        mgt="15"
-        res="14"
+        guard="12"
+        spirit="14"
         pb="4"
         type="Large Aberration"
         tier="2"
@@ -779,9 +772,8 @@ const AberrationMonsters = [
       <Monster
         name="Void Seer"
         hp="132"
-        evn="12"
-        mgt="15"
-        res="14"
+        guard="12"
+        spirit="14"
         pb="4"
         type="Large Aberration"
         tier="2"
@@ -971,9 +963,8 @@ const AberrationMonsters = [
       <Monster
         name="Void Herald"
         hp="96"
-        evn="14"
-        mgt="15"
-        res="16"
+        guard="14"
+        spirit="16"
         pb="6"
         type="Medium Aberration"
         tier="3"
@@ -1032,8 +1023,8 @@ const AberrationMonsters = [
             keywords: "magical, range",
             trigger:
               "The void herald sees an ally be reduced to 0 hit points within 1 zone",
-            target: "All creatures engaged to the triggering ally",
-            damage: "3 psychic damage",
+            effect:
+              "All enemies engaged to the triggering ally take 3 psychic damage",
           },
         ]}
       />
@@ -1064,9 +1055,8 @@ const AberrationMonsters = [
       <Monster
         name="Voidling"
         hp="6"
-        evn="16"
-        mgt="19"
-        res="14"
+        guard="16"
+        spirit="14"
         pb="6"
         type="Large Aberration"
         tier="3"
@@ -1129,9 +1119,8 @@ const AberrationMonsters = [
       <Monster
         name="Nascent Elder God"
         hp="96"
-        evn="14"
-        mgt="17"
-        res="16"
+        guard="14"
+        spirit="16"
         pb="6"
         type="Colossal Aberration"
         tier="3"

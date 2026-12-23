@@ -217,7 +217,7 @@ function RollingRules() {
                 </Link>
                 :
               </b>{" "}
-              The TN is always 12.
+              The TN depends on the difficulty level.
             </span>
           </li>
         </ul>
