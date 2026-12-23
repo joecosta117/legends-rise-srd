@@ -1,16 +1,9 @@
+import type { Role, Tier, Threat } from "../monsterCreation";
 import type { Strike } from "./strike";
 import type { JSX } from "react";
 import type { AbilityContent, AttackEffect } from "../abilities";
 
 type RichText = string | JSX.Element;
-type Tier = 1 | 2 | 3;
-type Role =
-  | "Artillery"
-  | "Bruiser"
-  | "Disabler"
-  | "Skirmisher"
-  | "Support"
-  | "Tank";
 type CreatureType =
   | "Aberration"
   | "Angel"
@@ -90,7 +83,7 @@ export type MonsterDefinition = Base &
       bossActions?: readonly (Ability & { readonly round: "1" | "3" | "5" })[];
     } & (
       | { threat: "Minion"; role?: never }
-      | { threat: "Minor" | "Standard" | "Major" | "Boss"; role: Role }
+      | { threat: Exclude<Threat, "Minion">; role: Role }
     )
   >;
 

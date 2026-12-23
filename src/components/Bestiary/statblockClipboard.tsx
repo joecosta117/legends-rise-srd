@@ -1,11 +1,11 @@
-import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type {
   Ability,
   HazardDefinition,
   MonsterDefinition,
 } from "../../content/bestiary/types";
 import { strikeText } from "../../content/bestiary/strike";
-import { inlineRuleLabel } from "../../utils/inlineRuleLabel";
+import { clipboardContent } from "../../utils/clipboardContent";
 import { outcomeFields } from "../AbilityCard/fields";
 import { hazardProficiency } from "../Hazard/proficiency";
 import { bossActionRule, shakenThreshold } from "../Monster/rules";
@@ -126,80 +126,21 @@ function blockContent(block: Block) {
   );
 }
 
-type InlineProps = Parameters<typeof inlineRuleLabel>[0] & {
-  children?: ReactNode;
-  to?: string;
-  href?: string;
-};
-
-function escape(value: string) {
-  return value
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
-}
-
-// Walk the authored elements once. Only emit note-friendly markup, never site
-// classes, handlers, tooltip popovers or the mounted page's HTML.
 export function statblockClipboard(
   block: Block,
   origin: string,
   additional: readonly MonsterDefinition[] = [],
 ) {
-  let text = "";
-  let html = "";
-  function literal(value: string) {
-    if (value !== "\u00a0") text += value;
-    html += escape(value);
-  }
-  function write(node: ReactNode) {
-    if (typeof node === "string" || typeof node === "number")
-      return literal(String(node));
-    if (Array.isArray(node)) return node.forEach(write);
-    if (!isValidElement<InlineProps>(node)) return;
-    const { type, props } = node;
-    const label = inlineRuleLabel(props);
-    if (label !== undefined) return literal(label);
-    const href = props.to ?? props.href;
-    if (href?.startsWith("/") && !href.startsWith("//")) {
-      html += `<a href="${escape(new URL(href, origin).href)}">`;
-      write(props.children);
-      html += "</a>";
-      return;
-    }
-    if (type === "ol" || type === "ul") {
-      html += "<" + type + ">";
-      text += "\n";
-      Children.toArray(props.children).forEach((child, index) => {
-        text += type === "ol" ? index + 1 + ". " : "• ";
-        write(child);
-      });
-      html += "</" + type + ">";
-      return;
-    }
-    if (type === "br") {
-      html += "<br>";
-      text += "\n";
-      return;
-    }
-    if (
-      typeof type !== "string" ||
-      !/^(div|section|h2|h3|strong|b|em|i|li|p)$/.test(type)
-    )
-      return write(props.children);
-    if (type === "h3" || type === "section") text += "\n";
-    html +=
-      type === "section" ? '<div style="margin-top:6pt">' : "<" + type + ">";
-    write(props.children);
-    html += type === "section" ? "</div>" : "</" + type + ">";
-    if (/^(div|h2|h3|li|p)$/.test(type)) text += "\n";
-  }
-  write(blockContent(block));
-  for (const child of additional) {
-    html += "<hr>";
-    text += "\n";
-    write(blockContent(child));
-  }
-  return { html, text: text.replace(/\n{3,}/g, "\n\n").trim() };
+  return clipboardContent(
+    <>
+      {blockContent(block)}
+      {additional.map((child) => (
+        <Fragment key={child.id}>
+          <hr />
+          {blockContent(child)}
+        </Fragment>
+      ))}
+    </>,
+    origin,
+  );
 }

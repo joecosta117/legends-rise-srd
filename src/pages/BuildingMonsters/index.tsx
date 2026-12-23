@@ -3,8 +3,8 @@ import ScrollableTable from "../../components/ScrollableTable";
 import Modifier from "../../components/Modifier";
 import "./index.scss";
 import { Link } from "react-router-dom";
-// import Accordion from "../../components/Accordion";
-// import ToolTip from "../../components/ToolTip";
+import { adjustmentRows, tierRows } from "../../content/monsterCreation";
+import MonsterGenerator from "./MonsterGenerator";
 
 function BuildingMonsters() {
   useCollectionTarget();
@@ -94,6 +94,12 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
+        <p>
+          Use the monster stat generator below to quickly establish your
+          monster's statistics and damage guidelines. The following sections
+          explain how to customize your monster further.
+        </p>
+        <MonsterGenerator />
         <h3
           id="rules/building-monsters/monster-name-and-type"
           className="header"
@@ -138,27 +144,13 @@ function BuildingMonsters() {
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td>1</td>
-              <td>10</td>
-              <td>12, 10</td>
-              <td>+2</td>
-              <td>melee 3/6, range 2/5, multi 1/3</td>
-            </tr>
-            <tr>
-              <td>2</td>
-              <td>26</td>
-              <td>14, 12</td>
-              <td>+4</td>
-              <td>melee 6/12, range 4/10, multi 2/6</td>
-            </tr>
-            <tr>
-              <td>3</td>
-              <td>48</td>
-              <td>16, 14</td>
-              <td>+6</td>
-              <td>melee 9/18, range 6/15, multi 3/9</td>
-            </tr>
+            {tierRows.map((row) => (
+              <tr key={row[0]}>
+                {row.map((cell, i) => (
+                  <td key={i}>{cell}</td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </ScrollableTable>
         <h4
@@ -210,9 +202,21 @@ function BuildingMonsters() {
           damage.
         </p>
         <p>
-          For damage from dangerous zones or ongoing damage, use the monster's
-          tier as the damage. For example, if a tier 2 frost giant can create a
-          field of ice, then their dangerous zone deals 2 cold damage.
+          Minions and minor monsters should generally avoid at-will attacks that
+          deal damage to multiple targets. Subtracting their tier from the base
+          damage for these attacks leaves zero damage.
+        </p>
+        <p>
+          Threat adjustments also apply to automatic damage, including dangerous
+          zones and ongoing damage. Start with the monster's tier. Standard and
+          major monsters deal that much damage, while bosses deal twice their
+          tier. For example, a tier 2 standard frost giant's field of ice deals
+          2 cold damage.
+        </p>
+        <p>
+          For minions and minor monsters, subtracting their tier leaves zero, so
+          automatic damage is generally not recommended. These guidelines allow
+          exceptions, such as a minion that explodes when it dies.
         </p>
         <h3
           id="rules/building-monsters/determine-the-threat-level"
@@ -239,36 +243,16 @@ function BuildingMonsters() {
             </tr>
           </thead>
           <tbody>
-            <tr id="rules/threat-levels/minion">
-              <td>Minion</td>
-              <td>Equal to their proficiency bonus (PB)</td>
-              <td>Equal to their tier</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/threat-levels/minor">
-              <td>Minor</td>
-              <td>x1/2</td>
-              <td>Subtract their tier</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/threat-levels/standard">
-              <td>Standard</td>
-              <td>-</td>
-              <td>-</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/threat-levels/major">
-              <td>Major</td>
-              <td>x2</td>
-              <td>-</td>
-              <td>Two turns per round</td>
-            </tr>
-            <tr id="rules/threat-levels/boss">
-              <td>Boss</td>
-              <td>x6</td>
-              <td>+PB, or plus their tier for automatic damage</td>
-              <td>Two turns per round, boss resilience, and boss actions</td>
-            </tr>
+            {adjustmentRows["rules/threat-levels"].map((row) => (
+              <tr
+                key={row[0]}
+                id={"rules/threat-levels/" + row[0].toLowerCase()}
+              >
+                {row.map((cell, i) => (
+                  <td key={i}>{cell}</td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </ScrollableTable>
         <h4 id="rules/building-monsters/minions" className="header">
@@ -352,42 +336,16 @@ function BuildingMonsters() {
             </tr>
           </thead>
           <tbody>
-            <tr id="rules/monster-roles/artillery">
-              <td>Artillery</td>
-              <td>Minus PB</td>
-              <td>Add tier to range and range-multi damage</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/monster-roles/bruiser">
-              <td>Bruiser</td>
-              <td>Add PB</td>
-              <td>Add tier to melee damage</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/monster-roles/disabler">
-              <td>Disabler</td>
-              <td>-</td>
-              <td>-</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/monster-roles/skirmisher">
-              <td>Skirmisher</td>
-              <td>_</td>
-              <td>Add tier to melee and range damage</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/monster-roles/support">
-              <td>Support</td>
-              <td>-</td>
-              <td>-</td>
-              <td>-</td>
-            </tr>
-            <tr id="rules/monster-roles/tank">
-              <td>Tank</td>
-              <td>Add PB</td>
-              <td>-</td>
-              <td>+2 to Guard</td>
-            </tr>
+            {adjustmentRows["rules/monster-roles"].map((row) => (
+              <tr
+                key={row[0]}
+                id={"rules/monster-roles/" + row[0].toLowerCase()}
+              >
+                {row.map((cell, i) => (
+                  <td key={i}>{cell}</td>
+                ))}
+              </tr>
+            ))}
           </tbody>
         </ScrollableTable>
         <p>
@@ -653,10 +611,15 @@ function BuildingMonsters() {
           </li>
           <li>
             <span>
-              <b>Boss Monsters:</b> You can downgrade a boss monster to a major
-              monster by dividing their hit points by 3, removing their boss
-              actions, and removing their trait to remove a condition by taking
-              damage.
+              <b>Boss Monsters:</b> To downgrade a boss monster to a major
+              monster, divide their hit points by 3. Reduce regular damage by
+              their proficiency bonus. For automatic damage, including ongoing
+              damage and damage from dangerous zones, subtract their tier
+              instead. Remove all boss actions and replace the Boss Monster
+              trait with the Major Monster trait. The monster can no longer take
+              direct damage to end an effect. They still take two nonconsecutive
+              turns per round and deal half damage on failed attack rolls. The
+              recommended number of major features stays the same.
             </span>
           </li>
         </ul>

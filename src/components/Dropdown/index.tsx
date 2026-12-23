@@ -10,6 +10,7 @@ interface DropdownProps {
   }[];
   startLabel: string;
   selected?: string;
+  disabled?: boolean;
   type: string;
   label?: string;
 }
@@ -18,6 +19,7 @@ export default function Dropdown({
   items,
   startLabel,
   selected,
+  disabled,
   type,
   label,
 }: DropdownProps) {
@@ -103,6 +105,7 @@ export default function Dropdown({
       )}
       <button
         id={id}
+        disabled={disabled}
         ref={trigger}
         type="button"
         className="field-control dropdown-button"
