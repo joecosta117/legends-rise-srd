@@ -8,7 +8,7 @@
 
 ## Revised Phase 15 roadmap
 
-The GM utilities will supplement the published rules and the GM’s existing workflow. Each utility should work independently on the relevant reference page. 15A is ready for designer review.
+The GM utilities will supplement the published rules and the GM’s existing workflow. Each utility should work independently on the relevant reference page. 15A is complete. [15B · Copy Statblock](phase-15b.md) is ready for review.
 
 | Phase | Location and scope |
 | --- | --- |
@@ -18,7 +18,7 @@ The GM utilities will supplement the published rules and the GM’s existing wor
 | 15D · Encounter Calculator | Embed in [Building Encounters](../src/pages/EncounterDesign/index.tsx). Use party size, party tier and quantities by threat level. Require no individual monster selection. |
 | 15E · Generic GM dice roller | Offer local rolls on Monsters and Hazards with optional Beyond20/Roll20 sharing. |
 
-Saved encounters, encounter runners, custom monster libraries, mutable encounter state, HP tracking, condition tracking, initiative management and campaign management are deferred indefinitely. These features impose no requirements on the content schema. No utilities from 15B through 15E have been implemented.
+Saved encounters, encounter runners, custom monster libraries, mutable encounter state, HP tracking, condition tracking, initiative management and campaign management are deferred indefinitely. These features impose no requirements on the content schema. 15C through 15E remain future work.
 
 ## Catalog baseline after approved corrections
 

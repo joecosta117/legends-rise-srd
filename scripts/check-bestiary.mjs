@@ -16,6 +16,9 @@ function semanticDigest(row) {
             ? type
             : (type.displayName ?? type.name ?? type.render?.name);
       assert(tag, "Unidentified rich component");
+      // Page tools sit beside the published mechanics and carry the same definition.
+      if (isValidElement(props.tools))
+        return [tag, normalize({ ...props, tools: undefined })];
       return [tag, normalize(props)];
     }
     if (Array.isArray(value)) return value.map(normalize);
@@ -136,6 +139,16 @@ export async function checkBestiary(server) {
         else assert.equal(block.bossActions, undefined);
       }
       const published = project(entry);
+      assert.equal(published.statBlock.props.tools.props.block, primary);
+      assert.deepEqual(
+        published.statBlock.props.tools.props.additional ?? [],
+        additional,
+      );
+      for (const [i, child] of additional.entries()) {
+        const tools = published.secondaryMonster[i].props.tools;
+        assert.equal(tools.props.block, child);
+        assert.equal(tools.props.additional, undefined);
+      }
       const record = search.find(
         (item) => item.href === "/" + route + "#" + anchor,
       );

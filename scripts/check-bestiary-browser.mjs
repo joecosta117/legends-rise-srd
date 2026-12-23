@@ -1,4 +1,8 @@
 // node scripts/check-bestiary-browser.mjs <production build> [capture directory]
+import {
+  checkStatblockCopy,
+  checkCopyFallback,
+} from "./check-statblock-copy.mjs";
 import assert from "node:assert/strict";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { preview } from "vite";
@@ -70,6 +74,7 @@ async function run(width) {
       if (
         dir &&
         [
+          "hellhound",
           "giant-wolf",
           "necro-ooze",
           "restless-tomb",
@@ -95,6 +100,7 @@ async function run(width) {
           path: dir + "/" + id + "-" + width + ".png",
           animations: "disabled",
         });
+      await checkStatblockCopy(panel, id, width);
     }
   }
   for (const [id, child] of [
@@ -301,6 +307,7 @@ async function run(width) {
     await p.locator('.monster[data-name="' + query + '"]').waitFor();
   }
   assert((await scripts()).some((path) => path.includes("_virtual_search-")));
+  await checkCopyFallback(p.locator("#restless-tomb"));
   assert.deepEqual(errors, []);
   await p.close();
   console.log(width, "passed");

@@ -1,3 +1,4 @@
+import CopyStatblock from "./CopyStatblock";
 import type {
   MonsterDefinition,
   MonsterEntry,
@@ -8,6 +9,7 @@ import Monster from "../Monster";
 export function monsterBlock(
   definition: MonsterDefinition,
   embedded?: boolean,
+  additional?: readonly MonsterDefinition[],
 ) {
   const {
     id,
@@ -29,6 +31,7 @@ export function monsterBlock(
       key={kind + ":" + id}
       {...rest}
       embedded={embedded}
+      tools={<CopyStatblock block={definition} additional={additional} />}
       type={[size, ...types].join(" ")}
       tier={String(tier)}
       role={role ?? ""}
@@ -58,7 +61,7 @@ export function monsterEntry({
     type: primary.types.join(" "),
     description,
     tactics,
-    statBlock: monsterBlock(primary, true),
+    statBlock: monsterBlock(primary, true, additional),
     secondaryMonster: additional?.map((child) => monsterBlock(child)),
   };
 }

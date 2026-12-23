@@ -1,3 +1,4 @@
+import { bossActionRule } from "./rules";
 import { ModifierText } from "../Modifier";
 import "./index.scss";
 import React, { type JSX, type ReactNode } from "react";
@@ -224,10 +225,7 @@ export function StatBlock({
                 {type}s
               </h4>
               {type === "Boss Action" && (
-                <p>
-                  Boss actions are unique abilities the boss uses in order at
-                  the start of round 1, 3, and 5 in combat.
-                </p>
+                <p>{bossActionRule}</p>
               )}
               {items.map((item, i) => (
                 <Ability key={i} item={item} />

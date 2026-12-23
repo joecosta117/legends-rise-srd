@@ -7,7 +7,7 @@ import {
   isEscalation,
   outcomeFields,
 } from "../../components/AbilityCard/fields";
-import { tooltipLabels } from "../../components/ToolTip/labels";
+import { inlineRuleLabel } from "../../utils/inlineRuleLabel";
 import { AncestryTraitBody } from "../../components/AncestryTraitBody";
 import { ClassFeatureBody } from "../../components/ClassHeader/ClassFeatureBody";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
@@ -76,15 +76,9 @@ function rulesText(node: ReactNode, element?: string, grant?: string): string {
   if (type === GrantReference && grant) return grant + ".";
   if (type === ElementBenefit && element && element !== props.element)
     return "";
-  if (props.preset) return tooltipLabels[props.preset] ?? props.text ?? "";
-  if (props.text) return props.text;
+  const label = inlineRuleLabel(props);
+  if (label !== undefined) return label;
   if (type === "img") return props.alt?.replace(/ icon$/, "") ?? "";
-  if (props.type === "f" || props.type === "mf") {
-    return (
-      (props.count ? "+" + props.count + " " : "") +
-      (props.type === "f" ? "Fortune" : "Misfortune")
-    );
-  }
   const value = read(props.children);
   if (type === "li" || type === ElementBenefit)
     return "\n• " + value.trim() + "\n";
