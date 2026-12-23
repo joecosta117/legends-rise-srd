@@ -1,7 +1,7 @@
 import descriptions from "virtual:tradition-descriptions";
 import { displayName } from "../../content/classStats";
 import { breakdown } from "./dice";
-import { Die } from "./Dashboard";
+import { Die } from "../../components/DiceRoller";
 import { useRoller, rollSource } from "./roller";
 import { abilityTitle, type SharedAbility } from "./abilityMessage";
 import { ArrowUp, ArrowDown, ArrowUpDown, Send } from "lucide-react";
