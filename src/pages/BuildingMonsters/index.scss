@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .building-threats {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .building-threats-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 
   &__subtitle {
     text-align: left;
@@ -71,7 +71,7 @@
       font-weight: 600;
     }
     div:last-child dd {
-      color: $heading-gold;
+      color: styles.$heading-gold;
     }
   }
   p {
@@ -101,10 +101,10 @@
   }
   .generator-tips {
     margin-top: 12px;
-    border-left: 3px solid $softred;
+    border-left: 3px solid styles.$softred;
     padding-left: 10px;
     strong {
-      color: $heading-champagne;
+      color: styles.$heading-champagne;
     }
     .generator-boss h4 {
       margin: 8px 0 3px;

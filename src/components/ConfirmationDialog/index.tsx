@@ -4,6 +4,8 @@ import "./index.scss";
 
 interface Props {
   title: string;
+  confirmLabel?: string;
+  disabled?: boolean;
   children: ReactNode;
   onCancel: () => void;
   onConfirm: () => void;
@@ -11,6 +13,8 @@ interface Props {
 
 export default function ConfirmationDialog({
   title,
+  confirmLabel = "Confirm",
+  disabled = false,
   children,
   onCancel,
   onConfirm,
@@ -44,9 +48,10 @@ export default function ConfirmationDialog({
         event.stopPropagation();
         if (event.key !== "Tab") return;
         const first =
-            event.currentTarget.querySelector<HTMLAnchorElement>("a[href]") ??
-            cancel.current,
-          last = confirm.current;
+            event.currentTarget.querySelector<HTMLElement>(
+              "a[href], input:enabled, button:enabled",
+            ) ?? cancel.current,
+          last = disabled ? cancel.current : confirm.current;
         if (
           event.target === event.currentTarget ||
           event.target === (event.shiftKey ? first : last)
@@ -70,10 +75,11 @@ export default function ConfirmationDialog({
         <button
           type="button"
           className="button button--primary"
+          disabled={disabled}
           ref={confirm}
           onClick={onConfirm}
         >
-          Confirm
+          {confirmLabel}
         </button>
       </footer>
     </dialog>,

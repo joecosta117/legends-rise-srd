@@ -1,3 +1,4 @@
+import { availablePools, compareRules } from "./rulesUpdate";
 import { mythicalTalents } from "../content/mythicalTalents";
 import { hasMythical, reconcileMythicalMana } from "./mythicalTalents";
 import { reconcileCompanions } from "./companionState";
@@ -10,7 +11,11 @@ import {
   resourceTotals,
   adjustCounters,
 } from "./ancestry";
-import { pathStatistics } from "./archetypes";
+import { reconcileTalents } from "./talents";
+import { reconcileThemes } from "./themeTalents";
+import { reconcileTraining } from "./training";
+import { reconcileMagic } from "./magic";
+import { pathStatistics, paths, selections } from "./archetypes";
 import {
   grantSpeed,
   applyRelics,
@@ -20,6 +25,18 @@ import {
 import { checkAncestry, checkReferences } from "./references";
 
 async function resolve(draft: HeroDraft) {
+  // Restrict the projection only. The stored selections and their slots stay intact.
+  const retired =
+    draft.mythicalTalents?.filter(
+      (p) => !mythicalTalents.some((t) => t.id === p.contentId),
+    ) ?? [];
+  if (retired.length)
+    draft = {
+      ...draft,
+      mythicalTalents: draft.mythicalTalents?.filter(
+        (p) => !retired.includes(p),
+      ),
+    };
   const gear = inventory(draft);
   const mythicalSpells = draft.mythicalTalents?.flatMap((pick) =>
     pick.contentId === "mythical.magic" && pick.spellId
@@ -38,12 +55,87 @@ async function resolve(draft: HeroDraft) {
   const d = ancestry?.details;
   const missing = [
     ...unresolved,
+    ...retired.map((p) => p.contentId),
     ...mythical,
     ...techniques,
     ...spells,
     ...(ancestry?.missing ?? []),
   ];
+  const roots = selections(draft.sources);
+  if (roots.length) {
+    const activePaths = paths(
+      draft.sources,
+      draft.level,
+      draft.mythicalTalents,
+    );
+    for (const root of roots)
+      if (!activePaths.some((p) => p.owner.id === root.contentId))
+        missing.push(root.contentId!);
+  }
+  const choice = draft.classChoice;
+  const { owner, classDetails: details } = defense;
+  if (choice) {
+    const sub = choice.dual?.summonerSubclassId ?? choice.subclassId;
+    if (!owner || !details) {
+      missing.push(
+        [choice.id, choice.dual?.classId, sub, choice.dual?.thirdLevelFeatureId]
+          .filter(Boolean)
+          .join(" / "),
+      );
+    } else {
+      if (sub && !details.sub) missing.push(sub);
+      // Read the existing loss previews without applying any proposed update.
+      const learned = draft.sheet?.abilities ?? [];
+      const talents = reconcileTalents(
+        draft,
+        owner,
+        details.features,
+        details.sub?.id,
+      );
+      const themes = reconcileThemes(draft, details, draft.sources, learned);
+      for (const entry of [...talents.removed, ...themes.removed]) {
+        const id = "contentId" in entry ? entry.contentId : entry.id;
+        if (!missing.includes(id)) missing.push(id + " (no longer eligible)");
+      }
+      if (!missing.length) {
+        const purchases = [...draft.sources, ...learned];
+        if (purchases.some((p) => p.trainingSlot))
+          missing.push(
+            ...reconcileTraining(draft, details).lost.map(
+              (name) => name + " (training grant unavailable)",
+            ),
+          );
+        if (purchases.some((p) => p.magicSlot))
+          missing.push(
+            ...reconcileMagic(draft, details).lost.map(
+              (name) => name + " (magic grant unavailable)",
+            ),
+          );
+      }
+    }
+  }
   const { active, hpPerProficiency } = defense;
+  const pools = availablePools(draft, details);
+  const changes = compareRules(
+    draft,
+    details,
+    !!missing.length || !!pools.withheld.length,
+    (sheet) =>
+      resourceTotals(
+        sheet,
+        draft.adjustments,
+        d,
+        active,
+        hpPerProficiency,
+        draft.mythicalTalents,
+      ).resources,
+    // Today's providers cannot reconstruct an older dynamic maximum.
+    (pool) =>
+      !!active.length ||
+      (pool !== "mana" && !!d) ||
+      (pool === "maxHP" && !!draft.adjustments?.proficiencyBonus),
+  );
+
   const automaticPB = effectiveProficiency(
     { ...draft, adjustments: undefined },
     active,
@@ -54,9 +146,9 @@ async function resolve(draft: HeroDraft) {
     const next = { ...draft, adjustments };
     const { calculated, scores } = defenseScores(next, defense.automatic);
     const maximum =
-      draft.sheet &&
+      pools.sheet &&
       resourceTotals(
-        draft.sheet,
+        pools.sheet,
         adjustments,
         d,
         active,
@@ -88,6 +180,12 @@ async function resolve(draft: HeroDraft) {
     };
   }
   const totals = project(draft.adjustments);
+  if (
+    pools.withheld.length &&
+    !totals.manaEligible &&
+    hasMythical(draft.mythicalTalents, "mythical.mana")
+  )
+    missing.push("Mythical Mana (underlying mana unavailable)");
   const base = sheetConfig(draft, totals.scores);
   // Missing references restrict play, but available bonuses and adjustments
   // still contribute to the totals shown in Review.
@@ -196,6 +294,8 @@ async function resolve(draft: HeroDraft) {
     }));
   return {
     hero,
+    changes,
+    withheld: pools.withheld,
     companions: resolveCompanions(hero, defense.classDetails, active),
     missing,
     gear,
@@ -235,3 +335,5 @@ export function changeAdjustments(
     reconcileMythicalMana({ ...draft, adjustments, state }, next.manaEligible),
   );
 }
+
+export { replacements } from "./rulesUpdate";

@@ -4,7 +4,7 @@ import type { ClassFeature, PublishedClass } from "../content/classes/types";
 import { displayName } from "../content/classStats";
 import { loadClass } from "./abilities";
 import type { ClassChoice } from "./model";
-import { eligibleThirdLevel, validClass, type HeroDraft } from "./drafts";
+import { classShape, eligibleThirdLevel, type HeroDraft } from "./drafts";
 
 // Ordinary classes already satisfy this input. Only dual choices need projection.
 export type ClassInput = Pick<
@@ -100,12 +100,23 @@ export async function loadClassInput(
 ): Promise<ClassInput> {
   const { dual } = choice;
   if (!dual) return loadClass(choice.id);
-  if (!validClass(choice, level, draft))
-    throw new Error("Invalid dual class configuration");
+
   // Fixed content order keeps grants and slot identities independent of selection order.
   const packages = dualPackages.filter(
     (p) => p.id === choice.id || p.id === dual.classId,
   );
+  const eligible = eligibleThirdLevel(choice.id, dual.classId, draft);
+  if (
+    !classShape(choice, level) ||
+    packages.length !== 2 ||
+    (dual.summonerSubclassId !== undefined &&
+      !packages.some((p) =>
+        p.subclassIds?.some((id) => id === dual.summonerSubclassId),
+      )) ||
+    (dual.thirdLevelFeatureId !== undefined &&
+      !eligible.some((p) => p.thirdLevelFeatureId === dual.thirdLevelFeatureId))
+  )
+    throw new Error("Invalid dual class configuration");
   const members = await Promise.all(packages.map((p) => loadClass(p.id)));
   const defense = members.find((m) => m.id === dual.defenseClassId);
   const contributors = packages.flatMap((p) =>
@@ -127,9 +138,8 @@ export async function loadClassInput(
   ];
   return {
     members,
-    thirdLevelOptions: eligibleThirdLevel(choice.id, dual.classId, draft).map(
-      (p) =>
-        feature(members.find((m) => m.id === p.id)!, p.thirdLevelFeatureId),
+    thirdLevelOptions: eligible.map((p) =>
+      feature(members.find((m) => m.id === p.id)!, p.thirdLevelFeatureId),
     ),
     id: members[0].id,
     name: members[0].name,

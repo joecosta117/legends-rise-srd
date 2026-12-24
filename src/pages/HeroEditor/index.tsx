@@ -14,7 +14,17 @@ import {
   useTalentSummary,
   useProgress,
 } from "./progress";
-import { lazy, startTransition, Suspense, use, useRef, useState } from "react";
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  use,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   Check,
   Clock,
@@ -24,14 +34,23 @@ import {
   Download,
   ExternalLink,
   Plus,
+  RefreshCw,
   Users,
   Upload,
 } from "lucide-react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { checkAncestry, checkReferences } from "../../character/references";
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from "react-router-dom";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import Dropdown from "../../components/Dropdown";
 import {
+  CounterError,
+  saveDraft,
   newDraft,
   parseDraft,
   readDrafts,
@@ -41,12 +60,14 @@ import HeroSave from "../../components/HeroSave";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import ManageHeroes from "./ManageHeroes";
 import { sections } from "./sections";
+import { portraitSource } from "../../character/portrait";
 import { download } from "../../character/download";
 import "./index.scss";
 
 import { identityNames, type ClassChoice } from "../../character/model";
 const MythicalEditor = lazy(() => import("./MythicalEditor"));
 const LevelChange = lazy(() => import("../CharacterSheet/LevelUp"));
+const RulesUpdate = lazy(() => import("./RulesUpdate"));
 const Review = lazy(() => import("./Review"));
 const ArchetypeEditor = lazy(() => import("./ArchetypeEditor"));
 const MagicEditor = lazy(() => import("./MagicEditor"));
@@ -70,6 +91,10 @@ type PendingChange = {
   commit: () => void;
 };
 
+const maxImportBytes = 10 * 1024 * 1024;
+const unavailable =
+  "That saved hero is unavailable in this browser. This is a new draft.";
+
 export default function HeroEditor() {
   const [pending, setPending] = useState<PendingChange>();
   function review(change: PendingChange) {
@@ -78,21 +103,40 @@ export default function HeroEditor() {
     else change.commit();
   }
   const [params, setParams] = useSearchParams();
-  const [library] = useState(readDrafts);
+  const heroId = params.get("hero");
+  const selectedId = useRef(heroId);
+  const [library, setLibrary] = useState(readDrafts);
   const [saved, setSaved] = useState(() =>
-    library.drafts.find((item) => item.id === params.get("hero")),
+    library.drafts.find((item) => item.id === heroId),
   );
   const [draft, setDraft] = useState(() => saved ?? newDraft());
   for (const source of selections(draft.sources)) use(prepareArchetype(source));
   const [managing, setManaging] = useState(false);
   const storage = useHeroSave();
+  // Navigation can start before React commits the save feedback. Query
+  // replacements from locate() keep this editor and its draft mounted.
+  const unsaved = useRef(false);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      unsaved.current &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        new URLSearchParams(nextLocation.search).get("hero") !==
+          selectedId.current),
+  );
+  useBeforeUnload((event) => {
+    if (!unsaved.current) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
   const [error, setError] = useState(
-    params.has("hero") && !saved
-      ? "That saved hero is unavailable in this browser. This is a new draft."
-      : "",
+    heroId !== null && !saved ? unavailable : "",
   );
   const [importing, setImporting] = useState(false);
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const [rules, setRules] = useState<HeroDraft | undefined>(() =>
+    navigationType === "PUSH" && location.state?.rules ? saved : undefined,
+  );
   const [focus, setFocus] = useState<Advancement | undefined>(() => {
     const session: Advancement | undefined = location.state?.advancement;
     return saved && session?.level === saved.level ? session : undefined;
@@ -108,6 +152,11 @@ export default function HeroEditor() {
   const section = sections[index];
   const { id, icon: Icon } = section;
   const dirty = !!storage.error;
+  const portrait = draft.sheet?.portrait;
+  const hiddenPortrait = useMemo(
+    () => portrait && !portraitSource(portrait).src,
+    [portrait],
+  );
   const identity = identityNames(draft.sources, [
     "Ancestry",
     "Class",
@@ -137,6 +186,7 @@ export default function HeroEditor() {
   }
   const [target, setTarget] = useState<string>();
   function navigate(next: number, slot?: string) {
+    if (importing) revision.current++;
     setTarget(slot);
     setIndex(next);
     requestAnimationFrame(() => {
@@ -146,37 +196,81 @@ export default function HeroEditor() {
   }
 
   const revision = useRef(0);
-  function locate(id?: string) {
-    if (params.get("hero") === (id ?? null)) return;
+  function locate(id?: string, replace = true) {
+    if (heroId === (id ?? null)) return;
+    selectedId.current = id ?? null;
     const next = new URLSearchParams(params);
     if (id) next.set("hero", id);
     else next.delete("hero");
-    setParams(next, { replace: true });
+    // Commit the identity before a rapid Back can coalesce both router
+    // updates into the old ID while the new draft is already visible.
+    setParams(next, { replace, flushSync: true });
   }
 
-  function replaceHero(hero?: HeroDraft) {
-    revision.current++;
-    storage.clear();
-    setFocus(undefined);
-    setError("");
-    setNotice("");
-    setSaved(hero);
-    setDraft(hero ?? newDraft());
-    locate(hero?.id);
-    setIndex(0);
-  }
+  const { clear } = storage;
+  const replaceHero = useCallback(
+    (hero?: HeroDraft) => {
+      revision.current++;
+      unsaved.current = false;
+      clear();
+      setFocus(undefined);
+      setError("");
+      setNotice("");
+      setPending(undefined);
+      setReduction(undefined);
+      setRules(undefined);
+      setTarget(undefined);
+      setSaved(hero);
+      setDraft(hero ?? newDraft());
+      setIndex(0);
+    },
+    [clear],
+  );
 
-  function open(hero?: HeroDraft, imported = false) {
+  // Local selections already own the draft. Only a different URL identity
+  // (including Back/Forward) needs a fresh copy from browser storage.
+  useLayoutEffect(() => {
+    if (heroId === selectedId.current) return;
+    selectedId.current = heroId;
+    const current = readDrafts();
+    setLibrary(current);
+    setManaging(false);
+    const hero = current.drafts.find((item) => item.id === heroId);
+    replaceHero(hero);
+    if (heroId !== null && !hero) setError(unavailable);
+  }, [heroId, replaceHero]);
+
+  useLayoutEffect(
+    () => () => {
+      // A file read can outlive the editor that started it.
+      revision.current++;
+    },
+    [],
+  );
+
+  function open(hero?: HeroDraft, importRevision?: number) {
+    if (importRevision === undefined && importing) revision.current++;
     review({
       title: "Discard Unsaved Changes?",
-      lost: dirty ? ["Unsaved changes to " + title(draft)] : [],
+      lost: unsaved.current ? ["Unsaved changes to " + title(draft)] : [],
       affected: [],
       commit: () => {
-        if (imported && hero) {
-          setNotice("");
-          setError("");
-          save(hero);
-        } else replaceHero(hero);
+        let next = hero;
+        if (importRevision !== undefined && hero) {
+          if (revision.current !== importRevision) return;
+          // A quota or storage failure must leave the current draft and its
+          // failed-save protection intact, even after confirming an import.
+          try {
+            next = saveDraft(hero);
+          } catch {
+            setError(
+              "Couldn’t save the imported hero. Check browser storage and try again. Your current hero is unchanged.",
+            );
+            return;
+          }
+        }
+        replaceHero(next);
+        locate(next?.id, !saved);
         navigate(0);
       },
     });
@@ -187,6 +281,7 @@ export default function HeroEditor() {
     if (hero.id !== draft.id || hero.level !== draft.level) setFocus(undefined);
     const previous = saved?.id === hero.id ? saved : undefined;
     const result = storage.persist(hero, previous, manual);
+    unsaved.current = !result;
     setDraft(result ?? hero);
     setSaved(result ?? previous);
     if (result) setError("");
@@ -195,21 +290,70 @@ export default function HeroEditor() {
 
   // Persist immediately, but keep the current list mounted while the new
   // hero resolves. A loading fallback would collapse the page on each edit.
-  function saveSelection(updated: HeroDraft) {
-    startTransition(() => save(updated));
+  async function saveSelection(updated: HeroDraft, done?: () => void) {
+    const commit = () => {
+      startTransition(() => save(updated));
+      done?.();
+    };
+    if (!draft.classChoice || !draft.sheet || draft.sheet === updated.sheet)
+      return commit();
+    // Class, talent and magic editors can all rematerialize class bases.
+    const request = ++revision.current;
+    try {
+      const { resolveHero, replacements } = await (resolver ??= import(
+        "../../character/resolve"
+      ));
+      const before = await resolveHero(draft);
+      if (request !== revision.current) return;
+      const replaced = replacements(before.changes, updated);
+      if (!replaced.length) return commit();
+      review({
+        title: "Replace Saved Values?",
+        lost: [],
+        affected: [],
+        warning:
+          "This edit will replace values that differ from current rules. " +
+          replaced.join(". "),
+        commit: () => {
+          if (request === revision.current) commit();
+        },
+      });
+    } catch {
+      setError("Couldn’t verify saved values. Your selections are unchanged.");
+    }
   }
 
   async function importFile(input: HTMLInputElement) {
     const selected = input.files?.[0];
     if (!selected) return;
     input.value = "";
+    if (selected.size > maxImportBytes) {
+      setError(
+        "This file exceeds the 10 MiB import limit. Choose a smaller Hero Editor JSON file.",
+      );
+      return;
+    }
+    const request = ++revision.current;
     setImporting(true);
     try {
-      const imported = parseDraft(await selected.text());
-      open({ ...imported, id: crypto.randomUUID() }, true);
-    } catch {
+      const json = await selected.text();
+      if (request !== revision.current) return;
+      const imported = parseDraft(json);
+      if (portraitSource(imported.sheet?.portrait).oversized) {
+        setError(
+          "The embedded portrait exceeds 2 MiB. Use a smaller image in a copy of the file, then import again.",
+        );
+        return;
+      }
+      open({ ...imported, id: crypto.randomUUID() }, request);
+    } catch (error) {
+      if (request !== revision.current) return;
       setError(
-        "Couldn’t import this file. Choose a version 1 Hero Editor JSON export.",
+        error instanceof CounterError
+          ? error.message + " Correct a copy of the file and import it again."
+          : error instanceof SyntaxError
+            ? "This file contains malformed JSON. Check the file or choose another export."
+            : "Couldn’t import this file. Choose a version 1 Hero Editor JSON export.",
       );
     } finally {
       setImporting(false);
@@ -249,8 +393,7 @@ export default function HeroEditor() {
           lost,
           affected,
           commit: () => {
-            saveSelection(updated);
-            done?.();
+            void saveSelection(updated, done);
           },
         });
     } catch {
@@ -308,6 +451,16 @@ export default function HeroEditor() {
   }
   return (
     <main className="hero-editor" aria-busy={busy}>
+      {blocker.state === "blocked" && (
+        <ConfirmationDialog
+          title="Discard Unsaved Changes?"
+          onCancel={blocker.reset}
+          onConfirm={blocker.proceed}
+        >
+          Leaving the editor will discard your unsaved changes. Cancel to retry
+          saving or export a JSON backup.
+        </ConfirmationDialog>
+      )}
       <h1>Hero Editor</h1>
       <p>
         {focus
@@ -326,15 +479,18 @@ export default function HeroEditor() {
           </button>
           <button
             className="button button--secondary"
-            disabled={busy || importing}
-            onClick={() => setManaging(true)}
+            disabled={busy}
+            onClick={() => {
+              if (importing) revision.current++;
+              setManaging(true);
+            }}
           >
             <Users size={17} aria-hidden />
             Manage Heroes
           </button>
           <button
             className="button button--tertiary"
-            disabled={importing}
+            disabled={busy || importing}
             onClick={() => file.current?.click()}
           >
             <Upload size={17} aria-hidden />
@@ -367,10 +523,28 @@ export default function HeroEditor() {
             onSave={() => startTransition(() => save(draft, true))}
           />
         </div>
-        {id !== "review" && (
-          <Suspense fallback={null}>
-            <ReferenceWarning draft={draft} />
-          </Suspense>
+        <Suspense fallback={null}>
+          <ReferenceWarning
+            draft={draft}
+            showWarning={id !== "review"}
+            saved={saved === draft}
+            open={rules === draft}
+            toggle={setRules}
+            apply={(next) => {
+              setRules(undefined);
+              save(next);
+            }}
+            review={() => {
+              setRules(undefined);
+              navigate(sections.findIndex((s) => s.id === "review"));
+            }}
+          />
+        </Suspense>
+        {hiddenPortrait && (
+          <p role="status">
+            Portrait hidden. Only embedded PNG, JPEG, GIF or WebP images up to 2
+            MiB are supported. Export JSON preserves the original.
+          </p>
         )}
         {library.warning && <div role="alert">{library.warning}</div>}
         {error && <div role="alert">{error}</div>}
@@ -639,7 +813,10 @@ export default function HeroEditor() {
             setManaging(false);
             open(hero);
           }}
-          reset={() => replaceHero()}
+          reset={() => {
+            replaceHero();
+            locate();
+          }}
         />
       )}
       {pending && (
@@ -681,20 +858,70 @@ export default function HeroEditor() {
   );
 }
 
-function ReferenceWarning({ draft }: { draft: HeroDraft }) {
-  const references = draft.sheet ?? draft.equipment;
-  const missing = [
-    ...(references ? use(checkReferences(references)) : []),
-    ...(draft.techniques ? use(checkReferences(draft.techniques)) : []),
-    ...(draft.spells ? use(checkReferences(draft.spells)) : []),
-    ...(draft.ancestry ? use(checkAncestry(draft.ancestry)).missing : []),
-  ];
-  if (!missing.length) return null;
+// Keep the full resolver off the blank editor route.
+let resolver: Promise<typeof import("../../character/resolve")>;
+function ReferenceWarning({
+  draft,
+  showWarning,
+  saved,
+  open,
+  toggle,
+  apply,
+  review,
+}: {
+  draft: HeroDraft;
+  showWarning: boolean;
+  saved: boolean;
+  open: boolean;
+  toggle: (draft?: HeroDraft) => void;
+  apply: (next: HeroDraft) => void;
+  review: () => void;
+}) {
+  if (
+    !draft.sheet &&
+    !draft.equipment &&
+    !draft.ancestry &&
+    !draft.techniques &&
+    !draft.spells &&
+    !draft.mythicalTalents?.length &&
+    !draft.sources.length
+  )
+    return null;
+  const { resolveHero } = use((resolver ??= import("../../character/resolve")));
+  const resolved = use(resolveHero(draft));
+  const { missing, changes, withheld } = resolved;
+  const offer = saved && (changes.length > 0 || withheld.length > 0);
   return (
-    <div role="alert">
-      Couldn’t load {missing.join(", ")}. All references are preserved. Gear,
-      Notes and any recorded experiences remain available on the sheet.
-    </div>
+    <>
+      {offer && (
+        <button
+          type="button"
+          className="button button--secondary button--rules-update"
+          onClick={() => toggle(draft)}
+        >
+          <RefreshCw size={17} aria-hidden />
+          Review Rules Updates
+        </button>
+      )}
+      {offer && open && (
+        <Suspense fallback={<p role="status">Loading rules…</p>}>
+          <RulesUpdate
+            draft={draft}
+            resolved={resolved}
+            close={() => toggle()}
+            save={apply}
+            review={review}
+          />
+        </Suspense>
+      )}
+      {showWarning && missing.length > 0 && (
+        <div role="alert">
+          Couldn’t load {missing.join(", ")}. All references are preserved.
+          Gear, Notes and any recorded experiences remain available on the
+          sheet.
+        </div>
+      )}
+    </>
   );
 }
 

@@ -50,8 +50,17 @@ export async function checkMythicProgression(server) {
     await load("experiences.ts");
   const round = (d) => parseDraft(JSON.stringify(d));
   async function ordinary(draft) {
-    const { hero, progression, companions, defense, active, missing } =
-      await resolveHero(draft);
+    const {
+      hero,
+      progression,
+      companions,
+      defense,
+      active,
+      missing,
+      changes,
+      withheld,
+    } = await resolveHero(draft);
+    assert.deepEqual([...changes, ...withheld], []);
     const details = defense.classDetails;
     return JSON.parse(
       JSON.stringify({
@@ -219,10 +228,13 @@ export async function checkMythicProgression(server) {
     valid.mythicalTalents.slice(0, 2),
   );
   assert.equal(reduced.lost.length, 2);
+  const retired = check(pick(11, "unknown"));
+  assert.deepEqual((await resolveHero(retired)).missing, ["mythical.unknown"]);
   for (const bad of [
     [pick(10, "hero")],
     [pick(21, "hero")],
-    [pick(11, "unknown")],
+    [pick(11, "")],
+    [pick(11, "unknown", { spellId: "spell.fire.fireball" })],
     [pick(11, "hero"), pick(11, "luck")],
     [pick(11, "hero", { slot: "mythical:011" })],
     [pick(11, "speed", { spellId: "spell.fire.fireball" })],

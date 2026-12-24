@@ -24,8 +24,10 @@ import {
 } from "./Paper";
 
 async function prepare(id: string) {
+  const library = readDrafts();
+  if (library.repairs.some((entry) => entry.id === id)) return;
   const draft =
-    readDrafts().drafts.find((d) => d.id === id) ??
+    library.drafts.find((d) => d.id === id) ??
     (id === vesper.config.id ? fromCharacter(vesper) : undefined);
   if (!draft) return;
   const { hero, companions, missing, defense } = await resolveHero(draft);

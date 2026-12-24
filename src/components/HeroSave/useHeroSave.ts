@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { saveDraft, type HeroDraft } from "../../character/drafts";
 
 type Feedback = "automatic" | "manual" | "failed" | undefined;
@@ -6,10 +6,10 @@ export function useHeroSave() {
   const [feedback, setFeedback] = useState<Feedback>();
   const timeout = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timeout.current), []);
-  function clear() {
+  const clear = useCallback(() => {
     window.clearTimeout(timeout.current);
     setFeedback(undefined);
-  }
+  }, []);
   function persist(hero: HeroDraft, previous?: HeroDraft, manual = false) {
     window.clearTimeout(timeout.current);
     try {
@@ -30,7 +30,7 @@ export function useHeroSave() {
     feedback,
     error:
       feedback === "failed"
-        ? "Couldn’t save this hero. Export JSON to keep your changes. Check browser storage or reload if another tab changed the saved copy."
+        ? "Couldn’t save this hero. Your edits are only in this tab. Check browser storage and retry. If another tab changed this hero, export your edits before reloading."
         : "",
   };
 }

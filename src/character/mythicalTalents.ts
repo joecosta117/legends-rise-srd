@@ -8,9 +8,9 @@ import type { OfficialAbilityId } from "./abilities";
 import type { BattleSpell } from "../content/spells/types";
 import { mythicalTalentCount } from "./progression";
 
-export const minimumMythicalMana = mythicalTalents.find(
-  (t) => t.id === "mythical.mana",
-)!.minimumMana;
+export const minimumMythicalMana =
+  mythicalTalents.find((t) => t.id === "mythical.mana")?.minimumMana ??
+  Infinity;
 type Resistance = Exclude<(typeof damageTypes)[number], "Physical">;
 export type MythicalSelection = { slot: `mythical:${number}` } & (
   | {
@@ -53,6 +53,7 @@ const allowedDamage = new Set<string>(
 export function validMythicalSelections(
   value: unknown,
   level: number,
+  saved = false,
 ): value is HeroDraft["mythicalTalents"] {
   if (value === undefined) return true;
   if (!Array.isArray(value) || value.length > mythicalTalentCount(level))
@@ -73,17 +74,27 @@ export function validMythicalSelections(
       return false;
     slots.add(pick.slot);
     const talent = mythicalTalents.find((t) => t.id === pick.contentId);
-    if (!talent || unique.has(talent.id)) return false;
-    if (!("repeatable" in talent && talent.repeatable)) unique.add(talent.id);
+    if (
+      typeof pick.contentId !== "string" ||
+      !/^mythical\.[a-z0-9-]+$/.test(pick.contentId) ||
+      (!saved && !talent) ||
+      unique.has(pick.contentId)
+    )
+      return false;
+    if (talent && !("repeatable" in talent && talent.repeatable))
+      unique.add(pick.contentId);
     for (const key of Object.keys(pick)) {
       if (key === "slot" || key === "contentId") continue;
-      if (talent.id === "mythical.magic" && key === "spellId") {
+      if (pick.contentId === "mythical.magic" && key === "spellId") {
         if (
           typeof pick.spellId !== "string" ||
           !/^spell\.[a-z0-9-]+\.[a-z0-9-]+$/.test(pick.spellId)
         )
           return false;
-      } else if (talent.id === "mythical.resistance" && key === "damageTypes") {
+      } else if (
+        pick.contentId === "mythical.resistance" &&
+        key === "damageTypes"
+      ) {
         const types: unknown = pick.damageTypes;
         if (
           !Array.isArray(types) ||
@@ -114,7 +125,10 @@ export function hasMythical(
   picks: HeroDraft["mythicalTalents"],
   id: MythicalTalentId,
 ) {
-  return picks?.some((p) => p.contentId === id) ?? false;
+  return (
+    !!picks?.some((p) => p.contentId === id) &&
+    mythicalTalents.some((t) => t.id === id)
+  );
 }
 
 export function mythicalProficiency(picks: HeroDraft["mythicalTalents"]) {
@@ -122,6 +136,7 @@ export function mythicalProficiency(picks: HeroDraft["mythicalTalents"]) {
 }
 
 export function heroSlots(picks: HeroDraft["mythicalTalents"], level: number) {
+  if (!hasMythical(picks, "mythical.hero")) return [];
   return (picks ?? []).flatMap((pick) => {
     const at = slotLevel(pick.slot);
     return pick.contentId === "mythical.hero" && at <= level

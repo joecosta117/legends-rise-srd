@@ -7,7 +7,7 @@ export async function checkStatAdjustments(server, ancestries) {
   const { changeClass, applyClass, changePaths, classDetails, currentClass } =
     await load("classes.ts");
   const { loadClass } = await load("abilities.tsx");
-  const { changeAncestry } = await load("ancestry.ts");
+  const { adjustCounters, changeAncestry } = await load("ancestry.ts");
   const { resolveHero, changeAdjustments } = await load("resolve.ts");
   const { catalog, selectPath } = await load("archetypes.ts");
   const { changeItem, inventory, withEquipment, alignmentLimit } =
@@ -70,6 +70,35 @@ export async function checkStatAdjustments(server, ancestries) {
   );
   assert.deepEqual(v.resources, { maxHP: 16, recoveries: 6, mana: 3 });
   assert.deepEqual(await adjust(full, undefined), legacy);
+  const maxSafe = Number.MAX_SAFE_INTEGER;
+  const exact = await adjust(legacy, {
+    maxHP: maxSafe - 12,
+    recoveries: maxSafe - 7,
+    mana: maxSafe - 1,
+  });
+  assert.deepEqual(exact.state, {
+    ...legacy.state,
+    hp: maxSafe,
+    recoveries: maxSafe,
+    mana: maxSafe,
+  });
+  const overflow = { maxHP: maxSafe, recoveries: maxSafe, mana: maxSafe };
+  const retained = await adjust(legacy, overflow);
+  assert.deepEqual(retained.adjustments, overflow);
+  assert.deepEqual(retained.state, legacy.state);
+  for (const invalid of [-1, 12.5, maxSafe + 1, Infinity, NaN]) {
+    const resources = {
+      maxHP: invalid,
+      recoveries: invalid,
+      mana: invalid,
+      startingHeroPoints: invalid,
+    };
+    const state = { ...legacy.state, mana: undefined };
+    assert.deepEqual(
+      adjustCounters(state, vesper.config.resources, resources),
+      state,
+    );
+  }
   const locked = { ...full, overrides: { guard: 17, spirit: 15 } };
   const fixed = await hero(locked);
   assert.deepEqual([fixed.statistics.guard, fixed.statistics.spirit], [17, 15]);

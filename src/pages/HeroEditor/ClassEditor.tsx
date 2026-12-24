@@ -276,10 +276,10 @@ export default function ClassEditor({
               </div>
             ))}
             <div>
-              <b>Armor</b> {trainingValue(d.armorTraining)}
+              <b>Published armor training</b> {trainingValue(d.armorTraining)}
             </div>
             <div>
-              <b>Weapons</b> {trainingValue(d.weaponTraining)}
+              <b>Published weapon training</b> {trainingValue(d.weaponTraining)}
             </div>
             {d.startingHeroPoints > 1 && (
               <div>

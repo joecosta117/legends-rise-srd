@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .commander {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .commander-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

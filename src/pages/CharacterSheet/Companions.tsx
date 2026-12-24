@@ -3,7 +3,7 @@ import { Fragment, isValidElement, use } from "react";
 import type { CompanionProfiles } from "../../character/companions";
 import { loadAbilities, loadClass } from "../../character/abilities";
 import {
-  validCompanionHP,
+  validCounter,
   powerLimit,
   type CompanionSlot,
 } from "../../character/model";
@@ -42,7 +42,7 @@ function Health({
   name: string;
   max: number;
 }) {
-  if (!validCompanionHP(max))
+  if (!validCounter(max))
     return (
       <p role="status">
         Check the proficiency adjustment. Maximum HP must be a nonnegative whole
@@ -71,7 +71,7 @@ function Health({
         label="Temp HP"
         context={name}
         value={saved?.temporaryHP ?? 0}
-        onChange={(v) => change(hp, v)}
+        onChange={(v) => change(saved?.hp ?? hp, v)}
       />
       <button
         className="button button--secondary"

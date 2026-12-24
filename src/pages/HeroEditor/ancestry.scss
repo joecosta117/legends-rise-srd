@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles/variables/colors";
 .hero-editor .ancestry-editor {
   .ancestry-fields {
     display: grid;
@@ -28,7 +28,7 @@
     min-width: 0;
     strong,
     legend {
-      color: $heading-gold;
+      color: colors.$heading-gold;
       font-weight: 600;
     }
   }
@@ -36,7 +36,7 @@
     white-space: pre-wrap;
   }
   .ancestry-result {
-    border-left: 3px solid $heading-gold;
+    border-left: 3px solid colors.$heading-gold;
   }
   .parent-rules {
     margin: 18px 0;
@@ -78,17 +78,17 @@
       min-height: 44px;
       gap: 9px;
       font-weight: 600;
-      color: $heading-gold;
+      color: colors.$heading-gold;
       cursor: pointer;
     }
     input {
       width: 19px;
       height: 19px;
-      accent-color: $heading-gold;
+      accent-color: colors.$heading-gold;
       margin: 0;
     }
     input:focus-visible {
-      outline: 2px solid $heading-gold;
+      outline: 2px solid colors.$heading-gold;
       outline-offset: 3px;
     }
     label:has(:disabled) {

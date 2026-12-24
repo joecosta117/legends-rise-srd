@@ -2,6 +2,7 @@ import type { CompanionProfiles } from "../../character/companions";
 import IdentityActions from "./IdentityActions";
 import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
+import { portraitSource } from "../../character/portrait";
 import { resolveHero, type ProjectStats } from "../../character/resolve";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
@@ -26,11 +27,12 @@ import { ancestrySummary } from "../../character/ancestry";
 
 import { alignedCustomRelics, relicPowers } from "../../character/inventory";
 
-import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
+import { UserRound, Ruler, Eye, Footprints, RefreshCw } from "lucide-react";
 import {
   lazy,
   Suspense,
   use,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -71,10 +73,17 @@ function ArchetypeNames({ sources }: Pick<CharacterConfig, "sources">) {
 
 function HeroHeader({ hero }: { hero: CharacterConfig }) {
   const { portrait, progression, sources } = hero;
+  const { src } = useMemo(() => portraitSource(portrait), [portrait]);
+  const [failed, setFailed] = useState<string>();
   return (
     <header>
-      {portrait ? (
-        <img className="portrait" src={portrait} alt="" />
+      {src && src !== failed ? (
+        <img
+          className="portrait"
+          src={src}
+          alt=""
+          onError={() => setFailed(src)}
+        />
       ) : (
         <UserRound className="portrait" aria-hidden />
       )}
@@ -435,13 +444,16 @@ function SaveRecovery({
 
 function PlaySheet({ id, character }: { id: string; character: Character }) {
   const [library] = useState(readDrafts);
+  const repair = library.repairs.find((entry) => entry.id === id);
   const [saved, setSaved] = useState(() =>
     library.drafts.find((entry) => entry.id === id),
   );
   const [draft, setDraft] = useState<HeroDraft | undefined>(
     () =>
       saved ??
-      (id === character.config.id ? fromCharacter(character) : undefined),
+      (!repair && id === character.config.id
+        ? fromCharacter(character)
+        : undefined),
   );
   const storage = useHeroSave();
   // Register before the first edit. Back can arrive before React commits
@@ -453,7 +465,11 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
   if (!draft || !ready)
     return (
       <main className="sheet">
-        <p role="alert">This hero couldn’t be loaded in this browser.</p>
+        <p role="alert">
+          {repair
+            ? "This hero needs numerical repair. Export the original in Manage Heroes."
+            : "This hero couldn’t be loaded in this browser."}
+        </p>
         <Link className="button button--secondary" to="/hero-editor">
           Hero Editor
         </Link>
@@ -544,6 +560,8 @@ async function prepare(draft: HeroDraft) {
     progression,
     base,
     project,
+    changes,
+    withheld,
   } = await resolveHero(draft);
   const partial: PowerConfig | undefined =
     !base &&
@@ -587,6 +605,8 @@ async function prepare(draft: HeroDraft) {
     hero,
     project,
     partial,
+    changes,
+    withheld,
     missing,
     summary: d ? ancestrySummary(d, draft.overrides) : undefined,
   };
@@ -610,6 +630,8 @@ function SheetBody({
     companions,
     hero,
     partial,
+    changes,
+    withheld,
     missing,
     summary,
     project,
@@ -641,6 +663,22 @@ function SheetBody({
         </>
       )}
       {actions}
+      {!!withheld.length && (
+        <p>
+          Unverified class resources hidden · {withheld.join(", ")}. Saved
+          values are preserved.
+        </p>
+      )}
+      {actions && (changes.length > 0 || withheld.length > 0) && (
+        <Link
+          className="button button--secondary button--rules-update"
+          to={"/hero-editor?hero=" + encodeURIComponent(draft.id)}
+          state={{ rules: true }}
+        >
+          <RefreshCw size={17} aria-hidden />
+          Review Rules Updates
+        </Link>
+      )}
       {missing.length > 0 && (
         <p role="alert">
           Couldn’t load {missing.join(", ")}. References are preserved. Gear,

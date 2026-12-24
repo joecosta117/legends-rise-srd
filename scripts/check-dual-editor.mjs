@@ -27,6 +27,8 @@ const cases = [
   ["Warrior", "Rogue", 8],
   ["Rogue", "Paladin", 11],
   ["Warrior", "", 5],
+  ["Swordmage", "", 1, undefined, 375],
+  ["Warrior", "", 5, undefined, 375],
   [
     "Magesmith",
     "Druid",
@@ -43,9 +45,9 @@ const cases = [
   ["Druid", "Ranger", 8, ["Class Talents", "Magic", "Level 9"]],
   ["Ranger", "Occultist", 10, ["Mythical Talents"]],
 ];
-async function exercise([a, b, level, preview]) {
+async function exercise([a, b, level, preview, width = 1280]) {
   const p = await browser.newPage({
-    viewport: { width: 1280, height: 900 },
+    viewport: { width, height: 900 },
     hasTouch: true,
     reducedMotion: "reduce",
   });
@@ -70,13 +72,37 @@ async function exercise([a, b, level, preview]) {
       name: "Hero editor sections",
     });
     const step = nav
-      .locator("button.button")
+      .locator("button.button:visible")
       .filter({ hasText: title })
       .first();
-    await nav.waitFor();
-    if (await step.isVisible()) await step.click();
-    else await pick("section", title);
+    const dropdown = dd("section").locator(".dropdown-button:visible");
+    await step.or(dropdown).click();
+    if (await dropdown.isVisible())
+      await dd("section")
+        .locator(".dropdown-item")
+        .filter({ hasText: title })
+        .first()
+        .click();
   };
+  async function importHero(hero, name) {
+    await click("New Hero");
+    await p.waitForURL(url);
+    await p.locator("input[type=file]").setInputFiles({
+      name,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(hero)),
+    });
+    // File selection can finish while the blank draft's nav is still visible.
+    await p.waitForURL(({ searchParams }) => {
+      const id = searchParams.get("hero");
+      return !!id && id !== hero.id;
+    });
+    const id = new URL(p.url()).searchParams.get("hero");
+    await p
+      .locator('.library a[href="/character-sheet?hero=' + id + '"]')
+      .waitFor();
+    assert.equal(await p.getByLabel("Hero Name").inputValue(), hero.name);
+  }
   const classes = () => section("Class and Subclass");
   const toggle = p.getByRole("checkbox", { name: "Dual Classing" });
   const editor = p.locator(".hero-editor");
@@ -295,12 +321,7 @@ async function exercise([a, b, level, preview]) {
         (a) => a.contentId === "spell.fire.fireball",
       );
       start.contentId = "spell.fire.fire-burst";
-      await click("New Hero");
-      await p.locator("input[type=file]").setInputFiles({
-        name: "old-spell.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(legacy)),
-      });
+      await importHero(legacy, "old-spell.json");
       await section("Review");
       await p
         .locator(".hero-review")
@@ -436,12 +457,7 @@ async function exercise([a, b, level, preview]) {
       assert.deepEqual((await saved()).classChoice, data.classChoice);
       assert.deepEqual((await saved()).state, data.state);
       assert.deepEqual((await saved()).abilityOrder, data.abilityOrder);
-      await click("New Hero");
-      await p.locator("input[type=file]").setInputFiles({
-        name: "dual.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(data)),
-      });
+      await importHero(data, "dual.json");
       await classes();
       await shown("Rogue Features");
       assert.deepEqual((await saved()).classChoice, data.classChoice);
@@ -612,12 +628,7 @@ async function exercise([a, b, level, preview]) {
       } else {
         const legacy = await saved();
         legacy.classChoice = { id: "class.rogue", picks: {} };
-        await click("New Hero");
-        await p.locator("input[type=file]").setInputFiles({
-          name: "legacy.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(JSON.stringify(legacy)),
-        });
+        await importHero(legacy, "legacy.json");
         await section("Review");
         await p
           .locator(".hero-review")
@@ -649,7 +660,7 @@ async function exercise([a, b, level, preview]) {
     if (!preview && b && a !== "Warrior" && a !== "Paladin")
       await checkSheet(p, await saved(), widths, captures);
     assert.deepEqual(errors, []);
-    console.log(a, b, level, "passed");
+    console.log(a, b, level, width, "passed");
   } catch (e) {
     console.log(
       a,

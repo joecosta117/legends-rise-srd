@@ -37,6 +37,7 @@ async function check(width) {
     page.evaluate(() =>
       window.dispatchEvent(new Event("beforeunload", { cancelable: true })),
     );
+  await checkEditor(page, width, button, dialog, unloadAllowed);
   await page.goto(url + "hero-editor");
   await page.getByLabel("Hero Name").fill("Rowan");
   await page.getByRole("link", { name: "Open Sheet" }).tap();
@@ -97,4 +98,165 @@ async function check(width) {
   assert.deepEqual(errors, []);
   await context.close();
   console.log(width, "sheet recovery passed");
+}
+
+async function checkEditor(page, width, button, dialog, unloadAllowed) {
+  const name = page.getByLabel("Hero Name");
+  const home = page.getByRole("link", { name: "Legends Rise", exact: true });
+  async function goHome() {
+    // The navigation bar hides when a field scrolls down into view.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await home.tap();
+  }
+  const retry = button("Retry Save");
+  const warning = page.getByRole("alert").filter({ hasText: "Couldn’t save" });
+  await page.goto(url);
+  await home.waitFor();
+  if (await button("Open menu").isVisible()) await button("Open menu").tap();
+  await button("Heroes").tap();
+  await page.getByRole("link", { name: "Hero Editor", exact: true }).tap();
+  await name.fill("Rowan");
+  await page.waitForURL(/hero-editor\?hero=/);
+  const editor = page.url();
+  const key = "legends-rise:hero:" + new URL(editor).searchParams.get("hero");
+  const read = () =>
+    page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
+  assert.equal((await read()).name, "Rowan");
+  assert(await unloadAllowed());
+  await goHome();
+  await page.locator("main.homepage").waitFor();
+  await page.goBack();
+  await name.waitFor();
+
+  // Exercise recovery with a real pair as well as ordinary drafts.
+  if (width === 375 || width === 1280) {
+    await button("Next").tap();
+    await button("Next").tap();
+    const pick = async (type, label) => {
+      const box = page.locator('[data-type="' + type + '"]');
+      await box.locator(".dropdown-button").tap();
+      await box
+        .locator(".dropdown-item")
+        .filter({ hasText: label })
+        .first()
+        .tap();
+    };
+    if (width === 375) {
+      await page
+        .getByRole("checkbox", { name: "Dual Classing" })
+        .press("Space");
+      await pick("class-0", "Paladin");
+      await pick("class-1", "Rogue");
+      await pick("defenseClassId", "Paladin");
+      await pick("equipmentClassId", "Rogue");
+      assert.equal((await read()).classChoice.dual.classId, "class.rogue");
+    } else {
+      await pick("class", "Warrior");
+      await pick("subclass", "Slayer");
+      assert.equal((await read()).classChoice.id, "class.warrior");
+    }
+    await button("Back").tap();
+    await button("Back").tap();
+  }
+  const baseline = await read();
+  await page.evaluate(() => {
+    window.originalGet = Storage.prototype.getItem;
+    Storage.prototype.getItem = () => {
+      throw new DOMException("Storage inaccessible", "SecurityError");
+    };
+  });
+  // Two clicks in one JS task, before the manual save transition commits.
+  await button("Save Hero").evaluate((save) => {
+    save.click();
+    document.querySelector("a.brand").click();
+  });
+  await dialog.waitFor();
+  await button("Cancel").tap();
+  await dialog.waitFor({ state: "hidden" });
+  await retry.waitFor();
+  await name.fill("Unsaved Rowan");
+  assert.equal(await name.inputValue(), "Unsaved Rowan");
+  await warning.waitFor();
+  await button("Next").tap();
+  await goHome();
+  await button("Cancel").tap();
+  await dialog.waitFor({ state: "hidden" });
+  await page.getByRole("heading", { name: "Ancestry", exact: true }).waitFor();
+  await button("Back").tap();
+  assert.equal(await name.inputValue(), "Unsaved Rowan");
+  await page.goBack();
+  await dialog.waitFor();
+  await page.keyboard.press("Escape");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(page.url(), editor);
+  assert.equal(await unloadAllowed(), false);
+  if (width === 1280) {
+    const prompt = page.waitForEvent("dialog");
+    const reload = page.reload().catch((error) => error);
+    const native = await prompt;
+    await native.dismiss();
+    assert.equal(native.type(), "beforeunload");
+    await reload;
+  }
+  await retry.tap();
+  await warning.waitFor();
+  assert.equal(await name.inputValue(), "Unsaved Rowan");
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    width,
+  );
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    button("Export JSON").tap(),
+  ]);
+  const backup = JSON.parse(await readFile(await file.path(), "utf8"));
+  assert.deepEqual(backup, { ...baseline, name: "Unsaved Rowan" });
+  assert.equal(await unloadAllowed(), false);
+  await page.evaluate(() => {
+    Storage.prototype.getItem = window.originalGet;
+  });
+  assert.deepEqual(await read(), baseline);
+  await retry.tap();
+  await button("Saved!").waitFor();
+  assert(await unloadAllowed());
+  assert.equal((await read()).name, backup.name);
+  await goHome();
+  await page.locator("main.homepage").waitFor();
+  await page.goBack();
+  await name.waitFor();
+
+  // Another tab wins. A failed retry must preserve both versions.
+  const other = await page.context().newPage();
+  await other.goto(editor);
+  await other.getByLabel("Hero Name").fill("Newer Rowan");
+  const newer = await read();
+  assert.equal(newer.name, "Newer Rowan");
+  await other.close();
+  await name.fill("Stale Rowan");
+  await retry.tap();
+  assert.equal(await name.inputValue(), "Stale Rowan");
+  assert.deepEqual(await read(), newer);
+  await goHome();
+  await button("Confirm").tap();
+  await page.locator("main.homepage").waitFor();
+  await page.goBack();
+  assert.equal(await name.inputValue(), "Newer Rowan");
+
+  // A local discard already has its own confirmation and URL replacement.
+  await page.evaluate(() => {
+    Storage.prototype.setItem = () => {
+      throw new Error("Storage full");
+    };
+  });
+  await name.fill("Discard me");
+  await retry.waitFor();
+  await button("New Hero").tap();
+  await button("Confirm").tap();
+  await page.waitForURL(url + "hero-editor");
+  await dialog.waitFor({ state: "hidden" });
+  assert.equal(await name.inputValue(), "");
+  assert.equal(await dialog.count(), 0);
+  assert(await unloadAllowed());
+  assert.deepEqual(await read(), newer);
+  console.log(width, "editor recovery passed");
 }

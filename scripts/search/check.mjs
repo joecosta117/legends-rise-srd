@@ -237,7 +237,30 @@ console.log(
 console.log("JSON bytes", bytes.length, "gzip", gzipSync(bytes).length);
 const start = performance.now();
 const search = createSearch(entries);
-console.log("Initialization ms", performance.now() - start);
+const initialization = performance.now() - start;
+const firstStart = performance.now();
+const first = search("dazed");
+const firstQuery = performance.now() - firstStart;
+assert.equal(first[0].href, "/conditions#dazed");
+console.log("Node in-memory index initialization ms", initialization);
+console.log("First query ms (dazed)", firstQuery);
+for (const [name, label] of [
+  ["Constant Helper", "Prerequisite: Quick Aid"],
+  ["Divine Fury", "Prerequisite: Fury · Requirement: divine subclass"],
+  ["Diverse Pathfinder", "Favored Environment or Monster Bestiary"],
+  ["Origin Theme", "a Furyspawn origin"],
+]) {
+  const hit = search(name, "classTalent").find((e) => e.name === name);
+  assert((hit?.excerpt || hit?.description)?.includes(label), name);
+}
+assert.match(
+  entries.find((e) => e.name === "Elemental Link").mechanics,
+  /Air:.*Earth:.*Fire:.*Ice:.*Water:/s,
+);
+assert.match(
+  entries.find((e) => e.name === "Arcane Upgrades").mechanics,
+  /knowing 4 upgrades/,
+);
 for (const entry of entries) {
   assert.equal(search(entry.name)[0].normalizedName, entry.normalizedName);
 }
@@ -611,13 +634,48 @@ for (let i = 0; i < 50; i++)
   }
 times.sort((a, b) => a - b);
 console.log(
-  "Query ms median / p95",
-  times[times.length / 2],
-  times[Math.floor(times.length * 0.95)],
+  "Warm query ms median / p95 (" + times.length + " calls)",
+  (times[times.length / 2 - 1] + times[times.length / 2]) / 2,
+  times[Math.ceil(times.length * 0.95) - 1],
 );
-function change(from, to) {
-  return generateIndex((path) => readFileSync(path, "utf8").replace(from, to));
+// These probes reach files parsed by the reader. Direct imports such as
+// dualPackages need a fresh module graph after editing an isolated copy.
+function probeIndex(replacements, include = () => true) {
+  const matched = new Set();
+  try {
+    return generateIndex((path) => {
+      let text = readFileSync(path, "utf8");
+      if (include(path))
+        for (const [from, to] of replacements) {
+          if (!text.includes(from)) continue;
+          matched.add(from);
+          text = text.replace(from, to);
+        }
+      return text;
+    });
+  } finally {
+    for (const [from] of replacements)
+      assert(matched.has(from), "Search probe did not match source: " + from);
+  }
 }
+function change(from, to) {
+  return probeIndex([[from, to]]);
+}
+const helper = "/classes/commander#talents/constant-helper";
+assert.match(
+  change('name: "Quick Aid"', 'name: "Timely Aid"').find(
+    (e) => e.href === helper,
+  ).description,
+  /^Prerequisite: Timely Aid/,
+);
+assert.throws(
+  () =>
+    change(
+      'requiresFeature: "class.commander.quick-aid"',
+      'requiresFeature: "class.commander.missing"',
+    ),
+  /unknown class feature prerequisite/,
+);
 assert.throws(
   () =>
     change(
@@ -751,54 +809,48 @@ assert.throws(
 
 // Follow shared cards, passive text and the usable part of a larger feature
 // through the existing hierarchy, including the combined ancestry record.
-const features = generateIndex((path) => {
-  const text = readFileSync(path, "utf8");
-  if (!path.startsWith("src/content/")) return text;
-  return text
-    .replace('name: "Cleansing Touch"', 'name: "Renamed Touch"')
-    .replace(
-      "You can breathe underwater and gain a swim speed of 1.",
-      "choiceprobe",
-    )
-    .replace("Your surprise attack leaves", "ambushprobe")
-    .replace("You gain the arcanist’s countermagic", "multiclassprobe")
-    .replace("You have saved the land", "legendprobe")
-    .replace("Your hit points increase by +10. You learn", "championprobe")
-    .replace("and you immediately learn", "sharedmagicprobe")
-    .replace("but you can't spend gold", "downtimeprobe")
-    .replace("you can learn a", "learnerprobe")
-    .replace("You are an expert in navigating", "natureprobe")
-    .replace("You see challenges as puzzles", "arcaneprobe")
-    .replace("damagePerTier: 1,", "damagePerTier: 72,")
-    .replace("mundaneGold = 1;", "mundaneGold = 47;")
-    .replace("1: 5, 2: 15", "1: 83, 2: 15")
-    .replace("shield shatters to pieces", "shieldprobe")
-    .replace("warm red liquid", "potionprobe")
-    .replace(
-      "damage equal to your tier. On a critically successful",
-      "energyprobe",
-    )
-    .replace("weapon damage per your tier", "strikemarker")
-    .replace("You reposition yourself", "movemarker")
-    .replace("You sacrifice your life", "deathmarker")
-    .replace("twice as part of your charge", "techniquemarker")
-    .replace("to unholy damage", "passivemarker")
-    .replace("equal to your proficiency bonus", "encountermarker")
-    .replace("anywhere at tier 3", "grantmarker")
-    .replace("You cast a battle spell", "maneuvermarker")
-    .replace("You learn a technique or", "trainingprobe")
-    .replace("The primal beast can breathe only underwater", "primalprobe")
-    .replace("Hex Challenger", "familiarprobe")
-    .replace("With an intimidating performance", "performprobe")
-    .replace("Greater Fury (4 fury points)", "furyprobe")
-    .replace("Minions follow different rules", "minionprobe")
-    .replace("Your elemental summons unleashes", "elementalprobe")
-    .replace("You attack with unerring accuracy", "precisionprobe")
-    .replace("You gain a second reaction that", "swiftprobe")
-    .replace("You unleash the power of your upgrade to dampen", "gravityprobe")
-    .replace("You trace the outline of a rune", "runeprobe")
-    .replace("Target takes arcane damage", "reactionmarker");
-});
+const features = probeIndex(
+  [
+    ['name: "Cleansing Touch"', 'name: "Renamed Touch"'],
+    ["You can breathe underwater and gain a swim speed of 1.", "choiceprobe"],
+    ["Your surprise attack leaves", "ambushprobe"],
+    ["You gain the arcanist’s countermagic", "multiclassprobe"],
+    ["You have saved the land", "legendprobe"],
+    ["Your hit points increase by +10. You learn", "championprobe"],
+    ["and you immediately learn", "sharedmagicprobe"],
+    ["but you can't spend gold", "downtimeprobe"],
+    ["you can learn a", "learnerprobe"],
+    ["You are an expert in navigating", "natureprobe"],
+    ["You see challenges as puzzles", "arcaneprobe"],
+    ["damagePerTier: 1,", "damagePerTier: 72,"],
+    ["mundaneGold = 1;", "mundaneGold = 47;"],
+    ["1: 5, 2: 15", "1: 83, 2: 15"],
+    ["shield shatters to pieces", "shieldprobe"],
+    ["warm red liquid", "potionprobe"],
+    ["damage equal to your tier. On a critically successful", "energyprobe"],
+    ["weapon damage per your tier", "strikemarker"],
+    ["You reposition yourself", "movemarker"],
+    ["You sacrifice your life", "deathmarker"],
+    ["twice as part of your charge", "techniquemarker"],
+    ["to unholy damage", "passivemarker"],
+    ["equal to your proficiency bonus", "encountermarker"],
+    ["anywhere at tier 3", "grantmarker"],
+    ["You cast a battle spell", "maneuvermarker"],
+    ["You learn a technique or", "trainingprobe"],
+    ["The primal beast can breathe only underwater", "primalprobe"],
+    ["Hex Challenger", "familiarprobe"],
+    ["With an intimidating performance", "performprobe"],
+    ["Greater Fury (4 fury points)", "furyprobe"],
+    ["Minions follow different rules", "minionprobe"],
+    ["Your elemental summons unleashes", "elementalprobe"],
+    ["You attack with unerring accuracy", "precisionprobe"],
+    ["You gain a second reaction that", "swiftprobe"],
+    ["You unleash the power of your upgrade to dampen", "gravityprobe"],
+    ["You trace the outline of a rune", "runeprobe"],
+    ["Target takes arcane damage", "reactionmarker"],
+  ],
+  (path) => path.startsWith("src/content/"),
+);
 const renamedTouch = features.find((e) => e.id === touch.id);
 assert.equal(renamedTouch.href, touchHref);
 assert.equal(renamedTouch.name, "Renamed Touch");
@@ -920,18 +972,14 @@ for (const ritual of byCategory.ritual) {
   assert.match(ritual.mechanics, /can learn a ritual/);
   assert.ok(ritual.href.startsWith("/rules/magic#ritual-"));
 }
-const revisedRituals = generateIndex((path) => {
-  const source = readFileSync(path, "utf8");
-  return path.endsWith("/spells/rituals.tsx")
-    ? source
-        .replace('name: "Create Sanctuary"', 'name: "Renamed Sanctuary"')
-        .replace(
-          'cast: "1 day"',
-          'cast: "2 days", requirement: "materialmarker"',
-        )
-        .replace("Structure can be as large as a tower", "outcomemarker")
-    : source;
-});
+const revisedRituals = probeIndex(
+  [
+    ['name: "Create Sanctuary"', 'name: "Renamed Sanctuary"'],
+    ['cast: "1 day"', 'cast: "2 days", requirement: "materialmarker"'],
+    ["Structure can be as large as a tower", "outcomemarker"],
+  ],
+  (path) => path.endsWith("/spells/rituals.tsx"),
+);
 const sanctuary = revisedRituals.find(
   (e) => e.id === "ritual:ritual-create-sanctuary",
 );

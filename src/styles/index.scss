@@ -1,9 +1,9 @@
 // Variables
-@import "./variables/breakpoints";
-@import "./variables/colors";
+@forward "./variables/breakpoints";
+@forward "./variables/colors";
 
 // Mixins
-@import "./mixins/responsiveness";
-@import "./mixins/buttons";
-@import "./mixins/animations";
-@import "./mixins/layouts";
+@forward "./mixins/responsiveness";
+@forward "./mixins/buttons";
+@forward "./mixins/animations";
+@forward "./mixins/layouts";

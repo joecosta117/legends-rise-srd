@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .bard {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .bard-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

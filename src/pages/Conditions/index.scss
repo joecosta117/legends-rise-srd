@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .conditions {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .conditions-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 
   &__tabs {
     display: flex;
@@ -16,7 +16,7 @@
     margin-right: auto;
     font-size: 18px;
     font-weight: bold;
-    border-bottom: 2px solid $gold;
+    border-bottom: 2px solid styles.$gold;
     width: 90%;
     justify-content: center;
   
@@ -29,7 +29,7 @@
     }
   
     &__divider {
-      color: $gold;
+      color: styles.$gold;
       padding-left: 10px;
       padding-right: 10px;
     }

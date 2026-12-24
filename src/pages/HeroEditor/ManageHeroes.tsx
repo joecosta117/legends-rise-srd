@@ -9,7 +9,7 @@ import {
   readDrafts,
   type HeroDraft,
 } from "../../character/drafts";
-import { download } from "../../character/download";
+import { download, downloadJSON } from "../../character/download";
 import { displayName } from "../../content/classStats";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import "./manage.scss";
@@ -136,8 +136,53 @@ export default function ManageHeroes({
         {library.warning && <p role="alert">{library.warning}</p>}
         {error && <p role="alert">{error}</p>}
         <div role="status">{message}</div>
+        {library.unreadable.length > 0 && (
+          <>
+            <p>
+              These records cannot be opened safely. Export the original file,
+              correct a copy and import it as a separate hero.
+            </p>
+            <ul>
+              {library.unreadable.map(({ id, json }) => (
+                <li key={id}>
+                  <strong>Unreadable record · {id || "Missing ID"}</strong>
+                  <button
+                    className="button button--secondary"
+                    onClick={() => downloadJSON("Unreadable hero", json)}
+                  >
+                    Export Original JSON
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {library.repairs.length > 0 && (
+          <>
+            <p>
+              Keep the original backup. Edit the indicated field in a copy of
+              the JSON file, then use Import JSON to save a separate hero. The
+              original stays unchanged.
+            </p>
+            <ul>
+              {library.repairs.map(({ id, name, issue, json }) => (
+                <li key={id}>
+                  <strong>{name.trim() || "Unnamed Hero"}</strong>
+                  <p>{issue}</p>
+                  <button
+                    className="button button--secondary"
+                    onClick={() => downloadJSON(name, json)}
+                  >
+                    Export Original JSON
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {!library.drafts.length ? (
-          <p>No saved heroes yet.</p>
+          !library.unreadable.length &&
+          !library.repairs.length && <p>No saved heroes yet.</p>
         ) : (
           <ul>
             {library.drafts.map((hero) => {

@@ -524,6 +524,7 @@ export const ranger = {
       id: "class.ranger.diverse-pathfinder",
       tier: 2,
       repeatable: true,
+      prerequisite: "Prerequisite: Favored Environment or Monster Bestiary",
       additionalChoices: {
         environments: { feature: "class.ranger.favored-environment", count: 1 },
         creatureTypes: { feature: "class.ranger.monster-bestiary", count: 2 },

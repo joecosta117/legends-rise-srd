@@ -399,6 +399,12 @@ async function check(width) {
       .waitFor();
     await button("Cancel").tap();
     await jump(1);
+    // Navigation focuses the section on the next frame. Let it finish before
+    // focusing Apply Level so Enter reaches the button.
+    await page
+      .locator(".workspace h2:focus")
+      .filter({ hasText: "Identity" })
+      .waitFor();
     await level(11);
     await dialog
       .getByText(/Arcane Message/)

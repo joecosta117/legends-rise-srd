@@ -261,7 +261,14 @@ export async function checkDualClass(server) {
           const { updated } = await changeClass(newDraft(), choice, level);
           const draft = round(updated);
           assert.equal(JSON.stringify(draft), JSON.stringify(updated), label);
-          const { hero, defense: resolved, missing } = await resolveHero(draft);
+          const {
+            hero,
+            defense: resolved,
+            missing,
+            changes,
+            withheld,
+          } = await resolveHero(draft);
+          assert.deepEqual([...changes, ...withheld], [], label);
           const d = resolved.classDetails;
           assert.deepEqual(missing, [], label);
           assert.equal(classIdentity(hero), first.name + " / " + second.name);
@@ -481,12 +488,28 @@ export async function checkDualClass(server) {
     { defenseClassId: "class.rogue" },
     { summonerSubclassId: "subclass.summoner.angels" },
     { thirdLevelFeatureId: "class.rogue.slippery" },
-    { thirdLevelFeatureId: "class.furyspawn.monstrous-regeneration" },
+    { thirdLevelFeatureId: "class.furyspawn." },
+    { thirdLevelFeatureId: 42 },
   ]) {
     const classChoice = { ...choice, dual: { ...choice.dual, ...patch } };
     assert.throws(() => round({ ...updated, classChoice }));
     await assert.rejects(changeClass(newDraft(), classChoice, 3));
   }
+  // Ownership is structural. Current eligibility still blocks purchase and play.
+  const unsupported = {
+    ...choice,
+    dual: {
+      ...choice.dual,
+      thirdLevelFeatureId: "class.furyspawn.monstrous-regeneration",
+    },
+  };
+  const historical = round({ ...updated, classChoice: unsupported });
+  assert.deepEqual(historical.classChoice, unsupported);
+  assert.match(
+    (await resolveHero(historical)).missing.join(),
+    /monstrous-regeneration/,
+  );
+  await assert.rejects(changeClass(newDraft(), unsupported, 3));
   assert.throws(() =>
     round({
       ...updated,

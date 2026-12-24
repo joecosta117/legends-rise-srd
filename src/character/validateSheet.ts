@@ -1,7 +1,7 @@
 import type { SheetData } from "./drafts";
 import {
   gmTalent,
-  validCompanionHP,
+  validCounter,
   type CharacterConfig,
   type FeatureSource,
   type GameplayState,
@@ -16,7 +16,9 @@ function strings(value: unknown): value is string[] {
   );
 }
 function numbers(value: unknown) {
-  return record(value) && Object.values(value).every(Number.isFinite);
+  return (
+    record(value) && Object.values(value).every((n) => typeof n === "number")
+  );
 }
 function optionalText(value: unknown) {
   return value === undefined || typeof value === "string";
@@ -48,14 +50,16 @@ function validCompanions(value: unknown) {
             Object.keys(health).every(
               (k) => k === "hp" || k === "temporaryHP",
             ) &&
-            validCompanionHP(health.hp) &&
+            typeof health.hp === "number" &&
             (health.temporaryHP === undefined ||
-              validCompanionHP(health.temporaryHP)),
+              typeof health.temporaryHP === "number"),
       ))
   );
 }
 
-export function validState(value: unknown): value is GameplayState {
+// Keep structural validation separate so an otherwise readable record can
+// be offered for recovery without letting it enter play or be resaved.
+export function validStateShape(value: unknown): value is GameplayState {
   return (
     record(value) &&
     validCompanions(value.companions) &&
@@ -65,17 +69,50 @@ export function validState(value: unknown): value is GameplayState {
       value.recoveries,
       value.heroPoints,
       value.gold,
-    ].every(Number.isFinite) &&
-    optionalNumber(value.mana) &&
+    ].every((n) => typeof n === "number") &&
+    (value.mana === undefined || typeof value.mana === "number") &&
     numbers(value.extras) &&
     (value.quantities === undefined || numbers(value.quantities)) &&
     Array.isArray(value.aligned) &&
-    value.aligned.every(Number.isSafeInteger) &&
+    value.aligned.every((n) => typeof n === "number") &&
     typeof value.backstory === "string" &&
     typeof value.campaignNotes === "string" &&
     optionalText(value.miscellaneousGear) &&
     strings(value.expended)
   );
+}
+
+export function counterIssue(state: GameplayState) {
+  function issue(field: string) {
+    return (
+      "Set state." + field + " to a whole number from 0 to 9007199254740991."
+    );
+  }
+  for (const key of [
+    "hp",
+    "temporaryHP",
+    "recoveries",
+    "heroPoints",
+    "mana",
+  ] as const) {
+    const value = state[key];
+    if (value !== undefined && !validCounter(value)) return issue(key);
+  }
+  for (const key of ["extras", "quantities", "aligned"] as const) {
+    for (const [id, value] of Object.entries(state[key] ?? {})) {
+      if (!validCounter(value)) return issue(key + "." + id);
+    }
+  }
+  for (const [slot, health] of Object.entries(state.companions ?? {})) {
+    if (typeof health === "boolean") continue;
+    for (const key of ["hp", "temporaryHP"] as const) {
+      if (health[key] !== undefined && !validCounter(health[key]))
+        return issue("companions." + slot + "." + key);
+    }
+  }
+  // The inventory editor allows fractional gold.
+  if (!Number.isFinite(state.gold) || state.gold < 0)
+    return "Set state.gold to a finite number of zero or more.";
 }
 
 function card(value: unknown) {

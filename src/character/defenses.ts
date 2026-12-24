@@ -10,7 +10,7 @@ import {
   currentClass,
   defenseTotals,
   featureName,
-} from "./classes";
+} from "./classDetails";
 import { tierForLevel, type HeroDraft } from "./drafts";
 import { equipmentSources, isShield, itemLabel } from "./equipment";
 import {

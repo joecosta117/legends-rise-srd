@@ -1,4 +1,4 @@
-@import "../../styles/variables/colors";
+@use "../../styles/variables/colors";
 
 .table-scroll {
   // A nested table must not widen its page's intrinsic grid track.
@@ -38,7 +38,7 @@
 
   thead th {
     background: #363636;
-    color: $heading-gold;
+    color: colors.$heading-gold;
   }
   th {
     font-weight: 600;

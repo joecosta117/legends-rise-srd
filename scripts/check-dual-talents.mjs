@@ -1,3 +1,5 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
@@ -61,25 +63,59 @@ export async function checkDualTalents(server) {
   );
   // The designer-reviewed inventory supplies independent gates. An omitted
   // requiresSubclass must fail even if the runtime would offer the talent.
-  const reviewed = new Map(
-    audit
-      .split("\n")
-      .filter((line) => line.includes("`class."))
-      .map((line) => {
-        const [, name, tier, subclass, notes, id] = line
-          .split("|")
-          .map((cell) => cell.trim());
-        return [
-          id.slice(1, -1),
-          {
-            name,
-            tier,
-            subclass,
-            feature: notes.match(/^Requires ([^·]+)/)?.[1].trim(),
-          },
-        ];
-      }),
+  const reviewed = new Map();
+  const labels = new Map();
+  const { MemoryRouter } = await server.ssrLoadModule("react-router-dom");
+  const { default: PublishedClassPage } = await server.ssrLoadModule(
+    "/src/components/ClassHeader/PublishedClassPage.tsx",
   );
+  const lines = audit.split("\n");
+  const inventory = lines.indexOf("## Inventory");
+  assert(inventory >= 0, "Missing phase-17d.md inventory");
+  for (const [i, line] of lines.entries()) {
+    if (
+      i <= inventory ||
+      (!line.startsWith("|") && !line.includes("`class.")) ||
+      line.startsWith("| Talent |") ||
+      line.startsWith("|---")
+    )
+      continue;
+    const cells = line.split("|").map((cell) => cell.trim());
+    const [, name, tier, subclass, notes, code] = cells;
+    const where = "phase-17d.md line " + (i + 1) + " " + line;
+    assert(
+      cells.length === 7 &&
+        name &&
+        /^[123]\+?$/.test(tier) &&
+        subclass &&
+        notes &&
+        /^`class\.[a-z-]+\.[a-z0-9-]+`$/.test(code),
+      where,
+    );
+    const id = code.slice(1, -1);
+    assert(!reviewed.has(id), "Duplicate " + where);
+    const feature = notes.match(/^Requires ([^·]+)/)?.[1].trim();
+    reviewed.set(id, { name, tier, subclass, feature, where });
+    const extra =
+      id === "class.ranger.diverse-pathfinder"
+        ? "Favored Environment or Monster Bestiary"
+        : [
+              "class.furyspawn.origin-magic",
+              "class.furyspawn.origin-theme",
+            ].includes(id)
+          ? "a Furyspawn origin"
+          : undefined;
+    labels.set(
+      id,
+      [
+        (feature || extra) && "Prerequisite: " + (feature || extra),
+        subclass !== "—" &&
+          "Requirement: " + subclass.toLowerCase() + " subclass",
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  }
   const normalize = (value) => value?.replaceAll("’", "'");
   const published = [];
   // No third-level feature selected and no ordinary subclass. Check the
@@ -131,10 +167,30 @@ export async function checkDualTalents(server) {
       input.talents.length,
       owner.talents.length + (await loadClass("class." + other)).talents.length,
     );
-    for (const t of owner.talents) {
+    const markup = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ["/#talents"] },
+        createElement(PublishedClassPage, { owner }),
+      ),
+    );
+    const headers = [
+      ...markup.matchAll(
+        /<button class="spell-accordion__button"[^>]*aria-expanded="false"[^>]*>(.*?)<\/button>/gs,
+      ),
+    ];
+    assert.equal(headers.length, owner.talents.length, id);
+    for (const [index, t] of [...owner.talents]
+      .sort((a, b) => a.tier - b.tier)
+      .entries()) {
       published.push(t.id);
       const row = reviewed.get(t.id);
-      assert(row, t.id);
+      assert(row, "Missing phase-17d.md row for " + t.id);
+      const header = headers[index][1].replaceAll("&#x27;", "'");
+      assert(normalize(header).includes(normalize(row.name)), row.where);
+      const visible =
+        header.match(/class="power-header__prerequisite">([^<]+)</)?.[1] ?? "";
+      assert.equal(normalize(visible), normalize(labels.get(t.id)), row.where);
       const required = owner.features.find((f) => f.id === t.requiresFeature);
       assert.equal(normalize(t.name ?? t.card.name), normalize(row.name), t.id);
       assert.equal(String(t.tier) + (t.repeatable ? "+" : ""), row.tier, t.id);
@@ -163,6 +219,22 @@ export async function checkDualTalents(server) {
         !unavailable.has(t.id);
       const offer = talentOffer(t, context.sub?.id, slots, d.sheet.abilities);
       assert.equal(!!offer.slot, allowed, t.id);
+      if (row.feature) {
+        const missing = talentOffer(
+          t,
+          t.requiresSubclass,
+          slots,
+          [],
+          undefined,
+          new Set(),
+          input,
+        );
+        assert.equal(
+          normalize(missing.reason),
+          normalize("Requires " + row.feature),
+          row.where,
+        );
+      }
       assert.deepEqual(
         talentOffer(
           t,
@@ -733,4 +805,5 @@ export async function checkDualTalents(server) {
   console.log(
     "Dual talents: 234 audited offers, ownership, alternatives, themes, shared spending and training reconciliation",
   );
+  return labels;
 }

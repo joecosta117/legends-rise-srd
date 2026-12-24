@@ -1,3 +1,5 @@
+import { requiredFeatureName } from "../content/talentPrerequisite";
+import type { ClassInput } from "./dualClass";
 import { heroSlots } from "./mythicalTalents";
 import { normalProgressionLevel } from "./progression";
 import { displayName } from "../content/classStats";
@@ -242,6 +244,7 @@ export function talentOffer(
   learned: readonly LearnedAbility[],
   theme?: { id: string; owned: boolean; duplicate?: boolean },
   projectedFeatures?: ReadonlySet<string>,
+  owner?: ClassInput,
 ) {
   if (
     !t.repeatable &&
@@ -263,7 +266,12 @@ export function talentOffer(
       projectedFeatures ??
       new Set(learned.flatMap((a) => ("contentId" in a ? [a.contentId] : [])));
     if (t.requiresFeature && !owned.has(t.requiresFeature))
-      return { reason: "Requires " + displayName(t.requiresFeature) };
+      return {
+        reason:
+          "Requires " +
+          ((owner && requiredFeatureName(owner, t)) ??
+            displayName(t.requiresFeature)),
+      };
     if (
       t.additionalChoices &&
       !Object.keys(pathfinderOptions(t.additionalChoices, owned)).length

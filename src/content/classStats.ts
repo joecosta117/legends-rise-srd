@@ -58,3 +58,9 @@ export function trainingValue(training: readonly string[]) {
   }
   return visible.join(", ") || "None";
 }
+
+// Static search reads the same two labels from source without importing TSX.
+export function prerequisiteLabel(explicit?: string, feature?: string) {
+  if (!feature) return explicit;
+  return "Prerequisite: " + feature + (explicit ? " · " + explicit : "");
+}

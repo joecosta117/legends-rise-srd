@@ -1,3 +1,5 @@
+@use "./variables/colors";
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -17,8 +19,8 @@
   cursor: pointer;
 
   &--primary {
-    background: $heading-gold;
-    color: $bkgdblack;
+    background: colors.$heading-gold;
+    color: colors.$bkgdblack;
     &:hover {
       background: #ead6a4;
     }
@@ -29,7 +31,7 @@
 
   &--secondary {
     background: #363636;
-    color: $heading-gold;
+    color: colors.$heading-gold;
     border-color: #555;
     &:hover {
       background: #424242;
@@ -39,11 +41,22 @@
     }
   }
 
+  &--rules-update {
+    border-color: currentColor;
+    line-height: 1.4;
+    .hero-editor & {
+      margin-top: 10px;
+    }
+    .sheet & {
+      margin-bottom: 12px;
+    }
+  }
+
   &--tertiary {
     background: transparent;
     color: #bbb;
     &:hover {
-      color: $offwhite;
+      color: colors.$offwhite;
       background: #363636;
     }
     &:active {
@@ -72,7 +85,7 @@
 .button,
 .field-control {
   &:focus-visible {
-    outline: 2px solid $heading-gold;
+    outline: 2px solid colors.$heading-gold;
     outline-offset: 2px;
   }
   &:disabled {
@@ -118,7 +131,7 @@
     opacity: 0.4;
   }
   .sort__arrow--active {
-    color: $heading-gold;
+    color: colors.$heading-gold;
   }
 }
 

@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .dual-class {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .dual-class-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

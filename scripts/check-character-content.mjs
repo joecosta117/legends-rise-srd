@@ -1,3 +1,4 @@
+import { checkProjections } from "./check-projections.mjs";
 import { checkDualLifecycle } from "./check-dual-lifecycle.mjs";
 import { checkDualTalents } from "./check-dual-talents.mjs";
 import { checkDualClass } from "./check-dual-class.mjs";
@@ -38,6 +39,7 @@ const server = await createServer({
 });
 
 try {
+  await checkProjections(server);
   await checkBestiary(server);
   const { GrantContext } = await server.ssrLoadModule(
     "/src/components/ClassHeader/grantContext.ts",
@@ -45,7 +47,7 @@ try {
   await checkDrafts(server);
   await checkMythicProgression(server);
   await checkDualClass(server);
-  await checkDualTalents(server);
+  const reviewedLabels = await checkDualTalents(server);
   await checkDualLifecycle(server);
   await checkMythicalTalents(server);
   await checkEquipmentEditor(server);
@@ -659,12 +661,12 @@ try {
       );
       if (t.requiresSubclass)
         assert.ok(required, "Unknown subclass for " + t.id);
-      assert.equal(
-        t.prerequisite,
-        required
-          ? "Requirement: " + required.name.toLowerCase() + " subclass"
-          : undefined,
-      );
+      if (required)
+        assert.equal(
+          t.prerequisite,
+          "Requirement: " + required.name.toLowerCase() + " subclass",
+          t.id,
+        );
     });
     if (slug === "summoner") {
       assert.ok(magic.fromSubclass);
@@ -813,13 +815,20 @@ try {
     }
     classEntries += powers.length;
     for (const f of powers) {
-      if (owner.talents.includes(f))
-        indexed("classTalent", f, {
+      if (owner.talents.includes(f)) {
+        const result = indexed("classTalent", f, {
           className: owner.name,
           tier: f.tier,
           ...(f.anchor && { href: "/classes/" + slug + "#" + f.anchor }),
         });
-      else
+        const expected = reviewedLabels.get(f.id).replaceAll("’", "'");
+        if (expected)
+          for (const value of [result.description, result.mechanics])
+            assert(
+              value.replaceAll("’", "'").startsWith(expected),
+              f.id + " missing search prerequisite " + expected,
+            );
+      } else
         indexed("classFeature", f, {
           className: owner.name,
           subclass: subclassNames.get(f.id),

@@ -1,7 +1,7 @@
 import { resolveCompanions, type CompanionProfiles } from "./companions";
 import { sheetConfig, type HeroDraft } from "./drafts";
 import { effectiveProficiency, type Active } from "./inventory";
-import { validCompanionHP, type GameplayState } from "./model";
+import { validCounter, type GameplayState } from "./model";
 
 type Details = Parameters<typeof resolveCompanions>[1];
 
@@ -53,7 +53,7 @@ function adjustCompanions(
           : (previous?.name ?? key)) + " · HP and temporary HP",
       );
       delete play[key];
-    } else if (validCompanionHP(profile.maxHP)) {
+    } else if (validCounter(profile.maxHP)) {
       // Signed adjustments can produce a maximum outside the save format.
       // Preserve the last recorded health until the maximum is usable again.
       const hp =

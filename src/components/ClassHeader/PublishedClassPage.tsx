@@ -1,3 +1,4 @@
+import { talentPrerequisite } from "../../content/talentPrerequisite";
 import { coreLines } from "../../content/classStats";
 import { Fragment } from "react";
 import { ClassContent } from "./ClassContent";
@@ -114,7 +115,7 @@ export default function PublishedClassPage({
                       <AbilityTalent
                         key={t.id}
                         anchor={t.anchor}
-                        prerequisite={t.prerequisite}
+                        prerequisite={talentPrerequisite(owner, t)}
                         {...t.card}
                       />
                     ) : (
@@ -122,7 +123,7 @@ export default function PublishedClassPage({
                         key={t.id}
                         anchor={t.anchor}
                         title={t.name}
-                        prerequisite={t.prerequisite}
+                        prerequisite={talentPrerequisite(owner, t)}
                       >
                         {t.body}
                       </TalentAccordion>

@@ -19,7 +19,8 @@ import {
   validFeatures,
   validEquipment,
   validSheet,
-  validState,
+  validStateShape,
+  counterIssue,
 } from "./validateSheet";
 
 export const noteSections = [
@@ -300,53 +301,53 @@ export function eligibleThirdLevel(
   );
 }
 
-function validDual(
-  id: string,
-  dual: unknown,
-  level: number,
-  context?: GrantContext,
-) {
-  if (!record(dual) || dual.classId === id) return false;
-  const pair = dualPackages.filter((p) => p.id === id || p.id === dual.classId);
+function classId(id: unknown): id is string {
+  return typeof id === "string" && /^class\.[a-z0-9-]+$/.test(id);
+}
+
+// Version 1 stores ownership and identifiers, not a snapshot of the catalog.
+function dualShape(id: string, dual: unknown, level: number) {
+  if (
+    !record(dual) ||
+    !classId(id) ||
+    !classId(dual.classId) ||
+    dual.classId === id
+  )
+    return false;
+  const pair = [id, dual.classId];
   const {
     defenseClassId,
     equipmentClassId,
-    thirdLevelFeatureId,
     summonerSubclassId,
+    thirdLevelFeatureId,
   } = dual;
-  if (
-    pair.length !== 2 ||
-    (defenseClassId !== "" && !pair.some((p) => p.id === defenseClassId)) ||
-    (equipmentClassId !== "" && !pair.some((p) => p.id === equipmentClassId))
-  )
-    return false;
-  if (
-    summonerSubclassId !== undefined &&
-    !pair.some((p) => p.subclassIds?.some((sub) => sub === summonerSubclassId))
-  )
-    return false;
-  if (thirdLevelFeatureId === undefined) return true;
   return (
-    level >= 3 &&
-    typeof dual.classId === "string" &&
-    eligibleThirdLevel(id, dual.classId, context).some(
-      (p) => p.thirdLevelFeatureId === thirdLevelFeatureId,
-    )
+    [defenseClassId, equipmentClassId].every(
+      (key) => key === "" || pair.some((member) => member === key),
+    ) &&
+    (summonerSubclassId === undefined ||
+      (pair.includes("class.summoner") &&
+        typeof summonerSubclassId === "string" &&
+        /^subclass\.summoner\.[a-z0-9-]+$/.test(summonerSubclassId))) &&
+    (thirdLevelFeatureId === undefined ||
+      (level >= 3 &&
+        typeof thirdLevelFeatureId === "string" &&
+        pair.some(
+          (member) =>
+            thirdLevelFeatureId.startsWith(member + ".") &&
+            /^[a-z0-9-]+$/.test(thirdLevelFeatureId.slice(member.length + 1)),
+        )))
   );
 }
 
-export function validClass(
-  value: unknown,
-  level: number,
-  context?: GrantContext,
-) {
+export function classShape(value: unknown, level: number) {
   return (
     record(value) &&
     identifier(value.id) &&
     (value.subclassId === undefined || identifier(value.subclassId)) &&
     (value.dual === undefined ||
       (value.subclassId === undefined &&
-        validDual(value.id, value.dual, level, context))) &&
+        dualShape(value.id, value.dual, level))) &&
     record(value.picks) &&
     Object.values(value.picks).every(
       (values) =>
@@ -355,7 +356,7 @@ export function validClass(
   );
 }
 
-function isDraft(value: unknown): value is HeroDraft {
+function isDraftShape(value: unknown): value is HeroDraft {
   if (
     !record(value) ||
     value.version !== 1 ||
@@ -367,7 +368,7 @@ function isDraft(value: unknown): value is HeroDraft {
     typeof value.level !== "number" ||
     !Number.isSafeInteger(value.level) ||
     value.level < 1 ||
-    !validMythicalSelections(value.mythicalTalents, value.level) ||
+    !validMythicalSelections(value.mythicalTalents, value.level, true) ||
     (value.equipment !== undefined &&
       (value.sheet !== undefined || !validEquipment(value.equipment))) ||
     (value.sheet !== undefined && value.experiences !== undefined) ||
@@ -418,21 +419,15 @@ function isDraft(value: unknown): value is HeroDraft {
         ))) ||
     (value.customFeatures !== undefined &&
       !validFeatures(value.customFeatures)) ||
-    !validState(value.state) ||
+    !validStateShape(value.state) ||
     (value.sheet !== undefined && !validSheet(value.sheet, value.sources)) ||
     (value.dualSetup !== undefined &&
       (!Array.isArray(value.dualSetup) ||
         value.dualSetup.length !== 2 ||
         !value.dualSetup.includes("") ||
-        !value.dualSetup.every(
-          (id) => id === "" || dualPackages.some((p) => p.id === id),
-        ))) ||
+        !value.dualSetup.every((id) => id === "" || classId(id)))) ||
     (value.classChoice !== undefined &&
-      (!value.sheet ||
-        !validClass(value.classChoice, value.level, {
-          sheet: value.sheet,
-          sources: value.sources,
-        })))
+      (!value.sheet || !classShape(value.classChoice, value.level)))
   ) {
     return false;
   }
@@ -463,7 +458,7 @@ function isDraft(value: unknown): value is HeroDraft {
   return true;
 }
 
-export function parseDraft(json: string): HeroDraft {
+function readRecord(json: string): HeroDraft {
   const value: unknown = JSON.parse(json);
   // Early planning drafts predate the sheet and have no gameplay state.
   if (
@@ -483,32 +478,58 @@ export function parseDraft(json: string): HeroDraft {
     )
   )
     value.state = emptyState();
-  if (!isDraft(value)) throw new Error("Invalid or unsupported hero draft");
+  if (!isDraftShape(value))
+    throw new Error("Invalid or unsupported hero draft");
   return value;
+}
+
+export class CounterError extends Error {}
+
+export function parseDraft(json: string): HeroDraft {
+  const draft = readRecord(json);
+  const issue = counterIssue(draft.state);
+  if (issue) throw new CounterError("Invalid or unsupported counter. " + issue);
+  return draft;
 }
 
 // Separate keys keep a bad record or a save in another tab isolated.
 const prefix = "legends-rise:hero:";
 export function readDrafts() {
   const drafts: HeroDraft[] = [];
+  const repairs: { id: string; name: string; issue: string; json: string }[] =
+    [];
+  const unreadable: { id: string; json: string }[] = [];
   let warning = "";
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
       if (!key?.startsWith(prefix)) continue;
+      let json: string | null = null;
       try {
-        const draft = parseDraft(localStorage.getItem(key) ?? "");
+        json = localStorage.getItem(key);
+        if (json === null) continue;
+        const draft = readRecord(json);
         if (key !== prefix + draft.id) throw new Error();
-        drafts.push(draft);
+        const issue = counterIssue(draft.state);
+        if (issue)
+          repairs.push({ id: draft.id, name: draft.name, issue, json });
+        else drafts.push(draft);
       } catch {
+        if (json !== null)
+          unreadable.push({ id: key.slice(prefix.length), json });
         warning =
-          "Some saved heroes could not be read. Their data is unchanged.";
+          "Some saved heroes could not be read. Their data is unchanged. Check Manage Heroes for available backups.";
       }
     }
   } catch {
     warning = "Browser storage is unavailable. Export your draft to keep it.";
   }
-  return { drafts, warning };
+  if (repairs.length)
+    warning = (
+      warning +
+      " Some heroes need numerical repair. Use Manage Heroes to export the originals."
+    ).trim();
+  return { drafts, warning, repairs, unreadable };
 }
 
 function checkStored(id: string, previous?: HeroDraft) {
@@ -526,7 +547,8 @@ function checkStored(id: string, previous?: HeroDraft) {
 }
 
 export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
-  if (!isDraft(draft)) throw new Error("Invalid hero draft");
+  if (!isDraftShape(draft) || counterIssue(draft.state))
+    throw new Error("Invalid hero draft");
   const key = checkStored(draft.id, previous);
   const saved = { ...draft, modifiedAt: new Date().toISOString() };
   localStorage.setItem(key, JSON.stringify(saved));

@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .hazards {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .hazards-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

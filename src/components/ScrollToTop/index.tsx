@@ -1,12 +1,13 @@
 import { useEffect, type PropsWithChildren } from "react";
-import { useLocation } from "react-router";
+import { matchPath, useLocation } from "react-router-dom";
 
 const ScrollToTop = (props: PropsWithChildren) => {
   const location = useLocation();
 
   // Saving a new local hero replaces its query string during editing.
-  const target =
-    location.pathname === "/hero-editor" ? location.pathname : location;
+  const target = matchPath("/hero-editor", location.pathname)
+    ? location.pathname
+    : location;
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [target]);
