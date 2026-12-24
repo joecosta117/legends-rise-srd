@@ -83,6 +83,7 @@ export const swordmage = {
           "war",
           "water",
         ],
+        startingSpellTier: 1,
         startingTraditions: 1,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [3, 6, 9],
@@ -139,7 +140,7 @@ export const swordmage = {
                 <Link className="internal-link" to="/battle-spells#water">
                   water
                 </Link>
-                . You learn a battle spell from your chosen tradition.
+                . You also learn a tier 1 battle spell from that tradition.
               </span>
             </li>
             <li>

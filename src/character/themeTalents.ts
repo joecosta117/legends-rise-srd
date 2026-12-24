@@ -237,11 +237,12 @@ export function themeTalentSources(
     if (!entry.talentSlot) return [];
     const label =
       slots.find((s) => s.id === entry.talentSlot)?.label ?? gmLabel;
+    const feature = d.features.find((f) => f.id === entry.talentSlot);
     return [
       {
         id: entry.sourceId,
         kind: "Theme Talents" as const,
-        sourceId: root,
+        sourceId: feature ? "grant:" + d.featureOwner(feature).id : root,
         name: [
           theme.name,
           label,

@@ -1,3 +1,4 @@
+import { classIdentity } from "../../character/model";
 import { mythicalSummary } from "../../character/mythicalSummary";
 import { use, type ReactNode } from "react";
 import { ArrowRight, Check } from "lucide-react";
@@ -6,9 +7,9 @@ import {
   type HeroDraft,
   type NoteSection,
 } from "../../character/drafts";
-import { featureName } from "../../character/classes";
+import { currentClass, featureName } from "../../character/classes";
 import { resolveHero } from "../../character/resolve";
-import { selections } from "../../character/archetypes";
+import { eligiblePath, selections } from "../../character/archetypes";
 import {
   allItems,
   alignmentLimit,
@@ -114,6 +115,13 @@ export default function Review({
     draft.classChoice?.subclassId && !details?.sub
       ? "Unavailable subclass · " + draft.classChoice.subclassId
       : undefined,
+    ...active
+      .filter((p) => !eligiblePath(p.owner, currentClass(draft)))
+      .map(
+        (p) =>
+          p.owner.title +
+          " · Incompatible with a starting class. Review this archetype.",
+      ),
     ...selections(sources)
       .filter((s) => !active.some((p) => p.source === s))
       .map((s) => "Unavailable archetype · " + s.name),
@@ -128,6 +136,7 @@ export default function Review({
     ...overLimit.map(
       (label) => label + " · More choices than the current allowance.",
     ),
+    ...magic.legacyWarnings,
     ...defense.notes,
   ].filter(Boolean);
   const classSelections = sources
@@ -142,6 +151,17 @@ export default function Review({
       ...(d?.labels ?? []),
     ],
     class: [
+      ...(draft.classChoice?.dual
+        ? [
+            classIdentity(draft),
+            draft.classChoice.dual.defenseClassId &&
+              "Defenses · " +
+                displayName(draft.classChoice.dual.defenseClassId),
+            draft.classChoice.dual.equipmentClassId &&
+              "Starting equipment · " +
+                displayName(draft.classChoice.dual.equipmentClassId),
+          ]
+        : []),
       ...(details?.features ?? [])
         .map(featureName)
         .filter(

@@ -95,8 +95,10 @@ html:has(.manage-heroes[open]) {
   }
   .hero-actions {
     margin-top: 10px;
+    flex-wrap: wrap;
     justify-content: start;
     .button {
+      box-sizing: border-box;
       font-size: 14px;
       padding: 6px 10px;
       min-height: 40px;

@@ -1,6 +1,7 @@
 import { mythicalProficiency } from "./mythicalTalents";
 import { paths, prepareArchetype, selections } from "./archetypes";
-import { classIds, loadClass } from "./abilities";
+import { loadClassInput } from "./dualClass";
+import { classIds } from "./abilities";
 import { currentChoice } from "./ancestry";
 import {
   type DefenseContribution,
@@ -45,7 +46,7 @@ async function resolve(draft: HeroDraft) {
   const { sheet } = draft;
   const [owner, origin, armor, active] = await Promise.all([
     choice && classIds().includes(choice.id)
-      ? loadClass(choice.id).catch(() => undefined)
+      ? loadClassInput(choice, draft.level, draft).catch(() => undefined)
       : undefined,
     ancestry && checkAncestry(ancestry),
     equipmentSources.armor(),
@@ -176,6 +177,7 @@ async function resolve(draft: HeroDraft) {
     automatic,
     ...defenseScores(draft, automatic),
     active,
+    owner,
     classDetails: details,
     choiceBenefits: details?.choiceBenefits ?? [],
     hpPerProficiency: details?.hpPerProficiency ?? 0,

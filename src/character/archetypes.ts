@@ -8,7 +8,12 @@ import type {
 import type { PublishedClass } from "../content/classes/types";
 import { talentLevels } from "../content/classes/types";
 import { displayName } from "../content/classStats";
-import type { FeatureSource, LearnedAbility, CharacterConfig } from "./model";
+import type {
+  ClassChoice,
+  FeatureSource,
+  LearnedAbility,
+  CharacterConfig,
+} from "./model";
 import type { HeroDraft } from "./drafts";
 import type { OfficialAbilityId } from "./abilities";
 
@@ -58,6 +63,36 @@ export function prepareArchetype(source: Selection) {
   }
   return request;
 }
+export function eligiblePath(owner: Path, choice?: ClassChoice) {
+  return (
+    !choice ||
+    !("secondClass" in owner) ||
+    (owner.secondClass !== choice.id &&
+      owner.secondClass !== choice.dual?.classId)
+  );
+}
+
+// Remove conflicts before deriving grants or talent permissions. The old
+// roots remain on the original draft for the normal dependent-loss preview.
+export function compatiblePaths(
+  draft: HeroDraft,
+  roots: Selection[],
+  choice: ClassChoice,
+) {
+  return roots.filter((root) => {
+    const owner = owners.get(root.contentId!);
+    if (!owner || eligiblePath(owner, choice)) return true;
+    if (
+      !draft.sources.some(
+        (s) =>
+          s.archetype && s.id === root.id && s.contentId === root.contentId,
+      )
+    )
+      throw new Error("Unavailable multiclass archetype: " + owner.title);
+    return false;
+  });
+}
+
 export function selectPath(owner: Path, gm = false): Selection {
   return {
     id: crypto.randomUUID(),

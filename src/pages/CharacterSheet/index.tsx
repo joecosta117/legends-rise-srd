@@ -37,6 +37,7 @@ import {
   type SetStateAction,
 } from "react";
 import {
+  classIdentity,
   identityNames,
   powerLimit,
   type CharacterConfig,
@@ -51,7 +52,7 @@ import {
   FeaturePower,
   type EncounterState,
 } from "./Combat";
-import type { PowerConfig } from "./powers";
+import type { PowerConfig, SheetDetails } from "./powers";
 import "./sheet.scss";
 
 export type SheetProps = {
@@ -79,7 +80,13 @@ function HeroHeader({ hero }: { hero: CharacterConfig }) {
       )}
       <div>
         <h1>{hero.name}</h1>
-        {identityNames(sources, ["Ancestry", "Class", "Subclass"])}
+        {[
+          identityNames(sources, ["Ancestry"]),
+          classIdentity(hero),
+          identityNames(sources, ["Subclass"]),
+        ]
+          .filter(Boolean)
+          .join(" · ")}
         <ArchetypeNames sources={sources} />
       </div>
       <div className="stats">
@@ -172,10 +179,12 @@ function Experiences({ names }: { names: string[] }) {
   );
 }
 function Overview({
+  details,
   adjustments,
   hero,
   encounter,
 }: {
+  details: SheetDetails;
   adjustments: React.ReactNode;
   hero: CharacterConfig;
   encounter: EncounterState;
@@ -191,7 +200,7 @@ function Overview({
       <div className="sectionTitle">
         <h2>Hero Features</h2>
       </div>
-      <HeroFeatures hero={hero} encounter={encounter} />
+      <HeroFeatures details={details} hero={hero} encounter={encounter} />
     </div>
   );
 }
@@ -203,6 +212,7 @@ function toggleEntry<T>(entries: T[], value: T) {
 const Inventory = lazy(() => import("../../components/Inventory"));
 const Companions = lazy(() => import("./Companions"));
 function CharacterTabs({
+  details,
   selected,
   set,
   companions,
@@ -216,6 +226,7 @@ function CharacterTabs({
   state,
   setState,
 }: Omit<SheetProps, "hero"> & {
+  details: SheetDetails;
   selected?: string;
   set: (name: string) => void;
   companions: CompanionProfiles;
@@ -269,6 +280,7 @@ function CharacterTabs({
       <div hidden={active !== "Combat"}>
         {powers && (
           <Combat
+            details={details}
             draft={draft}
             setOrder={(abilityOrder) => save({ ...draft, abilityOrder })}
             hero={powers}
@@ -296,13 +308,18 @@ function CharacterTabs({
             <>
               <h2>Hero Features</h2>
               {summary && <p>{summary}</p>}
-              <HeroFeatures hero={partial} encounter={encounter} />
+              <HeroFeatures
+                details={details}
+                hero={partial}
+                encounter={encounter}
+              />
             </>
           )}
         </div>
       )}
       {hero && active === "Hero" && (
         <Overview
+          details={details}
           adjustments={
             <StatAdjustments project={project} draft={draft} save={save} />
           }
@@ -520,6 +537,7 @@ async function prepare(draft: HeroDraft) {
     hero,
     companions,
     missing,
+    defense,
     gear,
     active,
     d,
@@ -563,6 +581,7 @@ async function prepare(draft: HeroDraft) {
         }
       : undefined;
   return {
+    details: defense.classDetails,
     bonus: progression.proficiencyBonus,
     companions,
     hero,
@@ -585,8 +604,16 @@ function SheetBody({
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
 }) {
-  const { bonus, companions, hero, partial, missing, summary, project } =
-    use(ready);
+  const {
+    details,
+    bonus,
+    companions,
+    hero,
+    partial,
+    missing,
+    summary,
+    project,
+  } = use(ready);
   const [selected, set] = useState<string>();
   const playable = missing.length ? undefined : hero;
   const state = draft.state;
@@ -640,6 +667,7 @@ function SheetBody({
             <RollerPanel />
           )}
           <CharacterTabs
+            details={details}
             selected={selected}
             set={set}
             companions={companions}

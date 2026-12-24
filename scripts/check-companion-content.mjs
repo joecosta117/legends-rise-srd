@@ -39,6 +39,35 @@ export async function checkCompanionContent(server) {
       createElement(MemoryRouter, null, feature.body),
     );
   };
+  const { loadClassInput } = await server.ssrLoadModule(
+    "/src/character/dualClass.tsx",
+  );
+  for (const sub of owner.subclasses) {
+    const input = await loadClassInput(
+      {
+        id: owner.id,
+        picks: {},
+        dual: {
+          classId: "class.warrior",
+          defenseClassId: owner.id,
+          equipmentClassId: owner.id,
+          summonerSubclassId: sub.id,
+        },
+      },
+      1,
+    );
+    const limited = renderToStaticMarkup(
+      createElement(MemoryRouter, null, input.subclasses[0].features[0].body),
+    );
+    const original = alignmentText(sub.name);
+    assert.match(original, /Magic Traditions?:/);
+    assert.doesNotMatch(limited, /magic tradition/i);
+    assert.match(limited, /Summons:/);
+    assert.equal(
+      limited.slice(limited.indexOf("Theme:")),
+      original.slice(original.indexOf("Theme:")),
+    );
+  }
   const elemental = alignmentText("Elementals");
   assert.match(elemental, /strike damage deals fire damage/);
   assert.match(elemental, /strike damage deals cold damage/);

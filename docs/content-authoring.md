@@ -13,7 +13,7 @@ Run `npm run check:content` from the repository root. For a rename, save the old
 | Uses or duration | `card.frequency`, `card.duration` and any exceptions in the text | Exact `"Encounter"` enables encounter tracking on ordinary cards. A battle spell uses its numeric tier for the sheet's mana label. |
 | Spell tier | Outer `tier` **and** `card.frequency` | Match the tradition label exactly, e.g. `"Spell 0 (Shadow)"`. Move the record into reading order and review fixed grants. |
 | When or how to use it | `card.trigger`, `requirement`, `target`, `keywords`, `effect` | Keep the requirement inside the card. A talent's selection prerequisite belongs outside it. |
-| Who can learn it | Talent `tier`, `prerequisite`, `requiresSubclass`, `repeatable` where applicable | Update the actual instructions and any choice counts. The sheet doesn't determine eligibility. |
+| Who can learn it | Talent `tier`, `prerequisite`, `requiresSubclass`, `requiresFeature`, `repeatable` where applicable | Update the actual instructions and any choice counts. The sheet doesn't determine eligibility. |
 | Passive benefit | `body` or the imported shared passage | Check all uses of shared text before changing it for one option. |
 
 For example, a hypothetical [Shadow Dart](../src/content/spells/shadow.tsx) revision would change only the relevant lines of the existing record. These examples don't change the published game.
@@ -338,6 +338,14 @@ and spells independent of the included technique and tier 0 spell. Reuse
 for multiclass references and preserve explicit exceptions to class rules.
 Check [the editor workflow](hero-editor.md#heroic-and-legendary-archetypes)
 and extend the archetype regressions for new kinds of choices.
+
+### Dual-class packages
+
+1. Find the official class and feature IDs in `src/content/classes/<class>.tsx`. In [dualPackages](../src/content/dualClass.ts), add or edit the ordered class row. List only starting grants in `grants`, using the exact feature `id` and the published Optional Rules `text`. Set `thirdLevelFeatureId` separately, for example `class.arcanist.countermagic`. Use `requires` for its prerequisite. Keep the package title stable. Optional Rules and search share `packageLines` and derive the public fragment from `contentId("dual-class", row.title)`.
+2. Reuse the ordinary feature body. For changed wording, see Magesmith’s `<OrdinaryGrant limited={2}>4</OrdinaryGrant>` and the `starting` projection in [dualClass.tsx](../src/character/dualClass.tsx). Use the package’s `performance`, `upgradesLearned` or `magic` fields for actual restrictions. Check the effective card, print and shared message together. Never copy the talent or ability catalog.
+3. Keep the eligible traditions and `startingSpellTier: 1` on the ordinary magic feature. Full and minor grants use the shared schedules in `dualMagic`. Each tradition supplies its own tier 0 choice. Only full grants retain the additional tier 1 choice in a pair. Shared level purchases can qualify through either full caster. Talent learning stays with the granting class and spends one shared opportunity.
+4. For a talent that needs a specific feature, pair the visible prerequisite with `requiresFeature` using the official ID. Independent ownership counts. Use `requiresSubclass` for an actual subclass requirement. Leave independently usable talents ungated. For Diverse Pathfinder, each branch specifies its own `additionalChoices.environments.feature` or `creatureTypes.feature`. Learning a talent does not grant the missing alternatives.
+5. Update the independent package expectations in `scripts/check-dual-class.mjs` from the approved rules. Maintain the [talent inventory](phase-17d.md) by ID, including tier, repeatability, subclass and prerequisite. The talent check reads this table. Run `npm run check:content` and verify the existing class and Optional Rules links open the right panels. Check [legacy spell handling](phase-17.md#phase-17h-starting-spell-ruling) before changing a grant or slot ID.
 
 ### Magic traditions
 

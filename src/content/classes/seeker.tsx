@@ -547,6 +547,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.vigilant-sentinel",
+      requiresFeature: "class.seeker.mystic-deflection",
       tier: 3,
       prerequisite: "Requirement: sentinel subclass",
       requiresSubclass: "subclass.seeker.sentinel",

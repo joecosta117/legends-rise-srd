@@ -1,10 +1,11 @@
-import type { classDetails } from "../../character/classes";
+import { currentClass, type classDetails } from "../../character/classes";
 import { magicPlan } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
 import { Fragment, use, useState } from "react";
 import { ChevronDown, Check, LockKeyhole } from "lucide-react";
 import {
   catalog,
+  eligiblePath,
   kindOf,
   paths,
   selectPath,
@@ -72,6 +73,8 @@ export default function ArchetypeEditor({
   const standard = acquired.find((p) => !p.source.archetype.gm);
   const locked = draft.level < entries[0].level;
   const show = browse || (!locked && !standard);
+  const choice = currentClass(draft);
+  const allowed = (o: Path) => eligiblePath(o, choice);
   const available = entries.filter((o) => !acquired.some((p) => p.owner === o));
   const search = query.trim().toLowerCase();
   const results = available.filter(
@@ -97,11 +100,7 @@ export default function ArchetypeEditor({
   }
   return (
     <div className="class-editor path-editor">
-      {!locked && !standard && (
-        <p>
-          Choose one {section} archetype. All options are open to every hero.
-        </p>
-      )}
+      {!locked && !standard && <p>Choose one {section} archetype.</p>}
       {locked && (
         <div className="class-summary">
           <LockKeyhole size={15} aria-hidden /> Unlocks at level{" "}
@@ -200,6 +199,12 @@ export default function ArchetypeEditor({
                   {source.archetype.gm ? "GM-approved exception" : "Acquired"}
                 </span>
               </div>
+              {!allowed(owner) && (
+                <p role="alert">
+                  Incompatible with your starting class. Replace or remove this
+                  archetype to review dependent losses.
+                </p>
+              )}
               {owner.description}
               {!!hp && (
                 <p>
@@ -353,7 +358,7 @@ export default function ArchetypeEditor({
         title="GM-Approved Exceptions"
         content={
           <SelectionGrant
-            options={available}
+            options={available.filter(allowed)}
             label={(o) => o.title}
             title="Extra Archetype"
             action="Grant Archetype"
@@ -398,13 +403,17 @@ export default function ArchetypeEditor({
                 </small>
               </div>
               {o.description}
-              {!locked && (
-                <button
-                  className="button button--primary"
-                  onClick={() => choose(o)}
-                >
-                  Choose {o.title}
-                </button>
+              {!allowed(o) ? (
+                <p>Unavailable · Already a starting class.</p>
+              ) : (
+                !locked && (
+                  <button
+                    className="button button--primary"
+                    onClick={() => choose(o)}
+                  >
+                    Choose {o.title}
+                  </button>
+                )
               )}
               <Preview owner={o} />
             </article>

@@ -6,7 +6,7 @@ import { displayName } from "../../content/classStats";
 import { acquiredExperiences, type HeroDraft } from "../../character/drafts";
 import { slotLevel } from "../../character/mythicalTalents";
 import { resolveHero } from "../../character/resolve";
-import { loadClass } from "../../character/abilities";
+
 import {
   applyClass,
   featureName,
@@ -106,11 +106,11 @@ export default function MagicEditor({
     details,
   } = progress;
   const remaining = pending.magic?.length ?? 0;
-  const owner =
-    details && draft.classChoice
-      ? use(loadClass(draft.classChoice.id))
-      : undefined;
-  const { d: ancestry, active: relics } = use(resolveHero(draft));
+  const {
+    d: ancestry,
+    active: relics,
+    defense: { owner },
+  } = use(resolveHero(draft));
   const [filter, setFilter] = useState("");
   const [tier, setTier] = useState("");
   const cardState = useLearningCards();
@@ -442,6 +442,11 @@ export default function MagicEditor({
   }
   return (
     <div className="talent-editor training-editor">
+      {plan.legacyWarnings.map((warning) => (
+        <p key={warning} role="status">
+          {warning}
+        </p>
+      ))}
       <div className="allowance" role="status">
         <strong>
           {empty
@@ -647,7 +652,6 @@ function LearningChoices({
   plan: Plan;
   details?: ReturnType<typeof classDetails>;
 }) {
-  const feature = details?.features.find((f) => f.magic);
   const flexible = choices.filter((s) => s.kind === "Spell or tradition");
   const commonPool =
     flexible.length > 0 &&
@@ -683,6 +687,9 @@ function LearningChoices({
   return (
     <>
       {fixed.map((s) => {
+        const feature = details?.features.find(
+          (f) => f.magic && (s.id === f.id || s.id.startsWith(f.id + ":")),
+        );
         const grant = plan.traditions.find((t) => "zero:" + t.id === s.id);
         const source = grant
           ? plan.labelFor(grant)

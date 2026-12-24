@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Check, LockKeyhole } from "lucide-react";
 import {
   learnUpgrade,
@@ -8,6 +8,7 @@ import {
 import type { HeroDraft } from "../../character/drafts";
 import { ClassFeatureBody } from "../../components/ClassHeader/ClassFeatureBody";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
+import { useLearningCards } from "./learningViews";
 import TierGroups from "./TierGroups";
 import "./talents.scss";
 
@@ -23,25 +24,44 @@ export default function UpgradeEditor({
   save: (next: HeroDraft) => void;
   remove: (name: string, commit: () => void) => void;
 }) {
-  const [view, setView] = useState<(typeof views)[number]>();
-  const summary = useRef<HTMLDivElement>(null);
   const { acquired, remaining } = plan;
-  const required = remaining.filter((s) => !s.optional).length;
-  const active = view ?? (remaining.length ? "Eligible" : "Acquired");
-  const options = plan.catalog.filter(
-    (u) =>
-      active === "All" ||
-      (active === "Eligible"
-        ? plan.offer(u)
-        : acquired.some((a) => a.upgrade === u)),
+  const [active, setView] = useState<(typeof views)[number]>(
+    remaining.length ? "Eligible" : "Acquired",
   );
-  function update(next: HeroDraft) {
+  const cardState = useLearningCards();
+  const summary = useRef<HTMLDivElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const focusIndex = useRef<number | undefined>(undefined);
+  const required = remaining.filter((s) => !s.optional).length;
+
+  const options = plan.catalog
+    .filter(
+      (u) =>
+        active === "All" ||
+        (active === "Eligible"
+          ? plan.offer(u)
+          : acquired.some((a) => a.upgrade === u)),
+    )
+    .sort((a, b) => (a.minimumTier ?? 1) - (b.minimumTier ?? 1));
+  function update(next: HeroDraft, index: number) {
+    focusIndex.current = index;
     save(next);
-    setView(undefined);
-    requestAnimationFrame(() => summary.current?.focus());
   }
+  // After a filtered card leaves the list, focus its nearest remaining
+  // neighbor. Wait for the transition to commit before touching the DOM.
+  useLayoutEffect(() => {
+    const index = focusIndex.current;
+    if (index === undefined) return;
+    focusIndex.current = undefined;
+    const headers = list.current?.querySelectorAll<HTMLButtonElement>(
+      ".spell-accordion__button",
+    );
+    const target =
+      headers?.[Math.min(index, headers.length - 1)] ?? summary.current;
+    target?.focus({ preventScroll: true });
+  }, [draft]);
   return (
-    <div className="talent-editor upgrade-editor">
+    <div className="talent-editor upgrade-editor" ref={list}>
       <h3>Magesmith Upgrades</h3>
       <div className="allowance" ref={summary} tabIndex={-1} role="status">
         <div className="progress">
@@ -103,6 +123,7 @@ export default function UpgradeEditor({
           return (
             <PowerAccordion
               key={u.id}
+              {...cardState(u.id)}
               variant="talent"
               lazy
               title={u.name}
@@ -124,7 +145,10 @@ export default function UpgradeEditor({
                           aria-label={"Remove " + u.name}
                           onClick={() =>
                             remove(u.name, () =>
-                              update(removeUpgrade(draft, owned.entry)),
+                              update(
+                                removeUpgrade(draft, owned.entry),
+                                options.indexOf(u),
+                              ),
                             )
                           }
                         >
@@ -140,7 +164,12 @@ export default function UpgradeEditor({
                       <button
                         className="button button--secondary"
                         aria-label={"Learn " + u.name}
-                        onClick={() => update(learnUpgrade(draft, plan, u))}
+                        onClick={() =>
+                          update(
+                            learnUpgrade(draft, plan, u),
+                            options.indexOf(u),
+                          )
+                        }
                       >
                         Learn
                       </button>

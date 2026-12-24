@@ -494,12 +494,79 @@ export async function checkMagicEditor(server, ancestries) {
         : [1, 1, 2, 3],
     );
   }
+  for (const [name, traditions] of Object.entries({
+    arcanist: ["fire"],
+    cleric: ["holy", "fire"],
+    druid: ["fire"],
+    occultist: ["time", "shadow"],
+    bard: ["enchantment"],
+    magesmith: ["arcane"],
+    swordmage: ["fire"],
+    summoner: [],
+  })) {
+    let hero =
+      name === "summoner"
+        ? elemental
+        : await start(
+            name,
+            1,
+            name === "cleric" ? { faith: ["fire", "life", "time"] } : {},
+          );
+    for (const id of traditions) hero = learn(hero, id);
+    const p = plan(hero);
+    const starts = p.slots.filter((s) => s.startingClassFeature);
+    assert.equal(
+      starts.length,
+      details(hero).features.find((f) => f.magic).magic.startingTraditions,
+      name,
+    );
+    for (const slot of starts) {
+      const tradition = slot.eligible[0];
+      const zero = p.slots.find(
+        (s) => s.id.startsWith("zero:") && s.eligible[0] === tradition,
+      );
+      assert(zero && zero.exact && zero.tier === 0, tradition);
+      const spells = entries.find((t) => t.id === tradition).tiers.flat();
+      for (const { definition: spell } of spells) {
+        assert.equal(p.accepts(slot, spell.id), spell.tier === 1, spell.id);
+        assert.equal(p.accepts(zero, spell.id), spell.tier === 0, spell.id);
+      }
+    }
+  }
   const sword = learn(await start("swordmage"), "fire");
   const ready = learn(
     learn(sword, "spell.fire.flame-bolt"),
     "spell.fire.fireball",
   );
   assert.equal(plan(ready).remaining, 0);
+  // Recreate a formerly legal second Fire cantrip. It stays paid for until
+  // removed explicitly or its supporting tradition is lost.
+  {
+    const old = round(ready);
+    const spell = old.sheet.abilities.find(
+      (a) => a.contentId === "spell.fire.fireball",
+    );
+    spell.contentId = "spell.fire.fire-burst";
+    assert.equal(plan(old).legacyWarnings.length, 1);
+    assert.equal(plan(old).remaining, 0);
+    assert.deepEqual(drop(old).updated, old);
+    const legacyAdvanced = await changeClass(old, old.classChoice, 2);
+    assert.deepEqual(legacyAdvanced.lost, []);
+    assert(
+      legacyAdvanced.updated.sheet.abilities.some(
+        (a) => a.id === spell.id && a.contentId === spell.contentId,
+      ),
+    );
+    const reopenedStart = drop(old, spell.id);
+    assert.match(reopenedStart.lost.join(), /Fire Burst/);
+    assert.equal(plan(reopenedStart.updated).offer(spell.contentId), undefined);
+    assert(plan(reopenedStart.updated).offer("spell.fire.fireball").exact);
+    assert.equal(plan(reopenedStart.updated).legacyWarnings.length, 0);
+    assert.match(
+      drop(old, plan(old).traditions[0].id).lost.join(),
+      /Fire Burst/,
+    );
+  }
   const fallback = learn(newDraft(), "spell.life.quick-heal", "gm");
   const overlap = await start("cleric", 1, {}, undefined, fallback);
   assert.equal(plan(overlap).spells.length, 2);

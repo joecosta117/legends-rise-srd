@@ -249,7 +249,7 @@ export default function HeroEditor() {
           lost,
           affected,
           commit: () => {
-            save(updated);
+            saveSelection(updated);
             done?.();
           },
         });
@@ -278,18 +278,24 @@ export default function HeroEditor() {
       review({
         title: ancestryEdit
           ? "Change Ancestry?"
-          : choice.id ===
-              (draft.classChoice?.id ??
-                draft.sources.find((s) => s.kind === "Class")?.contentId)
-            ? "Change Subclass?"
-            : "Change Class?",
+          : choice.dual || draft.classChoice?.dual
+            ? "Change Class Configuration?"
+            : choice.id ===
+                (draft.classChoice?.id ??
+                  draft.sources.find((s) => s.kind === "Class")?.contentId)
+              ? "Change Subclass?"
+              : "Change Class?",
         lost: [...(ancestryEdit?.lost ?? []), ...lost],
         affected: [...(ancestryEdit?.affected ?? []), ...affected],
         commit: () => {
           setNotice(
             affected.length ? "Kept for review · " + affected.join(", ") : "",
           );
-          save(updated);
+          saveSelection(
+            choice.dual && draft.dualSetup
+              ? { ...updated, dualSetup: undefined }
+              : updated,
+          );
         },
       });
     } catch {
@@ -383,6 +389,7 @@ export default function HeroEditor() {
             id !== "themes" &&
             id !== "heroic" &&
             id !== "legendary" &&
+            !(id === "class" && (draft.dualSetup || draft.classChoice?.dual)) &&
             section.guide && <p>{section.guide}</p>}
           {id === "identity" && draft.sheet && !draft.classChoice && (
             <p>
@@ -452,7 +459,7 @@ export default function HeroEditor() {
                 changePaths={changeArchetypes}
                 draft={draft}
                 select={select}
-                save={save}
+                save={saveSelection}
               />
             </Suspense>
           ) : id === "talents" || id === "themes" ? (

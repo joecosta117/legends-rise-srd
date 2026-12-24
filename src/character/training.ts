@@ -40,10 +40,11 @@ export function trainingPlan(
       sourceId: item.id,
       item,
       name: "card" in item ? item.card.name : item.name,
-      grant: draft.sources.find(
-        (s) =>
-          s.kind ===
-          (details?.sub?.features.includes(item) ? "Subclass" : "Class"),
+      grant: draft.sources.find((s) =>
+        details?.sub?.features.includes(item)
+          ? s.kind === "Subclass"
+          : s.kind === "Class" &&
+            (!s.contentId || s.contentId === details?.featureOwner(item).id),
       ),
     })),
     ...(details?.acquired ?? []).map(({ key, talent, entry }) => ({

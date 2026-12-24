@@ -694,6 +694,7 @@ function presentation(feature: PublishedAbility): SheetAbility {
 async function resolve(
   entry: LearnedAbility,
   entries: LearnedAbility[],
+  features?: readonly ClassFeature[],
 ): Promise<SheetAbility> {
   if ("custom" in entry) return entry.custom;
   if (
@@ -720,6 +721,12 @@ async function resolve(
       ? "class." + owner
       : entry.contentId.slice(0, entry.contentId.lastIndexOf("."));
   const loader = Object.entries(sources).find(([key]) => key === prefix)?.[1];
+  // Only automatic grants inherit the effective class package. Independent
+  // copies of the same content retain their own published rules.
+  const effective =
+    entry.id === "grant:" + entry.contentId
+      ? features?.find((f) => f.id === entry.contentId)
+      : undefined;
   const collection = await loader?.();
   const feature = collection?.find((item) => item.id === entry.contentId);
   if (!feature) throw new Error("Unknown official ability " + entry.contentId);
@@ -751,7 +758,10 @@ async function resolve(
       ),
     };
   }
-  const result = { ...present(feature), ...choices };
+  const result = {
+    ...(effective ? present(effective) : present(feature)),
+    ...choices,
+  };
   if ("wielderAbility" in feature && feature.wielderAbility)
     return { ...result, wielder: present(feature.wielderAbility) };
   if ("spellGrants" in feature) {
@@ -821,11 +831,25 @@ async function resolve(
 // Both views suspend on the same promise. Replacing the learned list reloads
 // its definitions, while encounter updates reuse the existing selection.
 const selections = new WeakMap<LearnedAbility[], Promise<SheetAbility[]>>();
-export function loadAbilities(entries: LearnedAbility[]) {
-  let pending = selections.get(entries);
+const effectiveSelections = new WeakMap<
+  readonly ClassFeature[],
+  typeof selections
+>();
+export function loadAbilities(
+  entries: LearnedAbility[],
+  features?: readonly ClassFeature[],
+) {
+  let cache = selections;
+  if (features) {
+    cache = effectiveSelections.get(features) ?? new WeakMap();
+    effectiveSelections.set(features, cache);
+  }
+  let pending = cache.get(entries);
   if (!pending) {
-    pending = Promise.all(entries.map((entry) => resolve(entry, entries)));
-    selections.set(entries, pending);
+    pending = Promise.all(
+      entries.map((entry) => resolve(entry, entries, features)),
+    );
+    cache.set(entries, pending);
   }
   return pending;
 }

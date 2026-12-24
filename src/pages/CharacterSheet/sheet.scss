@@ -12,6 +12,17 @@
     align-items: center;
     gap: 8px;
   }
+  nav[data-companions="true"] {
+    flex-wrap: wrap;
+    @media (max-width: 420px) {
+      gap: 3px;
+      button {
+        font-size: clamp(12px, 3.7vw, 15px);
+        padding-inline: 2px;
+        flex: 1 0 auto;
+      }
+    }
+  }
   header {
     margin-bottom: 12px;
     flex-wrap: wrap;

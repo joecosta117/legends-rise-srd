@@ -153,6 +153,7 @@ export const cleric = {
         mana: { "1": 2, "5": 5, "8": 8 },
         firstTraditions: ["holy", "unholy"],
         fromFaith: true,
+        startingSpellTier: 1,
         startingTraditions: 2,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [2, 4, 6, 9],
@@ -182,9 +183,9 @@ export const cleric = {
                 <Link className="internal-link" to="/battle-spells">
                   magic tradition
                 </Link>{" "}
-                that is appropriate to your faith. For example, a cleric of a
-                fire god might learn the fire tradition. You learn a battle
-                spell from each chosen tradition.
+                that is appropriate to your faith. You also learn a tier 1
+                battle spell from each of those traditions. For example, a
+                cleric of a fire god might learn the fire tradition.
               </span>
               <ul className="secondary-list">
                 <li>
@@ -243,8 +244,8 @@ export const cleric = {
         <>
           <p>
             At the start of an encounter, you and all allies gain{" "}
-            <Modifier type="f" count="1" />{" "}
-            to all rolls until the end of their first turns.
+            <Modifier type="f" count="1" /> to all rolls until the end of their
+            first turns.
           </p>
         </>
       ),
@@ -461,6 +462,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.invigorating-prayer",
+      requiresFeature: "class.cleric.opening-prayer",
       tier: 2,
       name: "Invigorating Prayer",
       body: (
@@ -600,20 +602,21 @@ export const cleric = {
     },
     {
       id: "class.cleric.greater-opening-prayer",
+      requiresFeature: "class.cleric.opening-prayer",
       tier: 3,
       name: "Greater Opening Prayer",
       body: (
         <>
           <p>
             For opening prayer, the bonus increases to{" "}
-            <Modifier type="f" count="2" />
-            .
+            <Modifier type="f" count="2" />.
           </p>
         </>
       ),
     },
     {
       id: "class.cleric.opening-condemnation",
+      requiresFeature: "class.cleric.opening-prayer",
       tier: 3,
       prerequisite: "Requirement: invoker subclass",
       requiresSubclass: "subclass.cleric.invoker",

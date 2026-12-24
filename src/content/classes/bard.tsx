@@ -1,3 +1,4 @@
+import { OrdinaryGrant } from "../../components/ClassHeader/OrdinaryGrant";
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
 import { Link } from "react-router-dom";
 import Modifier from "../../components/Modifier";
@@ -49,6 +50,7 @@ export const bard = {
       magic: {
         mana: { "1": 1, "5": 3, "8": 5 },
         traditions: ["arcane", "enchantment", "illusion", "life", "protection"],
+        startingSpellTier: 1,
         startingTraditions: 1,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [3, 6, 9],
@@ -86,7 +88,7 @@ export const bard = {
                 <Link className="internal-link" to="/battle-spells#protection">
                   protection
                 </Link>
-                . You learn a battle spell from your chosen tradition.
+                . You also learn a tier 1 battle spell from that tradition.
               </span>
               <ul className="secondary-list">
                 <li>
@@ -118,8 +120,9 @@ export const bard = {
           <p>
             You weave music, art, or dance to magically inspire allies or hinder
             your foes with demonstrations called bardic performances. You learn
-            the performance of courage bardic performance and one other bardic
-            performance. See{" "}
+            the performance of courage bardic performance
+            <OrdinaryGrant> and one other bardic performance</OrdinaryGrant>.
+            See{" "}
             <ClassReferenceLink to="/classes/bard#reference">
               Bardic Performances
             </ClassReferenceLink>
@@ -526,10 +529,8 @@ export const bard = {
         <>
           <p>
             Any bonus granted by a bardic performance increases to{" "}
-            <Modifier type="f" count="2" />
-            , and any penalty from a bardic performance increases to{" "}
-            <Modifier type="mf" count="2" />
-            . The{" "}
+            <Modifier type="f" count="2" />, and any penalty from a bardic
+            performance increases to <Modifier type="mf" count="2" />. The{" "}
             <Link
               className="internal-link"
               to="/rules/combat#temporary-hit-points"

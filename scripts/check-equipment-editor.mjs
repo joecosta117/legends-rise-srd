@@ -133,6 +133,48 @@ export async function checkEquipmentEditor(server) {
       );
     }
   }
+  for (const [id, classId] of [
+    ["class.bard", "class.swordmage"],
+    ["class.swordmage", "class.bard"],
+  ]) {
+    const key = "class.swordmage.arcane-weapon";
+    const choice = {
+      id,
+      dual: {
+        classId,
+        defenseClassId: id,
+        equipmentClassId: classId,
+        thirdLevelFeatureId: "class.swordmage.dimensional-enspell",
+      },
+      picks: { [key]: [sword.id] },
+    };
+    const other = { ...sword, id: "other", name: "Other Blade" };
+    const dual = copy(
+      (
+        await changeClass(
+          changeItem(draft, other.id, "weapons", other),
+          choice,
+          3,
+        )
+      ).updated,
+    );
+    const labels = (d) =>
+      d.sources.find((s) => s.contentId === "class.swordmage").features;
+    assert.deepEqual(labels(dual), ["Arcane Weapon · Sunrise"]);
+    const changed = copy(
+      (await changeClass(dual, { ...choice, picks: { [key]: [other.id] } }))
+        .updated,
+    );
+    assert.deepEqual(labels(changed), ["Arcane Weapon · Other Blade"]);
+    const renamed = copy(
+      changeItem(changed, other.id, "weapons", { ...other, name: "Moonrise" }),
+    );
+    assert.deepEqual(labels(renamed), ["Arcane Weapon · Moonrise"]);
+    const removed = copy(changeItem(renamed, other.id, "weapons"));
+    assert.equal(removed.classChoice.picks[key], undefined);
+    assert.deepEqual(labels(removed), []);
+    assert.deepEqual(removed.sheet.equipment.weapons, [sword]);
+  }
   assert.ok(recommended(sword.weaponType, sword.weaponGroup));
   assert.ok(!recommended(sword.weaponType, "item.groups.bows"));
   for (const type of book.weapons) {

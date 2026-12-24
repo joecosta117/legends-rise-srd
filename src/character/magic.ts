@@ -7,12 +7,19 @@ import {
   selections,
 } from "./archetypes";
 import tiers from "virtual:spell-tiers";
+import type { ClassInput } from "./dualClass";
 import type { classDetails, Opportunity } from "./classes";
 import { acquiredExperiences, tierForLevel, type HeroDraft } from "./drafts";
 import type { FeatureSource, LearnedAbility } from "./model";
 import type { OfficialAbilityId } from "./abilities";
 import { displayName } from "../content/classStats";
-import { learningTalents, talentSlots, talentName, gmLabel } from "./talents";
+import {
+  learningTalents,
+  talentSlots,
+  talentOwner,
+  talentName,
+  gmLabel,
+} from "./talents";
 
 type Details = ReturnType<typeof classDetails>;
 type Slot = Opportunity & {
@@ -21,6 +28,7 @@ type Slot = Opportunity & {
   kind: "Tradition" | "Battle spell" | "Spell or tradition";
   tier: number;
   exact?: boolean;
+  startingClassFeature?: string;
   anyTradition?: boolean;
   traditionSource?: string;
   tierZeroOnly?: boolean;
@@ -41,6 +49,42 @@ const special = new Map([
   ["train", "Downtime · Train"],
   ["study", "Ritual study"],
 ]);
+const sharedMagic = "dual:magic";
+
+// A retained caster can still authorize the same level's purchase when
+// moving into or out of the shared schedule. Reconciliation checks the new
+// tier and pool and removes choices at levels that no longer grant learning.
+export function transferClassMagic(
+  draft: HeroDraft,
+  before: ClassInput | undefined,
+  after: ClassInput,
+) {
+  const wasShared = before?.progression?.contributors.length === 2;
+  const nowShared = after.progression?.contributors.length === 2;
+  if (!draft.sheet || !before || wasShared === nowShared) return draft;
+  const shared = wasShared ? before : after;
+  const single = wasShared ? after : before;
+  const caster = single.features.find((f) =>
+    shared.progression?.contributors.includes(f.id),
+  );
+  if (!caster) return draft;
+  const from = wasShared ? sharedMagic : caster.id;
+  const to = wasShared ? caster.id : sharedMagic;
+  function transfer<T extends FeatureSource | LearnedAbility>(entry: T): T {
+    const key = entry.magicSlot;
+    if (!key?.startsWith(from + ":")) return entry;
+    const level = key.slice(from.length + 1);
+    return /^\d+$/.test(level)
+      ? { ...entry, magicSlot: to + ":" + level }
+      : entry;
+  }
+  return {
+    ...draft,
+    sources: draft.sources.map(transfer),
+    sheet: { ...draft.sheet, abilities: draft.sheet.abilities.map(transfer) },
+  };
+}
+
 export function magicPlan(
   draft: Pick<
     HeroDraft,
@@ -85,28 +129,6 @@ export function magicPlan(
     (t) => t.talent.downtimeTraining === "Tradition",
   );
   const talentPicks = talentSlots(draft, d?.features ?? []);
-  const feature = d?.features.find((f) => f.magic);
-  const magic = feature?.magic;
-  const pool =
-    d?.elementFeature && !d.element
-      ? []
-      : magic?.fromFaith
-        ? faith
-        : magic?.fromSubclass
-          ? (d?.sub?.alignment?.traditions ?? [])
-          : magic?.traditions;
-  // A fixed starting tradition can be outside the list of additional
-  // traditions. Later spells can use either pool, subject to explicit exclusions.
-  const fixed = magic?.fixedTradition ?? d?.element;
-  const restrictions = {
-    eligible: pool,
-    excluded: magic?.excludedTraditions,
-    fromFaith: magic?.fromFaith,
-  };
-  const flexible = {
-    ...restrictions,
-    spellTraditions: fixed && pool ? [...new Set([...pool, fixed])] : undefined,
-  };
   function add(
     id: string,
     label: string,
@@ -130,7 +152,7 @@ export function magicPlan(
     tradition: string,
     count: number,
     max: number,
-    exact = false,
+    startingClassFeature?: string,
     traditionSource?: string,
   ) {
     for (let n = 0; n < count; n++)
@@ -139,11 +161,49 @@ export function magicPlan(
         label + " · " + displayName(tradition),
         "Battle spell",
         max,
-        { eligible: [tradition], exact, traditionSource },
+        {
+          eligible: [tradition],
+          exact: !!startingClassFeature,
+          startingClassFeature,
+          traditionSource,
+        },
       );
   }
-  const startingChoices = new Set(fixed ? [fixed] : []);
-  if (feature && magic && d) {
+  const starts = new Map<string, Set<string>>();
+  const pools = new Map<string, Partial<Slot>>();
+  const contributors: Partial<Slot>[] = [];
+  for (const feature of d?.features ?? []) {
+    const magic = feature.magic;
+    if (!magic || !d) continue;
+    const elementFeature = magic.fromSubclass && d.elementFeature;
+    const pool =
+      elementFeature && !d.element
+        ? []
+        : magic.fromFaith
+          ? faith
+          : magic.fromSubclass
+            ? (d.sub?.alignment?.traditions ?? [])
+            : magic.traditions;
+    // A fixed starting tradition can be outside the list of additional
+    // traditions. Later spells can use either pool, subject to explicit exclusions.
+    const fixed =
+      magic.fixedTradition ?? (elementFeature ? d.element : undefined);
+    const restrictions = {
+      eligible: pool,
+      excluded: magic.excludedTraditions,
+      fromFaith: magic.fromFaith,
+    };
+    const flexible = {
+      ...restrictions,
+      spellTraditions:
+        fixed && pool ? [...new Set([...pool, fixed])] : undefined,
+    };
+
+    pools.set(d.featureOwner(feature).id, flexible);
+    if (d.classProgression?.contributors.includes(feature.id))
+      contributors.push(flexible);
+    const startingChoices = new Set(fixed ? [fixed] : []);
+    starts.set(feature.id, startingChoices);
     const name = "card" in feature ? feature.card.name : feature.name;
     if (fixed)
       starting(
@@ -151,10 +211,10 @@ export function magicPlan(
         name,
         fixed,
         magic.startingSpellsFromTradition,
-        1,
-        !!magic.startingSpellTier,
+        magic.startingSpellTier,
+        feature.id,
       );
-    else if (d.elementFeature)
+    else if (elementFeature)
       add(
         feature.id,
         name + " · Choose your element in Class and Subclass",
@@ -163,7 +223,7 @@ export function magicPlan(
         { eligible: [] },
       );
     for (
-      let i = Number(!!magic.fixedTradition || !!d.elementFeature);
+      let i = Number(!!magic.fixedTradition || !!elementFeature);
       i < magic.startingTraditions;
       i++
     ) {
@@ -180,6 +240,7 @@ export function magicPlan(
               : "");
       add(id, label, "Tradition", 1, {
         sourceId: feature.id,
+        tierZeroOnly: magic.startingSpellsFromTradition === 0,
         ...(first ? { eligible: first } : restrictions),
       });
       const picked = traditions.find(
@@ -188,6 +249,7 @@ export function magicPlan(
           (!s.magicSlot &&
             !s.id.startsWith("grant:") &&
             source(s.sourceId)?.kind === "Class" &&
+            !draft.classChoice?.dual &&
             i === 0),
       );
       if (picked) {
@@ -198,8 +260,8 @@ export function magicPlan(
           name,
           picked.contentId,
           magic.startingSpellsFromTradition,
-          1,
-          !!magic.startingSpellTier,
+          magic.startingSpellTier,
+          feature.id,
           picked.id,
         );
       }
@@ -214,12 +276,42 @@ export function magicPlan(
           { ...flexible, sourceId: feature.id },
         );
   }
+  // Evaluate each full caster independently before combining the two branches.
+  // A fixed tradition may allow spells without being a new tradition choice.
+  if (d?.classProgression) {
+    const union = (spell: boolean) =>
+      [...zeroes.keys()].filter((id) =>
+        contributors.some((pool) => allows(pool, id, spell)),
+      );
+    const shared = contributors.length === 2;
+    const sourceId = shared ? sharedMagic : d.classProgression.contributors[0];
+    const options = shared
+      ? { eligible: union(false), spellTraditions: union(true) }
+      : contributors[0];
+    for (const level of d.classProgression.spellOrTraditionLevels)
+      if (level <= normalLevel)
+        add(
+          sourceId + ":" + level,
+          (shared ? "Shared class magic" : displayName(sourceId)) +
+            " · Level " +
+            level,
+          "Spell or tradition",
+          tierForLevel(level),
+          { ...options, sourceId },
+        );
+  }
   for (const { talent, key, entry } of d?.acquired ?? []) {
     const label = talentName(talent);
     const max =
       talentPicks.find((s) => s.id === entry.talentSlot)?.tier ?? tier;
-    if (talent.spellOrTradition && magic)
-      add(key, label, "Spell or tradition", max, flexible);
+    if (talent.spellOrTradition) {
+      const flexible =
+        pools.get(talentOwner(talent)) ??
+        (talent.id === "class.summoner.expanded-summoner-magic"
+          ? { eligible: d?.sub?.alignment?.traditions ?? [] }
+          : undefined);
+      if (flexible) add(key, label, "Spell or tradition", max, flexible);
+    }
     if (talent.traditionChoice && talent.traditionChoice.length > 1)
       add(key, label, "Tradition", max, {
         eligible: talent.traditionChoice,
@@ -267,7 +359,7 @@ export function magicPlan(
             id,
             f.magic.startingSpellsFromTradition,
             tierForLevel(f.level),
-            false,
+            undefined,
             picked?.id,
           );
         if (f === firstMagic)
@@ -395,9 +487,7 @@ export function magicPlan(
       );
     if (s.kind !== "Tradition" || (s.fromFaith && faithRemaining)) return true;
     const candidates = (s.eligible ?? [...zeroes.keys()]).filter(
-      (id) =>
-        accepts(s, id) &&
-        !(s.sourceId === feature?.id && startingChoices.has(id)),
+      (id) => accepts(s, id) && !starts.get(s.sourceId)?.has(id),
     );
     if (!candidates.length || candidates.some((id) => !groups.has(id)))
       return true;
@@ -429,12 +519,16 @@ export function magicPlan(
   slots.push(...shared);
   const alternatives = shared.filter((s) => !used.has(s.id));
   const preferred = alternatives.find((s) => s.id === preferredSlot);
+  function allows(s: Partial<Slot>, tradition: string, spell: boolean) {
+    const pool = spell ? (s.spellTraditions ?? s.eligible) : s.eligible;
+    return (
+      (!pool || pool.includes(tradition)) && !s.excluded?.includes(tradition)
+    );
+  }
   function accepts(s: Slot, id: string) {
     const spell = id.startsWith("spell.");
     const tradition = spell ? traditionOf(id) : id;
-    const pool = spell ? (s.spellTraditions ?? s.eligible) : s.eligible;
-    if ((pool && !pool.includes(tradition)) || s.excluded?.includes(tradition))
-      return false;
+    if (!allows(s, tradition, spell)) return false;
     if (!spell) return s.kind !== "Battle spell";
     return (
       s.kind !== "Tradition" &&
@@ -481,7 +575,26 @@ export function magicPlan(
     else if (slot.kind === "Battle spell" && !slot.anyTradition && !groups.size)
       waiting.set(slot, "Magic Traditions");
   }
+  // Earlier version 1 saves could spend a class starting slot on a second
+  // tier 0 spell. Keep that purchase in its own slot while its source exists.
+  // This exception never participates in offers or new learning.
+  const legacyStarts = spells.filter((a) => {
+    if (!a.magicSlot || tiers[a.contentId] !== 0) return false;
+    const slot = slots.find((s) => s.id === a.magicSlot);
+    return (
+      slot?.startingClassFeature &&
+      slot.startingClassFeature !== "class.arcanist.arcanist-magic" &&
+      accepts({ ...slot, exact: false }, a.contentId)
+    );
+  });
+  const legacyWarnings = legacyStarts.map(
+    (a) =>
+      displayName(a.contentId) +
+      " · Saved tier 0 starting spell. New choices require tier 1. Keep this spell or remove it in Magic to choose a replacement.",
+  );
   return {
+    legacyStarts,
+    legacyWarnings,
     tier,
     slots,
     groups,
@@ -647,6 +760,7 @@ export function reconcileMagic(draft: HeroDraft, d?: Details, remove?: string) {
         }
       }
       const valid =
+        next.legacyStarts.includes(a) ||
         key === "gm" ||
         (key === "study"
           ? next.tier === 3

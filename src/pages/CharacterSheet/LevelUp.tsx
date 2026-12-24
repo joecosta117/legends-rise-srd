@@ -1,3 +1,4 @@
+import { classIdentity } from "../../character/model";
 import { normalLevelLimit } from "../../character/progression";
 import { PermissionReminder } from "../HeroEditor/LevelPicker";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
@@ -57,6 +58,7 @@ export default function LevelUp({
         })
       }
     >
+      {updated.classChoice?.dual && <p>{classIdentity(updated)}</p>}
       {draft.level <= normalLevelLimit && updated.level > normalLevelLimit && (
         <PermissionReminder />
       )}

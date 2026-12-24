@@ -35,7 +35,8 @@ async function prepare(id: string) {
   const details = defense.classDetails;
   const grants =
     details?.features.filter(
-      (f) => f.magic || f.training || f.extraTalentTier,
+      (f) =>
+        (f.magic && !hero.classChoice?.dual) || f.training || f.extraTalentTier,
     ) ?? [];
   const pathGrants =
     details?.active.flatMap(({ owner }) => {
@@ -57,6 +58,7 @@ async function prepare(id: string) {
     hero,
     companions,
     draft,
+    details,
     notes: defense.notes,
     acquisitionIds,
     acquisitionLabels: new Set(grants.map(featureName)),
@@ -135,6 +137,7 @@ function companionDetails(profiles: Profile[]) {
 }
 
 function Document({
+  details: classDetails,
   hero,
   companions,
   draft,
@@ -143,7 +146,7 @@ function Document({
   acquisitionLabels,
   gear,
 }: NonNullable<Awaited<ReturnType<typeof prepare>>>) {
-  const collection = useCombatSections(hero, companions, draft);
+  const collection = useCombatSections(hero, companions, draft, classDetails);
   const { sections, attacks } = collection;
   const ids = new Map(
     hero.abilities.map((entry) => [

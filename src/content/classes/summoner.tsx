@@ -1,3 +1,4 @@
+import { OrdinaryGrant } from "../../components/ClassHeader/OrdinaryGrant";
 import {
   minionCaps,
   elements,
@@ -55,6 +56,7 @@ export const summoner = {
       magic: {
         mana: { "1": 1, "5": 3, "8": 5 },
         fromSubclass: true,
+        startingSpellTier: 1,
         startingTraditions: 1,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [3, 6, 9],
@@ -75,8 +77,8 @@ export const summoner = {
                 <Link className="internal-link" to="/battle-spells">
                   magic tradition
                 </Link>{" "}
-                determined by your subclass. You learn a battle spell from that
-                tradition.
+                determined by your subclass. You also learn a tier 1 battle
+                spell from that tradition.
               </span>
             </li>
             <li>
@@ -244,6 +246,7 @@ export const summoner = {
       features: [
         {
           id: "subclass.summoner.elementals.elemental-alignment",
+          summonAlignment: true,
           level: 1,
           name: "Elemental Alignment",
           elementChoice: true,
@@ -251,41 +254,45 @@ export const summoner = {
             <>
               <p>You gain the following features:</p>
               <ul>
-                <li>
-                  <span>
-                    <b>Chosen Element:</b> Choose an element from air, earth,
-                    fire, ice, or water. Your chosen element determines your
-                    starting magic tradition and the type of elementals you
-                    summon.
-                  </span>
-                </li>
-                <li>
-                  <span>
-                    <b>Magic Traditions:</b> You learn your chosen element’s
-                    corresponding magic tradition:{" "}
-                    <Link className="internal-link" to="/battle-spells#air">
-                      air
-                    </Link>
-                    ,{" "}
-                    <Link className="internal-link" to="/battle-spells#earth">
-                      earth
-                    </Link>
-                    ,{" "}
-                    <Link className="internal-link" to="/battle-spells#fire">
-                      fire
-                    </Link>
-                    ,{" "}
-                    <Link className="internal-link" to="/battle-spells#ice">
-                      ice
-                    </Link>
-                    , or{" "}
-                    <Link className="internal-link" to="/battle-spells#water">
-                      water
-                    </Link>
-                    . When you learn additional magic traditions through
-                    Summoner Magic, you choose from these traditions.
-                  </span>
-                </li>
+                <OrdinaryGrant
+                  limited={<li>Choose an element for your summons.</li>}
+                >
+                  <li>
+                    <span>
+                      <b>Chosen Element:</b> Choose an element from air, earth,
+                      fire, ice, or water. Your chosen element determines your
+                      starting magic tradition and the type of elementals you
+                      summon.
+                    </span>
+                  </li>
+                  <li>
+                    <span>
+                      <b>Magic Traditions:</b> You learn your chosen element’s
+                      corresponding magic tradition:{" "}
+                      <Link className="internal-link" to="/battle-spells#air">
+                        air
+                      </Link>
+                      ,{" "}
+                      <Link className="internal-link" to="/battle-spells#earth">
+                        earth
+                      </Link>
+                      ,{" "}
+                      <Link className="internal-link" to="/battle-spells#fire">
+                        fire
+                      </Link>
+                      ,{" "}
+                      <Link className="internal-link" to="/battle-spells#ice">
+                        ice
+                      </Link>
+                      , or{" "}
+                      <Link className="internal-link" to="/battle-spells#water">
+                        water
+                      </Link>
+                      . When you learn additional magic traditions through
+                      Summoner Magic, you choose from these traditions.
+                    </span>
+                  </li>
+                </OrdinaryGrant>
                 <li>
                   <span>
                     <b>Theme:</b> Nature
@@ -430,33 +437,36 @@ export const summoner = {
       features: [
         {
           id: "subclass.summoner.angels.celestial-alignment",
+          summonAlignment: true,
           level: 1,
           name: "Celestial Alignment",
           body: (
             <>
               <p>You gain the following features:</p>
               <ul>
-                <li>
-                  <span>
-                    <b>Magic Tradition:</b> For this class’s magic tradition,
-                    choose to learn{" "}
-                    <Link className="internal-link" to="/battle-spells#holy">
-                      holy
-                    </Link>{" "}
-                    ,{" "}
-                    <Link className="internal-link" to="/battle-spells#life">
-                      life
-                    </Link>{" "}
-                    , or{" "}
-                    <Link
-                      className="internal-link"
-                      to="/battle-spells#protection"
-                    >
-                      protection
-                    </Link>
-                    .
-                  </span>
-                </li>
+                <OrdinaryGrant>
+                  <li>
+                    <span>
+                      <b>Magic Tradition:</b> For this class’s magic tradition,
+                      choose to learn{" "}
+                      <Link className="internal-link" to="/battle-spells#holy">
+                        holy
+                      </Link>{" "}
+                      ,{" "}
+                      <Link className="internal-link" to="/battle-spells#life">
+                        life
+                      </Link>{" "}
+                      , or{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#protection"
+                      >
+                        protection
+                      </Link>
+                      .
+                    </span>
+                  </li>
+                </OrdinaryGrant>
                 <li>
                   <span>
                     <b>Theme:</b> Divine
@@ -569,36 +579,42 @@ export const summoner = {
       features: [
         {
           id: "subclass.summoner.constructs.mechanical-alignment",
+          summonAlignment: true,
           level: 1,
           name: "Mechanical Alignment",
           body: (
             <>
               <p>You gain the following features:</p>
               <ul>
-                <li>
-                  <span>
-                    <b>Magic Tradition:</b> For this class’s magic tradition,
-                    choose to learn{" "}
-                    <Link className="internal-link" to="/battle-spells#arcane">
-                      arcane
-                    </Link>{" "}
-                    ,{" "}
-                    <Link
-                      className="internal-link"
-                      to="/battle-spells#enchantment"
-                    >
-                      enchantment
-                    </Link>{" "}
-                    , or{" "}
-                    <Link
-                      className="internal-link"
-                      to="/battle-spells#protection"
-                    >
-                      protection
-                    </Link>
-                    .
-                  </span>
-                </li>
+                <OrdinaryGrant>
+                  <li>
+                    <span>
+                      <b>Magic Tradition:</b> For this class’s magic tradition,
+                      choose to learn{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#arcane"
+                      >
+                        arcane
+                      </Link>{" "}
+                      ,{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#enchantment"
+                      >
+                        enchantment
+                      </Link>{" "}
+                      , or{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#protection"
+                      >
+                        protection
+                      </Link>
+                      .
+                    </span>
+                  </li>
+                </OrdinaryGrant>
                 <li>
                   <span>
                     <b>Theme:</b> Arcane
@@ -681,30 +697,36 @@ export const summoner = {
       features: [
         {
           id: "subclass.summoner.fiends.fell-alignment",
+          summonAlignment: true,
           level: 1,
           name: "Fell Alignment",
           body: (
             <>
               <p>You gain the following features:</p>
               <ul>
-                <li>
-                  <span>
-                    <b>Magic Tradition:</b> For this class’s magic tradition,
-                    choose to learn{" "}
-                    <Link className="internal-link" to="/battle-spells#fire">
-                      fire
-                    </Link>{" "}
-                    ,{" "}
-                    <Link className="internal-link" to="/battle-spells#toxic">
-                      toxic
-                    </Link>{" "}
-                    , or{" "}
-                    <Link className="internal-link" to="/battle-spells#unholy">
-                      unholy
-                    </Link>
-                    .
-                  </span>
-                </li>
+                <OrdinaryGrant>
+                  <li>
+                    <span>
+                      <b>Magic Tradition:</b> For this class’s magic tradition,
+                      choose to learn{" "}
+                      <Link className="internal-link" to="/battle-spells#fire">
+                        fire
+                      </Link>{" "}
+                      ,{" "}
+                      <Link className="internal-link" to="/battle-spells#toxic">
+                        toxic
+                      </Link>{" "}
+                      , or{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#unholy"
+                      >
+                        unholy
+                      </Link>
+                      .
+                    </span>
+                  </li>
+                </OrdinaryGrant>
                 <li>
                   <span>
                     <b>Theme:</b> Divine
@@ -801,33 +823,39 @@ export const summoner = {
       features: [
         {
           id: "subclass.summoner.shadows.umbral-alignment",
+          summonAlignment: true,
           level: 1,
           name: "Umbral Alignment",
           body: (
             <>
               <p>You gain the following features:</p>
               <ul>
-                <li>
-                  <span>
-                    <b>Magic Tradition:</b> For this class’s magic tradition,
-                    choose to learn{" "}
-                    <Link className="internal-link" to="/battle-spells#death">
-                      death
-                    </Link>{" "}
-                    ,{" "}
-                    <Link
-                      className="internal-link"
-                      to="/battle-spells#illusion"
-                    >
-                      illusion
-                    </Link>{" "}
-                    , or{" "}
-                    <Link className="internal-link" to="/battle-spells#shadow">
-                      shadow
-                    </Link>
-                    .
-                  </span>
-                </li>
+                <OrdinaryGrant>
+                  <li>
+                    <span>
+                      <b>Magic Tradition:</b> For this class’s magic tradition,
+                      choose to learn{" "}
+                      <Link className="internal-link" to="/battle-spells#death">
+                        death
+                      </Link>{" "}
+                      ,{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#illusion"
+                      >
+                        illusion
+                      </Link>{" "}
+                      , or{" "}
+                      <Link
+                        className="internal-link"
+                        to="/battle-spells#shadow"
+                      >
+                        shadow
+                      </Link>
+                      .
+                    </span>
+                  </li>
+                </OrdinaryGrant>
                 <li>
                   <span>
                     <b>Theme:</b> Arcane
