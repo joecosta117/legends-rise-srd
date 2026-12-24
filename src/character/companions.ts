@@ -415,7 +415,7 @@ export function resolveCompanions(
         ? inherited.inherited
         : sources.has(entry.sourceId)
           ? details.features
-          : undefined;
+          : details.independent;
     const feature = features?.find((f) => f.id === entry.contentId);
     if (feature) grants.set(feature.id, { feature, abilityId: entry.id });
   }

@@ -1,6 +1,27 @@
 @use "../../styles/rich-rules";
 @use "../../styles/variables/colors" as *;
 .hero-editor .class-editor {
+  .dual-toggle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-bottom: 12px;
+    small {
+      color: #ccc;
+    }
+  }
+  .dual-toggle label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    cursor: pointer;
+    color: $heading-gold;
+    input {
+      accent-color: $heading-gold;
+    }
+  }
   .class-fields {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
@@ -84,14 +105,101 @@
       margin-top: 6px;
     }
   }
-  .opportunities li {
-    margin-bottom: 8px;
-    > span > span {
+  .opportunities {
+    margin: 6px 0 16px;
+    padding: 0;
+    list-style: none;
+    line-height: 1.4;
+    li {
+      margin: 0;
+      padding: 6px 0;
+      overflow-wrap: anywhere;
+      + li {
+        border-top: 1px solid #414141;
+      }
+    }
+    b {
+      color: $heading-champagne;
+    }
+    small {
       display: block;
       color: #ccc;
     }
   }
-
+  fieldset.third-level {
+    background: transparent;
+    padding: 0;
+    border: 0;
+    legend {
+      padding: 0;
+      font-size: 1.1rem;
+      span {
+        display: inline-block;
+        margin-left: 6px;
+        font-size: 0.875rem;
+        font-weight: 400;
+        color: #ccc;
+      }
+    }
+    .third-candidate {
+      background: #292929;
+      border: 1px solid #484848;
+      border-radius: 7px;
+      margin-top: 9px;
+      &:has(:checked) {
+        border-color: $heading-gold;
+        > label {
+          background: #403a2e;
+        }
+      }
+      &:has(:focus-visible) {
+        outline: 2px solid $heading-gold;
+        outline-offset: 2px;
+      }
+      &:has(:disabled) > label {
+        cursor: default;
+        strong {
+          color: #ccc;
+        }
+      }
+    }
+    label {
+      box-sizing: border-box;
+      width: 100%;
+      display: flex;
+      gap: 10px;
+      margin: 0;
+      padding: 8px 12px;
+      background: #363636;
+      border-radius: 6px 6px 0 0;
+      cursor: pointer;
+      input {
+        accent-color: $heading-gold;
+        width: 17px;
+        height: 17px;
+        flex: none;
+        margin: 0;
+      }
+      strong,
+      small {
+        display: block;
+        line-height: 1.35;
+      }
+      small {
+        color: #ccc;
+      }
+    }
+    .class-rules {
+      margin: 0;
+      padding: 9px 12px;
+      > :first-child {
+        margin-top: 0;
+      }
+      > :last-child {
+        margin-bottom: 0;
+      }
+    }
+  }
   .class-rules {
     @include rich-rules.prose;
     margin-top: 22px;

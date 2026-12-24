@@ -1,3 +1,6 @@
+import { checkDualLifecycle } from "./check-dual-lifecycle.mjs";
+import { checkDualTalents } from "./check-dual-talents.mjs";
+import { checkDualClass } from "./check-dual-class.mjs";
 import { checkMythicalTalents } from "./check-mythical-talents.mjs";
 import { checkBestiary } from "./check-bestiary.mjs";
 import { checkCompanionResolver } from "./check-companion-resolver.mjs";
@@ -41,6 +44,9 @@ try {
   );
   await checkDrafts(server);
   await checkMythicProgression(server);
+  await checkDualClass(server);
+  await checkDualTalents(server);
+  await checkDualLifecycle(server);
   await checkMythicalTalents(server);
   await checkEquipmentEditor(server);
   await checkDefenses(server);
@@ -501,6 +507,7 @@ try {
       );
     }
     const magic = owner.features.find((f) => f.magic)?.magic;
+    if (magic) assert.equal(magic.startingSpellTier, 1);
     if (["arcanist", "cleric", "druid", "occultist"].includes(slug)) {
       assert.deepEqual(magic.mana, { 1: 2, 5: 5, 8: 8 });
       assert.deepEqual(magic.spellOrTraditionLevels, [2, 4, 6, 9]);
@@ -516,7 +523,6 @@ try {
         assert.ok(library.some((f) => f.id.startsWith("spell." + id + ".")));
       if (slug === "arcanist") {
         assert.equal(magic.fixedTradition, "arcane");
-        assert.equal(magic.startingSpellTier, 1);
         assert.deepEqual(magic.excludedTraditions, [
           "eldritch",
           "holy",
@@ -547,6 +553,7 @@ try {
       assert.deepEqual(magic, {
         mana: { 1: 1, 5: 3, 8: 5 },
         traditions: snapshot.traditions,
+        startingSpellTier: 1,
         startingTraditions: 1,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [3, 6, 9],

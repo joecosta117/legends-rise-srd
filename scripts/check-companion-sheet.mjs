@@ -81,7 +81,27 @@ async function fixtures() {
     const invalid = await create("Granite", "summoner", "constructs", {});
     invalid.adjustments = { proficiencyBonus: -37 };
     invalid.state.companions = { major: { hp: 12, temporaryHP: 2 } };
-    return { summoner, mixed, binder, other, invalid };
+    const { loadClassInput } = await load("dualClass.tsx");
+    const choice = {
+      id: "class.ranger",
+      picks: {},
+      dual: {
+        classId: "class.summoner",
+        defenseClassId: "class.ranger",
+        equipmentClassId: "class.summoner",
+        summonerSubclassId: "subclass.summoner.angels",
+        thirdLevelFeatureId: "class.summoner.summons-enhancement",
+      },
+    };
+    const starting = (
+      await changeClass({ ...newDraft(), name: "Iris" }, choice, 9)
+    ).updated;
+    const owner = await loadClassInput(choice, 9, starting);
+    const dual = applyClass(starting, choice, owner, undefined, 9, owner, {
+      learn: "class.summoner.double-conjuring",
+      slotId: "Class:9",
+    }).updated;
+    return { summoner, mixed, binder, other, invalid, dual };
   } finally {
     await vite.close();
   }
@@ -610,6 +630,22 @@ async function check(width) {
   await quick("Empowered Familiar - Melee Strike", "17d20 (11) + 6");
   assert.equal((await requests()).length, 1);
   assert.equal(await panel.locator(".shareAbility").count(), 0);
+  await open(heroes.dual);
+  assert.equal(await panel.locator("section").count(), 2);
+  assert.doesNotMatch(await panel.innerText(), /Master Conjurer|Primal Beast/);
+  await first.fill("6");
+  await second.fill("3");
+  await safe.check();
+  await btn("Conjure Summons · Ready").click();
+  await btn("Combat").tap();
+  await btn("Reset Powers").tap();
+  await page.reload();
+  await btn("Companions").tap();
+  await btn("Conjure Summons · Ready").waitFor();
+  assert(await safe.isChecked());
+  assert.equal(await first.inputValue(), "6");
+  assert.equal(await second.inputValue(), "3");
+  await fit();
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width, "companion sheet passed");

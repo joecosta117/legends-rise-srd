@@ -12,10 +12,9 @@ import type { Theme } from "../../content/themes/types";
 import type { LearnedAbility } from "../../character/model";
 import { use, useRef, useState } from "react";
 import { ArrowRight, Check, LockKeyhole } from "lucide-react";
-import { classIds, loadClass } from "../../character/abilities";
+import { classIds } from "../../character/abilities";
 import {
   applyClass,
-  classDetails,
   currentClass,
   featureName,
   summonOptions,
@@ -26,6 +25,8 @@ import {
   remainingSlots,
   talentName,
   talentOffer,
+  ambitious,
+  talentOwner,
   type TalentSlot,
   type TalentEdit,
 } from "../../character/talents";
@@ -314,22 +315,19 @@ export default function TalentEditor({
       </div>
     );
   }
-  const owner = use(loadClass(choice.id));
-  if (
-    choice.subclassId &&
-    !owner.subclasses.some((s) => s.id === choice.subclassId)
-  )
-    return <p>Review your unavailable subclass before changing talents.</p>;
-  const { d: ancestry, active: relics } = use(resolveHero(draft));
+  const {
+    d: ancestry,
+    active: relics,
+    defense: { owner, classDetails: d },
+  } = use(resolveHero(draft));
+  if (!owner || !d || (choice.subclassId && !d.sub))
+    return (
+      <p>Review your unavailable class or subclass before changing talents.</p>
+    );
   const learned = draft.sheet.abilities;
-  const d = classDetails(
-    owner,
-    choice,
-    draft.level,
-    learned,
-    draft.sources,
-    draft.mythicalTalents,
-  );
+  const { owned } = d;
+  const selectedClass =
+    !themeMode && owner.members?.find((m) => m.id === filter);
   const groups = themeGroups(draft.sources, d.acquired);
   const allSlots = selectionSlots(draft, d);
   const acquired = themeMode ? d.themeAcquired : d.acquired;
@@ -377,7 +375,7 @@ export default function TalentEditor({
           offer: full
             ? { reason: "All options acquired", choices: [] }
             : {
-                ...talentOffer(t, choice.subclassId, slots, learned),
+                ...talentOffer(t, d.sub?.id, slots, learned, undefined, owned),
                 choices: available,
               },
         };
@@ -390,6 +388,7 @@ export default function TalentEditor({
         (active === "Eligible" ? offer.slot : copies.length)) &&
       (compact ||
         ((!selectedTheme || theme === selectedTheme) &&
+          (!selectedClass || talentOwner(t) === selectedClass.id) &&
           (tier === "All" || tier === String(t.tier)) &&
           name.toLowerCase().includes(query.trim().toLowerCase()))) &&
       (!theme ||
@@ -531,7 +530,7 @@ export default function TalentEditor({
             {acquired.map(({ talent }) => talentName(talent)).join(", ")}
           </div>
         )}
-        {sharedUsed ? (
+        {sharedUsed.has(ambitious) ? (
           <div>Human · Ambitious · Used for a {other} talent</div>
         ) : (
           draft.ancestry?.talent ===
@@ -575,6 +574,21 @@ export default function TalentEditor({
         <>
           {!compact && (
             <>
+              {!themeMode && owner.members && (
+                <Dropdown
+                  type="class-filter"
+                  label="Class"
+                  selected={selectedClass ? selectedClass.name : "All"}
+                  startLabel="All"
+                  items={[
+                    { label: "All", onClick: () => setFilter("") },
+                    ...owner.members.map((m) => ({
+                      label: m.name,
+                      onClick: () => setFilter(m.id),
+                    })),
+                  ]}
+                />
+              )}
               {themeMode && groups.length > 1 && (
                 <Dropdown
                   type="theme-filter"
@@ -650,13 +664,19 @@ export default function TalentEditor({
               const value = offer.choices?.includes(choices[t.id])
                 ? choices[t.id]
                 : undefined;
-              const locked = theme
-                ? offer.reason
-                : t.requiresSubclass && t.requiresSubclass !== choice.subclassId
-                  ? offer.reason
-                  : remaining.length
-                    ? "Requires a tier " + t.tier + " or higher selection"
-                    : "No selections remaining";
+              const locked =
+                !theme &&
+                choice.dual &&
+                t.requiresSubclass &&
+                t.requiresSubclass !== d.sub?.id
+                  ? "Requires the " +
+                    displayName(t.requiresSubclass) +
+                    " subclass"
+                  : !theme &&
+                      !remaining.length &&
+                      offer.reason?.startsWith("Needs a tier")
+                    ? "No selections remaining"
+                    : offer.reason;
               return (
                 <PowerAccordion
                   key={t.id}
@@ -664,7 +684,13 @@ export default function TalentEditor({
                   lazy
                   variant="talent"
                   title={name}
-                  subtitle={ownedOnly ? tierLabel : undefined}
+                  subtitle={
+                    !themeMode && owner.members
+                      ? displayName(talentOwner(t)) + " · " + tierLabel
+                      : ownedOnly
+                        ? tierLabel
+                        : undefined
+                  }
                   actType={"card" in t ? t.card.actType : undefined}
                   prerequisite={t.prerequisite}
                   content={
@@ -690,7 +716,9 @@ export default function TalentEditor({
                       )}
                       {!ownedOnly && (
                         <div>
-                          <span>{tierLabel}</span>
+                          {(themeMode || !owner.members) && (
+                            <span>{tierLabel}</span>
+                          )}
                           {offer.slot ? (
                             <button
                               className="button button--secondary"

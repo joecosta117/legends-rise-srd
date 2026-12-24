@@ -12,6 +12,7 @@ export async function checkCompanionResolver(server) {
   );
   const attackFields = (power) =>
     Object.fromEntries(abilityFields(power, false));
+  const { loadClassInput } = await load("dualClass.tsx");
   const { loadClass, loadAbilities } = await load("abilities.tsx");
   const { resolveHero } = await load("resolve.ts");
   const { catalog, selectPath } = await load("archetypes.ts");
@@ -36,10 +37,35 @@ export async function checkCompanionResolver(server) {
   const binderKey = "subclass.occultist.binder.binders-familiar";
   const summon = (sub, level = 5, element) =>
     start("summoner", sub, level, element ? { [elementKey]: [element] } : {});
+  const dualSummon = async (sub, level, element, reverse = false) => {
+    const [id, classId] = reverse
+      ? ["class.ranger", "class.summoner"]
+      : ["class.summoner", "class.ranger"];
+    return round(
+      (
+        await changeClass(
+          newDraft(),
+          {
+            id,
+            picks: element ? { [elementKey]: [element] } : {},
+            dual: {
+              classId,
+              defenseClassId: id,
+              equipmentClassId: classId,
+              summonerSubclassId: "subclass.summoner." + sub,
+              thirdLevelFeatureId:
+                level >= 3 ? "class.summoner.summons-enhancement" : undefined,
+            },
+          },
+          level,
+        )
+      ).updated,
+    );
+  };
   const advance = async (d, level) =>
     round((await changeClass(d, d.classChoice, level)).updated);
   const edit = async (d, action) => {
-    const c = await loadClass(d.classChoice.id);
+    const c = await loadClassInput(d.classChoice, d.level);
     return round(
       applyClass(d, d.classChoice, c, undefined, d.level, c, action).updated,
     );
@@ -258,6 +284,23 @@ export async function checkCompanionResolver(server) {
     const element = sub === "elementals" ? variant : undefined;
     for (const [level, pb, cap, tier, baseHP] of levels) {
       const builds = [await summon(sub, level, element)];
+      for (const reverse of [false, true]) {
+        const dual = await dualSummon(sub, level, element, reverse);
+        assert(!dual.sources.some((s) => s.kind === "Magic Tradition"));
+        assert.equal(dual.sheet.resources.mana, undefined);
+        const { minor, major, beast, empowered } = await profiles(dual);
+        assert.equal(beast, undefined);
+        assert.equal(empowered, undefined);
+        const original = await profiles(builds[0]);
+        assert.equal(original.minor.group.masterConjurer, true);
+        assert.equal(minor.group.masterConjurer, false);
+
+        assert.deepEqual(minor, {
+          ...original.minor,
+          group: { ...original.minor.group, masterConjurer: false },
+        });
+        assert.deepEqual(major, original.major);
+      }
       if (level >= 5)
         builds.push(
           await choose(
@@ -783,6 +826,48 @@ export async function checkCompanionResolver(server) {
   const { changeAdjustments } = await load("resolve.ts");
   const playing = (hero, companions) =>
     round({ ...hero, state: { ...hero.state, companions } });
+  const dualStaff = changeItem(
+    await dualSummon("angels", 5),
+    "staff",
+    "items",
+    {
+      id: "staff",
+      active: true,
+      contentId: "item.relicimplements.staff-of-summoning",
+    },
+  );
+  const trained = await edit(adjust(dualStaff, 1), {
+    learn: "class.summoner.ranged-combatant",
+  });
+  const health = { major: { hp: 7, temporaryHP: 2 } };
+  const injured = playing(trained, health);
+  const altered = await changeClass(injured, {
+    ...injured.classChoice,
+    dual: {
+      ...injured.classChoice.dual,
+      thirdLevelFeatureId: "class.ranger.favored-environment",
+    },
+  });
+  const without = round(altered.updated);
+  assert.deepEqual(without.state.companions, health);
+  const profile = (await resolveHero(without)).companions.major;
+  assert.equal(profile.enhancement, undefined);
+  assert(
+    !without.sheet.abilities.some((a) =>
+      a.contentId.endsWith(".celestial-challenge"),
+    ),
+  );
+  assert.equal(profile.farStrike.attackBonus, 5);
+  assert.deepEqual(profile.conditional.staffOfSummoning, {
+    single: 5,
+    multiple: 2,
+  });
+  const restored = await changeClass(without, injured.classChoice);
+  assert((await resolveHero(restored.updated)).companions.major.enhancement);
+  assert.deepEqual(restored.updated.state.companions, health);
+  const lost = await changeClass(without, { id: "class.ranger", picks: {} });
+  assert.match(lost.lost.join(), /HP and temporary HP/);
+  assert.equal(lost.updated.state.companions, undefined);
   assert.equal(angel.version, 1);
   assert.equal(round(angel).state.companions, undefined);
   for (const bad of [

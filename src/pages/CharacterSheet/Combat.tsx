@@ -22,6 +22,7 @@ import {
   usePowers,
   type Power,
   type PowerConfig,
+  type SheetDetails,
 } from "./powers";
 export function ShareAbility({
   power,
@@ -242,11 +243,16 @@ export function ExpandablePower({
     </div>
   );
 }
-type Props = { hero: CharacterConfig | PowerConfig; encounter: EncounterState };
-export function HeroFeatures({ hero, encounter }: Props) {
+type Props = {
+  details: SheetDetails;
+  hero: CharacterConfig | PowerConfig;
+  encounter: EncounterState;
+};
+export function HeroFeatures({ hero, encounter, details }: Props) {
   const { powers, sources, training, magic } = usePowers(
     hero,
     useRoller().profiles,
+    details,
   );
   const themes = hero.sources.filter(
     (s, i, all) =>
@@ -404,6 +410,7 @@ export function HeroFeatures({ hero, encounter }: Props) {
   );
 }
 export function Combat({
+  details,
   hero,
   encounter,
   draft,
@@ -416,6 +423,7 @@ export function Combat({
     hero,
     useRoller().profiles,
     draft,
+    details,
   );
   const [editing, setEditing] = useState(false);
   const [notice, announce] = useState("");

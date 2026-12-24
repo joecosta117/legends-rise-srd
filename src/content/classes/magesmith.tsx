@@ -1,3 +1,4 @@
+import { OrdinaryGrant } from "../../components/ClassHeader/OrdinaryGrant";
 import Modifier from "../../components/Modifier";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { ClassReferenceLink } from "../../components/ClassHeader/ClassReferenceLink";
@@ -47,6 +48,7 @@ export const magesmith = {
       magic: {
         mana: { 1: 1, 5: 3, 8: 5 },
         traditions: ["arcane", "life", "protection", "teleportation", "war"],
+        startingSpellTier: 1,
         startingTraditions: 1,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [3, 6, 9],
@@ -87,7 +89,7 @@ export const magesmith = {
                 <Link className="internal-link" to="/battle-spells#war">
                   war
                 </Link>
-                . You learn a battle spell from your chosen tradition.
+                . You also learn a tier 1 battle spell from that tradition.
               </span>
               <ul className="secondary-list">
                 <li>
@@ -118,9 +120,7 @@ export const magesmith = {
         <>
           <p>
             You gain the artificer theme talent, and the bonus from this talent
-            increases to{" "}
-            <Modifier type="f" count="2" />
-            .
+            increases to <Modifier type="f" count="2" />.
           </p>
         </>
       ),
@@ -141,8 +141,9 @@ export const magesmith = {
             you infuse an item with a new upgrade.
           </p>
           <p>
-            You start off knowing 4 upgrades and learn an additional upgrade at
-            5th level and 8th level. See{" "}
+            You start off knowing <OrdinaryGrant limited={2}>4</OrdinaryGrant>{" "}
+            upgrades and learn an additional upgrade at 5th level and 8th level.
+            See{" "}
             <ClassReferenceLink to="/classes/magesmith#reference">
               Magesmith Upgrades
             </ClassReferenceLink>
@@ -400,8 +401,7 @@ export const magesmith = {
                   <li>
                     <span>
                       <i>Strength:</i> The target gains{" "}
-                      <Modifier type="f" count="1" />{" "}
-                      to{" "}
+                      <Modifier type="f" count="1" /> to{" "}
                       <Link
                         className="internal-link"
                         to="/rules/combat#attack-roll"
@@ -675,9 +675,7 @@ export const magesmith = {
         <>
           <p>
             When wearing your mech suit, you gain a fly speed equal to your land
-            speed and you gain{" "}
-            <Modifier type="f" count="1" />{" "}
-            to
+            speed and you gain <Modifier type="f" count="1" /> to
             <Link className="internal-link" to="/rules/combat#overcome">
               overcome rolls
             </Link>

@@ -10,7 +10,7 @@ import {
 } from "../content/classes/types";
 import { tierForLevel, type HeroDraft } from "./drafts";
 import type { OfficialAbilityId } from "./abilities";
-import { gmTalent, type LearnedAbility } from "./model";
+import { gmTalent, type FeatureSource, type LearnedAbility } from "./model";
 
 export const ambitious = "ancestry.human.ambitious";
 
@@ -183,7 +183,7 @@ export function remainingSlots(
 }
 
 export function acquiredTalents(
-  owner: PublishedClass,
+  owner: Pick<PublishedClass, "talents">,
   learned: readonly LearnedAbility[],
 ) {
   return learned.flatMap((entry) => {
@@ -193,12 +193,55 @@ export function acquiredTalents(
   });
 }
 
+// Purchases retain their official owner even when the character's other
+// class supplies the defense bonus or appears first on the sheet.
+export function talentOwner(talent: ClassTalent) {
+  return talent.id.slice(0, talent.id.lastIndexOf("."));
+}
+
+// Class grants are about to be rebuilt. Use the projected features plus
+// independent official grants that survived path reconciliation.
+export function ownedFeatureIds(
+  features: readonly ClassFeature[],
+  learned: readonly LearnedAbility[],
+  sources: readonly FeatureSource[],
+) {
+  const ids = new Set(features.map((f) => f.id));
+  for (const entry of learned) {
+    if (
+      !("contentId" in entry) ||
+      entry.talentSlot ||
+      !entry.contentId.startsWith("class.")
+    )
+      continue;
+    const source = sources.find((s) => s.id === entry.sourceId);
+    if (source && (source.archetype || source.kind === "Custom"))
+      ids.add(entry.contentId);
+  }
+  return ids;
+}
+
+export function pathfinderOptions(
+  choices: NonNullable<ClassTalent["additionalChoices"]>,
+  owned: ReadonlySet<string>,
+) {
+  return {
+    ...(owned.has(choices.environments.feature) && {
+      environments: choices.environments.count,
+    }),
+    ...(owned.has(choices.creatureTypes.feature) && {
+      creatureTypes: choices.creatureTypes.count,
+    }),
+  };
+}
+
 export function talentOffer(
   t: ClassTalent,
   subclassId: string | undefined,
   slots: TalentSlot[],
   learned: readonly LearnedAbility[],
   theme?: { id: string; owned: boolean; duplicate?: boolean },
+  projectedFeatures?: ReadonlySet<string>,
 ) {
   if (
     !t.repeatable &&
@@ -210,6 +253,23 @@ export function talentOffer(
     return {
       reason: subclassId ? "Different subclass" : "Choose a subclass first",
     };
+  if (
+    (t.originMagic || t.originThemeTalent) &&
+    !subclassId?.startsWith("subclass.furyspawn.")
+  )
+    return { reason: "Requires a Furyspawn origin" };
+  if (t.requiresFeature || t.additionalChoices) {
+    const owned =
+      projectedFeatures ??
+      new Set(learned.flatMap((a) => ("contentId" in a ? [a.contentId] : [])));
+    if (t.requiresFeature && !owned.has(t.requiresFeature))
+      return { reason: "Requires " + displayName(t.requiresFeature) };
+    if (
+      t.additionalChoices &&
+      !Object.keys(pathfinderOptions(t.additionalChoices, owned)).length
+    )
+      return { reason: "Requires Favored Environment or Monster Bestiary" };
+  }
   const available = remainingSlots(slots, learned).filter((s) =>
     theme
       ? s.kind !== "Class" &&
@@ -236,13 +296,14 @@ export type TalentEdit =
 // another source, even when a different opportunity could cover the loss.
 export function reconcileTalents(
   draft: HeroDraft,
-  owner: PublishedClass,
+  owner: Pick<PublishedClass, "talents">,
   features: readonly ClassFeature[],
   subclassId: string | undefined,
   edit?: TalentEdit,
 ) {
   const slots = talentSlots(draft, features);
   const learned = draft.sheet?.abilities ?? [];
+  const owned = ownedFeatureIds(features, learned, draft.sources);
   const kept = learned.filter((a) => !a.talentSlot);
   const removed: LearnedAbility[] = [];
   const fixed = features.flatMap((f) => (f.talentGrant ? [f.talentGrant] : []));
@@ -264,6 +325,8 @@ export function reconcileTalents(
           subclassId,
           slots.filter((s) => s.id === entry.talentSlot),
           kept,
+          undefined,
+          owned,
         ).slot);
     if (!valid || (edit && "remove" in edit && edit.remove === entry.id))
       removed.push(entry);
@@ -279,6 +342,8 @@ export function reconcileTalents(
       subclassId,
       slots.filter((s) => !edit.slotId || edit.slotId === s.id),
       kept,
+      undefined,
+      owned,
     );
     if (
       t.adaptations &&
@@ -292,7 +357,7 @@ export function reconcileTalents(
     learnedId = crypto.randomUUID();
     kept.push({
       id: learnedId,
-      sourceId: "grant:" + owner.id + ":talents:" + talentSlot,
+      sourceId: "grant:" + talentOwner(t) + ":talents:" + talentSlot,
       contentId: t.id as OfficialAbilityId,
       talentSlot,
       ...(edit.exception && t.learnUpgrades

@@ -105,6 +105,19 @@ async function resolve(draft: HeroDraft) {
   // Resolve land-based grants after equipment, before paths that enhance
   // an existing speed. Only the projected sheet receives these benefits.
   if (withAncestry) {
+    // Keep independent counters derived. Removing their source must not
+    // leave a generated class resource in the saved base sheet.
+    for (const f of defense.classDetails?.independent ?? []) {
+      const label = f.benefit?.counter;
+      if (!label) continue;
+      const id = "grant:" + f.id;
+      const extras = withAncestry.resources.extras ?? [];
+      if (!extras.some((e) => e.id === id))
+        withAncestry.resources = {
+          ...withAncestry.resources,
+          extras: [...extras, { id, label }],
+        };
+    }
     const stats = withAncestry.statistics;
     const picks = draft.mythicalTalents;
     if (hasMythical(picks, "mythical.flight")) grantSpeed(stats, "Fly", "land");

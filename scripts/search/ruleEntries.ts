@@ -1,3 +1,4 @@
+import { dualPackages, packageLines } from "../../src/content/dualClass.ts";
 import { encounterValues } from "../../src/content/encounterRules.ts";
 import ts from "typescript";
 import { adjustmentRows, tierRows } from "../../src/content/monsterCreation.ts";
@@ -412,17 +413,17 @@ export function ruleEntries(
       );
     }
     if (page === "OptionalRules") {
-      for (const row of records("dualClassText")) {
-        const name = literal(field(row, "title"));
+      for (const row of dualPackages) {
+        const name = row.title;
         add(
-          row,
+          file,
           category,
           name,
           {
             parent: title,
             reference: "Dual Classing",
             description: "",
-            mechanics: prose(field(row, "content")),
+            mechanics: [row.intro, ...packageLines(row)].join(" "),
           },
           "",
           { path, fragment: contentId("dual-class", name) },

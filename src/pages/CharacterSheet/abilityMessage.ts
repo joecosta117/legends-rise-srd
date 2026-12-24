@@ -11,10 +11,15 @@ import { inlineRuleLabel } from "../../utils/inlineRuleLabel";
 import { AncestryTraitBody } from "../../components/AncestryTraitBody";
 import { ClassFeatureBody } from "../../components/ClassHeader/ClassFeatureBody";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
-import { GrantContext } from "../../components/ClassHeader/grantContext";
+import { OrdinaryGrant } from "../../components/ClassHeader/OrdinaryGrant";
+import {
+  DualClassGrant,
+  GrantContext,
+} from "../../components/ClassHeader/grantContext";
 import { ElementBenefit } from "../../components/ClassHeader/ElementBenefit";
 
 export type SharedAbility = SheetAbility & {
+  sharedSource?: string;
   attacker?: string;
   meleeOption?: string;
   customText?: boolean;
@@ -30,6 +35,7 @@ export function abilityTitle(ability: SharedAbility) {
 }
 
 type Inline = {
+  limited?: ReactNode;
   children?: ReactNode;
   text?: string;
   preset?: string;
@@ -42,8 +48,13 @@ type Inline = {
 
 // Walk the authored React values, never the mounted card. Links contribute
 // their labels only. Tooltips and icons contribute their visible game terms.
-function rulesText(node: ReactNode, element?: string, grant?: string): string {
-  const read = (child: ReactNode) => rulesText(child, element, grant);
+function rulesText(
+  node: ReactNode,
+  element?: string,
+  grant?: string,
+  dual = false,
+): string {
+  const read = (child: ReactNode) => rulesText(child, element, grant, dual);
   // Only structural nodes may start lines. Keep literal user input inline.
   if (typeof node === "string" || typeof node === "number")
     return String(node).replace(/\s+/g, " ");
@@ -71,8 +82,11 @@ function rulesText(node: ReactNode, element?: string, grant?: string): string {
       read(entry.body) + ("supplement" in entry ? read(entry.supplement) : "")
     );
   }
+  if (type === DualClassGrant.Provider)
+    return rulesText(props.children, element, grant, true);
+  if (type === OrdinaryGrant && dual) return read(props.limited);
   if (type === GrantContext.Provider)
-    return rulesText(props.children, element, props.value);
+    return rulesText(props.children, element, props.value, dual);
   if (type === GrantReference && grant) return grant + ".";
   if (type === ElementBenefit && element && element !== props.element)
     return "";
@@ -120,6 +134,7 @@ export function abilityFields(power: SharedAbility, full: boolean) {
       add("Spell", displayName(spell.tradition) + " · Tier " + spell.tier);
     add("Details", power.detail);
   }
+  add("Source", power.sharedSource);
   add("Selected", power.selection);
   if (typeof body === "string" || isValidElement(body)) {
     if (full && power.encounter) add("Frequency", "Encounter");

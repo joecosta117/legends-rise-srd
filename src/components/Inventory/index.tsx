@@ -4,11 +4,7 @@ import {
 } from "../../character/mythicalTalents";
 import { resourceTotals } from "../../character/ancestry";
 import { reconcileCompanions } from "../../character/companionState";
-import {
-  currentClass,
-  classDetails,
-  defenseTotals,
-} from "../../character/classes";
+import { currentClass, defenseTotals } from "../../character/classes";
 import { startTransition, use, useRef, useState } from "react";
 import type { Relic } from "../../content/equipment/types";
 import {
@@ -20,6 +16,7 @@ import {
   WandSparkles,
   Gem,
 } from "lucide-react";
+import { defenses } from "../../character/defenses";
 import { classIds, loadClass } from "../../character/abilities";
 import { type HeroDraft, tierForLevel } from "../../character/drafts";
 import {
@@ -72,6 +69,8 @@ function Starting({
           <strong>{owner.name}</strong>
           <ul>{owner.equipment}</ul>
         </>
+      ) : draft.classChoice?.dual ? (
+        <>Choose starting equipment in Class and Subclass.</>
       ) : (
         <>Choose a class to see starting equipment.</>
       )}
@@ -123,21 +122,12 @@ export default function Inventory({
     ? use(activeRelics(gear))
     : [];
   const choice = currentClass(draft);
+  const equipmentId = choice?.dual ? choice.dual.equipmentClassId : choice?.id;
   const owner =
-    choice && classIds().includes(choice.id)
-      ? use(loadClass(choice.id))
+    equipmentId && classIds().includes(equipmentId)
+      ? use(loadClass(equipmentId))
       : undefined;
-  const details =
-    owner &&
-    choice &&
-    classDetails(
-      owner,
-      choice,
-      draft.level,
-      sheet?.abilities,
-      draft.sources,
-      draft.mythicalTalents,
-    );
+  const details = choice ? use(defenses(draft)).classDetails : undefined;
   function save(next: HeroDraft) {
     const mana = hasMythical(draft.mythicalTalents, "mythical.mana");
     if ((!mana && !state.companions) || inventory(next) === gear)

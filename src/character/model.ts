@@ -1,3 +1,4 @@
+import { displayName } from "../content/classStats";
 import type { MythicalSelection } from "./mythicalTalents";
 import type {
   NamedItemId,
@@ -89,6 +90,22 @@ export type FeatureSource = {
   features?: string[];
 };
 
+// Class sources are resolved in canonical order. Only identity follows selection order.
+export function classIdentity({
+  classChoice,
+  sources,
+}: Pick<CharacterConfig, "classChoice" | "sources">) {
+  if (!classChoice?.dual) return identityNames(sources, ["Class"]);
+  return [classChoice.id, classChoice.dual.classId]
+    .map(
+      (id) =>
+        sources.find((s) => s.kind === "Class" && s.contentId === id)?.name ||
+        displayName(id),
+    )
+    .filter(Boolean)
+    .join(" / ");
+}
+
 export function identityNames(
   sources: readonly FeatureSource[],
   kinds: readonly FeatureSource["kind"][],
@@ -160,7 +177,17 @@ export interface AncestryChoices {
   exception?: string;
 }
 
+export interface DualChoice {
+  classId: string;
+  // Empty until the player chooses a member for each package.
+  defenseClassId: string;
+  equipmentClassId: string;
+  thirdLevelFeatureId?: string;
+  summonerSubclassId?: string;
+}
+
 export interface ClassChoice {
+  dual?: DualChoice;
   id: string;
   subclassId?: string;
   // Key each selection by the published feature that offered it.

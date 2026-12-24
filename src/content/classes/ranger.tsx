@@ -524,7 +524,10 @@ export const ranger = {
       id: "class.ranger.diverse-pathfinder",
       tier: 2,
       repeatable: true,
-      additionalChoices: { environments: 1, creatureTypes: 2 },
+      additionalChoices: {
+        environments: { feature: "class.ranger.favored-environment", count: 1 },
+        creatureTypes: { feature: "class.ranger.monster-bestiary", count: 2 },
+      },
       name: "Diverse Pathfinder",
       body: (
         <>

@@ -83,6 +83,7 @@ export const druid = {
           "toxic",
           "water",
         ],
+        startingSpellTier: 1,
         startingTraditions: 2,
         startingSpellsFromTradition: 1,
         spellOrTraditionLevels: [2, 4, 6, 9],
@@ -139,7 +140,8 @@ export const druid = {
                 <Link className="internal-link" to="/battle-spells#water">
                   water
                 </Link>{" "}
-                . You learn a battle spell from each chosen tradition.
+                . You also learn a tier 1 battle spell from each of those
+                traditions.
               </span>
               <ul className="secondary-list">
                 <li>
@@ -705,6 +707,7 @@ export const druid = {
     },
     {
       id: "class.druid.natures-respite",
+      requiresFeature: "class.druid.natures-ally",
       tier: 3,
       name: "Nature's Respite",
       body: (

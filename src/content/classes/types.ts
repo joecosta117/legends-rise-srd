@@ -8,14 +8,14 @@ type Training = { choose: number; from: readonly ("style" | "technique")[] };
 // Starting spell counts are per tradition and additional to the general
 // tier 0 spell. Mana is a total at each breakpoint, not a gain.
 export interface ClassMagic {
-  mana: Readonly<Record<1 | 5 | 8, number>>;
+  mana?: Readonly<Record<1 | 5 | 8, number>>;
   traditions?: readonly string[];
   fixedTradition?: string;
   excludedTraditions?: readonly string[];
   firstTraditions?: readonly string[];
   fromSubclass?: true;
   fromFaith?: true;
-  startingSpellTier?: 1;
+  startingSpellTier: 1;
   startingTraditions: number;
   startingSpellsFromTradition: number;
   spellOrTraditionLevels: readonly number[];
@@ -52,6 +52,7 @@ export type ClassFeature = (CardFeature | TextFeature) & {
   minionCaps?: readonly number[];
   temporaryHPOnStrike?: "ally" | "major";
   elementChoice?: true;
+  summonAlignment?: true;
   companionTypes?: readonly string[];
   bestiary?: {
     picks: Readonly<Record<1 | 5 | 8, number>>;
@@ -114,6 +115,8 @@ export type ClassTalent = (CardFeature | TextFeature) & {
   anchor?: `talents/${string}`;
   tier: 1 | 2 | 3;
   prerequisite?: string;
+  // A named enhancement may rely on a feature omitted by a dual package.
+  requiresFeature?: `class.${string}.${string}`;
   requiresSubclass?: `subclass.${string}.${string}`;
   repeatable?: true;
   benefit?: ClassFeature["benefit"] & {
@@ -137,7 +140,13 @@ export type ClassTalent = (CardFeature | TextFeature) & {
   summonBenefit?: SummonBenefit;
   chooseDeityDamageType?: true;
   attunementCount?: number;
-  additionalChoices?: { environments: number; creatureTypes: number };
+  additionalChoices?: Record<
+    "environments" | "creatureTypes",
+    {
+      feature: `class.${string}.${string}`;
+      count: number;
+    }
+  >;
   learnPerformances?: number;
   spellFromAnyTradition?: true;
   chooseKnownPerformance?: true;

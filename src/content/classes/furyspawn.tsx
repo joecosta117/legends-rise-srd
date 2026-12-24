@@ -411,6 +411,7 @@ export const furyspawn = {
   talents: [
     {
       id: "class.furyspawn.accelerated-fury",
+      requiresFeature: "class.furyspawn.fury",
       tier: 1,
       name: "Accelerated Fury",
       body: (
@@ -509,6 +510,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.divine-fury",
+      requiresFeature: "class.furyspawn.fury",
       tier: 2,
       prerequisite: "Requirement: divine subclass",
       requiresSubclass: "subclass.furyspawn.divine",
@@ -548,6 +550,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.explosive-fury",
+      requiresFeature: "class.furyspawn.fury",
       tier: 2,
       name: "Explosive Fury",
       body: (
@@ -617,6 +620,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.always-angry",
+      requiresFeature: "class.furyspawn.fury",
       tier: 3,
       name: "Always Angry",
       body: (
@@ -768,6 +772,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.unkillable-monster",
+      requiresFeature: "class.furyspawn.fury",
       tier: 3,
       name: "Unkillable Monster",
       body: (

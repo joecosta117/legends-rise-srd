@@ -5,6 +5,7 @@ import ScrollableTable from "../../components/ScrollableTable";
 import type { useCombatSections } from "../CharacterSheet/powers";
 import {
   shakenThreshold,
+  classIdentity,
   identityNames,
   type CharacterConfig,
 } from "../../character/model";
@@ -240,11 +241,21 @@ export function Core({
       </div>
       <div className="paper-row">
         <Field label="Ancestry">{names("Ancestry")}</Field>
-        <Field label="Class">{names("Class")}</Field>
+        <Field label="Class">{hero && classIdentity(hero)}</Field>
         <Field label="Subclass">{names("Subclass")}</Field>
       </div>
       <div className="paper-row">
-        <Field label="Themes">{names("Theme")}</Field>
+        <Field label="Themes">
+          {hero &&
+            [
+              ...new Set(
+                hero.sources
+                  .filter((s) => s.kind === "Theme")
+                  .map((s) => s.name)
+                  .filter(Boolean),
+              ),
+            ].join(" · ")}
+        </Field>
         <Field label="Archetypes">
           {names("Heroic Archetype", "Legendary Archetype")}
         </Field>

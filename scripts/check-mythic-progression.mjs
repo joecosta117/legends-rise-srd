@@ -12,8 +12,9 @@ const baseline = {
     "cc9df70d7e109e67adcfd43e0761e402bf15aa27b13c4cbf605735d60e113cc0",
   "class.commander":
     "9c1308ffbe51a86a50e353cb14d8619e7ff025b735eaba5c13e3e59d5d78ff47",
+  // Phase 17H changes only the Nature starting spell from up to tier 1 to tier 1.
   "class.druid":
-    "261c4813874add69fdcf53cc34557d8b24e0ff4957324e480f6220df450be505",
+    "66ef1cb5a285308fe06b87bcbc5032ba209379840b00a55d86e33b33aba62a7e",
   "class.furyspawn":
     "a038b12336a77b052714ef2d174f38fb43fd5ce55e478054ea6f5c545a08118d",
   "class.magesmith":

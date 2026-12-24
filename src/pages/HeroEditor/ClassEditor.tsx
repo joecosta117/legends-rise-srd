@@ -1,3 +1,5 @@
+import { DualChoices } from "./DualChoices";
+import { Link } from "react-router-dom";
 import UpgradeEditor from "./UpgradeEditor";
 import { selections, type Selection } from "../../character/archetypes";
 import { themeGroups } from "../../character/themeTalents";
@@ -10,7 +12,6 @@ import { resolveHero } from "../../character/resolve";
 import { classIds, loadClass } from "../../character/abilities";
 import {
   applyClass,
-  classDetails,
   currentClass,
   featureName,
   classPicks,
@@ -109,24 +110,17 @@ export default function ClassEditor({
   const choice = currentClass(draft);
   const {
     d: ancestry,
+    defense: { owner, classDetails: d },
     active: relics,
     hero,
     progression,
   } = use(resolveHero(draft));
   const ids = classIds();
-  const owner =
-    choice && ids.includes(choice.id) ? use(loadClass(choice.id)) : undefined;
-  const d =
-    owner && choice
-      ? classDetails(
-          owner,
-          choice,
-          draft.level,
-          draft.sheet?.abilities,
-          draft.sources,
-          draft.mythicalTalents,
-        )
-      : undefined;
+  const single =
+    choice && !choice.dual && owner ? use(loadClass(choice.id)) : undefined;
+  const equipment =
+    single ??
+    owner?.members?.find((m) => m.id === choice?.dual?.equipmentClassId);
   const sub = d?.sub;
   const weapons = draft.sheet?.equipment.weapons;
   const picks = d && choice ? classPicks(d, choice, draft.level, weapons) : [];
@@ -167,35 +161,45 @@ export default function ClassEditor({
   }
   return (
     <div className="class-editor">
-      <div className="class-fields">
-        <Dropdown
-          type="class"
-          label="Class"
-          startLabel="Choose Class"
-          selected={owner?.name ?? "Choose Class"}
-          items={ids.map((id) => ({
-            label: displayName(id),
-            onClick: () => {
-              if (id !== choice?.id) select({ id, picks: {} });
-            },
-          }))}
-        />
-        {owner && choice && (
+      <DualChoices
+        draft={draft}
+        choice={choice}
+        members={owner?.members}
+        details={d}
+        save={save}
+        select={select}
+      />
+      {!choice?.dual && !draft.dualSetup && (
+        <div className="class-fields">
           <Dropdown
-            type="subclass"
-            label="Subclass"
-            startLabel="Choose Subclass"
-            selected={sub?.name ?? "Choose Subclass"}
-            items={owner.subclasses.map((s) => ({
-              label: s.name,
+            type="class"
+            label="Class"
+            startLabel="Choose Class"
+            selected={owner?.name ?? "Choose Class"}
+            items={ids.map((id) => ({
+              label: displayName(id),
               onClick: () => {
-                if (s.id !== choice.subclassId)
-                  select({ ...choice, subclassId: s.id });
+                if (id !== choice?.id) select({ id, picks: {} });
               },
             }))}
           />
-        )}
-      </div>
+          {owner && choice && (
+            <Dropdown
+              type="subclass"
+              label="Subclass"
+              startLabel="Choose Subclass"
+              selected={sub?.name ?? "Choose Subclass"}
+              items={owner.subclasses.map((s) => ({
+                label: s.name,
+                onClick: () => {
+                  if (s.id !== choice.subclassId)
+                    select({ ...choice, subclassId: s.id });
+                },
+              }))}
+            />
+          )}
+        </div>
+      )}
       {draft.notes.class && (
         <p className="class-summary">Previous notes · {draft.notes.class}</p>
       )}
@@ -205,17 +209,35 @@ export default function ClassEditor({
           until you choose a replacement.
         </p>
       )}
-      {owner && choice && d && (
+      {!draft.dualSetup && owner && choice && d && (
         <>
-          <div className="class-rating">
-            <h3>{owner.name}</h3>
-            <span>
-              Complexity <ClassComplexity name={owner.name} />
-              <ComplexityInfo />
-            </span>
-          </div>
-          {owner.description}
-          {owner.origins && <div className="class-rules">{owner.origins}</div>}
+          {(owner.members ?? (single ? [single] : [])).map((member) => (
+            <Fragment key={member.id}>
+              <div className="class-rating">
+                <h3>
+                  {single ? (
+                    member.name
+                  ) : (
+                    <Link
+                      target="_blank"
+                      rel="noreferrer"
+                      to={"/classes/" + member.id.slice(6)}
+                    >
+                      {member.name}
+                    </Link>
+                  )}
+                </h3>
+                <span>
+                  Complexity <ClassComplexity name={member.name} />
+                  <ComplexityInfo />
+                </span>
+              </div>
+              {member.description}
+              {single?.origins && (
+                <div className="class-rules">{single.origins}</div>
+              )}
+            </Fragment>
+          ))}
           <div className="class-summary">
             <strong>
               Level {draft.level} · Tier {d.tier} · Proficiency{" "}
@@ -226,7 +248,8 @@ export default function ClassEditor({
               <b>Themes</b>{" "}
               {themeGroups(draft.sources)
                 .map((g) => g.theme.name)
-                .join(", ") || "Choose a subclass"}
+                .join(", ") ||
+                (choice.dual ? "None selected" : "Choose a subclass")}
             </div>
             <div>
               <b>Class start</b> {d.classHP} HP · {d.classRecoveries} recoveries
@@ -270,24 +293,26 @@ export default function ClassEditor({
               equipment, adjustments and overrides.
             </small>
           </div>
-          <h3>{sub?.name ?? "Subclass"}</h3>
+          {(single || sub) && <h3>{sub?.name ?? "Subclass"}</h3>}
           {sub ? (
             <>
               <h4>{sub.subtitle}</h4>
               {sub.description}
             </>
           ) : (
-            owner.subclassIntro
+            single?.subclassIntro
           )}
-          <CompareSubclasses
-            owner={owner}
-            key={owner.id}
-            choice={choice}
-            select={select}
-          />
+          {single && (
+            <CompareSubclasses
+              owner={single}
+              key={owner.id}
+              choice={choice}
+              select={select}
+            />
+          )}
           {d.performanceSlots.length > 0 && (
             <div className="performances">
-              <h3>{owner.reference?.name}</h3>
+              <h3>{owner.reference?.name ?? "Bardic Performances"}</h3>
               {d.features
                 .filter((f) =>
                   d.performanceSlots.some((slot) => slot.key === f.grantedBy),
@@ -384,10 +409,12 @@ export default function ClassEditor({
                       ? labels[value]
                       : "Choose Benefit"
                   }
-                  items={Object.entries(labels).map(([id, label]) => ({
-                    label,
-                    onClick: () => updatePick(key, [id]),
-                  }))}
+                  items={Object.entries(labels)
+                    .filter(([key]) => key in options)
+                    .map(([id, label]) => ({
+                      label,
+                      onClick: () => updatePick(key, [id]),
+                    }))}
                 />
               </div>
             );
@@ -467,7 +494,7 @@ export default function ClassEditor({
               </fieldset>
             );
           })}
-          {d.elementFeature && (
+          {!choice.dual && d.elementFeature && (
             <p className="class-summary">
               {d.element ? (
                 <>
@@ -535,62 +562,23 @@ export default function ClassEditor({
                 </div>
               ),
           )}
-          <h3>Learning Opportunities</h3>
-          {d.features.map(
-            (f) =>
-              f.magic?.fixedTradition && (
-                <p key={f.id}>
-                  <b>{displayName(f.magic.fixedTradition)}</b> tradition granted
-                  by {featureName(f)}.
-                </p>
-              ),
+          <LearningOpportunities
+            items={opportunities(d, draft)}
+            labels={labels}
+          />
+          {equipment && (
+            <ul className="starting-gear">{equipment.equipment}</ul>
           )}
-          <p>
-            These choices are available at your level. Selections will be made
-            in the corresponding sections.
-          </p>
-          <ul className="opportunities">
-            {opportunities(d, draft)
-              .filter(
-                (o) =>
-                  o.kind !== "Performance" &&
-                  (o.kind !== "Upgrade" || !!o.label),
-              )
-              .map((o, i) => (
-                <li key={i}>
-                  <span>
-                    <b>
-                      {o.kind} × {o.count}
-                    </b>{" "}
-                    ·{" "}
-                    {o.label ??
-                      labels.get(o.sourceId) ??
-                      displayName(o.sourceId)}
-                    {o.spellTraditions && (
-                      <span>
-                        Battle spell ·{" "}
-                        {o.spellTraditions.map(displayName).join(", ")}
-                      </span>
-                    )}
-                    {o.eligible && (
-                      <span>
-                        {o.spellTraditions && "New tradition · "}
-                        {o.eligible.map(displayName).join(", ") ||
-                          "None remaining"}
-                      </span>
-                    )}
-                    {o.excluded && (
-                      <span>
-                        Excludes {o.excluded.map(displayName).join(", ")}
-                      </span>
-                    )}
-                    {o.requirement && <span>{o.requirement}</span>}
-                  </span>
-                </li>
-              ))}
-          </ul>
-          <ul className="starting-gear">{owner.equipment}</ul>
-          {[owner, sub].map(
+          {[
+            ...(owner.members?.map((member) => ({
+              id: member.id,
+              name: member.name,
+              features: owner.features.filter(
+                (f) => d.featureOwner(f).id === member.id,
+              ),
+            })) ?? [owner]),
+            sub,
+          ].map(
             (group) =>
               group && (
                 <div className="class-rules" key={group.id}>
@@ -645,6 +633,74 @@ export default function ClassEditor({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+function LearningOpportunities({
+  items,
+  labels,
+}: {
+  items: ReturnType<typeof opportunities>;
+  labels: Map<string, string>;
+}) {
+  const visible = items.filter(
+    (o) =>
+      o.kind !== "Third-level feature" &&
+      o.kind !== "Performance" &&
+      (o.kind !== "Upgrade" || !!o.label),
+  );
+  if (!visible.length) return null;
+  // Keep each tradition's included spell and class spell adjacent, without
+  // changing the order in which the planner offers the slots.
+  const rows = visible.map((o) => {
+    const spell =
+      o.kind === "Battle spell" && o.eligible?.length === 1
+        ? displayName(o.eligible[0])
+        : undefined;
+    const source = o.label ?? labels.get(o.sourceId) ?? displayName(o.sourceId);
+    const parts = source.split(" · ");
+    const label = spell
+      ? parts.filter((part) => part !== spell).join(" · ") || source
+      : source;
+    return { o, spell, label };
+  });
+  // Stable sorting keeps the planner's order within a tradition and for
+  // all other opportunities.
+  rows.sort((a, b) => (a.spell ?? "").localeCompare(b.spell ?? ""));
+  return (
+    <div className="learning-opportunities">
+      <h3>Learning Opportunities</h3>
+      <ul className="opportunities">
+        {rows.map(({ o, spell, label }, i) => {
+          return (
+            <li key={i}>
+              <div>
+                <b>
+                  {spell ? spell + " battle spell" : o.kind}
+                  {o.count > 1 && " × " + o.count}
+                </b>
+                {o.requirement && <> · {o.requirement}</>}
+              </div>
+              <small>Source · {label}</small>
+              {o.spellTraditions && (
+                <small>
+                  Battle spell · {o.spellTraditions.map(displayName).join(", ")}
+                </small>
+              )}
+              {!spell && o.eligible && (
+                <small>
+                  {o.spellTraditions && "New tradition · "}
+                  {o.eligible.map(displayName).join(", ") || "None remaining"}
+                </small>
+              )}
+              {o.excluded && (
+                <small>Excludes {o.excluded.map(displayName).join(", ")}</small>
+              )}
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

@@ -282,6 +282,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.communal-restoration",
+      requiresFeature: "class.paladin.restorative-touch",
       tier: 1,
       name: "Communal Restoration",
       body: (
@@ -387,6 +388,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.purifying-touch",
+      requiresFeature: "class.paladin.restorative-touch",
       tier: 2,
       anchor: "talents/purifying-touch",
       name: "Cleansing Touch",
@@ -517,6 +519,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.rejuvenating-touch",
+      requiresFeature: "class.paladin.restorative-touch",
       tier: 3,
       name: "Rejuvenating Touch",
       body: (

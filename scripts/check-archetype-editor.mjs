@@ -22,9 +22,8 @@ export async function checkArchetypeEditor(server) {
       entries.find((o) => o.title === name),
       gm,
     );
-  const start = async (level = 10) =>
-    (await changeClass(newDraft(), { id: "class.warrior", picks: {} }, level))
-      .updated;
+  const start = async (level = 10, id = "class.warrior") =>
+    (await changeClass(newDraft(), { id, picks: {} }, level)).updated;
   const base = round(await start());
   const warrior = await loadClass("class.warrior");
   const details = (d) =>
@@ -32,10 +31,12 @@ export async function checkArchetypeEditor(server) {
   const choose = async (d, ...roots) =>
     round((await changePaths(d, roots)).updated);
   for (const o of entries) {
+    const id =
+      o.secondClass === "class.warrior" ? "class.seeker" : "class.warrior";
     const selection = selectPath(o);
-    const early = await choose(await start(o.level - 1), selection);
+    const early = await choose(await start(o.level - 1, id), selection);
     assert.equal(selections(early.sources).length, 0);
-    const first = await choose(await start(o.level), selection);
+    const first = await choose(await start(o.level, id), selection);
     assert.equal(selections(first.sources).length, 1, o.id);
     const ids = (d) =>
       d.sheet.abilities

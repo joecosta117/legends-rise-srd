@@ -425,6 +425,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.low-blow",
+      requiresFeature: "class.rogue.cheap-shot",
       tier: 2,
       name: "Low Blow",
       body: (
@@ -475,6 +476,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.vanish",
+      requiresFeature: "class.rogue.slippery",
       tier: 2,
       name: "Vanish",
       body: (
@@ -566,6 +568,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.vicious-rhythm",
+      requiresFeature: "class.rogue.cheap-shot",
       tier: 3,
       name: "Vicious Rhythm",
       body: (

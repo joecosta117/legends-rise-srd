@@ -1,4 +1,6 @@
+import { classIdentity } from "../../character/model";
 import { useLayoutEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
 import { Copy, Download, Trash2, X } from "lucide-react";
 import {
@@ -27,7 +29,9 @@ function description(hero: HeroDraft) {
   const id = hero.classChoice?.id ?? source?.contentId;
   return [
     "Level " + hero.level,
-    source?.name || (id ? displayName(id) : undefined),
+    hero.classChoice?.dual
+      ? classIdentity(hero)
+      : source?.name || (id ? displayName(id) : undefined),
   ]
     .filter(Boolean)
     .join(" · ");
@@ -174,6 +178,16 @@ export default function ManageHeroes({
                     >
                       Load
                     </button>
+                    <Link
+                      className="button button--secondary"
+                      to={
+                        "/character-sheet?hero=" + encodeURIComponent(hero.id)
+                      }
+                      target={unsaved ? "_blank" : undefined}
+                      rel="noopener"
+                    >
+                      Open Sheet{unsaved && " in New Tab"}
+                    </Link>
                     <button
                       className="button button--secondary"
                       onClick={() => duplicate(hero)}

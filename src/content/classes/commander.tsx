@@ -488,6 +488,7 @@ export const commander = {
     },
     {
       id: "class.commander.constant-helper",
+      requiresFeature: "class.commander.quick-aid",
       tier: 3,
       name: "Constant Helper",
       body: (

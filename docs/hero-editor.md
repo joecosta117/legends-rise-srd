@@ -160,6 +160,20 @@ without populating class statistics.
 
 ## Choosing a class and subclass
 
+For a dual-class hero, enable **Dual Classing** in Class and choose two
+different classes in **Class A** and **Class B**. Select one complete defense
+package and one source of starting equipment guidance. Changing this guidance
+leaves owned gear intact. **Swap Classes** changes their display order.
+Turning off Dual Classing keeps Class A.
+
+Choose the limited Summoner subclass when applicable. At level 3 select one
+eligible feature from the two candidates. Both classes share one level,
+talent budget and set of resources. Follow each learning opportunity to its
+source. Review any dependent losses before confirming a change. Use Review
+to find outstanding choices and open the same sheet from the editor or
+Manage Heroes. Version 1 saves keep an unfinished pair in `dualSetup` and
+a configured pair in `classChoice.dual`.
+
 Choose Class and Subclass to load a published class. Compare Subclasses
 marks the active subclass and lets you preview alternatives without changing
 the draft. Upcoming Features lists the required level for future class and
@@ -317,7 +331,10 @@ See [Learning magic](#learning-magic) for traditions, spells and rituals.
 ## Heroic and Legendary Archetypes
 
 Choose one heroic archetype at level 5 and one legendary archetype at level 8.
-All heroes can choose any entry. Use **Browse Archetypes** before those levels
+A multiclass archetype matching either starting class or your single class
+is unavailable. Older conflicting choices remain saved on load. Check Review
+and inspect the dependent losses before replacing them.
+Use **Browse Archetypes** before those levels
 to plan ahead. Search by name, feature or heroic category. Expand previews
 to compare the published features, including those at levels 7 and 10.
 
@@ -361,8 +378,7 @@ and uses the same learned instances and encounter state in Combat.
 Each Theme source records one grant using the published theme ID and its
 local grantor. [Theme resolution](../src/character/themeTalents.ts) groups
 all grants by published ID for display. Removing one source leaves the
-others intact. There is no limit of two themes. The editor currently
-creates a single class per character.
+others intact. There is no limit of two themes. Both starting classes contribute their themes once per source.
 
 - Bard automatically receives Arcane and Cunning. At level 2, choose one
   talent across both. **All Acquired Themes** and the individual theme
@@ -503,7 +519,14 @@ visible as text.
   all four are known, there is nothing to select. Each source can be
   removed separately. Flexible purchases still require a new tradition.
 - Starting spells are separate choices for each starting tradition.
-  Arcanists must pick tier 1 for these. Later choices keep the tier of the
+  All eight ordinary magic features require exactly tier 1 for the additional
+  starting spell. The tradition itself still grants a tier 0 spell. In a pair,
+  Arcanist, Cleric, Druid and Occultist retain the additional spell. Bard,
+  Magesmith and Swordmage receive only the tradition benefit. Summoner has
+  no starting magic package in a pair. Magic and Review flag older tier 0
+  purchases. They stay while their grant and tradition qualify. Removing
+  one reopens an exact tier 1 choice.
+  Later choices keep the tier of the
   granting level. A spell or tradition choice pays for either path. Picking
   a tradition leaves its included tier 0 choice open. An individual grant
   such as Quick Heal leaves the Life tradition locked unless learned separately.

@@ -1,3 +1,4 @@
+import { dualPackages } from "../content/dualClass";
 import { normalProgressionLevel } from "./progression";
 import { validMythicalSelections } from "./mythicalTalents";
 import { sourceKinds } from "./model";
@@ -80,6 +81,8 @@ export interface HeroDraft
   gmExperiences?: string[];
   ancestry?: AncestryChoices;
   classChoice?: ClassChoice;
+  // Incomplete editor pair. Keep the current build intact until both are chosen.
+  dualSetup?: [string, string];
   state: GameplayState;
   level: number;
   notes: Partial<Record<NoteSection, string>>;
@@ -271,11 +274,79 @@ function validAncestry(value: unknown) {
   );
 }
 
-function validClass(value: unknown) {
+type GrantContext = Pick<HeroDraft, "sources" | "sheet">;
+
+// Rebuilt class grants and a former multiclass path cannot establish
+// independent ownership. A GM may explicitly grant the official feature.
+export function eligibleThirdLevel(
+  id: string,
+  other: string,
+  context?: GrantContext,
+) {
+  const pair = dualPackages.filter((p) => p.id === id || p.id === other);
+  return pair.filter(
+    ({ requires }) =>
+      !requires ||
+      pair.some((p) => p.grants.some((g) => g.id === requires)) ||
+      context?.sheet?.abilities.some(
+        (a) =>
+          "contentId" in a &&
+          a.contentId === requires &&
+          !a.talentSlot &&
+          context.sources.some(
+            (s) => s.id === a.sourceId && s.kind === "Custom",
+          ),
+      ),
+  );
+}
+
+function validDual(
+  id: string,
+  dual: unknown,
+  level: number,
+  context?: GrantContext,
+) {
+  if (!record(dual) || dual.classId === id) return false;
+  const pair = dualPackages.filter((p) => p.id === id || p.id === dual.classId);
+  const {
+    defenseClassId,
+    equipmentClassId,
+    thirdLevelFeatureId,
+    summonerSubclassId,
+  } = dual;
+  if (
+    pair.length !== 2 ||
+    (defenseClassId !== "" && !pair.some((p) => p.id === defenseClassId)) ||
+    (equipmentClassId !== "" && !pair.some((p) => p.id === equipmentClassId))
+  )
+    return false;
+  if (
+    summonerSubclassId !== undefined &&
+    !pair.some((p) => p.subclassIds?.some((sub) => sub === summonerSubclassId))
+  )
+    return false;
+  if (thirdLevelFeatureId === undefined) return true;
+  return (
+    level >= 3 &&
+    typeof dual.classId === "string" &&
+    eligibleThirdLevel(id, dual.classId, context).some(
+      (p) => p.thirdLevelFeatureId === thirdLevelFeatureId,
+    )
+  );
+}
+
+export function validClass(
+  value: unknown,
+  level: number,
+  context?: GrantContext,
+) {
   return (
     record(value) &&
     identifier(value.id) &&
     (value.subclassId === undefined || identifier(value.subclassId)) &&
+    (value.dual === undefined ||
+      (value.subclassId === undefined &&
+        validDual(value.id, value.dual, level, context))) &&
     record(value.picks) &&
     Object.values(value.picks).every(
       (values) =>
@@ -326,8 +397,6 @@ function isDraft(value: unknown): value is HeroDraft {
         : (key === "guard" || key === "spirit") && Number.isFinite(score),
     ) ||
     (value.ancestry !== undefined && !validAncestry(value.ancestry)) ||
-    (value.classChoice !== undefined &&
-      (!validClass(value.classChoice) || value.sheet === undefined)) ||
     !validSources(value.sources) ||
     (value.techniques !== undefined && value.sheet !== undefined) ||
     !validMagic(value.sources, value.spells, value.sheet) ||
@@ -350,7 +419,20 @@ function isDraft(value: unknown): value is HeroDraft {
     (value.customFeatures !== undefined &&
       !validFeatures(value.customFeatures)) ||
     !validState(value.state) ||
-    (value.sheet !== undefined && !validSheet(value.sheet, value.sources))
+    (value.sheet !== undefined && !validSheet(value.sheet, value.sources)) ||
+    (value.dualSetup !== undefined &&
+      (!Array.isArray(value.dualSetup) ||
+        value.dualSetup.length !== 2 ||
+        !value.dualSetup.includes("") ||
+        !value.dualSetup.every(
+          (id) => id === "" || dualPackages.some((p) => p.id === id),
+        ))) ||
+    (value.classChoice !== undefined &&
+      (!value.sheet ||
+        !validClass(value.classChoice, value.level, {
+          sheet: value.sheet,
+          sources: value.sources,
+        })))
   ) {
     return false;
   }

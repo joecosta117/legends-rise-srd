@@ -6,7 +6,7 @@ import {
 import { sections } from "./sections";
 import { use } from "react";
 import type { HeroDraft, NoteSection } from "../../character/drafts";
-import { paths, kindOf } from "../../character/archetypes";
+import { paths, eligiblePath, kindOf } from "../../character/archetypes";
 import { magicPlan } from "../../character/magic";
 import { trainingPlan } from "../../character/training";
 import { remainingSlots, talentAlternatives } from "../../character/talents";
@@ -19,25 +19,36 @@ export function mythicAllowance(n: number) {
 
 // Keep class code off the initial blank draft. Suspense needs a stable
 // promise across edits, while the actual picks and level can change.
-async function loadSummaryOwner(id: string) {
+async function loadSummaryOwner(id: string, draft?: HeroDraft) {
   const [classes, abilities] = await Promise.all([
     import("../../character/classes"),
     import("../../character/abilities"),
   ]);
   if (!abilities.classIds().includes(id)) return;
-  return { classes, owner: await abilities.loadClass(id) };
+  const owner = draft?.classChoice?.dual
+    ? await classes.loadClassInput(draft.classChoice, draft.level, draft)
+    : await abilities.loadClass(id);
+  return { classes, owner };
 }
 const summaryOwners = new Map<string, ReturnType<typeof loadSummaryOwner>>();
+const dualOwners = new WeakMap<
+  HeroDraft,
+  ReturnType<typeof loadSummaryOwner>
+>();
 export function useTalentSummary(draft: HeroDraft, enabled = true) {
   if (!enabled) return;
   const id =
     draft.classChoice?.id ??
     draft.sources.find((s) => s.kind === "Class")?.contentId;
   if (!id) return;
-  let pending = summaryOwners.get(id);
+  const dual = draft.classChoice?.dual;
+  let pending = dual ? dualOwners.get(draft) : summaryOwners.get(id);
   if (!pending) {
-    pending = loadSummaryOwner(id).catch(() => undefined);
-    summaryOwners.set(id, pending);
+    pending = loadSummaryOwner(id, dual ? draft : undefined).catch(
+      () => undefined,
+    );
+    if (dual) dualOwners.set(draft, pending);
+    else summaryOwners.set(id, pending);
   }
   const loaded = use(pending);
   const choice = loaded?.classes.currentClass(draft);
@@ -60,6 +71,7 @@ export function classSummary(
   );
   return {
     details,
+    choice,
     picks: classes
       .classPicks(details, choice, draft.level, draft.sheet?.equipment.weapons)
       .map((p) => ({ ...p, label: classes.featureName(p.feature) })),
@@ -122,9 +134,20 @@ export function sectionProgress(
     )
       optional.add(s.id);
   }
-  if (!summary) classChoices.push("Class");
+  const dual = draft.classChoice?.dual;
+  if (draft.dualSetup) {
+    if (!draft.dualSetup[0]) classChoices.push("Class A");
+    if (!draft.dualSetup[1]) classChoices.push("Class B");
+  } else if (!summary) classChoices.push("Class");
   else {
-    if (!summary.details.sub) classChoices.push("Subclass");
+    if (dual && !dual.defenseClassId) classChoices.push("Defense package");
+    if (dual && !dual.equipmentClassId) classChoices.push("Starting equipment");
+    if (summary.details.needsSubclass)
+      classChoices.push(
+        draft.classChoice?.dual ? "Summoner subclass" : "Subclass",
+      );
+    if (summary.details.thirdLevel && !summary.details.thirdLevel.selected)
+      classChoices.push("Third-level feature");
     for (const pick of summary.picks)
       for (let i = 0; i < pick.remaining; i++) classChoices.push(pick.label);
     for (const slot of summary.details.upgrades.remaining)
@@ -151,6 +174,12 @@ export function sectionProgress(
     pending[id] = path.options
       .filter((o) => !path.picks[o.key])
       .map((o) => o.label);
+    for (const p of active)
+      if (
+        p.source.kind === kindOf(id) &&
+        !eligiblePath(p.owner, summary?.choice ?? draft.classChoice)
+      )
+        pending[id].push("Replace " + p.owner.title);
     for (const o of path.classOptions)
       if (!path.picks[o.key]) classChoices.push(o.label);
   }

@@ -17,11 +17,13 @@ import { isValidElement, use, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
 import { powerLimit } from "../../character/model";
 import type { CustomFeature, CharacterConfig } from "../../character/model";
-import { classDetails, classPicks, featureName } from "../../character/classes";
+import {
+  type classDetails,
+  classPicks,
+  featureName,
+} from "../../character/classes";
 import {
   requiresAttack,
-  classIds,
-  loadClass,
   loadAbilities,
   type SheetAbility,
 } from "../../character/abilities";
@@ -65,6 +67,7 @@ export type Power = SheetAbility & {
   rollable?: boolean;
   id: string;
   source: string;
+  sharedSource?: string;
   customText?: boolean;
   provenance?: string;
   spell?: {
@@ -87,31 +90,26 @@ const groups = [
   { heading: "Traits & Passives", type: undefined },
   { heading: "Rituals", type: "Ritual" },
 ] as const;
+export type SheetDetails = ReturnType<typeof classDetails> | undefined;
 export type PowerConfig = Pick<CharacterConfig, "abilities" | "sources"> &
   StrikeConfig;
 export function usePowers(
   hero: CharacterConfig | PowerConfig,
   profiles: CompanionProfiles,
+  details: SheetDetails,
   combat = false,
 ) {
   const customs = alignedCustomRelics(hero.equipment);
   const configured = loadAttacks(hero);
   const active = use(activeRelics(hero.equipment));
-  const definitions = use(loadAbilities(hero.abilities));
+
   const mythicalTalents =
     "mythicalTalents" in hero ? hero.mythicalTalents : undefined;
   const choice = "classChoice" in hero ? hero.classChoice : undefined;
-  const details =
-    choice && classIds().includes(choice.id)
-      ? classDetails(
-          use(loadClass(choice.id)),
-          choice,
-          hero.progression.level,
-          hero.abilities,
-          hero.sources,
-          mythicalTalents,
-        )
-      : undefined;
+
+  const definitions = use(
+    loadAbilities(hero.abilities, choice?.dual ? details?.features : undefined),
+  );
   const picks =
     details && choice
       ? classPicks(
@@ -160,10 +158,24 @@ export function usePowers(
   );
   // Earlier drafts already recorded the element, before it also granted a tradition.
   const tradition = details?.elementSource;
-  const sources =
+  const groups =
     tradition && !hero.sources.some((s) => s.id === tradition.id)
       ? [...hero.sources, tradition]
       : hero.sources;
+  const sources = choice?.dual
+    ? groups.map((group) => {
+        if (group.kind !== "Class Talents") return group;
+        const owner = groups.find(
+          (s) => s.id === group.sourceId && s.kind === "Class",
+        );
+        return owner
+          ? {
+              ...group,
+              name: [owner.name, group.name].filter(Boolean).join(" · "),
+            }
+          : group;
+      })
+    : groups;
   const magic = magicPlan(
     {
       level: hero.progression.level,
@@ -220,7 +232,7 @@ export function usePowers(
     const parent =
       enhancement &&
       details?.features.find((f) => f.id === enhancement.grantedBy);
-    const source = hero.sources.find((group) => group.id === sourceId);
+    const source = sources.find((group) => group.id === sourceId);
     const relic = active.find((a) => a.item.id === sourceId)?.relic;
     const spellLabels =
       "contentId" in entry && !relic
@@ -239,6 +251,14 @@ export function usePowers(
       relic?.grants?.some((grant) => grant === entry.contentId);
     const casts =
       "contentId" in entry && !relic ? grants.get(entry.contentId) : undefined;
+    const sourceLabel = conditional
+      ? original.name + " · While equipped"
+      : (spellLabels?.join(" · ") ??
+        source?.name ??
+        customs.find((c) => c.item.id === sourceId)?.item.name ??
+        relic?.name ??
+        source?.kind ??
+        "");
     const { body, supplement, ...info } = definition;
     return {
       ...info,
@@ -282,14 +302,8 @@ export function usePowers(
       sourceId,
       selection: damage?.value ?? pick?.selected,
       choiceStatus: damage && !damage.value ? "Choice needed" : pick?.status,
-      source: conditional
-        ? original.name + " · While equipped"
-        : (spellLabels?.join(" · ") ??
-          source?.name ??
-          customs.find((c) => c.item.id === sourceId)?.item.name ??
-          relic?.name ??
-          source?.kind ??
-          ""),
+      source: sourceLabel,
+      sharedSource: choice?.dual ? sourceLabel : undefined,
       body,
       supplement,
       content:
@@ -400,6 +414,7 @@ export function useCombatSections(
     customFeatures = [],
     abilityOrder,
   }: Pick<HeroDraft, "customFeatures" | "abilityOrder">,
+  details: SheetDetails,
 ) {
   const {
     attacks,
@@ -407,7 +422,7 @@ export function useCombatSections(
     sources,
     magic,
     training,
-  } = usePowers(hero, profiles, true);
+  } = usePowers(hero, profiles, details, true);
   const powers = [...resolved, ...customFeatures.map(independent)];
   const sections = groups
     .map((group) => {

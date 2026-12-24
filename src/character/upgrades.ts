@@ -26,7 +26,7 @@ type Slot = {
 // Each talent copy owns its choices. A later copy must never inherit the
 // earlier one's selections when the earlier copy is removed.
 export function upgradePlan(
-  owner: PublishedClass,
+  owner: Pick<PublishedClass, "id" | "reference">,
   features: readonly ClassFeature[],
   talents: ReturnType<typeof acquiredTalents>,
   learned: readonly LearnedAbility[],

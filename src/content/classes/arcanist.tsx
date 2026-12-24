@@ -93,7 +93,7 @@ export const arcanist = {
                 </Link>{" "}
                 tradition and another magic tradition, except for eldritch,
                 holy, nature, or unholy. You also learn a tier 1 battle spell
-                from each tradition.
+                from each of those traditions.
               </span>
               <ul className="secondary-list">
                 <li>

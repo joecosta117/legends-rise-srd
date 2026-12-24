@@ -4,3 +4,5 @@ import { createContext } from "react";
 export const GrantContext = createContext<string | undefined>(undefined);
 
 export const SummonElement = createContext<string | undefined>(undefined);
+
+export const DualClassGrant = createContext(false);

@@ -6,6 +6,20 @@ import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
 const entries = generateIndex();
+const packages = entries.filter((e) =>
+  e.href.startsWith("/optional-rules#dual-class/"),
+);
+assert.equal(packages.length, 15);
+for (const name of "Arcanist Bard Cleric Commander Druid Magesmith Furyspawn Occultist Paladin Ranger Rogue Seeker Summoner Swordmage Warrior".split(
+  " ",
+)) {
+  const href =
+    "/optional-rules#dual-class/" + name.toLowerCase() + "-dual-class-features";
+  const row = packages.find((e) => e.href === href);
+  assert.equal(row?.id, "gmRule:" + href);
+  assert.equal(row.name, name + " Dual Class Features");
+  assert.ok(row.mechanics.includes("If you choose " + name.toLowerCase()));
+}
 // Companion formulas are shared with the reference. Preserve the original
 // searchable fields and the placement of rich traits in each excerpt.
 for (const [name, text] of [
@@ -71,6 +85,34 @@ for (const owner of archetypes) {
   }
 }
 const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+for (const slug of [
+  "arcanist",
+  "bard",
+  "cleric",
+  "druid",
+  "magesmith",
+  "occultist",
+  "summoner",
+  "swordmage",
+]) {
+  const feature = entries.find(
+    (e) =>
+      e.href.startsWith("/classes/" + slug + "#details/") &&
+      e.name.endsWith(" Magic") &&
+      e.category === "classFeature",
+  );
+  assert.match(
+    feature?.mechanics,
+    /You also learn a tier 1 battle spell from (each of those traditions|that tradition)/,
+    slug,
+  );
+  if (["arcanist", "cleric", "druid", "occultist"].includes(slug))
+    assert.match(
+      packages.find((e) => e.href.includes("/" + slug + "-dual-class-features"))
+        .mechanics,
+      /learn a tier 1 battle spell from that tradition/,
+    );
+}
 const mythical = "/classes#rules/mythical-talents/mythical-";
 assert.deepEqual(
   entries

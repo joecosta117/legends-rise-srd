@@ -267,6 +267,7 @@ export const warrior = {
     },
     {
       id: "class.warrior.greater-interrupt",
+      requiresFeature: "class.warrior.interrupt-attack",
       tier: 1,
       name: "Greater Interrupt",
       body: (
@@ -470,6 +471,7 @@ export const warrior = {
     },
     {
       id: "class.warrior.swift-interrupt",
+      requiresFeature: "class.warrior.interrupt-attack",
       tier: 3,
       name: "Swift Interrupt",
       body: (
