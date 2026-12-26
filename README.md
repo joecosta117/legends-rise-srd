@@ -1,50 +1,109 @@
-# React + TypeScript + Vite
+# Legends Rise SRD
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+For everyday edits, start with the [content quick reference](docs/content-quick-reference.md).
 
-Currently, two official plugins are available:
+Legends Rise is a high-fantasy tabletop roleplaying game. This React and TypeScript site publishes the 1.5 rules with searchable references, a local Hero Editor, advancement, digital and printable sheets, dice sharing, a bestiary and GM encounter and monster tools.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Run locally
 
-## Expanding the ESLint configuration
+Use a current Node 22.x release (22.6+ for TypeScript stripping) and npm. Local verification used Node 22.13.1 and 23.7.0 with npm 10.9.2 on macOS.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+From a fresh checkout, install development dependencies as well as runtime packages. Sass is required for SCSS.
 
-- Configure the top-level `parserOptions` property like this:
-
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+npm ci
+npm run dev
 ```
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
+Open the local URL printed by Vite. Use synthetic heroes for tests. Characters live in browser storage for the current origin. Export JSON before switching origins or clearing site data.
 
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
+## Build and check
 
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
+Choose the smallest check that covers the edit. Times are approximate local wall times with dependencies installed.
+
+| Command | When to run | Local cost |
+|---|---|---|
+| `npm run validate` | Routine changes. Strict lint, TypeScript, content, character and search regressions. | About 1 minute |
+| `npm run browser:smoke` | Quick browser review. Cross-tab saves, rules updates and bestiary navigation and copy. | About 1 minute |
+| `npm run browser:full` | Broad interface changes or release review. All 16 suites including smoke, recovery, advancement and PDFs. | About 8 minutes |
+
+Pull requests run `npm ci`, `npm run validate` and one Vite production build in a temporary directory. Browser checks are local and separate. Full already includes smoke.
+
+### Production builds and Netlify
+
+**Do not commit `dist/`.** Git ignores this generated directory. Run `npm run build` before `npm run preview` to serve a current local build. To keep an existing local build, use a separate review directory instead.
+
+```sh
+BUILD_DIR="$(mktemp -d)/build"
+npm run build -- --outDir "$BUILD_DIR"
+npm run preview -- --outDir "$BUILD_DIR"
 ```
+
+Stop preview with Ctrl+C before running suites in that shell.
+
+Netlify builds the GitHub `main` branch from the repository root. The designer verified active builds and a successful production log with Node 22.24.0 and npm 10.9.9. Netlify installs dependencies, runs `npm run build` (`tsc -b && vite build`) and publishes the generated `dist/`. The dashboard supplies the build settings. [netlify.toml](netlify.toml) supplies the single-page app fallback. Keep deployable assets in source or `public/`.
+
+### Individual checks
+
+| Command | Coverage |
+|---|---|
+| `npx --no-install tsc -b` | Application and tooling TypeScript projects |
+| `npm run lint -- --max-warnings 0` | Strict ESLint |
+| `npm run check:content` | TypeScript, character and content checks, then search validation |
+| `node scripts/check-character-content.mjs` | Content and mechanics portion alone, including inventory, persistence, progression, talents, companions and projections |
+| `node --experimental-strip-types scripts/search/check.mjs` | Search portion alone, including extraction, destinations, ranking and mutations |
+| `git diff --check` and `git diff --cached --check` | Tracked whitespace. Inspect new files separately with `git status --short` |
+
+### Browser regression reference
+
+Install [Google Chrome stable](https://www.google.com/chrome/) in its standard location. On supported systems without Chrome, `npx --no-install playwright install chrome` installs the system Chrome channel and may require administrator access. The suites use Chrome specifically. `npm ci` supplies Playwright 1.66.1. No global Playwright is needed. Unset `PLAYWRIGHT_MODULE` if you used the old external setup.
+
+Both browser commands build once in a temporary directory, run suites sequentially and remove that temporary build. A failing suite is listed at the end and returns a failing exit status. To reuse a **current** build, pass its directory, for example `npm run browser:full -- "$BUILD_DIR"`. Run one browser command at a time.
+
+After building, pass the same absolute output directory as the first argument. Run suites individually to limit Chrome contention.
+
+```sh
+node scripts/check-editor-navigation.mjs "$BUILD_DIR"
+node scripts/check-concurrent-tabs.mjs "$BUILD_DIR"
+node scripts/check-sheet-dice.mjs "$BUILD_DIR"
+```
+
+Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
+
+| Area | Standalone suites |
+|---|---|
+| Editor, import and persistence | `editor-navigation`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
+| Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
+| Character Sheet and companions | `ability-order`, `companion-sheet` |
+| Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |
+| Printing | `print-sheets` |
+| GM tools and clipboard | `bestiary-browser`, `encounter-calculator`, `monster-generator` |
+
+Other `scripts/check-*.mjs` files are imported helpers. For example, `check-drafts.mjs` runs through character content validation, `check-dual-sheets.mjs` through `dual-editor`, and `check-statblock-copy.mjs` through `bestiary-browser`.
+
+## Where to work
+
+| Directory | Responsibility |
+|---|---|
+| `src/content` | Authored rules, shared definitions, official IDs and progression data |
+| `src/character` | Drafts, ownership, eligibility, transitions, persistence and resolved values |
+| `src/pages` | Lazy route views for the book, editor, sheet, print and GM tools |
+| `src/components` | Shared cards, accordions, navigation, search, dice and controls |
+| `scripts` | Build-time search extraction, validation and browser checks |
+| `docs` | Authoring guidance, editor behavior and phase decisions |
+
+### Character changes
+
+The editor turns a draft configuration into a proposed change, reviews dependent losses with the player, then saves the accepted draft. The sheet and print views resolve saved data into playable values. A failed write leaves edits in the current tab. Export them before reloading.
+
+Keep class reconciliation in `src/character/classes.ts`. Establish grants and retained purchases before computing dependent losses. Resolution and defenses should read class information directly from `classDetails.ts`. Importing through the mutation module here would recreate a cycle because mythical changes resolve both drafts.
+
+Edit each hero in one tab at a time. Sequential stale saves are rejected, but overlapping writes can both pass the local check and lose changes. This accepted limitation requires an atomic version check and write or delete in future backend persistence.
+
+### Component styles
+
+Use Sass modules at the top of each stylesheet. From a component folder, use `@use "../../styles";` for shared mixins and variables such as `@include styles.mq(s)` and `styles.$heading-gold`. For colors alone use `@use "../../styles/variables/colors";` and `colors.$heading-gold`. Adjust the relative path for the folder and keep the default module namespace.
+
+Declare dependencies in the file that uses them. Keep `src/styles/index.scss` limited to forwarding variables, functions and mixins so components emit no shared rules by default. Load global controls once in `src/index.scss` at their existing place in the cascade.
+
+See [content authoring](docs/content-authoring.md), [Hero Editor and recovery](docs/hero-editor.md#keeping-a-draft), [search maintenance](scripts/search/README.md) and [Phase 18 findings and repository decisions](docs/phase-18-audit.md).

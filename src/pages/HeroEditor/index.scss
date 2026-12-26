@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .hero-editor {
   max-width: 980px;
@@ -6,18 +6,18 @@
   text-align: left;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  @include page-content();
+  @include styles.page-content();
   .library {
     padding: 12px;
     background: #303030;
     border: 1px solid #484848;
-    border-left: 3px solid $heading-gold;
+    border-left: 3px solid styles.$heading-gold;
     border-radius: 7px;
     margin-bottom: 20px;
     .hero-summary {
       flex: 1 1 180px;
       strong {
-        color: $heading-gold;
+        color: styles.$heading-gold;
       }
       small {
         display: block;
@@ -69,8 +69,8 @@
       line-height: 1.2;
       gap: 10px;
       &[aria-current] {
-        background: $heading-gold;
-        color: $bkgdblack;
+        background: styles.$heading-gold;
+        color: styles.$bkgdblack;
       }
     }
     .dropdown {
@@ -82,7 +82,7 @@
     line-height: 1.25;
     padding-bottom: 8px;
     svg {
-      color: $heading-gold;
+      color: styles.$heading-gold;
     }
   }
   .spell-accordion__inner:has(.dropdown-button[aria-expanded="true"]) {
@@ -128,7 +128,7 @@
     padding-bottom: 8px;
     white-space: pre-wrap;
     button {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       padding-inline: 0;
     }
   }
@@ -179,7 +179,7 @@
     outline: none;
   }
   > section > h2:focus-visible {
-    outline: 2px solid $heading-gold;
+    outline: 2px solid styles.$heading-gold;
     outline-offset: 3px;
   }
   @media (min-width: 741px) {
@@ -201,12 +201,12 @@
     padding: 10px 12px;
     background: #292929;
     border: 1px solid #484848;
-    border-left: 3px solid $heading-gold;
+    border-left: 3px solid styles.$heading-gold;
     border-radius: 7px;
     font-size: 0.9rem;
     color: #ccc;
     strong {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       font-size: 1rem;
     }
   }
@@ -244,7 +244,7 @@
       white-space: nowrap;
     }
     tbody tr:last-child > * {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       font-weight: 600;
       background: #363636;
     }

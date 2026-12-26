@@ -1,10 +1,30 @@
 import { checkSheet } from "./check-dual-sheets.mjs";
-import { preview } from "vite";
+import { slipperyHero } from "./check-saved-compatibility.mjs";
+import { createServer, preview } from "vite";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
+// Reverse the package change in the saved JSON so production assets stay
+// untouched. Low Blow depends on Cheap Shot as Vanish does on Slippery.
+const loader = await createServer({
+  ssr: {
+    noExternal: ["react-router-dom", "react-router"],
+    resolve: { conditions: ["module", "import"] },
+  },
+  server: { middlewareMode: true, watch: null, ws: false },
+  optimizeDeps: { noDiscovery: true },
+});
+let json;
+try {
+  json = JSON.stringify(await slipperyHero(loader)).replaceAll(
+    "class.rogue.vanish",
+    "class.rogue.low-blow",
+  );
+} finally {
+  await loader.close();
+}
 const browser = await chromium.launch({ channel: "chrome" });
 const server = await preview({
   build: { outDir: process.argv[2] || "dist" },
@@ -27,6 +47,8 @@ const cases = [
   ["Warrior", "Rogue", 8],
   ["Rogue", "Paladin", 11],
   ["Warrior", "", 5],
+  ["Swordmage", "", 1, undefined, 375],
+  ["Warrior", "", 5, undefined, 375],
   [
     "Magesmith",
     "Druid",
@@ -43,9 +65,9 @@ const cases = [
   ["Druid", "Ranger", 8, ["Class Talents", "Magic", "Level 9"]],
   ["Ranger", "Occultist", 10, ["Mythical Talents"]],
 ];
-async function exercise([a, b, level, preview]) {
+async function exercise([a, b, level, preview, width = 1280, historical]) {
   const p = await browser.newPage({
-    viewport: { width: 1280, height: 900 },
+    viewport: { width, height: 900 },
     hasTouch: true,
     reducedMotion: "reduce",
   });
@@ -70,13 +92,37 @@ async function exercise([a, b, level, preview]) {
       name: "Hero editor sections",
     });
     const step = nav
-      .locator("button.button")
+      .locator("button.button:visible")
       .filter({ hasText: title })
       .first();
-    await nav.waitFor();
-    if (await step.isVisible()) await step.click();
-    else await pick("section", title);
+    const dropdown = dd("section").locator(".dropdown-button:visible");
+    await step.or(dropdown).click();
+    if (await dropdown.isVisible())
+      await dd("section")
+        .locator(".dropdown-item")
+        .filter({ hasText: title })
+        .first()
+        .click();
   };
+  async function importHero(hero, name) {
+    await click("New Hero");
+    await p.waitForURL(url);
+    await p.locator("input[type=file]").setInputFiles({
+      name,
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(hero)),
+    });
+    // File selection can finish while the blank draft's nav is still visible.
+    await p.waitForURL(({ searchParams }) => {
+      const id = searchParams.get("hero");
+      return !!id && id !== hero.id;
+    });
+    const id = new URL(p.url()).searchParams.get("hero");
+    await p
+      .locator('.library a[href="/character-sheet?hero=' + id + '"]')
+      .waitFor();
+    assert.equal(await p.getByLabel("Hero Name").inputValue(), hero.name);
+  }
   const classes = () => section("Class and Subclass");
   const toggle = p.getByRole("checkbox", { name: "Dual Classing" });
   const editor = p.locator(".hero-editor");
@@ -183,6 +229,62 @@ async function exercise([a, b, level, preview]) {
   }
   try {
     await p.goto(url);
+    if (historical) {
+      await p.getByLabel("Hero Name").waitFor();
+      await importHero(historical, "retired.json");
+      const key =
+        "legends-rise:hero:" + new URL(p.url()).searchParams.get("hero");
+      const stored = () => p.evaluate((k) => localStorage.getItem(k), key);
+      const original = await stored();
+      await classes();
+      const options = p.locator(".third-level input:enabled");
+      await options.last().waitFor();
+      assert.equal(await options.count(), 2);
+      assert.equal(await p.locator(".third-level input:checked").count(), 0);
+      const select = p.getByRole("radio", { name: new RegExp(b) });
+      await select.click();
+      const review = p.locator("dialog").filter({ hasText: "Low Blow" });
+      await review.waitFor();
+      assert.equal(await stored(), original);
+      await click("Cancel");
+      await review.waitFor({ state: "hidden" });
+      assert.equal(await stored(), original);
+      assert.equal(await select.isChecked(), false);
+      assert.deepEqual(await saved(), JSON.parse(original));
+      await select.click();
+      await click("Confirm");
+      await p.locator(".third-level input:checked").waitFor();
+      const repaired = await saved();
+      assert.equal(
+        repaired.classChoice.dual.thirdLevelFeatureId,
+        b === "Slippery" ? "class.rogue.slippery" : "class.warrior.indomitable",
+      );
+      assert(
+        !repaired.sheet.abilities.some((x) =>
+          [
+            historical.classChoice.dual.thirdLevelFeatureId,
+            "class.rogue.low-blow",
+          ].includes(x.contentId),
+        ),
+      );
+      assert(
+        repaired.sheet.abilities.some(
+          (x) => x.contentId === "class.warrior.tough",
+        ),
+      );
+      assert.deepEqual(repaired.customFeatures, historical.customFeatures);
+      assert.equal(repaired.state.hp, 4);
+      assert.equal(
+        JSON.parse(await stored()).classChoice.dual.thirdLevelFeatureId,
+        repaired.classChoice.dual.thirdLevelFeatureId,
+      );
+      await importHero(repaired, "repaired.json");
+      assert.deepEqual((await saved()).sheet, repaired.sheet);
+      assert.deepEqual(errors, []);
+      console.log(a, b, width, "passed");
+      return;
+    }
+
     await p.getByLabel("Hero Name").fill(a + " " + b);
     if (level > 1)
       await pick(
@@ -295,12 +397,7 @@ async function exercise([a, b, level, preview]) {
         (a) => a.contentId === "spell.fire.fireball",
       );
       start.contentId = "spell.fire.fire-burst";
-      await click("New Hero");
-      await p.locator("input[type=file]").setInputFiles({
-        name: "old-spell.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(legacy)),
-      });
+      await importHero(legacy, "old-spell.json");
       await section("Review");
       await p
         .locator(".hero-review")
@@ -436,12 +533,7 @@ async function exercise([a, b, level, preview]) {
       assert.deepEqual((await saved()).classChoice, data.classChoice);
       assert.deepEqual((await saved()).state, data.state);
       assert.deepEqual((await saved()).abilityOrder, data.abilityOrder);
-      await click("New Hero");
-      await p.locator("input[type=file]").setInputFiles({
-        name: "dual.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(data)),
-      });
+      await importHero(data, "dual.json");
       await classes();
       await shown("Rogue Features");
       assert.deepEqual((await saved()).classChoice, data.classChoice);
@@ -612,12 +704,7 @@ async function exercise([a, b, level, preview]) {
       } else {
         const legacy = await saved();
         legacy.classChoice = { id: "class.rogue", picks: {} };
-        await click("New Hero");
-        await p.locator("input[type=file]").setInputFiles({
-          name: "legacy.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(JSON.stringify(legacy)),
-        });
+        await importHero(legacy, "legacy.json");
         await section("Review");
         await p
           .locator(".hero-review")
@@ -649,7 +736,7 @@ async function exercise([a, b, level, preview]) {
     if (!preview && b && a !== "Warrior" && a !== "Paladin")
       await checkSheet(p, await saved(), widths, captures);
     assert.deepEqual(errors, []);
-    console.log(a, b, level, "passed");
+    console.log(a, b, level, width, "passed");
   } catch (e) {
     console.log(
       a,
@@ -668,6 +755,20 @@ async function exercise([a, b, level, preview]) {
   }
 }
 try {
+  for (const [width, former, target] of [
+    [375, "cheap-shot", "Slippery"],
+    [1280, "removed", "Indomitable"],
+  ])
+    await exercise([
+      "Historical",
+      target,
+      6,
+      undefined,
+      width,
+      JSON.parse(
+        json.replaceAll("class.rogue.slippery", "class.rogue." + former),
+      ),
+    ]);
   for (let i = 0; i < cases.length; i += 3)
     await Promise.all(cases.slice(i, i + 3).map(exercise));
 } finally {

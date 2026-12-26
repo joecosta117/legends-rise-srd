@@ -1,10 +1,10 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .banner {
   width: 100%;
   overflow: hidden;
 
-  @include mq(m) {
+  @include styles.mq(m) {
     grid-column: 2;
   }
   &__image {

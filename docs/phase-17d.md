@@ -47,6 +47,8 @@ Master Arcanist grants a second reaction restricted to Arcanist features. Counte
 
 ## Inventory
 
+**Reviewed test input.** `scripts/check-dual-talents.mjs` reads the five columns below. Keep one row per official ID. Begin the dependency cell with `Requires Feature Name` for a required feature and use ` · ` before extra notes. Record a required subclass in its own column. Update these expectations from approved rules independently of application metadata.
+
 “Independent” includes actions, triggers and passives that need no additional class feature to purchase. “Package” identifies an interaction with content already granted or a condition at use. The subclass column applies in every category. A plus sign marks a repeatable purchase.
 
 ### Arcanist

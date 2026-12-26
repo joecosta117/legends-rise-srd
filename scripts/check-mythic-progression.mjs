@@ -1,41 +1,4 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
-
-// Captured before introducing the level boundary. Each digest covers the ten
-// ordinary levels of one class, including its first subclass and unspent choices.
-const baseline = {
-  "class.arcanist":
-    "b7ad7bedd549ec87ac69c1e543137bf300cbc04e1b53f4b998c518cc962f68ab",
-  "class.bard":
-    "cc407c9b9a54616cb6769c2dfd913da11ac327ac954c355049c71c70bbfdf77d",
-  "class.cleric":
-    "cc9df70d7e109e67adcfd43e0761e402bf15aa27b13c4cbf605735d60e113cc0",
-  "class.commander":
-    "9c1308ffbe51a86a50e353cb14d8619e7ff025b735eaba5c13e3e59d5d78ff47",
-  // Phase 17H changes only the Nature starting spell from up to tier 1 to tier 1.
-  "class.druid":
-    "66ef1cb5a285308fe06b87bcbc5032ba209379840b00a55d86e33b33aba62a7e",
-  "class.furyspawn":
-    "a038b12336a77b052714ef2d174f38fb43fd5ce55e478054ea6f5c545a08118d",
-  "class.magesmith":
-    "94e930e109e9b1655b40890a3df2b6f48a671bcfe5a90f66d224375fea07f8f7",
-  "class.occultist":
-    "3225ce6088027262ac2bc9b1a8ddcfebc82a893f665020dd6e058ae043d0e51d",
-  "class.paladin":
-    "5a64d4a0e10b69c2b57e194ae1735b82c44cdd0b08c59170fe41622265709f47",
-  "class.ranger":
-    "0817721e5187c716d341d614ea6021e58884f1ab781f5e12c6cf7fb4dc61ac81",
-  "class.rogue":
-    "a7dc23fdeb50e0c055b41841bee54f326f0698ccbb08452d3396b1108f730176",
-  "class.seeker":
-    "aee014e5470d94a38fb772e6642a00ff368efc9e6e4999dd336ad808a482af43",
-  "class.summoner":
-    "703fb2ea17a5130fcbd90489310034bc8fd3b1d1c406ca35752842c301f87f78",
-  "class.swordmage":
-    "af0a6cb59825edba47f8ea49e36803c895d0ddca5d0d3bde70564d97fb00dd9c",
-  "class.warrior":
-    "3ad878c4056a128c31e23bfd8b74fcd8ede764b50d60e95bf96d02e7cca43e4c",
-};
 
 export async function checkMythicProgression(server) {
   const load = (file) => server.ssrLoadModule("/src/character/" + file);
@@ -50,8 +13,17 @@ export async function checkMythicProgression(server) {
     await load("experiences.ts");
   const round = (d) => parseDraft(JSON.stringify(d));
   async function ordinary(draft) {
-    const { hero, progression, companions, defense, active, missing } =
-      await resolveHero(draft);
+    const {
+      hero,
+      progression,
+      companions,
+      defense,
+      active,
+      missing,
+      changes,
+      withheld,
+    } = await resolveHero(draft);
+    assert.deepEqual([...changes, ...withheld], []);
     const details = defense.classDetails;
     return JSON.parse(
       JSON.stringify({
@@ -78,15 +50,53 @@ export async function checkMythicProgression(server) {
     const owner = await loadClass(id);
     const choice = { id, subclassId: owner.subclasses[0].id, picks: {} };
     const rows = [];
-    let draft;
+    let draft, previous;
     for (let level = 1; level <= 10; level++) {
       draft = round((await changeClass(newDraft(), choice, level)).updated);
-      rows.push(await ordinary(draft));
+      const row = await ordinary(draft);
+      const label =
+        "src/content/classes/" + id.slice(6) + ".tsx " + id + " level " + level;
+      const tier = level >= 8 ? 3 : level >= 5 ? 2 : 1;
+      assert.deepEqual(row.missing, [], label);
+      assert.equal(row.tier, tier, label + " tier");
+      assert.equal(row.pb, 2 * tier, label + " proficiency");
+      const features = [
+        ...owner.features,
+        ...owner.subclasses[0].features,
+      ].filter((f) => f.level <= level);
+      const benefits = features.map((f) => f.benefit);
+      const schedule = features.find((f) => f.magic?.mana)?.magic.mana;
+      const mana = schedule?.[[1, 5, 8][tier - 1]];
+      assert.equal(row.resources.mana, mana, label + " base mana");
+      if (mana !== undefined)
+        assert.equal(row.state.mana, mana, label + " initial mana");
+      for (const [stat, key, counter] of [
+        ["hp", "maxHP", "hp"],
+        ["recoveries", "recoveries", "recoveries"],
+      ]) {
+        const expected = Math.max(
+          owner.stats[stat],
+          ...benefits.map((b) => b?.[stat] ?? 0),
+        );
+        assert.equal(row.resources[key], expected, label + " class " + key);
+        assert.equal(
+          row.state[counter],
+          expected,
+          label + " initial " + counter,
+        );
+      }
+      if (level > 1) {
+        const advanced = await changeClass(previous, choice, level);
+        assert.deepEqual(advanced.lost, [], label + " unexpected losses");
+        assert.deepEqual(
+          await ordinary(round(advanced.updated)),
+          row,
+          label + " advancement vs direct build",
+        );
+      }
+      previous = draft;
+      rows.push(row);
     }
-    const digest = createHash("sha256")
-      .update(JSON.stringify(rows))
-      .digest("hex");
-    assert.equal(digest, baseline[id], id + " levels 1–10");
     await compare(draft);
     // Build directly at a high level too, bypassing the level-only shortcut.
     const high = round((await changeClass(newDraft(), choice, 20)).updated);
@@ -154,7 +164,7 @@ export async function checkMythicProgression(server) {
       );
     }
   }
-  assert.equal(classIds().length, Object.keys(baseline).length);
+
   await compare({ ...newDraft(), level: 10 });
 
   async function compare(start) {
@@ -219,10 +229,13 @@ export async function checkMythicProgression(server) {
     valid.mythicalTalents.slice(0, 2),
   );
   assert.equal(reduced.lost.length, 2);
+  const retired = check(pick(11, "unknown"));
+  assert.deepEqual((await resolveHero(retired)).missing, ["mythical.unknown"]);
   for (const bad of [
     [pick(10, "hero")],
     [pick(21, "hero")],
-    [pick(11, "unknown")],
+    [pick(11, "")],
+    [pick(11, "unknown", { spellId: "spell.fire.fireball" })],
     [pick(11, "hero"), pick(11, "luck")],
     [pick(11, "hero", { slot: "mythical:011" })],
     [pick(11, "speed", { spellId: "spell.fire.fireball" })],
@@ -243,7 +256,9 @@ export async function checkMythicProgression(server) {
   const start = performance.now();
   for (let i = 0; i < 100; i++) assert.deepEqual(round(sparse), sparse);
   console.log(
-    "Mythic progression: 150 baseline levels, 10/11/15/20 and safe integer limit. 100 sparse round trips (ms)",
+    "Mythic progression: " +
+      classIds().length * 10 +
+      " ordinary levels, 10/11/15/20 and safe integer limit. 100 sparse round trips (ms)",
     (performance.now() - start).toFixed(2),
   );
 }

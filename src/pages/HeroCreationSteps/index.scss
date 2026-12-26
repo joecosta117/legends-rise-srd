@@ -1,7 +1,7 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .hero-creation-steps {
-  @include page-layout();
+  @include styles.page-layout();
   .hcs-content {
     margin: auto;
     width: 100%;
@@ -9,7 +9,7 @@
     box-sizing: border-box;
     text-align: left;
     line-height: 1.55;
-    @include page-content();
+    @include styles.page-content();
 
     .sheet,
     .formula,
@@ -30,7 +30,7 @@
       gap: 12px;
     }
     .sheet {
-      border-left: 3px solid $heading-gold;
+      border-left: 3px solid styles.$heading-gold;
       margin: 20px 0;
       div {
         flex: 1 1 310px;
@@ -41,7 +41,7 @@
       h2 {
         margin: 0 0 6px;
         font-size: 1.25rem;
-        color: $heading-gold;
+        color: styles.$heading-gold;
         display: flex;
         gap: 8px;
         align-items: center;
@@ -67,11 +67,11 @@
         font-size: 0.9rem;
         font-weight: 600;
         line-height: 1.25;
-        color: $heading-gold;
+        color: styles.$heading-gold;
       }
       a:hover,
       a:focus-visible {
-        border-color: $heading-gold;
+        border-color: styles.$heading-gold;
         background: #393939;
       }
       @media (max-width: 670px) {
@@ -95,16 +95,16 @@
       text-wrap: balance;
       svg {
         vertical-align: middle;
-        color: $heading-gold;
+        color: styles.$heading-gold;
         margin-right: 9px;
       }
       span {
-        color: $heading-gold;
+        color: styles.$heading-gold;
         white-space: nowrap;
       }
       &.optional span {
         display: inline-block;
-        color: $heading-champagne;
+        color: styles.$heading-champagne;
         font-size: 1rem;
       }
     }
@@ -127,15 +127,15 @@
         align-items: center;
         gap: 8px;
         margin-bottom: 6px;
-        color: $physicalred;
+        color: styles.$physicalred;
       }
       b[data-type="RES"] {
-        color: $mysticalblue;
+        color: styles.$mysticalblue;
       }
     }
     .formula,
     .calculation {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       text-align: center;
       justify-content: center;
       margin-bottom: 16px;
@@ -149,7 +149,7 @@
       padding: 12px 4px;
       font-size: clamp(0.78rem, 3.5vw, 1.1rem);
       strong:last-child {
-        color: $offwhite;
+        color: styles.$offwhite;
       }
     }
     .table-scroll table {

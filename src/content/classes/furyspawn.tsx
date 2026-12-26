@@ -435,6 +435,7 @@ export const furyspawn = {
       id: "class.furyspawn.origin-magic",
       tier: 1,
       originMagic: true,
+      prerequisite: "Prerequisite: a Furyspawn origin",
       name: "Origin Magic",
       body: (
         <>
@@ -480,6 +481,7 @@ export const furyspawn = {
       id: "class.furyspawn.origin-theme",
       tier: 1,
       originThemeTalent: true,
+      prerequisite: "Prerequisite: a Furyspawn origin",
       name: "Origin Theme",
       body: (
         <>

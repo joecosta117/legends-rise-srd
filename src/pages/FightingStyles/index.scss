@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .fighting-styles {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .fighting-styles-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 
   .fighting-style {
     scroll-margin-top: 4.5rem;

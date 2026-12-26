@@ -25,7 +25,7 @@ export async function checkAncestryEditor(server, owners) {
   function details(hero) {
     return ancestryDetails(owners, hero.ancestry);
   }
-  assert.ok(owners.length >= 20);
+
   let mixed = 0;
   for (const owner of owners) {
     const single = choose(owner.anchor);

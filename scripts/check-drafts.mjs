@@ -1,3 +1,5 @@
+import { checkRulesUpdate } from "./check-rules-update.mjs";
+import { checkSavedCompatibility } from "./check-saved-compatibility.mjs";
 import assert from "node:assert/strict";
 
 export async function checkDrafts(server) {
@@ -6,6 +8,7 @@ export async function checkDrafts(server) {
     newDraft,
     parseDraft,
     saveDraft,
+    saveFailureReason,
     deleteDraft,
     duplicateDraft,
     readDrafts,
@@ -65,8 +68,42 @@ export async function checkDrafts(server) {
     const edited = { ...loaded, name: "Renamed" };
     const savedEdit = saveDraft(edited, loaded);
     assert.throws(() => deleteDraft(loaded));
-    assert.throws(() => saveDraft(bard, loaded));
-    assert.throws(() => saveDraft(bard));
+    // Only classified draft failures and browser exceptions get a specific cause.
+    const reason = (pattern) => (error) =>
+      pattern.test(saveFailureReason(error));
+    assert.throws(
+      () => saveDraft({ ...savedEdit, level: -1 }, savedEdit),
+      reason(/Invalid hero draft/),
+    );
+    assert.throws(() => saveDraft(bard, loaded), reason(/saved copy changed/));
+    assert.throws(() => saveDraft(bard), reason(/ID already exists/));
+    const recordKey = "legends-rise:hero:" + savedEdit.id;
+    const bardJSON = data.get(recordKey);
+    data.set(recordKey, "{");
+    assert.throws(
+      () => saveDraft(edited, savedEdit),
+      reason(/could not be read/),
+    );
+    assert.equal(data.get(recordKey), "{");
+    data.delete(recordKey);
+    assert.throws(
+      () => saveDraft(edited, savedEdit),
+      reason(/no longer in browser storage/),
+    );
+    assert(!data.has(recordKey));
+    data.set(recordKey, bardJSON);
+    assert.match(
+      saveFailureReason(new DOMException("", "QuotaExceededError")),
+      /storage limit reached/,
+    );
+    assert.match(
+      saveFailureReason(new DOMException("", "SecurityError")),
+      /access is blocked/,
+    );
+    assert.match(
+      saveFailureReason(new Error("QuotaExceededError")),
+      /^Check browser storage/,
+    );
     for (const changes of [
       { version: 2 },
       { level: Number.MAX_SAFE_INTEGER + 1 },
@@ -86,6 +123,18 @@ export async function checkDrafts(server) {
     }
     data.set("legends-rise:hero:broken", "{");
     assert.ok(readDrafts().warning);
+    assert.deepEqual(readDrafts().unreadable, [{ id: "broken", json: "{" }]);
+    for (const json of [
+      "",
+      "  <script>not JSON</script>\n",
+      JSON.stringify(savedEdit),
+      JSON.stringify({ ...savedEdit, version: 2 }),
+    ]) {
+      data.set("legends-rise:hero:broken", json);
+      assert.deepEqual(readDrafts().unreadable, [{ id: "broken", json }]);
+      assert.equal(data.get("legends-rise:hero:broken"), json);
+    }
+    data.set("legends-rise:hero:broken", "{");
     assert.deepEqual(readDrafts().drafts, [savedEmpty, savedEdit]);
     assert.equal(data.get("legends-rise:hero:broken"), "{");
 
@@ -95,6 +144,57 @@ export async function checkDrafts(server) {
     );
     const full = fromCharacter(structuredClone(vesper));
     assert.deepEqual(sheetConfig(full), vesper.config);
+    // Constrained gameplay values have no calculated upper bound here.
+    for (const make of [
+      ...["hp", "temporaryHP", "recoveries", "mana", "heroPoints"].map(
+        (key) => (n) => ({ [key]: n }),
+      ),
+      (n) => ({ extras: { fury: n } }),
+      (n) => ({ quantities: { potion: n } }),
+      (n) => ({ aligned: [n] }),
+      (n) => ({ companions: { major: { hp: n } } }),
+      (n) => ({ companions: { beast: { hp: 4, temporaryHP: n } } }),
+    ]) {
+      const hero = (n) => ({ ...full, state: { ...full.state, ...make(n) } });
+      for (const bad of [-1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
+        assert.throws(() => parseDraft(JSON.stringify(hero(bad))), /counter/);
+        assert.throws(() => saveDraft(hero(bad)), /Invalid hero draft/);
+      }
+      for (const n of [NaN, Infinity, -Infinity])
+        assert.throws(() => saveDraft(hero(n)), /Invalid hero draft/);
+      const overflow = JSON.stringify(hero("overflow")).replace(
+        '"overflow"',
+        "1e400",
+      );
+      assert.throws(() => parseDraft(overflow), /counter/);
+      for (const n of [0, Number.MAX_SAFE_INTEGER])
+        assert.deepEqual(parseDraft(JSON.stringify(hero(n))), hero(n));
+    }
+    const homebrew = {
+      ...full,
+      adjustments: { maxHP: -4, mana: -1 },
+      overrides: { guard: -2 },
+      state: { ...full.state, gold: 3.25, hp: 400, extras: { unusual: 800 } },
+    };
+    assert.deepEqual(parseDraft(JSON.stringify(homebrew)), homebrew);
+    homebrew.state.gold = -0.25;
+    assert.throws(() => parseDraft(JSON.stringify(homebrew)), /state.gold/);
+    const keyForRepair = "legends-rise:hero:" + full.id;
+    const originalJSON = JSON.stringify(
+      { ...full, state: { ...full.state, hp: -1.5 } },
+      null,
+      2,
+    );
+    data.set(keyForRepair, originalJSON);
+    const library = readDrafts();
+    assert.equal(library.repairs.length, 1);
+    assert.equal(library.repairs[0].json, originalJSON);
+    assert.match(library.repairs[0].issue, /state.hp/);
+    assert(!library.drafts.some((d) => d.id === full.id));
+    assert.throws(() => saveDraft(full));
+    assert.equal(data.get(keyForRepair), originalJSON);
+    data.delete(keyForRepair);
+
     const mythic = saveDraft({
       ...full,
       level: 15,
@@ -321,6 +421,8 @@ export async function checkDrafts(server) {
       change(invalid);
       assert.throws(() => parseDraft(JSON.stringify(invalid)));
     }
+    await checkSavedCompatibility(server);
+    await checkRulesUpdate(server);
   } finally {
     if (original) Object.defineProperty(globalThis, "localStorage", original);
     else delete globalThis.localStorage;

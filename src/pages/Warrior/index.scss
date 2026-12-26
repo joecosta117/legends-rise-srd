@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .warrior {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .warrior-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

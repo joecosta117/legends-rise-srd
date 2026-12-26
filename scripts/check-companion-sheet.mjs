@@ -356,7 +356,15 @@ async function check(width) {
     second = counter("Major Summon 2 HP");
   assert.equal(await first.inputValue(), "30");
   await first.fill("0");
-  await counter("Major Summon 1 Temp HP").fill("5");
+  const temp = counter("Major Summon 1 Temp HP");
+  await temp.fill(String(Number.MAX_SAFE_INTEGER + 1));
+  assert.equal(await temp.inputValue(), String(Number.MAX_SAFE_INTEGER));
+  assert(await btn("Increase Major Summon 1 Temp HP").isDisabled());
+  await btn("Decrease Major Summon 1 Temp HP").press("Space");
+  assert.equal(await temp.inputValue(), String(Number.MAX_SAFE_INTEGER - 1));
+  await btn("Increase Major Summon 1 Temp HP").press("Enter");
+  assert.equal(await temp.inputValue(), String(Number.MAX_SAFE_INTEGER));
+  await temp.fill("5");
   await second.fill("18");
   await counter("Major Summon 2 Temp HP").fill("3");
   await btn("Restore Major Summon 1 to Full HP").tap();
@@ -646,6 +654,26 @@ async function check(width) {
   assert.equal(await first.inputValue(), "6");
   assert.equal(await second.inputValue(), "3");
   await fit();
+
+  // Editing temporary HP must not write the display cap back over recorded HP.
+  const surplus = structuredClone(heroes.summoner);
+  surplus.state.companions = { major: { hp: 31 } };
+  await page.evaluate(
+    (hero) =>
+      localStorage.setItem(
+        "legends-rise:hero:" + hero.id,
+        JSON.stringify(hero),
+      ),
+    surplus,
+  );
+  await open(surplus);
+  assert.equal(await first.inputValue(), "30");
+  await temp.fill("2");
+  const record = await page.evaluate(
+    (id) => JSON.parse(localStorage.getItem("legends-rise:hero:" + id)),
+    surplus.id,
+  );
+  assert.deepEqual(record.state.companions.major, { hp: 31, temporaryHP: 2 });
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width, "companion sheet passed");

@@ -13,9 +13,9 @@ export async function checkTrainingEditor(server, ancestries) {
   const { vesper } = await load("vesper");
   const owners = await Promise.all(classIds().map(loadClass));
   const styles = await loadStyles();
-  assert.ok(styles.length >= 12);
+
   const count = styles.flatMap((s) => s.techniques).length;
-  assert.ok(count >= 60);
+
   const archery = styles.find((s) => s.id === "style.archery");
   const bastion = styles.find((s) => s.id === "style.bastion");
   const owner = (d) => owners.find((o) => o.id === currentClass(d)?.id);

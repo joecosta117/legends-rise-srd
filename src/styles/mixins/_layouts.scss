@@ -1,8 +1,11 @@
+@use "../variables/colors";
+@use "./responsiveness";
+
 @mixin page-layout() {
   justify-items: center;
   padding-bottom: 50px;
 
-  @include mq(m) {
+  @include responsiveness.mq(m) {
     padding-bottom: 100px;
   }
 }
@@ -11,16 +14,16 @@
   padding: 0 16px;
   padding-top: 25px;
 
-  @include mq(s) {
+  @include responsiveness.mq(s) {
     padding: 0 32px;
     padding-top: 25px;
   }
-  @include mq(m) {
+  @include responsiveness.mq(m) {
     grid-column: 2;
   }
 
   a:where(:not(.button)) {
-    color: $textwhite;
+    color: colors.$textwhite;
     text-decoration: none;
   }
 
@@ -70,7 +73,7 @@
     flex-direction: column;
     gap: 20px;
 
-    @include mq('s') {
+    @include responsiveness.mq('s') {
       flex-direction: row;
       gap: 25px;
     }
@@ -106,7 +109,7 @@
     margin-left: 10px;
 
     li {
-      @include mq(s) {
+      @include responsiveness.mq(s) {
         padding-left: 0;
         padding-right: 0;
       }

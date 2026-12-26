@@ -1,5 +1,7 @@
 # Hero Editor
 
+For routine rule changes, start with the [content quick reference](content-quick-reference.md). This guide covers editor behavior, save compatibility and historical engineering notes.
+
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. Mythical Talents appears above level 10.
 The sidebar stays in view on desktop and scrolls locally on shorter
@@ -678,10 +680,17 @@ Spirit score until cleared in the editor. Its adjustment stays saved while
 the override is active. Resource maximums stop at zero. A mana adjustment
 can give a hero a mana pool without teaching spells.
 
-Full counters follow their new maximum. Damage, spent recoveries and spent
-mana stay at their current values. As with other reductions, check a spent
-counter if the new maximum falls below it. Gear changes preserve current
-counters. Temporary HP, encounter uses and unrelated notes stay intact.
+Full counters follow their new maximum when it is a whole number from
+0 through 9,007,199,254,740,991. If a custom or adjusted maximum is outside
+that range or fractional, the sheet flags it and retains the recorded
+counter. The original maximum and adjustment stay in the export. A counter
+above its maximum can still be spent one point at a time. Gold can include
+fractions.
+
+Damage, spent recoveries and spent mana stay at their current values.
+As with other reductions, check a spent counter if the new maximum falls
+below it. Gear changes preserve current counters. Temporary HP, encounter
+uses and unrelated notes stay intact.
 
 The optional version 1 `adjustments` object travels with local copies and
 JSON exports. [The resolver](../src/character/resolve.ts) combines it with
@@ -750,25 +759,138 @@ importing a hero also asks before discarding unsaved edits.
 **New Hero** starts a blank level 1 draft. The first edit or **Save Hero**
 creates its browser copy. Further edits save immediately. The editor URL
 tracks the open saved hero so refreshing returns to the same record.
+Choosing Hero Editor from the main menu keeps your current hero. After
+switching away from a saved hero, Back and Forward reopen the saved versions
+of the heroes you visited. Individual edits do not add history entries.
 
 The editor and sheet briefly show **Saved** for three seconds after an
 automatic save. A successful manual save changes **Save Hero** to
 **✓ Saved!** for four seconds. Both indicators wait for the browser write
 to succeed. A failed write leaves edits in memory and shows a persistent
-warning. Use **Export JSON** before leaving or reloading, then check browser
-storage and retry. If another tab changed the record, load the newer copy
-after backing up your work.
+warning. **Export JSON before leaving, reloading or changing browser settings.**
+Keep the exported file until you verify a successful save.
 
-On the sheet, **Retry Save** uses the last successfully saved version to
-check for changes in another tab. Back and in-app links ask before
-discarding failed edits. Cancel to stay on the sheet, then retry or export.
+- **Storage limit reached** — back up your heroes before freeing space. Clearing site data removes local heroes.
+- **Storage blocked** — check the site's storage permissions and retry.
+- **Changed or missing copy** — open Manage Heroes after exporting. Load the latest copy or import your backup as a separate hero.
+- **Invalid draft** — check the edited fields. A backup with invalid values may need repair before import.
+- **Unreadable saved copy** — keep the unsaved export and use Manage Heroes to download the original separately if available.
+- **Other failures** — the browser did not establish a specific cause. Keep the export and check browser storage before retrying.
+
+In the editor and on the sheet, **Retry Save** uses the last successful save
+to check for changes in another tab. Back and in-app links ask before
+discarding failed edits. Cancel to keep editing, then retry or export.
 The browser may also warn before a reload or tab close. Unsaved edits
 exist only in the open tab until a write succeeds or you export them.
 
+**Use one editing tab per hero.** Each tab keeps the version it last loaded
+or saved. Before saving or deleting, the app compares that version with
+browser storage. If another tab has already saved a different version or
+deleted the hero, the stale action fails. Retry uses the same baseline.
+Export the conflicting draft first, then reopen Manage Heroes for a fresh
+list. Load the latest saved copy or import your backup as a separate hero.
+Duplication copies the saved snapshot shown in Manage Heroes.
+
+The comparison and write are separate. Two overlapping saves can both
+report success while only one edit survives. Open tabs do not live-sync.
+Keep JSON backups when transferring edits between tabs or devices.
+
 **Export JSON** downloads the current draft even if saving failed.
 **Import JSON** reads a version 1 draft and saves a copy under a fresh
-hero ID, preserving local source IDs. Backups include personal notes, so
+hero ID, preserving local source IDs. If you edit the draft, change sections
+or switch heroes while the file is being read, the editor cancels that import.
+Choose the file again when ready. Backups include personal notes, so
 review them before sharing.
+
+Import accepts files up to **10 MiB** including the encoded portrait.
+The editor checks file size before reading. A failed import leaves the open
+hero and any unsaved edits in place. Browser storage can fill up even for
+a file within the limit. Keep your backup until you verify the saved copy.
+
+The sheet displays embedded base64 PNG, JPEG, GIF and WebP portraits up to
+**2 MiB** of image file data after base64 decoding. External addresses,
+unsupported formats and broken images use the usual placeholder. Export
+retains the portrait string. An oversized supported portrait in an existing
+save stays hidden. To import a backup containing one, shrink or remove the
+image in a separate copy first.
+
+If a saved hero needs numerical repair, open **Manage Heroes** and choose
+**Export Original JSON**. Keep the original safe. Edit a copy in a text
+editor, find the field named in the warning (for example, `state.hp` means
+`hp` inside `state`) and enter the intended value. Import the corrected
+copy and check the sheet. If another field is flagged, correct it too.
+The original remains in browser storage and its warning stays visible.
+
+**Unreadable record** means the app could not safely interpret the stored
+text or match its ID to the storage key. **Manage Heroes** lists it by
+storage ID and offers **Export Original JSON** whenever the browser can
+read the text. The download preserves the text exactly, including malformed
+JSON and whitespace. Keep it as a backup. Correct a separate copy before
+importing it. Export cannot recover deleted or inaccessible browser data.
+
+### Review Rules Updates
+
+**Review Rules Updates** appears on the saved hero's sheet and in Hero
+Editor when a stored class value differs from the current rules or a
+class resource needs attention. The sheet link opens the comparison
+in the editor. A difference may be intentional. Opening a hero, checking
+the comparison or dismissing it leaves the saved record alone.
+
+1. Use **Export Backup** to download the saved hero before making changes.
+2. In **Character Rules Update**, check only the values you want to
+   replace. The left side shows the saved base and the right side shows
+   the published value. **After Applying** shows changes to effective
+   totals and counters, including the effect of existing adjustments.
+3. Choose **Apply Selected Changes** to save, or **Cancel** or Escape to
+   keep everything. Unchecked differences can keep the review link visible.
+   If saving fails, use **Export JSON** to keep the edited copy. Retry
+   after addressing the storage issue. Preserve both copies if another
+   tab changed the record.
+
+This action supports ordinary single-class heroes through level 10 with a
+recorded class and consistent progression, without archetypes or pending
+dual setup. It can update base HP, recoveries, an existing mana maximum,
+a single recorded Land speed with a matching class bonus, and additions
+to weapon or armor training. It leaves GM adjustments and overrides intact.
+A later selection or level change that would replace a flagged base shows
+a separate warning. Read the proposed values before confirming.
+
+A full counter follows a changed maximum when the previous limit is
+known. For example, 14 base HP with a +3 adjustment and 17 current HP
+becomes 21 current HP if the base rises to 18. Spent and surplus amounts
+remain. If an old limit depends on a benefit that may have changed, the
+current amount stays put. Check that amount with your GM. Temporary HP
+and companion state stay intact. A stored balance alone cannot establish
+a class resource. An unverified class tracker may be hidden while the
+original data stays in your backup. Gear and adjustments can still supply
+mana separately.
+
+Review reductions in training, custom movement, unavailable resources,
+complex builds and retired choices with your GM. **Review in Editor**
+opens Review for outstanding selections and warnings. Check Class and
+Equipment for training changes. Older sheets without an explicit class
+may have no comparison at all. Published ability text, spells, defense
+bonuses, active relic effects and companion profiles continue to resolve
+when you open the hero. They can change even if you keep a saved base.
+
+### When published choices change
+
+A saved version 1 hero can still appear in the library and import with a
+retired feature or talent. The editor and Review identify unavailable
+references or purchases that no longer qualify. Open **Export JSON** to
+keep a copy including the original identifiers, learned instances, sources
+and gameplay state. Import creates a separate hero. Opening a record does
+not replace an outdated choice with the current option.
+
+The sheet restricts combat and populated printing while references or
+eligibility are unresolved. Gear, Notes and recorded experiences remain
+accessible. Review the flagged choices with your GM before changing them.
+Use the existing replacement controls where available and read the loss
+preview. If a retired package cannot be selected in the current editor,
+keep the original and review an exported copy with the designer. A stored
+total is not proof that a benefit still applies.
+
+### Opening the sheet
 
 Open Sheet takes you to `/character-sheet?hero=<id>`. Edit Hero returns to
 the same saved record. A blank draft offers Gear and Notes. Weapons unlock
@@ -788,8 +910,10 @@ Storage is specific to the browser profile and site. Clearing site data loses
 local drafts. Keep exports for backup and transfers. If another tab changed
 the saved record, export the current changes before reloading. The comparison
 before writing or deleting can detect a stale copy. Simultaneous writes can still race.
-Malformed or newer records are skipped with a warning. Add a reader or migration before changing
-the version. Run `npm run check:content` for the draft and content regressions.
+Malformed or newer records appear separately under **Manage Heroes** with
+an original download when the stored text is available. Add a reader or
+migration before changing the version. Run `npm run check:content` for the
+draft and content regressions.
 
 ## Version 1 and recovery
 
@@ -814,8 +938,9 @@ the version. Run `npm run check:content` for the draft and content regressions.
   hero intact. Ability and equipment lookups use the existing lazy loaders.
   Unavailable references remain in storage and backups. Both views warn and
   the sheet still offers free-form Gear and Notes. Retry after restoring
-  access to the published content. Source group labels and owner IDs are
-  retained without checking eligibility or verifying every owner.
+  access to the published content. The reader retains source group labels
+  and owner IDs. Resolution checks managed purchases against current grants
+  without claiming to verify every legacy or custom source.
 - Review includes available resource bonuses and manual adjustments even
   when a power is unavailable. Rebuilding class and archetype grants keeps
   unrecognized generated powers and their spent uses. An unavailable spell
@@ -823,6 +948,8 @@ the version. Run `npm run check:content` for the draft and content regressions.
 - Early Phase 10A planning drafts without sheet or state receive empty
   gameplay state. Later schema changes should use a new version and an
   explicit migration.
+
+> The review checkpoints and later phase notes below document the implementation history. For current authoring steps see the [detailed authoring guide](content-authoring.md).
 
 ## Phase 5 review — Learning and browsing
 
@@ -852,6 +979,21 @@ Chrome and Playwright available. Set `PLAYWRIGHT_MODULE` to the absolute path
 of Playwright’s `index.mjs` if it is installed separately. The optional first
 argument selects a build directory other than `dist`. This browser check
 uses isolated contexts and simulated storage failures.
+
+Run `node scripts/check-rules-browser.mjs` with the same Chrome settings
+to check rules review, partial acceptance, recovery, export, reimport and
+print at six widths. Pass the build directory first and optionally an
+existing screenshot directory second. The [rules checks](../scripts/check-rules-update.mjs)
+run within `npm run check:content` using temporary in-memory definitions.
+
+Run `node scripts/check-concurrent-tabs.mjs` for sequential stale writes,
+deletion, retry, navigation cancellation and backup recovery with two tabs
+sharing storage. See the [browser setup](../README.md#browser-regression-reference).
+
+Run `node scripts/check-character-import.mjs` with the same settings for
+portrait request interception, import boundaries, failed writes, original
+backup recovery and counter round trips through storage and JSON. Run
+`node scripts/check-companion-sheet.mjs` for companion HP and temporary HP.
 
 Run `node scripts/check-sheet-dice.mjs` with the same settings to compare
 the universal roller, expanded attacks and header d20 buttons. The check

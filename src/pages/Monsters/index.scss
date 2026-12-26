@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .monsters {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .monsters-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

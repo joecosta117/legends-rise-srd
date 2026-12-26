@@ -4,7 +4,7 @@ import type { ClassFeature, PublishedClass } from "../content/classes/types";
 import { displayName } from "../content/classStats";
 import { loadClass } from "./abilities";
 import type { ClassChoice } from "./model";
-import { eligibleThirdLevel, validClass, type HeroDraft } from "./drafts";
+import { classShape, eligibleThirdLevel, type HeroDraft } from "./drafts";
 
 // Ordinary classes already satisfy this input. Only dual choices need projection.
 export type ClassInput = Pick<
@@ -97,15 +97,31 @@ export async function loadClassInput(
   choice: ClassChoice,
   level: number,
   draft?: HeroDraft,
+  purpose: "current" | "previous" = "current",
 ): Promise<ClassInput> {
   const { dual } = choice;
   if (!dual) return loadClass(choice.id);
-  if (!validClass(choice, level, draft))
-    throw new Error("Invalid dual class configuration");
+
   // Fixed content order keeps grants and slot identities independent of selection order.
   const packages = dualPackages.filter(
     (p) => p.id === choice.id || p.id === dual.classId,
   );
+  // A previous projection is only for reconstructing grants during a
+  // transition. Never relax eligibility for a proposed or playable owner.
+  const previous = purpose === "previous" && choice === draft?.classChoice;
+  const eligible = eligibleThirdLevel(choice.id, dual.classId, draft);
+  if (
+    !classShape(choice, level) ||
+    packages.length !== 2 ||
+    (dual.summonerSubclassId !== undefined &&
+      !packages.some((p) =>
+        p.subclassIds?.some((id) => id === dual.summonerSubclassId),
+      )) ||
+    (!previous &&
+      dual.thirdLevelFeatureId !== undefined &&
+      !eligible.some((p) => p.thirdLevelFeatureId === dual.thirdLevelFeatureId))
+  )
+    throw new Error("Invalid dual class configuration");
   const members = await Promise.all(packages.map((p) => loadClass(p.id)));
   const defense = members.find((m) => m.id === dual.defenseClassId);
   const contributors = packages.flatMap((p) =>
@@ -115,7 +131,10 @@ export async function loadClassInput(
   const features = packages.flatMap((p, i) => {
     const owner = members[i];
     const selected = p.grants.flatMap((g) => starting(owner, g, casters === 2));
-    if (dual.thirdLevelFeatureId === p.thirdLevelFeatureId)
+    if (previous && dual.thirdLevelFeatureId) {
+      const old = owner.features.find((f) => f.id === dual.thirdLevelFeatureId);
+      if (old && !selected.some((f) => f.id === old.id)) selected.push(old);
+    } else if (dual.thirdLevelFeatureId === p.thirdLevelFeatureId)
       selected.push(feature(owner, p.thirdLevelFeatureId));
     return selected;
   });
@@ -127,9 +146,10 @@ export async function loadClassInput(
   ];
   return {
     members,
-    thirdLevelOptions: eligibleThirdLevel(choice.id, dual.classId, draft).map(
-      (p) =>
-        feature(members.find((m) => m.id === p.id)!, p.thirdLevelFeatureId),
+    thirdLevelOptions: eligible.flatMap((p) =>
+      members
+        .find((m) => m.id === p.id)!
+        .features.filter((f) => f.id === p.thirdLevelFeatureId),
     ),
     id: members[0].id,
     name: members[0].name,

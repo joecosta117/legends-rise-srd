@@ -242,7 +242,7 @@ export type CompanionPlay = Partial<
   Record<CompanionSlot, { hp: number; temporaryHP?: number }>
 > & { doubleConjuringUsed?: boolean };
 
-export function validCompanionHP(value: unknown) {
+export function validCounter(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 

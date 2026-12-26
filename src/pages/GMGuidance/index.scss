@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .gm-guidance {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .gm-guidance-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

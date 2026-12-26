@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .vessel {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .vessel-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

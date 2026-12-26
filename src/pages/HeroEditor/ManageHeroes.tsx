@@ -5,11 +5,12 @@ import { createPortal } from "react-dom";
 import { Copy, Download, Trash2, X } from "lucide-react";
 import {
   deleteDraft,
+  saveFailureReason,
   duplicateDraft,
   readDrafts,
   type HeroDraft,
 } from "../../character/drafts";
-import { download } from "../../character/download";
+import { download, downloadJSON } from "../../character/download";
 import { displayName } from "../../content/classStats";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import "./manage.scss";
@@ -71,10 +72,8 @@ export default function ManageHeroes({
       setLibrary({ ...library, drafts: [copy, ...library.drafts] });
       setMessage("Created " + heroName(copy) + ".");
       setError("");
-    } catch {
-      setError(
-        "Couldn’t duplicate this hero. Check browser storage or export a JSON backup.",
-      );
+    } catch (error) {
+      setError("Couldn’t duplicate this hero. " + saveFailureReason(error));
     }
   }
   function remove(hero: HeroDraft) {
@@ -90,10 +89,8 @@ export default function ManageHeroes({
       setMessage("Deleted " + heroName(hero) + ".");
       setError("");
       requestAnimationFrame(() => dismiss.current?.focus());
-    } catch {
-      setError(
-        "Couldn’t delete this hero. Check browser storage and reopen Manage Heroes to see the latest saved copies.",
-      );
+    } catch (error) {
+      setError("Couldn’t delete this hero. " + saveFailureReason(error));
     }
   }
   return createPortal(
@@ -136,8 +133,53 @@ export default function ManageHeroes({
         {library.warning && <p role="alert">{library.warning}</p>}
         {error && <p role="alert">{error}</p>}
         <div role="status">{message}</div>
+        {library.unreadable.length > 0 && (
+          <>
+            <p>
+              These records cannot be opened safely. Export the original file,
+              correct a copy and import it as a separate hero.
+            </p>
+            <ul>
+              {library.unreadable.map(({ id, json }) => (
+                <li key={id}>
+                  <strong>Unreadable record · {id || "Missing ID"}</strong>
+                  <button
+                    className="button button--secondary"
+                    onClick={() => downloadJSON("Unreadable hero", json)}
+                  >
+                    Export Original JSON
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {library.repairs.length > 0 && (
+          <>
+            <p>
+              Keep the original backup. Edit the indicated field in a copy of
+              the JSON file, then use Import JSON to save a separate hero. The
+              original stays unchanged.
+            </p>
+            <ul>
+              {library.repairs.map(({ id, name, issue, json }) => (
+                <li key={id}>
+                  <strong>{name.trim() || "Unnamed Hero"}</strong>
+                  <p>{issue}</p>
+                  <button
+                    className="button button--secondary"
+                    onClick={() => downloadJSON(name, json)}
+                  >
+                    Export Original JSON
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
         {!library.drafts.length ? (
-          <p>No saved heroes yet.</p>
+          !library.unreadable.length &&
+          !library.repairs.length && <p>No saved heroes yet.</p>
         ) : (
           <ul>
             {library.drafts.map((hero) => {

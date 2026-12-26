@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .summoner {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .summoner-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }
 .summoner-content [data-info] {
   margin-top: 20px;

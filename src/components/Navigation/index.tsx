@@ -263,7 +263,16 @@ export default function Navigation() {
                   hidden={!expanded}
                 >
                   {links.map(([to, label]) => (
-                    <NavLink key={to} to={to} onClick={close}>
+                    <NavLink
+                      key={to}
+                      to={
+                        to === "/hero-editor" &&
+                        matchPath(to, location.pathname)
+                          ? location
+                          : to
+                      }
+                      onClick={close}
+                    >
                       {label}
                     </NavLink>
                   ))}

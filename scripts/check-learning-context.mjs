@@ -104,6 +104,37 @@ async function check(width) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+  for (const [slug, anchor, label] of [
+    ["commander", "constant-helper", "Prerequisite: Quick Aid"],
+    ["warrior", "greater-interrupt", "Prerequisite: Interrupt Attack"],
+    ["furyspawn", "accelerated-fury", "Prerequisite: Fury"],
+    [
+      "cleric",
+      "opening-condemnation",
+      "Prerequisite: Opening Prayer · Requirement: invoker subclass",
+    ],
+    [
+      "ranger",
+      "diverse-pathfinder",
+      "Prerequisite: Favored Environment or Monster Bestiary",
+    ],
+  ]) {
+    await page.goto(url + "classes/" + slug + "#talents/" + anchor);
+    const panel = page.locator('[id="talents/' + anchor + '"]');
+    const toggle = panel.locator(".spell-accordion__button").first();
+    const gate = toggle.locator(".power-header__prerequisite");
+    await gate.waitFor();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true", anchor);
+    assert.equal(await gate.innerText(), label);
+    await fit();
+    await toggle.press("Space");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    assert(await gate.isVisible());
+    assert.equal(await gate.innerText(), label);
+    await toggle.tap();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    await fit();
+  }
   const dropdown = (key) =>
     main.locator('[data-type="' + key + '"] .dropdown-button');
   async function choose(key, label) {
