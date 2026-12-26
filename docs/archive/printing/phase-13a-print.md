@@ -1,5 +1,7 @@
 # Phase 13A · Printable character sheets
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 ## Review path
 
 Open **Heroes → Printable Character Sheets** or follow the blank sheet link in the Hero Creation Guide. The core, ability reference and companion are independently printable. The blank route does not read hero storage.

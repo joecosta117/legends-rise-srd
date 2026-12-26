@@ -1,6 +1,8 @@
 # Published class inventory through Phase 6D
 
-All 15 published owners are under [src/content/classes](../src/content/classes/). The original Phase 6A inventory was verified against the migrated records and the complete search index. Each class has core statistics, training and equipment, level 1 features and subclass selection, level 2 talent instructions and level 3 progression. Class and theme picks recur at 4, 6 and 9. The general ten-level table stays in Classes. Subclass gates on later talents are separate from automatic subclass progression. Summoner also has explicit third-level subclass headings.
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
+All 15 published owners are under [src/content/classes](../../../src/content/classes/). The original Phase 6A inventory was verified against the migrated records and the complete search index. Each class has core statistics, training and equipment, level 1 features and subclass selection, level 2 talent instructions and level 3 progression. Class and theme picks recur at 4, 6 and 9. The general ten-level table stays in Classes. Subclass gates on later talents are separate from automatic subclass progression. Summoner also has explicit third-level subclass headings.
 
 There are 48 subclass placements, 234 talent placements and 154 class feature destinations. Thirteen classes have five talents in each tier. Summoner has 8, 7 and 7. Furyspawn has 5, 6 and 6. Brackets show selection prerequisites. Action labels identify standalone cards. Neutral entries can include actions or multiple benefits. Repetition flags reflect explicit “multiple times” wording. Named features follow publication order, including nested search destinations. Keep suggestions separate from grants.
 
@@ -10,21 +12,21 @@ Each entry below links to its authoritative owner. The resolver counts include t
 
 | Owner | Batch | Subclasses | Talents | Resolver entries | Destinations |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [Warrior](../src/content/classes/warrior.tsx) | 6B | 3 | 15 | 23 | 27 |
-| [Swordmage](../src/content/classes/swordmage.tsx) | 6B | 3 | 15 | 23 | 27 |
-| [Magesmith](../src/content/classes/magesmith.tsx) | 6B | 3 | 15 | 43 | 47 |
-| [Commander](../src/content/classes/commander.tsx) | 6C-1 | 3 | 15 | 25 | 29 |
-| [Paladin](../src/content/classes/paladin.tsx) | 6C-1 | 3 | 15 | 23 | 27 |
-| [Seeker](../src/content/classes/seeker.tsx) | 6C-1 | 3 | 15 | 23 | 27 |
-| [Rogue](../src/content/classes/rogue.tsx) | 6C-1 | 3 | 15 | 25 | 29 |
-| [Arcanist](../src/content/classes/arcanist.tsx) | 6C-2 | 3 | 15 | 21 | 25 |
-| [Cleric](../src/content/classes/cleric.tsx) | 6C-2 | 3 | 15 | 22 | 26 |
-| [Druid](../src/content/classes/druid.tsx) | 6C-2 | 3 | 15 | 21 | 25 |
-| [Ranger](../src/content/classes/ranger.tsx) | 6C-3 | 3 | 15 | 24 | 28 |
-| [Occultist](../src/content/classes/occultist.tsx) | 6C-3 | 3 | 15 | 22 | 26 |
-| [Bard](../src/content/classes/bard.tsx) | 6C-4 | 3 | 15 | 28 | 32 |
-| [Furyspawn](../src/content/classes/furyspawn.tsx) | 6C-4 | 4 | 17 | 26 | 31 |
-| [Summoner](../src/content/classes/summoner.tsx) | 6C-5 | 5 | 22 | 39 | 45 |
+| [Warrior](../../../src/content/classes/warrior.tsx) | 6B | 3 | 15 | 23 | 27 |
+| [Swordmage](../../../src/content/classes/swordmage.tsx) | 6B | 3 | 15 | 23 | 27 |
+| [Magesmith](../../../src/content/classes/magesmith.tsx) | 6B | 3 | 15 | 43 | 47 |
+| [Commander](../../../src/content/classes/commander.tsx) | 6C-1 | 3 | 15 | 25 | 29 |
+| [Paladin](../../../src/content/classes/paladin.tsx) | 6C-1 | 3 | 15 | 23 | 27 |
+| [Seeker](../../../src/content/classes/seeker.tsx) | 6C-1 | 3 | 15 | 23 | 27 |
+| [Rogue](../../../src/content/classes/rogue.tsx) | 6C-1 | 3 | 15 | 25 | 29 |
+| [Arcanist](../../../src/content/classes/arcanist.tsx) | 6C-2 | 3 | 15 | 21 | 25 |
+| [Cleric](../../../src/content/classes/cleric.tsx) | 6C-2 | 3 | 15 | 22 | 26 |
+| [Druid](../../../src/content/classes/druid.tsx) | 6C-2 | 3 | 15 | 21 | 25 |
+| [Ranger](../../../src/content/classes/ranger.tsx) | 6C-3 | 3 | 15 | 24 | 28 |
+| [Occultist](../../../src/content/classes/occultist.tsx) | 6C-3 | 3 | 15 | 22 | 26 |
+| [Bard](../../../src/content/classes/bard.tsx) | 6C-4 | 3 | 15 | 28 | 32 |
+| [Furyspawn](../../../src/content/classes/furyspawn.tsx) | 6C-4 | 4 | 17 | 26 | 31 |
+| [Summoner](../../../src/content/classes/summoner.tsx) | 6C-5 | 5 | 22 | 39 | 45 |
 | Total | | 48 | 234 | 388 | 451 |
 
 ## Architecture assessment

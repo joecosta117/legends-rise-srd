@@ -1,5 +1,7 @@
 # Phase 17 — Dual classing
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 ## 17B–17C • Content and core resolution
 
 The Optional Rules page, search reader and class loader share the ordered packages in `src/content/dualClass.ts`. Each grant points to an official class feature. A modified grant carries its published wording and the relevant exception. Minion Rules are supporting reference material. Only Conjure Minions and Conjure Summons are starting Summoner features.
@@ -76,7 +78,7 @@ Treat each purchase as an independent learning grant restricted to the limited s
 | Medium | `companions.ts` looked up learned features only through ordinary class or inherited lists. An independent Master Conjurer grant on a limited Summoner had no effect. | Include the independent grant in companion resolution. Verify absent, granted and removed states in `check-dual-lifecycle.mjs`. Neither starting package gains these features. |
 | Medium | `check-dual-talents.mjs` derived expected subclass restrictions from the same metadata it tested. A missing gate could pass. | Compare all 234 entries to the reviewed inventory, including 96 subclass and 20 direct feature requirements. Correct six Muse labels and the inventory count. Keep Diverse Pathfinder’s two conditional branches separate. |
 | Low | Review and Manage Heroes formatted class names separately, allowing source order to determine display. TalentEditor repeated feature ownership checks. | Share `classIdentity` in `model.ts` and `ownedFeatureIds` in `talents.ts`. Preserve ordinary labels and keep selected class order independent of mechanics. |
-| Low | Subclass conversion could retain stale benefits without failing tests of fresh builds. The guides also described pending sheet support and older eligibility. | Add fresh-versus-converted comparisons to `check-dual-class.mjs`. Update [authoring](content-authoring.md#dual-class-packages) and [player setup](hero-editor.md#choosing-a-class-and-subclass). |
+| Low | Subclass conversion could retain stale benefits without failing tests of fresh builds. The guides also described pending sheet support and older eligibility. | Add fresh-versus-converted comparisons to `check-dual-class.mjs`. Update [authoring](../../content-authoring.md#dual-class-packages) and [player setup](../../hero-editor.md#choosing-a-class-and-subclass). |
 
 ### Verification
 

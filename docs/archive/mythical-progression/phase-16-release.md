@@ -1,5 +1,7 @@
 # Phase 16I · Integrated mythic progression audit
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 **Recommendation — ready for final designer approval.** No release blockers or unresolved mechanical discrepancies were found in the audited workflows. Phase 17 and release operations remain pending.
 
 ## Findings and corrections
@@ -76,7 +78,7 @@ Total compressed JS grew 1.09%. Neither ordinary route requested MythicalEditor 
 
 ## Maintainability, documentation and dual classing
 
-The [authoring guide](content-authoring.md#mythical-talents) covers the catalog, validation, benefit integration and tests. The [Hero Editor guide](hero-editor.md#mythic-levels) covers advancement, ownership, expenditure and version 1 compatibility. Permanent checks were extended in `check-mythic-editor.mjs`, `check-print-sheets.mjs` and `check-sheet-dice.mjs`.
+The [authoring guide](../../content-authoring.md#mythical-talents) covers the catalog, validation, benefit integration and tests. The [Hero Editor guide](../../hero-editor.md#mythic-levels) covers advancement, ownership, expenditure and version 1 compatibility. Permanent checks were extended in `check-mythic-editor.mjs`, `check-print-sheets.mjs` and `check-sheet-dice.mjs`.
 
 The catalog owns published content. The draft owns sparse choices. Existing resolvers compute benefits and regenerate spell permissions. The level-only path protects unchanged and legacy sheets. Rebuilding class purchases is justified when a spent Hero slot is lost. No further cleanup or speculative framework was warranted.
 

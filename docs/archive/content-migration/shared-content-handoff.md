@@ -1,5 +1,7 @@
 # Legends Rise shared content handoff
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 Read `AGENTS.md` and inspect the working tree first. The published SRD is
 Legends Rise 1.5 (Action + Maneuver). Preserve its mechanics, wording, order,
 links, tooltips, public routes and approved UI. Report discrepancies to the
@@ -7,7 +9,7 @@ owner. Do not commit, push or deploy without instruction.
 
 ## Authoring update after Phase 9C
 
-Use [the designer guide](content-authoring.md) and `npm run check:content`.
+Use [the designer guide](../../content-authoring.md) and `npm run check:content`.
 The earlier inventories and measurements below describe their respective
 checkpoints. The current library retains 1,317 official IDs, 1,147 resolved
 definitions and the same 1,975 search records and digest as the localized
@@ -20,7 +22,7 @@ corrections.
   stat-block action arrays, the Fury feature ID and multiclass grants remain.
   A future resource counter can store a current value independently of
   interpreting thresholds, timing and exceptions.
-- [Inventory validation](../scripts/check-inventory.mjs) runs inside the
+- [Inventory validation](../../../scripts/check-inventory.mjs) runs inside the
   character suite. It scans the direct TS and TSX files of the eight
   supported folders, excluding types and listed shared or collection files.
   It compares search source reads and explicit character imports, checks
@@ -93,7 +95,7 @@ catalog or rules engine.
   nested parents before changing labels. Preserve search IDs separately.
 - Author named literal records or ordered arrays with `as const satisfies`.
   Keep rich JSX inline, including Link, ToolTip and Modifier. Follow
-  [search authoring](../scripts/search/README.md) for supported syntax.
+  [search authoring](../../../scripts/search/README.md) for supported syntax.
 
 ## Phase 4 architecture and measurements
 
@@ -244,7 +246,7 @@ post-migration review. Keep mechanical and search parity during migration.
 ## Remaining roadmap
 
 Phase 9C and its follow-up corrections are complete. See the
-[Phase 10A Hero Editor foundation](hero-editor.md) for draft storage,
+[Phase 10A Hero Editor foundation](../../hero-editor.md) for draft storage,
 current scope and future selection work.
 Preserve the existing shared Swordmage records. Defer monsters and hazards
 until a GM-facing feature needs them. Reassess scope with the owner before
@@ -276,7 +278,7 @@ and optional reference collection. The renderer keeps ClassTabs, contextual
 buttons, ability headings and accordion variants. The reference link uses
 the class tab callback in the rulebook and a direct link elsewhere.
 
-Read `src/content/classes/types.ts` and the [class authoring guide](../scripts/search/README.md#shared-classes).
+Read `src/content/classes/types.ts` and the [class authoring guide](../../../scripts/search/README.md#shared-classes).
 Use `talentLevels` for both class and theme picks. Features identify their
 level, including subclass features. Summoner has five level 3
 subclass abilities and an additional tier 1 class talent pick at level 1.
@@ -462,7 +464,7 @@ further features at 7 and 10. Neither collection has a talent catalog.
   choices include draconic energy, elemental realm and mutation. The
   player controls the legendary sacrifice decision. The raw text preserves
   narrative decisions, conditions and alterations to referenced powers.
-  See the [authoring guide](../scripts/search/README.md#shared-archetypes).
+  See the [authoring guide](../../../scripts/search/README.md#shared-archetypes).
 
 ## Phase 7 validation
 
@@ -507,8 +509,8 @@ the collection request cost on slower connections.
 The six lazy pages previously contained table rows, tiered accordion JSX,
 local relic arrays and mount examples. The sheet stored six personal item
 labels and one Strike with handwritten properties and outcomes. The new
-[shared sources](../src/content/equipment/) own 121 ordered records and 15
-nested cards. See [authoring](../scripts/search/README.md#shared-equipment).
+[shared sources](../../../src/content/equipment/) own 121 ordered records and 15
+nested cards. See [authoring](../../../scripts/search/README.md#shared-equipment).
 
 | Page | Modules | Records | Nested cards |
 | --- | --- | ---: | ---: |
@@ -528,7 +530,7 @@ The shield retains its own 2 damage exception. Goods retain special costs
 and tiers. Weapon examples remain aliases. The commented Launcher row was
 unpublished and has no record.
 
-The [equipment resolver](../src/character/equipment.ts) imports by source.
+The [equipment resolver](../../../src/character/equipment.ts) imports by source.
 Keep character data serializable. Owned items use local IDs and optional
 official IDs, including separate weapon type and group references. Preserve
 individual labels and notes. Personal equipment selections use instance
@@ -838,22 +840,22 @@ Paladin row changed search identity and destination.
 
 **Findings at the time of review, resolved in the follow-up below**
 
-1. [Cleansing Touch](../src/content/classes/paladin.tsx) retains
+1. [Cleansing Touch](../../../src/content/classes/paladin.tsx) retains
    `class.paladin.purifying-touch`, tier 2 and the same effect. The title
    generates a new search ID and `/classes/paladin#talents/cleansing-touch`.
    Chrome confirmed that `#talents/purifying-touch` has no target and leaves
    the talent closed. Preserve the historical fragment explicitly in the
    renderer and search if restoring shared links. The Divine theme talent
    Purifying Touch has a separate ID and destination.
-2. [Grace of the Heavens](../src/content/archetypes/archangel.tsx) is a
+2. [Grace of the Heavens](../../../src/content/archetypes/archangel.tsx) is a
    level 8 Encounter Maneuver in the card, book, search and resolver.
    The parent commit labeled it Action and separately permitted free
    movement. The revised effect omits movement but the record retains
    `freeActions: ["combat.move"]`. Reconcile that grant before consuming
    it in the editor. The existing test verifies the reference resolves.
-3. [Animate Shadow](../src/content/spells/shadow.tsx),
-   [Illusionary Creature](../src/content/spells/illusion.tsx) and the
-   conditional Death Wraith in [Word of Death](../src/content/spells/death.tsx)
+3. [Animate Shadow](../../../src/content/spells/shadow.tsx),
+   [Illusionary Creature](../../../src/content/spells/illusion.tsx) and the
+   conditional Death Wraith in [Word of Death](../../../src/content/spells/death.tsx)
    still show Guard 10 + PB and Spirit 8 + PB. Each lists PB as double ST.
    Confirm whether these should use the explicit ST notation as well.
 4. Chaotic Whimsy says “an ecounter” and Seraph’s Grace says “a encounter”.
@@ -927,7 +929,7 @@ changes or bundling changes were made.
   and search ID `classTalent:/classes/paladin#talents/purifying-touch`.
   The Paladin route redirects `#talents/cleansing-touch` with history
   replacement. Keep the anchor stable across display-name edits. See the
-  [class authoring guide](../scripts/search/README.md#shared-classes).
+  [class authoring guide](../../../scripts/search/README.md#shared-classes).
 - Grace of the Heavens remains an Encounter Maneuver with the same effect.
   The obsolete free Move reference was removed. Other features still
   reference Move, so the distinct external reference count remains 67.

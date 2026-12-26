@@ -74,8 +74,8 @@ accordion and search use it, including for nested cards.
   conditions and exceptions on the item. Never infer a specific spell from
   a tradition or scroll tier. Character equipment sources use the owned
   instance ID as the source ID for explicitly selected powers. Keep a separate
-  learned ID for each use pool. See the [handoff](../../docs/shared-content-handoff.md#phase-8-equipment-and-magic-items)
-  for the sheet configuration and checks.
+  learned ID for each use pool. See [equipment records](../../docs/hero-editor.md#equipment-records-and-authoring)
+  and [equipment benefits and checks](../../docs/content-authoring.md#equipment-benefits).
 
 ## Shared archetypes
 

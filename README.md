@@ -1,8 +1,8 @@
 # Legends Rise SRD
 
-For everyday edits, start with the [content quick reference](docs/content-quick-reference.md).
-
 Legends Rise is a high-fantasy tabletop roleplaying game. This React and TypeScript site publishes the 1.5 rules with searchable references, a local Hero Editor, advancement, digital and printable sheets, dice sharing, a bestiary and GM encounter and monster tools.
+
+For everyday edits, start with the [content quick reference](docs/content-quick-reference.md). The [documentation index](docs/README.md) covers authoring, architecture, recovery and historical records.
 
 ## Run locally
 
@@ -83,27 +83,16 @@ Other `scripts/check-*.mjs` files are imported helpers. For example, `check-draf
 
 ## Where to work
 
-| Directory | Responsibility |
-|---|---|
-| `src/content` | Authored rules, shared definitions, official IDs and progression data |
-| `src/character` | Drafts, ownership, eligibility, transitions, persistence and resolved values |
-| `src/pages` | Lazy route views for the book, editor, sheet, print and GM tools |
-| `src/components` | Shared cards, accordions, navigation, search, dice and controls |
-| `scripts` | Build-time search extraction, validation and browser checks |
-| `docs` | Authoring guidance, editor behavior and phase decisions |
+See the [architecture overview](docs/architecture/overview.md) for the source map and loading boundaries. For new content, follow [content authoring](docs/content-authoring.md) and [search maintenance](scripts/search/README.md).
 
 ### Character changes
 
-The editor turns a draft configuration into a proposed change, reviews dependent losses with the player, then saves the accepted draft. The sheet and print views resolve saved data into playable values. A failed write leaves edits in the current tab. Export them before reloading.
+Use the [Hero Editor guide](docs/hero-editor.md) for player workflows and the [character system](docs/architecture/character-system.md) to trace choices through advancement, review and both sheets.
 
-Keep class reconciliation in `src/character/classes.ts`. Establish grants and retained purchases before computing dependent losses. Resolution and defenses should read class information directly from `classDetails.ts`. Importing through the mutation module here would recreate a cycle because mythical changes resolve both drafts.
-
-Edit each hero in one tab at a time. Sequential stale saves are rejected, but overlapping writes can both pass the local check and lose changes. This accepted limitation requires an atomic version check and write or delete in future backend persistence.
+**Edit each hero in one tab at a time.** Overlapping writes can lose edits. If saving fails, [export the open draft](docs/hero-editor.md#keeping-a-draft) before reloading. See [persistence and backend requirements](docs/architecture/persistence.md) for the save format, compatibility and concurrency limits.
 
 ### Component styles
 
 Use Sass modules at the top of each stylesheet. From a component folder, use `@use "../../styles";` for shared mixins and variables such as `@include styles.mq(s)` and `styles.$heading-gold`. For colors alone use `@use "../../styles/variables/colors";` and `colors.$heading-gold`. Adjust the relative path for the folder and keep the default module namespace.
 
 Declare dependencies in the file that uses them. Keep `src/styles/index.scss` limited to forwarding variables, functions and mixins so components emit no shared rules by default. Load global controls once in `src/index.scss` at their existing place in the cascade.
-
-See [content authoring](docs/content-authoring.md), [Hero Editor and recovery](docs/hero-editor.md#keeping-a-draft), [search maintenance](scripts/search/README.md) and [Phase 18 findings and repository decisions](docs/phase-18-audit.md).

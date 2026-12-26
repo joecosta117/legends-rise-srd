@@ -1,5 +1,7 @@
 # Phase 15B · Copy Statblock review
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 Open an entry on Monsters or Hazards and select **Copy Statblock**. The parent button includes every owned creature after its own mechanics. The button on a child copies that creature alone. Neither includes the introduction, tactics, source attribution or controls. There are no copy preferences or saved state.
 
 ## Interface
@@ -65,10 +67,10 @@ Attack vs Spirit: 2 necrotic damage
 
 ## Implementation and checks
 
-The [formatter](../src/components/Bestiary/statblockClipboard.tsx) takes a definition and any owned creatures. It produces HTML and plain text together, walking authored JSX directly and emitting a small set of headings, blocks, emphasis, lists and links. It reuses strike text, hazard proficiency, shaken thresholds, boss guidance, outcome labels, print modifier terminology and the inline labels used by Beyond20 sharing. The [button](../src/components/Bestiary/CopyStatblock.tsx) sends one ClipboardItem with both formats where supported, retries with plain text when necessary and reports failure if neither works.
+The [formatter](../../../src/components/Bestiary/statblockClipboard.tsx) takes a definition and any owned creatures. It produces HTML and plain text together, walking authored JSX directly and emitting a small set of headings, blocks, emphasis, lists and links. It reuses strike text, hazard proficiency, shaken thresholds, boss guidance, outcome labels, print modifier terminology and the inline labels used by Beyond20 sharing. The [button](../../../src/components/Bestiary/CopyStatblock.tsx) sends one ClipboardItem with both formats where supported, retries with plain text when necessary and reports failure if neither works.
 
-- [Content checks](../scripts/check-bestiary.mjs) verify that the published controls receive the authoritative definitions. All 262 blocks passed semantic checks. A separate source comparison checked mechanical text and statistics, including all 704 authored mechanical links and 24 inline modifiers. The 1,975 search records matched the previous index byte for byte.
-- The [browser suite](../scripts/check-bestiary-browser.mjs) and [copy checks](../scripts/check-statblock-copy.mjs) passed at 320, 360, 375, 390, 768 and 1280 px. A test clipboard captured the actual items for all 262 buttons at 1280 px. The suite compared HTML with plain text and checked ordered and unordered lists, automatic effects, recharge, conditional strikes, missing strikes, hazard consequences and parent ownership. It exercised keyboard and touch, plain-text fallback, rich write rejection, denial and unavailable clipboard access.
+- [Content checks](../../../scripts/check-bestiary.mjs) verify that the published controls receive the authoritative definitions. All 262 blocks passed semantic checks. A separate source comparison checked mechanical text and statistics, including all 704 authored mechanical links and 24 inline modifiers. The 1,975 search records matched the previous index byte for byte.
+- The [browser suite](../../../scripts/check-bestiary-browser.mjs) and [copy checks](../../../scripts/check-statblock-copy.mjs) passed at 320, 360, 375, 390, 768 and 1280 px. A test clipboard captured the actual items for all 262 buttons at 1280 px. The suite compared HTML with plain text and checked ordered and unordered lists, automatic effects, recharge, conditional strikes, missing strikes, hazard consequences and parent ownership. It exercised keyboard and touch, plain-text fallback, rich write rejection, denial and unavailable clipboard access.
 - A separate headless Chrome run used the browser clipboard API with permissions granted. Both formats were read back for Giant Wolf, Hellhound, Void Seer, Necro Ooze, Restless Tomb and Bloodsoaked Ground. Actual OneNote pasting remains for designer review.
 - Strict lint, TypeScript, production build, sheet dice and simulated Beyond20 messaging, companion sheets and printable sheets passed. Existing Sass import deprecations remain. Vite reported no large chunks.
 

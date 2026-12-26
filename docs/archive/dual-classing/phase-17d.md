@@ -1,5 +1,7 @@
 # Phase 17D — Class talent audit
 
+> **Historical record.** The [dual talent checks](../../../scripts/check-dual-talents.mjs) now use published definitions directly. The table below preserves the original review. See the [current developer guides](../../README.md) for today’s workflow.
+
 All 234 published class talents were reviewed against the 15 packages, ordinary feature definitions, subclass requirements and learning grants. The inventory uses the names visible to players. Each ID identifies the authoritative entry under `src/content/classes/`. The runtime reads the class definitions. The regression compares this inventory to the loaded IDs.
 
 ## Selection rules
