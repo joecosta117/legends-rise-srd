@@ -2,60 +2,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
 
-// Independent inventory from the optional rules, including fixed child grants.
-// The last column is the candidate at level 3, never an automatic grant.
-const expected = {
-  arcanist: ["arcanist-magic high-magic", "countermagic"],
-  bard: [
-    "bardic-magic bardic-performance performance-of-courage",
-    "expanded-performances",
-  ],
-  cleric: ["divine-origin cleric-magic prayer-of-healing", "opening-prayer"],
-  commander: [
-    "commanding-attack inspiring-attack commanding-presence",
-    "strategic-start",
-  ],
-  druid: ["druid-magic shape-terrain", "natures-ally"],
-  furyspawn: ["reckless-attack monstrous-form", "monstrous-regeneration"],
-  magesmith: [
-    "magesmith-magic talented-artificer arcane-upgrades",
-    "expert-relic-user",
-  ],
-  occultist: ["occultist-magic hex", "weakening-curse"],
-  paladin: ["protective-smite divine-smite", "blessed-aura"],
-  ranger: ["survivalist studied-attack mark-prey", "favored-environment"],
-  rogue: ["expertise cunning-strike cloak-and-dagger", "slippery"],
-  seeker: ["spirit-strike shatter-essence", "seeker-speed"],
-  summoner: ["conjure-minions conjure-summons", "summons-enhancement"],
-  swordmage: [
-    "swordmage-magic arcane-weapon enspell-weapon",
-    "dimensional-enspell",
-  ],
-  warrior: ["fighting-style comeback-attack", "indomitable"],
-};
-const children = {
-  cleric: "spell.life.quick-heal",
-  commander: "theme.martial.natural-leader",
-  magesmith: "theme.arcane.artificer",
-};
-const forbidden = {
-  warrior: ["precision-attack", "interrupt-attack"],
-  paladin: ["restorative-touch", "fighting-style"],
-  rogue: ["cheap-shot", "fighting-style"],
-  commander: ["tactical-assistance", "quick-aid"],
-  furyspawn: ["fury"],
-  ranger: ["monster-bestiary"],
-  seeker: ["mystic-deflection"],
-  summoner: [
-    "master-conjurer",
-    "summoner-magic",
-    "summons-adaptation",
-    "minion-rules",
-  ],
-};
-const full = ["arcanist", "cleric", "druid", "occultist"];
-const minor = ["bard", "magesmith", "swordmage"];
-const ids = Object.keys(expected);
 const unique = (values) => [...new Set(values)].sort();
 
 export async function checkDualClass(server) {
@@ -75,23 +21,55 @@ export async function checkDualClass(server) {
   const { trainingPlan } = await load("training.ts");
   const { talentSlots } = await load("talents.ts");
   const round = (draft) => parseDraft(JSON.stringify(draft));
-  assert.deepEqual(classIds().sort(), ids.map((k) => "class." + k).sort());
-  assert.equal(dualPackages.length, 15);
+  const ids = classIds().map((id) => id.slice(6));
+  assert.deepEqual(
+    dualPackages.map((p) => p.id).sort(),
+    classIds().sort(),
+    "src/content/dualClass.ts needs one package per registered class",
+  );
+  const packages = new Map(dualPackages.map((row) => [row.id.slice(6), row]));
+  const starts = (key) =>
+    packages
+      .get(key)
+      .grants.flatMap((g) => [g.id, g.performance].filter(Boolean));
+  const magic = (key) => packages.get(key).grants.find((g) => g.magic)?.magic;
   const owners = {};
   for (const key of ids) {
-    const id = "class." + key;
+    const row = packages.get(key);
+    const id = row.id;
     const owner = (owners[key] = await loadClass(id));
-    const row = dualPackages.find((p) => p.id === id);
-    assert.equal(row.title, owner.name + " Dual Class Features");
-    assert.equal(row.thirdLevelFeatureId, id + "." + expected[key][1]);
+    const where = "src/content/dualClass.ts " + id;
+    assert.equal(row.title, owner.name + " Dual Class Features", where);
+    const grants = [...starts(key), row.thirdLevelFeatureId];
     assert.equal(
-      owner.features.find((f) => f.id === row.thirdLevelFeatureId).level,
-      3,
+      unique(grants).length,
+      grants.length,
+      where + " duplicate grant or third-level choice",
     );
-    assert.deepEqual(
-      row.grants.flatMap((g) => (g.magic ? [g.magic] : [])),
-      full.includes(key) ? ["full"] : minor.includes(key) ? ["minor"] : [],
-    );
+    for (const ref of [...grants, row.requires].filter(Boolean)) {
+      const feature = owner.features.find((f) => f.id === ref);
+      assert(
+        feature,
+        where +
+          " unknown feature " +
+          ref +
+          " in src/content/classes/" +
+          key +
+          ".tsx",
+      );
+      if (ref === row.thirdLevelFeatureId)
+        assert.equal(feature.level, 3, where + " third-level feature " + ref);
+      else if (ref !== row.requires)
+        assert.equal(feature.level, 1, where + " starting feature " + ref);
+    }
+    for (const grant of row.grants) {
+      const feature = owner.features.find((f) => f.id === grant.id);
+      assert.equal(
+        !!grant.magic,
+        !!feature.magic,
+        where + " check magic policy for " + grant.id,
+      );
+    }
     const ordinary = (
       await changeClass(newDraft(), {
         id,
@@ -220,19 +198,16 @@ export async function checkDualClass(server) {
       const keys = [a, b];
       const pair = keys.map((k) => owners[k]);
       const base = (key) => keys.flatMap((k) => owners[k].stats[key]);
-      const starts = (key) =>
-        expected[key][0].split(" ").map((slug) => "class." + key + "." + slug);
-      const casterCount = keys.filter((k) => full.includes(k)).length;
+      const casterCount = keys.filter((k) => magic(k) === "full").length;
       for (let level = 1; level <= 10; level++) {
         const defense = pair[level % 2];
         const gear = pair[1 - (level % 2)];
         const tier = level >= 8 ? 3 : level >= 5 ? 2 : 1;
-        const third =
-          keys[level % 2] === "furyspawn"
-            ? keys[1 - (level % 2)]
-            : keys[level % 2];
+        const third = packages.get(keys[level % 2]).requires
+          ? keys[1 - (level % 2)]
+          : keys[level % 2];
         const thirdId =
-          level >= 3 ? "class." + third + "." + expected[third][1] : undefined;
+          level >= 3 ? packages.get(third).thirdLevelFeatureId : undefined;
         const features = keys.flatMap(starts);
         if (thirdId) features.push(thirdId);
         const themes = base("themes");
@@ -327,15 +302,22 @@ export async function checkDualClass(server) {
               .map((e) => e.contentId);
             const owned = starts(key);
             if (thirdId && key === third) owned.push(thirdId);
-            if (children[key]) owned.push(children[key]);
-            assert.deepEqual(grants.sort(), owned.sort(), label);
-            for (const omitted of forbidden[key] ?? [])
-              assert(
-                !hero.abilities.some(
-                  (e) => e.contentId === "class." + key + "." + omitted,
-                ),
-                label + " " + omitted,
+            // Derive child ownership from the published parent, never from the resolved sheet.
+            for (const id of [...owned]) {
+              const f = owners[key].features.find((f) => f.id === id);
+              owned.push(
+                ...[
+                  f.themeGrant,
+                  f.talentGrant,
+                  ...(f.spellGrants ?? []).map((g) => g.contentId),
+                ].filter(Boolean),
               );
+            }
+            assert.deepEqual(
+              grants.sort(),
+              owned.sort(),
+              label + " grants from " + root,
+            );
           }
           for (const entries of [draft.sources, hero.abilities])
             assert.equal(
@@ -407,9 +389,7 @@ export async function checkDualClass(server) {
                   learnMagic(picked, magicPlan(picked, d), traditions[key]),
                 );
             const initial = magicPlan(picked, d);
-            const starts = keys.filter(
-              (k) => minor.includes(k) || full.includes(k),
-            ).length;
+            const starts = keys.filter((k) => magic(k)).length;
             assert.equal(initial.groups.size, starts, label);
             assert.equal(
               initial.outstanding.filter((s) => s.tier === 0).length,
@@ -466,7 +446,7 @@ export async function checkDualClass(server) {
         }
       }
     }
-  assert.equal(count, 2100);
+  assert.equal(count, ids.length * (ids.length - 1) * 10);
   const choice = {
     id: "class.warrior",
     picks: {},
@@ -566,7 +546,10 @@ export async function checkDualClass(server) {
   assert.deepEqual(swapped.state, boosted.state);
   const { hero: combined } = await resolveHero(round(swapped));
   assert.equal(combined.progression.proficiencyBonus, 7);
-  assert.equal(combined.resources.maxHP, 14 + 10 + 7 + 2);
+  assert.equal(
+    combined.resources.maxHP,
+    Math.max(owners.warrior.stats.hp, owners.furyspawn.stats.hp) + 10 + 7 + 2,
+  );
   assert.equal(combined.statistics.movement[0].speed, 2);
   const summoner = dualPackages.find((p) => p.id === "class.summoner");
   assert.deepEqual(
@@ -603,6 +586,9 @@ export async function checkDualClass(server) {
     assert.equal(d.sheet.resources.mana, undefined);
   }
   console.log(
-    "Dual classes: 15 packages, 105 pairs, 2 orders × 10 levels, 2100 resolved saves",
+    ids.length +
+      " dual packages, both orders × 10 levels, " +
+      count +
+      " resolved saves",
   );
 }

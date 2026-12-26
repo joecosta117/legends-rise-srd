@@ -99,7 +99,6 @@ const router = createBrowserRouter(
       <Route path="/classes/swordmage" element={<Swordmage />} />
       <Route path="/classes/warrior" element={<Warrior />} />
       <Route path="/classes/furyspawn" element={<Vessel />} />
-      {/* <Route path="/classes/dual-class" element={<DualClass />} /> */}
       <Route path="/theme-talents" element={<ThemeTalents />} />
       <Route path="/fighting-styles" element={<FightingStyles />} />
       <Route path="/battle-spells" element={<BattleSpells />} />
@@ -109,7 +108,6 @@ const router = createBrowserRouter(
       <Route path="/mounts" element={<Mounts />} />
       <Route path="/heroic-archetypes" element={<HeroicArchetypes />} />
       <Route path="/legendary-archetypes" element={<LegendaryArchetypes />} />
-      {/* <Route path="/ritual-spells" element={<RitualSpells />} /> */}
       <Route path="/consumables" element={<Consumables />} />
       <Route path="/relics" element={<Relics />} />
       <Route path="/combat-abilities" element={<CombatActs />} />

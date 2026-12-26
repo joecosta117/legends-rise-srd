@@ -41,6 +41,11 @@ export async function checkRulesUpdate(server) {
     (f) => f.benefit?.counter,
   );
   const bracers = relicOther.find((i) => i.id.endsWith("bracers-of-defense"));
+  // Choose deltas against the real class. The expected arithmetic is independent
+  // of classDetails and the counter reconciliation under test.
+  const { hp: base, recoveries } = w.stats;
+  const increased = base + 4,
+    reduced = base - 4;
   const warrior = await make("warrior");
   const hero = structuredClone(warrior);
   hero.state.temporaryHP = 5;
@@ -68,7 +73,7 @@ export async function checkRulesUpdate(server) {
   hero.notes.identity = "Leave intact";
   hero.adjustments = { maxHP: 3, notes: "GM grant" };
   hero.overrides.guard = 17;
-  hero.state.hp = 17;
+  hero.state.hp = base + 3;
   const mage = await make("arcanist", 1);
   const seeker = await make("seeker", 4);
   const spawn = await make("furyspawn");
@@ -149,26 +154,26 @@ export async function checkRulesUpdate(server) {
     return updated;
   }
   try {
-    patch(w.stats, "hp", 18);
-    patch(w.stats, "recoveries", 10);
+    patch(w.stats, "hp", increased);
+    patch(w.stats, "recoveries", recoveries + 2);
     const input = readDrafts().drafts.find((d) => d.id === saved.id);
     assert.deepEqual(
       (await resolveHero(input)).changes.map((c) => [c.saved, c.published]),
       [
-        ["14", "18"],
-        ["8", "10"],
+        [String(base), String(increased)],
+        [String(recoveries), String(recoveries + 2)],
       ],
     );
     const updated = await adopt(input, ["Base HP", "Base recoveries"]);
     const expected = round(input);
-    expected.sheet.resources.maxHP = 18;
-    expected.sheet.resources.recoveries = 10;
-    expected.state.hp = 21;
-    expected.state.recoveries = 10;
+    expected.sheet.resources.maxHP = increased;
+    expected.sheet.resources.recoveries = recoveries + 2;
+    expected.state.hp = increased + 3;
+    expected.state.recoveries = recoveries + 2;
     assert.deepEqual(updated, expected);
     assert.deepEqual((await preview(input)).replacements.slice(0, 2), [
-      "Base HP · 14 → 18",
-      "Base recoveries · 8 → 10",
+      `Base HP · ${base} → ${increased}`,
+      `Base recoveries · ${recoveries} → ${recoveries + 2}`,
     ]);
     const authored = round(hero);
     authored.sheet.resources.maxHP = 57;
@@ -183,10 +188,10 @@ export async function checkRulesUpdate(server) {
       assert.ok(changes.length && changes.every((c) => !c.apply));
       assert.throws(() => applyRules(complex, changes));
     }
-    assert.equal((await adopt(dwarf, ["Base HP"])).state.hp, 16);
+    assert.equal((await adopt(dwarf, ["Base HP"])).state.hp, dwarf.state.hp);
     const equipped = await adopt(relic, ["Base HP"]);
     assert.deepEqual(equipped.sheet.equipment, round(relic).sheet.equipment);
-    assert.equal(equipped.state.hp, 14);
+    assert.equal(equipped.state.hp, base);
     const unsafe = round(hero);
     unsafe.adjustments.maxHP = Number.MAX_SAFE_INTEGER;
     const candidate = await resolveHero(unsafe);
@@ -201,12 +206,12 @@ export async function checkRulesUpdate(server) {
         (c) => c.label === "Armor training",
       ),
     );
-    patch(w.stats, "hp", 10);
+    patch(w.stats, "hp", reduced);
     for (const [hp, expected] of [
-      [14, 10],
-      [7, 7],
-      [13, 13],
-      [24, 24],
+      [base, reduced],
+      [base - 7, base - 7],
+      [base - 1, base - 1],
+      [base + 10, base + 10],
     ]) {
       const draft = round(warrior);
       draft.state.hp = hp;

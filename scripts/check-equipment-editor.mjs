@@ -408,14 +408,40 @@ export async function checkEquipmentEditor(server) {
       [relic.ability?.id, ...(relic.grants ?? [])].filter(Boolean),
     );
     await loadAbilities(granted);
-    if (relic.name === "Belt of Vitality")
-      assert.equal(hero.resources.maxHP, 14);
-    if (relic.name === "Bracers of Defense")
-      assert.equal((await defenses(d)).scores.guard, 13);
-    if (relic.name === "Boots of Speed")
-      assert.equal(hero.statistics.movement[0].speed, 2);
-    if (relic.name === "Ring of Heroism")
-      assert.equal(hero.progression.proficiencyBonus, 3);
+    const benefit = relic.benefit ?? {};
+    const where = "Relic benefit " + relic.id + " (src/content/equipment)";
+    const base = sheetConfig(legacy);
+    const pb = base.progression.proficiencyBonus + (benefit.proficiency ?? 0);
+    assert.equal(hero.progression.proficiencyBonus, pb, where + " proficiency");
+    assert.equal(
+      hero.resources.maxHP,
+      base.resources.maxHP + pb * (benefit.hpPerProficiency ?? 0),
+      where + " HP",
+    );
+    assert.equal(
+      hero.resources.recoveries,
+      base.resources.recoveries + (benefit.recoveries ?? 0),
+      where + " recoveries",
+    );
+    assert.equal(
+      hero.resources.mana,
+      base.resources.mana + (benefit.mana ?? 0),
+      where + " mana",
+    );
+    assert.equal(
+      hero.statistics.movement[0].speed,
+      base.statistics.movement[0].speed + (benefit.speed ?? 0),
+      where + " speed",
+    );
+    const { scores } = await defenses(d);
+    for (const stat of ["guard", "spirit"])
+      assert.equal(
+        scores[stat],
+        base.statistics[stat] +
+          (benefit[stat] ?? 0) +
+          (benefit.proficiency ?? 0),
+        where + " " + stat,
+      );
     const inactive = changeItem(d, item.id, "items", {
       ...item,
       active: false,

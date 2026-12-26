@@ -37,7 +37,7 @@ import {
 } from "./talents";
 import { talentLevels, type ClassFeature } from "../content/classes/types";
 import { displayName } from "../content/classStats";
-import { classIds, type OfficialAbilityId } from "./abilities";
+import { classIds, loadClass, type OfficialAbilityId } from "./abilities";
 import {
   ordinaryExperiences,
   eligibleThirdLevel,
@@ -416,6 +416,14 @@ function mythicLevelChange(
   )
     return;
   if (!samePaths(draft, roots)) return;
+  const choice = draft.classChoice;
+  if (
+    choice?.dual?.thirdLevelFeatureId &&
+    !eligibleThirdLevel(choice.id, choice.dual.classId, draft).some(
+      (p) => p.thirdLevelFeatureId === choice.dual?.thirdLevelFeatureId,
+    )
+  )
+    return;
   const lost: string[] = [];
   return {
     updated: { ...draft, ...levelFields(draft, level, lost) },
@@ -536,13 +544,22 @@ export async function changeClass(
     const next = { ...dual };
     if (
       dual.thirdLevelFeatureId &&
-      dual.thirdLevelFeatureId === choice.dual.thirdLevelFeatureId &&
-      (level < 3 ||
-        !eligibleThirdLevel(requested.id, dual.classId, draft).some(
-          (p) => p.thirdLevelFeatureId === dual.thirdLevelFeatureId,
-        ))
-    )
-      delete next.thirdLevelFeatureId;
+      dual.thirdLevelFeatureId === choice.dual.thirdLevelFeatureId
+    ) {
+      const candidate = eligibleThirdLevel(
+        requested.id,
+        dual.classId,
+        draft,
+      ).find((p) => p.thirdLevelFeatureId === dual.thirdLevelFeatureId);
+      if (
+        level < 3 ||
+        !candidate ||
+        !(await loadClass(candidate.id)).features.some(
+          (f) => f.id === dual.thirdLevelFeatureId,
+        )
+      )
+        delete next.thirdLevelFeatureId;
+    }
     if (
       dual.summonerSubclassId === choice.dual.summonerSubclassId &&
       ![requested.id, dual.classId].includes("class.summoner")
@@ -594,7 +611,7 @@ export async function changeClass(
   }
   const oldOwner =
     choice && classIds().includes(choice.id)
-      ? await loadClassInput(choice, draft.level, draft)
+      ? await loadClassInput(choice, draft.level, draft, "previous")
       : undefined;
   const ancestry = draft.ancestry
     ? (await checkAncestry(draft.ancestry)).details
@@ -911,7 +928,15 @@ export function applyClass(
     // A generated ID alone doesn't establish ownership. Older exports may
     // reference a retired power that neither set of grants can rebuild.
     if (draft.classChoice && a.id !== "grant:" + a.contentId) return true;
+    // A removed definition cannot be reconstructed. Match the saved selection,
+    // generated instance and its own class root, never an independent grant.
+    const formerGrant =
+      a.contentId === former &&
+      previousIds.some(
+        (id) => former.startsWith(id + ".") && a.sourceId === "grant:" + id,
+      );
     if (
+      !formerGrant &&
       !oldGrants.some((g) => "contentId" in g && g.contentId === a.contentId) &&
       !next.abilities.some((g) => g.id === a.id)
     )

@@ -8,6 +8,7 @@ export async function checkDrafts(server) {
     newDraft,
     parseDraft,
     saveDraft,
+    saveFailureReason,
     deleteDraft,
     duplicateDraft,
     readDrafts,
@@ -67,8 +68,42 @@ export async function checkDrafts(server) {
     const edited = { ...loaded, name: "Renamed" };
     const savedEdit = saveDraft(edited, loaded);
     assert.throws(() => deleteDraft(loaded));
-    assert.throws(() => saveDraft(bard, loaded));
-    assert.throws(() => saveDraft(bard));
+    // Only classified draft failures and browser exceptions get a specific cause.
+    const reason = (pattern) => (error) =>
+      pattern.test(saveFailureReason(error));
+    assert.throws(
+      () => saveDraft({ ...savedEdit, level: -1 }, savedEdit),
+      reason(/Invalid hero draft/),
+    );
+    assert.throws(() => saveDraft(bard, loaded), reason(/saved copy changed/));
+    assert.throws(() => saveDraft(bard), reason(/ID already exists/));
+    const recordKey = "legends-rise:hero:" + savedEdit.id;
+    const bardJSON = data.get(recordKey);
+    data.set(recordKey, "{");
+    assert.throws(
+      () => saveDraft(edited, savedEdit),
+      reason(/could not be read/),
+    );
+    assert.equal(data.get(recordKey), "{");
+    data.delete(recordKey);
+    assert.throws(
+      () => saveDraft(edited, savedEdit),
+      reason(/no longer in browser storage/),
+    );
+    assert(!data.has(recordKey));
+    data.set(recordKey, bardJSON);
+    assert.match(
+      saveFailureReason(new DOMException("", "QuotaExceededError")),
+      /storage limit reached/,
+    );
+    assert.match(
+      saveFailureReason(new DOMException("", "SecurityError")),
+      /access is blocked/,
+    );
+    assert.match(
+      saveFailureReason(new Error("QuotaExceededError")),
+      /^Check browser storage/,
+    );
     for (const changes of [
       { version: 2 },
       { level: Number.MAX_SAFE_INTEGER + 1 },

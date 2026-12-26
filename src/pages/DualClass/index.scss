@@ -1,9 +1,0 @@
-@use "../../styles";
-
-.dual-class {
-  @include styles.page-layout();
-}
-
-.dual-class-content {
-  @include styles.class-page-content();
-}

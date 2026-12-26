@@ -4,11 +4,36 @@ import {
   checkCopyFallback,
 } from "./check-statblock-copy.mjs";
 import assert from "node:assert/strict";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { preview } from "vite";
+import { mkdir, writeFile } from "node:fs/promises";
+import { createServer, preview } from "vite";
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
 );
+async function publishedAnchors() {
+  const loader = await createServer({
+    ssr: {
+      noExternal: ["react-router-dom", "react-router"],
+      resolve: { conditions: ["module", "import"] },
+    },
+    server: { middlewareMode: true, ws: false, watch: null },
+    optimizeDeps: { noDiscovery: true },
+  });
+  try {
+    const { monsters } = await loader.ssrLoadModule(
+      "/src/content/bestiary/monsters/index.ts",
+    );
+    const { default: hazards } = await loader.ssrLoadModule(
+      "/src/content/bestiary/hazards.tsx",
+    );
+    return {
+      monsters: monsters.map((e) => e.anchor),
+      hazards: hazards.map((e) => e.anchor),
+    };
+  } finally {
+    await loader.close();
+  }
+}
+const anchors = await publishedAnchors();
 const browser = await chromium.launch({ channel: "chrome" });
 const server = await preview({
   build: { outDir: process.argv[2] || "dist" },
@@ -16,9 +41,6 @@ const server = await preview({
 });
 const base = server.resolvedUrls.local[0];
 const dir = process.argv[3];
-const baseline = JSON.parse(
-  await readFile(new URL("./bestiary-baseline.json", import.meta.url), "utf8"),
-);
 if (dir) await mkdir(dir, { recursive: true });
 async function run(width) {
   const p = await browser.newPage({
@@ -47,7 +69,7 @@ async function run(width) {
     return panel;
   };
   for (const route of ["hazards", "monsters"]) {
-    for (const id of Object.keys(baseline[route])) {
+    for (const id of anchors[route]) {
       const panel = await open(id, route);
       await p.evaluate(() => document.fonts.ready);
       assert(
@@ -137,7 +159,7 @@ async function run(width) {
   await p.getByRole("tooltip").first().waitFor();
   await p.keyboard.press("Escape");
   for (const query of ["  SLIME ", " OOZE "]) {
-    const expected = Object.keys(baseline.monsters).filter((anchor) =>
+    const expected = anchors.monsters.filter((anchor) =>
       results[anchor].blocks[0]
         .toLowerCase()
         .includes(query.trim().toLowerCase()),

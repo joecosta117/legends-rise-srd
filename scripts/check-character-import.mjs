@@ -194,6 +194,7 @@ async function check(width) {
   await choose(JSON.stringify(hero));
   await button("Confirm").tap();
   await alert("Couldn’t save the imported hero");
+  await alert("Browser storage limit reached");
   assert.equal(await name.inputValue(), "Unsaved");
   assert.equal(await count(), before);
   assert.equal(page.url(), current);

@@ -1,10 +1,12 @@
 # Legends Rise SRD
 
+For everyday edits, start with the [content quick reference](docs/content-quick-reference.md).
+
 Legends Rise is a high-fantasy tabletop roleplaying game. This React and TypeScript site publishes the 1.5 rules with searchable references, a local Hero Editor, advancement, digital and printable sheets, dice sharing, a bestiary and GM encounter and monster tools.
 
 ## Run locally
 
-Tested on macOS with Node 23.7.0 and npm 10.9.2. Use a Node release that supports `--experimental-strip-types` for the standalone search checks (introduced in Node 22.6). The tested versions describe the verification environment. The project has no additional Node version pin.
+Use a current Node 22.x release (22.6+ for TypeScript stripping) and npm. Local verification used Node 22.13.1 and 23.7.0 with npm 10.9.2 on macOS.
 
 From a fresh checkout, install development dependencies as well as runtime packages. Sass is required for SCSS.
 
@@ -17,7 +19,19 @@ Open the local URL printed by Vite. Use synthetic heroes for tests. Characters l
 
 ## Build and check
 
-**The repository tracks `dist/`.** Use a fresh output directory for reviews. These shell commands keep tracked output untouched.
+Choose the smallest check that covers the edit. Times are approximate local wall times with dependencies installed.
+
+| Command | When to run | Local cost |
+|---|---|---|
+| `npm run validate` | Routine changes. Strict lint, TypeScript, content, character and search regressions. | About 1 minute |
+| `npm run browser:smoke` | Quick browser review. Cross-tab saves, rules updates and bestiary navigation and copy. | About 1 minute |
+| `npm run browser:full` | Broad interface changes or release review. All 16 suites including smoke, recovery, advancement and PDFs. | About 8 minutes |
+
+Pull requests run `npm ci`, `npm run validate` and one Vite production build in a temporary directory. Browser checks are local and separate. Full already includes smoke.
+
+### Production builds and Netlify
+
+**Do not commit `dist/`.** Git ignores this generated directory. Run `npm run build` before `npm run preview` to serve a current local build. To keep an existing local build, use a separate review directory instead.
 
 ```sh
 BUILD_DIR="$(mktemp -d)/build"
@@ -25,7 +39,11 @@ npm run build -- --outDir "$BUILD_DIR"
 npm run preview -- --outDir "$BUILD_DIR"
 ```
 
-Stop preview with Ctrl+C before running suites in that shell. Plain `npm run build` runs TypeScript and Vite and writes to `dist/`. Plain `npm run preview` serves that directory. Expect no Sass deprecation warnings.
+Stop preview with Ctrl+C before running suites in that shell.
+
+Netlify builds the GitHub `main` branch from the repository root. The designer verified active builds and a successful production log with Node 22.24.0 and npm 10.9.9. Netlify installs dependencies, runs `npm run build` (`tsc -b && vite build`) and publishes the generated `dist/`. The dashboard supplies the build settings. [netlify.toml](netlify.toml) supplies the single-page app fallback. Keep deployable assets in source or `public/`.
+
+### Individual checks
 
 | Command | Coverage |
 |---|---|
@@ -38,13 +56,9 @@ Stop preview with Ctrl+C before running suites in that shell. Plain `npm run bui
 
 ### Browser regression reference
 
-Install Google Chrome locally. The suites launch the `chrome` channel with Playwright and start their own local Vite preview. Browser suites run separately from the npm checks. If `playwright` resolves from the project, no environment variable is needed. Otherwise point `PLAYWRIGHT_MODULE` at its absolute ESM entry. The following example installs the tested Playwright version outside the project.
+Install [Google Chrome stable](https://www.google.com/chrome/) in its standard location. On supported systems without Chrome, `npx --no-install playwright install chrome` installs the system Chrome channel and may require administrator access. The suites use Chrome specifically. `npm ci` supplies Playwright 1.66.1. No global Playwright is needed. Unset `PLAYWRIGHT_MODULE` if you used the old external setup.
 
-```sh
-PW_DIR="$(mktemp -d)"
-npm install --prefix "$PW_DIR" playwright@1.66.1
-export PLAYWRIGHT_MODULE="$PW_DIR/node_modules/playwright/index.mjs"
-```
+Both browser commands build once in a temporary directory, run suites sequentially and remove that temporary build. A failing suite is listed at the end and returns a failing exit status. To reuse a **current** build, pass its directory, for example `npm run browser:full -- "$BUILD_DIR"`. Run one browser command at a time.
 
 After building, pass the same absolute output directory as the first argument. Run suites individually to limit Chrome contention.
 
@@ -58,7 +72,7 @@ Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
 
 | Area | Standalone suites |
 |---|---|
-| Editor, import and persistence | `editor-navigation`, `character-import`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
+| Editor, import and persistence | `editor-navigation`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
 | Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
 | Character Sheet and companions | `ability-order`, `companion-sheet` |
 | Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |

@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { saveDraft, type HeroDraft } from "../../character/drafts";
+import {
+  saveDraft,
+  saveFailureReason,
+  type HeroDraft,
+} from "../../character/drafts";
 
 type Feedback = "automatic" | "manual" | "failed" | undefined;
 export function useHeroSave() {
   const [feedback, setFeedback] = useState<Feedback>();
+  const [reason, setReason] = useState("");
   const timeout = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timeout.current), []);
   const clear = useCallback(() => {
@@ -20,7 +25,8 @@ export function useHeroSave() {
         manual ? 4000 : 3000,
       );
       return saved;
-    } catch {
+    } catch (error) {
+      setReason(saveFailureReason(error));
       setFeedback("failed");
     }
   }
@@ -30,7 +36,7 @@ export function useHeroSave() {
     feedback,
     error:
       feedback === "failed"
-        ? "Couldn’t save this hero. Your edits are only in this tab. Check browser storage and retry. If another tab changed this hero, export your edits before reloading."
+        ? "Couldn’t save this hero. Your edits are only in this tab. " + reason
         : "",
   };
 }

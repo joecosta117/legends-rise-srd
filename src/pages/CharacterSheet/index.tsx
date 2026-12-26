@@ -412,10 +412,12 @@ export default function CharacterSheet({
 }
 
 function SaveRecovery({
+  message,
   draft,
   retry,
 }: {
   draft: HeroDraft;
+  message: string;
   retry: () => void;
 }) {
   useBeforeUnload((event) => {
@@ -424,11 +426,7 @@ function SaveRecovery({
   });
   return (
     <div className="sheetActions">
-      <span role="alert">
-        Couldn’t save this hero. Your edits are only in this tab. Check browser
-        storage and retry. If another tab changed this hero, export your edits
-        before reloading.
-      </span>
+      <span role="alert">{message}</span>
       <button className="button button--primary" onClick={retry}>
         Retry Save
       </button>
@@ -510,7 +508,11 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
         </ConfirmationDialog>
       )}
       {storage.error && (
-        <SaveRecovery draft={draft} retry={() => save(draft, true)} />
+        <SaveRecovery
+          message={storage.error}
+          draft={draft}
+          retry={() => save(draft, true)}
+        />
       )}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>
         <SheetBody

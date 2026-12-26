@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Copy, Download, Trash2, X } from "lucide-react";
 import {
   deleteDraft,
+  saveFailureReason,
   duplicateDraft,
   readDrafts,
   type HeroDraft,
@@ -71,10 +72,8 @@ export default function ManageHeroes({
       setLibrary({ ...library, drafts: [copy, ...library.drafts] });
       setMessage("Created " + heroName(copy) + ".");
       setError("");
-    } catch {
-      setError(
-        "Couldn’t duplicate this hero. Check browser storage or export a JSON backup.",
-      );
+    } catch (error) {
+      setError("Couldn’t duplicate this hero. " + saveFailureReason(error));
     }
   }
   function remove(hero: HeroDraft) {
@@ -90,10 +89,8 @@ export default function ManageHeroes({
       setMessage("Deleted " + heroName(hero) + ".");
       setError("");
       requestAnimationFrame(() => dismiss.current?.focus());
-    } catch {
-      setError(
-        "Couldn’t delete this hero. Check browser storage and reopen Manage Heroes to see the latest saved copies.",
-      );
+    } catch (error) {
+      setError("Couldn’t delete this hero. " + saveFailureReason(error));
     }
   }
   return createPortal(

@@ -51,6 +51,10 @@ async function check(width) {
   });
   await note.fill("Unsaved note");
   await page.getByRole("alert").filter({ hasText: "Couldn’t save" }).waitFor();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "Browser storage limit reached" })
+    .waitFor();
   await page.goBack();
   await dialog.waitFor();
   await page.keyboard.press("Escape");
@@ -177,6 +181,7 @@ async function checkEditor(page, width, button, dialog, unloadAllowed) {
   await name.fill("Unsaved Rowan");
   assert.equal(await name.inputValue(), "Unsaved Rowan");
   await warning.waitFor();
+  assert.match(await warning.innerText(), /storage access is blocked/);
   await button("Next").tap();
   await goHome();
   await button("Cancel").tap();
@@ -250,6 +255,8 @@ async function checkEditor(page, width, button, dialog, unloadAllowed) {
   });
   await name.fill("Discard me");
   await retry.waitFor();
+  assert.match(await warning.innerText(), /Check browser storage and retry/);
+  assert.doesNotMatch(await warning.innerText(), /limit reached/);
   await button("New Hero").tap();
   await button("Confirm").tap();
   await page.waitForURL(url + "hero-editor");

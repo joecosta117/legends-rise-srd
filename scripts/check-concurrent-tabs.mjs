@@ -74,6 +74,11 @@ async function check(width) {
   async function conflict(baseline, expected, edit) {
     await name(b).fill(edit);
     await button(b, "Retry Save").click();
+    const warning = b.getByRole("alert").filter({ hasText: "Couldn’t save" });
+    assert.match(
+      await warning.innerText(),
+      expected ? /saved copy changed/ : /no longer in browser storage/,
+    );
     assert.equal(await name(b).inputValue(), edit);
     assert.deepEqual(await stored(a, key), expected);
     assert.deepEqual(await download(b), { ...baseline, name: edit });

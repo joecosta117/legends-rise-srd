@@ -97,6 +97,7 @@ export async function loadClassInput(
   choice: ClassChoice,
   level: number,
   draft?: HeroDraft,
+  purpose: "current" | "previous" = "current",
 ): Promise<ClassInput> {
   const { dual } = choice;
   if (!dual) return loadClass(choice.id);
@@ -105,6 +106,9 @@ export async function loadClassInput(
   const packages = dualPackages.filter(
     (p) => p.id === choice.id || p.id === dual.classId,
   );
+  // A previous projection is only for reconstructing grants during a
+  // transition. Never relax eligibility for a proposed or playable owner.
+  const previous = purpose === "previous" && choice === draft?.classChoice;
   const eligible = eligibleThirdLevel(choice.id, dual.classId, draft);
   if (
     !classShape(choice, level) ||
@@ -113,7 +117,8 @@ export async function loadClassInput(
       !packages.some((p) =>
         p.subclassIds?.some((id) => id === dual.summonerSubclassId),
       )) ||
-    (dual.thirdLevelFeatureId !== undefined &&
+    (!previous &&
+      dual.thirdLevelFeatureId !== undefined &&
       !eligible.some((p) => p.thirdLevelFeatureId === dual.thirdLevelFeatureId))
   )
     throw new Error("Invalid dual class configuration");
@@ -126,7 +131,10 @@ export async function loadClassInput(
   const features = packages.flatMap((p, i) => {
     const owner = members[i];
     const selected = p.grants.flatMap((g) => starting(owner, g, casters === 2));
-    if (dual.thirdLevelFeatureId === p.thirdLevelFeatureId)
+    if (previous && dual.thirdLevelFeatureId) {
+      const old = owner.features.find((f) => f.id === dual.thirdLevelFeatureId);
+      if (old && !selected.some((f) => f.id === old.id)) selected.push(old);
+    } else if (dual.thirdLevelFeatureId === p.thirdLevelFeatureId)
       selected.push(feature(owner, p.thirdLevelFeatureId));
     return selected;
   });
@@ -138,8 +146,10 @@ export async function loadClassInput(
   ];
   return {
     members,
-    thirdLevelOptions: eligible.map((p) =>
-      feature(members.find((m) => m.id === p.id)!, p.thirdLevelFeatureId),
+    thirdLevelOptions: eligible.flatMap((p) =>
+      members
+        .find((m) => m.id === p.id)!
+        .features.filter((f) => f.id === p.thirdLevelFeatureId),
     ),
     id: members[0].id,
     name: members[0].name,

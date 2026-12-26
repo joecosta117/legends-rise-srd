@@ -7,34 +7,6 @@
 .archetypes-content {
   @include styles.class-page-content();
 
-  &__tabs {
-    display: flex;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    flex-flow: wrap;
-    margin-left: auto;
-    margin-right: auto;
-    font-size: 18px;
-    font-weight: bold;
-    border-bottom: 2px solid styles.$gold;
-    width: 90%;
-    justify-content: center;
-  
-    &__tab {
-      cursor: pointer;
-
-      p {
-        margin-bottom: 0;
-      }
-    }
-  
-    &__divider {
-      color: styles.$gold;
-      padding-left: 10px;
-      padding-right: 10px;
-    }
-  }
-
   hr {
     margin-top: 25px;
     margin-bottom: 25px;

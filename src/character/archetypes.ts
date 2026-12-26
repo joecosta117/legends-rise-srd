@@ -166,7 +166,8 @@ export function paths(
             label: pathName(f),
             values: f.choices.map((c) => c.id),
           });
-        const list = f.realms ?? f.mutations ?? f.energyTypes;
+        const list =
+          f.realms?.map((realm) => realm.id) ?? f.mutations ?? f.energyTypes;
         if (list) options.push({ key: f.id, label: pathName(f), values: list });
         if (f.excludeSubclassTheme && second)
           options.push({
@@ -215,21 +216,8 @@ export function paths(
         const value = picks[f.id];
         if (f.energyTypes?.includes(value))
           benefits.push({ resistances: [displayName(value)] });
-        if (f.realms?.includes(value)) {
-          const resistance: Record<string, string> = {
-            air: "Lightning",
-            earth: "Physical",
-            fire: "Fire",
-            ice: "Cold",
-            water: "Fire",
-          };
-          benefits.push({
-            resistances: [resistance[value]],
-            fly: value === "air" ? "land" : undefined,
-            swim: value === "water" ? "land" : undefined,
-            nightVision: value === "fire" ? true : undefined,
-          });
-        }
+        const realm = f.realms?.find((r) => r.id === value);
+        if (realm) benefits.push(realm.benefit);
       }
       const reference = second?.reference;
       const upgrades = features.find((f) => f.upgrades)?.upgrades;

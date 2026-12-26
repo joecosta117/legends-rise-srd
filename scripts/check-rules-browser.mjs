@@ -25,8 +25,8 @@ async function fixture() {
   const { stats } = await loadClass("class.warrior");
   const { hp, recoveries } = stats;
   try {
-    stats.hp = 12;
-    stats.recoveries = 6;
+    stats.hp = hp - 2;
+    stats.recoveries = recoveries - 2;
     const { updated } = await changeClass(
       { ...newDraft(), name: "Rowan" },
       { id: "class.warrior", picks: {} },
@@ -34,12 +34,12 @@ async function fixture() {
     );
     updated.state.temporaryHP = 4;
     updated.state.recoveries = 3;
-    return JSON.stringify(updated);
+    return { json: JSON.stringify(updated), hp, recoveries };
   } finally {
     Object.assign(stats, { hp, recoveries });
   }
 }
-const json = await fixture().finally(() => loader.close());
+const { json, hp, recoveries } = await fixture().finally(() => loader.close());
 const original = JSON.parse(json);
 const key = "legends-rise:hero:" + original.id;
 const browser = await chromium.launch({ channel: "chrome" });
@@ -96,12 +96,14 @@ async function check(width) {
   await link(indicator).tap();
   await dialog.waitFor();
   assert.equal(await apply.isDisabled(), true);
-  assert.match(await dialog.innerText(), /12 → 14/);
-  assert.match(await dialog.innerText(), /6 → 8/);
+  assert((await dialog.innerText()).includes(`${hp - 2} → ${hp}`));
+  assert(
+    (await dialog.innerText()).includes(`${recoveries - 2} → ${recoveries}`),
+  );
   assert.ok(await dialog.evaluate((d) => d.scrollWidth <= d.clientWidth));
   assert.deepEqual(await download("Export Backup"), original);
   await page.getByRole("checkbox", { name: /Base HP/ }).tap();
-  await dialog.getByText(/Current HP · 12 → 14/).waitFor();
+  await dialog.getByText(`Current HP · ${hp - 2} → ${hp}`).waitFor();
   if (process.argv[3])
     await page.screenshot({
       path: process.argv[3] + "/rules-" + width + ".png",
@@ -132,7 +134,7 @@ async function check(width) {
   await button(indicator).tap();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Space");
-  await dialog.getByText(/Current HP · 12 → 14/).waitFor();
+  await dialog.getByText(`Current HP · ${hp - 2} → ${hp}`).waitFor();
   if (width === 320)
     await page.evaluate(() => {
       window.write = Storage.prototype.setItem;
@@ -142,8 +144,8 @@ async function check(width) {
     });
   await apply.tap();
   const expected = structuredClone(original);
-  expected.sheet.resources.maxHP = 14;
-  expected.state.hp = 14;
+  expected.sheet.resources.maxHP = hp;
+  expected.state.hp = hp;
   if (width === 320) {
     await button("Retry Save").waitFor();
     assert.equal(await get(), json);
@@ -159,7 +161,7 @@ async function check(width) {
   await dialog.getByRole("checkbox").tap();
   await apply.tap();
   const final = JSON.parse(await get());
-  expected.sheet.resources.recoveries = 8;
+  expected.sheet.resources.recoveries = recoveries;
   assert.deepEqual(final, { ...expected, modifiedAt: final.modifiedAt });
   assert.deepEqual(await download("Export JSON"), final);
   await page.locator('input[type="file"]').setInputFiles({
@@ -197,12 +199,14 @@ async function check(width) {
   await page.locator("dt").filter({ hasText: "Max HP" }).first().waitFor();
   assert.match(
     await page.locator("dl").filter({ hasText: "Max HP" }).first().innerText(),
-    /14/,
+    new RegExp("\\b" + hp + "\\b"),
   );
   assert.equal(await button(indicator).count(), 0);
   await link("Open Sheet").last().tap();
-  await page.locator('[data-resource="HP"] input[max="14"]').waitFor();
-  await page.locator('[data-resource="Recoveries"] input[max="8"]').waitFor();
+  await page.locator(`[data-resource="HP"] input[max="${hp}"]`).waitFor();
+  await page
+    .locator(`[data-resource="Recoveries"] input[max="${recoveries}"]`)
+    .waitFor();
   assert.equal(await link(indicator).count(), 0);
   await button("Level Up").tap();
   await page.getByRole("dialog").waitFor();
@@ -213,7 +217,10 @@ async function check(width) {
   await button("Cancel").tap();
   await page.goto(url + "printable-character-sheets?hero=" + original.id);
   await page.locator(".hit-points").first().waitFor();
-  assert.match(await page.locator(".hit-points").first().innerText(), /14/);
+  assert.match(
+    await page.locator(".hit-points").first().innerText(),
+    new RegExp("\\b" + hp + "\\b"),
+  );
   assert.deepEqual(JSON.parse(await get()), final);
   if (width === 360) {
     await page.evaluate(([k, j]) => localStorage.setItem(k, j), [key, json]);
@@ -229,7 +236,7 @@ async function check(width) {
     await apply.tap();
     await button("Retry Save").waitFor();
     assert.equal(await get(), newer);
-    assert.equal((await download("Export JSON")).sheet.resources.maxHP, 14);
+    assert.equal((await download("Export JSON")).sheet.resources.maxHP, hp);
   }
   assert.deepEqual(errors, []);
   await page.close();

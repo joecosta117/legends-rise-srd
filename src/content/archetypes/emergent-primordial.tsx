@@ -21,7 +21,13 @@ export const emergentPrimordial = {
       id: "archetype.emergent-primordial.elemental-body",
       benefit: { creatureType: "Elemental" },
       level: 8,
-      realms: ["air", "earth", "fire", "ice", "water"],
+      realms: [
+        { id: "air", benefit: { resistances: ["Lightning"], fly: "land" } },
+        { id: "earth", benefit: { resistances: ["Physical"] } },
+        { id: "fire", benefit: { resistances: ["Fire"], nightVision: true } },
+        { id: "ice", benefit: { resistances: ["Cold"] } },
+        { id: "water", benefit: { resistances: ["Fire"], swim: "land" } },
+      ],
       name: "Elemental Body",
       body: (
         <>

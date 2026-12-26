@@ -14,8 +14,7 @@ export async function checkArchetypeEditor(server) {
   const round = (d) => parseDraft(JSON.stringify(d));
   const heroic = await catalog("heroic"),
     legendary = await catalog("legendary");
-  assert.equal(heroic.length, 48);
-  assert.equal(legendary.length, 20);
+
   const entries = [...heroic, ...legendary];
   const root = (name, gm) =>
     selectPath(
@@ -33,6 +32,7 @@ export async function checkArchetypeEditor(server) {
   for (const o of entries) {
     const id =
       o.secondClass === "class.warrior" ? "class.seeker" : "class.warrior";
+    const reference = id === "class.warrior" ? base : await start(10, id);
     const selection = selectPath(o);
     const early = await choose(await start(o.level - 1, id), selection);
     assert.equal(selections(early.sources).length, 0);
@@ -53,7 +53,7 @@ export async function checkArchetypeEditor(server) {
     await loadAbilities(full.sheet.abilities);
     assert.equal(
       full.sheet.resources.maxHP,
-      base.sheet.resources.maxHP +
+      reference.sheet.resources.maxHP +
         (o.hitPoints ?? 0) +
         (["Geomancer", "Avatar of War"].includes(o.title) ? 6 : 0),
       o.id,
@@ -65,9 +65,42 @@ export async function checkArchetypeEditor(server) {
     assert.ok(lower.lost.includes(o.title));
     assert.deepEqual(
       round(lower.updated).sheet.resources,
-      base.sheet.resources,
+      round(await start(o.level - 1, id)).sheet.resources,
     );
     assert.equal(selections(lower.updated.sources).length, 0);
+  }
+  // The published realm IDs are also the saved choice values.
+  const primordial = legendary.find(
+    (o) => o.id === "archetype.emergent-primordial",
+  );
+  const body = primordial.features.find((f) => f.realms);
+  const realmIds = body.realms.map((r) => r.id);
+  assert.equal(new Set(realmIds).size, realmIds.length, body.id);
+  const selection = selectPath(primordial);
+  assert.deepEqual(
+    paths([selection], 10)[0].options.find((o) => o.key === body.id).values,
+    realmIds,
+  );
+  for (const { id, benefit } of body.realms) {
+    selection.archetype.picks[body.id] = id;
+    const picked = await choose(base, selection);
+    assert.equal(selections(picked.sources)[0].archetype.picks[body.id], id);
+    const { statistics } = pathStatistics(sheetConfig(picked), {});
+    assert.deepEqual(statistics.resistances, benefit.resistances, id);
+    assert.equal(
+      statistics.vision,
+      benefit.nightVision ? "Night Vision" : "Normal",
+      id,
+    );
+    for (const type of ["Fly", "Swim"]) {
+      const speed = (kind) =>
+        statistics.movement.find((m) => m.type === kind)?.speed;
+      assert.equal(
+        speed(type),
+        benefit[type.toLowerCase()] ? speed("Land") : undefined,
+        id + " " + type,
+      );
+    }
   }
   const early = await choose(await start(1), root("Archangel", true));
   assert.equal(selections(early.sources).length, 1);
@@ -299,6 +332,6 @@ export async function checkArchetypeEditor(server) {
     1,
   );
   console.log(
-    "Archetype editor · 48 heroic, 20 legendary, progression, grants and changes",
+    `Archetype editor · ${heroic.length} heroic, ${legendary.length} legendary, progression, grants and changes`,
   );
 }

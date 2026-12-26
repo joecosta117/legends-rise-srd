@@ -1,7 +1,8 @@
+import { use } from "react";
 import { Link } from "react-router-dom";
-import { classIds } from "../../character/abilities";
+import { classIds, loadClass } from "../../character/abilities";
 import { type classDetails, featureName } from "../../character/classes";
-import type { HeroDraft } from "../../character/drafts";
+import { eligibleThirdLevel, type HeroDraft } from "../../character/drafts";
 import type { ClassChoice, DualChoice } from "../../character/model";
 import type { PublishedClass } from "../../content/classes/types";
 import { displayName } from "../../content/classStats";
@@ -64,8 +65,28 @@ export function DualChoices({
   function update(patch: Partial<DualChoice>) {
     if (choice && dual) select({ ...choice, dual: { ...dual, ...patch } });
   }
+  // The playable projection deliberately withholds an invalid owner.
+  // Show only current candidates here, without granting any of them.
+  let third = details?.thirdLevel;
+  if (!members && choice && dual?.thirdLevelFeatureId) {
+    const pair = dualPackages.filter(
+      (p) => p.id === choice.id || p.id === dual.classId,
+    );
+    if (pair.length === 2 && pair.every((p) => classIds().includes(p.id))) {
+      members = pair.map((p) => use(loadClass(p.id)));
+      const eligible = eligibleThirdLevel(choice.id, dual.classId, draft);
+      third = {
+        selected: undefined,
+        options: members.flatMap((m) =>
+          m.features.filter((f) =>
+            eligible.some((p) => p.thirdLevelFeatureId === f.id),
+          ),
+        ),
+      };
+    }
+  }
   const summoner = members?.find((m) => m.id === "class.summoner");
-  const third = details?.thirdLevel;
+
   return (
     <>
       <div className="dual-toggle">
@@ -188,7 +209,8 @@ export function DualChoices({
                     const rule = dualPackages.find((p) => p.id === m.id)!;
                     const entry = m.features.find(
                       (f) => f.id === rule.thirdLevelFeatureId,
-                    )!;
+                    );
+                    if (!entry) return null;
                     const allowed = third.options.some(
                       (f) => f.id === entry.id,
                     );

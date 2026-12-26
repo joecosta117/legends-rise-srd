@@ -1,5 +1,7 @@
 # Hero Editor
 
+For routine rule changes, start with the [content quick reference](content-quick-reference.md). This guide covers editor behavior, save compatibility and historical engineering notes.
+
 Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. Mythical Talents appears above level 10.
 The sidebar stays in view on desktop and scrolls locally on shorter
@@ -765,9 +767,15 @@ The editor and sheet briefly show **Saved** for three seconds after an
 automatic save. A successful manual save changes **Save Hero** to
 **✓ Saved!** for four seconds. Both indicators wait for the browser write
 to succeed. A failed write leaves edits in memory and shows a persistent
-warning. Use **Export JSON** before leaving or reloading, then check browser
-storage and retry. If another tab changed the record, load the newer copy
-after backing up your work.
+warning. **Export JSON before leaving, reloading or changing browser settings.**
+Keep the exported file until you verify a successful save.
+
+- **Storage limit reached** — back up your heroes before freeing space. Clearing site data removes local heroes.
+- **Storage blocked** — check the site's storage permissions and retry.
+- **Changed or missing copy** — open Manage Heroes after exporting. Load the latest copy or import your backup as a separate hero.
+- **Invalid draft** — check the edited fields. A backup with invalid values may need repair before import.
+- **Unreadable saved copy** — keep the unsaved export and use Manage Heroes to download the original separately if available.
+- **Other failures** — the browser did not establish a specific cause. Keep the export and check browser storage before retrying.
 
 In the editor and on the sheet, **Retry Save** uses the last successful save
 to check for changes in another tab. Back and in-app links ask before
@@ -940,6 +948,8 @@ draft and content regressions.
 - Early Phase 10A planning drafts without sheet or state receive empty
   gameplay state. Later schema changes should use a new version and an
   explicit migration.
+
+> The review checkpoints and later phase notes below document the implementation history. For current authoring steps see the [detailed authoring guide](content-authoring.md).
 
 ## Phase 5 review — Learning and browsing
 

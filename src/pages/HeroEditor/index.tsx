@@ -51,6 +51,7 @@ import Dropdown from "../../components/Dropdown";
 import {
   CounterError,
   saveDraft,
+  saveFailureReason,
   newDraft,
   parseDraft,
   readDrafts,
@@ -262,9 +263,11 @@ export default function HeroEditor() {
           // failed-save protection intact, even after confirming an import.
           try {
             next = saveDraft(hero);
-          } catch {
+          } catch (error) {
             setError(
-              "Couldn’t save the imported hero. Check browser storage and try again. Your current hero is unchanged.",
+              "Couldn’t save the imported hero. " +
+                saveFailureReason(error) +
+                " Your current hero is unchanged.",
             );
             return;
           }

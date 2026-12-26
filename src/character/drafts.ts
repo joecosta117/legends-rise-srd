@@ -532,23 +532,52 @@ export function readDrafts() {
   return { drafts, warning, repairs, unreadable };
 }
 
+class DraftError extends Error {}
+
+export function saveFailureReason(error: unknown) {
+  if (error instanceof DraftError) return error.message;
+  if (error instanceof DOMException) {
+    if (error.name === "QuotaExceededError")
+      return "Browser storage limit reached. Export a backup before freeing space, then retry.";
+    if (error.name === "SecurityError")
+      return "Browser storage access is blocked. Check site permissions and retry.";
+  }
+  return "Check browser storage and retry. Export a backup before leaving.";
+}
+
 function checkStored(id: string, previous?: HeroDraft) {
   const key = prefix + id;
   const stored = localStorage.getItem(key);
-  if (
-    previous
-      ? stored === null ||
-        JSON.stringify(parseDraft(stored)) !== JSON.stringify(previous)
-      : stored !== null
-  ) {
-    throw new Error("Saved hero changed");
+  if (stored === null) {
+    if (previous)
+      throw new DraftError(
+        "This hero is no longer in browser storage. Export a backup before leaving.",
+      );
+    return key;
   }
-  return key;
+  if (!previous)
+    throw new DraftError(
+      "A hero with this ID already exists. Export a backup and check Manage Heroes before importing a separate copy.",
+    );
+  let current: HeroDraft;
+  try {
+    current = parseDraft(stored);
+  } catch {
+    throw new DraftError(
+      "The saved copy could not be read. Export your edits before checking Manage Heroes for the original.",
+    );
+  }
+  if (JSON.stringify(current) === JSON.stringify(previous)) return key;
+  throw new DraftError(
+    "The saved copy changed. Export your edits before reopening the latest copy in Manage Heroes.",
+  );
 }
 
 export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
   if (!isDraftShape(draft) || counterIssue(draft.state))
-    throw new Error("Invalid hero draft");
+    throw new DraftError(
+      "Invalid hero draft. Check your entries and export a backup before leaving.",
+    );
   const key = checkStored(draft.id, previous);
   const saved = { ...draft, modifiedAt: new Date().toISOString() };
   localStorage.setItem(key, JSON.stringify(saved));

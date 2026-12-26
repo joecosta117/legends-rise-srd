@@ -1,5 +1,7 @@
 # Writing and revising Legends Rise content
 
+Use the [everyday quick reference](content-quick-reference.md) for routine edits. This detailed guide covers registration, special cases and mechanical integration.
+
 **Changing a rule?** Find its name in [src/content](../src/content/), edit the existing record, and keep its IDs and anchors. **Adding a new option?** Copy a neighbor in the same list, give it a fresh ID and public destination, then replace all borrowed rules and selection details. **Letting another feature use an existing power?** Reference that power instead of copying it.
 
 Run `npm run check:content` from the repository root. For a rename, save the old URL **before** editing.
@@ -53,7 +55,7 @@ General rules, introductions and acquisition instructions still live under [src/
 
 ### Shared bestiary
 
-Edit the existing array in the appropriate [monster family](../src/content/bestiary/monsters/) or [hazards](../src/content/bestiary/hazards.tsx). The published pages and universal search read these sources. For an existing family, change only the definition and its reviewed [regression baseline](../scripts/bestiary-baseline.json). Keep the arrays and their properties statically readable. Follow the [entry types](../src/content/bestiary/types.ts) and the surrounding entries.
+Edit the existing array in the appropriate [monster family](../src/content/bestiary/monsters/) or [hazards](../src/content/bestiary/hazards.tsx). The published pages and universal search read these sources. For an existing family, change only the definition. Keep the arrays and their properties statically readable. Follow the [entry types](../src/content/bestiary/types.ts) and the surrounding entries.
 
 #### Adding and editing entries
 
@@ -77,9 +79,9 @@ Edit the existing array in the appropriate [monster family](../src/content/besti
 
 Local search matches the displayed name. [Universal search](../scripts/search/README.md) reads literal fields, shared traits and authored mechanics, including embedded creatures under their parent's destination. Tactics remain page-only. Keep normal edits in the TSX source. Dynamic builders and computed properties need explicit extractor support.
 
-Run `npm run check:content`. For an intentional change, run `PRINT_BESTIARY_BASELINE=1 node scripts/check-character-content.mjs` from the repository root. The candidate JSON prints before the comparison fails. Review the actual definition and rendered result, then copy only affected records into the corresponding `monsters` or `hazards` section of the baseline in source order. Each public anchor records a semantic digest covering its statblocks, a search digest and ordered member IDs by definition. An asterisk marks explicit attack metadata. Investigate unexpected changes before accepting them.
+Run `npm run check:content`. Check the named definition against its search destination, published fields and copy source. Review removed IDs and anchors in the diff. The check compares current consumers directly.
 
-Rerun `npm run check:content`, strict lint and the production build. With Playwright and Chrome available, run `node scripts/check-bestiary-browser.mjs dist` against that build. Check the direct URL, global search destination and relevant filters. Review narrow and wide layouts for new rich text. Update targeted fixtures when an approved change affects a specific assertion.
+Run strict lint and use the isolated production build shown in the [quick reference](content-quick-reference.md). With Playwright and Chrome available, run `node scripts/check-bestiary-browser.mjs "$build"` against that build. Check the direct URL, global search destination and relevant filters. Review narrow and wide layouts for new rich text. Update targeted fixtures when an approved change affects a specific assertion.
 
 #### Adding a source family
 
@@ -286,7 +288,7 @@ this content. Preserve existing IDs and check search destinations after edits.
    Magic uses `mythical:<level>:power`. Preserve the original card and each
    independent permission. See [sheet behavior](hero-editor.md#fixed-spell-grants).
 
-Run `npm run check:content` for ordinary parity, sparse saves, mechanics and
+Run `npm run check:content` for ordinary progression, sparse saves, mechanics and
 spell compatibility. Against a production build run
 `node scripts/check-mythic-editor.mjs dist` and
 `node scripts/check-print-sheets.mjs dist` with Playwright and Chrome.
@@ -345,7 +347,7 @@ For a single required class feature, set only `requiresFeature` to its official 
 
 Keep explicit `prerequisite` wording for subclass restrictions, alternatives or additional conditions. Opening Condemnation combines its Invoker subclass line with the derived Opening Prayer label. Diverse Pathfinder needs Favored Environment **or** Monster Bestiary. Keep the branch IDs in `additionalChoices` and the choice counts in its body. Origin Magic and Origin Theme require a Furyspawn origin.
 
-Update the [reviewed inventory](phase-17d.md#inventory) from the approved rule. If the default dual package gains or loses eligibility, review the independent exclusions in [check-dual-talents.mjs](../scripts/check-dual-talents.mjs). Run `npm run check:content` and `node scripts/check-learning-context.mjs` against a production build. Check the collapsed header, search summary and both owned and missing cases. A feature rename still needs a review of literal prose, test fixtures and old public links. A name-derived feature fragment may need a route alias even when its ID stays fixed.
+The checks read current structured gates, compare published labels and test eligibility independently. Run `npm run check:content` and `node scripts/check-learning-context.mjs` against a production build. Check the collapsed header, search summary and both owned and missing cases. A feature rename still needs a review of literal prose, test fixtures and old public links. A name-derived feature fragment may need a route alias even when its ID stays fixed.
 
 ### Archetype benefits
 
@@ -370,7 +372,7 @@ and extend the archetype regressions for new kinds of choices.
 2. Reuse the ordinary feature body. For changed wording, see Magesmith’s `<OrdinaryGrant limited={2}>4</OrdinaryGrant>` and the `starting` projection in [dualClass.tsx](../src/character/dualClass.tsx). Use the package’s `performance`, `upgradesLearned` or `magic` fields for actual restrictions. Check the effective card, print and shared message together. Never copy the talent or ability catalog.
 3. Keep the eligible traditions and `startingSpellTier: 1` on the ordinary magic feature. Full and minor grants use the shared schedules in `dualMagic`. Each tradition supplies its own tier 0 choice. Only full grants retain the additional tier 1 choice in a pair. Shared level purchases can qualify through either full caster. Talent learning stays with the granting class and spends one shared opportunity.
 4. For a talent that needs a specific feature, set [`requiresFeature`](#talent-prerequisites) to the official ID. Independent ownership counts. Use `requiresSubclass` for an actual subclass requirement. Leave independently usable talents ungated. For Diverse Pathfinder, each branch specifies its own `additionalChoices.environments.feature` or `creatureTypes.feature`. Learning a talent does not grant the missing alternatives.
-5. Update the independent package expectations in `scripts/check-dual-class.mjs` from the approved rules. Maintain the [talent inventory](phase-17d.md) by ID, including tier, repeatability, subclass and prerequisite. The talent check reads this table. Run `npm run check:content` and verify the existing class and Optional Rules links open the right panels. Check [legacy spell handling](phase-17.md#phase-17h-starting-spell-ruling) before changing a grant or slot ID.
+5. Check the package against the intended rule, including missing prerequisites and retained purchases in both class orders. Run `npm run check:content` and verify the existing class and Optional Rules links open the right panels. Check [legacy spell handling](phase-17.md#phase-17h-starting-spell-ruling) before changing a grant or slot ID.
 
 ### Magic traditions
 
@@ -477,8 +479,8 @@ Copy a complete neighboring module. Keep its named export and `as const satisfie
 | Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `styleLoader` returning the whole published style. The picker and sheet share this registry. |
 | Ancestry or theme | Add to the folder's `index.ts`. Both need ID, anchor, name and description. Include ancestry size and traits or theme summary and talents. Load traits or talents. Include nested choices explicitly and review overview prose. |
 | Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Register the owner with `archetypeLoader` and include named choices as in Legendary Hero. |
-| Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Include extra reference cards explicitly as in Bard and Magesmith. |
-| Equipment source | Match filename and array export. Use a lowercase ID prefix, wire the page, [equipment loader](../src/character/equipment.ts), `scripts/search/equipment.ts` and character test inventory. |
+| Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Add the matching package in `src/content/dualClass.ts`. Include extra reference cards explicitly as in Bard and Magesmith. |
+| Equipment source | Match filename and array export. Use a lowercase ID prefix, wire the page, [equipment loader](../src/character/equipment.ts), `scripts/search/equipment.ts` and verify character lookup. |
 
 A genuinely new collection needs a page or section, typed records, lookup for selectable content and a search reader. Follow [Extending coverage](../scripts/search/README.md#extending-coverage) for category, navigation and index wiring. Existing list additions don't need that work.
 
@@ -530,7 +532,7 @@ before distributing an example. Export retains hidden portrait strings.
 
 - **Missing publication or loader.** For example, a new style needs both its import and placement in `FightingStyles` and a dynamic import in `src/character/abilities.tsx`. Fix both even if the page already renders. Check the owner prefix if lookup fails. Keep independent owners directly in their existing folder. A new helper will need an explicit exception in [check-inventory.mjs](../scripts/check-inventory.mjs). A new folder needs validation coverage too.
 - **Missing or misclassified result.** Look up the ID printed in the error and compare its name, parent, action, tier and anchor to the expected fields. Check the search adapter if a new JSX pattern is involved.
-- **Unexpected order or inventory.** Adding an ordinary battle spell, technique or class talent to its existing list requires no count updates. Insert talents in tier order. Historical minimums catch losses and existing talent IDs retain their relative order, tiers, gates and repeat flags. A new class needs progression expectations and a new equipment source needs an inventory entry. Intentional progression changes, new special cases or revised wording used by a targeted test may need a matching change in [character checks](../scripts/check-character-content.mjs) or [search checks](../scripts/search/check.mjs). Verify the affected entries before revising the expectation.
-- **A check passed but a link changed.** Minimum counts cannot catch every deletion offset by another addition. Check the diff for removed IDs and test old links. A green check doesn't guarantee the same meaning or destination.
+- **Unexpected order or inventory.** Insert talents in tier order. Compare the current owner list with page placement, loader and search registration. Review changes to public URLs and IDs. Ordinary additions need no count update. Inspect focused examples before changing any expected behavior in [character checks](../scripts/check-character-content.mjs) or [search checks](../scripts/search/check.mjs).
+- **A check passed but a link changed.** Registration checks cannot detect every ID removed consistently from all consumers. Check the diff for removed IDs and test old links. A green check doesn't guarantee the same meaning or destination.
 
 Finally, read the rendered rules, compare any mirrored values and test affected links with `npm run dev`. Check the sheet if the example hero has the option. The command can't verify prose meaning, every historical URL, browser behavior or a complete legal build. Run strict lint, production build and Git whitespace checks before release.

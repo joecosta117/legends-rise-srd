@@ -1,6 +1,6 @@
 # Phase 18A independent engineering audit
 
-The original assessment on 24 December 2026 against `a309da0` was read-only. The latest implementation is [Phase 18E-2B restricted current-rules reconciliation](#phase-18e-2b-restricted-current-rules-reconciliation).
+**Phase 18 is closed.** See [final dispositions and release preparation](#phase-18f-final-dispositions-and-release-preparation). The original read-only assessment used `a309da0` on 24 December 2026. Earlier priorities, approval requests and test limitations describe the work at each milestone.
 
 ## Phase 18C-1 follow-up · A01
 
@@ -826,3 +826,204 @@ The [logic regression](../scripts/check-rules-update.mjs) runs under [draft chec
 5. Repeat with a deliberate GM base or a saved training category absent from the published class in a separate copy. Confirm that unchecked values survive, ambiguous changes go to review and a failed save leaves an exportable draft.
 
 **Stopped for designer review.**
+
+## Phase 18E-3A regression maintainability and content authoring
+
+**F3 · Targeted remediation complete, awaiting designer review.** Starting point `0138424`. Changes are confined to regression checks and documentation. The [everyday reference](content-quick-reference.md) is the starting point for content work. The two original guides totaled 129,369 bytes. Both remain available for details. The [authoring guide](content-authoring.md) now describes current validation and the [Hero Editor guide](hero-editor.md) identifies historical review notes.
+
+### What the checks protect
+
+The starting tree contained 46 `scripts/check-*.mjs` files (17,803 lines) plus the standalone search check. The inventory below groups them by purpose, omitting the common filename prefix and extension. Some serve more than one purpose.
+
+| Checks | Purpose and decision |
+| --- | --- |
+| character-content, inventory, projections | Keep structural validation, explicit registration, lookup, reference integrity, owner prefixes, unique IDs, public destinations, ordering where meaningful, and cross-consumer checks. Remove the class and archetype inventories, grant lists and migration size floors. Compare current targets to resolved grants, including ancestry spells. Check card damage and effect. |
+| bestiary, bestiary-browser, statblock-copy | Keep local and global identity, child ownership, shared traits, threat rules, lookup, search, filters, links and actual clipboard comparisons. Remove the 108,896-byte bestiary baseline and digest generation. Check family files against registration, entry order against search, member names against indexed mechanics and published fields against each definition. Browser navigation reads the current anchors. |
+| search/check.mjs | Keep category, URL, ranking, excerpt, alias, rename and negative extractor cases. Compare dual text with each package. Replace historical collection quotas with coverage and relationship checks. The Gust and Double Charge mutation probes locate fields by ID and structure so changing their values no longer breaks setup. |
+| class-editor, ancestry-editor, archetype-editor, archetype-learning, talent-editor, theme-editor, training-editor, magic-editor, magesmith-editor | Keep eligibility, spending, grants, progression, overlap, reconciliation and removal. Iterate registered collections without freezing their sizes. Compare archetype HP and removal with the actual test class at the relevant level. Warrior and Seeker previously happened to have equal base HP. |
+| dual-class, dual-talents, dual-lifecycle | Remove the duplicate package list, exclusions and the parser for the table in `docs/phase-17d.md`. Validate package membership, referenced owners and levels. Build expected starting grants from published declarations and compare the resulting saved sources, grants and resolved hero in both orders. Independently exercise gates with owned and missing inputs, tier restrictions, repeat purchases, both orders, collapsed labels, search and actual rejected purchases. Check retained purchase identity and allocation on advancement. |
+| mythic-progression, mythical-talents | Retire 15 SHA-256 digests of serialized level sequences. Check tier and proficiency rules, class and subclass HP and recovery floors, mana breakpoints and initial counters. Compare a fresh build with advancement from the preceding level, including state, choices, sources and companions. Keep ordinary caps, mythical picks, dependent losses and high-level cases. |
+| equipment-editor, defenses, permanent-benefits, stat-adjustments, companion-content, companion-resolver, hero-review | Replace four name-specific relic scores with independent arithmetic over the legacy fixture and each declared benefit. Test stacking, duplicates, inactivity, overrides and recovery of calculated scores. Keep explicit mechanical examples for companion math, class exceptions and manual adjustments. |
+| drafts, saved-compatibility, rules-update, rules-browser, character-import, sheet-recovery, concurrent-tabs | Preserve historical saves, missing content, original backup, failed writes, stale versions, deferral, selective adoption and counter behavior. Express Warrior update scenarios as deltas around the live values. Keep fixed authored saves and deliberately injected rule values as controlled inputs. |
+| ability-order, companion-sheet, dual-editor, dual-sheets, editor-navigation, learning-context, mythic-editor, print-sheets, sheet-dice, gm-dice | Keep focused browser checks of navigation, ordering, choice ownership, saved state and presentation. Named examples exercise user-visible actions. Only the browser subset listed below was run. |
+| encounter-calculator, monster-generator | Keep independent GM tool calculations and interaction fixtures. These are outside the affected publication and character paths. |
+
+The approved mechanical schedule, source and allocation semantics, historical save inputs, representative URLs and search ranking examples still supply independent expectations. The current definition supplies the variable rule value. For example, a Guard bonus must add exactly once to the independently established score. A resolver that doubles it fails. Comparing fresh and advanced builds alone could miss a shared calculation error, so explicit formula and fixture checks remain. No script reads phase documentation. The historical reports remain unchanged apart from this audit.
+
+### Authoring experiments
+
+I ran each edit separately on copies of the original tree with the original and revised `node scripts/check-character-content.mjs`. The revised copies omitted the entire docs directory. I also ran all eight together through `npm run check:content` and separately inspected the resulting search entries. Paths in the table start at `src/content/`. **Every revised case passed with one owner file, no additional registration and no per-edit regression changes.** The changes to the checks in this phase were made once. No temporary rules were kept.
+
+| Edit and owner | Original result | Revised result and remaining author work |
+| --- | --- | --- |
+| Fireball, `spells/fire.tsx` | Passed | Changed card damage from 3 to 4 fire damage per spell tier. Resolved card and search picked it up. Review scaling and other outcomes manually. |
+| Undying, `classes/warrior.tsx` | Failed against line 354 of the Phase 17D table | Juggernaut to Slayer passed with both `requiresSubclass` and visible prerequisite updated. The collapsed label and search showed Slayer. Review existing purchases when eligibility changes. |
+| Giant Shark, `bestiary/monsters/beasts.tsx` | Failed the giant-shark digest | Changed Aquatic text to breathing air and water. The published trait and search reflected the edit. A shared trait still requires checking its other users. |
+| Test Ape, same family file | Failed the stored anchor list | Copied Giant Ape as a temporary test entry with a unique ID, name and anchor. Publication and search included `/monsters#test-ape`. A new family still needs its index entry. A real addition needs its own prose. |
+| Bracers of Defense, `equipment/relicOther.tsx` | Failed the fixed Guard score in equipment-editor | Changed `benefit.guard` and body from +1 to +2. The sheet applied the difference and search showed +2. Read the printed value against the metadata. |
+| Warrior package, `dualClass.ts` | Failed the Arcanist/Warrior level 1 list | Added Precision Attack by feature ID and grant text. Both class orders and the Optional Rules search entry included it. Review any dependent learning rules. |
+| Warrior, `classes/warrior.tsx` | Failed the newer restricted-update fixture first. Bypassing that earlier suite in an isolated diagnostic run also reproduced the original level digest failure. | Changed `stats.hp` from 14 to 16. Direct builds, advancement, dual resolution and indexed core stats agreed. Existing save review remains governed by restricted F2. |
+| Double Charge, `styles/skirmish.tsx` | Character check passed. The original standalone search check failed to find the word sequence it replaced. | Changed movement from twice to three times. The resolved effect and search reflected the change. Keep the embedded Move and Charge links. |
+
+The publication evidence for the edits comes from module, projection, markup and index checks. Browser checks used the unchanged game. These exercises test the authoring workflow and do not approve any of the example rules.
+
+### Fault injection and diagnostics
+
+Eight separate temporary defects each produced a nonzero exit from the character check. The table records the first failing check, including earlier protections that stopped execution before later suites ran.
+
+| Injected defect | Observed failure |
+| --- | --- |
+| Give Giant Shark the Giant Ape ID | bestiary reported duplicate `monster.giant-ape`. |
+| Omit beasts from the registry | bestiary named `monster.giant-ape`, `beasts.tsx` and the missing registration in `src/content/bestiary/monsters/index.ts`. |
+| Point a Warrior prerequisite at `class.warrior.missing` | Search extraction identified `warrior.tsx:270:24` and the unknown feature ID. |
+| Remove Undying's structured subclass while keeping its text | dual-talents identified the file and `class.warrior.undying`, requested alignment and showed the Juggernaut text versus an absent requirement. |
+| Bypass subclass eligibility | saved-compatibility caught `class.warrior.tough` after its fixture introduced a restriction. |
+| Apply relic Guard twice | rules-update caught Guard 16 instead of 13 with Spirit unchanged at 11 in the controlled +3 case. |
+| Drop learned talents when advancing | dual-talents identified the missing `class.rogue.expanded-training` instance and allocation at level 4. |
+| Publish monster HP plus one | bestiary identified `monster.deep-one` published HP 25 versus 24. |
+
+Checks now give owner and field context for the changed paths. Search fixture failures direct the author to inspect the selector. The command still stops at the first failed stage. Some older fixtures report only a test location, ID or value difference. There is no snapshot regeneration step. If a focused example changes intentionally, verify the new rule or destination and revise that example while keeping the behavior under test.
+
+### Verification and limits
+
+- `npm run check:content` passed in the working tree and with all eight edits together. TypeScript, 150 ordinary class levels, all 2,100 ordered dual cases, all 234 talent offers, nine configured dual advancement scenarios, mythical progression and all eleven mythical talents passed. The run included purchases, losses, attribution, gameplay state, companions, five historical compatibility experiments, restricted rules updates, content projections and search. The unchanged index contained 240 monsters and 16 hazards. Node reported its experimental type-stripping warning.
+- Strict ESLint passed with zero warnings. The isolated production build passed. Vite reported the external output directory and no large chunks. Local Chrome with existing Playwright passed bestiary and statblock copy, learning context, rules review, sheet and editor recovery, and character import at 320, 360, 375, 390, 768 and 1280 px. No new browser setup was needed.
+- A temporary TypeScript import graph check found no cycles or unresolved local runtime edges across 425 source modules and 1,152 edges. This covers static runtime imports and re-exports, excluding lazy imports, packages and virtual modules. Tracked, staged and untracked whitespace checks passed. Source comparisons confirmed restoration of the isolated experiments and no change to the working game, dependencies or tracked build.
+- No application code or runtime cost was added. Validation does additional advancement work and loads current bestiary owners for browser checks. No speed improvement is claimed.
+- **Remaining limits.** Current consumers can agree on an accidental deletion, rename or incorrect rule. Review removed IDs and anchors, prose versus metadata, and older saves manually. Explicit registration remains necessary for new owners. Named search probes, ranking queries, special class schedules, prerequisite wording conventions and some browser fixtures can still require edits when their examples change. The full suite remains large. These are retained limitations of this focused F3 change. No generalized test framework or historical catalog was added.
+
+Routine changes in the eight examples now require only the authoritative record and its legitimate metadata. That makes them practical from the short guide alone. New automation, unusual ownership rules and broad rewrites still need engineering judgment. A13 remains accepted and A14 deferred. Phase 18E-3B has not started.
+
+### Designer acceptance for F3
+
+1. Follow the [quick reference](content-quick-reference.md) to find a spell, talent, monster and relic without consulting a phase report.
+2. In a disposable copy, revise one benefit and its wording. Run `npm run check:content` and confirm there is no historical update step.
+3. Check the book and search, then the relevant learned card, aligned score or copied statblock. Verify an existing saved selection survives an unrelated change.
+4. Try a missing prerequisite ID and check that the reported owner and reference make the fix clear. Discard the temporary edits.
+
+## Phase 18E-3B developer tooling and targeted housekeeping
+
+**Scope.** The starting worktree included the approved, unstaged Phase 18E-3A changes above `0138424`. This pass covers F4, F6, F7, F8 and F9 only. F5 remains deferred. A13 remains accepted and A14 deferred.
+
+### Findings and decisions
+
+**F4 · Local tooling and PR checks implemented.** The GitHub origin had no workflow. Sixteen standalone suites launched the Chrome channel through a package missing from the manifest. The existing external installation used Playwright 1.66.1. The exact development pin added only Playwright and playwright-core to the lockfile. [Setup and commands](../README.md#build-and-check) cover Chrome installation, individual runs and costs. `npm run validate` chains strict lint and the existing content command, which already runs TypeScript. `npm run browser:smoke` includes shared-tab conflicts, rules updates and the bestiary. `npm run browser:full` runs all 16 once, including the three smoke suites. A small sequential runner shares one isolated build, reports failed suites and cleans up only the directory it creates. A supplied current build can be reused. Browser installation remains separate from npm installation.
+
+The [pull-request workflow](../.github/workflows/validate.yml) checks out with read-only repository permissions, uses Node 22, installs from the lockfile, runs validation and invokes Vite directly to avoid a second type check. No deployment, browser provisioning, custom secrets or PDF jobs. The workflow still needs its first hosted run.
+
+**F6 · Realm benefits moved to their owner.** [Elemental Body](../src/content/archetypes/emergent-primordial.tsx) now pairs each realm ID with its resistance, movement or vision benefit. [The resolver](../src/character/archetypes.ts) lists the IDs in authored order and takes the selected benefit. The existing movement logic, including increased existing speeds, remains in place. The typed records use existing benefit fields. Prose, anchors, saved pick keys and values are unchanged. Water retains Fire resistance. Permanent checks cover selection, round trips and resulting statistics. A separate comparison against the pre-change modules matched all 24 combinations of levels 8 and 10, five realms or no pick, with and without existing flight and swimming.
+
+**F7 · Initial tracking review.** See the [subsequent deployment verification and decision](#phase-18e-3b-final-housekeeping-and-validation). No untracked application source was present at entry. All currently required source files are tracked. The three new paths to include in the eventual audit commit are `docs/content-quick-reference.md` from 3A, `scripts/check-browser.mjs` and `.github/workflows/validate.yml`. None are ignored. Review tracked edits and deletions from both phases, including both package files and the 3A baseline retirement. Check `git status --short --untracked-files=all` before staging. No staging or commit was performed.
+
+- Git tracks 145 files in `dist/`. Its latest change is `a775909` on December 18, before the December 24 source commit. Vite can build from source into an empty directory. `netlify.toml` contains only the SPA fallback. Neither fact establishes how the live site was deployed.
+- In Netlify open the project, then **Project configuration → Developer settings → Continuous deployment → Build settings**. Record the linked repository and production branch, base and package directories, build command and publish directory. See [Netlify’s configuration guide](https://docs.netlify.com/build/configure-builds/overview/). Under **Deploys**, open the latest published production deploy. Match its source commit or manual origin and check the log for the executed build command and published path. Confirm any local upload process separately. Keep tracked output until that evidence supports a decision.
+- No active source, build, search, test or setup dependency was found for `src/pages.zip` or `legends-rise-srd/.gitignore`. The archive contains 119 TSX and SCSS files and may retain unique backups. Keep it until archival value is confirmed. The nested ignore file is the only tracked path in its subtree. Recommend retiring it after confirming there is no local use. Both remain intact.
+
+**F8 · Specific save feedback implemented.** The previous comparison collapsed missing and changed records into one error, then the save hook and sheet discarded the cause. The storage boundary now distinguishes an invalid draft, a missing record, an unreadable stored copy, a changed baseline and an occupied new ID. Only browser quota and security exceptions receive the corresponding limit or access guidance. An ordinary error containing quota-like text still gets general advice. The editor and sheet use the same alert reason. Import, duplicate and delete failures retain their action context. [Recovery instructions](hero-editor.md#keeping-a-draft) explain when to export unsaved edits or the original separately. Storage keys, saved JSON, successful baselines, stale-write rejection, retry, navigation blocking and the non-atomic comparison and write are unchanged.
+
+**F9 · Verified cleanup implemented.** A TypeScript walk from `src/main.tsx` following static and literal dynamic imports, route inspection, search and test consumers, stylesheet references and production checks identified two detached page trees. Removed DualClass and RitualSpells, their private files and commented routes. Current Optional Rules and Magic Rules destinations remain active. Removed the disconnected hash utilities, parenthesis helper, unused breakpoint function and unreferenced React SVG. The breakpoint constants still have a legacy Accordion consumer. Removed 16 unused page tab blocks and two commented copies. No live routes, shared accordion implementations or print rules changed.
+
+The public Vite SVG is still copied and externally addressable. Confirm external use before retiring it. The dormant Banner and ThemeToggle components are outside the targeted page and utility cleanup. Preserve banner artwork, including the mobile WebP used by import regressions. The bestiary lookup has a test consumer despite being absent from the application entry graph.
+
+### Initial verification and acceptance
+
+- Clean temporary installs used the updated lockfile. Local `npm run validate` passed on Node 23.7.0 and the Node 22.13.1 PR rehearsal passed through the production build on macOS. Strict lint had zero warnings. An initial lint failure from a duplicate variable in a new test was corrected before rerunning validation. TypeScript, search and publication, 2,100 dual resolutions, 234 talent checks, 150 ordinary levels, mythical progression, companions, purchases, reconciliation, historical saves and restricted updates passed. Node emitted its experimental type-stripping notice. Vite noted the external output directory. No large chunks or Sass warnings were reported.
+- Local Playwright 1.66.1 and Chrome 159 with `PLAYWRIGHT_MODULE` unset ran `npm run browser:full -- "$BUILD_DIR"` in 7 minutes 41 seconds on the clean install. All 16 suites passed on the first run, including editor and sheet recovery, navigation, import and original backups, dual editor, Letter and A4 PDF checks and GM tools. No assertion or timeout was relaxed. During this run the changed-record and new-ID collision messages were further distinguished. The full run used the earlier build. Final validation covers both messages and sheet recovery passed again on the final build.
+- The initial default `npm run browser:smoke` run exposed a runner error. Building inside the runner set the production environment for two suites using development JSX fixtures, causing `jsxDEV` failures in rules-browser and bestiary-browser. The supplied-build run skipped that build step. The runner now passes the pre-build environment to every child. Default smoke passed all three suites on the final code in 61 seconds including its temporary build. Strict lint passed again. The full set was not repeated after this correction. No intermittent failures were observed. Cost varies with machine load. Keep full runs separate from routine edits.
+- The old and final builds matched on 18 affected pages at 320, 360, 375, 390, 768 and 1280 px. All 108 comparisons of page width, content bounds and sampled element geometry agreed. No old tab selectors matched. All 36 viewport screenshots at 375 and 1280 px matched byte for byte. All four generated search bundles were byte-identical. Static runtime analysis found 419 modules, 1,144 edges, no missing local targets and no cycles. This excludes lazy imports, packages and virtual modules. A separate reachability walk included literal dynamic imports.
+- Tracked, staged and untracked whitespace checks passed. No tracked build output or deployment configuration changed. The runner and CI add no application runtime dependencies. No work began on 18E-4 or 18F.
+
+**Designer acceptance**
+
+1. Follow the [README](../README.md) from a clean checkout and run validation and smoke. Check the first GitHub PR run when available.
+2. In two tabs edit a disposable hero. Save in one tab, then edit in the other. Confirm the changed-copy warning, backup export, cancelled navigation and protection of the newer record.
+3. Check Elemental Body on a legendary hero, including Water's swim speed and Fire resistance. Open a dual-class package and a ritual from search.
+4. Verify the production deploy as above before deciding on tracked output, public assets and the historical archive.
+
+## Phase 18E-3B final housekeeping and validation
+
+**F7 · Source build verified.** The designer checked the Netlify dashboard and the latest successful production log. Active builds use GitHub `main`, the repository root, Node 22.24.0 and npm 10.9.9. Netlify installed dependencies, ran `npm run build` (`tsc -b && vite build`), generated `dist/` and published that directory successfully. The build command and `netlify.toml` SPA fallback are unchanged. Commit source and public assets only. Netlify generates the production output during deployment.
+
+**Checks before untracking.** A fresh temporary directory received the current working copies of tracked files, excluding deleted paths and all of `dist/`. No untracked files or existing dependencies were required for production. On macOS with Node 22.13.1 and npm 10.9.2, a clean `npm ci` followed by `npm run build` generated 396 files totaling 4,170,672 bytes. Traversing local references from `index.html` reached all 396 files without a missing target. All four search bundles loaded and their 1,975 records matched a fresh source extraction. The five homepage images, two game icons and public d20 favicon matched the old output and their tracked inputs byte for byte. The fresh build matched the prior 3B build except for the deliberately retired Vite SVG.
+
+**Index and local files.** The only staged changes are the 145 removals under `dist/` (83 JavaScript files, 52 stylesheets, one HTML entry and nine images). The root ignore rule covers existing and future output. An index-only removal preserved all 145 local files, confirmed by checksum. The preserved local build predates current source. Rebuild before relying on it for previews. The generated files accounted for 3,482,339 bytes, approximately 25.3% of the uncompressed file bytes in the starting HEAD tree. Future source changes can avoid generated bundle churn. This does not shrink past Git history or reduce the deployed application size.
+
+**Other housekeeping.** Removed the unused `public/vite.svg` template and the obsolete `legends-rise-srd/.gitignore`. Source, the HTML favicon, generated HTML, scripts, styles and build configuration had no dependency on the template. No external request logs were examined. The nested ignore file applied only to a directory with no other tracked files or active consumers. Preserved `src/pages.zip` and the historical documents.
+
+**Final checks.** Strict ESLint, TypeScript, content, character and search checks passed via `npm run validate` in 65 seconds. Coverage included all 2,100 dual-class cases, 234 talent offers, 150 ordinary class levels, mythical progression, companion resolution, historical saves and restricted updates. Node reported its experimental type-stripping notice. The clean build had no Sass import deprecations. Static runtime analysis found no cycles or missing local targets across 419 modules and 1,144 edges. The analysis excludes lazy imports, packages and virtual modules. Default `npm run browser:smoke` passed in 68 seconds.
+
+The complete default `npm run browser:full` run passed all 16 suites in 7 minutes 50 seconds with Chrome and the locked local Playwright, with `PLAYWRIGHT_MODULE` unset. Both browser commands generated their own fresh production builds after the runner environment correction. This supersedes the earlier full-run limitation. All 20 dual-editor cases passed, along with save conflicts, navigation and recovery, rules reviews, import, learning, mythical advancement, bestiary and copy, ordering, companions, dice, print, encounter and monster checks. The final validation commands had no intermittent failures or reruns. No Sass deprecations appeared.
+
+**Tracking and handoff.** Tracked, staged and untracked whitespace checks passed. The index contains only the `dist/` deletions. Include the remaining unstaged changes from both 3A and 3B, including the root ignore rule, README, guides, audit, package files, source and regression edits and intentional removals. Include the three visible new paths `.github/workflows/validate.yml`, `scripts/check-browser.mjs` and `docs/content-quick-reference.md`. No application source is untracked. The tree is ready for targeted independent Claude verification. Review the staged, unstaged and new paths together. After the eventual push, verify the hosted PR workflow and the first Netlify production deployment from a commit without tracked output. Confirm the deployed entry, a direct route and search in the live application. No changes to application functionality, published rules or deployment settings were made in this final pass. Phase 18E-4 remains unstarted.
+
+## Phase 18E-4A — V1 retired dual-class feature recovery
+
+**Finding and reproduction.** A saved level 6 Warrior/Rogue had Slippery, Vanish (which requires Slippery), Tough, and partially spent HP. In separate in-memory trials the Rogue package switched to Cheap Shot, first retaining Slippery in Rogue and then deleting its definition. Before the fix all eight transitions in each trial failed with `Invalid dual class configuration`. The proposed configuration could load, but `changeClass` then loaded the previous configuration under the same current eligibility check. F1 correctly withheld the invalid playable owner. The editor depended on that owner to display the available replacements.
+
+**Localized correction.** In `src/character/dualClass.tsx` the previous-owner lookup is restricted to the draft's saved choice. It retains structural and membership checks and reconstructs the stored selection when the definition still exists. New selections and playable owners continue through current eligibility checks. In `src/character/classes.ts` the transition retains the old ID for the existing loss preview. When no definition can rebuild the old grant, removal checks the selected ID, generated instance and originating class root. An independent copy stays independent. If its own definition has disappeared, it remains subject to F1 recovery. Copied obsolete selections can be cleared in a proposal, and the mythical level shortcut checks package eligibility. No historical catalog or save-format change was needed.
+
+**Editor.** In `src/pages/HeroEditor/DualChoices.tsx`, Class and Subclass can show choices from the current members even when the saved owner cannot resolve. No replacement is selected automatically. The existing confirmation lists Slippery and Vanish, including lost expenditure when applicable. Cancel leaves the original record unchanged. Confirm applies the reviewed transition. The player may still need to fill a vacated talent slot or another class-specific choice.
+
+| Proposed transition from level 6 | Third-level choice after confirmation |
+| --- | --- |
+| Choose Cheap Shot or Indomitable | The chosen current feature is granted |
+| Clear via the transition API, replace either class with Bard, or advance to 7 | The old grant is removed and a new choice remains open |
+| Disable dual classing or reduce to 2 | No dual third-level choice is due |
+
+**Permanent coverage.** `scripts/check-saved-compatibility.mjs` exercises both Slippery scenarios with all eight transitions, including both class replacements. It checks saved access and strict resolution, non-mutating previews, dependent losses, current purchase and selection rejection, identity of retained Tough, custom features, adjustments, partial HP, temporary HP, expenditure cleanup, outstanding opportunities and save/import round trips. Tough leaves with Warrior. Additional checks cover independent grants, advancement from 10 to 11 and a dangling package reference on ordinary level reduction. The test restores the in-memory definitions in a finally block.
+
+`scripts/check-dual-editor.mjs` uses the inverse historical package change (Cheap Shot with dependent Low Blow) and an absent feature ID so the production build can remain unchanged. At 375px and 1280px respectively, it checks current choices, loss review, byte-for-byte cancellation, confirmation, persisted selection, export and reimport. For direct confirmation, isolated temporary production copies also exercised the actual Slippery to Cheap Shot change with and without the old definition. Both choices passed at both widths in both copies. At 1280px both copies also passed replacement of either member, disabling dual classing, advancing to 7 and reducing to 2, with cancellation, confirmation and reimport. Clearing alone was tested at the transition boundary. No separate editor control was added.
+
+**Validation and handoff.** The first targeted browser fixture setup failed before the editor ran because Vite preview set production mode before the JSX fixture loaded (`jsxDEV is not a function`). Loading the fixture before starting preview resolved it. Both targeted cases passed on rerun. The three requested commands passed on their first runs. `npm run validate` covered strict lint, TypeScript, content, character, F1, restricted F2 and search checks. Node emitted its experimental type-stripping notice. `npm run browser:smoke` passed all three suites in 65 seconds. `npm run browser:full` passed all 16 suites in 8 minutes, including 22 dual-editor cases. No intermittent failures appeared. Static runtime import analysis found no cycles or missing local targets. Both Git whitespace checks passed and the staged diff matched the starting index. The temporary altered outputs were deleted. Published content, existing housekeeping and the 145 staged output removals are unchanged.
+
+The designer approved V1 after revalidation. Recovery assumes the two member classes still exist. Other unavailable references remain under F1. A13 remains accepted. A14 and F5 remain deferred.
+
+## Phase 18F final dispositions and release preparation
+
+26 December 2026 · **Audit closed. No known Critical or High findings remain outstanding.** Codex completed the original audit and approved remediation. Claude completed the independent review and targeted verification and recommended returning to feature development. The designer approved the subsequent V1 recovery correction after revalidation and approved the [everyday content authoring guide](content-quick-reference.md). The hands-on human authoring exercise was not independently verified.
+
+### Final disposition of findings
+
+| Finding | Disposition |
+| --- | --- |
+| A01–A03 | Corrected failed-save navigation protection, selected hero and URL consistency, and late import handling. |
+| A04–A05 | Restricted automatic portrait loading and added import size and numeric checks with backup recovery. |
+| A06 | Made existing talent prerequisites visible in the book, editor and search. |
+| A07 | Removed the runtime class resolution cycle. |
+| A08 | Added permanent coverage for authored content in rendering, search and chat. |
+| A09–A10 | Documented reproducible tooling and corrected the intermittent editor navigation check. |
+| A11 | Completed the Sass module conversion and checked production parity. |
+| A12 | Cleaned up tracked output and obsolete files. The historical archive remains as recorded below. |
+| A13 | **Accepted limitation.** Stale-record checks cannot make simultaneous localStorage writes atomic. Transactional backend persistence remains future work. |
+| A14 | **Deferred.** Further changes to shared ownership of controls and print dependencies can wait for relevant feature work. |
+| Phase 18D V1–V4 | Corrected counter consistency, selected-hero route matching, search measurement and mythical test synchronization. See [independent verification](phase-18-verification.md). |
+| F1 | Restored access to structurally valid historical saves, with unresolved-reference restrictions and backup recovery. |
+| F2 | **Restricted scope accepted.** Eligible ordinary heroes can review and selectively apply supported HP, recoveries, mana, Land movement and training additions. No general replay of grants or automatic migration on load. |
+| F3 | Simplified routine content checks. **Accepted maintenance cost.** Focused behavior fixtures may need intentional updates when published mechanics change. |
+| F4 | Added local validation, browser tooling and a pull request workflow. Hosted execution remains to be verified. |
+| F5 | **Deferred.** Leave the large reconciliation functions in place until a concrete development requirement warrants restructuring. |
+| F6 | Moved Elemental Body benefits to their authored realm records with existing values preserved. |
+| F7 | Verified clean source builds and prepared removal of generated output from tracking. The first deployment after removal remains to be verified. |
+| F8 | Added specific save conflict feedback and preserved recovery options. A13 still applies. |
+| F9 | Removed verified unused pages, utilities, styles and template assets. Retained the historical `src/pages.zip` archive by decision. |
+| Phase 18E-4A V1 | Corrected and revalidated historical dual-class recovery after package replacement and complete feature removal. Dependent losses require review. Current eligibility stays strict. |
+
+### Final implementation and release checks
+
+The 26 December revalidation passed `npm run validate`, all three smoke suites and all 16 full browser suites, including 22 dual-editor cases. No failures or retries occurred in this revalidation. The earlier fixture setup correction is documented in Phase 18E-4A.
+
+The release review used `a309da0` as the baseline and included committed work through `0138424`, staged removals, unstaged changes and new paths. The six changes under `src/content/` cover prerequisite presentation and Elemental Body data ownership. The five realm mappings match the previous implementation, including Water's Fire resistance. No unintended changes to published mechanics or content were identified. The detached page removals preserve the active Optional Rules and Magic Rules destinations.
+
+At review time all 145 staged deletions were under `dist/`. The root ignore rule covers generated output. The release must also include the approved unstaged changes and three new paths, `.github/workflows/validate.yml`, `scripts/check-browser.mjs` and `docs/content-quick-reference.md`. All application source is tracked. The permanent `scripts/projection-fixture.tsx` supports `scripts/check-projections.mjs`. No temporary fixtures, screenshots, logs or local test output were identified for inclusion.
+
+The release review found no secrets or personal character data in the candidate files. The historical archive, `netlify.toml` and `vite.config.ts` match the baseline byte for byte. Staged, unstaged, baseline and new-file whitespace checks passed.
+
+### Release acceptance
+
+The proposed tag is `codebase-audit-complete`. Release approval, the first hosted GitHub validation run and the first Netlify deployment without tracked output remain pending.
+
+- [ ] On the pull request, confirm the **Validate** workflow passes on the intended revision, including the clean install, validation and production build.
+- [ ] After merge, match the Netlify production revision to GitHub `main`. Confirm dependency installation at the repository root, `npm run build`, fresh output in `dist/` and successful publication.
+- [ ] Load the homepage in a fresh browser session. Check styles, images, icons and the console for missing assets. Open and refresh `/hero-editor` directly to verify the fallback.
+- [ ] Search for a rule and a spell. Follow the results to the correct section and check that search resources load.
+- [ ] With a disposable hero, save, reload, open the digital sheet, check print preview and round-trip a JSON backup. Confirm an existing hero remains accessible without overwriting personal data.
