@@ -104,7 +104,7 @@ async function check(width) {
 
   // Import the backup into A while B still holds its failed edit.
   const backup = await download(b);
-  await a.locator("input[type=file]").setInputFiles({
+  await a.locator('input[type="file"][accept*="json"]').setInputFiles({
     name: "backup.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(backup)),

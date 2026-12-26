@@ -46,7 +46,22 @@ export async function checkRulesUpdate(server) {
   const { hp: base, recoveries } = w.stats;
   const increased = base + 4,
     reduced = base - 4;
-  const warrior = await make("warrior");
+  const portrait =
+    "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+  const planning = parseDraft(JSON.stringify({ ...newDraft(), portrait }));
+  const warrior = await make("warrior", 2, {}, planning);
+  assert.equal(warrior.portrait, undefined);
+  assert.equal(warrior.sheet.portrait, portrait);
+  assert.throws(() => parseDraft(JSON.stringify({ ...warrior, portrait })));
+  assert.throws(() => parseDraft(JSON.stringify({ ...planning, portrait: 1 })));
+  const changed = changeAncestry(warrior, ancestries, {
+    primary: "ancestry.dwarf",
+  }).updated;
+  const reclassed = await make("rogue", 2, {}, changed);
+  const advanced = (await preview(reclassed)).updated;
+  const lowered = (await preview(advanced, 1)).updated;
+  for (const draft of [changed, reclassed, advanced, lowered])
+    assert.equal(parseDraft(JSON.stringify(draft)).sheet.portrait, portrait);
   const hero = structuredClone(warrior);
   hero.state.temporaryHP = 5;
   hero.state.gold = 2.5;

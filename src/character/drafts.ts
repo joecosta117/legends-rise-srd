@@ -66,7 +66,10 @@ export type Adjustments = Partial<Record<keyof typeof statLabels, number>> & {
 };
 
 export interface HeroDraft
-  extends Pick<CharacterConfig, "id" | "name" | "mythicalTalents"> {
+  extends Pick<
+    CharacterConfig,
+    "id" | "name" | "mythicalTalents" | "portrait"
+  > {
   version: 1;
   modifiedAt?: string;
   adjustments?: Adjustments;
@@ -141,6 +144,10 @@ export function fromCharacter({ config, state }: Character): HeroDraft {
 
 export function ordinaryExperiences(draft: HeroDraft) {
   return draft.sheet?.experiences ?? draft.experiences ?? [];
+}
+
+export function draftPortrait(draft: HeroDraft) {
+  return draft.sheet ? draft.sheet.portrait : draft.portrait;
 }
 
 export function acquiredExperiences(draft: HeroDraft) {
@@ -369,6 +376,8 @@ function isDraftShape(value: unknown): value is HeroDraft {
     !Number.isSafeInteger(value.level) ||
     value.level < 1 ||
     !validMythicalSelections(value.mythicalTalents, value.level, true) ||
+    (value.portrait !== undefined &&
+      (value.sheet !== undefined || typeof value.portrait !== "string")) ||
     (value.equipment !== undefined &&
       (value.sheet !== undefined || !validEquipment(value.equipment))) ||
     (value.sheet !== undefined && value.experiences !== undefined) ||

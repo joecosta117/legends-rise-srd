@@ -107,7 +107,7 @@ async function exercise([a, b, level, preview, width = 1280, historical]) {
   async function importHero(hero, name) {
     await click("New Hero");
     await p.waitForURL(url);
-    await p.locator("input[type=file]").setInputFiles({
+    await p.locator('input[type="file"][accept*="json"]').setInputFiles({
       name,
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(hero)),

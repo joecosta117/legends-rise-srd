@@ -25,6 +25,32 @@ If a write fails, the open tab retains the edits, displays the failure and guard
 - **Recoverable references.** A structurally valid save can contain retired content or a purchase that no longer qualifies. [Resolution](../../src/character/resolve.ts) reports missing references without rewriting the save. Unresolved entries restrict combat and populated printing. Gear, Notes, recorded experiences and export remain available. A former dual-class feature can inform the loss preview without qualifying as a current selection.
 - **Damaged records.** Manage Heroes offers the original stored text for numerical repair or unreadable records when available. Correct a copy and import it. Clearing site data loses local heroes, and the app cannot export data it cannot read.
 
+### Embedded portraits
+
+Version 1 stores one optional base64 image data URL. Before class selection,
+`HeroDraft.portrait` holds it alongside other pre-class choices. Creating
+the sheet moves it to `sheet.portrait` (`CharacterConfig.portrait` in play).
+Duplication and JSON export include the same string. Loading and importing
+never re-encode it. [Display validation](../../src/character/portrait.ts)
+checks the declared type, base64 size and raster signature for PNG, JPEG,
+WebP and GIF. Unsupported strings remain exportable but hidden. A supported
+image over 2 MiB after base64 decoding stays hidden in historical saves and
+blocks import.
+
+[New uploads](../../src/character/portraitUpload.ts) accept static JPEG,
+PNG and WebP up to 12 MiB. Header checks cap dimensions at 8,192 per side
+and 24 million pixels before browser decoding. [Adjust Portrait](../../src/pages/HeroEditor/AdjustPortrait.tsx)
+previews a square from the oriented bitmap. Confirmation samples that same
+region from the source at up to 512 × 512 pixels, preserving transparency
+without upscaling. Only the encoded square enters the draft. The source,
+position and zoom stay in memory during adjustment. Existing non-square
+portraits keep their original proportions.
+
+Encoding prefers WebP with PNG or JPEG fallback. It targets 100 KiB or less
+and caps the result at 150 KiB to limit each copy to about 200 KiB of base64
+text plus the URL prefix. Browser quotas vary and all heroes share the
+origin’s space.
+
 ## Restricted rules updates
 
 Opening a hero or inspecting the comparison leaves the save unchanged. Published text and calculated benefits can change independently of stored class bases. [rulesUpdate.ts](../../src/character/rulesUpdate.ts) compares those bases to current class details and can withhold unverified class resources from the projection while preserving their recorded balances.
@@ -39,6 +65,7 @@ A full counter follows the new maximum only when the old effective limit is know
 
 The current callers expect an immediate save result. A backend integration must preserve the following behavior across asynchronous operations.
 
+- A backend can store the versioned hero JSON with its embedded portrait. Independently validate character data, image contents and size limits on the server before accepting a record.
 - Authorize access to each hero, including reads, writes and deletes. Keep the save schema version, published rules release and stored record revision separate.
 - Compare the expected record revision and commit the save **or delete** in one atomic operation. Reject stale or missing revisions and prevent creation over an existing record.
 - Keep writes ordered per hero. Track pending and unsaved edits until acknowledgement. A late response must leave newer edits intact. Preserve navigation protection, retry, export and the distinction between the open draft and the saved print snapshot.

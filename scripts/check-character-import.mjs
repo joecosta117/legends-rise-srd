@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { preview } from "vite";
+import { checkPortraits } from "./check-portraits.mjs";
 
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE || "playwright"
@@ -37,7 +38,8 @@ async function check(width) {
   page.on("pageerror", (e) => errors.push(e.message));
   await page.route("**/*", (route) => {
     const target = route.request().url();
-    if (target.startsWith(url)) return route.continue();
+    if (target.startsWith(url) && !target.endsWith("/portrait-probe"))
+      return route.continue();
     external.push(target);
     return route.abort();
   });
@@ -52,7 +54,7 @@ async function check(width) {
       prefix,
     );
   async function choose(json) {
-    await page.locator('input[type="file"]').setInputFiles({
+    await page.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: "test.json",
       mimeType: "application/json",
       buffer: Buffer.from(json),
@@ -79,6 +81,7 @@ async function check(width) {
   await button("Edit Hero").tap();
   await name.waitFor();
   const hero = JSON.parse(await backup("Export JSON"));
+  await checkPortraits(page, width, load, backup);
   const portraitJSON = (portrait) =>
     JSON.stringify({
       ...hero,
@@ -88,17 +91,26 @@ async function check(width) {
   async function portraitTest(src, visible) {
     await load(portraitJSON(src));
     const key = id();
+    await page.locator(visible ? "img.portrait" : "svg.portrait").waitFor();
+    if (visible)
+      assert.equal(await page.locator("img.portrait").getAttribute("src"), src);
     assert.equal(JSON.parse(await backup("Export JSON")).sheet.portrait, src);
     await page.reload();
     await name.waitFor();
+    await page.locator(visible ? "img.portrait" : "svg.portrait").waitFor();
     await page.getByRole("link", { name: "Open Sheet", exact: true }).tap();
+    await page.locator(".sheet > header").waitFor();
     await page.locator(visible ? "img.portrait" : "svg.portrait").waitFor();
     if (visible)
       assert(
-        await page.locator("img.portrait").evaluate(async (img) => {
+        await page.locator("img.portrait").evaluate(async (img, original) => {
           await img.decode();
-          return img.naturalWidth > 0;
-        }),
+          return (
+            img.naturalWidth > 0 &&
+            img.getAttribute("src") === original &&
+            getComputedStyle(img).objectFit === "contain"
+          );
+        }, src),
       );
     else assert.equal(await page.locator("img.portrait").count(), 0);
     await page.goto(url + "printable-character-sheets?hero=" + key);

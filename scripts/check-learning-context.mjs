@@ -155,7 +155,7 @@ async function check(width) {
   const box = main.locator(".talent-editor .allowance");
   async function open(file) {
     await page.goto(url + "hero-editor");
-    await main.locator("input[type=file]").setInputFiles({
+    await main.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: file + ".json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(heroes[file])),

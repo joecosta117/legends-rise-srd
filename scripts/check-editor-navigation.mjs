@@ -83,7 +83,8 @@ async function check(width) {
       JSON.stringify({ ...(await records())[0], name: "Imported" }),
     ),
   };
-  const choose = () => page.locator('input[type="file"]').setInputFiles(file);
+  const choose = () =>
+    page.locator('input[type="file"][accept*="json"]').setInputFiles(file);
 
   // Hold only the selected file's read. Wait for the editor to finish handling
   // it before checking the URL, draft and number of persisted records.
