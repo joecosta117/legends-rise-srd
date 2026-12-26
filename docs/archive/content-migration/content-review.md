@@ -1,9 +1,11 @@
 # Legends Rise 1.5 content review
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 This is the running checklist for the post-migration cleanup pass. It covers
 findings recorded through Phase 9B, including the [class inventory](class-inventory.md#known-issues-carried-forward-from-phase-6b),
 [archetype inventory](archetype-inventory.md#published-references-for-owner-review),
-[handoff](shared-content-handoff.md) and [search authoring notes](../scripts/search/README.md#shared-archetypes).
+[handoff](shared-content-handoff.md) and [search authoring notes](../../../scripts/search/README.md#shared-archetypes).
 The additional cross-checks below distinguish questions about intent from
 confirmed wording and indexing defects. A suggested edit is not approval.
 
@@ -25,9 +27,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — Double Charge is the suggested Skirmish technique. No fixed pick was added.
 
-  [Swordmage](../src/content/classes/swordmage.tsx) · `/classes/swordmage#details/fighting-style`
+  [Swordmage](../../../src/content/classes/swordmage.tsx) · `/classes/swordmage#details/fighting-style`
 
-  [Skirmish](../src/content/styles/skirmish.tsx) · `/fighting-styles#skirmish`
+  [Skirmish](../../../src/content/styles/skirmish.tsx) · `/fighting-styles#skirmish`
 
   The suggestion says “skirmish fighting style and hit and run technique.”
   Hit and Run disappeared in commit `186799e`. Double Charge already existed
@@ -39,9 +41,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The level 5 list grants first-level subclass features. The level 7 list grants Summons Enhancement and the third-level subclass feature. Both levels are explicit in metadata.
 
-  [Summoner Multiclass](../src/content/archetypes/summoner-multiclass.tsx) · `/heroic-archetypes#summoner-multiclass`
+  [Summoner Multiclass](../../../src/content/archetypes/summoner-multiclass.tsx) · `/heroic-archetypes#summoner-multiclass`
 
-  [Summoner](../src/content/classes/summoner.tsx) · `/classes/summoner#details/summons-enhancement` · `/classes/summoner#details/elementals/elemental-burst`
+  [Summoner](../../../src/content/classes/summoner.tsx) · `/classes/summoner#details/summons-enhancement` · `/classes/summoner#details/elementals/elemental-burst`
 
   At level 5 the list says “but only you gain the subclass’s 1st-level
   features.” At level 7 it grants Summons Enhancement, whose entire instruction
@@ -54,11 +56,11 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The original theme remains the sole basis for eligibility. The level 5 list excludes the subclass theme while retaining subclass magic.
 
-  [Multiclassing rules](../src/pages/HeroicArchetypes/index.tsx) · `/heroic-archetypes#rules/heroic-archetype-rules/multiclassing`
+  [Multiclassing rules](../../../src/pages/HeroicArchetypes/index.tsx) · `/heroic-archetypes#rules/heroic-archetype-rules/multiclassing`
 
-  [Summoner Multiclass](../src/content/archetypes/summoner-multiclass.tsx) · `/heroic-archetypes#summoner-multiclass`
+  [Summoner Multiclass](../../../src/content/archetypes/summoner-multiclass.tsx) · `/heroic-archetypes#summoner-multiclass`
 
-  [Summoner alignments](../src/content/classes/summoner.tsx) · `/classes/summoner#details/elementals/elemental-alignment`
+  [Summoner alignments](../../../src/content/classes/summoner.tsx) · `/classes/summoner#details/elementals/elemental-alignment`
 
   The general rule says “Your theme doesn’t change.” The archetype grants
   first-level subclass features, which include a theme such as “Theme: Nature.”
@@ -70,9 +72,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The suggestion uses Sacred Fire and Boon. No grant was added.
 
-  [Cleric](../src/content/classes/cleric.tsx) · `/classes/cleric#details/cleric-magic`
+  [Cleric](../../../src/content/classes/cleric.tsx) · `/classes/cleric#details/cleric-magic`
 
-  [Holy](../src/content/spells/holy.tsx) · `/battle-spells#holy`
+  [Holy](../../../src/content/spells/holy.tsx) · `/battle-spells#holy`
 
   The suggestion pairs “sacred bolt and boon”. No Sacred Bolt is published.
   The two tier 0 choices are Blessed Aegis and Sacred Fire. Confirm which
@@ -84,9 +86,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The level 7 grant resolves to `class.occultist.weakening-curse`.
 
-  [Occultist Multiclass](../src/content/archetypes/occultist-multiclass.tsx) · `/heroic-archetypes#occultist-multiclass`
+  [Occultist Multiclass](../../../src/content/archetypes/occultist-multiclass.tsx) · `/heroic-archetypes#occultist-multiclass`
 
-  [Occultist](../src/content/classes/occultist.tsx) · `/classes/occultist#details/weakening-curse`
+  [Occultist](../../../src/content/classes/occultist.tsx) · `/classes/occultist#details/weakening-curse`
 
   “You gain the occultist’s disrupting curse feature.” Commit `5ccb174`
   renamed the class heading and card from Disrupting Curse to Weakening Curse.
@@ -98,9 +100,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — Both references use Doctor's Visit. The technique ID, alternative and free use remain intact.
 
-  [Combat Medic](../src/content/archetypes/combat-medic.tsx) · `/heroic-archetypes#combat-medic/emergency-visit-5th-level-feature`
+  [Combat Medic](../../../src/content/archetypes/combat-medic.tsx) · `/heroic-archetypes#combat-medic/emergency-visit-5th-level-feature`
 
-  [Medic](../src/content/styles/medic.tsx) · `/fighting-styles#medic/doctors-visit`
+  [Medic](../../../src/content/styles/medic.tsx) · `/fighting-styles#medic/doctors-visit`
 
   Both the learning clause and the free-action permission say “doctor visit.”
   The technique is Doctor's Visit. Use “doctor's visit” in both places.
@@ -110,7 +112,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — Both gates display lowercase “shepherd” and retain the same subclass ID.
 
-  [Cleric](../src/content/classes/cleric.tsx) · `/classes/cleric#talents/mass-inspiration` · `/classes/cleric#talents/greater-inspiration`
+  [Cleric](../../../src/content/classes/cleric.tsx) · `/classes/cleric#talents/mass-inspiration` · `/classes/cleric#talents/greater-inspiration`
 
   Mass Inspiration displays “Requirement: Shepherd subclass” and Greater
   Inspiration displays “Requirement: shepherd subclass.” Both require
@@ -121,7 +123,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The text uses “and”, matching the table at levels 5 and 8.
 
-  [Classes](../src/pages/Classes/index.tsx) · `/classes#rules/level-progression`
+  [Classes](../../../src/pages/Classes/index.tsx) · `/classes#rules/level-progression`
 
   “At 5th level, you choose a heroic archetype, or a legendary archetype
   at 8th level.” The table awards both choices at their respective levels.
@@ -131,9 +133,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The owner used “creature type at 5th and 8th level”. Both exclusions remain.
 
-  [Ranger Multiclass](../src/content/archetypes/ranger-multiclass.tsx) · `/heroic-archetypes#ranger-multiclass`
+  [Ranger Multiclass](../../../src/content/archetypes/ranger-multiclass.tsx) · `/heroic-archetypes#ranger-multiclass`
 
-  [Ranger](../src/content/classes/ranger.tsx) · `/classes/ranger#details/monster-bestiary`
+  [Ranger](../../../src/content/classes/ranger.tsx) · `/classes/ranger#details/monster-bestiary`
 
   “A new creatures type at 5th and 8th level” uses a plural noun as the
   modifier. Use “a new creature type at levels 5 and 8.” Preserve the
@@ -143,7 +145,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The printed text and excerpt use “gravitational”.
 
-  [Graviturgist](../src/content/archetypes/graviturgist.tsx) · `/heroic-archetypes#graviturgist/force-magic-7th-level-feature`
+  [Graviturgist](../../../src/content/archetypes/graviturgist.tsx) · `/heroic-archetypes#graviturgist/force-magic-7th-level-feature`
 
   “Your gravational magic shoves enemies away from you.” Change
   “gravational” to “gravitational.”
@@ -152,9 +154,9 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The example uses Flame Bolt and Fireball.
 
-  [Druid](../src/content/classes/druid.tsx) · `/classes/druid#details/druid-magic`
+  [Druid](../../../src/content/classes/druid.tsx) · `/classes/druid#details/druid-magic`
 
-  [Fire](../src/content/spells/fire.tsx) · `/battle-spells#fire-flame-bolt`
+  [Fire](../../../src/content/spells/fire.tsx) · `/battle-spells#fire-flame-bolt`
 
   The example says “flamebolt and fireball”. Use “flame bolt” to match
   Flame Bolt. Preserve the spell ID, fragment and choice of tradition.
@@ -163,7 +165,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The owner used “represents” and “a high-tier battle spell”. Mana costs and recovery are unchanged.
 
-  [Magic Rules](../src/pages/MagicRules/index.tsx) · `/rules/magic#rules/mana`
+  [Magic Rules](../../../src/pages/MagicRules/index.tsx) · `/rules/magic#rules/mana`
 
   “Mana represent” and “Casting a high tier battle spells requires” have
   agreement errors. Use “Mana represents” and “Casting a high-tier battle
@@ -173,7 +175,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The introduction uses “is thin” and the water benefit uses “breathe”. Soul options are unchanged.
 
-  [Elementalkin](../src/content/ancestries/elementalkin.tsx) · `/ancestries#elementalkin` · `/ancestries#elementalkin/elemental-affinity`
+  [Elementalkin](../../../src/content/ancestries/elementalkin.tsx) · `/ancestries#elementalkin` · `/ancestries#elementalkin/elemental-affinity`
 
   The introduction says “the barrier between the mortal realm and elemental
   realms are thin”. Use “is thin”. Change “can breath underwater” to “can
@@ -183,7 +185,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — The example uses “such as a bird beastkin”.
 
-  [Beastkin](../src/content/ancestries/beastkin.tsx) · `/ancestries#beastkin/primal-connection`
+  [Beastkin](../../../src/content/ancestries/beastkin.tsx) · `/ancestries#beastkin/primal-connection`
 
   “Such a bird beastkin communicating with birds” is missing “as”.
   Use “such as a bird beastkin communicating with birds”.
@@ -194,7 +196,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — Stalker Mode ends at “hostile ability.” Mech Suit retains the Vanguard description.
 
-  [Magesmith](../src/content/classes/magesmith.tsx) · [class search adapter](../scripts/search/classes.ts)
+  [Magesmith](../../../src/content/classes/magesmith.tsx) · [class search adapter](../../../scripts/search/classes.ts)
 
   `/classes/magesmith#details/magemech/stalker-mode` · `/classes/magesmith#details/magemech/vanguard-challenge`
 
@@ -207,7 +209,7 @@ cleanup. The dated notes record the actual decisions.
 
   **2026-12-20 · Verified** — All 15 multiclass records have a single separating space. Only the twelve listed joins changed.
 
-  [Heroic owners](../src/content/archetypes/heroic.ts) · [example source](../src/content/archetypes/arcanist-multiclass.tsx) · [option search adapter](../scripts/search/options.ts) · [regression](../scripts/search/check.mjs)
+  [Heroic owners](../../../src/content/archetypes/heroic.ts) · [example source](../../../src/content/archetypes/arcanist-multiclass.tsx) · [option search adapter](../../../scripts/search/options.ts) · [regression](../../../scripts/search/check.mjs)
 
   Twelve indexed descriptions run into the next paragraph, for example
   “arcane magic.You gain the following features”. Insert one space when
@@ -215,22 +217,22 @@ cleanup. The dated notes record the actual decisions.
   Preserve the single destination per owner and the already correct spacing
   for Bard, Furyspawn and Summoner. Affected public locations follow.
 
-  - [Arcanist Multiclass](../src/content/archetypes/arcanist-multiclass.tsx) · `/heroic-archetypes#arcanist-multiclass`
-  - [Cleric Multiclass](../src/content/archetypes/cleric-multiclass.tsx) · `/heroic-archetypes#cleric-multiclass`
-  - [Commander Multiclass](../src/content/archetypes/commander-multiclass.tsx) · `/heroic-archetypes#commander-multiclass`
-  - [Druid Multiclass](../src/content/archetypes/druid-multiclass.tsx) · `/heroic-archetypes#druid-multiclass`
-  - [Magesmith Multiclass](../src/content/archetypes/magesmith-multiclass.tsx) · `/heroic-archetypes#magesmith-multiclass`
-  - [Occultist Multiclass](../src/content/archetypes/occultist-multiclass.tsx) · `/heroic-archetypes#occultist-multiclass`
-  - [Paladin Multiclass](../src/content/archetypes/paladin-multiclass.tsx) · `/heroic-archetypes#paladin-multiclass`
-  - [Ranger Multiclass](../src/content/archetypes/ranger-multiclass.tsx) · `/heroic-archetypes#ranger-multiclass`
-  - [Rogue Multiclass](../src/content/archetypes/rogue-multiclass.tsx) · `/heroic-archetypes#rogue-multiclass`
-  - [Seeker Multiclass](../src/content/archetypes/seeker-multiclass.tsx) · `/heroic-archetypes#seeker-multiclass`
-  - [Swordmage Multiclass](../src/content/archetypes/swordmage-multiclass.tsx) · `/heroic-archetypes#swordmage-multiclass`
-  - [Warrior Multiclass](../src/content/archetypes/warrior-multiclass.tsx) · `/heroic-archetypes#warrior-multiclass`
+  - [Arcanist Multiclass](../../../src/content/archetypes/arcanist-multiclass.tsx) · `/heroic-archetypes#arcanist-multiclass`
+  - [Cleric Multiclass](../../../src/content/archetypes/cleric-multiclass.tsx) · `/heroic-archetypes#cleric-multiclass`
+  - [Commander Multiclass](../../../src/content/archetypes/commander-multiclass.tsx) · `/heroic-archetypes#commander-multiclass`
+  - [Druid Multiclass](../../../src/content/archetypes/druid-multiclass.tsx) · `/heroic-archetypes#druid-multiclass`
+  - [Magesmith Multiclass](../../../src/content/archetypes/magesmith-multiclass.tsx) · `/heroic-archetypes#magesmith-multiclass`
+  - [Occultist Multiclass](../../../src/content/archetypes/occultist-multiclass.tsx) · `/heroic-archetypes#occultist-multiclass`
+  - [Paladin Multiclass](../../../src/content/archetypes/paladin-multiclass.tsx) · `/heroic-archetypes#paladin-multiclass`
+  - [Ranger Multiclass](../../../src/content/archetypes/ranger-multiclass.tsx) · `/heroic-archetypes#ranger-multiclass`
+  - [Rogue Multiclass](../../../src/content/archetypes/rogue-multiclass.tsx) · `/heroic-archetypes#rogue-multiclass`
+  - [Seeker Multiclass](../../../src/content/archetypes/seeker-multiclass.tsx) · `/heroic-archetypes#seeker-multiclass`
+  - [Swordmage Multiclass](../../../src/content/archetypes/swordmage-multiclass.tsx) · `/heroic-archetypes#swordmage-multiclass`
+  - [Warrior Multiclass](../../../src/content/archetypes/warrior-multiclass.tsx) · `/heroic-archetypes#warrior-multiclass`
 
 - [x] **CR-24 · Search · Summoner subclass descriptions** (Phase 9B)
 
-  [Summoner](../src/content/classes/summoner.tsx) · [class adapter](../scripts/search/classes.ts) · `/classes/summoner#details/elementals` · `/classes/summoner#details/angels`
+  [Summoner](../../../src/content/classes/summoner.tsx) · [class adapter](../../../scripts/search/classes.ts) · `/classes/summoner#details/elementals` · `/classes/summoner#details/angels`
 
   **2026-12-20 · Verified** — Search now separates the description from the
   alignment paragraph in “havoc. You gain” and “you. You gain”. Only the
@@ -247,7 +249,7 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   **2026-12-20 · Verified** — The tier 3 text names a battle spell and retains the tradition requirement.
 
-  [Consumables](../src/content/equipment/consumables.tsx) · `/consumables#tier-3/tier-3-spell-scroll`
+  [Consumables](../../../src/content/equipment/consumables.tsx) · `/consumables#tier-3/tier-3-spell-scroll`
 
   “One specific tier 3 battle.” The first two scrolls specify a battle spell.
   Insert “spell” after “battle” and retain the tradition requirement.
@@ -256,16 +258,16 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   **2026-12-20 · Verified** — The creature list now uses “faerie”.
 
-  [Weapons](../src/content/equipment/relicWeapons.tsx) · `/relics#weapons/bane-weapon`
+  [Weapons](../../../src/content/equipment/relicWeapons.tsx) · `/relics#weapons/bane-weapon`
 
-  The creature list says “fairie”. The [bestiary](../src/content/bestiary/monsters/faeries.tsx)
+  The creature list says “fairie”. The [bestiary](../../../src/content/bestiary/monsters/faeries.tsx)
   uses “Faerie”. Confirm the intended label and standardize its spelling.
 
 - [x] **CR-14 · Editorial · Energy Weapon variants** (Phase 8)
 
   **2026-12-20 · Verified** — Both variants use “critically successful”. The owner also aligned Keen Weapon’s phrasing without changing its multiplier.
 
-  [Weapons](../src/content/equipment/relicWeapons.tsx) · `/relics#weapons/greater-energy-weapon` · `/relics#weapons/superior-energy-weapon`
+  [Weapons](../../../src/content/equipment/relicWeapons.tsx) · `/relics#weapons/greater-energy-weapon` · `/relics#weapons/superior-energy-weapon`
 
   Both use “On a critical successful strike”. Change “critical” to
   “critically” in the shared effect, consistent with Energy Weapon.
@@ -274,7 +276,7 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   **2026-12-20 · Verified** — The verb is “comes”. Only one holder needs alignment.
 
-  [Other items](../src/content/equipment/relicOther.tsx) · `/relics#other-items/communication-stones`
+  [Other items](../../../src/content/equipment/relicOther.tsx) · `/relics#other-items/communication-stones`
 
   Change “This relic come in a pair” to “This relic comes in a pair”.
   Retain the alignment exception for the second holder.
@@ -283,7 +285,7 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   **2026-12-20 · Owner confirmed** — The owner separated the creature and object triggers and confirmed the final wording correction.
 
-  [Other items](../src/content/equipment/relicOther.tsx) · `/relics#other-items/revealing-dust`
+  [Other items](../../../src/content/equipment/relicOther.tsx) · `/relics#other-items/revealing-dust`
 
   “Any invisible creature or objects that starts” mixes singular and plural.
   Use “object” and confirm how the start-of-turn trigger applies to objects
@@ -293,7 +295,7 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   **2026-12-20 · Verified** — Both names use “Giant Strength”. The original official IDs, public paths and search IDs for the greater item and Giant Form were verified.
 
-  [Other items](../src/content/equipment/relicOther.tsx) · `/relics#other-items/gauntlets-of-giant-strength` · `/relics#other-items/greater-gauntlets-of-giants-strength`
+  [Other items](../../../src/content/equipment/relicOther.tsx) · `/relics#other-items/gauntlets-of-giant-strength` · `/relics#other-items/greater-gauntlets-of-giants-strength`
 
   The greater version uses “Giant’s Strength” and the first uses “Giant
   Strength”. Choose a consistent form and preserve both existing fragments
@@ -305,7 +307,7 @@ CR-12 through CR-17 cover editorial and naming review. CR-18 concerns search onl
 
   **2026-12-20 · Verified** — Natural Melee omits the pricing sentence. The Weapons introduction and five constructed weapon types retain it.
 
-  [Weapon types](../src/content/equipment/weapons.tsx) · [adapter](../scripts/search/equipment.ts) · `/weapons#item/natural-melee`
+  [Weapon types](../../../src/content/equipment/weapons.tsx) · [adapter](../../../scripts/search/equipment.ts) · `/weapons#item/natural-melee`
 
   The search excerpt includes “All constructed weapons” with the tier and
   gold price. Consider omitting this sentence from the Natural Melee result

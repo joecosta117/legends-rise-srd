@@ -1,5 +1,7 @@
 # Phase 15C · Monster Stat Generator review
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 Open Building Threats → Building Monsters at `/building-threats#monsters`. The panel follows the introduction. It starts with a tier 1 Standard Bruiser like the zombie giant example. The name only affects the copy operation. Switching to Minion disables the role and switching back restores the previous choice. Reloading clears the panel.
 
 [Desktop boss](phase-15c/boss-1280.png) · [Mobile boss](phase-15c/boss-390.png) · [Mobile minion](phase-15c/minion-390.png) · [Minor Artillery at 320px](phase-15c/minor-320.png)
@@ -26,7 +28,7 @@ Artillery has an additional ranged multi-target row. The tier 1 Minor's recharge
 
 ## Implementation and checks
 
-[Shared rules](../src/content/monsterCreation.ts) supply the tier, threat and role tables, search extraction and [generator](../src/pages/BuildingMonsters/MonsterGenerator.tsx). The bestiary uses type-only imports. The generator reuses the shaken calculation, Dropdown, ScrollableTable and the shared Phase 15B clipboard serializer and button. No additional dependency, route or persisted data is needed.
+[Shared rules](../../../src/content/monsterCreation.ts) supply the tier, threat and role tables, search extraction and [generator](../../../src/pages/BuildingMonsters/MonsterGenerator.tsx). The bestiary uses type-only imports. The generator reuses the shaken calculation, Dropdown, ScrollableTable and the shared Phase 15B clipboard serializer and button. No additional dependency, route or persisted data is needed.
 
 Run `node scripts/check-monster-generator.mjs <build-directory> [screenshot-directory]` with the same Chrome and Playwright setup as the bestiary browser checks. Independent expectations cover all 75 combinations at 1280px. Representative choices, keyboard, touch, copy and overflow checks run at 320, 360, 375, 390, 768 and 1280px. Browser tests inspect HTML and plain text through a clipboard test double, including fallback and unavailable access. OneNote paste testing for the generator remains unverified.
 

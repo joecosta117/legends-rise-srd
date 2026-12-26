@@ -1,5 +1,7 @@
 # Phase 13C · Final print audit
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 ## Result
 
 For the reviewed layouts, use Chrome's Print / Save as PDF at 100% scale in portrait with default margins and browser headers and footers off. The document requests 12 mm margins. The default two-column set for the four representative heroes fell from 17 pages to 14 on either paper size. There is no page cap. The core and reference typography are unchanged.

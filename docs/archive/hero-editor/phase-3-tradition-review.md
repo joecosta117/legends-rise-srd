@@ -1,10 +1,12 @@
 # C6 — Required tradition choices with no new tradition available
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 **Resolved in Phase 3.** All 25 rows below were reproduced and retested. The matrix records the blocked states before correction.
 
 ## Approved behavior
 
-[Learning Magic Traditions](../src/pages/MagicRules/index.tsx#L165) grants another tier 0 battle spell for a repeated tradition. When all eligible traditions for a required choice are known, the player can now choose a known one. Each grant keeps its own source. Existing tier 0 choices reserve only spells still available.
+[Learning Magic Traditions](../../../src/pages/MagicRules/index.tsx#L165) grants another tier 0 battle spell for a repeated tradition. When all eligible traditions for a required choice are known, the player can now choose a known one. Each grant keeps its own source. Existing tier 0 choices reserve only spells still available.
 
 - **A** applies to Cleric Multiclass, Saint and comparable grants. Offer an unlearned tier 0 spell if one remains. Keep the separate battle spell from the selected tradition at its printed tier even if all tier 0 spells are known.
 - **B** applies to Divine Magic. Offer only traditions that can still grant a tier 0 spell. When all four Holy and Unholy tier 0 spells are known, no selection or compensation remains.
@@ -18,7 +20,7 @@ The examples and proposals below describe the original review. The rulings above
 
 ### 1. Cleric Multiclass after independent grants
 
-[Cleric Multiclass, 5th-Level Features](../src/content/archetypes/cleric-multiclass.tsx) says “You learn the holy or unholy tradition, and a battle spell from the chosen tradition.”
+[Cleric Multiclass, 5th-Level Features](../../../src/content/archetypes/cleric-multiclass.tsx) says “You learn the holy or unholy tradition, and a battle spell from the chosen tradition.”
 
 A level 6 Guardian Paladin took Cleric Multiclass. Before using the feature's tradition selection, the player added Holy and Unholy as separate GM grants. Both traditions are now acquired. Neither is offered for this feature. The required tradition stays in Review and the spell tied to the chosen tradition never opens. The separate mana-related spell is a different opportunity.
 
@@ -26,9 +28,9 @@ A level 6 Guardian Paladin took Cleric Multiclass. Before using the feature's tr
 
 ### 2. Saint through ordinary progression
 
-[Saint, Divine Power](../src/content/archetypes/saint.tsx) says “You learn the holy or unholy tradition and a battle spell from that tradition.”
+[Saint, Divine Power](../../../src/content/archetypes/saint.tsx) says “You learn the holy or unholy tradition and a battle spell from that tradition.”
 
-A Guardian Paladin learned Holy through [Divine Magic](../src/content/classes/paladin.tsx) and Unholy through Cleric Multiclass, then advanced to level 8 and chose Saint. No GM grants were used. I verified three states.
+A Guardian Paladin learned Holy through [Divine Magic](../../../src/content/classes/paladin.tsx) and Unholy through Cleric Multiclass, then advanced to level 8 and chose Saint. No GM grants were used. I verified three states.
 
 | Earlier Magic selections | Editor result | Effect of proposal A |
 | --- | --- | --- |
@@ -38,7 +40,7 @@ A Guardian Paladin learned Holy through [Divine Magic](../src/content/classes/pa
 
 ### 3. Paladin talent with no separate spell
 
-[Divine Magic](../src/content/classes/paladin.tsx) says “You learn the holy or unholy tradition.”
+[Divine Magic](../../../src/content/classes/paladin.tsx) says “You learn the holy or unholy tradition.”
 
 A level 6 Guardian Paladin acquired Divine Magic and received Holy and Unholy as GM grants before spending the talent's selection. Neither tradition is offered. The talent still reports one tradition owed.
 
@@ -100,25 +102,25 @@ Both Clerics are Invokers with Fire, Life and Time as faith associations. The ot
 
 ## Published wording for the matrix
 
-Each entry quotes the applicable tradition and spell clause. The legendary entries include the shared [legendary magic wording](../src/content/archetypes/shared.tsx). Other benefits, including mana and class-talent exchanges, are independent.
+Each entry quotes the applicable tradition and spell clause. The legendary entries include the shared [legendary magic wording](../../../src/content/archetypes/shared.tsx). Other benefits, including mana and class-talent exchanges, are independent.
 
-- [Arcanist Magic](../src/content/classes/arcanist.tsx) — “You learn the arcane tradition and another magic tradition, except for eldritch, holy, nature, or unholy. You also learn a tier 1 battle spell from each tradition.”
-- [Bardic Magic](../src/content/classes/bard.tsx) — “You learn one magic tradition from the following list: arcane, enchantment, illusion, life, protection. You learn a battle spell from your chosen tradition.”
-- [Cleric Magic](../src/content/classes/cleric.tsx) — “You learn the holy or unholy tradition, and another magic tradition that is appropriate to your faith. For example, a cleric of a fire god might learn the fire tradition. You learn a battle spell from each chosen tradition.”
-- [Druid Magic](../src/content/classes/druid.tsx) — “You learn the nature tradition and another magic tradition from the following list: air, earth, fire, gravity, ice, life, light, toxic, or water. You learn a battle spell from each chosen tradition.”
-- [Magesmith Magic](../src/content/classes/magesmith.tsx) — “You learn a magic tradition from the following list: arcane, life, protection, teleportation, or war. You learn a battle spell from your chosen tradition.”
-- [Occultist Magic](../src/content/classes/occultist.tsx) — “You learn two of the following magic traditions: death, eldritch, enchantment, gravity, illusion, shadow, teleportation, time, or unholy. You learn a battle spell from each chosen tradition.”
-- [Summoner Magic](../src/content/classes/summoner.tsx) — “You learn a magic tradition determined by your subclass. You learn a battle spell from that tradition.”
-- [Swordmage Magic](../src/content/classes/swordmage.tsx) — “You learn a magic tradition from the following list: air, arcane, earth, fire, ice, protection, teleportation, war, or water. You learn a battle spell from your chosen tradition.”
-- [Divine Magic](../src/content/classes/paladin.tsx) — “You learn the holy or unholy tradition.”
-- [Bard Multiclass · 5th-Level Features](../src/content/archetypes/bard-multiclass.tsx) — “You learn a magic tradition listed in the bardic magic feature and a battle spell from that tradition.”
-- [Cleric Multiclass · 5th-Level Features](../src/content/archetypes/cleric-multiclass.tsx) — “You learn the holy or unholy tradition, and a battle spell from the chosen tradition.”
-- [Magesmith Multiclass · 5th-Level Features](../src/content/archetypes/magesmith-multiclass.tsx) — “You learn a magic tradition listed in the magesmith magic feature, and a battle spell from that tradition.”
-- [Occultist Multiclass · 5th-Level Features](../src/content/archetypes/occultist-multiclass.tsx) — “You learn a magic tradition listed in the occultist magic feature, and a battle spell from that tradition.”
-- [Summoner Multiclass · 5th-Level Features](../src/content/archetypes/summoner-multiclass.tsx) — “You learn a magic tradition listed in the summoner magic feature, and a battle spell from that tradition.”
-- [Swordmage Multiclass · 5th-Level Features](../src/content/archetypes/swordmage-multiclass.tsx) — “You learn a magic tradition listed in the swordmage magic feature, and a battle spell from that tradition.”
-- [Archmage · Magical Knowledge](../src/content/archetypes/archmage.tsx) — “You learn a magic tradition and a battle spell from that tradition.”
-- [Legendary Hero · Magic Hero](../src/content/archetypes/legendary-hero.tsx) — “You learn a magic tradition and a battle spell from that tradition.”
-- [Saint · Divine Power](../src/content/archetypes/saint.tsx) — “You learn the holy or unholy tradition and a battle spell from that tradition.”
+- [Arcanist Magic](../../../src/content/classes/arcanist.tsx) — “You learn the arcane tradition and another magic tradition, except for eldritch, holy, nature, or unholy. You also learn a tier 1 battle spell from each tradition.”
+- [Bardic Magic](../../../src/content/classes/bard.tsx) — “You learn one magic tradition from the following list: arcane, enchantment, illusion, life, protection. You learn a battle spell from your chosen tradition.”
+- [Cleric Magic](../../../src/content/classes/cleric.tsx) — “You learn the holy or unholy tradition, and another magic tradition that is appropriate to your faith. For example, a cleric of a fire god might learn the fire tradition. You learn a battle spell from each chosen tradition.”
+- [Druid Magic](../../../src/content/classes/druid.tsx) — “You learn the nature tradition and another magic tradition from the following list: air, earth, fire, gravity, ice, life, light, toxic, or water. You learn a battle spell from each chosen tradition.”
+- [Magesmith Magic](../../../src/content/classes/magesmith.tsx) — “You learn a magic tradition from the following list: arcane, life, protection, teleportation, or war. You learn a battle spell from your chosen tradition.”
+- [Occultist Magic](../../../src/content/classes/occultist.tsx) — “You learn two of the following magic traditions: death, eldritch, enchantment, gravity, illusion, shadow, teleportation, time, or unholy. You learn a battle spell from each chosen tradition.”
+- [Summoner Magic](../../../src/content/classes/summoner.tsx) — “You learn a magic tradition determined by your subclass. You learn a battle spell from that tradition.”
+- [Swordmage Magic](../../../src/content/classes/swordmage.tsx) — “You learn a magic tradition from the following list: air, arcane, earth, fire, ice, protection, teleportation, war, or water. You learn a battle spell from your chosen tradition.”
+- [Divine Magic](../../../src/content/classes/paladin.tsx) — “You learn the holy or unholy tradition.”
+- [Bard Multiclass · 5th-Level Features](../../../src/content/archetypes/bard-multiclass.tsx) — “You learn a magic tradition listed in the bardic magic feature and a battle spell from that tradition.”
+- [Cleric Multiclass · 5th-Level Features](../../../src/content/archetypes/cleric-multiclass.tsx) — “You learn the holy or unholy tradition, and a battle spell from the chosen tradition.”
+- [Magesmith Multiclass · 5th-Level Features](../../../src/content/archetypes/magesmith-multiclass.tsx) — “You learn a magic tradition listed in the magesmith magic feature, and a battle spell from that tradition.”
+- [Occultist Multiclass · 5th-Level Features](../../../src/content/archetypes/occultist-multiclass.tsx) — “You learn a magic tradition listed in the occultist magic feature, and a battle spell from that tradition.”
+- [Summoner Multiclass · 5th-Level Features](../../../src/content/archetypes/summoner-multiclass.tsx) — “You learn a magic tradition listed in the summoner magic feature, and a battle spell from that tradition.”
+- [Swordmage Multiclass · 5th-Level Features](../../../src/content/archetypes/swordmage-multiclass.tsx) — “You learn a magic tradition listed in the swordmage magic feature, and a battle spell from that tradition.”
+- [Archmage · Magical Knowledge](../../../src/content/archetypes/archmage.tsx) — “You learn a magic tradition and a battle spell from that tradition.”
+- [Legendary Hero · Magic Hero](../../../src/content/archetypes/legendary-hero.tsx) — “You learn a magic tradition and a battle spell from that tradition.”
+- [Saint · Divine Power](../../../src/content/archetypes/saint.tsx) — “You learn the holy or unholy tradition and a battle spell from that tradition.”
 
 The Elementals subclass was excluded from the exhausted choice rows. Its Elemental Alignment grants the chosen element directly, including through Summoner Multiclass. Missing alignment is a prerequisite. The approved fixed-grant handling remains in place.

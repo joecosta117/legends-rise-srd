@@ -1,6 +1,8 @@
 # Phase 3 — Archetype learning audit
 
-The [published archetype features](../src/content/archetypes/) contain 50 archetypes granting at least one of the two permissions. The other 18 grant neither. Each permission matched the existing feature metadata. Legendary Hero appears once below because its branches are mutually exclusive.
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
+The [published archetype features](../../../src/content/archetypes/) contain 50 archetypes granting at least one of the two permissions. The other 18 grant neither. Each permission matched the existing feature metadata. Legendary Hero appears once below because its branches are mutually exclusive.
 
 Magic permits a tradition or battle spell. Fighting permits a fighting style or technique. The table covers ongoing class talent permissions only. Initial grants are independent.
 
@@ -27,4 +29,4 @@ Previously a player had to reserve an ordinary progression talent on the archety
 
 The existing learning records identify the funding talent. An equivalent permission can retain a purchase when the original archetype changes, including purchases from older reservations. Without an eligible source, the editor previews dependent losses before confirmation. No new save fields or published rules were needed.
 
-[Permanent checks](../scripts/check-archetype-learning.mjs) compare the published clauses with their metadata and exercise the shared opportunities. The [exhausted tradition cases](phase-3-tradition-review.md) are covered by the approved C6 ruling.
+[Permanent checks](../../../scripts/check-archetype-learning.mjs) compare the published clauses with their metadata and exercise the shared opportunities. The [exhausted tradition cases](phase-3-tradition-review.md) are covered by the approved C6 ruling.

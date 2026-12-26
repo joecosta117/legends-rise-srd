@@ -1,5 +1,7 @@
 # Phase 13B · Printable content review
 
+> **Historical record.** See the [current developer guides](../../README.md) for today’s workflow.
+
 ## Using the sheets
 
 Open **Heroes → Printable Character Sheets** for the blank core, ability reference, companion or Basic Combat Reference. Use **Print Character Sheet** on a digital hero for a snapshot of that saved hero. Reload an open preview after editing the save. The populated reference includes written editor notes, backstory and campaign notes when present. Check those before sharing a PDF.
