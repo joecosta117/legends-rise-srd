@@ -6,7 +6,7 @@ The [Hero Editor](../hero-editor.md) works on a draft. A change can produce a pr
 
 | Type | Role |
 | --- | --- |
-| [HeroDraft](../../src/character/drafts.ts) | The versioned record, including incomplete choices, sources, notes, adjustments, overrides and gameplay state. Before class selection it can hold spells, techniques, experiences and equipment without a full `sheet`. |
+| [HeroDraft](../../src/character/drafts.ts) | The versioned record, including incomplete choices, sources, notes, adjustments, overrides and gameplay state. Before class selection it can hold a [portrait](persistence.md#embedded-portraits), spells, techniques, experiences and equipment without a full `sheet`. |
 | [CharacterConfig](../../src/character/model.ts) | Identity, progression, statistics, resource limits, learned abilities, attacks and equipment for play. `sheetConfig` combines the draft with its optional stored sheet, which holds base values and selections. |
 | [GameplayState](../../src/character/model.ts) | Mutable values such as current HP, temporary HP, mana, expended uses, gold, companion health and campaign notes. A change to a maximum and a change to a current counter have different effects. |
 

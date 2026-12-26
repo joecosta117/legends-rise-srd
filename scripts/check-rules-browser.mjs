@@ -164,7 +164,7 @@ async function check(width) {
   expected.sheet.resources.recoveries = recoveries;
   assert.deepEqual(final, { ...expected, modifiedAt: final.modifiedAt });
   assert.deepEqual(await download("Export JSON"), final);
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles({
     name: "hero.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(final)),

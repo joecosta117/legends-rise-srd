@@ -1,5 +1,6 @@
 import { normalLevelLimit } from "../../character/progression";
 import LevelPicker from "./LevelPicker";
+import PortraitEditor from "./PortraitEditor";
 import {
   prepareArchetype,
   selections,
@@ -50,6 +51,7 @@ import ConfirmationDialog from "../../components/ConfirmationDialog";
 import Dropdown from "../../components/Dropdown";
 import {
   CounterError,
+  draftPortrait,
   saveDraft,
   saveFailureReason,
   newDraft,
@@ -153,7 +155,7 @@ export default function HeroEditor() {
   const section = sections[index];
   const { id, icon: Icon } = section;
   const dirty = !!storage.error;
-  const portrait = draft.sheet?.portrait;
+  const portrait = draftPortrait(draft);
   const hiddenPortrait = useMemo(
     () => portrait && !portraitSource(portrait).src,
     [portrait],
@@ -342,7 +344,7 @@ export default function HeroEditor() {
       const json = await selected.text();
       if (request !== revision.current) return;
       const imported = parseDraft(json);
-      if (portraitSource(imported.sheet?.portrait).oversized) {
+      if (portraitSource(draftPortrait(imported)).oversized) {
         setError(
           "The embedded portrait exceeds 2 MiB. Use a smaller image in a copy of the file, then import again.",
         );
@@ -595,7 +597,26 @@ export default function HeroEditor() {
                     level,
                   )
                 }
-              />{" "}
+              />
+              <PortraitEditor
+                key={draft.id}
+                value={portrait}
+                disabled={
+                  busy ||
+                  importing ||
+                  managing ||
+                  !!pending ||
+                  rules === draft ||
+                  reduction?.draft === draft
+                }
+                change={(portrait) =>
+                  save(
+                    draft.sheet
+                      ? { ...draft, sheet: { ...draft.sheet, portrait } }
+                      : { ...draft, portrait },
+                  )
+                }
+              />
             </div>
           )}
           {id === "ancestry" ? (

@@ -988,6 +988,7 @@ export function applyClass(
   const stats = base?.statistics;
   const sheet: SheetData = {
     ...base,
+    ...(draft.portrait !== undefined && { portrait: draft.portrait }),
     tier: d.tier,
     proficiencyBonus: d.proficiencyBonus,
     statistics: {
@@ -1077,6 +1078,7 @@ export function applyClass(
   });
   const updated: HeroDraft = {
     ...draft,
+    portrait: undefined,
     techniques: undefined,
     spells: undefined,
     equipment: undefined,

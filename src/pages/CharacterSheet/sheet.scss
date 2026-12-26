@@ -34,14 +34,11 @@
     color: #bbb;
     overflow-wrap: anywhere;
   }
-  .portrait {
-    width: 88px;
-    height: 88px;
-    object-fit: cover;
-    background: #363636;
-    color: #dbc58d;
-    border-radius: 50%;
-    border: 1px solid #756747;
+  > header > div:first-of-type {
+    overflow-wrap: anywhere;
+  }
+  .draft-identity p {
+    margin: 0;
   }
   .stats {
     margin-left: auto;
@@ -188,10 +185,6 @@
     }
     .stats strong {
       font-size: 19px;
-    }
-    .portrait {
-      width: 58px;
-      height: 58px;
     }
     header > div:first-of-type {
       flex: 1;

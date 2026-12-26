@@ -82,7 +82,7 @@ async function check(width) {
   };
   const open = async (draft) => {
     await page.goto(url + "hero-editor");
-    await page.locator("input[type=file]").setInputFiles({
+    await page.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: "hero.json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(draft)),
@@ -366,7 +366,9 @@ async function check(width) {
     );
     assert.deepEqual(copy.mythicalTalents, full.mythicalTalents);
     await page.goto(url + "hero-editor");
-    await page.locator("input[type=file]").setInputFiles(path);
+    await page
+      .locator('input[type="file"][accept*="json"]')
+      .setInputFiles(path);
     await page.locator(".hero-summary").filter({ hasText: "Lyra" }).waitFor();
     await page.reload();
     await jump(13);

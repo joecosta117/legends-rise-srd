@@ -1,5 +1,13 @@
 const limit = 2 * 1024 * 1024;
 
+// Inspect the first 12 bytes of either a file or a decoded data URL.
+export function rasterType(bytes: string) {
+  if (bytes.startsWith("\x89PNG\r\n\x1a\n")) return "png";
+  if (bytes.startsWith("\xff\xd8\xff")) return "jpeg";
+  if (/^GIF8[79]a/.test(bytes)) return "gif";
+  if (bytes.startsWith("RIFF") && bytes.slice(8, 12) === "WEBP") return "webp";
+}
+
 // Only return the original data URL after checking the declared type, decoded
 // size and raster signature. Never give an arbitrary string to the browser.
 export function portraitSource(value?: string) {
@@ -15,20 +23,7 @@ export function portraitSource(value?: string) {
     !/^[A-Za-z0-9+/]+={0,2}$/.test(data)
   )
     return { blocked: true };
-  const bytes = atob(data.slice(0, 16));
-  switch (header[1].toLowerCase()) {
-    case "png":
-      if (bytes.startsWith("\x89PNG\r\n\x1a\n")) return { src: value };
-      break;
-    case "jpeg":
-      if (bytes.startsWith("\xff\xd8\xff")) return { src: value };
-      break;
-    case "gif":
-      if (/^GIF8[79]a/.test(bytes)) return { src: value };
-      break;
-    case "webp":
-      if (bytes.startsWith("RIFF") && bytes.endsWith("WEBP"))
-        return { src: value };
-  }
+  if (rasterType(atob(data.slice(0, 16))) === header[1].toLowerCase())
+    return { src: value };
   return { blocked: true };
 }

@@ -49,7 +49,7 @@ export default function ConfirmationDialog({
         if (event.key !== "Tab") return;
         const first =
             event.currentTarget.querySelector<HTMLElement>(
-              "a[href], input:enabled, button:enabled",
+              'a[href], input:enabled, button:enabled, [tabindex="0"]',
             ) ?? cancel.current,
           last = disabled ? cancel.current : confirm.current;
         if (

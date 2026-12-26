@@ -2,7 +2,7 @@ import type { CompanionProfiles } from "../../character/companions";
 import IdentityActions from "./IdentityActions";
 import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
-import { portraitSource } from "../../character/portrait";
+import HeroPortrait from "../../components/HeroPortrait";
 import { resolveHero, type ProjectStats } from "../../character/resolve";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
@@ -27,12 +27,11 @@ import { ancestrySummary } from "../../character/ancestry";
 
 import { alignedCustomRelics, relicPowers } from "../../character/inventory";
 
-import { UserRound, Ruler, Eye, Footprints, RefreshCw } from "lucide-react";
+import { Ruler, Eye, Footprints, RefreshCw } from "lucide-react";
 import {
   lazy,
   Suspense,
   use,
-  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -71,22 +70,47 @@ function ArchetypeNames({ sources }: Pick<CharacterConfig, "sources">) {
   return names ? <small className="archetypeNames">{names}</small> : null;
 }
 
+function DraftHeader({
+  draft,
+  partial,
+}: {
+  draft: HeroDraft;
+  partial?: PowerConfig;
+}) {
+  const identity = (
+    <>
+      <h1>{draft.name || "Unnamed Hero"}</h1>
+      <p>
+        Level {draft.level} draft ·{" "}
+        {draft.ancestry
+          ? draft.sources
+              .filter((s) => s.kind === "Ancestry")
+              .map((s) => s.name)
+              .join(" / ")
+          : partial
+            ? "Your equipment is available during play."
+            : acquiredExperiences(draft).length
+              ? "Hero, Gear and Notes are available while you plan your hero."
+              : "Gear and Notes are available while you plan your hero."}
+        <ArchetypeNames sources={draft.sources} />
+      </p>
+    </>
+  );
+  return draft.portrait ? (
+    <header className="draft-identity">
+      <HeroPortrait value={draft.portrait} />
+      <div>{identity}</div>
+    </header>
+  ) : (
+    identity
+  );
+}
+
 function HeroHeader({ hero }: { hero: CharacterConfig }) {
   const { portrait, progression, sources } = hero;
-  const { src } = useMemo(() => portraitSource(portrait), [portrait]);
-  const [failed, setFailed] = useState<string>();
   return (
     <header>
-      {src && src !== failed ? (
-        <img
-          className="portrait"
-          src={src}
-          alt=""
-          onError={() => setFailed(src)}
-        />
-      ) : (
-        <UserRound className="portrait" aria-hidden />
-      )}
+      <HeroPortrait value={portrait} />
       <div>
         <h1>{hero.name}</h1>
         {[
@@ -646,23 +670,7 @@ function SheetBody({
       {hero ? (
         <HeroHeader hero={hero} />
       ) : (
-        <>
-          <h1>{draft.name || "Unnamed Hero"}</h1>
-          <p>
-            Level {draft.level} draft ·{" "}
-            {draft.ancestry
-              ? draft.sources
-                  .filter((s) => s.kind === "Ancestry")
-                  .map((s) => s.name)
-                  .join(" / ")
-              : partial
-                ? "Your equipment is available during play."
-                : acquiredExperiences(draft).length
-                  ? "Hero, Gear and Notes are available while you plan your hero."
-                  : "Gear and Notes are available while you plan your hero."}
-            <ArchetypeNames sources={draft.sources} />
-          </p>
-        </>
+        <DraftHeader draft={draft} partial={partial} />
       )}
       {actions}
       {!!withheld.length && (

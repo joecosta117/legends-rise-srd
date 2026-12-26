@@ -19,6 +19,22 @@ Defenses shows calculated scores and any GM overrides. Previous planning notes r
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
 
+## Portraits
+
+In **Identity**, choose **Upload Portrait** or **Replace** and select a
+static JPEG, PNG or WebP up to 12 MiB, 24 megapixels and 8,192 pixels per side.
+In **Adjust Portrait**, drag the artwork and use **Zoom** to frame the square.
+With a keyboard, Tab to the preview and use the arrow keys to move the artwork.
+Tab to the slider to adjust zoom.
+
+**Use Portrait** saves the framed square at up to 512 × 512 pixels. Cancel
+or press Escape to keep the current portrait. To reframe it later, choose
+**Replace** and select your original file again. **Remove** clears the portrait.
+
+The portrait appears on the digital sheet and travels in JSON backups.
+Printed sheets omit it. Each saved copy uses browser storage. If saving
+fails, [export the open draft before leaving](#keeping-a-draft).
+
 ## Mythic levels
 
 With GM permission, select **11+** in Identity, enter the actual level and

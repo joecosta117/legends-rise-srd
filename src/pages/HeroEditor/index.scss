@@ -108,6 +108,35 @@
     gap: 12px;
     margin-bottom: 14px;
   }
+  .portrait-editor {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 5px 12px;
+    .preview {
+      display: grid;
+      justify-items: center;
+      max-width: 90px;
+    }
+    small {
+      grid-column: 1 / -1;
+      color: #bbb;
+      font-size: 14px;
+      &:empty {
+        display: none;
+      }
+    }
+    [role="alert"] {
+      color: #ffbbaa;
+    }
+    @media (max-width: 420px) {
+      .button {
+        font-size: 14px;
+        padding-inline: 9px;
+      }
+    }
+  }
   textarea {
     resize: vertical;
   }
