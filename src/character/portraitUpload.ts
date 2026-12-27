@@ -11,9 +11,9 @@ export class PortraitError extends Error {}
 
 function checkSize(width: number, height: number) {
   if (!width || !height) throw new PortraitError(invalid);
-  if (width > 8192 || height > 8192 || width * height > 24_000_000)
+  if (width > 8192 || height > 8192 || width * height > 25_000_000)
     throw new PortraitError(
-      "Choose an image up to 24 megapixels and 8,192 pixels per side.",
+      "Choose an image up to 25 megapixels and 8,192 pixels per side.",
     );
 }
 

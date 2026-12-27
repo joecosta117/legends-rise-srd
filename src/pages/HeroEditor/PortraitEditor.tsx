@@ -131,8 +131,8 @@ export default function PortraitEditor({
         </div>
       </div>
       <small id="portrait-guide">
-        JPEG, PNG or WebP up to 12 MiB. Stored with your hero and included in
-        JSON backups.
+        Static JPEG, PNG or WebP up to 12 MiB, 25 megapixels and 8,192 pixels
+        per side. Stored with your hero and included in JSON backups.
       </small>
       <small role="status">{processing && "Processing portrait…"}</small>
       {error && <small role="alert">{error}</small>}

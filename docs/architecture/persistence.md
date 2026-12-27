@@ -10,6 +10,8 @@ Heroes live in `localStorage` for the current browser profile and origin. There 
 2. The [editor](../../src/pages/HeroEditor/index.tsx) and [sheet](../../src/pages/CharacterSheet/index.tsx) track the open draft and the last loaded or successfully saved copy separately. A new draft gets a browser copy on its first successful edit or manual save.
 3. [useHeroSave](../../src/components/HeroSave/useHeroSave.ts) calls `saveDraft` synchronously. It validates the draft and counters, checks the stored copy, adds `modifiedAt` and writes JSON. Only a successful write advances the saved copy. [Manage Heroes](../../src/pages/HeroEditor/ManageHeroes.tsx) also calls the storage helpers for duplication and confirmed deletion.
 
+[Starter guidance](character-system.md#level-1-starter-builds) stays in the editor’s browser history entry. Refresh restores that entry, including whether guidance has ended. Hero saves and exports contain the resulting choices without the session or its record of supplied items.
+
 ### Conflicts and failed writes
 
 `checkStored` rereads and parses the stored record, then compares its JSON serialization with that of the entire expected draft before an update or delete. A changed, missing or unreadable copy fails that check. Creation requires an unused key. The library uses the optional `modifiedAt` timestamp to display the last save time and sort heroes.
@@ -39,7 +41,7 @@ blocks import.
 
 [New uploads](../../src/character/portraitUpload.ts) accept static JPEG,
 PNG and WebP up to 12 MiB. Header checks cap dimensions at 8,192 per side
-and 24 million pixels before browser decoding. [Adjust Portrait](../../src/pages/HeroEditor/AdjustPortrait.tsx)
+and 25 million pixels before browser decoding. [Adjust Portrait](../../src/pages/HeroEditor/AdjustPortrait.tsx)
 previews a square from the oriented bitmap. Confirmation samples that same
 region from the source at up to 512 × 512 pixels, preserving transparency
 without upscaling. Only the encoded square enters the draft. The source,

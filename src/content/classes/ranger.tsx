@@ -1,5 +1,5 @@
 import { companionBlocks, beastTypes } from "../companions";
-import { expandedTraining } from "./shared";
+import { expandedTraining, wardenEquipment } from "./shared";
 import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
@@ -392,6 +392,7 @@ export const ranger = {
       id: "subclass.ranger.warden",
       name: "Warden",
       subtitle: "Protector of the Wilds",
+      equipmentOption: wardenEquipment,
       description: (
         <p>
           Unlike other rangers that stalk their prey, you focus on protecting
@@ -417,6 +418,7 @@ export const ranger = {
                 <li>
                   <span>You gain training in heavy armor and shields.</span>
                 </li>
+                {wardenEquipment}
                 <li>
                   <span>
                     The target of your mark prey is also{" "}

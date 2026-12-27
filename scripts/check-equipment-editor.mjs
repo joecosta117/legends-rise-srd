@@ -178,6 +178,7 @@ export async function checkEquipmentEditor(server) {
   assert.ok(recommended(sword.weaponType, sword.weaponGroup));
   assert.ok(!recommended(sword.weaponType, "item.groups.bows"));
   for (const type of book.weapons) {
+    if (type.id.endsWith("-ranged")) assert.match(type.name, / Ranged$/);
     assert.equal(
       weaponTraining(type, []) === "Trained",
       type.name === "Natural Melee",
@@ -192,6 +193,8 @@ export async function checkEquipmentEditor(server) {
         },
       };
       const [strike] = await loadAttacks(hero);
+      if (type.id.endsWith("-ranged"))
+        assert.match(strike.properties, / ranged /);
       assert.ok(strike.card.target.includes(type.range));
       assert.equal(strike.criticalEffect, group.critical);
       assert.equal(strike.card.success, type.damage + " physical damage");

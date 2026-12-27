@@ -21,6 +21,7 @@ import {
 import type { HeroDraft } from "../../character/drafts";
 import type { ClassChoice } from "../../character/model";
 import { displayName, trainingValue } from "../../content/classStats";
+import { starterBuilds } from "../../character/starterBuilds";
 import {
   ClassComplexity,
   ComplexityInfo,
@@ -32,12 +33,78 @@ import Dropdown from "../../components/Dropdown";
 import "./class.scss";
 
 type Props = {
+  followUp: boolean;
+  changeBuild?: () => void;
+  builds?: {
+    selection?: string;
+    changingBuild: boolean;
+    choose: (selection: string) => void;
+    busy: boolean;
+  };
   removeUpgrade: (name: string, commit: () => void) => void;
   changePaths: (roots: Selection[], title: string) => void;
   draft: HeroDraft;
   select: (choice: ClassChoice) => void;
   save: (hero: HeroDraft) => void;
 };
+function BuildChoices({
+  owner,
+  builds,
+}: {
+  owner: PublishedClass;
+  builds: NonNullable<Props["builds"]>;
+}) {
+  const options = [
+    ...starterBuilds
+      .filter((b) => b.classId === owner.id)
+      .map((b) => ({
+        id: b.subclassId,
+        title: b.title,
+        subclass: owner.subclasses.find((s) => s.id === b.subclassId)?.name,
+        description: b.description,
+      })),
+    {
+      id: "custom",
+      title: "Custom Build",
+      subclass: undefined,
+      description: builds.changingBuild
+        ? "Keep your selections and continue editing them yourself."
+        : "Choose your own subclass, equipment and abilities.",
+    },
+  ];
+  return (
+    <fieldset className="build-choices" disabled={builds.busy}>
+      <legend>Choose a Build</legend>
+      <div className="build-options">
+        {options.map(({ id, title, subclass, description }) => (
+          <label key={id}>
+            <input
+              type="radio"
+              name="build"
+              value={id}
+              checked={builds.selection === id}
+              onChange={() => builds.choose(id)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") event.currentTarget.click();
+              }}
+              aria-labelledby={id + "-title"}
+              aria-describedby={id + "-description"}
+            />
+            <span>
+              <strong id={id + "-title"}>{title}</strong>
+              <span id={id + "-description"}>
+                {subclass && <small>{subclass}</small>}
+                {description}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <small>All starter builds can be customized.</small>
+    </fieldset>
+  );
+}
+
 function CompareSubclasses({
   owner,
   choice,
@@ -101,6 +168,9 @@ function CompareSubclasses({
 }
 
 export default function ClassEditor({
+  followUp,
+  changeBuild,
+  builds,
   draft,
   select,
   save,
@@ -118,10 +188,17 @@ export default function ClassEditor({
   const ids = classIds();
   const single =
     choice && !choice.dual && owner ? use(loadClass(choice.id)) : undefined;
+  if (single && builds?.changingBuild)
+    return (
+      <div className="class-editor">
+        <BuildChoices owner={single} builds={builds} />
+      </div>
+    );
   const equipment =
     single ??
     owner?.members?.find((m) => m.id === choice?.dual?.equipmentClassId);
   const sub = d?.sub;
+  const preview = single && builds && builds.selection !== "custom";
   const weapons = draft.sheet?.equipment.weapons;
   const picks = d && choice ? classPicks(d, choice, draft.level, weapons) : [];
   const upcoming =
@@ -159,8 +236,83 @@ export default function ClassEditor({
     if (result.lost.length || result.affected.length) select(next);
     else save(result.updated);
   }
+  // A guided return brings the existing choices ahead of the class reference.
+  const fields = picks.map(({ feature: f, list, count, values, status }) => {
+    const indicator = status && (
+      <span role="status" className="choice-status">
+        <CircleDashed size={15} aria-hidden />
+        {status}
+      </span>
+    );
+    const label = featureName(f);
+    const update = (values: string[]) => updatePick(f.id, values);
+    if (f.faithTraditions)
+      return (
+        <label className="class-pick" key={f.id}>
+          <span className="field-label">
+            Divine Origin · Deity, Cause or Belief {indicator}
+          </span>
+          <input
+            className="field-control"
+            value={values[0] ?? ""}
+            onChange={(e) => update(e.target.value ? [e.target.value] : [])}
+          />
+        </label>
+      );
+    if (!list) return null;
+    if (!list.length)
+      return (
+        <p key={f.id}>
+          {indicator} Choose your arcane weapon once you have a weapon in your
+          inventory.
+        </p>
+      );
+    const name = (id: string) => pickName(f, id, weapons);
+    return count === 1 && values.length <= 1 ? (
+      <div key={f.id} className="class-pick single-choice">
+        <Dropdown
+          type={f.id.slice(f.id.lastIndexOf(".") + 1)}
+          label={label}
+          startLabel="Choose One"
+          selected={values[0] ? name(values[0]) : "Choose One"}
+          items={list.map((v) => ({
+            label: name(v),
+            onClick: () => update([v]),
+          }))}
+        />
+        {indicator}
+      </div>
+    ) : (
+      <fieldset key={f.id}>
+        <legend>
+          {label} · {values.length} / {count} {indicator}
+        </legend>
+        {list.map((v) => (
+          <label key={v}>
+            <input
+              type="checkbox"
+              checked={values.includes(v)}
+              disabled={values.length >= count && !values.includes(v)}
+              onChange={(e) =>
+                update(
+                  e.target.checked
+                    ? [...values, v]
+                    : values.filter((x) => x !== v),
+                )
+              }
+            />
+            {name(v)}
+          </label>
+        ))}
+        {values.length > count && (
+          <p>Review the selections above your current allowance.</p>
+        )}
+      </fieldset>
+    );
+  });
   return (
     <div className="class-editor">
+      {followUp && fields}
       <DualChoices
         draft={draft}
         choice={choice}
@@ -183,7 +335,8 @@ export default function ClassEditor({
               },
             }))}
           />
-          {owner && choice && (
+          {single && builds && <BuildChoices owner={single} builds={builds} />}
+          {!preview && owner && choice && (
             <Dropdown
               type="subclass"
               label="Subclass"
@@ -198,6 +351,11 @@ export default function ClassEditor({
               }))}
             />
           )}
+          {changeBuild && (
+            <button className="button button--secondary" onClick={changeBuild}>
+              Change Build
+            </button>
+          )}
         </div>
       )}
       {draft.notes.class && (
@@ -209,7 +367,7 @@ export default function ClassEditor({
           until you choose a replacement.
         </p>
       )}
-      {!draft.dualSetup && owner && choice && d && (
+      {!preview && !draft.dualSetup && owner && choice && d && (
         <>
           {(owner.members ?? (single ? [single] : [])).map((member) => (
             <Fragment key={member.id}>
@@ -419,81 +577,7 @@ export default function ClassEditor({
               </div>
             );
           })}
-          {picks.map(({ feature: f, list, count, values, status }) => {
-            const indicator = status && (
-              <span role="status" className="choice-status">
-                <CircleDashed size={15} aria-hidden />
-                {status}
-              </span>
-            );
-            const label = featureName(f);
-            const update = (values: string[]) => updatePick(f.id, values);
-            if (f.faithTraditions)
-              return (
-                <label className="class-pick" key={f.id}>
-                  <span className="field-label">
-                    Divine Origin · Deity, Cause or Belief {indicator}
-                  </span>
-                  <input
-                    className="field-control"
-                    value={values[0] ?? ""}
-                    onChange={(e) =>
-                      update(e.target.value ? [e.target.value] : [])
-                    }
-                  />
-                </label>
-              );
-            if (!list) return null;
-            if (!list.length)
-              return (
-                <p key={f.id}>
-                  {indicator} Choose your arcane weapon once you have a weapon
-                  in your inventory.
-                </p>
-              );
-            const name = (id: string) => pickName(f, id, weapons);
-            return count === 1 && values.length <= 1 ? (
-              <div key={f.id} className="class-pick single-choice">
-                <Dropdown
-                  type={f.id.slice(f.id.lastIndexOf(".") + 1)}
-                  label={label}
-                  startLabel="Choose One"
-                  selected={values[0] ? name(values[0]) : "Choose One"}
-                  items={list.map((v) => ({
-                    label: name(v),
-                    onClick: () => update([v]),
-                  }))}
-                />
-                {indicator}
-              </div>
-            ) : (
-              <fieldset key={f.id}>
-                <legend>
-                  {label} · {values.length} / {count} {indicator}
-                </legend>
-                {list.map((v) => (
-                  <label key={v}>
-                    <input
-                      type="checkbox"
-                      checked={values.includes(v)}
-                      disabled={values.length >= count && !values.includes(v)}
-                      onChange={(e) =>
-                        update(
-                          e.target.checked
-                            ? [...values, v]
-                            : values.filter((x) => x !== v),
-                        )
-                      }
-                    />
-                    {name(v)}
-                  </label>
-                ))}
-                {values.length > count && (
-                  <p>Review the selections above your current allowance.</p>
-                )}
-              </fieldset>
-            );
-          })}
+          {!followUp && fields}
           {!choice.dual && d.elementFeature && (
             <p className="class-summary">
               {d.element ? (
@@ -567,7 +651,10 @@ export default function ClassEditor({
             labels={labels}
           />
           {equipment && (
-            <ul className="starting-gear">{equipment.equipment}</ul>
+            <ul className="starting-gear">
+              {equipment.equipment}
+              {sub?.equipmentOption}
+            </ul>
           )}
           {[
             ...(owner.members?.map((member) => ({

@@ -74,6 +74,19 @@ for (const owner of archetypes) {
   }
 }
 const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+const warden = "/classes/ranger#details/warden";
+for (const href of [warden, warden + "/warden-training"]) {
+  const option =
+    "When choosing your starting equipment, you can choose heavy armor instead of light armor and a shield instead of one of your weapons.";
+  assert.equal(byHref.get(href).mechanics.split(option).length, 2, href);
+}
+assert.ok(
+  byHref
+    .get("/rules/magic#rules/casting-spells-rules")
+    .mechanics.includes(
+      "Instead of moving your hands, you can instead wield an implement. Implements can be anything, such as a wand, staff, book, prayer beads, weapon, shield, or holy symbol. If you have an implement in one of your hands, you can cast spells as long as you can also speak. You can only use an implement if you have spent 10 minutes aligning your magical energy to it while holding the implement.",
+    ),
+);
 for (const slug of [
   "arcanist",
   "bard",

@@ -181,6 +181,7 @@ export interface PublishedClass {
     id: `subclass.${string}.${string}`;
     name: string;
     subtitle: string;
+    equipmentOption?: React.ReactElement;
     alignment?: {
       summons?: SummonBenefit;
       elements?: Readonly<Record<string, SummonBenefit>>;

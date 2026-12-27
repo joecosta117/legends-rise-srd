@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkStarterBuilds } from "./check-starter-builds.mjs";
 
 export async function checkHeroReview(server, ancestries) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name);
@@ -83,6 +84,7 @@ export async function checkHeroReview(server, ancestries) {
     const { pending, shared } = await progress(d);
     assert.deepEqual([...Object.values(pending).flat(), ...shared], []);
   };
+  await checkStarterBuilds(server, ancestries, progress);
   const blank = await progress(newDraft());
   assert.deepEqual(Object.keys(blank.pending), [
     "identity",
