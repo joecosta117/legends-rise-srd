@@ -156,6 +156,7 @@ async function checkEditor(page, width, button, dialog, unloadAllowed) {
       assert.equal((await read()).classChoice.dual.classId, "class.rogue");
     } else {
       await pick("class", "Warrior");
+      await page.getByRole("radio", { name: "Custom Build" }).check();
       await pick("subclass", "Slayer");
       assert.equal((await read()).classChoice.id, "class.warrior");
     }
@@ -183,6 +184,11 @@ async function checkEditor(page, width, button, dialog, unloadAllowed) {
   await warning.waitFor();
   assert.match(await warning.innerText(), /storage access is blocked/);
   await button("Next").tap();
+  // Let the section focus and scroll finish before scrolling up to the header.
+  await page
+    .locator(".workspace > section > h2:focus")
+    .filter({ hasText: "Ancestry" })
+    .waitFor();
   await goHome();
   await button("Cancel").tap();
   await dialog.waitFor({ state: "hidden" });

@@ -131,10 +131,10 @@ function MagicRules() {
         </p>
         <p>
           Instead of moving your hands, you can instead wield an{" "}
-          <b>implement</b>. Implements can be anything such as a wand, staff,
-          book, prayer beads, weapon, or holy symbol. If you have an implement
-          in one of your hands you can cast spells as long as you can also
-          speak. You can only use an implement if you have spent 10 minutes
+          <b>implement</b>. Implements can be anything, such as a wand, staff,
+          book, prayer beads, weapon, shield, or holy symbol. If you have an
+          implement in one of your hands, you can cast spells as long as you can
+          also speak. You can only use an implement if you have spent 10 minutes
           aligning your magical energy to it while holding the implement.
         </p>
 

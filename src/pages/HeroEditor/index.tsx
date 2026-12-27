@@ -63,6 +63,17 @@ import HeroSave from "../../components/HeroSave";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import ManageHeroes from "./ManageHeroes";
 import { sections } from "./sections";
+import { canStartBuild, offerBuilds } from "../../character/starterEligibility";
+import {
+  appliedStarter,
+  changeCreationClass,
+  currentCreation,
+  keepEditedItems,
+  nextCreationStep,
+  throughExperiences,
+  visit,
+  type Creation,
+} from "./creation";
 import { portraitSource } from "../../character/portrait";
 import { download } from "../../character/download";
 import "./index.scss";
@@ -94,9 +105,19 @@ type PendingChange = {
   commit: () => void;
 };
 
+const buildTitle = "Class and Starter Build";
 const maxImportBytes = 10 * 1024 * 1024;
 const unavailable =
   "That saved hero is unavailable in this browser. This is a new draft.";
+
+function restoredIndex(session?: Creation) {
+  return Math.max(
+    0,
+    sections.findIndex(
+      (s) => s.id === session?.steps[session.steps.length - 1],
+    ),
+  );
+}
 
 export default function HeroEditor() {
   const [pending, setPending] = useState<PendingChange>();
@@ -144,16 +165,32 @@ export default function HeroEditor() {
     const session: Advancement | undefined = location.state?.advancement;
     return saved && session?.level === saved.level ? session : undefined;
   });
+  const creation = !focus
+    ? currentCreation(draft, location.state?.creation)
+    : undefined;
+  // Check the entry draft, not just the result of a class change. Ordinary
+  // edits can leave an established hero temporarily without a subclass.
+  const [startedHere, setStartedHere] = useState(() => canStartBuild(draft));
+  const creating =
+    !focus &&
+    (startedHere || !!creation) &&
+    draft.level === 1 &&
+    !draft.dualSetup &&
+    !draft.classChoice?.dual;
+  const choosing = creating && offerBuilds(draft, creation?.previousClassId);
+  const guided = creation?.applied ? creation : undefined;
+  const [buildError, setBuildError] = useState("");
   const [index, setIndex] = useState(() =>
     focus
       ? sections.findIndex((s) => s.id === (focus.steps[0] ?? "review"))
-      : 0,
+      : restoredIndex(creation),
   );
   const [reduction, setReduction] = useState<LevelPreview>();
   const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const section = sections[index];
   const { id, icon: Icon } = section;
+  const followUp = !!guided && guided.steps.length > throughExperiences.length;
   const dirty = !!storage.error;
   const portrait = draftPortrait(draft);
   const hiddenPortrait = useMemo(
@@ -188,26 +225,47 @@ export default function HeroEditor() {
     );
   }
   const [target, setTarget] = useState<string>();
-  function navigate(next: number, slot?: string) {
-    if (importing) revision.current++;
+  function move(next: number, slot?: string) {
     setTarget(slot);
     setIndex(next);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: "nearest" });
+      heading.current?.scrollIntoView({
+        block:
+          guided || (choosing && creation?.selection) ? "start" : "nearest",
+      });
     });
+  }
+  function navigate(next: number, slot?: string, steps?: Creation["steps"]) {
+    if (importing || (busy && choosing)) revision.current++;
+    setBuildError("");
+    if (creation) {
+      const step = sections[next].id;
+      locate(heroId ?? undefined, true, {
+        ...creation,
+        steps: steps ?? (guided ? visit(step) : [step]),
+      });
+    }
+    move(next, slot);
   }
 
   const revision = useRef(0);
-  function locate(id?: string, replace = true) {
-    if (heroId === (id ?? null)) return;
+  function locate(id?: string, replace = true, session?: Creation) {
+    const same = heroId === (id ?? null);
+    if (same && session === location.state?.creation) return;
     selectedId.current = id ?? null;
     const next = new URLSearchParams(params);
     if (id) next.set("hero", id);
     else next.delete("hero");
     // Commit the identity before a rapid Back can coalesce both router
     // updates into the old ID while the new draft is already visible.
-    setParams(next, { replace, flushSync: true });
+    setParams(next, {
+      replace,
+      // Clear a finished preview in the same transition as the subclass
+      // save. Clearing it early unmounts the focused Custom Build controls.
+      flushSync: !same || !!session,
+      state: { ...(same && location.state), creation: session },
+    });
   }
 
   const { clear } = storage;
@@ -219,10 +277,12 @@ export default function HeroEditor() {
       setFocus(undefined);
       setError("");
       setNotice("");
+      setBuildError("");
       setPending(undefined);
       setReduction(undefined);
       setRules(undefined);
       setTarget(undefined);
+      setStartedHere(!hero || canStartBuild(hero));
       setSaved(hero);
       setDraft(hero ?? newDraft());
       setIndex(0);
@@ -240,8 +300,10 @@ export default function HeroEditor() {
     setManaging(false);
     const hero = current.drafts.find((item) => item.id === heroId);
     replaceHero(hero);
+    if (hero)
+      setIndex(restoredIndex(currentCreation(hero, location.state?.creation)));
     if (heroId !== null && !hero) setError(unavailable);
-  }, [heroId, replaceHero]);
+  }, [heroId, replaceHero, location.state]);
 
   useLayoutEffect(
     () => () => {
@@ -276,12 +338,12 @@ export default function HeroEditor() {
         }
         replaceHero(next);
         locate(next?.id, !saved);
-        navigate(0);
+        move(0);
       },
     });
   }
 
-  function save(hero: HeroDraft, manual = false) {
+  function save(hero: HeroDraft, manual = false, session = creation) {
     revision.current++;
     if (hero.id !== draft.id || hero.level !== draft.level) setFocus(undefined);
     const previous = saved?.id === hero.id ? saved : undefined;
@@ -290,14 +352,23 @@ export default function HeroEditor() {
     setDraft(result ?? hero);
     setSaved(result ?? previous);
     if (result) setError("");
-    locate((result ?? previous)?.id);
+    let next =
+      session === creation ? keepEditedItems(draft, hero, session) : session;
+    if (!next && creating && hero.classChoice && offerBuilds(hero))
+      next = { heroId: hero.id, classId: hero.classChoice.id, steps: [id] };
+    locate((result ?? previous)?.id, true, currentCreation(hero, next));
   }
 
   // Persist immediately, but keep the current list mounted while the new
   // hero resolves. A loading fallback would collapse the page on each edit.
-  async function saveSelection(updated: HeroDraft, done?: () => void) {
+  async function saveSelection(
+    updated: HeroDraft,
+    done?: () => void,
+    session?: Creation,
+  ) {
     const commit = () => {
-      startTransition(() => save(updated));
+      if (session) save(updated, false, session);
+      else startTransition(() => save(updated));
       done?.();
     };
     if (!draft.classChoice || !draft.sheet || draft.sheet === updated.sheet)
@@ -367,6 +438,50 @@ export default function HeroEditor() {
 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  function chooseBuild(selection: string) {
+    if (!choosing || !draft.classChoice) return;
+    revision.current++;
+    setBuildError("");
+    locate(heroId ?? undefined, true, {
+      heroId: draft.id,
+      classId: draft.classChoice.id,
+      previousClassId: creation?.previousClassId,
+      selection,
+      steps: ["class"],
+    });
+  }
+  async function startBuild() {
+    if (
+      busy ||
+      !choosing ||
+      !creation?.selection ||
+      creation.selection === "custom"
+    )
+      return;
+    const request = ++revision.current;
+    setBusy(true);
+    setBuildError("");
+    try {
+      const { applyStarterBuild } = await import(
+        "../../character/applyStarterBuild"
+      );
+      const updated = await applyStarterBuild(
+        draft,
+        creation.selection,
+        creation.previousClassId,
+      );
+      if (request !== revision.current) return;
+      const session = appliedStarter(draft, updated);
+      await saveSelection(updated, () => move(restoredIndex(session)), session);
+    } catch {
+      if (request === revision.current)
+        setBuildError(
+          "Couldn’t apply this build. Your hero is unchanged. Try Next again or choose Custom Build.",
+        );
+    } finally {
+      setBusy(false);
+    }
+  }
   async function changeArchetypes(
     roots: Selection[],
     title: string,
@@ -414,6 +529,7 @@ export default function HeroEditor() {
     },
   ) {
     const request = ++revision.current;
+    setBuildError("");
     setBusy(true);
     try {
       const { changeClass } = await import("../../character/classes");
@@ -422,6 +538,14 @@ export default function HeroEditor() {
         choice,
         draft.level,
       );
+      const changed =
+        creating &&
+        draft.classChoice &&
+        !ancestryEdit &&
+        !choice.dual &&
+        choice.id !== draft.classChoice.id
+          ? await changeCreationClass(draft, updated, creation?.applied)
+          : undefined;
       if (request !== revision.current) return;
       review({
         title: ancestryEdit
@@ -433,7 +557,11 @@ export default function HeroEditor() {
                   draft.sources.find((s) => s.kind === "Class")?.contentId)
               ? "Change Subclass?"
               : "Change Class?",
-        lost: [...(ancestryEdit?.lost ?? []), ...lost],
+        lost: [
+          ...(ancestryEdit?.lost ?? []),
+          ...lost,
+          ...(changed?.lost ?? []),
+        ],
         affected: [...(ancestryEdit?.affected ?? []), ...affected],
         commit: () => {
           setNotice(
@@ -442,7 +570,9 @@ export default function HeroEditor() {
           saveSelection(
             choice.dual && draft.dualSetup
               ? { ...updated, dualSetup: undefined }
-              : updated,
+              : (changed?.updated ?? updated),
+            undefined,
+            changed?.session,
           );
         },
       });
@@ -468,11 +598,13 @@ export default function HeroEditor() {
       )}
       <h1>Hero Editor</h1>
       <p>
-        {focus
-          ? "Next and Back follow new choices for level " +
-            draft.level +
-            ". You can still jump to any section."
-          : "Follow the steps in order or jump to any section."}{" "}
+        {guided
+          ? "Next follows your remaining choices. You can revisit any section to customize your hero."
+          : focus
+            ? "Next and Back follow new choices for level " +
+              draft.level +
+              ". You can still jump to any section."
+            : "Follow the steps in order or jump to any section."}{" "}
         Edits save automatically in this browser. Open Review to see your
         remaining choices.
       </p>
@@ -557,19 +689,34 @@ export default function HeroEditor() {
       </div>
       <div className="workspace">
         <Suspense fallback={<p>Loading sections…</p>}>
-          <Navigation draft={draft} index={index} navigate={navigate} />
+          <Navigation
+            choosing={choosing}
+            draft={draft}
+            index={index}
+            navigate={navigate}
+          />
         </Suspense>
         <section>
           <h2 ref={heading} tabIndex={-1}>
             <Icon aria-hidden />
-            {section.title}
+            {id === "class" && choosing ? buildTitle : section.title}
           </h2>
           {id !== "talents" &&
             id !== "themes" &&
             id !== "heroic" &&
             id !== "legendary" &&
             !(id === "class" && (draft.dualSetup || draft.classChoice?.dual)) &&
-            section.guide && <p>{section.guide}</p>}
+            section.guide && (
+              <p>
+                {id === "class" && choosing
+                  ? "Start with a suggested build or customize your hero from scratch."
+                  : id === "class" && followUp
+                    ? "Review your class choices and customize them if you like."
+                    : id === "experiences" && guided?.applied?.experience
+                      ? "Your build suggested the first experience. You can edit both to fit your hero."
+                      : section.guide}
+              </p>
+            )}
           {id === "identity" && draft.sheet && !draft.classChoice && (
             <p>
               Changing level updates a recognized legacy class to its published
@@ -646,6 +793,16 @@ export default function HeroEditor() {
             <Suspense fallback={<p>Loading classes…</p>}>
               {notice && <p role="status">{notice}</p>}
               <ClassEditor
+                followUp={followUp}
+                builds={
+                  choosing
+                    ? {
+                        selection: creation?.selection,
+                        choose: chooseBuild,
+                        busy,
+                      }
+                    : undefined
+                }
                 removeUpgrade={(name, commit) =>
                   review({
                     title: "Remove Upgrade?",
@@ -805,10 +962,20 @@ export default function HeroEditor() {
               ))}
             </div>
           )}
+          {id === "class" && buildError && <p role="alert">{buildError}</p>}
           <Suspense fallback={null}>
             <Pager
               key={draft.id + ":" + draft.level}
               focus={focus}
+              steps={guided?.steps}
+              start={
+                id === "class" && choosing && creation?.selection !== "custom"
+                  ? startBuild
+                  : undefined
+              }
+              disabled={
+                id === "class" && (busy || (choosing && !creation?.selection))
+              }
               draft={draft}
               index={index}
               navigate={navigate}
@@ -954,7 +1121,15 @@ function Pager({
   index,
   navigate,
   focus,
-}: SectionNavigation & { focus?: Advancement }) {
+  steps,
+  start,
+  disabled,
+}: SectionNavigation & {
+  focus?: Advancement;
+  steps?: Creation["steps"];
+  start?: () => void;
+  disabled: boolean;
+}) {
   const progress = useProgress(draft);
   const [order, setOrder] = useState(focus?.steps ?? []);
   const id = sections[index].id;
@@ -965,14 +1140,29 @@ function Pager({
     : [];
   const unlocked = open.filter((step) => !order.includes(step));
   if (unlocked.length) setOrder([...order, ...unlocked]);
-  const route = focus
-    ? [...order.filter((step) => step === id || open.includes(step)), "review"]
-    : sections
-        .filter((s) => s.id === id || guidedSection(s.id, progress))
-        .map((s) => s.id);
-  const position = route.indexOf(id);
+  const route: Creation["steps"] = steps
+    ? id === "review"
+      ? steps
+      : [...steps, nextCreationStep(steps, progress)]
+    : focus
+      ? [
+          ...order.filter((step) => step === id || open.includes(step)),
+          "review",
+        ]
+      : sections
+          .filter((s) => s.id === id || guidedSection(s.id, progress))
+          .map((s) => s.id);
+  const position = steps ? steps.length - 1 : route.indexOf(id);
   function step(direction: 1 | -1) {
     const next = route[position + direction];
+    if (steps) {
+      navigate(
+        sections.findIndex((s) => s.id === next),
+        undefined,
+        direction === 1 ? [...steps, next] : steps.slice(0, -1),
+      );
+      return;
+    }
     const shared =
       focus && next === "talents"
         ? progress.shared.find(
@@ -989,7 +1179,10 @@ function Pager({
     );
   }
   return (
-    <div className="actions pager">
+    <div
+      className="actions pager"
+      data-guided-class={(steps && id === "class") || undefined}
+    >
       {position > 0 && (
         <button className="button button--secondary" onClick={() => step(-1)}>
           <ArrowLeft size={17} aria-hidden />
@@ -997,8 +1190,12 @@ function Pager({
         </button>
       )}
       {position < route.length - 1 && (
-        <button className="button button--primary" onClick={() => step(1)}>
-          Next
+        <button
+          className="button button--primary"
+          disabled={disabled}
+          onClick={start ?? (() => step(1))}
+        >
+          {steps && route[position + 1] === "review" ? "Review Hero" : "Next"}
           <ArrowRight size={17} aria-hidden />
         </button>
       )}
@@ -1009,10 +1206,15 @@ function Pager({
 type SectionNavigation = {
   draft: HeroDraft;
   index: number;
-  navigate: (i: number, slot?: string) => void;
+  navigate: (i: number, slot?: string, steps?: Creation["steps"]) => void;
 };
 
-function Navigation({ draft, index, navigate }: SectionNavigation) {
+function Navigation({
+  draft,
+  index,
+  navigate,
+  choosing,
+}: SectionNavigation & { choosing: boolean }) {
   const { pending, shared, prerequisites, magic, training, available } =
     useProgress(draft);
   const alternative = (id: string) =>
@@ -1048,7 +1250,7 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
     .map((s, i) => ({ ...s, i }))
     .filter((s) => s.id !== "mythical" || draft.level > normalLevelLimit);
   const stepLabel = (i: number) =>
-    `${visible.findIndex((s) => s.i === i) + 1}. ${sections[i].title}`;
+    `${visible.findIndex((s) => s.i === i) + 1}. ${choosing && sections[i].id === "class" ? buildTitle : sections[i].title}`;
   const mobile = (i: number) =>
     stepLabel(i) +
     (status[i]

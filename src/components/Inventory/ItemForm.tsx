@@ -97,6 +97,7 @@ export default function ItemForm({
   const base = book.armor.find(
     (a) => a.id === (definition?.shield ? "item.armor.shield" : baseId),
   );
+  const shield = armor && base?.id === "item.armor.shield";
   const type = book.weapons.find((w) => w.id === typeId);
   const group = book.groups.find((g) => g.id === groupId);
   const stats = draft.sheet?.statistics;
@@ -158,6 +159,7 @@ export default function ItemForm({
         implement: category === "Implements",
       }),
       ...(weapon && { weaponType: typeId, weaponGroup: groupId, implement }),
+      ...(armor && { implement: (shield && implement) || undefined }),
     };
     save(changeItem(draft, id, section, next));
     close();
@@ -347,15 +349,17 @@ export default function ItemForm({
                 group?.id !== "item.groups.blades" && (
                   <div>Vorpal Sword requires a blade.</div>
                 )}
-              <label className="gear-check">
-                <input
-                  type="checkbox"
-                  checked={implement}
-                  onChange={(e) => setImplement(e.target.checked)}
-                />
-                Also Used as an Implement
-              </label>
             </>
+          )}
+          {(weapon || shield) && (
+            <label className="gear-check">
+              <input
+                type="checkbox"
+                checked={implement}
+                onChange={(e) => setImplement(e.target.checked)}
+              />
+              Also Used as an Implement
+            </label>
           )}
           {kind === "Implement" && (
             <div className="gear-detail">

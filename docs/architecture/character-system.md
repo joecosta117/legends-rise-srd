@@ -22,6 +22,18 @@ The editor computes learning opportunities from grants, progression and existing
 
 For example, a fighting style grants a technique from that style. A shared talent choice can appear in two sections but can be spent only once. [Editor progress](../../src/pages/HeroEditor/progress.ts) supplies navigation counts and Review. See [grants and progression](../content-authoring.md#grants-and-progression) for authoring.
 
+## Level 1 starter builds
+
+[Starter definitions](../../src/character/starterBuilds.ts) use the published subclass ID as the key. List discretionary purchases and their intended sources. Class features supply automatic grants. Keep carried weapons in the intended order. Natural attacks from a form stay with its feature. For a weapon or shield that doubles as an implement, flag that item once. Arcane Weapon links to the new weapon’s inventory ID. Check allowances against the class and subclass text because the inventory editor also accepts gear acquired later.
+
+[ClassEditor](../../src/pages/HeroEditor/ClassEditor.tsx) loads the catalog with the Class section. The editor and [applyStarterBuild](../../src/character/applyStarterBuild.ts) share the [level 1 guard](../../src/character/starterEligibility.ts). Only Next on a selected starter loads the application helper. It resolves normal grants, learning and inventory changes in memory. The editor checks its revision and passes the result through the existing saved-value preview and save workflow once. Storage failures use the same open draft and retry path as other edits.
+
+The [creation helpers](../../src/pages/HeroEditor/creation.ts) scope the pending selection and section history to the current router entry, hero ID and class. Custom Build keeps the creation session while using sequential navigation. After a starter is applied, the entry remembers its new inventory IDs and suggested experience so the editor can distinguish them from personal choices. Editing an item releases its ID from that list. The saved hero contains only ordinary editable choices.
+
+During creation, a different class goes through `changeClass` and the usual loss preview. Add unchanged starter gear, the unchanged first suggestion and any tier 0 spell transferred to the new class’s fixed tradition to that proposal. Confirming starts a fresh choice for the new class. The application helper accepts retained equipment and experiences only for a reconciled change with no subclass, class picks or conflicting purchases. It reuses matching equipment once per item and preserves filled experiences. A fresh visit to a configured hero, dual classing or a level change ends guided creation.
+
+After Experiences, use `newChoices` from editor progress with an empty baseline. Offer unfinished sections in order, once per pass. Review still lists skipped choices. Clerics have editable faith associations and leave Divine Origin to the player. Leave ancestry opportunities open. When ancestry already supplies a listed spell, the class spell choice remains open too. See the [mechanical checks](../../scripts/check-starter-builds.mjs) and [live editor checks](../../scripts/check-starter-editor.mjs).
+
 ## Advancement and reconciliation
 
 1. [Level Up](../../src/pages/CharacterSheet/advancement.ts) calls `changePaths` and resolves the current and proposed drafts to preview differences. [classes.ts](../../src/character/classes.ts) coordinates path, class and level changes through `changePaths`, `changeClass` and `applyClass`.

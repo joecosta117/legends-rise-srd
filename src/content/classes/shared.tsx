@@ -1,5 +1,14 @@
 import { Link } from "react-router-dom";
 
+export const wardenEquipment = (
+  <li>
+    <span>
+      When choosing your starting equipment, you can choose heavy armor instead
+      of light armor and a shield instead of one of your weapons.
+    </span>
+  </li>
+);
+
 export const expandedTraining = (
   <p>
     You learn a technique or{" "}

@@ -446,6 +446,7 @@ async function check(width) {
     last.y >= bounds.y && last.y + last.height <= bounds.y + bounds.height,
   );
   await warrior.tap();
+  await page.getByRole("radio", { name: "Custom Build" }).check();
   await dropdown("subclass").waitFor();
   await trigger.press("ArrowUp");
   await page.waitForFunction(
@@ -453,6 +454,41 @@ async function check(width) {
   );
   await page.keyboard.press("Escape");
   assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+
+  // Custom Wardens see the substitution in both places and choose their
+  // own equipment. A shield keeps its identity when used as an implement.
+  await page.goto(url + "hero-editor");
+  await jump("3. Class");
+  await choose("class", "Ranger");
+  await page.getByRole("radio", { name: "Custom Build" }).check();
+  await choose("subclass", "Warden");
+  const option = "a shield instead of one of your weapons";
+  await main.locator(".starting-gear").filter({ hasText: option }).waitFor();
+  await jump("5. Equipment");
+  await main
+    .locator(".starting-equipment")
+    .filter({ hasText: option })
+    .waitFor();
+  await btn("Add Armor").tap();
+  await choose("armor-type", "Shield");
+  const implement = main.getByRole("checkbox", {
+    name: "Also Used as an Implement",
+  });
+  await implement.press("Space");
+  await btn("Add to Inventory").press("Enter");
+  const shield = main.getByRole("group", { name: "Shield", exact: true });
+  await shield.filter({ hasText: "Implement" }).waitFor();
+  await btn("Equip Shield").tap();
+  await main.getByText(/Equipped bonuses · Guard \+1/).waitFor();
+  const equipment = (await reading()).sheet.equipment;
+  assert.equal(equipment.armor.length, 1);
+  assert.equal(equipment.items.length, 0);
+  await page.reload();
+  await jump("5. Equipment");
+  await btn("Edit Shield").tap();
+  assert.ok(await implement.isChecked());
+  assert.deepEqual((await reading()).sheet.equipment, equipment);
+  await fit();
 
   await open("warrior");
   await jump("5. Equipment");

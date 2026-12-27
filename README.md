@@ -25,7 +25,7 @@ Choose the smallest check that covers the edit. Times are approximate local wall
 |---|---|---|
 | `npm run validate` | Routine changes. Strict lint, TypeScript, content, character and search regressions. | About 1 minute |
 | `npm run browser:smoke` | Quick browser review. Cross-tab saves, rules updates and bestiary navigation and copy. | About 1 minute |
-| `npm run browser:full` | Broad interface changes or release review. All 16 suites including smoke, recovery, advancement and PDFs. | About 8 minutes |
+| `npm run browser:full` | Broad interface changes or release review. All 17 suites including smoke, starter builds, recovery, advancement and PDFs. | About 9 minutes |
 
 Pull requests run `npm ci`, `npm run validate` and one Vite production build in a temporary directory. Browser checks are local and separate. Full already includes smoke.
 
@@ -72,7 +72,7 @@ Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
 
 | Area | Standalone suites |
 |---|---|
-| Editor, import and persistence | `editor-navigation`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
+| Editor, import and persistence | `editor-navigation`, `starter-editor`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
 | Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
 | Character Sheet and companions | `ability-order`, `companion-sheet` |
 | Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |

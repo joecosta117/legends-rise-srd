@@ -58,16 +58,21 @@ const categories = [
 function Starting({
   draft,
   owner,
+  option,
 }: {
   draft: HeroDraft;
   owner?: Awaited<ReturnType<typeof loadClass>>;
+  option?: React.ReactElement;
 }) {
   return (
     <div className="starting-equipment">
       {owner ? (
         <>
           <strong>{owner.name}</strong>
-          <ul>{owner.equipment}</ul>
+          <ul>
+            {owner.equipment}
+            {option}
+          </ul>
         </>
       ) : draft.classChoice?.dual ? (
         <>Choose starting equipment in Class and Subclass.</>
@@ -240,6 +245,7 @@ export default function Inventory({
                 {base.name.toLowerCase() !== name.toLowerCase() &&
                   base.name + " · "}
                 {base.defense} · {armorTraining(base, stats?.armorTraining)}
+                {item.implement && " · Implement"}
               </small>
             )}
             {status && <small className="gear-status">{status}</small>}
@@ -344,7 +350,13 @@ export default function Inventory({
   );
   return (
     <div className="gear-editor">
-      {editor && <Starting draft={draft} owner={owner} />}
+      {editor && (
+        <Starting
+          draft={draft}
+          owner={owner}
+          option={details?.sub?.equipmentOption}
+        />
+      )}
       <div className="gear-totals">
         <label>
           <span className="field-label">Gold</span>

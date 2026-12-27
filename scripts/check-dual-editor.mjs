@@ -343,7 +343,14 @@ async function exercise([a, b, level, preview, width = 1280, historical]) {
       );
     } else {
       await pick("class", a);
+      if (level === 1)
+        await p.getByRole("radio", { name: "Custom Build" }).check();
       await pick("subclass", /./);
+      // Wait for the selected subclass and its layout before measuring scroll.
+      const trigger = dd("subclass").locator(".dropdown-button");
+      await trigger.filter({ hasNotText: "Choose Subclass" }).waitFor();
+      if (level === 1)
+        assert(await trigger.evaluate((el) => el === document.activeElement));
     }
     const shown = async (value) =>
       editor.getByText(value, { exact: true }).first().waitFor();

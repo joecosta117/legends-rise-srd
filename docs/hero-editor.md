@@ -182,6 +182,41 @@ without populating class statistics.
 
 ## Choosing a class and subclass
 
+### Starting at level 1
+
+Enter a name, choose an ancestry and choose a class. For a new single-class
+hero, **Class and Starter Build** offers two suggested builds and **Custom
+Build**. You can switch cards freely before applying a starter.
+
+- Choose a starter and press **Next** to fill in the subclass, starting
+  choices, equipment and first experience. Edit either experience and add
+  your second one.
+- **Next** visits sections that still need choices, in editor order. A
+  Cleric returns to Class for Divine Origin. The suggested faith associations
+  are editable in Magic. Human and Gnome benefits can leave a talent or
+  spell to choose. If your ancestry already grants a starter spell, pick
+  another spell in Magic using the open class selection.
+- **Review Hero** opens Review. Follow its links to finish skipped choices.
+  **Back** retraces guided visits. Use the sidebar or **Jump to Section**
+  at any time to change equipment, abilities or other selections.
+- **Custom Build** opens the regular subclass and class choices. Follow
+  the numbered sections to make your own selections. Dual-class heroes
+  and heroes starting above level 1 use this regular workflow.
+
+During creation, choosing a different class offers that class’s two
+starters and **Custom Build**. Check the confirmation for choices you’ll
+lose, including unchanged starter gear and the original suggested
+experience. **Cancel** keeps the current hero intact. Edited gear and
+experiences stay with your hero. A new starter fills the first experience
+only if it’s empty. Returning to the same class never reapplies a starter.
+
+Refreshing the current editor page restores a pending card or guided step.
+Opening a configured hero in a new editor visit uses ordinary editing.
+If saving fails, use **Retry Save** or export a backup before leaving the
+page.
+
+### Dual classing
+
 For a dual-class hero, enable **Dual Classing** in Class and choose two
 different classes in **Class A** and **Class B**. Select one complete defense
 package and one source of starting equipment guidance. Changing this guidance
@@ -195,6 +230,8 @@ source. Review any dependent losses before confirming a change. Use Review
 to find outstanding choices and open the same sheet from the editor or
 Manage Heroes. Version 1 saves keep an unfinished pair in `dualSetup` and
 a configured pair in `classChoice.dual`.
+
+### Editing class choices
 
 Choose Class and Subclass to load a published class. Compare Subclasses
 marks the active subclass and lets you preview alternatives without changing
@@ -613,8 +650,10 @@ Human’s conditional proficiency benefit does not grant an experience.
 
 **Equipment** and the sheet’s **Gear** tab use the same [inventory
 editor](../src/components/Inventory/index.tsx). The editor also displays
-the class’s published starting entitlement and suggestions. Use them once
-at creation. Class changes and advancement never supply or remove gear.
+the class’s published starting entitlement and suggestions. Wardens can
+choose heavy armor instead of light armor and a shield instead of one
+weapon. Use these choices once at creation. Outside starter creation,
+class changes and advancement leave gear intact.
 
 - Choose **Add** in a category, configure the item and select **Add to
   Inventory**. The pencil opens the same form for edits. **Save Changes**
@@ -622,8 +661,8 @@ at creation. Class changes and advancement never supply or remove gear.
   confirmation and identifies linked powers or an Arcane Weapon selection.
 - Give each weapon a name, type and group. The picker suggests groups
   based on the examples in Weapons. Every group remains available.
-  Check unusual combinations with your GM. Mark a weapon used as an
-  implement or add a separate named Magic Implement. Handle the 10-minute
+  Check unusual combinations with your GM. Mark a weapon or shield used as
+  an implement or add a separate named Magic Implement. Handle the 10-minute
   preparation and wielding requirements during play.
 - Combat lists each carried weapon and shield by name with **Strike** as
   the secondary label. Expand it for the published ability. Type supplies

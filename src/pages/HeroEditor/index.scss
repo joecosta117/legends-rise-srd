@@ -151,6 +151,19 @@
     .button--primary {
       margin-left: auto;
     }
+    // Keep the existing action within reach above the long class reference.
+    @media (min-height: 560px) {
+      &[data-guided-class] {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        padding-block: 10px;
+        background: styles.$bkgdblack;
+      }
+    }
+  }
+  section:has(.pager[data-guided-class]) .class-editor :focus {
+    scroll-margin-bottom: 5rem;
   }
   .entry {
     border-bottom: 1px solid #484848;

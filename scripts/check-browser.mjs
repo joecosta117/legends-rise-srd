@@ -21,6 +21,7 @@ const full = [
   "print-sheets",
   "encounter-calculator",
   "monster-generator",
+  "starter-editor",
 ];
 const [mode, existing] = process.argv.slice(2);
 if (mode !== "smoke" && mode !== "full")
