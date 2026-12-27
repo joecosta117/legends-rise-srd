@@ -22,6 +22,7 @@ const full = [
   "encounter-calculator",
   "monster-generator",
   "starter-editor",
+  "pregenerated-heroes-browser",
 ];
 const [mode, existing] = process.argv.slice(2);
 if (mode !== "smoke" && mode !== "full")

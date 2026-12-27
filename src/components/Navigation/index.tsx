@@ -49,6 +49,10 @@ const groups = [
     ],
   },
   {
+    title: "Adventures",
+    links: [["/pregenerated-heroes", "Pregenerated Heroes"]],
+  },
+  {
     title: "Running the Game",
     links: [
       ["/gm-advice", "GM Advice"],
@@ -201,7 +205,7 @@ export default function Navigation() {
         </button>
         <div id="destinations" data-visible={mobile}>
           {groups.map(({ title, links }, i) => {
-            if (links.length === 1)
+            if (links.length === 1 && links[0][1] === title)
               return (
                 <NavLink
                   key={title}

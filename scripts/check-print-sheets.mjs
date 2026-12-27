@@ -1,6 +1,7 @@
 // Run against a production build. Optional second argument is a PDF output directory.
 import assert from "node:assert/strict";
 import { createServer, preview } from "vite";
+import { checkPrintLinks } from "./check-print-links.mjs";
 
 async function fixtures(server) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name);
@@ -445,6 +446,7 @@ try {
     }
     await page.goto(url + "?hero=" + d.id);
     await page.locator('.reference[data-columns="2"]').waitFor();
+    await checkPrintLinks(page);
     const text = await page.locator(".print-sheets").innerText();
     for (const expected of [
       d.name,

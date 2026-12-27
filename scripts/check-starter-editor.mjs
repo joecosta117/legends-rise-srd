@@ -1,5 +1,6 @@
 // Exercise real cards, persisted drafts and the existing section editors.
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { readFile } from "node:fs/promises";
 import { createServer, preview } from "vite";
 
@@ -16,6 +17,8 @@ const vite = await createServer({
 });
 const load = (name) => vite.ssrLoadModule("/src/character/" + name);
 const { starterBuilds } = await load("starterBuilds.ts");
+const { pregeneratedHeroes } = await load("pregeneratedHeroes.ts");
+const { createPregeneratedHero } = await load("createPregeneratedHero.ts");
 const { loadClass } = await load("abilities.tsx");
 const { applyStarterBuild } = await load("applyStarterBuild.ts");
 const { parseDraft } = await load("drafts.ts");
@@ -99,6 +102,9 @@ async function check(width, index) {
       .first()
       .tap();
     await heading(name);
+    // Navigation moves focus on the next frame. Let that finish before
+    // sending Enter or Space to a control in the destination section.
+    await page.locator(".workspace > section > h2:focus").waitFor();
   }
   async function capture(label) {
     if (!shots || ![390, 1280].includes(width)) return;
@@ -906,6 +912,39 @@ async function check(width, index) {
     assert.equal(await radio("Custom Build").count(), 0);
     console.log(width, "save failure, backup, retry and hero switching passed");
   }
+  // Import one complete hero per viewport through the ordinary editor.
+  const { id, name } = pregeneratedHeroes[index];
+  const draft = await createPregeneratedHero(id);
+  await page.goto(url);
+  await page.locator('input[accept*="json"]').setInputFiles({
+    name: id + ".json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(draft)),
+  });
+  await page.waitForURL(/\?hero=/);
+  assert.notEqual((await read()).id, draft.id);
+  await jump("Review");
+  await page.locator(".hero-review .review-complete").waitFor();
+  await page
+    .locator(".hero-review")
+    .getByRole("link", { name: "Open Sheet" })
+    .tap();
+  const usage = page.locator(".sheetPower button.usage");
+  await usage.first().waitFor();
+  assert.equal(await page.locator(".sheet h1").innerText(), name);
+  assert.equal(await page.locator('.sheetPower[data-used="true"]').count(), 0);
+  await fit();
+  await usage.first().tap();
+  assert.equal((await read()).state.expended.length, 1);
+  await button("Notes").tap();
+  assert.equal(await field("Backstory").inputValue(), draft.state.backstory);
+  await button("Level Up").tap();
+  await button("Confirm").tap();
+  await heading("Class Talents");
+  const advanced = await read();
+  assert.equal(advanced.level, 2);
+  assert.equal(advanced.state.expended.length, 1);
+  console.log(width, name, "import, Review, sheet and advancement passed");
   assert.deepEqual(errors, []);
   await page.close();
 }

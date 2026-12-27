@@ -10,6 +10,7 @@ import {
   type SearchCategory,
 } from "../../src/search/model.ts";
 import { collectionId } from "../../src/utils/collectionId.ts";
+import { displayName } from "../../src/content/classStats.ts";
 
 import {
   bindFeatures,
@@ -124,6 +125,28 @@ export function generateIndex(
           : summary.slice(0, 240).replace(/\s+\S*$/, "") + "…",
     });
   };
+  const catalog = source("src/character/pregeneratedHeroes.ts");
+  for (const row of list(catalog, "pregeneratedHeroes")) {
+    const build = field(row, "build");
+    const ancestry = field(row, "ancestry");
+    const heritage = optionalField(ancestry, "elven");
+    add(
+      row,
+      "pregeneratedHero",
+      literal(field(row, "name")),
+      {
+        description: literal(field(row, "title")),
+        className: displayName(literal(field(build, "classId"))),
+        reference: displayName(literal(field(build, "subclassId"))),
+        parent: heritage
+          ? literal(heritage)
+          : displayName(literal(field(ancestry, "primary"))),
+        aliases: ["Pregenerated Heroes", "Pregenerated Hero"],
+      },
+      "",
+      { fragment: literal(field(row, "id")) },
+    );
+  }
   const addTraits = ancestryEntries(
     source("src/content/ancestries/index.ts"),
     presets,

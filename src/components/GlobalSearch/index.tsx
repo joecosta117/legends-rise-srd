@@ -151,6 +151,12 @@ const categories = {
     singular: "Keyword",
     Icon: Tags,
   },
+  pregeneratedHero: {
+    group: "Adventures",
+    label: "Pregenerated Heroes",
+    singular: "Pregenerated Hero",
+    Icon: ShieldCheck,
+  },
   gmRule: {
     group: "Game Master",
     label: "GM Rules",

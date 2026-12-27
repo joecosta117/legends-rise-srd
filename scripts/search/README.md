@@ -14,6 +14,9 @@ Follow a neighboring entry in the same collection. Keep names, identifiers,
 array entries and supported JSX props statically readable.
 
 - `extract.ts` reads magic traditions and battle spells.
+- It also reads the profiles in `src/character/pregeneratedHeroes.ts`. Keep
+  the ID, name, title, ancestry, class and subclass fields literal. The ID
+  is the public fragment for both the card and the search result.
 - `bestiary.ts` follows the ordered family spreads in
   `src/content/bestiary/monsters/index.ts`. Each spread uses the default
   import matching the family file name. The hazard reader indexes

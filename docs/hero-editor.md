@@ -19,6 +19,16 @@ Defenses shows calculated scores and any GM overrides. Previous planning notes r
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
 
+## Start with a pregenerated hero
+
+Open **Adventures → Pregenerated Heroes** and choose **View Hero** to read a level 1 hero’s story, experiences, playstyle and statistics. You can also search by name or filter global search to **Pregenerated Heroes** and enter a class.
+
+**Play Hero** saves a fresh copy in this browser and opens its Character Sheet. Choose **Edit Hero** to customize the name, portrait, experiences, equipment or other selections. Find the profile in **Backstory** under **Notes** on the sheet. You can spend abilities and level up as usual. Choosing **Play Hero** again from the public profile starts another independent copy.
+
+If saving fails, keep the profile open. Use **Export JSON** for a backup, address the storage issue and choose **Retry Save**. You can also [import the backup](#keeping-a-draft) in the Hero Editor.
+
+To print the original hero without saving, choose **Print Character Sheet** on the public profile. Select one or two reference columns, then **Print / Save as PDF** with Letter or A4 paper. To print your own changes, start from the saved Character Sheet instead.
+
 ## Portraits
 
 In **Identity**, choose **Upload Portrait** or **Replace** and select a

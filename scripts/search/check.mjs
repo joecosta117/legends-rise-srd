@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dualPackages } from "../../src/content/dualClass.ts";
+import { pregeneratedHeroes } from "../../src/character/pregeneratedHeroes.ts";
+import { displayName } from "../../src/content/classStats.ts";
 import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
@@ -231,6 +233,14 @@ const firstQuery = performance.now() - firstStart;
 assert.equal(first[0].href, "/conditions#dazed");
 console.log("Node in-memory index initialization ms", initialization);
 console.log("First query ms (dazed)", firstQuery);
+for (const { name, id, build } of pregeneratedHeroes) {
+  const href = "/pregenerated-heroes#" + id;
+  assert.equal(search(name)[0].href, href);
+  assert.equal(
+    search(displayName(build.classId), "pregeneratedHero")[0].href,
+    href,
+  );
+}
 for (const [name, label] of [
   ["Constant Helper", "Prerequisite: Quick Aid"],
   ["Divine Fury", "Prerequisite: Fury · Requirement: divine subclass"],

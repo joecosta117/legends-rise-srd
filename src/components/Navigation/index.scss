@@ -113,6 +113,12 @@ body.menu-open {
     border-radius: 0;
   }
   @media (min-width: $desktop) {
+    @media (max-width: 1160px) {
+      #destinations > a,
+      .category button {
+        padding-inline: 6px;
+      }
+    }
     .menu-toggle {
       display: none;
     }
