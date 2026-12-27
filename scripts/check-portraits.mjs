@@ -347,25 +347,34 @@ export async function checkPortraits(page, width, load, backup) {
   await usePortrait();
   await preview(512);
   await matches(image, rotated);
-  const large = await page.evaluate(() => {
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 4096;
-    const ctx = canvas.getContext("2d");
-    const gradient = ctx.createLinearGradient(0, 0, 4096, 4096);
-    gradient.addColorStop(0, "#363636");
-    gradient.addColorStop(1, "#dbc58d");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, 4096, 4096);
-    return canvas.toDataURL("image/jpeg").split(",")[1];
-  });
-  await input.setInputFiles({
-    name: "large.jpg",
-    mimeType: "image/jpeg",
-    buffer: Buffer.from(large, "base64"),
-  });
-  await zoom.press("End");
-  await usePortrait();
-  await preview(512);
+  for (const dimensions of [
+    [4096, 4096],
+    [5712, 4284],
+    [6016, 4016],
+    [5000, 5000],
+  ]) {
+    const large = await page.evaluate(([width, height]) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext("2d");
+      const gradient = ctx.createLinearGradient(0, 0, width, height);
+      gradient.addColorStop(0, "#363636");
+      gradient.addColorStop(1, "#dbc58d");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, width, height);
+      return canvas.toDataURL("image/jpeg").split(",")[1];
+    }, dimensions);
+    await input.setInputFiles({
+      name: "large.jpg",
+      mimeType: "image/jpeg",
+      buffer: Buffer.from(large, "base64"),
+    });
+    await zoom.press("End");
+    await usePortrait();
+    await preview(512);
+    console.log("JPEG accepted", dimensions.join(" × "));
+  }
   await upload(artwork);
   await preview(512);
   const beforeErrors = await saved();
@@ -376,6 +385,14 @@ export async function checkPortraits(page, width, load, backup) {
   corrupt[25] = 255; // Invalid PNG color type with intact signature and size.
   const huge = Buffer.from(png);
   huge.writeUInt32BE(9000, 16);
+  const overPixels = Buffer.from(png);
+  overPixels.writeUInt32BE(5000, 16);
+  overPixels.writeUInt32BE(5001, 20);
+  // Two 1x1 lossless frames, red then blue. Chrome can decode the first frame.
+  const animated = Buffer.from(
+    "UklGRoQAAABXRUJQVlA4WAoAAAACAAAAAAAAAAAAQU5JTQYAAAAAAAAAAABBTk1GKAAAAAAAAAAAAAAAAAAAAGQAAABWUDhMDwAAAC8AAAAABxD9j/4HIqL/AQBBTk1GKAAAAAAAAAAAAAAAAAAAAGQAAABWUDhMDwAAAC8AAAAABxDR//4HIqL/AQA=",
+    "base64",
+  );
   const fake = (buffer) => ({
     name: "hero.jpg",
     mimeType: "image/jpeg",
@@ -391,14 +408,51 @@ export async function checkPortraits(page, width, load, backup) {
     [Buffer.from("GIF89a"), "static JPEG"],
     [png.subarray(0, 32), "complete JPEG"],
     [corrupt, "process this image"],
-    [huge, "24 megapixels"],
+    [huge, "25 megapixels"],
+    [animated, "static JPEG"],
+    [overPixels, "25 megapixels"],
     [Buffer.alloc(12 * 1024 * 1024 + 1), "12 MiB"],
   ]) {
+    const beforeDecode = [huge, animated, overPixels].includes(bytes);
+    if (beforeDecode)
+      await page.evaluate(() => {
+        window.originalBitmap = window.createImageBitmap;
+        window.bitmapCalls = 0;
+        window.createImageBitmap = (...args) => {
+          window.bitmapCalls++;
+          return window.originalBitmap(...args);
+        };
+      });
     await input.setInputFiles(fake(bytes));
     await editor.getByRole("alert").filter({ hasText: message }).waitFor();
+    if (beforeDecode)
+      assert.equal(
+        await page.evaluate(() => {
+          window.createImageBitmap = window.originalBitmap;
+          return window.bitmapCalls;
+        }),
+        0,
+      );
     assert.deepEqual(await saved(), beforeErrors);
     assert.equal(await image.getAttribute("src"), portrait);
   }
+
+  // Every encoder attempt returns a recognizable WebP one byte too large.
+  await page.evaluate(() => {
+    window.originalEncode = HTMLCanvasElement.prototype.toBlob;
+    HTMLCanvasElement.prototype.toBlob = function (callback) {
+      const bytes = new Uint8Array(150 * 1024 + 1);
+      bytes.set(new TextEncoder().encode("RIFF    WEBP"));
+      callback(new Blob([bytes], { type: "image/webp" }));
+    };
+  });
+  await upload(landscape);
+  await editor.getByRole("alert").filter({ hasText: "150 KiB" }).waitFor();
+  await page.evaluate(() => {
+    HTMLCanvasElement.prototype.toBlob = window.originalEncode;
+  });
+  assert.deepEqual(await saved(), beforeErrors);
+  assert.equal(await image.getAttribute("src"), portrait);
 
   // A native encoder failure must leave both the preview and storage alone.
   await page.evaluate(() => {

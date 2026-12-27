@@ -22,7 +22,7 @@ draft has ancestry or class notes, its section shows them read-only.
 ## Portraits
 
 In **Identity**, choose **Upload Portrait** or **Replace** and select a
-static JPEG, PNG or WebP up to 12 MiB, 24 megapixels and 8,192 pixels per side.
+static JPEG, PNG or WebP up to 12 MiB, 25 megapixels and 8,192 pixels per side.
 In **Adjust Portrait**, drag the artwork and use **Zoom** to frame the square.
 With a keyboard, Tab to the preview and use the arrow keys to move the artwork.
 Tab to the slider to adjust zoom.
@@ -188,14 +188,21 @@ Enter a name, choose an ancestry and choose a class. For a new single-class
 hero, **Class and Starter Build** offers two suggested builds and **Custom
 Build**. You can switch cards freely before applying a starter.
 
+You can enter experiences or add equipment before choosing a class. A
+starter keeps your experiences and reuses matching gear you already own.
+It adds its suggested experience to the first available regular selection.
+If your allowance is full or you already have that experience, it leaves
+your entries alone. Trained and GM-approved experiences stay separate.
+
 - Choose a starter and press **Next** to fill in the subclass, starting
-  choices, equipment and first experience. Edit either experience and add
-  your second one.
+  choices and equipment. Review or edit your entries in **Experiences**.
 - **Next** visits sections that still need choices, in editor order. A
   Cleric returns to Class for Divine Origin. The suggested faith associations
   are editable in Magic. Human and Gnome benefits can leave a talent or
-  spell to choose. If your ancestry already grants a starter spell, pick
-  another spell in Magic using the open class selection.
+  spell to choose. If your ancestry already supplies a starter talent or
+  spell, you keep it and choose how to spend the open class selection.
+  This also applies when a talent you learned through ancestry already
+  supplies a starter choice, such as a fighting style or Bardic performance.
 - **Review Hero** opens Review. Follow its links to finish skipped choices.
   **Back** retraces guided visits. Use the sidebar or **Jump to Section**
   at any time to change equipment, abilities or other selections.
@@ -203,15 +210,24 @@ Build**. You can switch cards freely before applying a starter.
   the numbered sections to make your own selections. Dual-class heroes
   and heroes starting above level 1 use this regular workflow.
 
-During creation, choosing a different class offers that class’s two
-starters and **Custom Build**. Check the confirmation for choices you’ll
-lose, including unchanged starter gear and the original suggested
+During creation, return to **Class and Subclass** and select **Change
+Build** to see both starters for your class again. Select a starter and
+press **Next** to preview the changes. Choosing **Custom Build** and
+pressing **Next** keeps your current selections and resumes manual editing.
+Simply revisiting Class never reapplies a starter.
+
+Choosing a different class offers that class’s two starters and **Custom
+Build**. For either kind of change, check the confirmation for choices
+you’ll lose, including unchanged starter gear and the original suggested
 experience. **Cancel** keeps the current hero intact. Edited gear and
-experiences stay with your hero. A new starter fills the first experience
-only if it’s empty. Returning to the same class never reapplies a starter.
+experiences stay with your hero, including gear renamed on the Character
+Sheet before using your browser’s Back button.
 
 Refreshing the current editor page restores a pending card or guided step.
-Opening a configured hero in a new editor visit uses ordinary editing.
+Leaving level 1 or enabling **Dual Classing** ends starter guidance for
+this visit. Returning to level 1 or turning off Dual Classing keeps you
+in ordinary editing. Opening a configured hero in a new editor visit also
+uses ordinary editing.
 If saving fails, use **Retry Save** or export a backup before leaving the
 page.
 

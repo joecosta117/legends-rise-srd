@@ -34,8 +34,10 @@ import "./class.scss";
 
 type Props = {
   followUp: boolean;
+  changeBuild?: () => void;
   builds?: {
     selection?: string;
+    changingBuild: boolean;
     choose: (selection: string) => void;
     busy: boolean;
   };
@@ -65,7 +67,9 @@ function BuildChoices({
       id: "custom",
       title: "Custom Build",
       subclass: undefined,
-      description: "Choose your own subclass, equipment and abilities.",
+      description: builds.changingBuild
+        ? "Keep your selections and continue editing them yourself."
+        : "Choose your own subclass, equipment and abilities.",
     },
   ];
   return (
@@ -165,6 +169,7 @@ function CompareSubclasses({
 
 export default function ClassEditor({
   followUp,
+  changeBuild,
   builds,
   draft,
   select,
@@ -183,6 +188,12 @@ export default function ClassEditor({
   const ids = classIds();
   const single =
     choice && !choice.dual && owner ? use(loadClass(choice.id)) : undefined;
+  if (single && builds?.changingBuild)
+    return (
+      <div className="class-editor">
+        <BuildChoices owner={single} builds={builds} />
+      </div>
+    );
   const equipment =
     single ??
     owner?.members?.find((m) => m.id === choice?.dual?.equipmentClassId);
@@ -339,6 +350,11 @@ export default function ClassEditor({
                 },
               }))}
             />
+          )}
+          {changeBuild && (
+            <button className="button button--secondary" onClick={changeBuild}>
+              Change Build
+            </button>
           )}
         </div>
       )}

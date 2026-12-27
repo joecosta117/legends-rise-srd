@@ -30,6 +30,9 @@
     .dropdown {
       max-width: none;
     }
+    > .button {
+      place-self: end start;
+    }
   }
   .class-rating {
     display: flex;

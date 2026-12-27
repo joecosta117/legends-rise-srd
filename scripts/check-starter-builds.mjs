@@ -4,10 +4,10 @@ export async function checkStarterBuilds(server, ancestries, progress) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name);
   const { starterBuilds } = await load("starterBuilds.ts");
   const { applyStarterBuild } = await load("applyStarterBuild.ts");
-  const { classIds, loadClass } = await load("abilities.tsx");
+  const { classIds, loadClass, loadStyle } = await load("abilities.tsx");
   const { newDraft, parseDraft } = await load("drafts.ts");
   const { changeAncestry } = await load("ancestry.ts");
-  const { talentSlots } = await load("talents.ts");
+  const { ambitious, talentSlots } = await load("talents.ts");
   const { changeClass, applyClass } = await load("classes.ts");
   const { loadAttacks, loadEquipment } = await load("equipment.ts");
   const { allItems, changeItem, equip, withEquipment } =
@@ -22,8 +22,8 @@ export async function checkStarterBuilds(server, ancestries, progress) {
   const {
     appliedStarter,
     changeCreationClass,
+    replaceStarter,
     currentCreation,
-    keepEditedItems,
     throughExperiences,
     nextCreationStep,
   } = await server.ssrLoadModule("/src/pages/HeroEditor/creation.ts");
@@ -74,12 +74,6 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     assert.ok(offerBuilds(round(selected)));
     assert.ok(!offerBuilds({ ...selected, level: 2 }));
     assert.ok(!offerBuilds({ ...selected, dualSetup: [classId, ""] }));
-    assert.ok(
-      !offerBuilds({
-        ...selected,
-        sheet: { ...selected.sheet, experiences: ["Existing"] },
-      }),
-    );
     const before = structuredClone(selected);
     const d = round(await applyStarterBuild(selected, subclassId));
     starters.set(subclassId, d);
@@ -91,6 +85,8 @@ export async function checkStarterBuilds(server, ancestries, progress) {
       steps: ["class"],
     };
     assert.equal(currentCreation(selected, session), session);
+    assert.equal(currentCreation(selected, null), undefined);
+    assert.equal(currentCreation(d), undefined);
     assert.equal(currentCreation(d, session), undefined);
     assert.equal(
       currentCreation({ ...selected, id: "other" }, session),
@@ -141,6 +137,17 @@ export async function checkStarterBuilds(server, ancestries, progress) {
       });
       assert.deepEqual(edited.lost, []);
       assert.deepEqual(await remaining(edited.updated), []);
+      const other = starterBuilds.find(
+        (b) => b.classId === classId && b !== build,
+      );
+      const changed = await replaceStarter(edited.updated, {
+        ...appliedStarter(selected, d),
+        reconsider: other.subclassId,
+      });
+      assert.deepEqual(changed.updated.classChoice.picks, {
+        ...other.picks,
+        "class.cleric.divine-origin": ["Player input"],
+      });
     }
     const { hero, missing, withheld, defense } = await resolveHero(d);
     assert.deepEqual(missing, [], title);
@@ -383,7 +390,105 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     }
   }
 
-  // Compare every cross-class starter change with the same starter applied
+  // Ambitious can fund the starter's intended talent, or a separate
+  // performance. The class's own allowance must still be accounted for.
+  for (const [classId, outstanding] of [
+    ["class.bard", "class"],
+    ["class.ranger", "themes"],
+    ["class.summoner", "talents"],
+  ]) {
+    const owner = await loadClass(classId);
+    const human = fresh({
+      primary: "ancestry.human",
+      size: "Medium",
+      talent: outstanding === "themes" ? "Theme Talent" : "Class Talent",
+    });
+    const selected = (await changeClass(human, { id: classId, picks: {} }))
+      .updated;
+    for (const build of starterBuilds.filter((b) => b.classId === classId)) {
+      const learn = build.talent?.learn ?? "class.bard.many-performances";
+      const prior = applyClass(
+        selected,
+        selected.classChoice,
+        owner,
+        undefined,
+        1,
+        owner,
+        { learn, slotId: ambitious },
+      ).updated;
+      const purchase = round(prior).sheet.abilities.find(
+        (a) => a.talentSlot === ambitious,
+      );
+      assert.equal(purchase.contentId, learn);
+      assert.ok(offerBuilds(prior));
+      const result = round(await applyStarterBuild(prior, build.subclassId));
+      assert.deepEqual(
+        result.sheet.abilities.filter((a) => a.contentId === learn),
+        [purchase],
+      );
+      assert.deepEqual(
+        result.classChoice.picks,
+        build.picks ?? {},
+        build.title,
+      );
+      const completed = fillExperiences(result);
+      const other = starterBuilds.find(
+        (b) => b.classId === classId && b !== build,
+      );
+      const replacement = await replaceStarter(completed, {
+        ...appliedStarter(prior, result),
+        reconsider: other.subclassId,
+      });
+      assert.deepEqual(
+        round(replacement.updated).sheet.abilities.filter(
+          (a) => a.talentSlot === ambitious,
+        ),
+        [purchase],
+      );
+      assert.deepEqual(
+        replacement.updated.sheet.experiences,
+        completed.sheet.experiences,
+      );
+      assert.deepEqual(await remaining(completed), [outstanding], build.title);
+      const p = await progress(completed);
+      assert.equal(nextCreationStep(throughExperiences, p), outstanding);
+      if (build.talent) {
+        assert.ok(
+          !result.sheet.abilities.some(
+            (a) => a.talentSlot === build.talent.slotId,
+          ),
+        );
+        assert.equal(p.pending[outstanding].length, 1);
+      } else {
+        assert.deepEqual(p.pending.class, ["Bardic performance"]);
+        assert.deepEqual(
+          p.details.performanceSlots.map((s) => !!s.selected),
+          [true, false],
+        );
+        const core = "class.bard.bardic-performance";
+        const bonus = "talent:" + purchase.id;
+        const extra = other.picks[core];
+        const chosen = (
+          await changeClass(completed, {
+            ...completed.classChoice,
+            picks: { ...completed.classChoice.picks, [bonus]: extra },
+          })
+        ).updated;
+        const { updated } = await replaceStarter(chosen, {
+          ...appliedStarter(prior, result),
+          reconsider: other.subclassId,
+        });
+        assert.deepEqual(updated.classChoice.picks, { [bonus]: extra });
+        assert.equal(
+          ids(updated.sheet.abilities).filter((id) => id === extra[0]).length,
+          1,
+        );
+        assert.deepEqual(await remaining(updated), ["class"]);
+      }
+    }
+  }
+
+  // Compare every starter change with the same starter applied
   // from scratch. Instance IDs differ, but grant counts and loadouts must not.
   const packageOf = (hero) => ({
     sources: sources(hero),
@@ -398,26 +503,48 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     const { applied } = appliedStarter(newDraft(), hero);
     const before = structuredClone(hero);
     for (const id of classes) {
-      if (id === hero.classChoice.id) continue;
+      if (id === hero.classChoice.id) {
+        for (const target of starterBuilds.filter((b) => b.classId === id)) {
+          const proposal = await replaceStarter(hero, {
+            ...appliedStarter(newDraft(), hero),
+            reconsider: target.subclassId,
+          });
+          const result = round(proposal.updated);
+          assert.equal(result.classChoice.subclassId, target.subclassId);
+          assert.deepEqual(
+            packageOf(result),
+            packageOf(starters.get(target.subclassId)),
+          );
+          assert.deepEqual((await resolveHero(result)).missing, []);
+          assert.deepEqual(
+            await remaining(result),
+            await remaining(starters.get(target.subclassId)),
+          );
+          assert.equal(result.sheet.portrait, hero.sheet.portrait);
+          assert.equal(result.id, hero.id);
+          assert.deepEqual(result.ancestry, hero.ancestry);
+        }
+        continue;
+      }
       const change = await changeClass(hero, { id, picks: {} });
       const { updated, session } = await changeCreationClass(
         hero,
         change.updated,
         applied,
       );
-      assert.ok(offerBuilds(updated, session.previousClassId));
+      assert.ok(offerBuilds(updated, session));
       for (const b of starterBuilds.filter((b) => b.classId === id)) {
         const replacement = await applyStarterBuild(
           updated,
           b.subclassId,
-          session.previousClassId,
+          session,
         );
         assert.deepEqual(
           packageOf(replacement),
           packageOf(starters.get(b.subclassId)),
           oldId + " to " + b.title,
         );
-        assert.ok(!offerBuilds(replacement, session.previousClassId));
+        assert.ok(!offerBuilds(replacement, session));
       }
     }
     assert.deepEqual(hero, before);
@@ -430,11 +557,27 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     ...wand,
     name: "Ember Wand",
   });
-  const record = keepEditedItems(
-    original,
-    edited,
-    appliedStarter(newDraft(), original),
+  const record = structuredClone(appliedStarter(newDraft(), original));
+  const reconsider = "subclass.arcanist.wizard";
+  const sameClass = { ...record, reconsider };
+  for (const hero of [
+    { ...edited, level: 2 },
+    { ...edited, dualSetup: ["class.arcanist", ""] },
+    { ...edited, id: "other" },
+  ])
+    await assert.rejects(replaceStarter(hero, sameClass));
+  await assert.rejects(replaceStarter(edited, undefined));
+  const alternate = await replaceStarter(edited, sameClass);
+  assert.doesNotMatch(alternate.lost.join(), /Ember Wand|Edited|Second/);
+  assert.deepEqual(
+    alternate.updated.sheet.experiences,
+    edited.sheet.experiences,
   );
+  assert.deepEqual(
+    alternate.updated.sheet.equipment.items.map((item) => item.name),
+    ["Ember Wand", "Staff"],
+  );
+  assert.equal(alternate.updated.sheet.equipment.items[0].id, wand.id);
   const switched = await changeClass(edited, {
     id: "class.warrior",
     picks: {},
@@ -447,13 +590,11 @@ export async function checkStarterBuilds(server, ancestries, progress) {
   assert.doesNotMatch(proposal.lost.join(), /Ember Wand|Edited|Second/);
   const juggernaut = "subclass.warrior.juggernaut";
   await assert.rejects(applyStarterBuild(proposal.updated, juggernaut));
-  await assert.rejects(
-    applyStarterBuild(proposal.updated, juggernaut, "class.warrior"),
-  );
+  await assert.rejects(applyStarterBuild(proposal.updated, juggernaut, record));
   const kept = await applyStarterBuild(
     proposal.updated,
     juggernaut,
-    proposal.session.previousClassId,
+    proposal.session,
   );
   assert.deepEqual(kept.sheet.experiences, edited.sheet.experiences);
   assert.deepEqual(kept.sheet.equipment.items, edited.sheet.equipment.items);
@@ -475,7 +616,7 @@ export async function checkStarterBuilds(server, ancestries, progress) {
   const pair = await applyStarterBuild(
     carried,
     swords.subclassId,
-    next.session.previousClassId,
+    next.session,
   );
   assert.equal(pair.sheet.equipment.weapons.length, 2);
   assert.equal(pair.sheet.equipment.weapons[0].id, "personal");
@@ -503,9 +644,89 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     assert.equal(outstanding[0].tier, 1);
     assert.deepEqual(outstanding[0].eligible, [soul]);
   }
+  const { learnMagic, magicPlan } = await load("magic.ts");
+  const { learnTraining, trainingPlan } = await load("training.ts");
+  const { learnUpgrade } = await load("upgrades.ts");
+  // An ancestry talent can fund the new starter's style, tradition or
+  // upgrade. Keep the purchase and leave the class choice unspent.
+  for (const [id, talent, section] of [
+    ["class.warrior", "class.warrior.expanded-training", "styles"],
+    ["class.arcanist", "class.arcanist.expanded-arcanist-magic", "magic"],
+    ["class.magesmith", "class.magesmith.additional-upgrades", "class"],
+  ]) {
+    const [first, second] = starterBuilds.filter((b) => b.classId === id);
+    const human = fresh({
+      primary: "ancestry.human",
+      size: "Medium",
+      talent: "Class Talent",
+    });
+    const base = (await changeClass(human, { id, picks: {} })).updated;
+    const owner = await loadClass(id);
+    const prior = applyClass(
+      base,
+      base.classChoice,
+      owner,
+      undefined,
+      1,
+      owner,
+      {
+        learn: talent,
+        slotId: ambitious,
+      },
+    ).updated;
+    const started = await applyStarterBuild(prior, first.subclassId);
+    const {
+      defense: { classDetails: details },
+    } = await resolveHero(started);
+    let edited;
+    if (second.training) {
+      const style = await loadStyle(second.training[0]);
+      edited = learnTraining(started, trainingPlan(started, details), style);
+      edited = learnTraining(
+        edited,
+        trainingPlan(edited, details),
+        style,
+        second.training[1],
+      );
+    } else if (second.upgrades) {
+      const plan = details.upgrades;
+      edited = learnUpgrade(
+        started,
+        plan,
+        plan.catalog.find(
+          (u) => second.upgrades.includes(u.id) && plan.offer(u),
+        ),
+      );
+    } else {
+      edited = learnMagic(started, magicPlan(started, details), "fire");
+      edited = learnMagic(
+        edited,
+        magicPlan(edited, details),
+        "spell.fire.fire-burst",
+      );
+    }
+    const personal = [...edited.sources, ...edited.sheet.abilities].filter(
+      (a) =>
+        ![...started.sources, ...started.sheet.abilities].some(
+          (s) => s.id === a.id,
+        ),
+    );
+    const { updated } = await replaceStarter(edited, {
+      ...appliedStarter(prior, started),
+      reconsider: second.subclassId,
+    });
+    const all = [...updated.sources, ...updated.sheet.abilities];
+    assert.equal(personal.length, second.upgrades ? 1 : 2);
+    for (const entry of personal)
+      assert.deepEqual(
+        all.filter((a) => a.contentId === entry.contentId),
+        [entry],
+      );
+    assert.deepEqual((await resolveHero(round(updated))).missing, []);
+    assert.deepEqual(await remaining(fillExperiences(updated)), [section]);
+  }
   // Players can use the section menu to spend both ancestry choices before
   // picking a build. Preserve the actual purchases, including their IDs.
-  const { learnMagic, magicPlan } = await load("magic.ts");
   const warrior = await loadClass("class.warrior");
   const mixed = fresh({
     primary: "ancestry.human",
@@ -547,10 +768,93 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     "spell.fire.fireball",
     "gm",
   );
-  await assert.rejects(
-    applyStarterBuild(known, warmage),
-    /No starting magic choice/,
+  await assert.rejects(applyStarterBuild(known, warmage));
+  const unconfigured = (
+    await changeClass(blank, { id: "class.arcanist", picks: {} })
+  ).updated;
+  const scope = currentCreation(unconfigured);
+  const purchased = learnMagic(
+    unconfigured,
+    magicPlan(unconfigured),
+    "spell.life.quick-heal",
+    "gm",
   );
+  assert.ok(!offerBuilds(purchased, scope));
+  await assert.rejects(applyStarterBuild(purchased, warmage, scope));
+
+  // A creation session can bring existing gear and experiences to Class.
+  // A new visit to a populated sheet cannot infer the same permission.
+  const personal = changeItem(unconfigured, wand.id, "items", wand);
+  assert.ok(!offerBuilds(personal));
+  assert.ok(!offerBuilds(fillExperiences(unconfigured)));
+  assert.ok(!offerBuilds(personal, { ...scope, heroId: "someone-else" }));
+  assert.ok(offerBuilds(personal, scope));
+  const robes = { ...original.sheet.equipment.armor[0], name: "Mystic Robes" };
+  const prepared = fillExperiences(
+    changeItem(personal, robes.id, "armor", robes),
+  );
+  const reused = await applyStarterBuild(prepared, warmage, scope);
+  assert.deepEqual(reused.sheet.equipment.items, [wand]);
+  assert.deepEqual(reused.sheet.equipment.armor, [robes]);
+  assert.deepEqual(reused.sheet.experiences, prepared.sheet.experiences);
+  assert.deepEqual(appliedStarter(prepared, reused).applied.items, []);
+  const skald = "subclass.bard.muse-of-valor";
+  const suggestion = "War Chronicler";
+  const personalName = "First Test Subject";
+  const forgeborn = fresh({ primary: "ancestry.forgeborn", size: "Medium" });
+  for (const [experiences, expected, supplied] of [
+    [[], [suggestion, ""], true],
+    [[personalName], [personalName, suggestion], true],
+    [["", personalName], [suggestion, personalName], true],
+    [[personalName, "Scout"], [personalName, "Scout"], false],
+    [[suggestion], [suggestion, ""], false],
+    [["", suggestion], ["", suggestion], false],
+    [[" war chronicler "], [" war chronicler ", ""], false],
+  ]) {
+    const prior = { ...forgeborn, experiences };
+    const result = await applyStarterBuild(prior, skald);
+    const session = appliedStarter(prior, result);
+    assert.deepEqual(result.sheet.experiences, expected);
+    assert.equal(session.applied.experience, supplied ? suggestion : undefined);
+    const switched = await changeClass(result, {
+      id: "class.warrior",
+      picks: {},
+    });
+    const proposal = await changeCreationClass(
+      result,
+      switched.updated,
+      session.applied,
+    );
+    assert.deepEqual(proposal.updated.sheet.experiences, [
+      experiences[0] ?? "",
+      experiences[1] ?? "",
+    ]);
+  }
+  for (const field of ["gmExperiences", "trainedExperiences"]) {
+    const prior = {
+      ...forgeborn,
+      [field]: [suggestion],
+      experiences: [personalName],
+    };
+    const result = await applyStarterBuild(prior, skald);
+    assert.deepEqual(result.sheet.experiences, [personalName, ""]);
+    assert.deepEqual(result[field], [suggestion]);
+  }
+  const extra = fillExperiences(unconfigured);
+  extra.sheet.abilities = [
+    ...extra.sheet.abilities,
+    {
+      id: "additional",
+      sourceId: extra.sources[0].id,
+      custom: { name: "Extra Experience", body: "Test", experienceChoices: 1 },
+    },
+  ];
+  const expanded = await applyStarterBuild(extra, warmage, scope);
+  assert.deepEqual(expanded.sheet.experiences, [
+    "Edited",
+    "Second",
+    "Battlefield Mage",
+  ]);
   await assert.rejects(applyStarterBuild(newDraft(), "subclass.unknown"));
   for (const fields of [
     { level: 2 },
@@ -562,7 +866,6 @@ export async function checkStarterBuilds(server, ancestries, progress) {
         dual: { classId: "class.bard" },
       },
     },
-    { experiences: ["Existing"] },
     { classChoice: { id: "class.warrior", picks: {} } },
   ])
     await assert.rejects(

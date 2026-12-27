@@ -1,7 +1,8 @@
 import { loadClass, loadStyle } from "./abilities";
-import { applyClass, classDetails, classPicks } from "./classes";
-import type { HeroDraft } from "./drafts";
-import { canStartBuild, offerBuilds } from "./starterEligibility";
+import { applyClass, classDetails, classPicks, pickName } from "./classes";
+import { acquiredExperiences, type HeroDraft } from "./drafts";
+import { experienceAllowance, experienceGrants } from "./experiences";
+import { canStartBuild, type CreationScope } from "./starterEligibility";
 import {
   activeRelics,
   changeItem,
@@ -10,27 +11,92 @@ import {
   isRelic,
   withEquipment,
 } from "./inventory";
-import { learnMagic, magicPlan } from "./magic";
+import { learnMagic, magicPlan, reconcileMagic } from "./magic";
 import type { ClassChoice, Item } from "./model";
 import { checkAncestry } from "./references";
 import { starterBuilds, type StarterBuild } from "./starterBuilds";
-import { learnTraining, trainingPlan } from "./training";
-import { learnUpgrade } from "./upgrades";
+import { learnTraining, trainingPlan, reconcileTraining } from "./training";
+import { learnUpgrade, removeUpgrade } from "./upgrades";
+import { resolveHero } from "./resolve";
+
+// A subclass edit normally keeps purchases supported by the same class.
+// For an explicit build change use the editors' removal operations to free
+// those slots. Leave ancestry and independent purchases to the normal guard.
+export async function releaseClassChoices(draft: HeroDraft) {
+  const { defense, d: ancestry, active } = await resolveHero(draft);
+  const { owner, classDetails: details } = defense;
+  const prior = draft.classChoice;
+  if (!owner || !details || !prior || !draft.sheet)
+    throw new Error("Missing class");
+  const fromClass = (slot?: string) => slot?.startsWith(prior.id + ".");
+  const lost: string[] = [];
+  const retained: ClassChoice["picks"] = {};
+  for (const [key, values] of Object.entries(prior.picks)) {
+    const feature = owner.features.find((f) => f.id === key);
+    if (feature?.faithTraditions || key.startsWith("talent:"))
+      retained[key] = values;
+    else if (feature || key === "faith") {
+      const names = values.map(
+        (v) =>
+          details.performanceSlots.find((s) => s.selected?.id === v)?.selected
+            ?.card.name ?? pickName(feature, v, inventory(draft).weapons),
+      );
+      if (key === "faith")
+        lost.push("Faith associations · " + names.join(", "));
+      else lost.push(...names);
+    }
+  }
+  for (const { entry, upgrade } of details.upgrades.acquired) {
+    if (!fromClass(entry.upgradeSlot)) continue;
+    draft = removeUpgrade(draft, entry);
+    lost.push(upgrade.name);
+  }
+  for (const entry of [...draft.sources, ...(draft.sheet?.abilities ?? [])]) {
+    const change = fromClass(entry.trainingSlot)
+      ? reconcileTraining(draft, details, entry.id)
+      : fromClass(entry.magicSlot)
+        ? reconcileMagic(draft, details, entry.id)
+        : undefined;
+    if (change) {
+      draft = change.updated;
+      lost.push(...change.lost);
+    }
+  }
+  // At level 1 a class can fund one class or theme talent.
+  const talent = draft.sheet?.abilities.find((a) => fromClass(a.talentSlot));
+  const change = applyClass(
+    draft,
+    { id: prior.id, picks: {} },
+    owner,
+    ancestry,
+    draft.level,
+    owner,
+    talent && { remove: talent.id },
+    undefined,
+    active,
+  );
+  return {
+    ...change,
+    lost: [...lost, ...change.lost],
+    retained,
+    performanceSlots: details.performanceSlots,
+  };
+}
 
 function startingEquipment(draft: HeroDraft, build: StarterBuild) {
   const carried = inventory(draft);
   const used = new Set<string>();
   function add(section: "weapons" | "armor" | "items", item: Item) {
-    // A personal item kept across a class change can already fill this role.
+    // A personal item can already fill this role. Match each copy once.
     const existing = carried[section].find(
       (i) =>
         !used.has(i.id) &&
         !isRelic(i) &&
         i.contentId === item.contentId &&
-        i.name === item.name &&
+        (section === "armor" || i.name === item.name) &&
         i.weaponType === item.weaponType &&
         i.weaponGroup === item.weaponGroup &&
-        !!i.implement === !!item.implement,
+        (!item.implement || i.implement),
     );
     if (existing) {
       item = existing;
@@ -64,15 +130,15 @@ function startingEquipment(draft: HeroDraft, build: StarterBuild) {
 export async function applyStarterBuild(
   draft: HeroDraft,
   subclassId: string,
-  previousClassId?: string,
+  session?: CreationScope,
 ) {
   const build = starterBuilds.find((b) => b.subclassId === subclassId);
   if (!build) throw new Error("Unknown starter build");
   const current = draft.classChoice;
-  const eligible = previousClassId
-    ? offerBuilds(draft, previousClassId)
-    : canStartBuild(draft);
-  if (!eligible || (current && current.id !== build.classId))
+  if (
+    !canStartBuild(draft, session) ||
+    (current && current.id !== build.classId)
+  )
     throw new Error("Starter builds require a new level 1 hero");
 
   const owner = await loadClass(build.classId);
@@ -97,6 +163,18 @@ export async function applyStarterBuild(
   const ancestry = draft.ancestry
     ? (await checkAncestry(draft.ancestry)).details
     : undefined;
+  // The guard has verified that every existing purchase is ancestry-funded.
+  // Preserve those instances and leave matching class choices open.
+  const owned = new Set<string>(draft.ancestry?.grantIds);
+  for (const source of draft.sources)
+    if (source.contentId && (source.trainingSlot || source.magicSlot))
+      owned.add(source.contentId);
+  for (const ability of draft.sheet?.abilities ?? [])
+    if (
+      "contentId" in ability &&
+      (ability.talentSlot || ability.magicSlot || ability.upgradeSlot)
+    )
+      owned.add(ability.contentId);
   const change = applyClass(
     equipped,
     choice,
@@ -104,17 +182,34 @@ export async function applyStarterBuild(
     ancestry,
     draft.level,
     current ? owner : undefined,
-    build.talent,
+    build.talent && owned.has(build.talent.learn) ? undefined : build.talent,
     undefined,
     await activeRelics(inventory(draft)),
   );
   if (change.lost.length || change.affected.length || !change.updated.sheet)
     throw new Error("Starter build would replace existing selections");
   const experiences = [...change.updated.sheet.experiences];
-  if (!experiences[0]?.trim() && !experiences.includes(build.experience))
-    experiences[0] = build.experience;
-  experiences[0] ??= "";
-  experiences[1] ??= "";
+  // Keep the two ordinary level 1 fields visible, even with no suggestion.
+  const base = experienceAllowance(draft.level, []);
+  while (experiences.length < base) experiences.push("");
+  if (
+    !acquiredExperiences(change.updated).some(
+      (value) => value.trim().toLowerCase() === build.experience.toLowerCase(),
+    )
+  ) {
+    const count = experiences.filter((value) => value.trim()).length;
+    if (
+      count < base ||
+      count <
+        experienceAllowance(draft.level, [
+          ...(await experienceGrants(change.updated.sheet.abilities)),
+          ...(ancestry ? await experienceGrants(ancestry.abilities) : []),
+        ])
+    ) {
+      const empty = experiences.findIndex((value) => !value.trim());
+      experiences[empty < 0 ? experiences.length : empty] = build.experience;
+    }
+  }
   let next: HeroDraft = {
     ...change.updated,
     sheet: { ...change.updated.sheet, experiences },
@@ -148,19 +243,23 @@ export async function applyStarterBuild(
   }
   if (
     options.some((p) => p.status && !p.feature.faithTraditions) ||
-    initial.performanceSlots.some((s) => !s.selected) ||
+    // Performances granted by an existing talent are still the player's choice.
+    initial.performanceSlots.some(
+      (s) => !s.selected && initial.features.some((f) => f.id === s.key),
+    ) ||
     Object.keys(choice.picks).some((key) => !keys.has(key))
   )
     throw new Error("Unavailable starter class choice");
 
   for (const id of build.upgrades ?? []) {
+    if (owned.has(id)) continue;
     const plan = details().upgrades;
     const upgrade = plan.catalog.find((u) => u.id === id);
     if (!upgrade) throw new Error("Unknown upgrade " + id);
     next = learnUpgrade(next, plan, upgrade);
   }
 
-  if (build.training) {
+  if (build.training && !owned.has(build.training[0])) {
     const [styleId, technique] = build.training;
     const style = await loadStyle(styleId);
     if (!style?.techniques.some((t) => t.id === technique))
@@ -174,10 +273,14 @@ export async function applyStarterBuild(
     }
   }
 
-  // Elemental Magic can already supply a listed spell. Its class slot
-  // stays open in Review. Never spend an ancestry's own tradition benefit.
+  // Ancestry can already supply a listed spell or a whole tradition. Leave
+  // the class choice open, including spells learned with that tradition.
   for (const id of [...(build.traditions ?? []), ...(build.spells ?? [])]) {
-    if (next.ancestry?.grantIds?.includes(id)) continue;
+    if (
+      owned.has(id) ||
+      (id.startsWith("spell.") && owned.has(id.split(".")[1]))
+    )
+      continue;
     const plan = magicPlan(next, details());
     const slot = plan.offer(id);
     if (

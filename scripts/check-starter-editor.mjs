@@ -258,6 +258,293 @@ async function check(width, index) {
   const warmage = starterBuilds.find(
     (b) => b.subclassId === "subclass.arcanist.warmage",
   );
+  // Reconsidering an applied starter keeps the saved hero intact until
+  // confirmation. Exercise the same picker with keyboard and touch.
+  const changeBuild = button("Change Build");
+  const preview = page.getByRole("dialog", { name: "Change Build?" });
+  const bardClass = await loadClass("class.bard");
+  await begin("Forge", "Forgeborn", [["size", "Medium"]], true);
+  await jump("Experiences");
+  await button("Add Experience").tap();
+  await field("Experience 1").fill("First Test Subject");
+  await jump("Class and Subclass");
+  await cards(bardClass);
+  await radio("Battle Skald").tap();
+  await step();
+  assert.equal(await field("Experience 1").inputValue(), "First Test Subject");
+  assert.equal(await field("Experience 2").inputValue(), "War Chronicler");
+  const skald = await read();
+  await finish();
+  await jump("Class and Subclass");
+  await fit();
+  await capture("change-build");
+  await changeBuild.press("Enter");
+  await checkCards(bardClass);
+  await radio("Battle Skald").tap();
+  await step("Cancel");
+  await box("subclass").waitFor();
+  assert.deepEqual(await read(), skald);
+  await changeBuild.tap();
+  await radio("Keeper of Legends").tap();
+  await page.reload();
+  assert.ok(await radio("Keeper of Legends").isChecked());
+  await step();
+  await preview.waitFor();
+  assert.match(await preview.innerText(), /War Chronicler/);
+  assert.doesNotMatch(await preview.innerText(), /First Test Subject/);
+  await button("Cancel", preview).tap();
+  assert.equal(await writes(), 0);
+  assert.deepEqual(await read(), skald);
+  await step();
+  await button("Confirm", preview).tap();
+  await field("Experience 2").waitFor();
+  const keeper = await read();
+  assert.equal(await writes(), 1);
+  assert.equal(keeper.id, skald.id);
+  assert.equal(keeper.name, skald.name);
+  assert.deepEqual(keeper.ancestry, skald.ancestry);
+  assert.equal(keeper.sheet.portrait, skald.sheet.portrait);
+  assert.deepEqual(keeper.sheet.experiences, [
+    "First Test Subject",
+    "Loremaster",
+  ]);
+  assert.equal(keeper.classChoice.subclassId, "subclass.bard.muse-of-lore");
+  assert.deepEqual(
+    keeper.sheet.equipment.items.map((i) => i.name),
+    ["Flute"],
+  );
+  const powers = keeper.sheet.abilities.map((a) => a.contentId);
+  assert.ok(powers.includes("spell.arcane.summon-dragon-spirit"));
+  assert.ok(!powers.includes("spell.enchantment.terrify"));
+  assert.equal(new Set(powers).size, powers.length);
+  await finish();
+  await jump("Class and Subclass");
+  await changeBuild.tap();
+  await radio("Custom Build").tap();
+  await step();
+  await box("subclass").waitFor();
+  assert.deepEqual(await read(), keeper);
+  assert.equal(await writes(), 1);
+  await step();
+  await heading("Experiences");
+  await step();
+  await heading("Equipment");
+  if (width === 390 || width === 1280) {
+    await jump("Experiences");
+    await field("Experience 2").fill("Archivist");
+    await jump("Class and Subclass");
+    await changeBuild.tap();
+    await radio("Battle Skald").tap();
+    await step();
+    await preview.waitFor();
+    assert.doesNotMatch(
+      await preview.innerText(),
+      /First Test Subject|Archivist/,
+    );
+    await button("Confirm", preview).tap();
+    await field("Experience 2").waitFor();
+    assert.deepEqual((await read()).sheet.experiences, [
+      "First Test Subject",
+      "Archivist",
+    ]);
+    await finish();
+  }
+  console.log(
+    width,
+    "same-class starter, cancellation and Custom Build passed",
+  );
+  if (width === 320 || width === 768) {
+    const bard = width === 320;
+    await begin("Ambitious", "Human", [
+      ["size", "Medium"],
+      ["talent", bard ? "Class Talent" : "Theme Talent"],
+    ]);
+    await cards(await loadClass(bard ? "class.bard" : "class.druid"));
+    if (!bard) {
+      await radio("Caller of Wild Spirits").tap();
+      await step();
+      await field("Experience 2").waitFor();
+    }
+    const section = bard ? "Class Talents" : "Themes and Theme Talents";
+    await jump(section);
+    const talent = button(
+      bard ? "Learn Many Performances" : "Learn Extreme Survivalist",
+    );
+    await talent.tap();
+    await talent.waitFor({ state: "detached" });
+    const prior = (await read()).sheet.abilities.find(
+      (a) => a.talentSlot === "ancestry.human.ambitious",
+    );
+    assert.ok(prior);
+    await jump(bard ? "Class and Starter Build" : "Class and Subclass");
+    if (!bard) {
+      await pick("class", "Ranger");
+      await button("Confirm", page.getByRole("dialog")).tap();
+      await checkCards(await loadClass("class.ranger"));
+    }
+    await radio(bard ? "Battle Skald" : "Protector of the Wilds").tap();
+    await step();
+    await field("Experience 2").fill("Explorer");
+    assert.deepEqual(
+      (await read()).sheet.abilities.filter(
+        (a) => a.contentId === prior.contentId,
+      ),
+      [prior],
+    );
+    await step();
+    if (bard) {
+      await heading("Class and Subclass");
+      await box("performance-1")
+        .locator(".dropdown-button")
+        .filter({ hasText: "Performance of Dread" })
+        .waitFor();
+      await box("performance-2")
+        .locator(".dropdown-button")
+        .filter({ hasText: "Choose Performance" })
+        .waitFor();
+      await pick("performance-2", "Performance of Alacrity");
+      await box("performance-2")
+        .locator(".dropdown-button")
+        .filter({ hasText: "Performance of Alacrity" })
+        .waitFor();
+    } else {
+      await heading(section);
+      await button("Learn Apothecary").tap();
+      await button("Learn Apothecary").waitFor({ state: "detached" });
+      assert.ok(
+        (await read()).sheet.abilities.some(
+          (a) => a.talentSlot === "class.ranger.survivalist",
+        ),
+      );
+    }
+    await finish();
+    console.log(width, "Ambitious starter overlap passed");
+  }
+  if (width === 375) {
+    await begin("Nonlinear");
+    await jump("Experiences");
+    await button("Add Experience").tap();
+    await field("Experience 1").fill("Cartographer");
+    await jump("Equipment");
+    await button("Add Armor").tap();
+    await pick("armor-type", "Mystic Robes");
+    await button("Add to Inventory").tap();
+    await button("Edit Mystic Robes").waitFor();
+    const robes = (await read()).equipment.armor;
+    await page.reload();
+    await jump("Class and Subclass");
+    await cards(arcanist);
+    await radio(warmage.title).tap();
+    await page.reload();
+    assert.ok(await radio(warmage.title).isChecked());
+    await step();
+    assert.equal(await field("Experience 1").inputValue(), "Cartographer");
+    assert.deepEqual((await read()).sheet.equipment.armor, robes);
+    await field("Experience 2").fill("Scout");
+    await finish();
+    console.log(width, "early personal experience and equipment passed");
+  }
+  if (width === 360) {
+    await begin("Delayed");
+    await cards(arcanist);
+    await radio(warmage.title).tap();
+    const before = await read();
+    const previous = await writes();
+    // Hold the application module until a different section owns the editor.
+    const gate = Promise.withResolvers();
+    const module = "**/assets/applyStarterBuild-*.js";
+    await page.route(
+      module,
+      async (route) => {
+        await gate.promise;
+        await route.continue();
+      },
+      { times: 1 },
+    );
+    await Promise.all([page.waitForRequest(module), step()]);
+    await jump("Ancestry");
+    gate.resolve();
+    await page.locator('.hero-editor[aria-busy="false"]').waitFor();
+    assert.equal(await writes(), previous);
+    assert.deepEqual(await read(), before);
+    await heading("Ancestry");
+    console.log(width, "stale application discarded");
+  }
+  if ([320, 375, 768].includes(width)) {
+    await begin("Session");
+    await cards(arcanist);
+    await radio(warmage.title).tap();
+    const original = await confirm(warmage);
+    const sheetEdit = width === 768;
+    if (sheetEdit) {
+      await page
+        .getByRole("link", { name: "Open Sheet", exact: true })
+        .first()
+        .tap();
+      await button("Gear").tap();
+      await button("Edit Wand").tap();
+      await page.getByLabel(/Implement Name/).fill("Ember Wand");
+      await button("Save Changes").tap();
+      await button("Edit Ember Wand").waitFor();
+      await page.goBack();
+      await jump("Class and Subclass");
+    } else if (width === 320) {
+      await jump("Class and Subclass");
+      const dual = page.getByRole("checkbox", { name: "Dual Classing" });
+      await dual.press("Space");
+      await box("class-1").waitFor();
+      await dual.press("Space");
+      await box("subclass").waitFor();
+    } else {
+      await jump("Identity");
+      await pick("level", "2");
+      await box("level")
+        .locator(".dropdown-button")
+        .filter({ hasText: "2" })
+        .waitFor();
+      await pick("level", "1");
+      await button("Confirm", page.getByRole("dialog")).tap();
+      await box("level")
+        .locator(".dropdown-button")
+        .filter({ hasText: "1" })
+        .waitFor();
+      await jump("Class and Subclass");
+    }
+    await pick("class", "Warrior");
+    const dialog = page.getByRole("dialog", { name: "Change Class?" });
+    await dialog.waitFor();
+    assert.doesNotMatch(await dialog.innerText(), /Ember Wand/);
+    await button("Confirm", dialog).tap();
+    await box("class")
+      .locator(".dropdown-button")
+      .filter({ hasText: "Warrior" })
+      .waitFor();
+    if (sheetEdit) {
+      await checkCards(await loadClass("class.warrior"));
+      await radio("Unstoppable Force").tap();
+      await step();
+      await field("Experience 1").waitFor();
+      assert.deepEqual((await read()).sheet.equipment.items, [
+        { ...original.sheet.equipment.items[0], name: "Ember Wand" },
+      ]);
+    } else {
+      await box("subclass").waitFor();
+      assert.equal(await changeBuild.count(), 0);
+      assert.equal(await radio("Custom Build").count(), 0);
+      assert.deepEqual(
+        (await read()).sheet.equipment,
+        original.sheet.equipment,
+      );
+      assert.deepEqual(
+        (await read()).sheet.experiences,
+        original.sheet.experiences,
+      );
+    }
+    console.log(
+      width,
+      sheetEdit ? "sheet edit preserved" : "creation stayed closed",
+    );
+  }
   if (index < 5) {
     const parents = ["Human", "Human", "Gnome", "Elementalkin", "Human"];
     const ancestry = parents[index];
@@ -396,6 +683,8 @@ async function check(width, index) {
     await page.goto(url);
     await page.goto(savedUrl);
     await jump("Class and Subclass");
+    await box("subclass").waitFor();
+    assert.equal(await changeBuild.count(), 0);
     await pick("class", "Arcanist");
     await button("Confirm", change).tap();
     await box("class")
@@ -544,9 +833,11 @@ async function check(width, index) {
     await step();
     await pick("class", "Arcanist");
     await box("subclass").waitFor();
+    assert.equal(await changeBuild.count(), 0);
     assert.equal(await radio("Custom Build").count(), 0);
     await page.getByRole("checkbox", { name: "Dual Classing" }).press("Space");
     await box("class-1").waitFor();
+    assert.equal(await changeBuild.count(), 0);
     assert.equal(await radio("Custom Build").count(), 0);
     console.log(width, "custom and advanced creation passed");
   }
