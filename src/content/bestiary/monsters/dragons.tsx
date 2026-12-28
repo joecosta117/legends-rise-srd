@@ -79,6 +79,13 @@ const dragons = [
       vision: "night",
       resistances: "fire",
       weaknesses: "cold",
+      melee: { id: "strike.melee", amount: 3, damageType: "physical" },
+      ranged: {
+        id: "strike.ranged",
+        amount: 3,
+        damageType: "fire",
+        zones: 3,
+      },
       traits: [
         {
           id: "trait.fiery-death",
@@ -86,32 +93,6 @@ const dragons = [
           name: "Fiery Death",
           description:
             "When the flame drake is reduced to 0 hit points, it explodes. Make an attack roll against each creature's Guard within the drake's zone, dealing 3 fire damage.",
-        },
-      ],
-      actions: [
-        {
-          id: "action.rend",
-          name: "Rend",
-          keywords: "melee, weapon",
-          target: (
-            <span>
-              1{" "}
-              <Link className="internal-link" to="/rules/combat#engaged">
-                engaged
-              </Link>{" "}
-              creature
-            </span>
-          ),
-          defense: "Guard",
-          damage: "3 physical damage",
-        },
-        {
-          id: "action.fire-spit",
-          name: "Fire Spit",
-          keywords: "range",
-          target: <span>1 creature within 3 zones</span>,
-          defense: "Guard",
-          damage: "3 fire damage",
         },
       ],
     },
@@ -146,6 +127,13 @@ const dragons = [
       vision: "night",
       resistances: "cold",
       weaknesses: "fire",
+      melee: { id: "strike.melee", amount: 4, damageType: "physical" },
+      ranged: {
+        id: "strike.ranged",
+        amount: 2,
+        damageType: "cold",
+        zones: 3,
+      },
       traits: [
         {
           id: "trait.chilly-death",
@@ -153,32 +141,6 @@ const dragons = [
           name: "Chilly Death",
           description:
             "When the frost drake is reduced to 0 hit points, it explodes. Make an attack roll against each creature's Guard within the drake's zone, dealing 3 cold damage.",
-        },
-      ],
-      actions: [
-        {
-          id: "action.rend",
-          name: "Rend",
-          keywords: "melee, weapon",
-          target: (
-            <span>
-              1{" "}
-              <Link className="internal-link" to="/rules/combat#engaged">
-                engaged
-              </Link>{" "}
-              creature
-            </span>
-          ),
-          defense: "Guard",
-          damage: "4 physical damage",
-        },
-        {
-          id: "action.cold-spit",
-          name: "Cold Spit",
-          keywords: "range",
-          target: <span>1 creature within 3 zones</span>,
-          defense: "Guard",
-          damage: "2 cold damage",
         },
       ],
     },
@@ -212,6 +174,13 @@ const dragons = [
       role: "Disabler",
       vision: "night",
       resistances: "toxic",
+      melee: { id: "strike.melee", amount: 3, damageType: "physical" },
+      ranged: {
+        id: "strike.ranged",
+        amount: 2,
+        damageType: "toxic",
+        zones: 3,
+      },
       traits: [
         {
           id: "trait.poison-death",
