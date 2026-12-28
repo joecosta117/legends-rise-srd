@@ -7,6 +7,19 @@
     <title>Legends Rise TTRPG</title>
   </head>
   <body>
+    <!-- Netlify scans the built HTML before React renders EmailForm. -->
+    <form
+      name="contact"
+      method="POST"
+      data-netlify="true"
+      netlify-honeypot="bot-field"
+      hidden
+    >
+      <input type="text" name="bot-field" />
+      <input type="text" name="name" />
+      <input type="email" name="email" />
+      <textarea name="message"></textarea>
+    </form>
     <div id="root"></div>
     <div id="portal-root"></div>
     <script type="module" src="/src/main.tsx"></script>

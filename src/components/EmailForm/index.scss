@@ -1,3 +1,5 @@
+@use "../../styles/variables/colors";
+
 .email-form {
   display: grid;
   box-sizing: border-box;
@@ -9,8 +11,75 @@
   &__field {
     min-width: 0;
   }
+  .field-control {
+    display: block;
+    scroll-margin-block: 80px;
+    &[aria-invalid="true"] {
+      border-color: #e08d7e;
+    }
+  }
   textarea {
     resize: vertical;
     min-height: 200px;
+  }
+  &__error {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+    color: #ffb2a6;
+  }
+  .button:disabled {
+    background: colors.$heading-gold;
+    opacity: 0.8;
+    cursor: progress;
+  }
+  &__announcement {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &__spinner {
+      animation: email-form-spin 1s linear infinite;
+    }
+  }
+  [role="status"] {
+    border-radius: 7px;
+    scroll-margin-block: 80px 16px;
+    &:focus-visible {
+      outline: 2px solid colors.$heading-gold;
+      outline-offset: 2px;
+    }
+  }
+  &__notice {
+    --accent: #a7d39b;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid #484848;
+    border-left: 3px solid var(--accent);
+    border-radius: 7px;
+    background: #292929;
+    &--failure {
+      --accent: #ffb2a6;
+    }
+    strong {
+      display: block;
+      color: var(--accent);
+    }
+    svg {
+      color: var(--accent);
+      margin-top: 2px;
+    }
+  }
+}
+
+@keyframes email-form-spin {
+  to {
+    transform: rotate(360deg);
   }
 }
