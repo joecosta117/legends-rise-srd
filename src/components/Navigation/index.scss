@@ -114,7 +114,6 @@ body.menu-open {
   }
   @media (min-width: $desktop) {
     @media (max-width: 1160px) {
-      #destinations > a,
       .category button {
         padding-inline: 6px;
       }
@@ -153,7 +152,7 @@ body.menu-open {
         min-height: 38px;
       }
     }
-    .category:nth-last-child(2) .submenu {
+    .category:last-child .submenu {
       left: auto;
       right: 0;
     }

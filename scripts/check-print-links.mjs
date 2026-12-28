@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 export async function checkPrintLinks(page) {
   for (const media of ["screen", "print"]) {
     await page.emulateMedia({ media });
+    assert.equal(
+      await page.getByRole("contentinfo").isVisible(),
+      media === "screen",
+    );
     const styled = await page.locator(".paper a").evaluateAll((links) =>
       links
         .filter((link) => {

@@ -3,7 +3,7 @@
 .homepage {
   max-width: 1120px;
   margin: auto;
-  padding: clamp(28px, 4vw, 54px) 16px 36px;
+  padding: clamp(28px, 4vw, 54px) 16px 24px;
   text-align: center;
   color: $offwhite;
   background: radial-gradient(
@@ -148,9 +148,7 @@
     letter-spacing: 0.06em;
   }
   footer {
-    border-top: 1px solid #484848;
     margin-top: 32px;
-    padding-top: 24px;
     color: #bbb;
     font-size: 14px;
     line-height: 1.6;

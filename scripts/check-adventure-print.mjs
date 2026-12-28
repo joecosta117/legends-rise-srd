@@ -184,6 +184,7 @@ export async function checkAdventurePrint(reader, activate, output) {
         path: output + "/print-preview-" + width + ".png",
       });
     await page.emulateMedia({ media: "print" });
+    assert.equal(await page.getByRole("contentinfo").isVisible(), false);
     assert.equal(
       await page
         .locator(
