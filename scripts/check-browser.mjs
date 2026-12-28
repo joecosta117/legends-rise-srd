@@ -5,7 +5,12 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { build } from "vite";
 
-const smoke = ["concurrent-tabs", "rules-browser", "bestiary-browser"];
+const smoke = [
+  "concurrent-tabs",
+  "rules-browser",
+  "bestiary-browser",
+  "contact-browser",
+];
 const full = [
   ...smoke,
   "sheet-recovery",

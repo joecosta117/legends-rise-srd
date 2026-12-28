@@ -5,5 +5,10 @@
 }
 
 .contact-content {
+  max-width: 600px;
   @include styles.class-page-content();
+
+  > p {
+    text-wrap: pretty;
+  }
 }

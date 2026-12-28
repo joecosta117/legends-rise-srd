@@ -5,10 +5,10 @@ function ContactPage() {
   return (
     <div className="contact">
       <div className="contact-content">
-        <h1>Contact Me</h1>
+        <h1>Contact</h1>
         <p>
-          If you have any questions or feedback regarding Legends Rise, please
-          reach out!
+          Have a question, found a bug, or have feedback about Legends Rise? I'd
+          love to hear from you.
         </p>
         <EmailForm />
       </div>

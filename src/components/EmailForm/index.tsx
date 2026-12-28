@@ -1,86 +1,192 @@
-import { useState, type FormEvent } from "react";
+import { CircleAlert, CircleCheck, LoaderCircle } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import "./index.scss";
 
+const fields = [
+  { name: "name", label: "Name", maxLength: 100 },
+  { name: "email", label: "Email", maxLength: 254 },
+  { name: "message", label: "Message", maxLength: 5000 },
+] as const;
+
+type Errors = Partial<Record<(typeof fields)[number]["name"], string>>;
+type Status = "idle" | "sending" | "success" | "failure";
+
 function EmailForm() {
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [status, setStatus] = useState<Status>("idle");
+  const pending = useRef<AbortController | null>(null);
+  const feedback = useRef<HTMLDivElement>(null);
+  const sending = status === "sending";
 
-  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  useEffect(() => () => pending.current?.abort(), []);
 
-    const formData = {
-      name,
-      email,
-      message,
-    };
+  useEffect(() => {
+    if (status !== "success" && status !== "failure") return;
+    // Don't take focus back if the visitor has moved away while waiting.
+    const active = document.activeElement;
+    if (
+      active === document.body ||
+      feedback.current?.closest("form")?.contains(active)
+    ) {
+      feedback.current?.focus();
+    }
+  }, [status]);
 
-    try {
-      const response = await fetch(
-        "https://legends-rise-backend.onrender.com/send-email",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(formData),
-        },
-      );
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (pending.current) return;
 
-      if (response.ok) {
-        alert("Message sent successfully!");
-      } else {
-        alert("Something went wrong. Please try again later.");
+    const form = event.currentTarget;
+    const body = new URLSearchParams();
+    new FormData(form).forEach((value, key) => body.set(key, String(value)));
+
+    const issues: Errors = {};
+    for (const { name, label, maxLength } of fields) {
+      const value = body.get(name)?.trim() ?? "";
+      body.set(name, value);
+      if (!value) {
+        issues[name] = `Enter your ${label.toLowerCase()}.`;
+      } else if (value.length > maxLength) {
+        issues[name] = `Use ${maxLength} characters or fewer.`;
+      } else if (
+        name === "email" &&
+        (form.querySelector('input[type="email"]:invalid') ||
+          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+      ) {
+        issues.email = "Enter a valid email address.";
       }
-    } catch (error) {
-      console.error("Error sending email:", error);
-      alert("Something went wrong. Please try again later.");
+    }
+    setErrors(issues);
+    const firstError = Object.keys(issues)[0];
+    if (firstError) {
+      setStatus("idle");
+      form.querySelector<HTMLElement>(`#${firstError}`)?.focus();
+      return;
+    }
+
+    const controller = new AbortController();
+    pending.current = controller;
+    setStatus("sending");
+    const timeout = window.setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch("/", {
+        method: "POST",
+        mode: "same-origin",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body,
+        signal: controller.signal,
+      });
+      // Netlify can return an HTML thank-you page. Our SPA shell is a fallback.
+      if (
+        !response.ok ||
+        /\bid\s*=\s*["'](?:portal-)?root["']/i.test(await response.text())
+      ) {
+        setStatus("failure");
+        return;
+      }
+      form.reset();
+      setStatus("success");
+    } catch {
+      setStatus("failure");
+    } finally {
+      window.clearTimeout(timeout);
+      pending.current = null;
     }
   };
 
   return (
-    <form className="email-form" onSubmit={handleSubmit}>
-      <div className="email-form__field">
-        <label className="field-label" htmlFor="name">
-          Name:
-        </label>
-        <input
-          className="field-control"
-          type="text"
-          id="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
+    <form
+      className="email-form"
+      name="contact"
+      method="post"
+      noValidate
+      onSubmit={handleSubmit}
+    >
+      <input type="hidden" name="form-name" value="contact" />
+      <input
+        type="text"
+        name="bot-field"
+        hidden
+        tabIndex={-1}
+        autoComplete="off"
+      />
+      {fields.map(({ name, label, maxLength }) => {
+        const props = {
+          className: "field-control",
+          name,
+          id: name,
+          required: true,
+          maxLength,
+          readOnly: sending,
+          "aria-invalid": !!errors[name],
+          "aria-describedby": errors[name] ? `${name}-error` : undefined,
+          onChange: () => {
+            if (errors[name]) setErrors({ ...errors, [name]: undefined });
+            if (!sending) setStatus("idle");
+          },
+        };
+        return (
+          <div className="email-form__field" key={name}>
+            <label className="field-label" htmlFor={name}>
+              {label}:
+            </label>
+            {name === "message" ? (
+              <textarea {...props} />
+            ) : (
+              <input
+                {...props}
+                type={name === "email" ? "email" : "text"}
+                autoComplete={name}
+              />
+            )}
+            {errors[name] && (
+              <span className="email-form__error" id={`${name}-error`}>
+                {errors[name]}
+              </span>
+            )}
+          </div>
+        );
+      })}
+      <div>
+        <button
+          type="submit"
+          className="button button--primary"
+          disabled={sending}
+        >
+          {sending && (
+            <LoaderCircle
+              className="email-form__spinner"
+              size={18}
+              aria-hidden
+            />
+          )}
+          {sending ? "Sending…" : "Send Message"}
+        </button>
+        <div role="status" aria-atomic="true" tabIndex={-1} ref={feedback}>
+          {sending && (
+            <span className="email-form__announcement">Sending…</span>
+          )}
+          {status === "success" && (
+            <div className="email-form__notice">
+              <CircleCheck size={20} aria-hidden />
+              <div>
+                <strong>Message sent!</strong>
+                Thanks for reaching out! Your message has been submitted.
+              </div>
+            </div>
+          )}
+          {status === "failure" && (
+            <div className="email-form__notice email-form__notice--failure">
+              <CircleAlert size={20} aria-hidden />
+              <div>
+                <strong>Unable to send your message.</strong>
+                Something went wrong. Please try again. Your message has not
+                been cleared.
+              </div>
+            </div>
+          )}
+        </div>
       </div>
-      <div className="email-form__field">
-        <label className="field-label" htmlFor="email">
-          Email:
-        </label>
-        <input
-          className="field-control"
-          type="email"
-          id="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </div>
-      <div className="email-form__field">
-        <label className="field-label" htmlFor="message">
-          Message:
-        </label>
-        <textarea
-          className="field-control"
-          id="message"
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          required
-        />
-      </div>
-      <button type="submit" className="button button--primary">
-        Send Email
-      </button>
     </form>
   );
 }
