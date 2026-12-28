@@ -7,6 +7,7 @@ import { useRoller, rollSource } from "./roller";
 import { abilityTitle, type SharedAbility } from "./abilityMessage";
 import { ArrowUp, ArrowDown, ArrowUpDown, Send } from "lucide-react";
 import PowerAccordion from "../../components/Accordion/PowerAccordion";
+import { AbilityContext } from "../../components/AbilityCard/context";
 import "../../components/Accordion/choice.scss";
 import type {
   CustomFeature,
@@ -220,7 +221,29 @@ export function ExpandablePower({
         actType={power.type}
         content={
           <>
-            {power.content}
+            <AbilityContext.Provider
+              value={{
+                name: abilityTitle(power),
+                actType: power.type,
+                frequency: power.limit,
+                details: () =>
+                  [
+                    power.source,
+                    power.provenance !== power.source && power.provenance,
+                    power.spell?.freeOnly ? undefined : power.detail,
+                    power.selection && "Selected · " + power.selection,
+                    power.choiceStatus,
+                    power.meleeOption,
+                    ...(grants ?? []).map((grant) =>
+                      [grant.name, grant.frequency, "No mana"]
+                        .filter(Boolean)
+                        .join(" · "),
+                    ),
+                  ].filter((line): line is string => !!line),
+              }}
+            >
+              {power.content}
+            </AbilityContext.Provider>
             {power.rollable && <AttackControls power={power} />}
             <ShareAbility power={power} />
             {provenance && (
