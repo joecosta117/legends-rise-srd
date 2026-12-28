@@ -61,7 +61,10 @@ async function check(width) {
   await dialog.waitFor({ state: "hidden" });
   assert.equal(await note.inputValue(), "Unsaved note");
   assert.equal(await unloadAllowed(), false);
-  await page.getByRole("link", { name: "Legends Rise", exact: true }).tap();
+  await page
+    .getByRole("contentinfo")
+    .getByRole("link", { name: "Legends Rise", exact: true })
+    .tap();
   await dialog.getByRole("button", { name: "Cancel" }).tap();
   await dialog.waitFor({ state: "hidden" });
   await note.fill("Latest unsaved note");
@@ -106,7 +109,9 @@ async function check(width) {
 
 async function checkEditor(page, width, button, dialog, unloadAllowed) {
   const name = page.getByLabel("Hero Name");
-  const home = page.getByRole("link", { name: "Legends Rise", exact: true });
+  const home = page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Legends Rise", exact: true });
   async function goHome() {
     // The navigation bar hides when a field scrolls down into view.
     await page.evaluate(() => window.scrollTo(0, 0));

@@ -121,6 +121,19 @@ async function check(width) {
   );
   await button("Close dice roller").tap();
   await panel.waitFor({ state: "hidden" });
+  const url = p.url();
+  const top = button("Back to top");
+  await top.scrollIntoViewIfNeeded();
+  assert(await p.evaluate(() => window.scrollY > 0));
+  if (width === 1280) await top.press("Enter");
+  else await top.tap();
+  await p.waitForFunction(() => window.scrollY === 0);
+  assert.equal(p.url(), url);
+  assert(
+    await p
+      .locator("#nav .brand")
+      .evaluate((el) => el === document.activeElement),
+  );
   await p.locator("#hellhound .monster").waitFor();
   async function navigate(group, name) {
     await p.evaluate(() => window.scrollTo(0, 0));
@@ -129,7 +142,7 @@ async function check(width) {
     if (!(await link.isVisible())) await button(group).tap();
     await link.click();
   }
-  await navigate("Running the Game", "Hazards");
+  await navigate("Game Master", "Hazards");
   await list.getByLabel("Search hazards").waitFor();
   await open.tap();
   assert.equal(await formula.textContent(), "1d20 + 6 + 1d6");
@@ -154,7 +167,7 @@ async function check(width) {
   await sheet.getByRole("button", { name: "Roll d20", exact: true }).tap();
   assert.equal((await messages()).length, 3);
   if (width < 900) await button("Close dice roller").tap();
-  await navigate("Running the Game", "Monsters");
+  await navigate("Game Master", "Monsters");
   await list.getByLabel("Search monsters").waitFor();
   await open.tap();
   assert.equal(await formula.textContent(), "1d20 + 6 + 1d6");

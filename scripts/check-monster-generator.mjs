@@ -317,7 +317,7 @@ async function run(width) {
   );
   const desktop = width === 1280;
   if (!desktop) await p.getByRole("button", { name: "Open menu" }).tap();
-  const menu = p.getByRole("button", { name: "Running the Game" });
+  const menu = p.getByRole("button", { name: "Game Master" });
   if (desktop) await menu.press("Space");
   else await menu.tap();
   const link = p.getByRole("link", { name: "Companions", exact: true });

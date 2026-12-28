@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import "./App.css";
 import Navigation from "./components/Navigation";
+import SiteFooter from "./components/SiteFooter";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -80,6 +81,7 @@ const router = createBrowserRouter(
               <Outlet />
             </PageBoundary>
           </ScrollToTop>
+          <SiteFooter />
         </>
       }
     >
