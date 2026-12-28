@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 
 // Check the paper itself, leaving the preview's navigation links alone.
 export async function checkPrintLinks(page) {
+  assert.equal(await page.locator(".paper .ability-copy").count(), 0);
   for (const media of ["screen", "print"]) {
     await page.emulateMedia({ media });
     assert.equal(

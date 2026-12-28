@@ -19,3 +19,24 @@ export const escalationRule =
   "Treat the attack roll result as one result higher.";
 export const isEscalation = (term: string) =>
   term.trim().toLowerCase() === "escalation";
+
+export function cardKeywords(keywords?: string) {
+  const terms =
+    keywords
+      ?.split(",")
+      .map((term) => term.trim())
+      .filter(Boolean) ?? [];
+  const escalation = terms.some(isEscalation);
+  const ordinary = escalation
+    ? terms.filter((term) => !isEscalation(term)).join(", ")
+    : keywords;
+  return { ordinary, escalation };
+}
+
+export function cardHeading(name?: string, actType?: string) {
+  const label = actType === "Free" ? "Free Action" : actType;
+  const title = name?.replace(/\s*\(([^()]+)\)$/, (suffix, type) =>
+    type === actType || type === label ? "" : suffix,
+  );
+  return { title, label };
+}

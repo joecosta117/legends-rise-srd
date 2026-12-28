@@ -15,6 +15,7 @@ import type { AbilityContent } from "../../content/abilities";
 import { companionAction } from "./companionAttacks";
 import { isValidElement, use, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
+import CopyAbility from "../../components/AbilityCard/CopyAbility";
 import { powerLimit } from "../../character/model";
 import type { CustomFeature, CharacterConfig } from "../../character/model";
 import {
@@ -62,6 +63,7 @@ type CastingGrant = {
 };
 export type Power = SheetAbility & {
   attacker?: string;
+  meleeOption?: string;
   element?: string;
   limit?: ReturnType<typeof powerLimit>;
   rollable?: boolean;
@@ -310,6 +312,7 @@ export function usePowers(
         typeof body === "string" ? (
           <div className="sheet-rules">
             <p>{body}</p>
+            <CopyAbility accordion card={{ descriptor: "", effect: body }} />
           </div>
         ) : isValidElement(body) ? (
           <div className="sheet-rules">
@@ -320,12 +323,17 @@ export function usePowers(
             ) : (
               body
             )}
+            {"contentId" in entry && entry.contentId.startsWith("theme.") && (
+              <CopyAbility accordion card={{ descriptor: "", effect: body }} />
+            )}
           </div>
         ) : (
-          <>
-            <AbilityCard accordion {...body} custom={"custom" in entry} />
-            {supplement}
-          </>
+          <AbilityCard
+            accordion
+            {...body}
+            custom={"custom" in entry}
+            supplement={supplement}
+          />
         ),
     };
   });
@@ -400,7 +408,13 @@ export function independent({ id, custom }: CustomFeature): Power {
     customText: true,
     content:
       typeof custom.body === "string" ? (
-        <div className="custom-text">{custom.body}</div>
+        <div className="custom-text">
+          {custom.body}
+          <CopyAbility
+            accordion
+            card={{ descriptor: "", effect: custom.body }}
+          />
+        </div>
       ) : (
         <AbilityCard accordion {...custom.body} custom />
       ),

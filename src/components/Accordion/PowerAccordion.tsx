@@ -5,6 +5,8 @@ import {
 } from "../../utils/contentTarget";
 import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { AbilityHeader } from "../AbilityCard/AbilityHeader";
+import { AbilityContext } from "../AbilityCard/context";
+import { cardHeading } from "../AbilityCard/fields";
 import "./spell.scss";
 
 interface PowerAccordionProps {
@@ -87,6 +89,20 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       </button>
     );
 
+    const body = actType ? (
+      <AbilityContext.Provider
+        value={{
+          name: cardHeading(title, actType).title ?? title,
+          actType,
+          details: prerequisite ? () => [prerequisite] : undefined,
+        }}
+      >
+        {content}
+      </AbilityContext.Provider>
+    ) : (
+      content
+    );
+
     return (
       <div
         id={id ?? destination?.path}
@@ -120,10 +136,10 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
             {(!lazy || visited || expanded) &&
               (destination ? (
                 <ContentScope.Provider value={destination}>
-                  {content}
+                  {body}
                 </ContentScope.Provider>
               ) : (
-                content
+                body
               ))}
           </div>
         </div>

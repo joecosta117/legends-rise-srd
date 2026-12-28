@@ -10,6 +10,7 @@ import {
   Zap,
   type LucideIcon,
 } from "lucide-react";
+import { cardHeading } from "./fields";
 import "./header.scss";
 
 const icons = new Map<string, LucideIcon>([
@@ -39,12 +40,9 @@ export function AbilityHeader({
   subtitle,
   featureHeading,
 }: HeaderProps) {
-  const label = actType === "Free" ? "Free Action" : actType;
+  const { label, title } = cardHeading(name, actType);
   const Icon = label && icons.get(label);
   const Chevron = expanded ? ChevronUp : ChevronDown;
-  const title = name?.replace(/\s*\(([^()]+)\)$/, (suffix, type) =>
-    type === actType || type === label ? "" : suffix,
-  );
 
   return (
     <span className="power-header">
@@ -54,9 +52,7 @@ export function AbilityHeader({
         aria-level={featureHeading === true ? 3 : featureHeading}
       >
         {title}
-        {subtitle && (
-          <span className="power-header__subtitle">{subtitle}</span>
-        )}
+        {subtitle && <span className="power-header__subtitle">{subtitle}</span>}
         {prerequisite && (
           <span className="power-header__prerequisite">{prerequisite}</span>
         )}

@@ -573,6 +573,24 @@ async function check(width) {
     .locator(".sheetPower")
     .filter({ hasText: "Elemental Burst" });
   await burst.locator(".spell-accordion__button").tap();
+  if (width === 1280) {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.copiedBurst = text;
+          },
+        },
+      });
+    });
+    const beforeCopy = await requests();
+    await btn("Copy Ability for " + major + "Elemental Burst").click();
+    assert.match(
+      await page.evaluate(() => window.copiedBurst),
+      /Major Summons - Elemental Burst.*Attack vs Guard: 3 fire damage/s,
+    );
+    assert.deepEqual(await requests(), beforeCopy);
+  }
   await burst.getByRole("button", { name: "Share Ability", exact: true }).tap();
   assert.match(
     (await last()).message,

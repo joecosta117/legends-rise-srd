@@ -189,14 +189,16 @@ Keep meaningful words in JSX children when practical. A helper that generates a 
 
 | Authored content | What to check |
 |---|---|
-| Paragraphs, emphasis, lists and rules links | Search and chat keep the words. The bestiary and generator clipboard keeps emphasis, numbered lists and absolute links to local rules in HTML. Plain text keeps list markers and link labels. |
+| Paragraphs, emphasis, lists and rules links | Search and chat keep the words. Ability, bestiary and generator exports keep emphasis, numbered lists and absolute links to local rules in HTML. Plain text keeps list markers and link labels. |
 | ToolTip and Modifier | Check the visible game term, count and sign. Search uses static labels. Clipboard and chat use `inlineRuleLabel`. |
 | OrdinaryGrant | Book and class search use children. A dual sheet and its message use `limited` or omit that grant. Check the separate Optional Rules package text. |
 | GrantReference | Book and search use the introduction and separate ability entry. With a matching grant from the same source, the sheet and message name the ability. |
 | ElementBenefit | Book, editor and search include every branch. A configured sheet and its message show only the selected element. |
 | AttackText | Book and full share retain surrounding rules. The roll uses the marked passage. Keep attack metadata separate. |
 
-For a new helper, extend [the projection fixture](../scripts/projection-fixture.tsx) or test a real owner in [check-projections.mjs](../scripts/check-projections.mjs). Compare expected words, links and applicable branches with `npm run check:content`. Check the book and search result in the browser. Run `check-sheet-dice.mjs` for outgoing Beyond20 messages and `check-bestiary-browser.mjs` or `check-monster-generator.mjs` for actual clipboard actions. Clipboard handles trusted authored elements. Keep HTML escaping separate from Roll20 macro and template filtering.
+For a new helper, extend [the projection fixture](../scripts/projection-fixture.tsx) or test a real owner in [check-projections.mjs](../scripts/check-projections.mjs). Compare expected words, links and applicable branches with `npm run check:content`. Check the book and search result in the browser. Run `check-sheet-dice.mjs` for outgoing Beyond20 messages. For clipboard actions, run [the ability checks](../scripts/check-ability-copy.mjs), `check-bestiary-browser.mjs` or `check-monster-generator.mjs`. Clipboard handles trusted authored elements. Keep HTML escaping separate from Roll20 macro and template filtering.
+
+**Copy Ability** uses the same [card rules](../src/components/AbilityCard/rules.tsx) as the screen. Keep spell supplements and class creatures on their existing definitions. Compare the published card with a configured sheet copy when a weapon, selection or casting grant changes the result. Test a paste, save and reopen in Roll20 before confirming compatibility there.
 
 **Search probes.** The reader passed to `generateIndex` can substitute source parsed by the TypeScript reader, including class TSX. Use `probeIndex` in [search checks](../scripts/search/check.mjs) and verify the targeted result after the source match. Some shared data, including `dualPackages` and `packageLines`, is imported directly by `ruleEntries.ts`. For that path edit an isolated copy and run extraction in a fresh Node process from that copy. A reader override leaves an imported module unchanged.
 

@@ -5,6 +5,8 @@ type InlineProps = Parameters<typeof inlineRuleLabel>[0] & {
   children?: ReactNode;
   to?: string;
   href?: string;
+  alt?: string;
+  infoLabel?: string;
 };
 
 function escape(value: string) {
@@ -20,12 +22,17 @@ function escape(value: string) {
 export function clipboardContent(
   content: ReactNode,
   origin = window.location.origin,
+  linkColor?: string,
 ) {
   let text = "";
   let html = "";
+  const linkStyle =
+    linkColor && /^#[\da-f]{6}$/i.test(linkColor)
+      ? ` style="color:${linkColor}"`
+      : "";
   function literal(value: string) {
     if (value !== "\u00a0") text += value;
-    html += escape(value);
+    html += escape(value).replace(/\r?\n/g, "<br>");
   }
   function write(node: ReactNode) {
     if (typeof node === "string" || typeof node === "number")
@@ -33,11 +40,16 @@ export function clipboardContent(
     if (Array.isArray(node)) return node.forEach(write);
     if (!isValidElement<InlineProps>(node)) return;
     const { type, props } = node;
-    const label = inlineRuleLabel(props);
+    const label = inlineRuleLabel(props) ?? props.infoLabel;
     if (label !== undefined) return literal(label);
+    if (type === "img") return literal(props.alt?.replace(/ icon$/, "") ?? "");
     const href = props.to ?? props.href;
-    if (href?.startsWith("/") && !href.startsWith("//")) {
-      html += `<a href="${escape(new URL(href, origin).href)}">`;
+    if (
+      href &&
+      /^(?:\/(?![/\\])|https?:\/\/)/i.test(href) &&
+      URL.canParse(href, origin)
+    ) {
+      html += `<a href="${escape(new URL(href, origin).href)}"${linkStyle}>`;
       write(props.children);
       html += "</a>";
       return;
@@ -68,6 +80,7 @@ export function clipboardContent(
     )
       return write(props.children);
     if (type === "h3" || type === "section") text += "\n";
+    if (type === "div" && text && !text.endsWith("\n")) text += "\n";
     html +=
       type === "section" ? '<div style="margin-top:6pt">' : "<" + type + ">";
     write(props.children);

@@ -34,6 +34,63 @@ export async function checkProjections(server) {
   const effect = (power, full = true) =>
     Object.fromEntries(abilityFields(power, full)).Effect;
   const copy = clipboardContent(body, "https://example.invalid");
+  const { abilityClipboard } = await load(
+    "/src/components/AbilityCard/abilityClipboard.tsx",
+  );
+  const ability = abilityClipboard(
+    {
+      name: 'Trial <A> & "B"',
+      actType: "Free",
+      custom: true,
+      card: {
+        descriptor: "First line\nSecond line",
+        keywords: "Magical, Escalation",
+        requirement: "A focus",
+        trigger: "A signal",
+        target: "One ally",
+        mana: "2",
+        duration: "Scene ends",
+        defense: "Spirit",
+        damage: "5 damage",
+        effectTiers: true,
+        effect: body,
+        partialOrLower: "Complication",
+        failure: "Miss",
+      },
+    },
+    "https://example.invalid",
+  );
+  assert.match(
+    ability.html,
+    /Trial &lt;A&gt; &amp; &quot;B&quot; · Free Action/,
+  );
+  assert.match(ability.html, /<em>First line<br>Second line<\/em>/);
+  for (const [background, color] of [
+    ["#604477", "#ffffff"],
+    ["#292929", "#ededed"],
+  ]) {
+    assert(ability.html.includes(`bgcolor="${background}"`));
+    assert(
+      ability.html.includes(`background-color:${background};color:${color}`),
+    );
+  }
+  assert.match(ability.html, /<ul>.*<\/ul>.*<ol>.*<\/ol>/);
+  assert.match(
+    ability.html,
+    /href="https:\/\/example.invalid\/conditions#hindered"/,
+  );
+  assert.match(ability.text, /First line\nSecond line/);
+  assert(ability.text.includes(copy.text));
+  for (const output of [ability.text, ability.html.replace(/<[^>]+>/g, "")]) {
+    assert.match(
+      output,
+      /Requirement: A focus.*Trigger: A signal.*Target: One ally.*Mana Cost: 2.*Duration: Scene ends/s,
+    );
+    assert.match(
+      output,
+      /Attack vs Spirit: 5 damage.*Effect:.*\+2 Fortune.*Partial Success: Complication.*Failure: Miss.*Escalation · Round 3\+/s,
+    );
+  }
   const power = { body, attackRoll: true };
   const markup = render(body);
   for (const output of [markup, search, copy.html, copy.text, effect(power)]) {

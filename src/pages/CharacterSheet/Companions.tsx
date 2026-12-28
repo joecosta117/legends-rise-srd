@@ -133,19 +133,22 @@ function Actions({
       typeof body === "string" || isValidElement(body) ? (
         <div className="sheet-rules">{body}</div>
       ) : (
-        <>
-          <AbilityCard accordion {...body} />
-          {entry.id === p.abilityId && (
-            <div className="sheet-rules">
-              <Link
-                className="internal-link"
-                to="/abilities-and-keywords#rules/keywords/summon"
-              >
-                Summon and command rules
-              </Link>
-            </div>
-          )}
-        </>
+        <AbilityCard
+          accordion
+          {...body}
+          supplement={
+            entry.id === p.abilityId ? (
+              <div className="sheet-rules">
+                <Link
+                  className="internal-link"
+                  to="/abilities-and-keywords#rules/keywords/summon"
+                >
+                  Summon and command rules
+                </Link>
+              </div>
+            ) : undefined
+          }
+        />
       );
     return (
       <ExpandablePower
