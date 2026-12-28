@@ -41,7 +41,8 @@
   }
 }
 
-.bestiary .stat-tools {
+.bestiary .stat-tools,
+.adventure-text .stat-tools {
   display: flex;
   align-items: center;
   justify-content: flex-end;

@@ -1,0 +1,19 @@
+@use "../../styles";
+
+.adventuring-companions {
+  @include styles.page-layout();
+}
+
+.adventuring-companions-content {
+  @include styles.class-page-content();
+
+  > .monster {
+    justify-self: center;
+
+    .power-card__meta {
+      display: inline-flex;
+      max-width: 100%;
+      margin-bottom: 0;
+    }
+  }
+}

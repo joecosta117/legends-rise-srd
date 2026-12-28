@@ -25,7 +25,7 @@ Choose the smallest check that covers the edit. Times are approximate local wall
 |---|---|---|
 | `npm run validate` | Routine changes. Strict lint, TypeScript, content, character and search regressions. | About 1 minute |
 | `npm run browser:smoke` | Quick browser review. Cross-tab saves, rules updates and bestiary navigation and copy. | About 1 minute |
-| `npm run browser:full` | Broad interface changes or release review. All 17 suites including smoke, starter builds, recovery, advancement and PDFs. | About 9 minutes |
+| `npm run browser:full` | Broad interface changes or release review. All 19 suites including smoke, adventures, starter builds, pregenerated heroes, recovery, advancement and PDFs. | About 10 minutes |
 
 Pull requests run `npm ci`, `npm run validate` and one Vite production build in a temporary directory. Browser checks are local and separate. Full already includes smoke.
 
@@ -72,12 +72,20 @@ Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
 
 | Area | Standalone suites |
 |---|---|
-| Editor, import and persistence | `editor-navigation`, `starter-editor`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
+| Editor, import and persistence | `editor-navigation`, `starter-editor`, `pregenerated-heroes-browser`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
 | Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
 | Character Sheet and companions | `ability-order`, `companion-sheet` |
 | Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |
 | Printing | `print-sheets` |
 | GM tools and clipboard | `bestiary-browser`, `encounter-calculator`, `monster-generator` |
+| Adventure library, scene links and reading layouts | `adventures-browser` |
+
+Pass a review directory as the second argument to keep responsive screenshots. The hero suite also saves Letter and A4 PDFs for all six heroes.
+
+```sh
+node scripts/check-pregenerated-heroes-browser.mjs "$BUILD_DIR" "$BUILD_DIR/../hero-review"
+node scripts/check-adventures-browser.mjs "$BUILD_DIR" "$BUILD_DIR/../adventure-review"
+```
 
 Other `scripts/check-*.mjs` files are imported helpers. For example, `check-drafts.mjs` runs through character content validation, `check-dual-sheets.mjs` through `dual-editor`, and `check-statblock-copy.mjs` through `bestiary-browser`.
 
@@ -85,9 +93,19 @@ Other `scripts/check-*.mjs` files are imported helpers. For example, `check-draf
 
 See the [architecture overview](docs/architecture/overview.md) for the source map and loading boundaries. For new content, follow [content authoring](docs/content-authoring.md) and [search maintenance](scripts/search/README.md).
 
+### Adventures
+
+**Adventures → Adventures** opens the spoiler-free library at `/adventures`. Choose **View Adventure** to read the GM material. A direct URL such as `/adventures/shadows-beneath-suncrest#scene-4` opens the corresponding scene. See [adding an adventure](docs/content-authoring.md#adding-an-adventure) for publication steps.
+
+### Adventuring companions
+
+**Running the Game → Companions** opens `/companions` with creation guidance, a stat generator and Deara’s full example. See [adventuring companions](docs/content-authoring.md#adventuring-companions) for shared definitions and encounter resources.
+
 ### Character changes
 
 Use the [Hero Editor guide](docs/hero-editor.md) for player workflows and the [character system](docs/architecture/character-system.md) to trace choices through advancement, review and both sheets.
+
+**Adventures → Pregenerated Heroes** opens `/pregenerated-heroes`. Share an individual profile such as `/pregenerated-heroes#garrick-ashford`. Players can save an editable copy or print directly without adding a hero to the library.
 
 **Edit each hero in one tab at a time.** Overlapping writes can lose edits. If saving fails, [export the open draft](docs/hero-editor.md#keeping-a-draft) before reloading. See [persistence and backend requirements](docs/architecture/persistence.md) for the save format, compatibility and concurrency limits.
 

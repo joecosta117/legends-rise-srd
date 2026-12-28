@@ -26,7 +26,7 @@
   color: #dedede;
   text-align: left;
 
-  > h3:first-child {
+  > :is(h3, h4):first-child {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -133,6 +133,14 @@
       display: block;
     }
   }
+  &[data-companion] {
+    .generator-inputs {
+      grid-template-columns: 1fr 1.6fr;
+    }
+    .generator-stats {
+      grid-template-columns: repeat(5, 1fr) 1.4fr 1.8fr;
+    }
+  }
   @media (max-width: 560px) {
     padding: 10px;
     .generator-stats {
@@ -140,8 +148,17 @@
     }
     .generator-inputs {
       grid-template-columns: 1fr 1.6fr;
-      .dropdown:last-child {
-        grid-column: 1/-1;
+    }
+    &:not([data-companion]) .generator-inputs .dropdown:last-child {
+      grid-column: 1/-1;
+    }
+    &[data-companion] .generator-stats {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      div {
+        grid-column: span 3;
+      }
+      div:nth-last-child(-n + 3) {
+        grid-column: span 4;
       }
     }
     .generator-copy .stat-copy,

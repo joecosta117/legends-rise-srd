@@ -1,4 +1,5 @@
 import { checkRulesUpdate } from "./check-rules-update.mjs";
+import { checkPregeneratedHeroes } from "./check-pregenerated-heroes.mjs";
 import { checkSavedCompatibility } from "./check-saved-compatibility.mjs";
 import assert from "node:assert/strict";
 
@@ -421,6 +422,7 @@ export async function checkDrafts(server) {
       change(invalid);
       assert.throws(() => parseDraft(JSON.stringify(invalid)));
     }
+    await checkPregeneratedHeroes(server, data);
     await checkSavedCompatibility(server);
     await checkRulesUpdate(server);
   } finally {

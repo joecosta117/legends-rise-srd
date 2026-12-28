@@ -38,6 +38,18 @@ During creation, a different class goes through `changeClass` and the usual loss
 
 After Experiences, use `newChoices` from editor progress with an empty baseline. Offer unfinished sections in order, once per pass. Review still lists skipped choices. Clerics have editable faith associations and leave Divine Origin to the player. Leave ancestry opportunities open. When ancestry already supplies a listed talent or spell, preserve its source and leave the corresponding class choice open. The guard follows ancestry-funded talent instances through their learning slots, including a style’s technique or a tradition’s tier 0 spell. The same principle applies if a talent already supplies the new starter’s Bardic performance. See the [mechanical checks](../../scripts/check-starter-builds.mjs) and [live editor checks](../../scripts/check-starter-editor.mjs).
 
+## Pregenerated heroes
+
+The [pregenerated catalog](../../src/character/pregeneratedHeroes.ts) pairs a profile and two experiences with ancestry choices and a level 1 build. Use published IDs for the selections. Keep the choices independent of the starter suggestions for the same subclass. Both catalogs share `StartingChoices` and [applyStartingChoices](../../src/character/applyStarterBuild.ts).
+
+Call [createPregeneratedHero](../../src/character/createPregeneratedHero.ts) with a catalog ID for each copy. It creates a fresh, unsaved `HeroDraft` and puts the profile in editable Backstory text. An ancestry spell spends its own opportunity before class selection. An ancestry talent such as Ambitious can fund a purchase when the class is applied. Leave automatic grants such as Quick Heal to the class.
+
+Use `resolveHero(draft)` for the playable configuration and `draft.state` for counters. Save the draft through the [ordinary save workflow](persistence.md#read-and-write-a-hero). The catalog ID stays out of the save. The [mechanical checks](../../scripts/check-pregenerated-heroes.mjs) cover the choices, equipment, independent copies and populated print output. The [browser checks](../../scripts/check-starter-editor.mjs) import each hero and exercise Review, the digital sheet and advancement.
+
+The lazy [Pregenerated Heroes page](../../src/pages/PregeneratedHeroes/index.tsx) lists profiles at `/pregenerated-heroes`. The URL fragment selects a catalog ID. [Search extraction](../../scripts/search/extract.ts) reads the same definitions at build time. Only a selected profile loads the [summary and actions](../../src/pages/PregeneratedHeroes/HeroPanel.tsx). The summary resolves an unsaved draft. Play Hero builds a fresh draft, guards against concurrent clicks and opens the digital sheet only after persistence succeeds. On failure, retry and JSON export use the same unsaved draft.
+
+The [populated print loader](../../src/pages/PrintableSheets/Populated.tsx) accepts `/printable-character-sheets?pregen=<catalog-id>`. It recreates the unsaved draft on refresh and skips the hero library. A saved `?hero=<draft-id>` takes precedence if both parameters appear. Both paths share resolution, reference columns and print layout. The [public browser suite](../../scripts/check-pregenerated-heroes-browser.mjs) compares the two projections and exercises navigation, storage recovery and independent play.
+
 ## Advancement and reconciliation
 
 1. [Level Up](../../src/pages/CharacterSheet/advancement.ts) calls `changePaths` and resolves the current and proposed drafts to preview differences. [classes.ts](../../src/character/classes.ts) coordinates path, class and level changes through `changePaths`, `changeClass` and `applyClass`.

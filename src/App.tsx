@@ -12,6 +12,10 @@ import ScrollToTop from "./components/ScrollToTop";
 import PageBoundary from "./components/PageBoundary";
 
 const HeroEditor = lazy(() => import("./pages/HeroEditor"));
+const PregeneratedHeroes = lazy(() => import("./pages/PregeneratedHeroes"));
+const Adventures = lazy(() => import("./pages/Adventures"));
+const Suncrest = lazy(() => import("./pages/Adventures/Suncrest"));
+const PrintSuncrest = lazy(() => import("./pages/Adventures/PrintSuncrest"));
 const PrintableSheets = lazy(() => import("./pages/PrintableSheets"));
 const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
 const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
@@ -57,6 +61,7 @@ const ContactPage = lazy(() => import("./pages/ContactPage"));
 const Monsters = lazy(() => import("./pages/Monsters"));
 const EncounterDesign = lazy(() => import("./pages/EncounterDesign"));
 const BuildingMonsters = lazy(() => import("./pages/BuildingMonsters"));
+const Companions = lazy(() => import("./pages/Companions"));
 const Hazards = lazy(() => import("./pages/Hazards"));
 const Vessel = lazy(() => import("./pages/Vessel"));
 const OptionalRules = lazy(() => import("./pages/OptionalRules"));
@@ -79,6 +84,16 @@ const router = createBrowserRouter(
       }
     >
       <Route path="/hero-editor" element={<HeroEditor />} />
+      <Route path="/pregenerated-heroes" element={<PregeneratedHeroes />} />
+      <Route path="/adventures" element={<Adventures />} />
+      <Route
+        path="/adventures/shadows-beneath-suncrest"
+        element={<Suncrest />}
+      />
+      <Route
+        path="/adventures/shadows-beneath-suncrest/print"
+        element={<PrintSuncrest />}
+      />
       <Route path="/printable-character-sheets" element={<PrintableSheets />} />
       <Route path="/character-sheet" element={<CharacterSheet />} />
       <Route path="/hero-creation-steps" element={<HeroCreationSteps />} />
@@ -125,6 +140,7 @@ const router = createBrowserRouter(
       <Route path="/monsters" element={<Monsters />} />
       <Route path="/encounters" element={<EncounterDesign />} />
       <Route path="/building-threats" element={<BuildingMonsters />} />
+      <Route path="/companions" element={<Companions />} />
       <Route path="/hazards" element={<Hazards />} />
       <Route path="/optional-rules" element={<OptionalRules />} />
       <Route path="/gm-advice" element={<GMGuidance />} />

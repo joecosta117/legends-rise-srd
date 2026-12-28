@@ -23,12 +23,27 @@ import {
   PageFooter,
 } from "./Paper";
 
-async function prepare(id: string) {
+function savedDraft(id: string) {
   const library = readDrafts();
   if (library.repairs.some((entry) => entry.id === id)) return;
-  const draft =
+  return (
     library.drafts.find((d) => d.id === id) ??
-    (id === vesper.config.id ? fromCharacter(vesper) : undefined);
+    (id === vesper.config.id ? fromCharacter(vesper) : undefined)
+  );
+}
+
+async function pregeneratedDraft(id: string) {
+  const [{ pregeneratedHeroes }, { createPregeneratedHero }] =
+    await Promise.all([
+      import("../../character/pregeneratedHeroes"),
+      import("../../character/createPregeneratedHero"),
+    ]);
+  const definition = pregeneratedHeroes.find((hero) => hero.id === id);
+  if (definition) return createPregeneratedHero(definition.id);
+}
+
+async function prepare(id: string, pregenerated: boolean) {
+  const draft = pregenerated ? await pregeneratedDraft(id) : savedDraft(id);
   if (!draft) return;
   const { hero, companions, missing, defense } = await resolveHero(draft);
   if (!hero || missing.length) return;
@@ -68,19 +83,35 @@ async function prepare(id: string) {
   };
 }
 
-export default function Populated({ id }: { id: string }) {
-  const [pending] = useState(() => prepare(id));
+export default function Populated({
+  id,
+  pregenerated = false,
+}: {
+  id: string;
+  pregenerated?: boolean;
+}) {
+  const [pending] = useState(() => prepare(id, pregenerated));
   return (
     <Suspense fallback={<p role="status">Preparing hero…</p>}>
-      <Resolved pending={pending} />
+      <Resolved pending={pending} pregenerated={pregenerated} />
     </Suspense>
   );
 }
 
-function Resolved({ pending }: { pending: ReturnType<typeof prepare> }) {
+function Resolved({
+  pending,
+  pregenerated,
+}: {
+  pending: ReturnType<typeof prepare>;
+  pregenerated: boolean;
+}) {
   const data = use(pending);
   return data ? (
     <Document {...data} />
+  ) : pregenerated ? (
+    <p role="alert">
+      That hero is unavailable. Choose a hero from Pregenerated Heroes.
+    </p>
   ) : (
     <p role="alert">
       This hero is unavailable or incomplete. Check the character sheet in the

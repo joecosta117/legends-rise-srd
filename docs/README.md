@@ -4,6 +4,7 @@ For everyday rule changes, start with the **[content quick reference](content-qu
 
 | Task | Start here |
 | --- | --- |
+| Write rules, abilities or adventures | [Content style guide](content-style-guide.md) covers terminology, gameplay components, links and print equivalents. |
 | Add an option, rename a rule or change a grant | [Content authoring](content-authoring.md) covers worked examples, registration and mechanical fields. |
 | Check a search result or deep link | [Search maintenance](../scripts/search/README.md) explains extraction, destinations and diagnostics. |
 | Build, advance or recover a hero | [Hero Editor](hero-editor.md) covers player workflows, [backups](hero-editor.md#keeping-a-draft) and [rules updates](hero-editor.md#review-rules-updates). |

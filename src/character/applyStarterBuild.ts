@@ -14,7 +14,7 @@ import {
 import { learnMagic, magicPlan, reconcileMagic } from "./magic";
 import type { ClassChoice, Item } from "./model";
 import { checkAncestry } from "./references";
-import { starterBuilds, type StarterBuild } from "./starterBuilds";
+import type { StartingChoices } from "./starterBuilds";
 import { learnTraining, trainingPlan, reconcileTraining } from "./training";
 import { learnUpgrade, removeUpgrade } from "./upgrades";
 import { resolveHero } from "./resolve";
@@ -83,7 +83,7 @@ export async function releaseClassChoices(draft: HeroDraft) {
   };
 }
 
-function startingEquipment(draft: HeroDraft, build: StarterBuild) {
+function startingEquipment(draft: HeroDraft, build: StartingChoices) {
   const carried = inventory(draft);
   const used = new Set<string>();
   function add(section: "weapons" | "armor" | "items", item: Item) {
@@ -132,8 +132,20 @@ export async function applyStarterBuild(
   subclassId: string,
   session?: CreationScope,
 ) {
+  const { starterBuilds } = await import("./starterBuilds");
   const build = starterBuilds.find((b) => b.subclassId === subclassId);
   if (!build) throw new Error("Unknown starter build");
+  return applyStartingChoices(draft, build, session);
+}
+
+// Both catalogs use the same level 1 guard and purchase rules. A starter
+// suggests one experience, while a pregenerated draft already has both.
+export async function applyStartingChoices(
+  draft: HeroDraft,
+  build: StartingChoices & { experience?: string },
+  session?: CreationScope,
+) {
+  const { subclassId, experience } = build;
   const current = draft.classChoice;
   if (
     !canStartBuild(draft, session) ||
@@ -159,7 +171,7 @@ export async function applyStarterBuild(
     choice.picks["class.swordmage.arcane-weapon"] = [id];
   }
   // The draft has no other class. Resolve the level 1
-  // features and any talent funded by those features in the same edit.
+  // features and any starting talent in the same edit.
   const ancestry = draft.ancestry
     ? (await checkAncestry(draft.ancestry)).details
     : undefined;
@@ -193,8 +205,9 @@ export async function applyStarterBuild(
   const base = experienceAllowance(draft.level, []);
   while (experiences.length < base) experiences.push("");
   if (
+    experience &&
     !acquiredExperiences(change.updated).some(
-      (value) => value.trim().toLowerCase() === build.experience.toLowerCase(),
+      (value) => value.trim().toLowerCase() === experience.toLowerCase(),
     )
   ) {
     const count = experiences.filter((value) => value.trim()).length;
@@ -207,7 +220,7 @@ export async function applyStarterBuild(
         ])
     ) {
       const empty = experiences.findIndex((value) => !value.trim());
-      experiences[empty < 0 ? experiences.length : empty] = build.experience;
+      experiences[empty < 0 ? experiences.length : empty] = experience;
     }
   }
   let next: HeroDraft = {
@@ -234,7 +247,7 @@ export async function applyStarterBuild(
     ...options.map((p) => p.feature.id),
     ...initial.performanceSlots.map((s) => s.key),
   ]);
-  // Faith associations are supplied, but the player describes their Divine Origin.
+  // Starters can leave the Divine Origin open while supplying associations.
   if (options.some((p) => p.feature.faithTraditions)) {
     keys.add("faith");
     const { faith, faithCount } = magicPlan(next, initial);

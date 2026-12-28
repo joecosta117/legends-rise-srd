@@ -1,0 +1,64 @@
+@use "../../styles";
+
+.adventures {
+  max-width: 800px;
+  margin: 0 auto 64px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  @include styles.page-content();
+
+  h1 {
+    font-size: clamp(1.75rem, 6vw, 2.5rem);
+    line-height: 1.25;
+    padding-bottom: 6px;
+  }
+
+  .adventure-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin: 12px 0 18px;
+    padding: 0;
+    font-size: 0.94rem;
+    color: #ccc;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+    }
+    svg,
+    li:first-child {
+      color: styles.$heading-gold;
+    }
+    li:first-child {
+      font-weight: 600;
+      @media (max-width: 600px) {
+        flex-basis: 100%;
+      }
+    }
+  }
+
+  .adventure-library {
+    display: grid;
+    gap: 16px;
+    margin-top: 22px;
+
+    article {
+      padding: clamp(16px, 3vw, 24px);
+      background: #303030;
+      border: 1px solid #484848;
+      border-radius: 7px;
+    }
+    h2 {
+      margin: 0;
+      line-height: 1.25;
+      border: 0;
+    }
+    p {
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+  }
+}

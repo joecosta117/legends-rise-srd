@@ -123,9 +123,9 @@ function CombatRules() {
         <h2 id="organization">Combat Organization</h2>
         <p>
           Combats are organized in <b>rounds</b> and <b>turns</b>. Each creature
-          in combat gets one turn per round. A round lasts six seconds long, so
-          ten rounds equals one minute. You can expect most combats to last
-          three to four rounds, with easier combats being shorter and more
+          in combat normally gets one turn per round. A round lasts six seconds
+          long, so ten rounds equals one minute. You can expect most combats to
+          last three to four rounds, with easier combats being shorter and more
           difficult encounters lasting longer.
         </p>
         <h3 id="rules/turns" className="header">
@@ -133,8 +133,9 @@ function CombatRules() {
         </h3>
         <p>
           Each player and enemy gets a turn during each round of combat. On your
-          turn, you can use two maneuvers, or one maneuver and one action. You
-          also always can use a reaction per round.{" "}
+          turn, you can use two maneuvers, or one maneuver and one action.
+          Unless otherwise specified, a creature can use only one reaction per
+          round, regardless of how many turns it takes.
         </p>
         <h3 id="rules/steps-in-combat" className="header">
           Steps in Combat
@@ -753,6 +754,37 @@ function CombatRules() {
           action or from other abilities. When you spend a recovery, you heal
           equal to your <ToolTip preset="shakenVal" />.
         </p>
+        <h4 id="rules/healing-npcs" className="header">
+          Healing NPCs
+        </h4>
+        <p>
+          Most NPCs have 1 recovery, but unlike heroes, they cannot use the{" "}
+          <Link className="internal-link" to="/combat-abilities#rally">
+            rally
+          </Link>{" "}
+          action. This recovery allows them to benefit from healing abilities,
+          which can be particularly useful when healing summoned creatures,
+          familiars,{" "}
+          <Link className="internal-link" to="/mounts">
+            mounts
+          </Link>
+          , or other allies.
+        </p>
+        <p>
+          Outside of combat, the GM can resolve healing through the fiction when
+          tracking hit points and recoveries is unnecessary.
+        </p>
+        <p>
+          Like heroes, NPCs regain spent recoveries after a{" "}
+          <Link className="internal-link" to="/rules/adventuring#resting">
+            safe rest
+          </Link>
+          .{" "}
+          <Link className="internal-link" to="/companions">
+            Adventuring companions
+          </Link>{" "}
+          have additional recoveries and can use the rally action.
+        </p>
         <h4 id="rules/regeneration" className="header">
           Regeneration
         </h4>
@@ -837,9 +869,20 @@ function CombatRules() {
           NPC Death
         </h3>
         <p>
-          When an enemy drops to 0 hit points, typically the enemy dies or is
-          knocked unconscious depending on the heroes' choice. For special
-          villains, you might have them make a dramatic escape instead of dying.
+          When an NPC drops to 0{" "}
+          <Link className="internal-link" to="/rules/combat#hp-damage">
+            hit points
+          </Link>
+          , they typically die. For enemies, the hero who deals the finishing
+          blow can instead choose to knock the foe unconscious.
+        </p>
+        <p>
+          For important NPCs, the GM can allow them to use a{" "}
+          <Link className="internal-link" to="/rules/combat#dying">
+            death action
+          </Link>
+          . For special villains, the GM might have them make a dramatic escape
+          instead of dying.
         </p>
 
         <h2 id="overcome">Overcome Rolls</h2>

@@ -1,4 +1,7 @@
 import { Fragment, type ReactNode } from "react";
+import type { AdventuringCompanion } from "../../content/adventuringCompanions";
+import { companionRecoveries } from "../../content/monsterCreation";
+import type { CompanionResources } from "../Monster";
 import type {
   Ability,
   HazardDefinition,
@@ -10,7 +13,8 @@ import { outcomeFields } from "../AbilityCard/fields";
 import { hazardProficiency } from "../Hazard/proficiency";
 import { bossActionRule, shakenThreshold } from "../Monster/rules";
 
-export type Block = MonsterDefinition | HazardDefinition;
+export type Block = MonsterDefinition | HazardDefinition | AdventuringCompanion;
+export type BlockOptions = { type?: string; starting?: CompanionResources };
 
 function field(label: string, value: ReactNode, key = label) {
   if (value == null || value === "") return null;
@@ -64,8 +68,14 @@ function ability(a: Ability & { round?: string }) {
   );
 }
 
-function blockContent(block: Block) {
-  const monster = block.kind === "monster" ? block : undefined;
+function blockContent(block: Block, { type, starting }: BlockOptions = {}) {
+  const monster = block.kind === "hazard" ? undefined : block;
+  const classification =
+    block.kind === "companion"
+      ? block.role + " Companion"
+      : block.kind === "hazard"
+        ? block.threat + " Hazard"
+        : [block.threat, block.role].filter(Boolean).join(" ");
   const groups = [
     ["Actions", block.actions],
     ["Maneuvers", monster?.maneuvers],
@@ -78,19 +88,25 @@ function blockContent(block: Block) {
       <h2>{block.name}</h2>
       <div>
         <em>
-          Tier {block.tier} {block.threat}
-          {monster ? monster.role && " " + monster.role : " Hazard"}
+          Tier {block.tier} {classification}
         </em>
       </div>
-      {block.kind === "monster" ? (
+      {block.kind !== "hazard" ? (
         <>
+          <div>{type ?? [block.size, ...block.types].join(" ")}</div>
           <div>
-            {block.size} {block.types.join(" ")}
-          </div>
-          <div>
-            <strong>HP:</strong> {block.hp} (Shaken {shakenThreshold(block.hp)})
-            · <strong>Guard:</strong> {block.guard} · <strong>Spirit:</strong>{" "}
+            <strong>HP:</strong> {starting && `${starting.hp}/`}
+            {block.hp} (Shaken {shakenThreshold(block.hp)}) ·{" "}
+            <strong>Guard:</strong> {block.guard} · <strong>Spirit:</strong>{" "}
             {block.spirit} · <strong>PB:</strong> +{block.pb}
+            {block.kind === "companion" && (
+              <>
+                {" "}
+                · <strong>Recoveries:</strong>{" "}
+                {starting && `${starting.recoveries}/`}
+                {companionRecoveries[block.role]}
+              </>
+            )}
           </div>
           {block.melee && field("Melee", strikeText(block.melee))}
           {block.ranged && field("Ranged", strikeText(block.ranged))}
@@ -130,10 +146,11 @@ export function statblockClipboard(
   block: Block,
   origin: string,
   additional: readonly MonsterDefinition[] = [],
+  options?: BlockOptions,
 ) {
   return clipboardContent(
     <>
-      {blockContent(block)}
+      {blockContent(block, options)}
       {additional.map((child) => (
         <Fragment key={child.id}>
           <hr />

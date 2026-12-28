@@ -1,6 +1,6 @@
 # Writing and revising Legends Rise content
 
-Use the [everyday quick reference](content-quick-reference.md) for routine edits. This detailed guide covers registration, special cases and mechanical integration.
+Use the [everyday quick reference](content-quick-reference.md) for routine edits and the [content style guide](content-style-guide.md) for wording, links and gameplay components. This detailed guide covers registration, special cases and mechanical integration.
 
 **Changing a rule?** Find its name in [src/content](../src/content/), edit the existing record, and keep its IDs and anchors. **Adding a new option?** Copy a neighbor in the same list, give it a fresh ID and public destination, then replace all borrowed rules and selection details. **Letting another feature use an existing power?** Reference that power instead of copying it.
 
@@ -52,6 +52,44 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 | Edit other gear | `equipment/{weapons,groups,armor,goods,mountCosts,mounts}.tsx` and `prices.ts` | Keep numeric fields numeric. Check book tables, search excerpts and equipment labels. Blade damage also affects configured attacks. |
 
 General rules, introductions and acquisition instructions still live under [src/pages](../src/pages/). See the [search guide](../scripts/search/README.md) for coverage outside the shared library.
+
+### Adding an adventure
+
+1. Add one literal entry to [the catalog](../src/content/adventures/index.ts). Choose a permanent lowercase, hyphenated ID for the URL. Keep the title, designation, level, party size, duration and description safe for players. The library and search both read this entry.
+2. Create a folder under `src/content/adventures/`. Follow [Suncrest](../src/content/adventures/suncrest/index.tsx) for an ordered array of sections with stable IDs, titles and TSX content. The first section opens by default. Keep each scene together and preserve published fragments such as `#scene-4`. Use [ReadAloud and Teaching](../src/components/Adventure/Passages.tsx), semantic headings, lists, labeled ScrollableTables and existing rule destinations.
+3. Compare each statblock with the [shared bestiary](#shared-bestiary). Import matching definitions directly from the relevant family. Keep differences in a [local module](../src/content/adventures/suncrest/monsters.tsx) with adventure-specific IDs. Check strikes, damage types, durations, triggers and scaling before sharing a definition. Keep these variants out of the public bestiary.
+4. Add a small page like [Suncrest.tsx](../src/pages/Adventures/Suncrest.tsx) and register its own lazy `/adventures/<id>` route in [App.tsx](../src/App.tsx). Keep scene imports out of the catalog. Update the TSX source after approval so all presentations use the same content.
+5. Extend [content checks](../scripts/check-adventures.mjs) for the adventure's choices, encounters and references. Run `npm run validate`, build, then run [the adventure browser suite](../scripts/check-adventures-browser.mjs) against that build. Check the catalog card, search result, direct links and narrow layouts.
+
+#### Encounter tools
+
+Keep each adventure’s starting values in its content folder. In [Suncrest’s encounter data](../src/content/adventures/suncrest/encounters.ts), `suncrestSetup(heroes)` counts player heroes only. It supplies the jailers, starting positions, rescue countdown and dragon HP. The scaling table uses the same HP rows as the statblock. Use the adventure’s approved numbers and the shared `shakenThreshold` helper. Pass the adjusted definition to [`monsterBlock`](../src/components/Bestiary/monsterEntry.tsx) so the displayed and copied statistics agree.
+
+For a three-zone battlefield, pass a descriptive `label` and a `ZoneLayout` to [`ZoneDiagram`](../src/components/Adventure/ZoneDiagram.tsx). Give each zone a unique name, starting occupants and an optional feature. In a `triangle` all zones connect and the first appears above the other two. In a `line` the second zone connects the two ends. Put flexible placement instructions below the zones. An initial `light` value of `Light`, `Dim` or `Darkness` enables manual lighting for that zone. Describe torches as they start.
+
+Pass the starting value to [`RescueCountdown`](../src/components/Adventure/RescueCountdown.tsx) through `initial`. Keep outcomes, complications and pacing in the scene for the GM. Check every party size, corrections, resets, and reopening scenes in the browser suite.
+
+#### Printable adventures
+
+Register a lazy `/adventures/<id>/print` route alongside the reader. Follow [PrintSuncrest](../src/pages/Adventures/PrintSuncrest.tsx) and pass the catalog entry and the same ordered sections to [PrintableAdventure](../src/pages/Adventures/PrintableAdventure.tsx). Keep narrative, callouts, rule links and creature definitions in the shared sections. The reader links to the print route automatically.
+
+Give each interactive reference a static equivalent where it occurs in the scene.
+
+- Build scaling tables from the encounter data for every supported party size. Suncrest uses four heroes for the dragon’s statblock and shows HP and shaken for all four sizes nearby.
+- Pass the initial layout and `print` to `ZoneDiagram`. Use a neutral label for the heroes, show initial lighting in words and retain placement exceptions. Keep the physical countdown instructions, outcomes and pacing. Omit the live counter.
+- Use [`monsterStats`](../src/components/Monster/monsterStats.tsx) for paper and `monsterBlock` for the reader. Supply identical definitions and scene-specific starting resources. Keep essential instructions in visible text. The preview prints tooltip labels and converts modifiers to words.
+
+Run `node scripts/check-adventures-browser.mjs dist <output-directory>` after building. The [print checks](../scripts/check-adventure-print.mjs) exercise a live encounter and export Letter and A4 PDFs. Inspect both for page numbers, legible rules, intact diagrams, table rows and ability entries. Browser pagination can vary with the selected paper, fonts and print settings.
+
+### Adventuring companions
+
+Keep an independent ally’s full statistics, strikes and abilities in [adventuringCompanions.tsx](../src/content/adventuringCompanions.tsx). Use `kind: "companion"`, a tier, a role and numeric maximum HP. Give the example a stable heading and spoiler-free introduction on the [Companions page](../src/pages/Companions/index.tsx). Global search reads that heading and prose.
+
+Render the public example with `monsterStats(deara)`. In [Suncrest](../src/content/adventures/suncrest/index.tsx), `block(deara, { starting: { hp: 6, recoveries: 4 } })` supplies 6/10 HP and 4/5 recoveries to the reader, clipboard and printed statblock. The [statblock](../src/components/Monster/monsterStats.tsx) derives shaken from maximum HP and maximum recoveries from role. Keep the reason for spent resources in the scene.
+
+Use `<MonsterGenerator companion />` for design guidance. It uses [Standard calculations and role recoveries](../src/content/monsterCreation.ts) for every tier. An authored companion can have individual adjustments, such as Deara’s Guard 11 and Spirit 11. Check both modes and their clipboard output with [the generator regression](../scripts/check-monster-generator.mjs).
+
+[Healing NPCs](../src/pages/CombatRules/index.tsx) gives ordinary NPCs, including [class companions and summons](#class-companions-and-summons), 1 recovery regardless of tier, threat or role. Leave this default off ordinary statblocks. A genuinely new summon has its own recovery. Recalling the same creature preserves expenditure until a safe rest. Use narrative healing only when resources need no tracking. Preserve specific healing abilities such as the Beastheart’s primal beast feature.
 
 ### Shared bestiary
 

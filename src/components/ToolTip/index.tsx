@@ -1,4 +1,4 @@
-import { tooltipLabels } from "./labels";
+import { StaticTooltips, tooltipLabels } from "./labels";
 import { Info } from "lucide-react";
 import React, { useState, useEffect, useRef, useId, JSX } from "react";
 import "./index.scss";
@@ -11,7 +11,15 @@ interface TooltipProps {
   preset?: string;
 }
 
-const Tooltip: React.FC<TooltipProps> = ({
+const Tooltip: React.FC<TooltipProps> = (props) => {
+  if (React.useContext(StaticTooltips)) {
+    const { preset, text, infoLabel } = props;
+    return (preset && tooltipLabels[preset]) || text || infoLabel || null;
+  }
+  return <InteractiveTooltip {...props} />;
+};
+
+const InteractiveTooltip: React.FC<TooltipProps> = ({
   text,
   tooltipText,
   preset,

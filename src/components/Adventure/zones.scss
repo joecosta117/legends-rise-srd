@@ -1,0 +1,196 @@
+@use "../../styles/variables/colors";
+
+.zone-diagram {
+  container-type: inline-size;
+  margin: 12px 0 14px;
+  padding: clamp(8px, 1.7vw, 14px);
+  border: 1px solid #4c4c4c;
+  border-radius: 7px;
+  background: #242424;
+  color: #dedede;
+  font-size: 0.94rem;
+  line-height: 1.4;
+
+  figcaption,
+  figcaption strong,
+  .zone-details strong,
+  .zone-feature {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    svg {
+      flex: none;
+    }
+  }
+  figcaption {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    color: colors.$heading-champagne;
+    margin-bottom: 12px;
+    .button {
+      font-size: 0.88rem;
+      padding: 6px;
+      margin: -6px -6px -6px 0;
+    }
+  }
+  .zone-connections {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .zone-map {
+    --gap: clamp(16px, 5cqi, 36px);
+    --path: #b0996a;
+    display: grid;
+    column-gap: var(--gap);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    &[data-shape="triangle"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto clamp(25px, 6cqi, 42px) auto;
+      .zone:first-of-type {
+        grid-area: 1 / 1 / 2 / -1;
+        justify-self: center;
+        width: min(56%, 230px);
+      }
+    }
+  }
+  .zone-fork {
+    color: var(--path);
+    grid-area: 2 / 1 / 3 / -1;
+    width: 100%;
+    height: 100%;
+    align-self: stretch;
+  }
+  .zone {
+    position: relative;
+    background: #363636;
+    border: 1px solid #656058;
+    border-radius: 7px;
+    box-sizing: border-box;
+    text-align: center;
+    padding: 10px 6px;
+    min-width: 0;
+    color: #eee;
+    display: grid;
+    align-content: center;
+    gap: 10px;
+    strong {
+      color: colors.$heading-gold;
+      justify-content: center;
+      line-height: 1.25;
+      margin-bottom: 5px;
+      font-size: 1rem;
+    }
+    &:not(:first-of-type)::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      right: 100%;
+      width: calc(var(--gap) + 2px);
+      height: 2px;
+      transform: translateY(-50%);
+      background: var(--path);
+    }
+    &[data-light] {
+      padding: 12px;
+      align-content: space-between;
+      strong {
+        color: var(--accent);
+      }
+      border-color: var(--edge);
+      box-shadow: inset 0 2px var(--edge);
+    }
+    &[data-light="Light"] {
+      --edge: #a48955;
+      --accent: #f6db9a;
+      background: linear-gradient(#493e2d, #38332a);
+    }
+    &[data-light="Dim"] {
+      --edge: #748ca2;
+      --accent: #c0d6ec;
+      background: linear-gradient(#343f4c, #2b313a);
+    }
+    &[data-light="Darkness"] {
+      --edge: #75668d;
+      --accent: #d6c3f2;
+      background: linear-gradient(#221e30, #17151f);
+    }
+    .dropdown-button {
+      padding: 8px;
+      background-color: #19191999;
+      border-color: var(--edge);
+      font-size: 0.94rem;
+      &:hover {
+        background-color: #141414;
+      }
+    }
+  }
+  [data-shape="triangle"] .zone:nth-of-type(2)::before {
+    content: none;
+  }
+  .zone-feature {
+    margin-top: 5px;
+    color: #d8cbb2;
+    justify-content: center;
+    font-size: 0.89rem;
+    gap: 4px;
+  }
+  .zone-note {
+    margin: 12px 0 0;
+    text-align: center;
+    text-wrap: balance;
+    color: colors.$heading-champagne;
+  }
+  @container (max-width: 560px) {
+    .zone-map[data-shape="line"] {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--gap);
+      .zone {
+        text-align: left;
+        align-items: center;
+        padding: 10px;
+        &[data-light] {
+          grid-template-columns: minmax(0, 1fr) minmax(106px, 36%);
+        }
+        strong,
+        .zone-feature {
+          justify-content: start;
+        }
+        &::before {
+          top: auto;
+          bottom: 100%;
+          right: 50%;
+          transform: translateX(50%);
+          height: calc(var(--gap) + 2px);
+          width: 2px;
+        }
+      }
+    }
+  }
+  @container (max-width: 365px) {
+    figcaption:has(button) {
+      font-size: 0.875rem;
+      svg {
+        display: none;
+      }
+    }
+    .zone,
+    .zone-feature {
+      font-size: 0.875rem;
+    }
+    .zone strong {
+      font-size: 0.94rem;
+    }
+    .zone-map[data-shape="line"] .zone {
+      padding: 10px 7px;
+      gap: 5px;
+    }
+    .zone .dropdown-button {
+      padding-inline: 6px;
+      font-size: 0.88rem;
+    }
+  }
+}

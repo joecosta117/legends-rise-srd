@@ -120,6 +120,15 @@ export const threats: Record<Threat, ThreatRule> = {
 export const roleNames = Object.keys(roles) as Role[];
 export const threatNames = Object.keys(threats) as Threat[];
 
+export const companionRecoveries: Record<Role, number> = {
+  Artillery: 4,
+  Bruiser: 6,
+  Disabler: 5,
+  Skirmisher: 5,
+  Support: 5,
+  Tank: 6,
+};
+
 // The reference page and static search index share the same table cells.
 export const tierRows = tiers.map((tier) => {
   const b = baseStats[tier];

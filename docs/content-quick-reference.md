@@ -1,6 +1,6 @@
 # Everyday content edits
 
-Start in [src/content](../src/content/). Search for the printed name or official ID. Save the old public URL before renaming anything. General rules and introductions also live in [src/pages](../src/pages/).
+Start in [src/content](../src/content/). Search for the printed name or official ID. Save the old public URL before renaming anything. General rules and introductions also live in [src/pages](../src/pages/). Check the [content style guide](content-style-guide.md) for capitalization, modifiers, tooltips and links.
 
 ## Edit the existing record
 
@@ -11,6 +11,7 @@ Keep its official ID, public anchor and local ability IDs. Saved heroes use IDs.
 | Fireball | [spells/fire.tsx](../src/content/spells/fire.tsx) · edit the damage on the card. For a tier change also match the frequency label and list order. | Read each outcome on the page and the learned card. |
 | Undying | [classes/warrior.tsx](../src/content/classes/warrior.tsx) · keep `requiresSubclass` and `prerequisite` wording together. For a single required feature use only `requiresFeature` with its ID. | Check the collapsed label, search and eligibility with and without the prerequisite. |
 | Giant Shark | [bestiary/monsters/beasts.tsx](../src/content/bestiary/monsters/beasts.tsx) · edit the trait on the definition. Check for shared traits before editing a shared constant. | Open its anchor, search for it and compare the copied statblock. |
+| Deara | Edit [shared statistics and abilities](../src/content/adventuringCompanions.tsx). Keep [starting resources](content-authoring.md#adventuring-companions) in the scene. | Compare the full example at `/companions#deara` with Scene 1 in Suncrest. |
 | Bracers of Defense | [equipment/relicOther.tsx](../src/content/equipment/relicOther.tsx) · change both `benefit.guard` and the printed `body`. | Align once, verify the Guard difference, then unalign. |
 
 Class base values live in `classes/<class>.tsx` under `stats`. Dual grants and their published wording live in [dualClass.ts](../src/content/dualClass.ts). Reference existing feature IDs. Find techniques in `styles/`, traits in `ancestries/` and hazards in `bestiary/hazards.tsx`.

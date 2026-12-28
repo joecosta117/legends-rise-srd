@@ -22,6 +22,14 @@ const roles = [
   "Support",
   "Tank",
 ];
+const recoveries = {
+  Artillery: 4,
+  Bruiser: 6,
+  Disabler: 5,
+  Skirmisher: 5,
+  Support: 5,
+  Tank: 6,
+};
 const multipliers = {
   Minion: null,
   Minor: 0.5,
@@ -137,8 +145,12 @@ async function run(width) {
   };
   const copy = panel.locator(".stat-copy button");
   const name = panel.getByRole("textbox");
-  async function check(tier, threat, role) {
+  async function check(tier, threat, role, companion = false) {
     const e = expected(tier, threat, role);
+    const classification = companion
+      ? `Tier ${tier} ${role} Companion`
+      : ["Tier", tier, threat, role].filter(Boolean).join(" ");
+    if (companion) e.stats.splice(5, 0, String(recoveries[role]));
     const result = await panel.evaluate((el) => ({
       stats: Array.from(el.querySelectorAll("dd"), (n) => n.innerText),
       rows: Array.from(el.querySelectorAll("tbody tr"), (r) =>
@@ -146,7 +158,7 @@ async function run(width) {
       ),
       overflow:
         document.documentElement.scrollWidth > innerWidth ||
-        [el, ...el.querySelectorAll(".table-scroll,.dropdown-button")].some(
+        [el, ...el.querySelectorAll(".table-scroll,.dropdown-button,dt")].some(
           (x) => x.scrollWidth > x.clientWidth + 1,
         ),
       text: el.innerText,
@@ -156,6 +168,10 @@ async function run(width) {
     assert(result.text.includes(e.alternate));
     assert(result.text.includes(e.automatic));
     assert.equal(result.overflow, false);
+    if (companion) {
+      assert.ok(result.text.includes(classification));
+      assert.doesNotMatch(result.text, /taunt heroes|for heroes|Limit heroes/);
+    }
     assert.equal(await button("role").isDisabled(), threat === "Minion");
     assert.equal(await button("role").innerText(), role || "None");
     assert.deepEqual(
@@ -168,11 +184,12 @@ async function run(width) {
     await copy.press("Enter");
     await p.waitForFunction(() => window.copied);
     const { text, html } = await p.evaluate(() => window.copied);
-    assert(
-      text.includes(
-        ["Tier", tier, threat, role].filter(Boolean).join(" ") + "\n",
-      ),
-    );
+    assert(text.includes(classification + "\n"));
+    if (companion)
+      assert.ok(
+        text.startsWith(((await name.inputValue()) || "Companion") + "\n"),
+      );
+    else assert.ok(!text.includes("Recoveries"));
     assert(
       text.includes(
         "HP: " +
@@ -185,8 +202,9 @@ async function run(width) {
           e.stats[3] +
           " · PB: " +
           e.stats[4] +
+          (companion ? " · Recoveries: " + recoveries[role] : "") +
           " · Major features: " +
-          e.stats[5],
+          e.stats.at(-1),
       ),
     );
     for (const [label, atWill, recharge] of e.rows)
@@ -284,12 +302,68 @@ async function run(width) {
   assert(
     await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   );
+  // Start a fresh document to exercise navigation, lazy styles and rich copy.
+  const home = server.resolvedUrls.local[0];
+  await p.goto(home + "rules/combat");
+  const healing = p.locator('[id="rules/healing-npcs"]');
+  await healing.waitFor();
+  assert.deepEqual(
+    await healing.evaluate((el) => {
+      const ids = [...document.querySelectorAll("h4")].map((h) => h.id);
+      const i = ids.indexOf(el.id);
+      return ids.slice(i - 1, i + 2);
+    }),
+    ["rules/recoveries", "rules/healing-npcs", "rules/regeneration"],
+  );
+  const desktop = width === 1280;
+  if (!desktop) await p.getByRole("button", { name: "Open menu" }).tap();
+  const menu = p.getByRole("button", { name: "Running the Game" });
+  if (desktop) await menu.press("Space");
+  else await menu.tap();
+  const link = p.getByRole("link", { name: "Companions", exact: true });
+  if (desktop) await link.press("Enter");
+  else await link.tap();
+  await p.waitForURL(home + "companions");
+  await p.getByRole("region", { name: "Companion Stat Generator" }).waitFor();
+  assert.equal(await field("threat").count(), 0);
+  assert.equal(await copy.innerText(), "Copy Statblock");
+  await check(1, "Standard", "Bruiser", true);
+  await pick("role", "Support");
+  await capture("companion");
+  await name.fill("Deara");
+  for (const tier of desktop ? [1, 2, 3] : [1]) {
+    await pick("tier", tier);
+    for (const role of desktop ? roles : ["Support", "Artillery"]) {
+      await pick("role", role);
+      await check(tier, "Standard", role, true);
+    }
+  }
+  const deara = p.locator('.monster[data-name="Deara"]');
+  assert.deepEqual(await deara.locator("dd").allInnerTexts(), [
+    "10 (5)",
+    "11",
+    "11",
+    "+2",
+    "5",
+  ]);
+  const example = (await deara.innerText()).replace(/\s+/g, " ");
+  assert.match(example, /Tier 1 Support Companion Medium Humanoid/);
+  assert.match(
+    example,
+    /Melee: 3 physical.*Destructive Ray.*Attack vs Spirit: 2 unholy damage.*Critical: 1 ongoing unholy damage/,
+  );
+  assert.match(
+    example,
+    /Quick Heal.*Once per scene.*Target: 1 creature within 1 zone.*The target may spend a recovery to heal 8 HP instead of the usual shaken value\./i,
+  );
+  assert.doesNotMatch(example, /Dragon Spit|spear|Suncrest|in the pit/i);
+  assert.ok(await deara.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
   assert.deepEqual(errors, []);
   await p.close();
   console.log(
     width,
     "passed",
-    width === 1280 ? "including all 75 combinations" : "",
+    width === 1280 ? "including 75 monster and 18 companion combinations" : "",
   );
 }
 try {
