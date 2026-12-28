@@ -1,0 +1,436 @@
+.print-adventure {
+  max-width: 215.9mm;
+  margin: 0 auto;
+  padding: 16px 12px 32px;
+  text-align: left;
+  &[data-paper="A4"] {
+    max-width: 210mm;
+    --paper-leading: 1.37;
+  }
+}
+
+.adventure-print-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  .button--tertiary {
+    margin-left: -12px;
+    margin-right: auto;
+  }
+  [role="group"] {
+    display: flex;
+    gap: 6px;
+    [aria-pressed="true"] {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
+  p {
+    width: 100%;
+    margin: 0;
+    color: #ccc;
+    font-size: 0.9rem;
+  }
+  @media (max-width: 640px) {
+    .button--tertiary {
+      flex-basis: 100%;
+      justify-content: flex-start;
+    }
+    > .button--primary {
+      flex-grow: 1;
+    }
+    .button {
+      padding-inline: 10px;
+    }
+  }
+}
+
+#page-content .adventure-paper {
+  background: white;
+  color: #161616;
+  font:
+    10pt / var(--paper-leading, 1.29) Georgia,
+    serif;
+  padding: 12mm;
+  overflow-wrap: anywhere;
+  orphans: 2;
+  widows: 2;
+  @media screen and (max-width: 740px) {
+    padding: clamp(12px, 4vw, 28px);
+    font-size: 11pt;
+    line-height: 1.42;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .paper-modifier {
+    white-space: nowrap;
+  }
+  header,
+  h1,
+  h2,
+  h3,
+  h4,
+  .passage-label,
+  h3 + p:has(+ .read-aloud),
+  p:has(+ .party-scaling, + ul),
+  thead {
+    break-after: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    color: inherit;
+    font-family: inherit;
+    line-height: 1.15;
+    margin: 3mm 0 1.5mm;
+    padding: 0;
+    border: none;
+    letter-spacing: normal;
+  }
+  header {
+    border-bottom: 1.5pt solid;
+    padding-bottom: 2mm;
+    break-inside: avoid;
+    div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2mm;
+      justify-content: space-between;
+      font-size: 9pt;
+      letter-spacing: 0.08em;
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: 21pt;
+      margin: 1.5mm 0 1mm;
+    }
+    p {
+      margin: 0;
+      font-style: italic;
+      font-size: 11pt;
+      text-wrap: balance;
+    }
+  }
+  h2 {
+    margin-top: 4mm;
+    font-size: 14pt;
+    border-bottom: 0.8pt solid;
+    padding-bottom: 1mm;
+  }
+  h3 {
+    font-size: 12pt;
+  }
+  h4 {
+    font-size: 10.5pt;
+  }
+  p,
+  ul,
+  ol,
+  dl {
+    margin: 0 0 1.8mm;
+  }
+  ul,
+  ol {
+    padding-left: 5mm;
+  }
+  li {
+    break-inside: avoid;
+  }
+  li + li {
+    margin-top: 1mm;
+  }
+  .read-aloud,
+  .teaching,
+  .suggested-pacing {
+    margin: 2.5mm 0;
+    padding: 2mm 3mm;
+    break-inside: avoid;
+    > :last-child {
+      margin-bottom: 0;
+    }
+    svg {
+      display: none;
+    }
+  }
+  .passage-label {
+    display: block;
+    font:
+      bold 8.5pt/1.3 Georgia,
+      serif;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1mm;
+  }
+  .read-aloud {
+    border-left: 2pt solid;
+    font-style: italic;
+  }
+  .teaching,
+  .suggested-pacing {
+    border: 0.7pt solid #555;
+    h4 {
+      margin-top: 0;
+    }
+  }
+  .suggested-pacing dl > div {
+    display: flex;
+    gap: 2mm;
+    margin-top: 0.8mm;
+    dt {
+      flex: 0 0 27mm;
+      font-weight: bold;
+    }
+    dd {
+      margin: 0;
+    }
+  }
+  .table-scroll {
+    contain: none;
+    overflow: visible;
+    margin: 2mm 0;
+    table {
+      // Leave room for the outside half of a collapsed border on A4.
+      width: calc(100% - 1px);
+      border-collapse: collapse;
+      font: inherit;
+      line-height: 1.22;
+    }
+    table,
+    th,
+    td {
+      color: inherit;
+      background: transparent;
+      border: 0.5pt solid #777;
+      border-radius: 0;
+    }
+    th,
+    td {
+      padding: 1.1mm 2mm;
+      vertical-align: top;
+    }
+    thead {
+      display: table-header-group;
+      border-bottom: 1pt solid;
+    }
+    tr {
+      break-inside: avoid;
+    }
+    tbody th {
+      width: 23%;
+    }
+    &.party-scaling {
+      break-inside: avoid;
+      table {
+        text-align: center;
+      }
+      th {
+        width: auto;
+      }
+    }
+    @media screen and (max-width: 510px) {
+      th {
+        overflow-wrap: normal;
+      }
+      th,
+      td {
+        padding: 1mm;
+        font-size: 9.5pt;
+      }
+      tbody th {
+        width: 30%;
+      }
+    }
+  }
+  .zone-diagram {
+    margin: 1.5mm 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: 1.2;
+    break-inside: avoid;
+    figcaption,
+    .zone svg {
+      display: none;
+    }
+    .zone-map {
+      --path: #444;
+      --gap: 7mm;
+      &[data-shape="triangle"] {
+        grid-template-rows: auto 6mm auto;
+      }
+    }
+    .zone {
+      background: transparent;
+      color: inherit;
+      border: 0.8pt solid #444;
+      border-radius: 1mm;
+      padding: 1.5mm;
+      box-shadow: none;
+      font-size: inherit;
+      gap: 1mm;
+      strong,
+      .zone-feature {
+        font-size: inherit;
+        color: inherit;
+        margin: 0;
+      }
+      strong {
+        margin-bottom: 0.7mm;
+      }
+      // A border remains visible with browser background printing disabled.
+      &::before {
+        background: none;
+        border-top: 1pt solid var(--path);
+        height: 0;
+      }
+    }
+    @container (max-width: 560px) {
+      .zone-map {
+        --gap: 4mm;
+      }
+      [data-shape="line"] .zone::before {
+        border-top: none;
+        border-left: 1pt solid var(--path);
+        height: calc(var(--gap) + 2px);
+        width: 0;
+      }
+    }
+  }
+  .monster {
+    max-width: none;
+    container-type: normal;
+    border: 0.8pt solid #444;
+    margin: 2.5mm 0;
+    font: inherit;
+    line-height: 1.22;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    break-inside: avoid;
+    &,
+    * {
+      background: transparent;
+      border-radius: 0;
+      color: inherit;
+    }
+    svg {
+      display: none;
+    }
+    h3 {
+      padding: 1.2mm 2mm;
+      margin: 0;
+      border-bottom: 0.7pt solid;
+      font-size: 11.5pt;
+      span + span {
+        font:
+          italic 10pt Georgia,
+          serif;
+      }
+    }
+    .monster-content {
+      padding: 1.5mm 2mm;
+    }
+    p,
+    .stat-effect {
+      margin: 0;
+      break-inside: avoid;
+    }
+    .stat-type {
+      break-after: avoid;
+    }
+    // Keep short statistics on one line, with outcomes and effects on their own lines.
+    .monster-content > p:not(.stat-type):not(h4 ~ p),
+    .stat-ability p:not(:first-child):not(:has(b[class])) {
+      display: inline;
+      margin-right: 3mm;
+      @media screen and (max-width: 510px) {
+        display: block;
+        margin-right: 0;
+      }
+    }
+    .stat-effect {
+      margin-top: 0.45mm;
+    }
+    .stat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1mm 5mm;
+      margin: 1mm 0;
+      break-inside: avoid;
+      break-after: avoid;
+      > div {
+        padding: 0;
+      }
+      dt,
+      dd {
+        display: inline;
+        font-size: inherit;
+      }
+      dt {
+        margin-right: 1mm;
+      }
+    }
+    h4 {
+      display: block;
+      max-width: none;
+      margin: 1.2mm 0 0.6mm;
+      padding: 0.8mm 0 0;
+      border-top: 0.5pt solid #999;
+      font-size: 9pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .stat-ability {
+      break-inside: avoid;
+      margin: 0;
+      padding: 0;
+      border: none;
+      + .stat-ability {
+        margin-top: 1mm;
+      }
+      p:first-child {
+        margin-bottom: 0.45mm;
+      }
+    }
+    .power-card__meta,
+    .power-frequency {
+      padding: 0;
+      font: inherit;
+      font-style: italic;
+    }
+    .power-keywords + .power-frequency {
+      margin-left: 0.55em;
+      white-space: nowrap;
+    }
+  }
+}
+
+@media print {
+  html:has(.print-adventure),
+  body:has(.print-adventure),
+  #root:has(.print-adventure),
+  #page-content:has(.print-adventure),
+  #page-content .print-adventure,
+  #page-content .adventure-paper {
+    display: block;
+    background: white;
+    padding: 0;
+    margin: 0;
+    min-height: 0;
+    min-width: 0;
+    max-width: none;
+  }
+  #root:has(.print-adventure) > :not(#page-content),
+  body:has(.print-adventure) #portal-root,
+  .adventure-print-tools {
+    display: none;
+  }
+}

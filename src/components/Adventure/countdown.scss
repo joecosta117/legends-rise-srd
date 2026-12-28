@@ -1,0 +1,76 @@
+@use "../../styles/variables/colors";
+
+.rescue-countdown {
+  border: 1px solid #555;
+  border-radius: 7px;
+  margin: 16px 0;
+  background: #303030;
+  padding: 0 12px 12px;
+  .countdown-title,
+  .countdown-body,
+  h4,
+  output span,
+  .countdown-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .countdown-title,
+  .countdown-body {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .countdown-title h4 {
+    margin: 0;
+    color: colors.$heading-gold;
+    font-size: 1rem;
+    letter-spacing: normal;
+  }
+  .button--tertiary {
+    margin-right: -6px;
+    padding: 6px;
+    font-size: 0.9rem;
+  }
+  .countdown-body {
+    border-top: 1px solid #505050;
+    padding-top: 10px;
+    gap: 10px;
+  }
+  output {
+    font-size: 0.95rem;
+    color: #ddd;
+    strong {
+      color: colors.$heading-gold;
+      font-size: 2rem;
+      line-height: 1;
+      vertical-align: middle;
+      margin-right: 3px;
+    }
+    span {
+      margin-top: 6px;
+      color: #b4d9ae;
+      font-weight: 600;
+    }
+  }
+  .countdown-actions {
+    flex: 1 0 175px;
+    justify-content: flex-end;
+    .button {
+      flex: 1;
+      max-width: 78px;
+      padding: 6px;
+      font-size: 1.1rem;
+      @media (max-width: 500px) {
+        max-width: none;
+      }
+    }
+  }
+  @media (max-width: 360px) {
+    .countdown-title h4 {
+      font-size: 0.94rem;
+      svg {
+        display: none;
+      }
+    }
+  }
+}

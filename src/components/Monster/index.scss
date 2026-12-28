@@ -148,12 +148,19 @@
   [data-stat="Spirit"] dd {
     color: #cbbce6;
   }
-  [data-stat="Consequence"] {
+  [data-stat="Consequence"],
+  [data-stat="Recoveries"] {
     grid-column: 1/-1;
   }
   @container (min-width: 440px) {
     &:not(.stat-grid--hazard) {
       grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    &:has([data-stat="Recoveries"]) {
+      grid-template-columns: 1.3fr repeat(3, 1fr) 1.4fr;
+      [data-stat="Recoveries"] {
+        grid-column: auto;
+      }
     }
   }
 }

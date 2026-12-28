@@ -43,6 +43,20 @@ export async function checkBestiary(server) {
   const { monsterEntry } = await load(
     "/src/components/Bestiary/monsterEntry.tsx",
   );
+  const { statblockClipboard } = await load(
+    "/src/components/Bestiary/statblockClipboard.tsx",
+  );
+  const { clipboardContent } = await load("/src/utils/clipboardContent.ts");
+  const origin = "https://example.org";
+  for (const trait of [majorMonster, bossMonster]) {
+    const { text } = clipboardContent(trait.description, origin);
+    assert.match(text, /\b(?:two|2) non-?consecutive turns\b/i, trait.id);
+    assert.match(
+      text,
+      /\b(?:one|1) reaction (?:per|each|a) round\b/i,
+      trait.id,
+    );
+  }
   const { default: hazards } = await load("/src/content/bestiary/hazards.tsx");
   const { hazardEntry } = await load(
     "/src/components/Bestiary/hazardEntry.tsx",
@@ -121,6 +135,17 @@ export async function checkBestiary(server) {
             block.traits?.includes(expected),
             block.id + " missing shared trait",
           );
+          if (block.kind === "monster") {
+            const trait = clipboardContent(expected.description, origin);
+            assert(record.mechanics.includes(trait.text), block.id);
+            const copy = statblockClipboard(block, origin);
+            for (const format of ["text", "html"])
+              assert.equal(
+                copy[format].split(trait[format]).length - 1,
+                1,
+                block.id + " shared trait in " + format,
+              );
+          }
         }
         if (block.kind === "hazard") {
           assert.equal(block.countdown, block.threat === "Major" ? "d8" : "d4");

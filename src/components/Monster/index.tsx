@@ -2,6 +2,9 @@ import { shakenThreshold } from "./rules";
 import { type JSX, type ReactNode } from "react";
 import { Sword, BowArrow } from "lucide-react";
 import { StatBlock, Stat } from "./StatBlock";
+
+export type CompanionResources = { hp: number; recoveries: number };
+
 interface MonsterProps
   extends Omit<React.ComponentProps<typeof StatBlock>, "children"> {
   tools?: ReactNode;
@@ -9,6 +12,7 @@ interface MonsterProps
   accordion?: boolean;
   mount?: boolean;
   hp?: ReactNode;
+  companion?: { recoveries: number; starting?: CompanionResources };
   guard?: ReactNode;
   spirit?: ReactNode;
   pb?: ReactNode;
@@ -27,6 +31,7 @@ interface MonsterProps
 function Monster({
   tools,
   hp,
+  companion,
   guard,
   spirit,
   pb,
@@ -56,7 +61,12 @@ function Monster({
       classification={
         summons || mount
           ? undefined
-          : [tier && `Tier ${tier}`, threat !== "Standard" && threat, role]
+          : [
+              tier && `Tier ${tier}`,
+              threat !== "Standard" && threat,
+              role,
+              companion && "Companion",
+            ]
               .filter(Boolean)
               .join(" ")
       }
@@ -66,9 +76,12 @@ function Monster({
           <p className="stat-type">{type}</p>
           {tools}
         </div>
-      ) : type && <p className="stat-type">{type}</p>}
+      ) : (
+        type && <p className="stat-type">{type}</p>
+      )}
       <dl className="stat-grid">
         <Stat label="HP">
+          {companion?.starting && `${companion.starting.hp}/`}
           {shaken === null ? (
             hp
           ) : (
@@ -80,6 +93,12 @@ function Monster({
         <Stat label="Guard">{guard}</Stat>
         <Stat label="Spirit">{spirit}</Stat>
         {pb != null && <Stat label="PB">+{pb}</Stat>}
+        {companion && (
+          <Stat label="Recoveries">
+            {companion.starting && `${companion.starting.recoveries}/`}
+            {companion.recoveries}
+          </Stat>
+        )}
       </dl>
       {basicMelee && (
         <p>

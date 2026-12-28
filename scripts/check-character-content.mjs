@@ -4,6 +4,7 @@ import { checkDualTalents } from "./check-dual-talents.mjs";
 import { checkDualClass } from "./check-dual-class.mjs";
 import { checkMythicalTalents } from "./check-mythical-talents.mjs";
 import { checkBestiary } from "./check-bestiary.mjs";
+import { checkAdventures } from "./check-adventures.mjs";
 import { checkCompanionResolver } from "./check-companion-resolver.mjs";
 import { checkCompanionContent } from "./check-companion-content.mjs";
 import { checkArchetypeLearning } from "./check-archetype-learning.mjs";
@@ -41,6 +42,7 @@ const server = await createServer({
 try {
   await checkProjections(server);
   await checkBestiary(server);
+  await checkAdventures(server);
   const { GrantContext } = await server.ssrLoadModule(
     "/src/components/ClassHeader/grantContext.ts",
   );

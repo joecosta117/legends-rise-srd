@@ -177,7 +177,8 @@ export async function checkStatblockCopy(panel, id, width) {
       );
       break;
     case "flame-drake":
-      assert.doesNotMatch(text, /^(Melee|Ranged):/m);
+      assert.match(text, /^Melee: 3 physical\nRanged: 3 fire \(3 zones\)$/m);
+      assert.doesNotMatch(text, /Rend|Fire Spit/);
       break;
     case "nightmare-demon":
       assert.match(text, /\+1 Misfortune/);

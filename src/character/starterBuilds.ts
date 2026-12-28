@@ -8,14 +8,10 @@ type Weapon = {
   implement?: true;
 };
 
-// Each subclass has at most one starter. Its published ID identifies the build.
 // Include only purchases here. Class features supply fixed traditions and powers.
-export type StarterBuild = {
+export type StartingChoices = {
   classId: `class.${string}`;
   subclassId: `subclass.${string}.${string}`;
-  title: string;
-  description: string;
-  experience: string;
   picks?: Readonly<Record<string, readonly string[]>>;
   armor: Exclude<
     Extract<NamedItemId, `item.armor.${string}`>,
@@ -27,7 +23,10 @@ export type StarterBuild = {
   weapons?: readonly Weapon[];
   arcaneWeaponIndex?: number;
   talent?: {
-    slotId: Extract<OfficialAbilityId, `class.${string}`>;
+    slotId: Extract<
+      OfficialAbilityId,
+      `class.${string}` | "ancestry.human.ambitious"
+    >;
     learn: Extract<OfficialAbilityId, `class.${string}` | `theme.${string}`>;
   };
   traditions?: readonly string[];
@@ -40,6 +39,13 @@ export type StarterBuild = {
     OfficialAbilityId,
     `class.magesmith.${string}-upgrade`
   >[];
+};
+
+// Each subclass has at most one starter. Its published ID identifies the build.
+export type StarterBuild = StartingChoices & {
+  title: string;
+  description: string;
+  experience: string;
 };
 
 const sword: Weapon = {

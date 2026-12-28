@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { dualPackages } from "../../src/content/dualClass.ts";
+import { adventures } from "../../src/content/adventures/index.ts";
+import { pregeneratedHeroes } from "../../src/character/pregeneratedHeroes.ts";
+import { displayName } from "../../src/content/classStats.ts";
 import { generateIndex } from "./extract.ts";
 import { createSearch } from "../../src/search/engine.ts";
 
@@ -74,6 +77,42 @@ for (const owner of archetypes) {
   }
 }
 const byHref = new Map(entries.map((entry) => [entry.href, entry]));
+assert.match(
+  byHref.get("/rules/combat#rules/turns").mechanics,
+  /Unless otherwise specified, a creature can use only one reaction per round, regardless of how many turns it takes\./,
+);
+const npcHealing = byHref.get("/rules/combat#rules/healing-npcs").mechanics;
+assert.match(
+  npcHealing,
+  /^Most NPCs have 1 recovery, but unlike heroes, they cannot use the rally action\./,
+);
+assert.doesNotMatch(npcHealing, /tier|threat|role|per scene/i);
+assert.match(
+  npcHealing,
+  /regain spent recoveries after a safe rest.*Adventuring companions have additional recoveries and can use the rally action/,
+);
+assert.match(
+  byHref.get("/rules/combat#rules/npc-death").mechanics,
+  /When an NPC drops to 0 hit points.*typically die.*finishing blow can instead choose to knock the foe unconscious.*GM can allow them to use a death action.*dramatic escape/s,
+);
+assert.match(
+  byHref.get("/rules/combat#rules/recoveries").mechanics,
+  /When you spend a recovery, you heal equal to your shaken value/,
+);
+assert.match(
+  byHref.get("/rules/combat#dying").mechanics,
+  /you risk dying and must make a death action/,
+);
+assert.match(
+  byHref.get("/classes/ranger#details/beastheart/primal-beast").mechanics,
+  /The primal beast heals equal to its shaken value when you heal by spending a recovery\./,
+);
+const companionRules = entries.filter((e) => e.href.startsWith("/companions#"));
+assert.ok(companionRules.every((e) => e.category === "gmRule"));
+assert.doesNotMatch(
+  JSON.stringify(companionRules),
+  /Suncrest|Leeka|Tomas|Groop|Umbral Dragon|in the pit|6\/10|4\/5/i,
+);
 const warden = "/classes/ranger#details/warden";
 for (const href of [warden, warden + "/warden-training"]) {
   const option =
@@ -231,6 +270,35 @@ const firstQuery = performance.now() - firstStart;
 assert.equal(first[0].href, "/conditions#dazed");
 console.log("Node in-memory index initialization ms", initialization);
 console.log("First query ms (dazed)", firstQuery);
+const library = entries.filter((e) => e.href.startsWith("/adventures"));
+assert.equal(library.length, adventures.length + 1);
+assert.equal(search("Adventures")[0].href, "/adventures");
+for (const row of library) {
+  assert.equal(row.category, "adventure");
+  assert.ok(!row.mechanics && !row.href.includes("#"));
+}
+for (const adventure of adventures) {
+  const href = "/adventures/" + adventure.id;
+  const row = byHref.get(href);
+  assert.equal(search(adventure.title)[0].href, href);
+  assert.equal(row.name, adventure.title);
+  assert.equal(row.description, adventure.description);
+  assert.equal(row.level, adventure.level);
+  assert.equal(row.kind, adventure.designation);
+  assert.equal(row.reference, adventure.party + " · " + adventure.duration);
+}
+assert.doesNotMatch(
+  JSON.stringify(library),
+  /Leeka|Tomas|Groop|Deara|Umbral Dragon/i,
+);
+for (const { name, id, build } of pregeneratedHeroes) {
+  const href = "/pregenerated-heroes#" + id;
+  assert.equal(search(name)[0].href, href);
+  assert.equal(
+    search(displayName(build.classId), "pregeneratedHero")[0].href,
+    href,
+  );
+}
 for (const [name, label] of [
   ["Constant Helper", "Prerequisite: Quick Aid"],
   ["Divine Fury", "Prerequisite: Fury · Requirement: divine subclass"],
@@ -396,6 +464,11 @@ assert.equal(search("upgrading relics")[0].parent, "Skill Rules");
 assert.ok(!search("craft", "rule")[0].mechanics.includes("Upgrading Relics"));
 assert.ok(!search("combat rules", "rule")[0].mechanics?.includes("Drowning"));
 const cases = {
+  "adventuring companions": "/companions#rules",
+  "companion stat generator": "/companions#companion-stat-generator",
+  deara: "/companions#deara",
+  "healing npcs": "/rules/combat#rules/healing-npcs",
+  "npc death": "/rules/combat#rules/npc-death",
   dazed: "/conditions#dazed",
   dazedd: "/conditions#dazed",
   rechrge: "/abilities-and-keywords#rules/keywords/recharge",

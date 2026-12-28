@@ -1,48 +1,35 @@
 import CopyStatblock from "./CopyStatblock";
+import type { BlockOptions } from "./statblockClipboard";
+import type { AdventuringCompanion } from "../../content/adventuringCompanions";
 import type {
   MonsterDefinition,
   MonsterEntry,
 } from "../../content/bestiary/types";
-import { strikeText } from "../../content/bestiary/strike";
-import Monster from "../Monster";
+import { monsterStats } from "../Monster/monsterStats";
 
 export function monsterBlock(
-  definition: MonsterDefinition,
-  embedded?: boolean,
-  additional?: readonly MonsterDefinition[],
+  definition: MonsterDefinition | AdventuringCompanion,
+  {
+    embedded,
+    additional,
+    ...options
+  }: BlockOptions & {
+    embedded?: boolean;
+    additional?: readonly MonsterDefinition[];
+  } = {},
 ) {
-  const {
-    id,
-    kind,
-    size,
-    types,
-    tier,
-    hp,
-    guard,
-    spirit,
-    pb,
-    melee,
-    ranged,
-    role,
-    ...rest
-  } = definition;
-  return (
-    <Monster
-      key={kind + ":" + id}
-      {...rest}
-      embedded={embedded}
-      tools={<CopyStatblock block={definition} additional={additional} />}
-      type={[size, ...types].join(" ")}
-      tier={String(tier)}
-      role={role ?? ""}
-      hp={String(hp)}
-      guard={String(guard)}
-      spirit={String(spirit)}
-      pb={String(pb)}
-      basicMelee={melee && strikeText(melee)}
-      basicRanged={ranged && strikeText(ranged)}
-    />
-  );
+  return monsterStats(definition, {
+    embedded,
+    ...options,
+    tools: (
+      <CopyStatblock
+        key={definition.hp}
+        block={definition}
+        additional={additional}
+        {...options}
+      />
+    ),
+  });
 }
 
 export function monsterEntry({
@@ -61,7 +48,7 @@ export function monsterEntry({
     type: primary.types.join(" "),
     description,
     tactics,
-    statBlock: monsterBlock(primary, true, additional),
+    statBlock: monsterBlock(primary, { embedded: true, additional }),
     secondaryMonster: additional?.map((child) => monsterBlock(child)),
   };
 }
