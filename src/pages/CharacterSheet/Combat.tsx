@@ -243,6 +243,21 @@ export function ExpandablePower({
             >
               {power.content}
             </AbilityContext.Provider>
+            {!power.customText && power.upgrades && (
+              <div className="abilityUpgrades power-card">
+                <PowerAccordion
+                  variant="info"
+                  title={`Ability Upgrades (${power.upgrades.length})`}
+                  lazy
+                  content={power.upgrades.map((upgrade) => (
+                    <div className="power-card__body" key={upgrade.id}>
+                      <h5>{upgrade.name}</h5>
+                      {upgrade.upgradeBody ?? upgrade.body}
+                    </div>
+                  ))}
+                />
+              </div>
+            )}
             {power.rollable && <AttackControls power={power} />}
             <ShareAbility power={power} />
             {provenance && (

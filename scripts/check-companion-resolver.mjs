@@ -90,6 +90,36 @@ export async function checkCompanionResolver(server) {
     assert(!("companions" in d.state));
     return result.companions;
   }
+  const { abilityClipboard } = await server.ssrLoadModule(
+    "/src/components/AbilityCard/abilityClipboard.tsx",
+  );
+  const copy = (power) =>
+    abilityClipboard(
+      {
+        name: power.name,
+        actType: power.type,
+        card: power.body,
+        supplement: power.supplement,
+      },
+      "https://example.test",
+    );
+  async function references(d, resolved) {
+    const entries = d.sheet.abilities;
+    const definitions = await loadAbilities(entries);
+    return (contentId, profile) => {
+      const i = entries.findIndex((e) => e.contentId === contentId);
+      assert(i >= 0, contentId);
+      return companionAction(
+        definitions[i],
+        entries[i].id,
+        contentId,
+        resolved,
+        profile,
+      );
+    };
+  }
+  const description = (power) =>
+    Object.fromEntries(abilityFields(power, true)).Effect;
   function stats(p, hp, guard, spirit, bonus, damage, type) {
     assert.deepEqual(
       [
@@ -377,12 +407,36 @@ export async function checkCompanionResolver(server) {
       (type === "elemental" ? 2 : damage) + " " + damageType + " damage",
     );
     assert.equal(fields.Critical, undefined);
-    if (variant === "constructs" || variant === "shadows")
+    const ref = await references(d, { minor, major });
+    const block = copy(ref(major.sourceId)).text;
+    assert.match(block, new RegExp("HP: " + major.maxHP + "\\b"));
+    assert.match(
+      block,
+      new RegExp("Melee: " + damage + " " + damageType + " damage"),
+    );
+    assert.doesNotMatch(block, /type determined|per tier/);
+    if (element) {
+      assert.match(block.toLowerCase(), new RegExp(element + " elemental"));
+      assert.doesNotMatch(copy(power).text, /earth, or water|cold \(ice/);
+    }
+    if (variant === "constructs" || variant === "shadows") {
+      assert.equal(fields.Success, undefined);
+      assert.equal(fields.Failure, undefined);
+      assert.equal(copy(power).text.split("temporary hit points").length, 2);
+      assert.match(copy(power).html, /#temporary-hit-points/);
       assert.equal(
-        fields.Success,
-        (variant === "constructs" ? "Ally" : "Major summon") +
-          " gains 2 temporary HP (scene ends)",
+        fields.Effect,
+        "Your major summons can melee strike. On a success or higher, " +
+          (variant === "constructs"
+            ? "choose an ally within the same zone to gain"
+            : "your major summons gains") +
+          " 2 temporary hit points (scene ends).",
       );
+      assert.equal(
+        Object.fromEntries(abilityFields(power, true)).Effect,
+        fields.Effect,
+      );
+    }
     if (variant === "angels") assert.match(fields.Effect, /taunted/);
     if (variant === "fiends") assert.match(fields.Effect, /hindered/);
     for (const p of [major, minor]) {
@@ -440,6 +494,15 @@ export async function checkCompanionResolver(server) {
     assert.equal((await profiles(d)).major.maxHP, 28);
     const { minor, major } = await profiles(adjust(d, 1));
     stats(major, 30, 17, 13, 5, 5, "physical");
+    assert.equal(major.shaken, 15);
+    const ref = await references(d, { minor, major });
+    const id = "class.summoner.loyal-defender";
+    for (const profile of [major, minor])
+      assert.equal(
+        description(ref(id, profile)),
+        "You can use your reaction to impose +1 Misfortune on an attack roll made by a creature engaged to one of your summons, provided the target isn't your summons.",
+      );
+    assert.match(description(ref(id)), /hit points increase/);
     stats(minor, 5, 17, 13, 5, 2, "physical");
     const removed = await edit(d, {
       remove: d.sheet.abilities.find(
@@ -491,6 +554,32 @@ export async function checkCompanionResolver(server) {
     assert.deepEqual(p.speeds, { land: 2, fly: 2, climb: 1, swim: 1 });
     assert(p.underwaterBreathing && p.nightVision);
   }
+  const angelDefinitions = await loadAbilities(angel.sheet.abilities);
+  const adaptations = angel.sheet.abilities.flatMap((entry, index) => {
+    if (entry.contentId !== "class.summoner.special-adaptations") return [];
+    const [choice] = angel.classChoice.picks["talent:" + entry.id];
+    const rule = description(
+      companionAction(
+        angelDefinitions[index],
+        entry.id,
+        entry.contentId,
+        host,
+        undefined,
+        choice,
+      ),
+    );
+    assert.doesNotMatch(rule, /one of the following/);
+    assert.match(rule, /multiple times/);
+    if (choice === "night-vision") assert.match(rule, /night vision/i);
+    else
+      assert.match(
+        rule,
+        new RegExp(choice + " speed of " + host.major.speeds[choice]),
+      );
+    assert.equal(rule.includes("breathe underwater"), choice === "swim");
+    return [rule];
+  });
+  assert.equal(new Set(adaptations).size, 5);
   assert.equal(host.major.conditional.allyOvercomeFortune, 1);
   assert.equal(host.minor.conditional.allyOvercomeFortune, undefined);
   assert.equal(host.major.enhancement.onSuccess.condition, "taunted");
@@ -572,6 +661,46 @@ export async function checkCompanionResolver(server) {
   assert.equal(partial.major.conditional.destructiveAura, undefined);
   assert.equal(partial.major.pending.length, 1);
   assert.deepEqual(partial.minor.pending, []);
+  assert.equal(partial.major.conditional.destructiveAuraPending, true);
+  assert.equal(incomplete.major.conditional.destructiveAuraPending, false);
+  const stale = round(extras);
+  stale.classChoice.picks[partial.major.pending[0]] = ["retired"];
+  assert.deepEqual(await profiles(stale), partial);
+  const elementalRef = await references(extras, seven);
+  const conduit = "class.summoner.spell-conduit";
+  assert.equal(
+    description(elementalRef(conduit, seven.minor)),
+    "You can use a magical ability from your minor and major summons’ place.",
+  );
+  assert.equal(
+    description(elementalRef(conduit, seven.major)),
+    description(elementalRef(conduit)),
+  );
+  assert.match(
+    description(elementalRef(conduit, seven.major)),
+    /Furthermore,.*gain the same benefit/,
+  );
+  const throes = "class.summoner.elemental-throes";
+  assert.match(
+    description(elementalRef(throes)),
+    /dies,.*all engaged enemies.\nMinor Summons · 2 fire damage\nMajor Summons · 4 fire damage/,
+  );
+  assert.equal(
+    elementalRef(throes, seven.major).detail,
+    "4 fire damage on death",
+  );
+  assert.equal(
+    elementalRef(throes, seven.minor).detail,
+    "2 fire damage on death",
+  );
+  assert.doesNotMatch(
+    description(elementalRef(throes, seven.major)),
+    /Minor|cold|physical/,
+  );
+  assert.doesNotMatch(
+    description(elementalRef(throes, seven.minor)),
+    /Major|cold|physical/,
+  );
   for (const element of [undefined, "invalid", "constructor"]) {
     const missing = await profiles(await summon("elementals", 5, element));
     assert.deepEqual(missing.major.pending, [elementKey]);
@@ -648,6 +777,11 @@ export async function checkCompanionResolver(server) {
     const { beast } = await profiles(
       await learn(d, "dual-predators", "undying-companion", "double-prey"),
     );
+    const ref = await references(d, { beast });
+    const rules = description(ref(beastKey));
+    assert.match(rules, new RegExp(type + " based animal"));
+    assert.doesNotMatch(rules, /air, water|Air only|Water only/);
+    assert.match(rules, /once per turn.*safe rest/);
     const strike = attackFields(companionStrike(beast, false).power);
     assert.equal(strike.Attack, "7 physical damage");
     assert.match(strike.Effect, /marked prey · \+3 damage/);
@@ -673,9 +807,39 @@ export async function checkCompanionResolver(server) {
     assert.deepEqual(Object.keys(basic), ["empowered"]);
     assert.equal(basic.empowered.melee.againstHex, undefined);
     assert.equal(basic.empowered.speeds.fly, undefined);
-    const { empowered: p } = await profiles(
-      await learn(d, "greater-familiar", "defensive-sacrifice", "twin-hex"),
+    const learned = await learn(
+      d,
+      "greater-familiar",
+      "defensive-sacrifice",
+      "twin-hex",
     );
+    const { empowered: p } = await profiles(learned);
+    const ref = await references(learned, { empowered: p });
+    const rule = description(ref("class.occultist.greater-familiar"));
+    const block = copy(ref(p.sourceId)).text;
+    const binder = description(ref(binderKey));
+    assert.match(block, new RegExp("Medium " + type, "i"));
+    for (const other of ["aberration", "fiend", "undead"].filter(
+      (t) => t !== type,
+    ))
+      assert.doesNotMatch(
+        [rule, block, binder].join(" "),
+        new RegExp(other, "i"),
+      );
+    if (type === "fiend") {
+      assert.match(block, /Fly 1/);
+      assert.doesNotMatch(rule, /fly/i);
+      assert.match(rule, /3 additional damage.*target of your hex/);
+    } else if (type === "aberration")
+      assert.match(
+        rule,
+        /successful strike.*hex target.*dazed \(next turn ends\)/,
+      );
+    else
+      assert.match(
+        rule,
+        /0 hit points.*overcome roll.*On a success.*1 hit point.*critical success or holy damage/,
+      );
     stats(p, 24, 15, 13, 5, 5, "physical");
     assert.equal(p.shaken, 12);
     const strike = attackFields(companionStrike(p, false).power);

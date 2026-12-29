@@ -24,6 +24,7 @@ const full = [
   "strike-output",
   "ability-copy",
   "ability-order",
+  "ability-upgrades-browser",
   "companion-sheet",
   "sheet-dice",
   "gm-dice",

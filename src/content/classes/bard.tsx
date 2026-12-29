@@ -523,6 +523,15 @@ export const bard = {
     },
     {
       id: "class.bard.greater-performance",
+      upgradesAbilityIds: [
+        "class.bard.performance-of-courage",
+        "class.bard.performance-of-alacrity",
+        "class.bard.performance-of-dread",
+        "class.bard.performance-of-discord",
+        "class.bard.performance-of-harmony",
+        "class.bard.performance-of-restoration",
+        "class.bard.performance-of-rock",
+      ],
       tier: 3,
       name: "Greater Performance",
       body: (
@@ -539,7 +548,7 @@ export const bard = {
             </Link>{" "}
             gained by performance of restoration equals your proficiency bonus,
             and the speed boost gained by performance of alacrity increases to
-            +2.
+            +2. The damage dealt by performance of rock equals double your tier.
           </p>
         </>
       ),

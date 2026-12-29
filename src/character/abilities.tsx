@@ -609,6 +609,7 @@ export type OfficialAbilityId =
 export type SheetAbility = Omit<AbilityDefinition, "body"> &
   AttackEffect &
   SceneUse & {
+    upgrades?: readonly TextFeature[];
     // Conditional item powers are for combat reference only. They never
     // become learned spells or change the wielder's permanent statistics.
     wielder?: SheetAbility;
@@ -691,10 +692,17 @@ function presentation(feature: PublishedAbility): SheetAbility {
   };
 }
 
+type UpgradeSource = {
+  feature: TextFeature;
+  collection: string;
+  order: number;
+};
+
 async function resolve(
   entry: LearnedAbility,
   entries: LearnedAbility[],
   features?: readonly ClassFeature[],
+  upgrades?: Map<string, UpgradeSource>,
 ): Promise<SheetAbility> {
   if ("custom" in entry) return entry.custom;
   if (
@@ -728,8 +736,17 @@ async function resolve(
       ? features?.find((f) => f.id === entry.contentId)
       : undefined;
   const collection = await loader?.();
-  const feature = collection?.find((item) => item.id === entry.contentId);
+  const order =
+    collection?.findIndex((item) => item.id === entry.contentId) ?? -1;
+  const feature = collection?.[order];
   if (!feature) throw new Error("Unknown official ability " + entry.contentId);
+  if (
+    upgrades &&
+    "upgradesAbilityIds" in feature &&
+    feature.upgradesAbilityIds
+  ) {
+    upgrades.set(feature.id, { feature, collection: prefix, order });
+  }
   const choices =
     "experienceChoices" in feature &&
     typeof feature.experienceChoices === "number"
@@ -828,6 +845,33 @@ async function resolve(
   return result;
 }
 
+// Use published order within each collection regardless of purchase or load
+// order. Only learned roots contribute, never nested grants resolved for display.
+function attachUpgrades(
+  entries: LearnedAbility[],
+  definitions: SheetAbility[],
+  sources: Map<string, UpgradeSource>,
+) {
+  if (!sources.size) return definitions;
+  const byTarget = new Map<string, TextFeature[]>();
+  const ordered = [...sources.values()].sort(
+    (a, b) =>
+      a.collection.localeCompare(b.collection, "en") || a.order - b.order,
+  );
+  for (const { feature } of ordered) {
+    for (const id of feature.upgradesAbilityIds ?? []) {
+      const list = byTarget.get(id) ?? [];
+      list.push(feature);
+      byTarget.set(id, list);
+    }
+  }
+  return definitions.map((definition, i) => {
+    const entry = entries[i];
+    const upgrades = "contentId" in entry && byTarget.get(entry.contentId);
+    return upgrades ? { ...definition, upgrades } : definition;
+  });
+}
+
 // Both views suspend on the same promise. Replacing the learned list reloads
 // its definitions, while encounter updates reuse the existing selection.
 const selections = new WeakMap<LearnedAbility[], Promise<SheetAbility[]>>();
@@ -846,9 +890,10 @@ export function loadAbilities(
   }
   let pending = cache.get(entries);
   if (!pending) {
+    const upgrades = new Map<string, UpgradeSource>();
     pending = Promise.all(
-      entries.map((entry) => resolve(entry, entries, features)),
-    );
+      entries.map((entry) => resolve(entry, entries, features, upgrades)),
+    ).then((definitions) => attachUpgrades(entries, definitions, upgrades));
     cache.set(entries, pending);
   }
   return pending;

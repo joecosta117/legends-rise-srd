@@ -184,6 +184,7 @@ export const seeker = {
       features: [
         {
           id: "subclass.seeker.sentinel.ally-deflection",
+          upgradesAbilityIds: ["class.seeker.mystic-deflection"],
           level: 1,
           name: "Ally Deflection",
           body: (
@@ -350,6 +351,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.greater-shatter",
+      upgradesAbilityIds: ["class.seeker.shatter-essence"],
       tier: 1,
       name: "Greater Shatter",
       body: (
@@ -391,6 +393,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.dimensional-echo",
+      upgradesAbilityIds: ["subclass.seeker.echo-warrior.spirit-echo"],
       tier: 2,
       prerequisite: "Requirement: echo warrior subclass",
       requiresSubclass: "subclass.seeker.echo-warrior",
@@ -409,6 +412,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.effortless-manipulations",
+      upgradesAbilityIds: ["subclass.seeker.sage.manipulate-essence"],
       tier: 2,
       prerequisite: "Requirement: sage subclass",
       requiresSubclass: "subclass.seeker.sage",
@@ -484,6 +488,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.dual-manipulations",
+      upgradesAbilityIds: ["subclass.seeker.sage.manipulate-essence"],
       tier: 3,
       prerequisite: "Requirement: sage subclass",
       requiresSubclass: "subclass.seeker.sage",
@@ -547,6 +552,7 @@ export const seeker = {
     },
     {
       id: "class.seeker.vigilant-sentinel",
+      upgradesAbilityIds: ["class.seeker.mystic-deflection"],
       requiresFeature: "class.seeker.mystic-deflection",
       tier: 3,
       prerequisite: "Requirement: sentinel subclass",

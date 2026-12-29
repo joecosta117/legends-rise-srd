@@ -382,6 +382,15 @@ For a **progression change**, review these together.
 | Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
+### Direct ability upgrades
+
+Add `upgradesAbilityIds` to an approved upgrading [TextFeature](../src/content/abilities.ts). List the stable official ID of each affected card or named passive. For example, [Expert Helper](../src/content/classes/commander.tsx) lists `["class.commander.quick-aid"]`. The sheet shows its rules only when both entries are owned. Keep `requiresFeature` for learning prerequisites. Neither field implies the other.
+
+- Enumerate every approved target. [Greater Performance](../src/content/classes/bard.tsx) includes Performance of Courage as well as each reference performance. Check this list when adding a performance.
+- Keep complete rules, rolls and uses on the source. The upgrade section defaults to its full body. For a partial rule, define the shared JSX once in [shared.tsx](../src/content/classes/shared.tsx), include it in the full body and assign that same value to `upgradeBody`. [Warden Training and Dual Predators](../src/content/classes/ranger.tsx) show how to preserve a condition link and a single sentence. This excerpt applies to every listed base for that source.
+- Keep links direct. Upgrading Chosen Calamity does not also upgrade Monstrous Form. Do not derive links from a name, prerequisite or keyword. Universal actions, companion profiles and relic-dependent effects remain outside this presentation.
+- Update the expected relationships in [the checks](../scripts/check-ability-upgrades.mjs) when the approved set changes. Run `npm run check:content` to verify valid IDs, unique targets and no self-links. Check the [digital sheet](../scripts/check-ability-upgrades-browser.mjs) with and without the source, including the standalone entry.
+
 ### Talent prerequisites
 
 For a single required class feature, set only `requiresFeature` to its official ID on the talent. For example, Constant Helper uses `"class.commander.quick-aid"`. The book, editor and search derive Quick Aid from the owner's feature or card. The editor checks ownership even when a dual package omits the feature. Independent grants count. Keep activation conditions in the ability and avoid turning examples into selection restrictions.
@@ -488,6 +497,8 @@ For [Summoner](../src/content/classes/summoner.tsx), start with [shared values](
 - Add `majorHpPerPB` bonuses independently. A `majorDamagePerTier` value replaces the damage formula. Use `fly: "land"` when flight follows final land speed. Keep conditional riders off base statistics.
 - Preserve feature IDs and purchase IDs. Each Special Adaptations purchase has a distinct choice from `adaptations` under `classChoice.picks["talent:" + entry.id]`. Use `chooseAuraDamageType` for Destructive Aura at acquisition. Inherited element choices belong to the archetype. Leave missing choices unresolved.
 - Mark enhancements that use a melee Strike with `attackRoll` and specify the recipient of `temporaryHPOnStrike` where applicable. Elemental Burst uses its own attack. The [resolver](../src/character/companions.ts) checks grants and derives Far Strike from the completed Strike. The [attack cards](../src/pages/CharacterSheet/companionAttacks.tsx) supply the same results to the sheet and chat. Keep calculated values out of saves.
+
+For mixed benefits, share [authored JSX fragments](../src/content/classes/shared.tsx) between the complete published text and the contextual reference. For example, both summon profiles reuse Loyal Defender’s reaction while maximum HP already includes its bonus. Keep all variants in the book and editor. Use the resolved selection in personalized references and the resolved recipient and amount in a single enhancement Effect. Keep situational benefits manual. Conjure Summons displays its owned ability upgrades through the learned action.
 
 Run `npm run check:content` after editing. Update [content checks](../scripts/check-companion-content.mjs) and [numerical fixtures](../scripts/check-companion-resolver.mjs) for approved rules changes. Check [search extraction](../scripts/search/README.md) when moving bindings or JSX spreads. With a production build and Playwright available, run `node scripts/check-companion-sheet.mjs dist` for counters, rolls and sharing.
 

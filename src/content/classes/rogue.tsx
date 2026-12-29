@@ -425,6 +425,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.low-blow",
+      upgradesAbilityIds: ["class.rogue.cheap-shot"],
       requiresFeature: "class.rogue.cheap-shot",
       tier: 2,
       name: "Low Blow",
@@ -443,6 +444,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.meld-the-shadows",
+      upgradesAbilityIds: ["subclass.rogue.shadow.shadow-leap"],
       tier: 2,
       prerequisite: "Requirement: shadow subclass",
       requiresSubclass: "subclass.rogue.shadow",
@@ -461,6 +463,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.start-with-style",
+      upgradesAbilityIds: ["subclass.rogue.swashbuckler.panache"],
       tier: 2,
       prerequisite: "Requirement: swashbuckler subclass",
       requiresSubclass: "subclass.rogue.swashbuckler",
@@ -476,6 +479,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.vanish",
+      upgradesAbilityIds: ["class.rogue.slippery"],
       requiresFeature: "class.rogue.slippery",
       tier: 2,
       name: "Vanish",
@@ -533,6 +537,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.mobile-panache",
+      upgradesAbilityIds: ["subclass.rogue.swashbuckler.panache"],
       tier: 3,
       prerequisite: "Requirement: swashbuckler subclass",
       requiresSubclass: "subclass.rogue.swashbuckler",
@@ -547,6 +552,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.shadow-afterimage",
+      upgradesAbilityIds: ["subclass.rogue.shadow.shadow-leap"],
       tier: 3,
       prerequisite: "Requirement: shadow subclass",
       requiresSubclass: "subclass.rogue.shadow",
@@ -568,6 +574,7 @@ export const rogue = {
     },
     {
       id: "class.rogue.vicious-rhythm",
+      upgradesAbilityIds: ["class.rogue.cheap-shot"],
       requiresFeature: "class.rogue.cheap-shot",
       tier: 3,
       name: "Vicious Rhythm",

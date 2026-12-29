@@ -12,6 +12,7 @@ import {
 } from "../../character/equipment";
 import { strike } from "../../content/combat/strike";
 import type { AbilityContent } from "../../content/abilities";
+import { displayName } from "../../content/classStats";
 import { companionAction } from "./companionAttacks";
 import { isValidElement, use, type ReactNode } from "react";
 import AbilityCard from "../../components/AbilityCard";
@@ -219,16 +220,21 @@ export function usePowers(
       labels.push(magic.labelFor(a));
     } else spellSources.set(a.contentId, [magic.labelFor(a)]);
   }
+  const element =
+    details?.element ?? profiles.major?.element ?? profiles.minor?.element;
   const learned = hero.abilities.map(({ id, sourceId }, index): Power => {
     const original = definitions[index];
     const conditional = combat ? original.wielder : undefined;
     const upgrade = details?.upgrades.acquired.find((a) => a.entry.id === id);
     const entry = hero.abilities[index];
+    const summonChoice = details?.summonChoices.find((p) => p.id === id);
     const definition = companionAction(
       conditional ?? original,
       id,
       "contentId" in entry ? entry.contentId : undefined,
       profiles,
+      undefined,
+      summonChoice?.value,
     );
     const damage = details?.damageChoices.find((p) => p.id === id);
     const pick = picks.find((p) => id === "grant:" + p.feature.id);
@@ -266,7 +272,7 @@ export function usePowers(
     const { body, supplement, ...info } = definition;
     return {
       ...info,
-      element: details?.element,
+      element,
       limit: (freeSpell && relic?.freeCastAtHeroTier) || powerLimit(definition),
       rollable: requiresAttack(definition),
       customText: "custom" in entry,
@@ -304,7 +310,11 @@ export function usePowers(
           : undefined,
       id,
       sourceId,
-      selection: damage?.value ?? pick?.selected,
+      selection:
+        damage?.value ??
+        (summonChoice?.value
+          ? displayName(summonChoice.value)
+          : pick?.selected),
       choiceStatus: damage && !damage.value ? "Choice needed" : pick?.status,
       source: sourceLabel,
       sharedSource: choice?.dual ? sourceLabel : undefined,
@@ -318,8 +328,8 @@ export function usePowers(
           </div>
         ) : isValidElement(body) ? (
           <div className="sheet-rules">
-            {details?.element ? (
-              <SummonElement.Provider value={details.element}>
+            {element ? (
+              <SummonElement.Provider value={element}>
                 {body}
               </SummonElement.Provider>
             ) : (

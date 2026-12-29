@@ -113,6 +113,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.talented-artificer",
+      upgradesAbilityIds: ["theme.arcane.artificer"],
       level: 1,
       themeGrant: "theme.arcane.artificer",
       name: "Talented Artificer",
@@ -510,6 +511,10 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.advanced-mech",
+      upgradesAbilityIds: [
+        "subclass.magesmith.magemech.stalker-mode",
+        "subclass.magesmith.magemech.vanguard-challenge",
+      ],
       tier: 2,
       prerequisite: "Requirement: magemech subclass",
       requiresSubclass: "subclass.magesmith.magemech",
@@ -543,6 +548,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.mass-rune",
+      upgradesAbilityIds: ["subclass.magesmith.runesmith.etch-rune"],
       tier: 2,
       prerequisite: "Requirement: runesmith subclass",
       requiresSubclass: "subclass.magesmith.runesmith",
@@ -574,6 +580,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.skittering-turret",
+      upgradesAbilityIds: ["subclass.magesmith.machinist.arcane-turret"],
       tier: 2,
       prerequisite: "Requirement: machinist subclass",
       requiresSubclass: "subclass.magesmith.machinist",
@@ -605,6 +612,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.dual-functioning-turret",
+      upgradesAbilityIds: ["subclass.magesmith.machinist.arcane-turret"],
       tier: 3,
       prerequisite: "Requirement: machinist subclass",
       requiresSubclass: "subclass.magesmith.machinist",
@@ -636,6 +644,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.master-upgrader",
+      upgradesAbilityIds: ["class.magesmith.arcane-upgrades"],
       tier: 3,
       name: "Master Upgrader",
       body: (
@@ -649,6 +658,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.signature-rune",
+      upgradesAbilityIds: ["subclass.magesmith.runesmith.etch-rune"],
       tier: 3,
       prerequisite: "Requirement: runesmith subclass",
       requiresSubclass: "subclass.magesmith.runesmith",
@@ -667,6 +677,7 @@ export const magesmith = {
     },
     {
       id: "class.magesmith.superior-mech",
+      upgradesAbilityIds: ["subclass.magesmith.magemech.mech-suit"],
       tier: 3,
       prerequisite: "Requirement: magemech subclass",
       requiresSubclass: "subclass.magesmith.magemech",

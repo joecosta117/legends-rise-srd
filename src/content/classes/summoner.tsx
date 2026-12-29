@@ -1,6 +1,15 @@
 import { OrdinaryGrant } from "../../components/ClassHeader/OrdinaryGrant";
 import {
   minionCaps,
+  loyalDefenderReaction,
+  spellConduitOrigin,
+  auraZone,
+  auraEnd,
+  jointCommand,
+  temporaryHitPoints,
+  throesTrigger,
+  allyChoice,
+  meleeStrikeInstruction,
   elements,
   summons,
   adaptations,
@@ -674,8 +683,13 @@ export const summoner = {
               "As your construct attacks, it wards an ally from the chaos of battle.",
             keywords: "Magical",
             frequency: "At-will",
-            effect:
-              "Your major summons can melee strike, and on a success or higher, choose an ally within the same zone to gain temporary hit points equal to your tier (scene ends).",
+            effect: (
+              <span>
+                {meleeStrikeInstruction}, and on a success or higher,{" "}
+                {allyChoice} {temporaryHitPoints} equal to your tier (scene
+                ends).
+              </span>
+            ),
           },
         },
       ],
@@ -930,15 +944,8 @@ export const summoner = {
             frequency: "At-will",
             effect: (
               <span>
-                Your major summons can melee strike, and on a success or higher,
-                they gain{" "}
-                <Link
-                  className="internal-link"
-                  to="/rules/combat#temporary-hit-points"
-                >
-                  temporary hit points
-                </Link>{" "}
-                equal to your tier (scene ends).
+                {meleeStrikeInstruction}, and on a success or higher, they gain{" "}
+                {temporaryHitPoints} equal to your tier (scene ends).
               </span>
             ),
           },
@@ -1015,20 +1022,7 @@ export const summoner = {
                 Major summons’ hit points increase by your proficiency bonus.
               </span>
             </li>
-            <li>
-              <span>
-                You can use your reaction to impose{" "}
-                <Modifier type="mf" count="1" /> on an{" "}
-                <Link className="internal-link" to="/rules/combat#attack-roll">
-                  attack roll
-                </Link>{" "}
-                made by a creature{" "}
-                <Link className="internal-link" to="/rules/combat#engaged">
-                  engaged
-                </Link>{" "}
-                to one of your summons, provided the target isn't your summons.
-              </span>
-            </li>
+            <li>{loyalDefenderReaction}</li>
           </ul>
         </>
       ),
@@ -1093,10 +1087,9 @@ export const summoner = {
       body: (
         <>
           <p>
-            You can use a magical ability from your minor and major summons’
-            place. Furthermore, when you or your major summons is targeted by a
-            magical ability, you can choose for the other to gain the same
-            benefit.
+            {spellConduitOrigin} Furthermore, when you or your major summons is
+            targeted by a magical ability, you can choose for the other to gain
+            the same benefit.
           </p>
         </>
       ),
@@ -1153,6 +1146,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.damning-summons",
+      upgradesAbilityIds: ["class.summoner.conjure-summons"],
       tier: 2,
       prerequisite: "Requirement: fiends subclass",
       requiresSubclass: "subclass.summoner.fiends",
@@ -1173,21 +1167,15 @@ export const summoner = {
     },
     {
       id: "class.summoner.destructive-aura",
+      upgradesAbilityIds: ["class.summoner.conjure-summons"],
       chooseAuraDamageType: true,
       tier: 2,
       name: "Destructive Aura",
       body: (
         <>
           <p>
-            Choose a damage type appropriate to your subclass. When you use
-            conjure summons, you can choose to treat the zone of your major
-            summons as a{" "}
-            <Link className="internal-link" to="/rules/combat#zone-types">
-              dangerous zone
-            </Link>{" "}
-            (1 damage per your tier of the chosen damage type). On later turns,
-            when you command your major summons, you can end the aura as a free
-            action.
+            Choose a damage type appropriate to your subclass. {auraZone} (1
+            damage per your tier of the chosen damage type). {auraEnd}
           </p>
         </>
       ),
@@ -1285,6 +1273,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.invigorating-summons",
+      upgradesAbilityIds: ["class.summoner.conjure-summons"],
       tier: 2,
       prerequisite: "Requirement: angels subclass",
       requiresSubclass: "subclass.summoner.angels",
@@ -1338,6 +1327,7 @@ export const summoner = {
     },
     {
       id: "class.summoner.double-conjuring",
+      upgradesAbilityIds: ["class.summoner.conjure-summons"],
       tier: 3,
       name: "Double Conjuring",
       body: (
@@ -1347,8 +1337,8 @@ export const summoner = {
             <Link className="internal-link" to="/rules/adventuring#resting">
               safe rest
             </Link>
-            , when you use conjure summons, you conjure two major summons. You
-            can spend one maneuver to command both summons at once.
+            , when you use conjure summons, you conjure two major summons.{" "}
+            {jointCommand}
           </p>
         </>
       ),
@@ -1362,10 +1352,9 @@ export const summoner = {
       body: (
         <>
           <p>
-            When one of your summons dies, it explodes in elemental energy,
-            dealing damage equal to your tier (minor summons) or proficiency
-            bonus (major summons) to all engaged enemies. The damage type is
-            physical (air, earth, or water), fire (fire), or cold (ice).
+            {throesTrigger} damage equal to your tier (minor summons) or
+            proficiency bonus (major summons) to all engaged enemies. The damage
+            type is physical (air, earth, or water), fire (fire), or cold (ice).
           </p>
         </>
       ),

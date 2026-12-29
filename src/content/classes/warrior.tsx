@@ -334,6 +334,7 @@ export const warrior = {
     },
     {
       id: "class.warrior.comeback-technique",
+      upgradesAbilityIds: ["class.warrior.comeback-attack"],
       tier: 2,
       name: "Comeback Technique",
       body: (
@@ -434,6 +435,7 @@ export const warrior = {
     },
     {
       id: "class.warrior.juggernauts-comeback",
+      upgradesAbilityIds: ["class.warrior.comeback-attack"],
       tier: 3,
       prerequisite: "Requirement: juggernaut subclass",
       requiresSubclass: "subclass.warrior.juggernaut",
@@ -471,6 +473,7 @@ export const warrior = {
     },
     {
       id: "class.warrior.swift-interrupt",
+      upgradesAbilityIds: ["class.warrior.interrupt-attack"],
       requiresFeature: "class.warrior.interrupt-attack",
       tier: 3,
       name: "Swift Interrupt",

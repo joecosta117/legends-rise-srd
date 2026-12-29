@@ -174,6 +174,7 @@ export const commander = {
     },
     {
       id: "class.commander.commanding-presence",
+      upgradesAbilityIds: ["theme.martial.natural-leader"],
       level: 1,
       themeGrant: "theme.martial.natural-leader",
       name: "Commanding Presence",
@@ -342,6 +343,7 @@ export const commander = {
     },
     {
       id: "class.commander.expert-helper",
+      upgradesAbilityIds: ["class.commander.quick-aid"],
       tier: 1,
       name: "Expert Helper",
       body: (
@@ -360,6 +362,7 @@ export const commander = {
     },
     {
       id: "class.commander.greater-inspiration",
+      upgradesAbilityIds: ["class.commander.inspiring-attack"],
       tier: 1,
       name: "Greater Inspiration",
       body: (
@@ -467,6 +470,7 @@ export const commander = {
     },
     {
       id: "class.commander.uplifting-aid",
+      upgradesAbilityIds: ["class.commander.quick-aid"],
       tier: 2,
       name: "Uplifting Aid",
       body: (
@@ -488,6 +492,7 @@ export const commander = {
     },
     {
       id: "class.commander.constant-helper",
+      upgradesAbilityIds: ["class.commander.quick-aid"],
       requiresFeature: "class.commander.quick-aid",
       tier: 3,
       name: "Constant Helper",
@@ -499,6 +504,7 @@ export const commander = {
     },
     {
       id: "class.commander.tactical-stratagem",
+      upgradesAbilityIds: ["class.commander.inspiring-attack"],
       tier: 3,
       prerequisite: "Requirement: tactician subclass",
       requiresSubclass: "subclass.commander.tactician",
@@ -517,6 +523,7 @@ export const commander = {
     },
     {
       id: "class.commander.terrifying-attack",
+      upgradesAbilityIds: ["class.commander.inspiring-attack"],
       tier: 3,
       prerequisite: "Requirement: warlord subclass",
       requiresSubclass: "subclass.commander.warlord",
@@ -556,6 +563,7 @@ export const commander = {
     },
     {
       id: "class.commander.uplifting-attack",
+      upgradesAbilityIds: ["class.commander.inspiring-attack"],
       tier: 3,
       prerequisite: "Requirement: inspirer subclass",
       requiresSubclass: "subclass.commander.inspirer",

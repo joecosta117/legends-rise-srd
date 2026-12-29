@@ -406,7 +406,7 @@ Upgrader changes active capacity only.
   major summons gain maximum HP. Earth Elemental Link instead gives the hero
   2 Guard while unarmored or in mystic robes and a separate maximum HP bonus.
   Both HP increases equal the hero’s proficiency bonus. The sheet applies the
-  hero’s benefits automatically. Track summon benefits manually. The editor and rulebook retain the full published comparisons.
+  hero’s benefits automatically. The Companions tab includes permanent summon improvements in its statistics and actions. Apply situational effects manually, including damage from Destructive Aura. The editor and rulebook retain the full published comparisons.
 - A subclass feature with a class-level `grantedBy` appears under its parent
   in Upcoming Features. At level 3 the Summoner sheet shows the actual
   subclass ability with Summons Enhancement as its origin.

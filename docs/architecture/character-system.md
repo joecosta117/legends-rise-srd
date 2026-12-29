@@ -70,6 +70,20 @@ Keep read-only class calculations in [classDetails.ts](../../src/character/class
 
 The [digital sheet](../../src/pages/CharacterSheet/index.tsx) combines resolved values with the open draft’s state and supports partial heroes. [Populated printing](../../src/pages/PrintableSheets/Populated.tsx) reads a saved snapshot by hero ID, with a bundled Vesper fallback for the sample. It requires a resolved hero with no missing references. Reload the preview after a save. [Blank pages](../../src/pages/PrintableSheets/index.tsx) work independently of hero storage. See [persistence](persistence.md) for failed writes and historical records.
 
+### Direct ability upgrades
+
+An official [TextFeature](../../src/content/abilities.ts) can list stable target content IDs in `upgradesAbilityIds`. This controls presentation only. Keep learning eligibility in `requiresFeature`. The [Paladin talents](../../src/content/classes/paladin.tsx) illustrate the three Restorative Touch links. Cleansing Touch retains its historical `purifying-touch` ID.
+
+The cached [ability loader](../../src/character/abilities.tsx) collects direct links from the hero’s learned official entries, including independent grants. It deduplicates upgrade sources by content ID and groups them by target in published collection order, using the collection key for deterministic ordering across sources. Each owned base receives the matching features. Nested display grants do not establish ownership. No relationship is followed recursively or written to version 1 saves.
+
+[ExpandablePower](../../src/pages/CharacterSheet/Combat.tsx) uses the same collapsed section for learned cards and named passive features on Hero and Combat. It renders each source’s `upgradeBody` when present and its original `body` otherwise. The [Ranger examples](../../src/content/classes/ranger.tsx) reuse the same JSX in both places. Keep selection details, attack controls and use records on the standalone entries. The section is separate from the body used by Copy Ability, Beyond20 and print.
+
+One upgrade can list multiple bases. For example, Advanced Mech lists both suit actions and appears with the one the player learned. Greater Performance enumerates Courage and the six reference performances. A spell only shows its own direct upgrades, even if a passive feature changes how the hero uses that spell. The [companion view](../../src/pages/CharacterSheet/Companions.tsx) shows the learned Conjure Summons action with its existing upgrades and encounter use. Profiles have no upgrade relationships. The major profile keeps Destructive Aura and the joint command reminder visible beside its statistics.
+
+[Companion projections](../../src/pages/CharacterSheet/companionAttacks.tsx) use validated variants and resolved values for the sheet, print, copying and sharing. Permanent benefits already contribute to statistics and generated actions. Conditional damage, reactions and survival rules remain manual. Missing or stale Aura picks produce a derived reminder only. Nothing about a projected trait, upgrade or outcome is saved.
+
+Run [relationship checks](../../scripts/check-ability-upgrades.mjs) with `npm run check:content` and the [browser checks](../../scripts/check-ability-upgrades-browser.mjs) with `node scripts/check-ability-upgrades-browser.mjs dist` after a build.
+
 ### Generated equipment Strikes
 
 [Equipment resolution](../../src/character/equipment.ts) associates authored attacks by `weaponId` and generates `strike:<itemId>` for each remaining weapon or shield. The [inventory preview](../../src/components/Inventory/catalog.ts) passes the current form values and loaded catalog definitions to the same `resolveStrike` function used by the digital and printed sheets. Keep the attack ID stable when equipment changes.

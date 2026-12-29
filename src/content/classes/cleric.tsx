@@ -367,6 +367,7 @@ export const cleric = {
   talents: [
     {
       id: "class.cleric.cleansing-prayer",
+      upgradesAbilityIds: ["spell.life.quick-heal"],
       tier: 1,
       name: "Cleansing Prayer",
       body: (
@@ -462,6 +463,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.invigorating-prayer",
+      upgradesAbilityIds: ["class.cleric.opening-prayer"],
       requiresFeature: "class.cleric.opening-prayer",
       tier: 2,
       name: "Invigorating Prayer",
@@ -483,6 +485,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.mass-inspiration",
+      upgradesAbilityIds: ["subclass.cleric.shepherd.divine-inspiration"],
       tier: 2,
       prerequisite: "Requirement: shepherd subclass",
       requiresSubclass: "subclass.cleric.shepherd",
@@ -522,6 +525,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.wartime-healing",
+      upgradesAbilityIds: ["spell.life.quick-heal"],
       tier: 2,
       prerequisite: "Requirement: champion subclass",
       requiresSubclass: "subclass.cleric.champion",
@@ -541,6 +545,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.wrathful-healing",
+      upgradesAbilityIds: ["spell.life.quick-heal"],
       tier: 2,
       prerequisite: "Requirement: invoker subclass",
       requiresSubclass: "subclass.cleric.invoker",
@@ -581,6 +586,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.greater-inspiration",
+      upgradesAbilityIds: ["subclass.cleric.shepherd.divine-inspiration"],
       tier: 3,
       prerequisite: "Requirement: shepherd subclass",
       requiresSubclass: "subclass.cleric.shepherd",
@@ -602,6 +608,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.greater-opening-prayer",
+      upgradesAbilityIds: ["class.cleric.opening-prayer"],
       requiresFeature: "class.cleric.opening-prayer",
       tier: 3,
       name: "Greater Opening Prayer",
@@ -616,6 +623,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.opening-condemnation",
+      upgradesAbilityIds: ["class.cleric.opening-prayer"],
       requiresFeature: "class.cleric.opening-prayer",
       tier: 3,
       prerequisite: "Requirement: invoker subclass",
@@ -638,6 +646,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.plentiful-prayers",
+      upgradesAbilityIds: ["class.cleric.prayer-of-healing"],
       frequency: "Once per scene",
       tier: 3,
       name: "Plentiful Prayers",
