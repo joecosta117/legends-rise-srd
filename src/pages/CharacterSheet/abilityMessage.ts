@@ -117,14 +117,28 @@ function attackExcerpt(node: ReactNode): ReactNode {
   }
 }
 
+function fieldText(value: ReactNode, element?: string) {
+  return rulesText(value, element)
+    .split("\n")
+    .map((line) => line.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+// Keep names separate from literal rules so only the publisher adds Markdown.
+// Upgrades always describe the complete contextual rule, even on attack rolls.
+export function abilityUpgrades(power: SharedAbility) {
+  return power.upgrades?.map(({ name, detail, body }) => ({
+    name,
+    detail,
+    body: fieldText(body, power.element),
+  }));
+}
+
 export function abilityFields(power: SharedAbility, full: boolean) {
   const fields: [string, string][] = [];
   function add(label: string, value: ReactNode) {
-    const text = rulesText(value, power.element)
-      .split("\n")
-      .map((line) => line.replace(/\s+/g, " ").trim())
-      .filter(Boolean)
-      .join("\n");
+    const text = fieldText(value, power.element);
     if (text) fields.push([label, text]);
   }
   const { body, spell } = power;

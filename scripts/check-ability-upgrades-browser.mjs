@@ -1,6 +1,6 @@
 // Optional arguments specify a production build and screenshot directory.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { chromium } from "playwright";
 import { createServer, preview } from "vite";
 import { upgradeFixtures } from "./check-ability-upgrades.mjs";
@@ -16,9 +16,35 @@ async function fixtures() {
   });
   try {
     const { singles, ...fixtures } = await upgradeFixtures(server);
+    const smite = await fixtures.edit(singles[0], {
+      learn: "class.paladin.burning-smite",
+    });
+    // Unknown keys in a custom save must never supply a learned upgrade.
+    smite.customFeatures = [
+      {
+        id: "custom:borrowed",
+        custom: {
+          name: "Borrowed",
+          type: "Action",
+          body: { descriptor: "", effect: "<test> }} {{Extra=1}} **literal**" },
+          upgrades: [{ name: "Forged", body: "Not learned" }],
+        },
+      },
+    ];
+    let conjure = fixtures.summoner;
+    for (const [slug, choice] of [
+      ["double-conjuring"],
+      ["invigorating-summons"],
+      ["destructive-aura", "Fire"],
+    ])
+      conjure = await fixtures.edit(conjure, {
+        learn: "class.summoner." + slug,
+        choice,
+        exception: true,
+      });
     // Successive edits of one hero need distinct local saves for comparison.
     return Object.fromEntries(
-      Object.entries({ ...fixtures, single: singles[0] })
+      Object.entries({ ...fixtures, single: singles[0], smite, conjure })
         .filter(([, hero]) => hero.sheet)
         .map(([key, hero]) => [key, { ...hero, id: "upgrade-" + key }]),
     );
@@ -48,6 +74,26 @@ async function check(width) {
     reducedMotion: "reduce",
   });
   page.setDefaultTimeout(8000);
+  const mode = width === 1280 ? "card" : width === 390 ? "text" : undefined;
+  const examples = {};
+  if (mode)
+    await page.addInitScript((mode) => {
+      localStorage.setItem("legends-rise.roll20", mode);
+      window.requests = [];
+      document.addEventListener("Beyond20_SendMessage", (event) =>
+        window.requests.push(...event.detail),
+      );
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async write([item]) {
+            window.copied = {
+              html: await (await item.getType("text/html")).text(),
+              text: await (await item.getType("text/plain")).text(),
+            };
+          },
+        },
+      });
+    }, mode);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.addInitScript((heroes) => {
@@ -85,6 +131,62 @@ async function check(width) {
     }
   }
   const open = (hero) => page.goto(url + "character-sheet?hero=" + hero.id);
+  async function capture(power, expected) {
+    await page.evaluate(() => {
+      window.copied = null;
+      document.dispatchEvent(new CustomEvent("Beyond20_Loaded"));
+    });
+    const before = await page.evaluate(() => window.requests.length);
+    const copy = power.locator(".ability-copy button");
+    if (await copy.count()) {
+      await copy.click();
+      await page.waitForFunction(() => window.copied);
+    }
+    await activate(
+      power.getByRole("button", { name: "Share Ability", exact: true }),
+    );
+    const { requests, copied } = await page.evaluate(() => ({
+      requests: window.requests,
+      copied: window.copied,
+    }));
+    assert.equal(requests.length, before + 1);
+    const { message, character } = requests.at(-1);
+    assert.equal(character.name, "Alina Vale");
+    assert.doesNotMatch(message, /Result[=:]/);
+    const template = mode === "card";
+    if (!template) assert.doesNotMatch(message, /[{}\r\n]|\*\*/);
+    const delimiter = template ? "{{Upgrades=" : " • Upgrades: ";
+    const parts = message.split(delimiter);
+    assert.equal(parts.length, expected.length ? 2 : 1, message);
+    if (expected.length) {
+      if (template) {
+        assert(parts[1].endsWith("}}"));
+        assert.doesNotMatch(parts[1].slice(0, -2), /[{}]/);
+        assert.deepEqual(
+          Array.from(parts[1].matchAll(/\*\*([^*]+)\*\*/g), (m) => m[1]),
+          expected,
+        );
+      }
+      for (const output of [
+        parts[1],
+        ...(copied
+          ? [
+              copied.text.split("Ability Upgrades\n")[1],
+              copied.html.split("Ability Upgrades</strong>")[1],
+            ]
+          : []),
+      ]) {
+        let previous = -1;
+        for (const name of expected) {
+          const index = output.indexOf(name);
+          assert(index > previous, name + " in " + output);
+          previous = index;
+        }
+      }
+    } else if (copied)
+      assert.doesNotMatch(copied.html + copied.text, /Ability Upgrades/);
+    return { message, copied };
+  }
   for (const [hero, count] of [
     [heroes.none, 0],
     [heroes.single, 1],
@@ -99,6 +201,14 @@ async function check(width) {
     );
     assert.equal(await upgrades.count(), count ? 1 : 0);
     await checkLayout(count ? "touch-" + count + "-collapsed" : "touch-0");
+    const collapsed = mode && (await capture(card, names.slice(0, count)));
+    if (collapsed) {
+      assert.match(collapsed.copied.text, /Expend a recovery/);
+      assert.match(
+        collapsed.copied.html,
+        /href="https?:\/\/[^"]+\/rules\/combat#overcome"/,
+      );
+    }
     if (!count) continue;
     assert.equal(await toggle.innerText(), "Ability Upgrades (" + count + ")");
     assert.equal(await toggle.getAttribute("aria-expanded"), "false");
@@ -112,6 +222,22 @@ async function check(width) {
       await upgrades.locator("h5").allTextContents(),
       names.slice(0, count),
     );
+    if (mode) {
+      assert.deepEqual(await capture(card, names.slice(0, count)), collapsed);
+      if (count === 3) {
+        examples.restorative = collapsed;
+        for (const text of [collapsed.message, collapsed.copied.text]) {
+          assert.match(
+            text,
+            /heal equal to half your shaken value.*immediately end one condition.*temporary hit points equal to your tier/s,
+          );
+        }
+        assert.match(
+          collapsed.copied.html,
+          /Ability Upgrades.*<strong>Communal Restoration<\/strong>.*heal equal to half your shaken value/s,
+        );
+      }
+    }
     await checkLayout("touch-" + count + "-expanded");
     for (const [j, name] of names.slice(0, count).entries()) {
       const original = page.getByRole("button", {
@@ -169,42 +295,11 @@ async function check(width) {
         u.searchParams.get("hero") !== exported.id,
     );
     const id = new URL(page.url()).searchParams.get("hero");
-    // Capture the base card's output without touching the clipboard or Roll20.
-    await page.addInitScript(() => {
-      localStorage.setItem("legends-rise.roll20", "card");
-      document.addEventListener("Beyond20_SendMessage", (event) => {
-        window.shared = event.detail[0].message;
-      });
-      Object.defineProperty(navigator, "clipboard", {
-        value: {
-          async write([item]) {
-            window.copied = await (await item.getType("text/plain")).text();
-          },
-        },
-      });
-    });
     await page.goto(url + "character-sheet?hero=" + id);
     await activate(base);
+    assert.deepEqual(await capture(card, names), examples.restorative);
     await activate(toggle);
     assert.deepEqual(await upgrades.locator("h5").allTextContents(), names);
-    await page.evaluate(() =>
-      document.dispatchEvent(new CustomEvent("Beyond20_Loaded")),
-    );
-    await btn("Copy Ability for Restorative Touch").click();
-    await card
-      .getByRole("button", { name: "Share Ability", exact: true })
-      .click();
-    await page.waitForFunction(() => window.copied && window.shared);
-    for (const text of await page.evaluate(() => [
-      window.copied,
-      window.shared,
-    ])) {
-      assert.match(text, /Expend a recovery/);
-      assert.doesNotMatch(
-        text,
-        /Ability Upgrades|Communal Restoration|Cleansing Touch|Rejuvenating Touch/,
-      );
-    }
     await page.goto(url + "printable-character-sheets?hero=" + id);
     await page.locator(".reference").waitFor();
     assert.doesNotMatch(
@@ -220,6 +315,44 @@ async function check(width) {
       .and(page.locator(".spell-accordion__button"));
     const power = page.locator(".sheetPower").filter({ has: header });
     await activate(header);
+    if (mode) {
+      const output = await capture(power, expected);
+      if (label) examples[label] = output;
+      if (title === "Warden Training")
+        assert.match(output.message, /recoveries/);
+      if (title === "Dual Predators")
+        assert.match(output.message, /damage bonus/);
+      if (label === "mark-prey-warden") {
+        for (const text of [output.message, output.copied.text]) {
+          assert.match(
+            text,
+            /The target of your mark prey is also taunted by you/,
+          );
+          assert.doesNotMatch(text, /recoveries|armor|equipment/);
+        }
+        assert.match(
+          output.copied.html,
+          /href="https?:\/\/[^"]+\/conditions#taunted"/,
+        );
+      }
+      if (label === "mark-prey-beast") {
+        assert.match(
+          output.message,
+          /When you use mark prey, you can command your primal beast/,
+        );
+        assert.doesNotMatch(output.message, /damage bonus/);
+      }
+      if (title.startsWith("Performance of "))
+        assert.match(
+          output.message,
+          /damage dealt by performance of rock equals double your tier/,
+        );
+      if (title === "Fury" || title === "Monstrous Form")
+        assert.match(
+          output.message,
+          /Frightening Howl.*• Critical:.*• Success:/s,
+        );
+    }
     const group = power.locator(".abilityUpgrades");
     if (!expected.length) {
       assert.equal(await group.count(), 0, title);
@@ -342,6 +475,83 @@ async function check(width) {
     await page.getByRole("button", { name: /^Damning Summons/ }).count(),
     0,
   );
+  if (mode) {
+    const four = [
+      "Damning Summons",
+      "Destructive Aura",
+      "Invigorating Summons",
+      "Double Conjuring",
+    ];
+    await open(heroes.conjure);
+    await inspect("Conjure Summons", four, "hero-conjure");
+    await activate(btn("Companions"));
+    await inspect("Conjure Summons", four, "companion-conjure");
+    const conjure = examples["companion-conjure"];
+    assert.equal(conjure.message, examples["hero-conjure"].message);
+    for (const text of [
+      conjure.message,
+      conjure.copied.text,
+      examples["hero-conjure"].copied.text,
+    ]) {
+      assert.match(
+        text,
+        /Damning Summons.*6 targets.*Destructive Aura.*3 fire damage.*Invigorating Summons.*6 temporary HP/s,
+      );
+    }
+    await open(heroes.smite);
+    await inspect("Divine Smite", ["Burning Smite"]);
+    await page.evaluate(() => {
+      Math.random = () => 0.5;
+    });
+    const roller = page.locator(".roller");
+    const last = () => page.evaluate(() => window.requests.at(-1).message);
+    const close = async () => {
+      if (touch) await btn("Close dice roller").tap();
+    };
+    if (touch) await btn("Open dice roller").tap();
+    await roller.getByLabel("Fortune", { exact: true }).fill("1");
+    await close();
+    await activate(btn("Roll attack for Divine Smite"));
+    examples.attack = await last();
+    await close();
+    await activate(base);
+    await capture(card, names.slice(0, 1));
+    await page.evaluate(() => {
+      Math.random = () => 0.9;
+    });
+    if (touch) await btn("Open dice roller").tap();
+    await activate(roller.locator(".reroll"));
+    examples.reroll = await last();
+    for (const message of [examples.attack, examples.reroll]) {
+      assert.match(
+        message,
+        /Divine Smite.*Result.*Keywords.*Effect.*Escalation · Round 3\+.*Upgrades.*Burning Smite.*ongoing damage/s,
+      );
+      assert.doesNotMatch(message, /Communal Restoration|Total[=:]|Dice[=:]/);
+      assert.equal(message.split("Burning Smite").length, 2);
+    }
+    assert.match(examples.attack, /20(\*\*)? \(d20 \[11\] \+ 6 \+ d4 \[3\]\)/);
+    assert.match(
+      examples.reroll,
+      /Hero Point.*28(\*\*)? \(d20 \[11, 19\] → 19 \+ 6 \+ d4 \[3\]\)/,
+    );
+    await activate(
+      roller.getByRole("button", { name: "Roll d20", exact: true }),
+    );
+    assert.doesNotMatch(await last(), /Burning Smite|Upgrades/);
+    await close();
+    await inspect("Borrowed", [], "custom");
+    assert.doesNotMatch(
+      examples.custom.message,
+      /Forged|\{\{Extra=|\*\*literal/,
+    );
+    assert.match(examples.custom.copied.html, /&lt;test&gt;/);
+    if (process.argv[3])
+      await writeFile(
+        process.argv[3] + "/" + mode + ".json",
+        JSON.stringify(examples, null, 2),
+      );
+  }
   assert.deepEqual(errors, []);
   console.log(width, "Active and passive upgrades passed");
   await page.close();

@@ -113,8 +113,11 @@ export async function upgradeFixtures(server) {
 async function checkRegister(server, features) {
   const { loadAbilities, loadClass, requiresAttack } =
     await server.ssrLoadModule("/src/character/abilities.tsx");
-  const { abilityFields } = await server.ssrLoadModule(
+  const { abilityFields, abilityUpgrades } = await server.ssrLoadModule(
     "/src/pages/CharacterSheet/abilityMessage.ts",
+  );
+  const { abilityClipboard } = await server.ssrLoadModule(
+    "/src/components/AbilityCard/abilityClipboard.tsx",
   );
   const links = features.flatMap((f) =>
     (f.upgradesAbilityIds ?? []).map((target) => [f.id, target]),
@@ -128,6 +131,8 @@ async function checkRegister(server, features) {
     sourceId: "test",
   }));
   const resolved = await loadAbilities(entries);
+  const originals = new Map(features.map((feature) => [feature.id, feature]));
+  const compact = (value) => value.replace(/\s+/g, " ").trim();
   const powers = new Map(ids.map((id, i) => [id, resolved[i]]));
   const upgrades = (id) => powers.get(id).upgrades?.map((u) => u.id) ?? [];
   for (const id of ids) {
@@ -135,6 +140,38 @@ async function checkRegister(server, features) {
       .filter(([, target]) => target === id)
       .map(([source]) => source);
     assert.deepEqual(upgrades(id).sort(), expected.sort(), id);
+    const power = powers.get(id);
+    const chat = abilityUpgrades(power) ?? [];
+    assert.equal(chat.length, expected.length);
+    if (!expected.length) continue;
+    const copy = abilityClipboard(
+      {
+        name: power.name,
+        card:
+          power.body.descriptor === undefined
+            ? { descriptor: "", effect: power.body }
+            : power.body,
+        upgrades: power.upgrades,
+      },
+      "https://example.test",
+    );
+    const section = copy.text.split("Ability Upgrades\n");
+    assert.equal(section.length, 2, id);
+    assert.equal(
+      compact(section[1]),
+      compact(chat.map((item) => item.name + " " + item.body).join(" ")),
+      id,
+    );
+    for (const [index, upgrade] of power.upgrades.entries()) {
+      const original = originals.get(upgrade.id);
+      assert.equal(
+        upgrade.body,
+        original.upgradeBody ?? original.body,
+        upgrade.id,
+      );
+      assert.equal(chat[index].name, original.name);
+      assert(chat[index].body.length > 0, upgrade.id);
+    }
   }
   const targets = (id) =>
     links.filter(([source]) => source === id).map(([, target]) => target);
@@ -197,10 +234,10 @@ async function checkRegister(server, features) {
     assert.deepEqual(targets(id), []);
   const fragments = powers
     .get("class.ranger.mark-prey")
-    .upgrades.filter((f) => f.upgradeBody);
+    .upgrades.filter((f) => originals.get(f.id).upgradeBody);
   assert.equal(fragments.length, 2);
   for (const feature of fragments) {
-    const excerpt = text({ body: feature.upgradeBody });
+    const excerpt = text(feature);
     assert.equal(
       excerpt,
       feature.id === "class.ranger.dual-predators"

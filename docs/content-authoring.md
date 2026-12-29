@@ -390,6 +390,7 @@ Add `upgradesAbilityIds` to an approved upgrading [TextFeature](../src/content/a
 - Keep complete rules, rolls and uses on the source. The upgrade section defaults to its full body. For a partial rule, define the shared JSX once in [shared.tsx](../src/content/classes/shared.tsx), include it in the full body and assign that same value to `upgradeBody`. [Warden Training and Dual Predators](../src/content/classes/ranger.tsx) show how to preserve a condition link and a single sentence. This excerpt applies to every listed base for that source.
 - Keep links direct. Upgrading Chosen Calamity does not also upgrade Monstrous Form. Do not derive links from a name, prerequisite or keyword. Universal actions, companion profiles and relic-dependent effects remain outside this presentation.
 - Update the expected relationships in [the checks](../scripts/check-ability-upgrades.mjs) when the approved set changes. Run `npm run check:content` to verify valid IDs, unique targets and no self-links. Check the [digital sheet](../scripts/check-ability-upgrades-browser.mjs) with and without the source, including the standalone entry.
+- Compare the collapsed and expanded card’s clipboard output and simulated Beyond20 requests. Check both clipboard formats, absolute rules links, visible tooltip text and list structure. The same owned rules should appear once in a final **Upgrades** field for full shares, attacks and rerolls. Public rulebook copies stay generic. Printed references retain standalone descriptions.
 
 ### Talent prerequisites
 

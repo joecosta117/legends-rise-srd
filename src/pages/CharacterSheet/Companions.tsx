@@ -160,7 +160,10 @@ function Actions({
         encounter={encounter}
         power={{
           ...ability,
-          upgrades: entry.id === p.abilityId ? upgrades : undefined,
+          upgrades:
+            entry.id === p.abilityId && p === profiles.major
+              ? ability.upgrades
+              : undefined,
           rollable: !!ability.attacker,
           id: entry.id,
           source: "",

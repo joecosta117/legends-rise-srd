@@ -223,6 +223,7 @@ export function ExpandablePower({
             <AbilityContext.Provider
               value={{
                 name: abilityTitle(power),
+                upgrades: power.upgrades,
                 actType: power.type,
                 frequency: power.limit,
                 details: () =>
@@ -252,7 +253,7 @@ export function ExpandablePower({
                   content={power.upgrades.map((upgrade) => (
                     <div className="power-card__body" key={upgrade.id}>
                       <h5>{upgrade.name}</h5>
-                      {upgrade.upgradeBody ?? upgrade.body}
+                      {upgrade.body}
                     </div>
                   ))}
                 />

@@ -197,6 +197,18 @@ export function companionAction(
   profile?: Profile,
   summonChoice?: string,
 ): SheetAbility & Pick<SharedAbility, "attacker" | "meleeOption"> {
+  // The same learned Conjure Summons can be opened on either sheet tab.
+  // Carry the profile's resolved amounts without mutating cached definitions.
+  if (major && contentId === major.sourceId && ability.upgrades) {
+    const { talents } = summonReferences(major);
+    ability = {
+      ...ability,
+      upgrades: ability.upgrades.map((upgrade) => {
+        const detail = talents.find((ref) => ref.id === upgrade.id)?.detail;
+        return detail ? { ...upgrade, detail } : upgrade;
+      }),
+    };
+  }
   if (contentId === "class.summoner.special-adaptations" && summonChoice) {
     const summon = major ?? minor;
     const speed =

@@ -6,6 +6,7 @@ import type { Roll } from "./dice";
 import {
   abilityTitle,
   abilityFields,
+  abilityUpgrades,
   type SharedAbility,
 } from "./abilityMessage";
 // Only literal names may enter chat, including the speaker metadata.
@@ -43,7 +44,9 @@ export function useRollSharing(heroName: string) {
       (result?.rerolls.length ? " • Hero Point" : "");
     const fields =
       typeof ability === "object" ? abilityFields(ability, !result) : [];
-    sharing.publish(hero, name, title, fields, result);
+    const upgrades =
+      typeof ability === "object" ? abilityUpgrades(ability) : undefined;
+    sharing.publish(hero, name, title, fields, result, upgrades);
   }
   return {
     ...sharing,

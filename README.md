@@ -25,7 +25,7 @@ Choose the smallest check that covers the edit. Times are approximate local wall
 |---|---|---|
 | `npm run validate` | Routine changes. Strict lint, TypeScript, content, character and search regressions. | About 1 minute |
 | `npm run browser:smoke` | Quick browser review. Cross-tab saves, rules updates, bestiary navigation and copy, and mocked contact submissions. | About 1 minute |
-| `npm run browser:full` | Broad interface changes or release review. All 22 suites including smoke, adventures, starter builds, pregenerated heroes, recovery, advancement and PDFs. | About 10 minutes |
+| `npm run browser:full` | Broad interface changes or release review. All 25 suites including smoke, adventures, starter builds, pregenerated heroes, recovery, advancement and PDFs. | About 10 minutes |
 
 Pull requests run `npm ci`, `npm run validate` and one Vite production build in a temporary directory. Browser checks are local and separate. Full already includes smoke.
 
@@ -87,11 +87,13 @@ Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
 | Contact form, footer and search navigation | `contact-browser` |
 | Editor, import and persistence | `editor-navigation`, `starter-editor`, `pregenerated-heroes-browser`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
 | Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
-| Abilities, Character Sheet and companions | `equipment-text`, `strike-editor`, `strike-output`, `ability-copy`, `ability-order`, `companion-sheet` |
+| Abilities, Character Sheet and companions | `equipment-text`, `strike-editor`, `strike-output`, `ability-copy`, `ability-order`, `ability-upgrades-browser`, `companion-sheet` |
 | Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |
 | Printing | `print-sheets` |
 | GM tools and clipboard | `bestiary-browser`, `encounter-calculator`, `monster-generator` |
 | Adventure library, scene links and reading layouts | `adventures-browser` |
+
+The `ability-upgrades-browser` suite compares both clipboard formats and simulated Beyond20 requests with the owned upgrades shown on the sheet. Pass an existing review directory as the second argument to capture `card.json` and `text.json` for comparison with live Roll20.
 
 Pass a review directory as the second argument to keep responsive screenshots. The hero suite also saves Letter and A4 PDFs for all six heroes.
 

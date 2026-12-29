@@ -1,4 +1,5 @@
 import { isValidElement, type ComponentProps, type ReactElement } from "react";
+import type { AbilityUpgrade } from "../../character/abilities";
 import type { AbilityContent } from "../../content/abilities";
 import { clipboardContent } from "../../utils/clipboardContent";
 import Monster from "../Monster";
@@ -10,6 +11,7 @@ export type ClipboardAbility = {
   name: string;
   actType?: string;
   details?: string[];
+  upgrades?: readonly AbilityUpgrade[];
   card: AbilityContent;
   custom?: boolean;
   supplement?: ReactElement;
@@ -26,7 +28,15 @@ const colors = new Map([
 ]);
 
 export function abilityClipboard(
-  { name, actType, details, card, custom, supplement }: ClipboardAbility,
+  {
+    name,
+    actType,
+    details,
+    card,
+    custom,
+    supplement,
+    upgrades,
+  }: ClipboardAbility,
   origin = window.location.origin,
 ) {
   const { title, label } = cardHeading(name, actType);
@@ -80,6 +90,22 @@ export function abilityClipboard(
     "#dbc58d",
   );
 
+  const section = upgrades?.length
+    ? clipboardContent(
+        upgrades.map((upgrade) => (
+          <section key={upgrade.id}>
+            <div>
+              <strong>{upgrade.name}</strong>
+              {upgrade.detail && <> · {upgrade.detail}</>}
+            </div>
+            {upgrade.body}
+          </section>
+        )),
+        origin,
+        "#dbc58d",
+      )
+    : undefined;
+
   // Some editors retain only legacy cell backgrounds, others only inline CSS.
   // Keep authored text and URLs inside the escaping clipboard writer.
   const row = (background: string, color: string, content: string) =>
@@ -89,7 +115,15 @@ export function abilityClipboard(
       '<table cellspacing="0" cellpadding="0" style="border-collapse:collapse;max-width:600px"><tbody>' +
       row(accent, "#ffffff", heading.html) +
       row("#292929", "#ededed", body.html) +
+      (section
+        ? row("#363636", "#dbc58d", "<strong>Ability Upgrades</strong>") +
+          row("#292929", "#ededed", section.html)
+        : "") +
       "</tbody></table>",
-    text: heading.text + "\n" + body.text,
+    text:
+      heading.text +
+      "\n" +
+      body.text +
+      (section ? "\n\nAbility Upgrades\n" + section.text : ""),
   };
 }

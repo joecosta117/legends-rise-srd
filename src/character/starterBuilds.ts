@@ -63,6 +63,7 @@ const bow: Weapon = {
   weaponType: "item.weapons.long-ranged",
   weaponGroup: "item.groups.bows",
 };
+const longbow = { ...bow, name: "Longbow" };
 const crossbow: Weapon = {
   name: "Crossbow",
   weaponType: "item.weapons.long-ranged",
@@ -534,7 +535,7 @@ export const starterBuilds: readonly StarterBuild[] = [
       "Challenge enemies with your blade and deflect attacks against allies with a magical shield.",
     experience: "Arcane Sentinel",
     armor: "item.armor.light-armor",
-    weapons: [{ ...sword, implement: true }],
+    weapons: [{ ...sword, implement: true }, longbow],
     arcaneWeaponIndex: 0,
     traditions: ["war"],
     spells: ["spell.war.spectral-weapon", "spell.war.steel-arc"],
@@ -548,7 +549,7 @@ export const starterBuilds: readonly StarterBuild[] = [
       "Knock enemies prone with your spear and imprison dangerous foes in ice.",
     experience: "Mage Duelist",
     armor: "item.armor.light-armor",
-    weapons: [{ ...spear, implement: true }],
+    weapons: [{ ...spear, implement: true }, longbow],
     arcaneWeaponIndex: 0,
     traditions: ["ice"],
     spells: ["spell.ice.snowball", "spell.ice.frozen-prison"],

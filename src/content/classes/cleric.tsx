@@ -1,3 +1,4 @@
+import { ClassExample } from "../../components/ClassHeader/ClassFeatureBody";
 import Modifier from "../../components/Modifier";
 import ScrollableTable from "../../components/ScrollableTable";
 import { Link } from "react-router-dom";
@@ -71,7 +72,7 @@ export const cleric = {
       level: 1,
       faithTraditions: 3,
       supplement: (
-        <>
+        <ClassExample>
           <h4>Deity Example Table</h4>
           <ScrollableTable label="Deity examples">
             <thead>
@@ -127,7 +128,7 @@ export const cleric = {
               </tr>
             </tbody>
           </ScrollableTable>
-        </>
+        </ClassExample>
       ),
       name: "Divine Origin",
       body: (
@@ -140,8 +141,11 @@ export const cleric = {
             <Link className="internal-link" to="/battle-spells">
               magic traditions
             </Link>{" "}
-            associated with your source. If unsure, here are some examples of
-            deities you can use:
+            associated with your source.
+            <ClassExample>
+              {" "}
+              If unsure, here are some examples of deities you can use:
+            </ClassExample>
           </p>
         </>
       ),

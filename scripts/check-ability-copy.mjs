@@ -233,9 +233,11 @@ async function check(width) {
     const summon = await copy("Summon Fire Elemental", "#733737");
     assert.match(summon.text, /HP:.*Guard:.*Spirit:.*Actions.*Slam.*Success:/s);
     await visit("classes/paladin");
-    assert.match(
-      (await copy("Restorative Touch", "#36582e")).text,
-      /heal.*shaken value/,
+    const touch = await copy("Restorative Touch", "#36582e");
+    assert.match(touch.text, /heal.*shaken value/);
+    assert.doesNotMatch(
+      touch.text + touch.html,
+      /Ability Upgrades|Communal Restoration|Cleansing Touch|Rejuvenating Touch/,
     );
     await visit("classes/arcanist");
     assert.match((await copy("High Magic", "#604477")).text, /Free Action/);

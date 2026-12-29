@@ -273,8 +273,19 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     ) {
       assert.deepEqual([armor.length, weapons.length, items.length], [1, 1, 1]);
     } else if (swordmage) {
-      assert.deepEqual([armor.length, weapons.length, items.length], [1, 1, 0]);
+      assert.deepEqual([armor.length, weapons.length, items.length], [1, 2, 0]);
+      assert.equal(armor[0].contentId, "item.armor.light-armor");
+      assert.equal(
+        weapons[0].name,
+        subclassId === "subclass.swordmage.aegis" ? "Sword" : "Spear",
+      );
       assert.equal(weapons[0].implement, true);
+      assert.deepEqual(weapons[1], {
+        id: weapons[1].id,
+        name: "Longbow",
+        weaponType: "item.weapons.long-ranged",
+        weaponGroup: "item.groups.bows",
+      });
     } else {
       assert.equal(weapons.length + armor.length, 3);
       assert.equal(items.length, 0);
@@ -310,6 +321,37 @@ export async function checkStarterBuilds(server, ancestries, progress) {
     );
     for (const attack of attacks)
       assert.equal(attack.training, "Trained", title);
+    if (swordmage) {
+      const bow = attacks[1];
+      assert.equal(bow.id, "strike:" + weapons[1].id);
+      assert.equal(bow.card.keywords, "Weapon, Range");
+      assert.equal(bow.card.target, "1 creature · 4 zones");
+      assert.equal(bow.attackBonus, hero.progression.proficiencyBonus);
+      assert.equal(bow.attackBonus, 2);
+      assert.deepEqual(
+        [
+          bow.damage.critical,
+          bow.damage.success,
+          bow.damage.failure,
+          bow.damage.type,
+        ],
+        [5, 3, 1, "physical"],
+      );
+      assert.equal(
+        bow.criticalEffect,
+        (await loadEquipment("item.groups.bows")).critical,
+      );
+
+      // A saved pre-correction loadout is player-owned, even at level one.
+      const old = structuredClone(d);
+      old.sheet.equipment.weapons.pop();
+      const saved = JSON.stringify(old);
+      const reopened = parseDraft(saved);
+      const resolved = await resolveHero(reopened);
+      assert.deepEqual(resolved.hero.equipment, old.sheet.equipment);
+      assert.equal((await loadAttacks(resolved.hero)).length, 1);
+      assert.equal(JSON.stringify(reopened), saved);
+    }
     if (armor[1]) {
       assert.equal(attacks.at(-1).damage.success, shield.strikeDamage);
       const without = withEquipment(d, equip(sheet.equipment, armor[1]));

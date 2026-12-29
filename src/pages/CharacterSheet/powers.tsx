@@ -272,6 +272,9 @@ export function usePowers(
     const { body, supplement, ...info } = definition;
     return {
       ...info,
+      // Ignore extra keys on imported custom records. Only official entries
+      // can receive upgrades from the cached loader.
+      upgrades: "custom" in entry ? undefined : info.upgrades,
       element,
       limit: (freeSpell && relic?.freeCastAtHeroTier) || powerLimit(definition),
       rollable: requiresAttack(definition),
@@ -413,6 +416,7 @@ export function usePowers(
 export function independent({ id, custom }: CustomFeature): Power {
   return {
     ...custom,
+    upgrades: undefined,
     limit: powerLimit(custom),
     rollable: requiresAttack(custom),
     id,

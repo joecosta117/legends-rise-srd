@@ -12,6 +12,10 @@ Heroes live in `localStorage` for the current browser profile and origin. There 
 
 [Starter guidance](character-system.md#level-1-starter-builds) stays in the editor’s browser history entry. Refresh restores that entry, including whether guidance has ended. Hero saves and exports contain the resulting choices without the session or its record of supplied items.
 
+Version 1 accepts optional item `flavorText` and `strikeOverrides` and the hero’s `adjustments.strikeDamage`. Older records need no migration. Reading normalizes empty Strike overrides in memory without writing to storage. [Strike resolution](character-system.md#generated-equipment-strikes) supplies the defaults. Starter equipment changes apply only when a build is applied.
+
+The [Beyond20 preferences](../../src/components/DiceRoller/sharing.ts), including **Use Plain Text** and **Include Character Name**, stay in separate browser storage keys. Duplicating or exporting a hero leaves those settings behind.
+
 ### Conflicts and failed writes
 
 `checkStored` rereads and parses the stored record, then compares its JSON serialization with that of the entire expected draft before an update or delete. A changed, missing or unreadable copy fails that check. Creation requires an unused key. The library uses the optional `modifiedAt` timestamp to display the last save time and sort heroes.

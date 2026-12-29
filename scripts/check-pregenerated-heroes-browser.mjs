@@ -237,6 +237,24 @@ async function check(width, definition) {
   assert.equal(direct.length, 2);
   for (const value of [name, ...experiences, draft.state.backstory])
     assert.ok(direct.join("").includes(value), value);
+  if (id === "brenna-stoneheart") {
+    const origin = page.locator(
+      '.reference [data-power="grant:class.cleric.divine-origin"]',
+    );
+    assert.match(
+      await origin.locator("h3").innerText(),
+      /Divine Origin.*Fornaxis, the Forge Dragon/s,
+    );
+    assert.match(
+      await origin.innerText(),
+      /All clerics receive.*pick three magic traditions associated with your source\./s,
+    );
+    assert.equal(await origin.locator("table").count(), 0);
+    assert.doesNotMatch(
+      direct.join(""),
+      /If unsure, here are some examples|Deity Example Table|Apophis, the Destroyer/,
+    );
+  }
   if (id === "rhogar-dawnscale") {
     const flail = page.locator('.paper-attacks a[href="/conditions#prone"]');
     assert.equal(await flail.textContent(), "prone");

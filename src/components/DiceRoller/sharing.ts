@@ -21,6 +21,12 @@ function literal(text: string) {
     );
 }
 
+type ChatUpgrade = { name: string; detail?: string; body: string };
+
+function templateText(value: string) {
+  return value.split("\n").map(literal).join("\n");
+}
+
 function sendChat(hero: string, name: string, message: string) {
   const request = {
     action: "roll",
@@ -91,10 +97,10 @@ export function useSharing(key: string) {
     title: string,
     fields: [string, string][],
     result?: Roll,
+    upgrades?: readonly ChatUpgrade[],
   ) {
     if (!enabled) return;
-    // Only the numeric roll gets template markup and single brackets. Keep
-    // every authored field on the literal escaping path in both modes.
+    // Add template markup only around generated totals and escaped names.
     const rows = [
       mode === "text"
         ? "Legends Rise • " + title
@@ -114,7 +120,20 @@ export function useSharing(key: string) {
     } else {
       // Only template fields can contain structural line breaks.
       for (const [label, value] of fields)
-        rows.push(`{{${label}=${value.split("\n").map(literal).join("\n")}}}`);
+        rows.push(`{{${label}=${templateText(value)}}}`);
+    }
+    if (upgrades?.length) {
+      const items = upgrades.map(({ name, detail, body }) => {
+        const label = literal(name);
+        const suffix = detail ? " · " + literal(detail) : "";
+        if (mode === "text") return label + suffix + " — " + literal(body);
+        return "**" + label + "**" + suffix + "\n" + templateText(body);
+      });
+      rows.push(
+        mode === "text"
+          ? "Upgrades: " + items.join(" • ")
+          : "{{Upgrades=" + items.join("\n\n") + "}}",
+      );
     }
     sendChat(hero, name, rows.join(mode === "text" ? " • " : " "));
   }

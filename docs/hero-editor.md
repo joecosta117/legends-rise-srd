@@ -115,6 +115,16 @@ Use **Share Ability** for the full description and requirements without
 rolling. **Include Character Name** controls the hero prefix in either
 message format. **Use Plain Text** keeps the same details on one line.
 
+**Share Ability** includes your owned **Ability Upgrades** in the same
+message, even when the section is collapsed. Attack rolls and Hero Point
+rerolls include those rules too. Apply conditional effects yourself.
+Where **Copy Ability** is available, both rich and plain text include the
+same upgrades. Sharing a feature directly keeps its complete rules. For
+example, sharing Mark Prey includes only the command from Dual Predators,
+while sharing Dual Predators also includes the beast’s damage benefit.
+Rulebook copies stay generic. The printable sheet lists learned features
+individually.
+
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
 resource limits, Guard and Spirit. Current counters remain on the sheet.
@@ -692,6 +702,13 @@ the class’s published starting entitlement and suggestions. Wardens can
 choose heavy armor instead of light armor and a shield instead of one
 weapon. Use these choices once at creation. Outside starter creation,
 class changes and advancement leave gear intact.
+
+Both Swordmage starter builds include light armor, a sword or spear as the
+Arcane Weapon and implement, and a Longbow. For a custom Swordmage, add one
+armor and one weapon, then add an implement or another weapon. If a weapon
+serves as your implement, select **Also Used as an Implement** on that weapon.
+The editor shows the allowance and lets you manage the inventory manually.
+Opening an existing hero leaves their equipment unchanged.
 
 - Choose **Add** in a category, configure the item and select **Add to
   Inventory**. The pencil opens the same form for edits. **Save Changes**

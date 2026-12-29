@@ -606,10 +606,16 @@ export type OfficialAbilityId =
   | ItemAbilityId
   | Awaited<ReturnType<(typeof sources)[keyof typeof sources]>>[number]["id"];
 
+// A single contextual body for the accordion, clipboard and chat. Keep the
+// complete feature and its independent controls on the standalone entry.
+export type AbilityUpgrade = Pick<TextFeature, "id" | "name" | "body"> & {
+  detail?: string;
+};
+
 export type SheetAbility = Omit<AbilityDefinition, "body"> &
   AttackEffect &
   SceneUse & {
-    upgrades?: readonly TextFeature[];
+    upgrades?: readonly AbilityUpgrade[];
     // Conditional item powers are for combat reference only. They never
     // become learned spells or change the wielder's permanent statistics.
     wielder?: SheetAbility;
@@ -853,15 +859,20 @@ function attachUpgrades(
   sources: Map<string, UpgradeSource>,
 ) {
   if (!sources.size) return definitions;
-  const byTarget = new Map<string, TextFeature[]>();
+  const byTarget = new Map<string, AbilityUpgrade[]>();
   const ordered = [...sources.values()].sort(
     (a, b) =>
       a.collection.localeCompare(b.collection, "en") || a.order - b.order,
   );
   for (const { feature } of ordered) {
+    const upgrade = {
+      id: feature.id,
+      name: feature.name,
+      body: feature.upgradeBody ?? feature.body,
+    };
     for (const id of feature.upgradesAbilityIds ?? []) {
       const list = byTarget.get(id) ?? [];
-      list.push(feature);
+      list.push(upgrade);
       byTarget.set(id, list);
     }
   }

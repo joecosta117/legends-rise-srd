@@ -181,6 +181,14 @@ async function check(width, index) {
     assert.deepEqual(after.ancestry, before.ancestry);
     assert.equal(after.sheet.portrait, before.sheet.portrait);
     assert.equal(after.classChoice.subclassId, build.subclassId);
+    if (build.classId === "class.swordmage") {
+      const { armor, weapons, items } = after.sheet.equipment;
+      assert.deepEqual([armor.length, weapons.length, items.length], [1, 2, 0]);
+      assert.equal(weapons[0].implement, true);
+      assert.equal(weapons[1].name, "Longbow");
+      assert.equal(weapons[1].weaponType, "item.weapons.long-ranged");
+      assert.equal(weapons[1].weaponGroup, "item.groups.bows");
+    }
     assert.deepEqual(
       after.classChoice.picks,
       build.arcaneWeaponIndex === undefined
@@ -911,6 +919,43 @@ async function check(width, index) {
     await box("subclass").waitFor();
     assert.equal(await radio("Custom Build").count(), 0);
     console.log(width, "save failure, backup, retry and hero switching passed");
+  }
+  if (width === 390 || width === 1280) {
+    // Custom Swordmages can carry a separate implement or use a weapon as one.
+    const secondWeapon = width === 390;
+    await begin("Custom Swordmage");
+    await cards(await loadClass("class.swordmage"));
+    await radio("Custom Build").tap();
+    await pick("subclass", "Aegis");
+    await step();
+    await heading("Experiences");
+    await jump("Equipment");
+    await button("Add Armor").tap();
+    await pick("armor-type", "Light Armor");
+    await button("Add to Inventory").tap();
+    await button("Add Weapon").tap();
+    await field("Weapon Name").fill("Sword");
+    await pick("weapon-type", "Standard Melee");
+    await pick("weapon-group", "Blades");
+    if (secondWeapon)
+      await page.getByLabel("Also Used as an Implement").check();
+    await button("Add to Inventory").tap();
+    if (secondWeapon) {
+      await button("Add Weapon").tap();
+      await field("Weapon Name").fill("Longbow");
+      await pick("weapon-type", "Long Ranged");
+      await pick("weapon-group", "Bows");
+    } else await button("Add Implement").tap();
+    await button("Add to Inventory").tap();
+    await page.locator(".gear-form").waitFor({ state: "detached" });
+    const { armor, weapons, items } = (await read()).sheet.equipment;
+    assert.equal(armor.length + weapons.length + items.length, 3);
+    assert.equal(armor[0].contentId, "item.armor.light-armor");
+    assert.equal(weapons[0].implement, secondWeapon);
+    if (secondWeapon) assert.equal(weapons[1].weaponGroup, "item.groups.bows");
+    else assert.equal(items[0].contentId, "item.goods.magic-implement");
+    await fit();
+    console.log(width, "custom Swordmage starting equipment passed");
   }
   // Import one complete hero per viewport through the ordinary editor.
   const { id, name } = pregeneratedHeroes[index];

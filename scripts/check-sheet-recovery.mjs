@@ -95,8 +95,22 @@ async function check(width) {
   await other.goto(page.url());
   await other.getByRole("button", { name: "Notes", exact: true }).tap();
   await other.getByLabel("Backstory", { exact: true }).fill("Newer version");
+  // This is a sequential conflict. Wait until the original tab can read
+  // the other tab's write before attempting the stale edit.
+  const key =
+    "legends-rise:hero:" + new URL(page.url()).searchParams.get("hero");
+  await page.waitForFunction(
+    (key) =>
+      JSON.parse(localStorage.getItem(key))?.state.backstory ===
+      "Newer version",
+    key,
+  );
   await note.fill("Stale version");
   await button("Retry Save").tap();
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "saved copy changed" })
+    .waitFor();
   await page.goBack();
   await dialog.getByRole("button", { name: "Confirm" }).tap();
   await page.getByRole("link", { name: "Open Sheet" }).tap();
