@@ -1,5 +1,11 @@
 import { companionBlocks, beastTypes } from "../companions";
-import { expandedTraining, wardenEquipment } from "./shared";
+import {
+  dualPredatorsCommand,
+  primalBeastCommands,
+  expandedTraining,
+  wardenEquipment,
+  wardenTaunt,
+} from "./shared";
 import Monster from "../../components/Monster";
 import Modifier from "../../components/Modifier";
 import { Link } from "react-router-dom";
@@ -329,6 +335,7 @@ export const ranger = {
       features: [
         {
           id: "subclass.ranger.hunter.stalkers-fury",
+          upgradesAbilityIds: ["class.ranger.mark-prey"],
           level: 1,
           name: "Stalker’s Fury",
           body: (
@@ -369,20 +376,7 @@ export const ranger = {
                 water, or land based animal) in the shape of a beast that
                 accompanies you as your ally.
               </p>
-              <p>
-                In combat, once per turn, you can use a maneuver to command your
-                primal beast to use an action or maneuver, and it uses your
-                reaction. The primal beast <ToolTip preset="heals" /> equal to
-                its <ToolTip preset="shakenVal" /> when you heal by spending a
-                recovery. When the primal beast is reduced to 0 hit points, it
-                dies, but you can resummon it at full hit points during a short
-                rest by spending a recovery. After a{" "}
-                <Link className="internal-link" to="/rules/adventuring#resting">
-                  safe rest
-                </Link>
-                , you can freely resummon the primal beast and change the type
-                of primal beast.
-              </p>
+              {primalBeastCommands}
             </>
           ),
         },
@@ -402,6 +396,8 @@ export const ranger = {
       features: [
         {
           id: "subclass.ranger.warden.warden-training",
+          upgradeBody: wardenTaunt,
+          upgradesAbilityIds: ["class.ranger.mark-prey"],
           benefit: { hp: 14, recoveries: 8, armor: ["Heavy armor", "Shields"] },
           level: 1,
           name: "Warden Training",
@@ -419,15 +415,7 @@ export const ranger = {
                   <span>You gain training in heavy armor and shields.</span>
                 </li>
                 {wardenEquipment}
-                <li>
-                  <span>
-                    The target of your mark prey is also{" "}
-                    <Link className="internal-link" to="/conditions#taunted">
-                      taunted
-                    </Link>{" "}
-                    by you.
-                  </span>
-                </li>
+                <li>{wardenTaunt}</li>
               </ul>
             </>
           ),
@@ -463,6 +451,7 @@ export const ranger = {
     },
     {
       id: "class.ranger.relentless-hunter",
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 1,
       name: "Relentless Hunter",
       body: (
@@ -544,6 +533,8 @@ export const ranger = {
     },
     {
       id: "class.ranger.dual-predators",
+      upgradeBody: dualPredatorsCommand,
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 2,
       prerequisite: "Requirement: beastheart subclass",
       requiresSubclass: "subclass.ranger.beastheart",
@@ -551,8 +542,8 @@ export const ranger = {
       body: (
         <>
           <p>
-            When you use mark prey, you can command your primal beast. Your
-            primal beast also gains the mark prey damage bonus to{" "}
+            {dualPredatorsCommand} Your primal beast also gains the mark prey
+            damage bonus to{" "}
             <Link className="internal-link" to="/combat-abilities#strike">
               strike
             </Link>{" "}
@@ -563,6 +554,7 @@ export const ranger = {
     },
     {
       id: "class.ranger.hunters-defenses",
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 2,
       prerequisite: "Requirement: hunter subclass",
       requiresSubclass: "subclass.ranger.hunter",
@@ -638,6 +630,7 @@ export const ranger = {
     },
     {
       id: "class.ranger.double-prey",
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 3,
       name: "Double Prey",
       body: (
@@ -648,6 +641,7 @@ export const ranger = {
     },
     {
       id: "class.ranger.predator-sight",
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 3,
       name: "Predator Sight",
       body: (
@@ -684,6 +678,7 @@ export const ranger = {
     },
     {
       id: "class.ranger.predators-camouflage",
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 3,
       prerequisite: "Requirement: hunter subclass",
       requiresSubclass: "subclass.ranger.hunter",
@@ -702,6 +697,7 @@ export const ranger = {
     },
     {
       id: "class.ranger.wardens-vigor",
+      upgradesAbilityIds: ["class.ranger.mark-prey"],
       tier: 3,
       prerequisite: "Requirement: warden subclass",
       requiresSubclass: "subclass.ranger.warden",

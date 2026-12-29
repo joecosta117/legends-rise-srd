@@ -21,6 +21,7 @@ import "./companions.scss";
 
 import {
   summonReferences,
+  beastRules,
   companionAction,
   type Profile,
 } from "./companionAttacks";
@@ -113,8 +114,12 @@ function Actions({
 }: Pick<Props, "hero" | "encounter"> & { p: Profile }) {
   const definitions = use(loadAbilities(hero.abilities));
   const { profiles } = useRoller();
-  // Use the learned instance for encounter state. Leave static monster
-  // supplements on the reference cards in Combat and Hero.
+  // Conjure Summons uses the very same learned instance and upgrades as Combat.
+  const upgrades =
+    p === profiles.major
+      ? definitions[hero.abilities.findIndex((a) => a.id === p.abilityId)]
+          ?.upgrades
+      : undefined;
   function card(id: string, detail?: string) {
     const index = hero.abilities.findIndex(
       (a) => a.id === id || ("contentId" in a && a.contentId === id),
@@ -155,10 +160,14 @@ function Actions({
         encounter={encounter}
         power={{
           ...ability,
+          upgrades:
+            entry.id === p.abilityId && p === profiles.major
+              ? ability.upgrades
+              : undefined,
           rollable: !!ability.attacker,
           id: entry.id,
           source: "",
-          detail,
+          detail: detail ?? ability.detail,
           limit: powerLimit(ability),
           content,
         }}
@@ -169,9 +178,12 @@ function Actions({
     const feature = use(loadClass("class.ranger"))
       .subclasses.find((s) => s.id === "subclass.ranger.beastheart")
       ?.features.find((f) => f.id === p.sourceId);
+    const rules = p.type
+      ? beastRules(p)
+      : feature && "body" in feature && feature.body;
     return (
       <>
-        {feature && "body" in feature && (
+        {feature && rules && (
           <div className="sheetPower">
             <PowerAccordion
               variant="info"
@@ -179,10 +191,8 @@ function Actions({
               subtitle={"Heal " + p.shaken + " HP on recovery"}
               content={
                 <>
-                  <div className="sheet-rules">{feature.body}</div>
-                  <ShareAbility
-                    power={{ name: feature.name, body: feature.body }}
-                  />
+                  <div className="sheet-rules">{rules}</div>
+                  <ShareAbility power={{ name: p.name, body: rules }} />
                 </>
               }
             />
@@ -190,7 +200,6 @@ function Actions({
         )}
         {p.undyingCompanion &&
           card("class.ranger.undying-companion", "Heal " + p.shaken + " HP")}
-        {p.commandWithMarkPrey && card("class.ranger.dual-predators")}
         {p.doublePrey && card("class.ranger.double-prey")}
       </>
     );
@@ -210,9 +219,11 @@ function Actions({
       {action && card(action.id, action.detail)}
       {explosion && card(explosion.id, explosion.detail)}
       {p.group && <MinionRules />}
-      {talents.map(({ id, detail }) => (
-        <Fragment key={id}>{card(id, detail)}</Fragment>
-      ))}
+      {talents
+        .filter((ref) => !upgrades?.some((u) => u.id === ref.id))
+        .map(({ id, detail }) => (
+          <Fragment key={id}>{card(id, detail)}</Fragment>
+        ))}
     </>
   );
 }

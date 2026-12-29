@@ -1,4 +1,9 @@
-import { greaterFamiliar } from "./shared";
+import {
+  greaterFamiliar,
+  undeadTrigger,
+  undeadExceptions,
+  aberrationTrigger,
+} from "./shared";
 import { companionBlocks, familiarTypes } from "../companions";
 import { GrantReference } from "../../components/ClassHeader/GrantReference";
 import { Link } from "react-router-dom";
@@ -465,6 +470,7 @@ export const occultist = {
     },
     {
       id: "class.occultist.burning-hex",
+      upgradesAbilityIds: ["class.occultist.hex"],
       tier: 2,
       name: "Burning Hex",
       body: (
@@ -501,6 +507,7 @@ export const occultist = {
     },
     {
       id: "class.occultist.dimensional-hex",
+      upgradesAbilityIds: ["class.occultist.hex"],
       tier: 2,
       prerequisite: "Requirement: curseblade subclass",
       requiresSubclass: "subclass.occultist.curseblade",
@@ -540,6 +547,7 @@ export const occultist = {
     },
     {
       id: "class.occultist.constant-curse",
+      upgradesAbilityIds: ["class.occultist.weakening-curse"],
       requiresFeature: "class.occultist.weakening-curse",
       tier: 3,
       name: "Constant Curse",
@@ -553,6 +561,7 @@ export const occultist = {
     },
     {
       id: "class.occultist.dark-link",
+      upgradesAbilityIds: ["class.occultist.hex"],
       tier: 3,
       prerequisite: "Requirement: warlock subclass",
       requiresSubclass: "subclass.occultist.warlock",
@@ -582,11 +591,7 @@ export const occultist = {
           <ul>
             <li>
               <span>
-                <i>Aberration:</i> On a successful{" "}
-                <Link className="internal-link" to="/combat-abilities#strike">
-                  strike
-                </Link>{" "}
-                against your hex target, the target becomes{" "}
+                <i>Aberration:</i> {aberrationTrigger}{" "}
                 <Link className="internal-link" to="/conditions#dazed">
                   {greaterFamiliar.aberration.condition}
                 </Link>{" "}
@@ -602,14 +607,8 @@ export const occultist = {
             </li>
             <li>
               <span>
-                <i>Undead:</i> When your familiar is reduced to 0 hit points,
-                make an{" "}
-                <Link className="internal-link" to="/rules/combat#overcome">
-                  overcome roll
-                </Link>
-                . On a success, your familiar is instead reduced to{" "}
-                {greaterFamiliar.undead.surviveAt} hit point. Any damage from a
-                critical success or holy damage ignores this feature.
+                <i>Undead:</i> {undeadTrigger}{" "}
+                {greaterFamiliar.undead.surviveAt} {undeadExceptions}
               </span>
             </li>
           </ul>
@@ -643,6 +642,7 @@ export const occultist = {
     },
     {
       id: "class.occultist.twin-hex",
+      upgradesAbilityIds: ["class.occultist.hex"],
       tier: 3,
       name: "Twin Hex",
       body: (

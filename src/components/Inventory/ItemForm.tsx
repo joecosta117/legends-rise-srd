@@ -1,6 +1,5 @@
 import { use, useState } from "react";
 import { type HeroDraft, tierForLevel } from "../../character/drafts";
-import { damageProfile, weaponTraining } from "../../character/equipment";
 import {
   armorTraining,
   changeItem,
@@ -8,15 +7,19 @@ import {
   allItems,
 } from "../../character/inventory";
 import CustomFeatures from "./CustomFeatures";
+import StrikeEditor, { type StrikeFields } from "./StrikeEditor";
+import { parseAdjustment, signed } from "../../utils/signedInteger";
 import {
+  normalizeStrikeOverrides,
   relicCategories as categories,
   type Item,
 } from "../../character/model";
+import { bladeEffect } from "../../content/equipment/weaponText";
 import type { Relic } from "../../content/equipment/types";
 import Dropdown from "../Dropdown";
 import AbilityCard from "../AbilityCard";
 import { InfoAccordion } from "../Accordion/InfoAccordion";
-import { catalog, recommended, relicFor } from "./catalog";
+import { catalog, previewStrike, recommended, relicFor } from "./catalog";
 
 export type Editing = {
   kind: "Weapon" | "Armor" | "Implement" | "Relic" | "Item";
@@ -92,6 +95,7 @@ export default function ItemForm({
       : (item?.name ?? ""),
   );
   const [notes, setNotes] = useState(item?.description ?? "");
+  const [flavorText, setFlavorText] = useState(item?.flavorText ?? "");
   const [implement, setImplement] = useState(item?.implement ?? false);
   const [attunement, setAttunement] = useState(item?.attunement ?? "");
   const base = book.armor.find(
@@ -101,18 +105,18 @@ export default function ItemForm({
   const type = book.weapons.find((w) => w.id === typeId);
   const group = book.groups.find((g) => g.id === groupId);
   const stats = draft.sheet?.statistics;
-  const tier = draft.sheet?.tier ?? tierForLevel(draft.level);
-  const profile =
-    type &&
-    group &&
-    damageProfile(
-      type,
-      group,
-      tier,
-      proficiency,
-      item?.active ? definition?.benefit : undefined,
-      attunement,
-    );
+  const [fields, setFields] = useState<StrikeFields>(() => ({
+    ...item?.strikeOverrides,
+    damageAdjustment: item?.strikeOverrides?.damageAdjustment
+      ? signed(item.strikeOverrides.damageAdjustment)
+      : "",
+  }));
+  const damageAdjustment = parseAdjustment(fields.damageAdjustment ?? "");
+  const invalidDamage = damageAdjustment === undefined;
+  const overrides = normalizeStrikeOverrides({ ...fields, damageAdjustment });
+  const hasStrike = weapon || shield;
+  const authored =
+    item && draft.sheet?.attacks.find((a) => a.weaponId === item.id)?.card;
   const groups = type
     ? book.groups.filter((g) => recommended(type.id, g.id))
     : [];
@@ -125,6 +129,7 @@ export default function ItemForm({
       base?.name ??
       (kind === "Implement" ? book.implement.name : undefined));
   const invalid =
+    (hasStrike && invalidDamage) ||
     (kind === "Relic" && !relic && !custom && !item) ||
     busy ||
     (weapon &&
@@ -132,16 +137,13 @@ export default function ItemForm({
       (!item || typeId !== item.weaponType || groupId !== item.weaponGroup)) ||
     (armor && !base && (!item || !!relic || custom)) ||
     (!name.trim() && !defaultName);
-  function submit() {
-    const displayName = name.trim() || defaultName;
-    if (!displayName) return;
-    const id = item?.id ?? crypto.randomUUID();
-    const section = weapon ? "weapons" : armor ? "armor" : "items";
+  function configuredItem(id: string, displayName: string): Item {
     const next: Item = {
       ...item,
       id,
       name: displayName,
       description: notes || undefined,
+      flavorText: flavorText.trim() ? flavorText : undefined,
       contentId:
         item?.contentId ??
         (kind === "Implement" ? book.implement.id : undefined),
@@ -161,7 +163,28 @@ export default function ItemForm({
       ...(weapon && { weaponType: typeId, weaponGroup: groupId, implement }),
       ...(armor && { implement: (shield && implement) || undefined }),
     };
-    save(changeItem(draft, id, section, next));
+    if (hasStrike && overrides) next.strikeOverrides = overrides;
+    else delete next.strikeOverrides;
+    return next;
+  }
+  const preview = hasStrike && configuredItem(item?.id ?? "", name);
+  const profile = preview
+    ? previewStrike(book, draft, proficiency, preview)
+    : undefined;
+  const defaults =
+    preview && overrides
+      ? previewStrike(book, draft, proficiency, {
+          ...preview,
+          strikeOverrides: undefined,
+        })
+      : profile;
+
+  function submit() {
+    const displayName = name.trim() || defaultName;
+    if (!displayName || invalid) return;
+    const id = item?.id ?? crypto.randomUUID();
+    const section = weapon ? "weapons" : armor ? "armor" : "items";
+    save(changeItem(draft, id, section, configuredItem(id, displayName)));
     close();
   }
   return (
@@ -317,27 +340,15 @@ export default function ItemForm({
               </div>
               {type && (
                 <div className="gear-detail">
-                  <b>{weaponTraining(type, stats?.weaponTraining)}</b> ·{" "}
-                  {type.range}{" "}
-                  {type.hands !== "—" &&
-                    " · " +
-                      type.hands +
-                      (type.hands === 1 ? " hand" : " hands")}
+                  {!group && (
+                    <div>
+                      {profile?.training} · {profile?.range} ·{" "}
+                      {profile?.properties}
+                    </div>
+                  )}
                   <div>Examples · {type.examples}</div>
-                  {group && profile && (
-                    <>
-                      {!recommended(type.id, group.id) && (
-                        <div>Unusual pairing · Check with your GM.</div>
-                      )}
-                      <div>
-                        Success · {profile.success} · Failure ·{" "}
-                        {profile.failure}
-                      </div>
-                      <div>
-                        Critical · {profile.critical}
-                        {"critical" in group && <> · {group.critical}</>}
-                      </div>
-                    </>
+                  {group && !recommended(type.id, group.id) && (
+                    <div>Unusual pairing · Check with your GM.</div>
                   )}
                 </div>
               )}
@@ -377,17 +388,50 @@ export default function ItemForm({
               />
             </label>
           )}
-          {custom ? (
+          {hasStrike && (
+            <StrikeEditor
+              fields={fields}
+              change={setFields}
+              count={Object.keys(overrides ?? {}).length}
+              groupBonus={
+                weapon && group && "damagePerTier" in group
+                  ? bladeEffect(group.damagePerTier)
+                  : undefined
+              }
+              invalid={invalidDamage}
+              defaults={defaults}
+              profile={shield || group ? profile : undefined}
+              authored={
+                authored
+                  ? ["critical", "success", "failure"].filter(
+                      (key) => key in authored,
+                    )
+                  : []
+              }
+            />
+          )}
+          <label>
+            <span className="field-label">Flavor Text (Optional)</span>
+            <textarea
+              className="field-control"
+              rows={2}
+              value={flavorText}
+              onChange={(e) => setFlavorText(e.target.value)}
+            />
+          </label>
+          <label>
+            <span className="field-label">
+              {custom ? "Description" : "Notes (Optional)"}
+            </span>
+            <textarea
+              className="field-control"
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </label>
+          {custom && (
             <>
-              <label>
-                <span className="field-label">Description</span>
-                <textarea
-                  className="field-control"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </label>
               <label>
                 <span className="field-label">Properties</span>
                 <textarea
@@ -407,15 +451,6 @@ export default function ItemForm({
                 onEditing={setBusy}
               />
             </>
-          ) : (
-            <label>
-              <span className="field-label">Notes (Optional)</span>
-              <input
-                className="field-control"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </label>
           )}
         </>
       )}

@@ -162,6 +162,7 @@ async function check(width) {
     .first();
   await weapon.locator(".spell-accordion__button").tap();
   const strike = await copy("Scimitar", "#733737");
+  assert.match(strike.text, /You attack with a weapon\./);
   for (const row of await weapon
     .locator("[data-outcome]")
     .evaluateAll((labels) =>
@@ -180,6 +181,8 @@ async function check(width) {
       const key = "legends-rise:hero:vesper-vale";
       const draft = JSON.parse(localStorage.getItem(key));
       draft.sheet.attacks[0].card.success = "Custom weapon outcome";
+      draft.sheet.equipment.weapons[1].flavorText =
+        "A silver arc.\n<arrow> & wind.";
       draft.customFeatures = [
         {
           id: "custom:trial",
@@ -199,6 +202,17 @@ async function check(width) {
       localStorage.setItem(key, JSON.stringify(draft));
     });
     await page.reload();
+    await page
+      .locator(".sheetPower:visible .spell-accordion__button")
+      .filter({ hasText: "Long Ranged Bow" })
+      .click();
+    const bow = await copy("Long Ranged Bow", "#733737");
+    assert.match(bow.text, /A silver arc\.\n<arrow> & wind\./);
+    assert.match(
+      bow.html,
+      /<em>A silver arc\.<br>&lt;arrow&gt; &amp; wind\.<\/em>/,
+    );
+    assert.doesNotMatch(bow.text, /You attack with a weapon/);
     await weapon.locator(".spell-accordion__button").click();
     assert.match(
       (await copy("Scimitar", "#733737")).text,
@@ -219,9 +233,11 @@ async function check(width) {
     const summon = await copy("Summon Fire Elemental", "#733737");
     assert.match(summon.text, /HP:.*Guard:.*Spirit:.*Actions.*Slam.*Success:/s);
     await visit("classes/paladin");
-    assert.match(
-      (await copy("Restorative Touch", "#36582e")).text,
-      /heal.*shaken value/,
+    const touch = await copy("Restorative Touch", "#36582e");
+    assert.match(touch.text, /heal.*shaken value/);
+    assert.doesNotMatch(
+      touch.text + touch.html,
+      /Ability Upgrades|Communal Restoration|Cleansing Touch|Rejuvenating Touch/,
     );
     await visit("classes/arcanist");
     assert.match((await copy("High Magic", "#604477")).text, /Free Action/);

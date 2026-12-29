@@ -135,11 +135,11 @@ When adding or revising an ability, check whether its user makes an attack roll.
 
 ### Choosing the attack passage for Roll20
 
-Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while an initial attack sends a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
+Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while attacks and their Hero Point rerolls send a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
 
 | Published content | What to author | Example |
 | --- | --- | --- |
-| A structured attack | Use `defense`, `damage`, `effect` and the applicable outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
+| A structured attack | Supply applicable `keywords`, `target`, `defense`, `damage`, `effect` and outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
 | A structured effect that calls for an attack | Set `attackRoll: true` beside `card`. Keep the instruction in `card.effect`. | [Double Charge](../src/content/styles/skirmish.tsx) includes the linked Charge and move instructions. |
 | Prose entirely about the attack | Set `attackRoll: true` beside `body`. The whole passage is relevant, so leave it unmarked. | [Frightening Howl](../src/content/classes/furyspawn.tsx) includes an introductory paragraph and a list of outcomes. |
 | Prose mixing an attack with other benefits or story text | Set `attackRoll: true` beside `body` and wrap the attack passage in a single `<AttackText>` marker. | [Celestial Ascension](../src/content/archetypes/archangel.tsx) separates the attack from the hero's return and eventual ascension. |
@@ -179,9 +179,10 @@ The default Roll20 template uses line breaks inside a field for structured parag
 #### Verifying the two messages
 
 1. Run `npm run check:content`, then `npm run build` and `node scripts/check-sheet-dice.mjs` with Chrome and Playwright available. The browser check accepts `PLAYWRIGHT_MODULE` for an external Playwright installation.
-2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the defense, general effect, individual outcomes and any restrictions. Confirm a Hero Point reroll stays compact.
+2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the combined **Result**, keywords, target, defense, individual outcomes, general effect and any restrictions. Confirm a Hero Point reroll keeps the attack details, all d20s, the kept value and any extra die.
 3. Use **Share Ability** on the same card. Confirm the surrounding prose and applicable card fields return, with no new roll, expenditure or change to the latest result. Share Enspell Weapon and check that all three bullets start on separate lines within one Effect field.
-4. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
+4. Open **Roll20 Setup & Settings** with sharing enabled. Clear **Include Character Name** and verify that only the hero prefix disappears from both titles. Companion names and the Hero Point suffix should remain. This browser preference defaults to enabled and applies across heroes.
+5. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
 
 ### Checking rich JSX in each consumer
 
@@ -381,6 +382,16 @@ For a **progression change**, review these together.
 | Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
+### Direct ability upgrades
+
+Add `upgradesAbilityIds` to an approved upgrading [TextFeature](../src/content/abilities.ts). List the stable official ID of each affected card or named passive. For example, [Expert Helper](../src/content/classes/commander.tsx) lists `["class.commander.quick-aid"]`. The sheet shows its rules only when both entries are owned. Keep `requiresFeature` for learning prerequisites. Neither field implies the other.
+
+- Enumerate every approved target. [Greater Performance](../src/content/classes/bard.tsx) includes Performance of Courage as well as each reference performance. Check this list when adding a performance.
+- Keep complete rules, rolls and uses on the source. The upgrade section defaults to its full body. For a partial rule, define the shared JSX once in [shared.tsx](../src/content/classes/shared.tsx), include it in the full body and assign that same value to `upgradeBody`. [Warden Training and Dual Predators](../src/content/classes/ranger.tsx) show how to preserve a condition link and a single sentence. This excerpt applies to every listed base for that source.
+- Keep links direct. Upgrading Chosen Calamity does not also upgrade Monstrous Form. Do not derive links from a name, prerequisite or keyword. Universal actions, companion profiles and relic-dependent effects remain outside this presentation.
+- Update the expected relationships in [the checks](../scripts/check-ability-upgrades.mjs) when the approved set changes. Run `npm run check:content` to verify valid IDs, unique targets and no self-links. Check the [digital sheet](../scripts/check-ability-upgrades-browser.mjs) with and without the source, including the standalone entry.
+- Compare the collapsed and expanded card’s clipboard output and simulated Beyond20 requests. Check both clipboard formats, absolute rules links, visible tooltip text and list structure. The same owned rules should appear once in a final **Upgrades** field for full shares, attacks and rerolls. Public rulebook copies stay generic. Printed references retain standalone descriptions.
+
 ### Talent prerequisites
 
 For a single required class feature, set only `requiresFeature` to its official ID on the talent. For example, Constant Helper uses `"class.commander.quick-aid"`. The book, editor and search derive Quick Aid from the owner's feature or card. The editor checks ownership even when a dual package omits the feature. Independent grants count. Keep activation conditions in the ability and avoid turning examples into selection restrictions.
@@ -487,6 +498,8 @@ For [Summoner](../src/content/classes/summoner.tsx), start with [shared values](
 - Add `majorHpPerPB` bonuses independently. A `majorDamagePerTier` value replaces the damage formula. Use `fly: "land"` when flight follows final land speed. Keep conditional riders off base statistics.
 - Preserve feature IDs and purchase IDs. Each Special Adaptations purchase has a distinct choice from `adaptations` under `classChoice.picks["talent:" + entry.id]`. Use `chooseAuraDamageType` for Destructive Aura at acquisition. Inherited element choices belong to the archetype. Leave missing choices unresolved.
 - Mark enhancements that use a melee Strike with `attackRoll` and specify the recipient of `temporaryHPOnStrike` where applicable. Elemental Burst uses its own attack. The [resolver](../src/character/companions.ts) checks grants and derives Far Strike from the completed Strike. The [attack cards](../src/pages/CharacterSheet/companionAttacks.tsx) supply the same results to the sheet and chat. Keep calculated values out of saves.
+
+For mixed benefits, share [authored JSX fragments](../src/content/classes/shared.tsx) between the complete published text and the contextual reference. For example, both summon profiles reuse Loyal Defender’s reaction while maximum HP already includes its bonus. Keep all variants in the book and editor. Use the resolved selection in personalized references and the resolved recipient and amount in a single enhancement Effect. Keep situational benefits manual. Conjure Summons displays its owned ability upgrades through the learned action.
 
 Run `npm run check:content` after editing. Update [content checks](../scripts/check-companion-content.mjs) and [numerical fixtures](../scripts/check-companion-resolver.mjs) for approved rules changes. Check [search extraction](../scripts/search/README.md) when moving bindings or JSX spreads. With a production build and Playwright available, run `node scripts/check-companion-sheet.mjs dist` for counters, rolls and sharing.
 

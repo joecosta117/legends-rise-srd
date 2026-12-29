@@ -89,6 +89,7 @@ export const dragonAscendant = {
     },
     {
       id: "archetype.dragon-ascendant.greater-dragon-form",
+      upgradesAbilityIds: ["spell.arcane.dragon-transformation"],
       level: 10,
       name: "Greater Dragon Form",
       body: (

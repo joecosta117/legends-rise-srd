@@ -492,9 +492,24 @@ async function check(width) {
 
   await open("warrior");
   await jump("5. Equipment");
-  async function gear() {
-    const properties = button("Relic Properties");
-    await properties.tap();
+  async function gear(editor) {
+    const preview = button("Relic Properties");
+    const properties = page.locator(".gear-row").getByRole("link", {
+      name: "dimensional step",
+      exact: true,
+    });
+    if (editor) await preview.tap();
+    else {
+      await page
+        .getByRole("heading", { name: "Relic Properties", exact: true })
+        .waitFor();
+      assert.equal(await preview.count(), 0);
+    }
+    await properties.waitFor();
+    assert.equal(
+      await properties.getAttribute("href"),
+      "/battle-spells#teleportation-dimensional-step",
+    );
     await button("Add Relic").tap();
     const category = page.locator(
       '[data-type="relic-category"] .dropdown-button',
@@ -518,11 +533,13 @@ async function check(width) {
         y > 0 && Math.abs(now - y) < 48,
         [width, from, y, now].join(" "),
       );
-      assert.equal(await properties.getAttribute("aria-expanded"), "true");
+      if (editor)
+        assert.equal(await preview.getAttribute("aria-expanded"), "true");
+      assert(await properties.isVisible());
       assert.equal(await category.innerText(), "Other");
     }
   }
-  await gear();
+  await gear(true);
   await jump("13. Review");
   const bottom = main.locator(".hero-review");
   const manual = bottom.getByRole("button", { name: "Save Hero" });
@@ -535,7 +552,7 @@ async function check(width) {
   );
   await bottom.getByRole("link", { name: "Open Sheet" }).tap();
   await button("Gear").tap();
-  await gear();
+  await gear(false);
   await button("Align").tap();
   await button("Unalign").waitFor();
   await button("Combat").tap();

@@ -1,4 +1,19 @@
 import { displayName } from "../../content/classStats";
+import ToolTip from "../../components/ToolTip";
+import Monster from "../../components/Monster";
+import { Link } from "react-router-dom";
+import {
+  loyalDefenderReaction,
+  spellConduitOrigin,
+  allyChoice,
+  temporaryHitPoints,
+  meleeStrikeInstruction,
+  throesTrigger,
+  primalBeastCommands,
+  undeadTrigger,
+  undeadExceptions,
+  aberrationTrigger,
+} from "../../content/classes/shared";
 import { isValidElement } from "react";
 import type { CompanionProfiles } from "../../character/companions";
 import { strike } from "../../content/combat/strike";
@@ -85,15 +100,225 @@ export function companionStrike(p: Profile, ranged: boolean) {
   return { power, attack };
 }
 
+type Beast = NonNullable<CompanionProfiles["beast"]>;
+type Familiar = NonNullable<CompanionProfiles["empowered"]>;
+
+export function companionVariant(p: Profile) {
+  return [
+    "element" in p && p.element,
+    "commandWithMarkPrey" in p && p.type,
+    p.creatureType,
+  ]
+    .filter(Boolean)
+    .map((v) => displayName(String(v)))
+    .join(" ");
+}
+
+export function movement(p: Profile) {
+  return Object.entries(p.speeds)
+    .map(([type, speed]) => displayName(type) + " " + speed)
+    .join(" · ");
+}
+
+// Keep the Monster element intact for the existing rich clipboard serializer.
+function creatureBlock(p: Profile) {
+  const far = "farStrike" in p && p.farStrike;
+  return (
+    <Monster
+      summons
+      name={p.name}
+      type={p.size + " " + companionVariant(p)}
+      hp={p.maxHP}
+      guard={p.guard}
+      spirit={p.spirit}
+      pb={p.proficiencyBonus}
+      speeds={
+        movement(p) +
+        ("underwaterBreathing" in p && p.underwaterBreathing
+          ? " · Underwater breathing"
+          : "")
+      }
+      vision={p.nightVision ? "Night Vision" : undefined}
+      resistances={p.resistances.join(", ")}
+      weaknesses={p.weaknesses.join(", ")}
+      traits={"traits" in p ? p.traits : undefined}
+      basicMelee={p.melee && damage(p.melee)}
+      basicRanged={far ? damage(far) + " · " + far.range + " zones" : undefined}
+    />
+  );
+}
+
+export function beastRules(p: Beast) {
+  return (
+    <>
+      <p>
+        You have formed a connection with a single primal spirit ({p.type} based
+        animal) in the shape of a beast that accompanies you as your ally.
+      </p>
+      {primalBeastCommands}
+    </>
+  );
+}
+
+export function greaterFamiliarRule(p: Familiar) {
+  if (p.undeadOvercome)
+    return (
+      <>
+        {undeadTrigger} {p.undeadOvercome.surviveAt} {undeadExceptions}
+      </>
+    );
+  const hex = p.melee.againstHex;
+  if (hex?.onSuccess)
+    return (
+      <>
+        {aberrationTrigger}{" "}
+        <Link className="internal-link" to="/conditions#dazed">
+          {hex.onSuccess}
+        </Link>{" "}
+        (next turn ends).
+      </>
+    );
+  if (hex?.extraDamage)
+    return (
+      <>
+        Your familiar deals {hex.extraDamage} additional damage when it strikes
+        the target of your hex.
+      </>
+    );
+}
+
 // Resolve the same learned action from Combat, Hero or the profile. A card
 // shared by both summons keeps both amounts until a profile is specified.
 export function companionAction(
   ability: SheetAbility,
   id: string,
   contentId: string | undefined,
-  { major, minor }: CompanionProfiles,
+  { major, minor, beast, empowered }: CompanionProfiles,
   profile?: Profile,
+  summonChoice?: string,
 ): SheetAbility & Pick<SharedAbility, "attacker" | "meleeOption"> {
+  // The same learned Conjure Summons can be opened on either sheet tab.
+  // Carry the profile's resolved amounts without mutating cached definitions.
+  if (major && contentId === major.sourceId && ability.upgrades) {
+    const { talents } = summonReferences(major);
+    ability = {
+      ...ability,
+      upgrades: ability.upgrades.map((upgrade) => {
+        const detail = talents.find((ref) => ref.id === upgrade.id)?.detail;
+        return detail ? { ...upgrade, detail } : upgrade;
+      }),
+    };
+  }
+  if (contentId === "class.summoner.special-adaptations" && summonChoice) {
+    const summon = major ?? minor;
+    const speed =
+      summon &&
+      Object.entries(summon.speeds).find(([key]) => key === summonChoice)?.[1];
+    const benefit =
+      summonChoice === "night-vision" && summon?.nightVision ? (
+        <ToolTip preset="night" />
+      ) : (
+        speed && (
+          <>
+            a {summonChoice} speed of {speed}
+            {summonChoice === "swim" &&
+              summon?.underwaterBreathing &&
+              " and can breathe underwater"}
+          </>
+        )
+      );
+    if (benefit)
+      return {
+        ...ability,
+        body: (
+          <p>
+            Your minor and major summons have {benefit}. You can take this class
+            talent multiple times.
+          </p>
+        ),
+      };
+  }
+  if (profile && "conditional" in profile) {
+    if (contentId === "class.summoner.loyal-defender")
+      return { ...ability, body: <p>{loyalDefenderReaction}</p> };
+    if (profile.group && contentId === "class.summoner.spell-conduit")
+      return { ...ability, body: <p>{spellConduitOrigin}</p> };
+  }
+  if (contentId === "class.summoner.elemental-throes") {
+    const trigger = <p>{throesTrigger} damage to all engaged enemies.</p>;
+    if (
+      profile &&
+      "conditional" in profile &&
+      profile.conditional.elementalThroes
+    )
+      return {
+        ...ability,
+        detail: damage(profile.conditional.elementalThroes) + " on death",
+        body: trigger,
+      };
+    const amounts = [minor, major].flatMap((p) =>
+      p?.conditional.elementalThroes
+        ? [
+            <div key={p.sourceId}>
+              {p.name} · {damage(p.conditional.elementalThroes)}
+            </div>,
+          ]
+        : [],
+    );
+    if (amounts.length)
+      return {
+        ...ability,
+        body: (
+          <>
+            {trigger}
+            {amounts}
+          </>
+        ),
+      };
+  }
+  if (beast?.type && contentId === beast.sourceId)
+    return {
+      ...ability,
+      body: (
+        <>
+          {beastRules(beast)}
+          {creatureBlock(beast)}
+        </>
+      ),
+    };
+  if (empowered?.creatureType) {
+    const type = empowered.creatureType;
+    if (contentId === "subclass.occultist.binder.binders-familiar")
+      return {
+        ...ability,
+        body: (
+          <p>
+            You gain the familiar theme talent. Your familiar is{" "}
+            {type === "fiend" ? "a" : "an"} {type}. You also gain Empower
+            Familiar.
+          </p>
+        ),
+      };
+    if (contentId === "class.occultist.greater-familiar") {
+      const rule = greaterFamiliarRule(empowered);
+      if (rule)
+        return {
+          ...ability,
+          body: (
+            <p>
+              <i>{displayName(type)}</i> · {rule}
+            </p>
+          ),
+        };
+    }
+  }
+  if (!profile && ability.supplement) {
+    const creature = [minor, major, empowered].find(
+      (p) => p?.sourceId === contentId,
+    );
+    if (creature?.creatureType)
+      return { ...ability, supplement: creatureBlock(creature) };
+  }
   const body = ability.body;
   if (typeof body === "string" || isValidElement(body)) return ability;
   if (major?.enhancementAbilityId === id) {
@@ -108,12 +333,17 @@ export function companionAction(
         ...body,
         defense: action.defense,
         damage: damage(action),
-        success: success?.temporaryHP
-          ? (success.recipient === "ally" ? "Ally" : "Major summon") +
-            " gains " +
-            success.temporaryHP +
-            " temporary HP (scene ends)"
-          : body.success,
+        effect: success?.temporaryHP ? (
+          <span>
+            {meleeStrikeInstruction}. On a success or higher,{" "}
+            {success.recipient === "ally"
+              ? allyChoice
+              : "your major summons gains"}{" "}
+            {success.temporaryHP} {temporaryHitPoints} (scene ends).
+          </span>
+        ) : (
+          body.effect
+        ),
       },
     };
   }
@@ -175,15 +405,9 @@ export function summonReferences(p: Summon) {
   const c = p.conditional;
   const action = p.enhancement;
   const effect = action?.onSuccess;
-  const extra = effect?.temporaryHP
-    ? " · " +
-      effect.temporaryHP +
-      " temp HP for " +
-      (effect.recipient === "ally" ? "ally" : "summon") +
-      " on success"
-    : effect?.condition
-      ? " · " + displayName(effect.condition) + " on success"
-      : "";
+  const extra = effect?.condition
+    ? " · " + displayName(effect.condition) + " on success"
+    : "";
 
   const talent = (slug: string, detail?: string) => ({
     id: "class.summoner." + slug,
@@ -203,14 +427,7 @@ export function summonReferences(p: Summon) {
           c.destructiveAura.damageType +
           " damage",
       ),
-    c.elementalThroes &&
-      talent(
-        "elemental-throes",
-        c.elementalThroes.damage +
-          " " +
-          c.elementalThroes.damageType +
-          " on death",
-      ),
+    c.elementalThroes && talent("elemental-throes"),
     c.damningSummons &&
       talent("damning-summons", c.damningSummons.targets + " targets"),
     c.invigoratingSummons &&

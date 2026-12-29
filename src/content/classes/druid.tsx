@@ -462,6 +462,7 @@ export const druid = {
   talents: [
     {
       id: "class.druid.dangerous-terrain",
+      upgradesAbilityIds: ["class.druid.shape-terrain"],
       tier: 1,
       name: "Dangerous Terrain",
       body: (
@@ -566,6 +567,7 @@ export const druid = {
     },
     {
       id: "class.druid.behemoth-form",
+      upgradesAbilityIds: ["subclass.druid.shifter.primal-form"],
       tier: 2,
       prerequisite: "Requirement: shifter subclass",
       requiresSubclass: "subclass.druid.shifter",
@@ -589,6 +591,7 @@ export const druid = {
     },
     {
       id: "class.druid.dual-attunement",
+      upgradesAbilityIds: ["subclass.druid.elementalist.elemental-attunement"],
       attunementCount: 2,
       tier: 2,
       prerequisite: "Requirement: elementalist subclass",
@@ -678,6 +681,7 @@ export const druid = {
     },
     {
       id: "class.druid.wider-terrain",
+      upgradesAbilityIds: ["class.druid.shape-terrain"],
       tier: 2,
       name: "Wider Terrain",
       body: (
@@ -707,6 +711,7 @@ export const druid = {
     },
     {
       id: "class.druid.natures-respite",
+      upgradesAbilityIds: ["class.druid.natures-ally"],
       requiresFeature: "class.druid.natures-ally",
       tier: 3,
       name: "Nature's Respite",
@@ -721,6 +726,7 @@ export const druid = {
     },
     {
       id: "class.druid.perfect-transformation",
+      upgradesAbilityIds: ["subclass.druid.shifter.primal-form"],
       tier: 3,
       prerequisite: "Requirement: shifter subclass",
       requiresSubclass: "subclass.druid.shifter",
@@ -743,6 +749,7 @@ export const druid = {
     },
     {
       id: "class.druid.spirit-shift",
+      upgradesAbilityIds: ["subclass.druid.shaman.call-spirit-animal"],
       tier: 3,
       prerequisite: "Requirement: shaman subclass",
       requiresSubclass: "subclass.druid.shaman",
@@ -758,6 +765,7 @@ export const druid = {
     },
     {
       id: "class.druid.terrain-manipulator",
+      upgradesAbilityIds: ["class.druid.shape-terrain"],
       tier: 3,
       name: "Terrain Manipulator",
       body: (

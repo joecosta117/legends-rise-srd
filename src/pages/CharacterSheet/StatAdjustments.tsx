@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { parseAdjustment, signed } from "../../utils/signedInteger";
 import {
   statLabels,
   type HeroDraft,
@@ -9,10 +10,6 @@ import { InfoAccordion } from "../../components/Accordion/InfoAccordion";
 
 type Stat = keyof typeof statLabels;
 const stats = Object.keys(statLabels) as Stat[];
-function signed(value: number) {
-  return value > 0 ? "+" + value : String(value);
-}
-
 export default function StatAdjustments({
   draft,
   project,
@@ -28,19 +25,22 @@ export default function StatAdjustments({
   if (notes) changes.notes = notes;
   let invalid = false;
   for (const key of stats) {
-    const raw = fields[key]?.trim().replace(/^−/, "-");
+    const raw = fields[key];
     const value =
-      raw === undefined ? (draft.adjustments?.[key] ?? 0) : Number(raw);
-    if ((raw && !/^[+-]?\d+$/.test(raw)) || !Number.isSafeInteger(value))
-      invalid = true;
+      raw === undefined
+        ? (draft.adjustments?.[key] ?? 0)
+        : parseAdjustment(raw);
+    if (value === undefined) invalid = true;
     else if (value) changes[key] = value;
   }
-  const { calculated, resources, scores, proficiencyBonus } = project(changes);
+  const { calculated, resources, scores, proficiencyBonus, strikeDamage } =
+    project(changes);
   const totals = {
     maxHP: resources?.maxHP,
     recoveries: resources?.recoveries,
     mana: resources?.mana ?? 0,
     proficiencyBonus,
+    strikeDamage,
     ...scores,
   };
   const dirty =
@@ -82,6 +82,8 @@ export default function StatAdjustments({
                     (key === "guard" || key === "spirit") &&
                     draft.overrides[key] !== undefined;
                   const value = totals[key] ?? 0;
+                  const modifier =
+                    key === "proficiencyBonus" || key === "strikeDamage";
                   return (
                     <tr key={key}>
                       <th scope="row">
@@ -89,9 +91,7 @@ export default function StatAdjustments({
                         {override && <small>GM override</small>}
                       </th>
                       <td>
-                        {key === "proficiencyBonus"
-                          ? signed(calculated[key])
-                          : calculated[key]}
+                        {modifier ? signed(calculated[key]) : calculated[key]}
                       </td>
                       <td>
                         <input
@@ -112,11 +112,7 @@ export default function StatAdjustments({
                         />
                       </td>
                       <td>
-                        {invalid
-                          ? "—"
-                          : key === "proficiencyBonus"
-                            ? signed(value)
-                            : value}
+                        {invalid ? "—" : modifier ? signed(value) : value}
                       </td>
                     </tr>
                   );
@@ -125,7 +121,8 @@ export default function StatAdjustments({
             </table>
             <p>
               Enter whole numbers. Calculated HP and defenses include
-              proficiency changes.
+              proficiency changes. Strike Damage applies to all generated
+              equipment Strikes after tier scaling.
             </p>
             {(draft.overrides.guard !== undefined ||
               draft.overrides.spirit !== undefined) && (

@@ -1,7 +1,7 @@
 import { dualPackages } from "../content/dualClass";
 import { normalProgressionLevel } from "./progression";
 import { validMythicalSelections } from "./mythicalTalents";
-import { sourceKinds } from "./model";
+import { normalizeStrikeOverrides, sourceKinds } from "./model";
 import type {
   ActionType,
   AncestryChoices,
@@ -12,6 +12,7 @@ import type {
   FeatureSource,
   GameplayState,
   LearnedAbility,
+  Item,
 } from "./model";
 import {
   validTraining,
@@ -47,6 +48,7 @@ export type SheetData = Omit<
   | "name"
   | "sources"
   | "progression"
+  | "strikeDamageAdjustment"
   | "mythicalTalents"
   | "ancestry"
   | "classChoice"
@@ -58,6 +60,7 @@ export const statLabels = {
   recoveries: "Maximum recoveries",
   mana: "Maximum mana",
   proficiencyBonus: "Proficiency bonus",
+  strikeDamage: "Strike Damage",
   guard: "Guard",
   spirit: "Spirit",
 } as const;
@@ -123,6 +126,7 @@ export function fromCharacter({ config, state }: Character): HeroDraft {
     classChoice,
     ancestry,
     mythicalTalents,
+    strikeDamageAdjustment,
     progression: { level, ...progression },
     ...rest
   } = config;
@@ -137,6 +141,9 @@ export function fromCharacter({ config, state }: Character): HeroDraft {
     ...(mythicalTalents && { mythicalTalents }),
     ...(ancestry && { ancestry }),
     ...(classChoice && { classChoice }),
+    ...(strikeDamageAdjustment && {
+      adjustments: { strikeDamage: strikeDamageAdjustment },
+    }),
     sheet: { ...rest, ...progression },
     state,
   };
@@ -183,6 +190,9 @@ export function sheetConfig(
   const statistics = { ...config.statistics, ...calculated };
   return {
     ...config,
+    ...(draft.adjustments?.strikeDamage && {
+      strikeDamageAdjustment: draft.adjustments.strikeDamage,
+    }),
     experiences: acquiredExperiences(draft),
     id,
     name,
@@ -489,7 +499,37 @@ function readRecord(json: string): HeroDraft {
     value.state = emptyState();
   if (!isDraftShape(value))
     throw new Error("Invalid or unsupported hero draft");
-  return value;
+  return normalizeStrikes(value);
+}
+
+// Keep the saved snapshot and the next read identical for concurrent edit checks.
+function normalizeStrikes(draft: HeroDraft): HeroDraft {
+  const gear = draft.sheet?.equipment ?? draft.equipment;
+  if (!gear) return draft;
+  let changed = false;
+  function normalize<T extends Item>(item: T): T {
+    if (!item.strikeOverrides) return item;
+    const overrides = normalizeStrikeOverrides(item.strikeOverrides);
+    if (overrides === item.strikeOverrides) return item;
+    changed = true;
+    const next = { ...item };
+    if (overrides) next.strikeOverrides = overrides;
+    else delete next.strikeOverrides;
+    return next;
+  }
+  const equipment = {
+    ...gear,
+    weapons: gear.weapons.map(normalize),
+    armor: gear.armor.map(normalize),
+    items: gear.items.map(normalize),
+    ...(gear.removedRelics && {
+      removedRelics: gear.removedRelics.map(normalize),
+    }),
+  };
+  if (!changed) return draft;
+  return draft.sheet
+    ? { ...draft, sheet: { ...draft.sheet, equipment } }
+    : { ...draft, equipment };
 }
 
 export class CounterError extends Error {}
@@ -588,7 +628,10 @@ export function saveDraft(draft: HeroDraft, previous?: HeroDraft) {
       "Invalid hero draft. Check your entries and export a backup before leaving.",
     );
   const key = checkStored(draft.id, previous);
-  const saved = { ...draft, modifiedAt: new Date().toISOString() };
+  const saved = {
+    ...normalizeStrikes(draft),
+    modifiedAt: new Date().toISOString(),
+  };
   localStorage.setItem(key, JSON.stringify(saved));
   return saved;
 }

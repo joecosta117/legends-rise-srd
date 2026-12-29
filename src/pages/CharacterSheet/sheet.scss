@@ -262,6 +262,18 @@
     @include rich-rules.prose;
     padding: 10px 12px;
   }
+  .abilityUpgrades {
+    margin: 0 10px 10px;
+
+    h5 {
+      margin: 0 0 2px;
+      font-size: 1rem;
+      color: var(--power-heading);
+    }
+    .power-card__body + .power-card__body {
+      border-top: 1px solid #414141;
+    }
+  }
   .resource-key {
     margin: 6px 0;
     font-size: 13px;
@@ -282,17 +294,18 @@
       padding: 3px 10px;
     }
   }
-  .sheetPower[data-used="true"] .power-frame {
+  // Only the learned power owns a use control. Leave its upgrade heading neutral.
+  .sheetPower[data-used="true"] > .power-frame {
     --power-accent: #303530;
+    > h4 .power-header {
+      background: #2e332f;
+      color: #c5c8c5;
+    }
+    > h4 .power-header__subtitle {
+      color: #adb3ae;
+    }
   }
-  .sheetPower[data-used="true"] .power-header {
-    background: #2e332f;
-    color: #c5c8c5;
-  }
-  .sheetPower[data-used="true"] .power-header__subtitle {
-    color: #adb3ae;
-  }
-  .sheetPower:has(> .usage) .power-header {
+  .sheetPower:has(> .usage) > .power-frame > h4 .power-header {
     padding-right: 102px;
   }
   .sheetPower .power-header {

@@ -190,7 +190,6 @@ export function ExpandablePower({
   return (
     <div
       className="sheetPower"
-      data-custom={power.customText}
       data-used={used}
       data-choice={power.selection || power.choiceStatus ? true : undefined}
     >
@@ -224,6 +223,7 @@ export function ExpandablePower({
             <AbilityContext.Provider
               value={{
                 name: abilityTitle(power),
+                upgrades: power.upgrades,
                 actType: power.type,
                 frequency: power.limit,
                 details: () =>
@@ -244,6 +244,21 @@ export function ExpandablePower({
             >
               {power.content}
             </AbilityContext.Provider>
+            {!power.customText && power.upgrades && (
+              <div className="abilityUpgrades power-card">
+                <PowerAccordion
+                  variant="info"
+                  title={`Ability Upgrades (${power.upgrades.length})`}
+                  lazy
+                  content={power.upgrades.map((upgrade) => (
+                    <div className="power-card__body" key={upgrade.id}>
+                      <h5>{upgrade.name}</h5>
+                      {upgrade.body}
+                    </div>
+                  ))}
+                />
+              </div>
+            )}
             {power.rollable && <AttackControls power={power} />}
             <ShareAbility power={power} />
             {provenance && (

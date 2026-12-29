@@ -421,7 +421,9 @@ export default function ArchetypeEditor({
         </>
       )}
       {draft.notes[section] && (
-        <p className="class-summary">Previous notes · {draft.notes[section]}</p>
+        <p className="class-summary previous-notes">
+          Previous notes · {draft.notes[section]}
+        </p>
       )}
     </div>
   );

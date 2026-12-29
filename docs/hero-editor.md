@@ -19,6 +19,10 @@ Defenses shows calculated scores and any GM overrides. Previous planning notes r
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
 
+In **Identity**, expand **Backstory and Campaign Notes** to write about your
+hero or record events during play. These optional fields save as you type
+and share their values and line breaks with the sheet’s **Notes** tab.
+
 ## Start with a pregenerated hero
 
 Open **Adventures → Pregenerated Heroes** and choose **View Hero** to read a level 1 hero’s story, experiences, playstyle and statistics. You can also search by name or filter global search to **Pregenerated Heroes** and enter a class.
@@ -98,10 +102,28 @@ Review the changed statistics, lost features and dependent selections before
 confirming. Experiences over the new allowance remain available for GM review.
 Saving at the bottom of Review keeps **Open Sheet** in reach.
 
-Ability attacks always use effective proficiency with the current Fortune
-and Misfortune. The proficiency toggle applies to manual rolls. Rerolls
-retain the original modifiers and extra die. Apply casting effects and track
-expenditure manually. See [fixed spell grants](#fixed-spell-grants).
+Ability attacks use their resolved bonus with the current Fortune and
+Misfortune. Untrained weapon attacks omit proficiency. The proficiency
+toggle applies to manual rolls. Rerolls retain the original modifiers and
+extra die. Apply casting effects and track expenditure manually. See
+[fixed spell grants](#fixed-spell-grants).
+
+With Beyond20 sharing enabled, **Result** combines the total and dice,
+for example `12 (d20 [10] + 2)`. Attack rolls and Hero Point rerolls
+include available keywords, target, defense, outcomes and other effects.
+Use **Share Ability** for the full description and requirements without
+rolling. **Include Character Name** controls the hero prefix in either
+message format. **Use Plain Text** keeps the same details on one line.
+
+**Share Ability** includes your owned **Ability Upgrades** in the same
+message, even when the section is collapsed. Attack rolls and Hero Point
+rerolls include those rules too. Apply conditional effects yourself.
+Where **Copy Ability** is available, both rich and plain text include the
+same upgrades. Sharing a feature directly keeps its complete rules. For
+example, sharing Mark Prey includes only the command from Dual Predators,
+while sharing Dual Predators also includes the beast’s damage benefit.
+Rulebook copies stay generic. The printable sheet lists learned features
+individually.
 
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
@@ -394,7 +416,7 @@ Upgrader changes active capacity only.
   major summons gain maximum HP. Earth Elemental Link instead gives the hero
   2 Guard while unarmored or in mystic robes and a separate maximum HP bonus.
   Both HP increases equal the hero’s proficiency bonus. The sheet applies the
-  hero’s benefits automatically. Track summon benefits manually. The editor and rulebook retain the full published comparisons.
+  hero’s benefits automatically. The Companions tab includes permanent summon improvements in its statistics and actions. Apply situational effects manually, including damage from Destructive Aura. The editor and rulebook retain the full published comparisons.
 - A subclass feature with a class-level `grantedBy` appears under its parent
   in Upcoming Features. At level 3 the Summoner sheet shows the actual
   subclass ability with Summons Enhancement as its origin.
@@ -681,10 +703,21 @@ choose heavy armor instead of light armor and a shield instead of one
 weapon. Use these choices once at creation. Outside starter creation,
 class changes and advancement leave gear intact.
 
+Both Swordmage starter builds include light armor, a sword or spear as the
+Arcane Weapon and implement, and a Longbow. For a custom Swordmage, add one
+armor and one weapon, then add an implement or another weapon. If a weapon
+serves as your implement, select **Also Used as an Implement** on that weapon.
+The editor shows the allowance and lets you manage the inventory manually.
+Opening an existing hero leaves their equipment unchanged.
+
 - Choose **Add** in a category, configure the item and select **Add to
   Inventory**. The pencil opens the same form for edits. **Save Changes**
   keeps the item ID. Cancel discards the form. The trash button asks for
   confirmation and identifies linked powers or an Arcane Weapon selection.
+- **Flavor Text** is optional. Describe the item’s appearance or history.
+  Gear shows this text in italics. Use **Notes** for reminders and mechanical
+  details, or **Description** and **Properties** on a custom relic. These
+  fields accept multiple lines of plain text.
 - Give each weapon a name, type and group. The picker suggests groups
   based on the examples in Weapons. Every group remains available.
   Check unusual combinations with your GM. Mark a weapon or shield used as
@@ -695,14 +728,22 @@ class changes and advancement leave gear intact.
   range, hands and base damage. The group supplies the critical effect.
   Training affects the attack roll. Handle distance penalties, hand use,
   weapon changes and conditional effects at the table.
+  A weapon or shield’s flavor text replaces the generic Strike description,
+  including on relics. Leave it blank to keep the standard description.
+  Copy Ability and Share Ability use this same description. The printed
+  reference includes a full Strike for custom flavor, targeting, keywords,
+  alternate defense, replacement critical effects or additional effects.
+  Changes to damage amount or type alone fit in the core attack table.
+  Other items print their flavor under Equipment & Relics.
 - Choose the armor type first. Leave the name blank to use the type’s name,
   such as Heavy Armor or Shield. Clear a custom name to restore the default.
   Equip armor and a shield independently. Untrained items can be carried
   and equipped. **Equipped bonuses** shows the trained contributions
   already included in the calculated defenses.
 - Choose a relic category and a relic to preview its published rules. Add
-  a weapon profile or base armor where applicable. Expand **Relic Properties**
-  to review the rules later. **Align** applies the relic’s benefits and
+  a weapon profile or base armor where applicable. On **Gear**, read
+  **Relic Properties** directly below the description and notes. Expand
+  individual granted abilities to read their cards. **Align** applies the relic’s benefits and
   **Unalign** removes them while retaining the item. Equipping armor or a
   shield is independent of alignment.
   The player tracks the 10 minutes, any wear or wield requirements and
@@ -716,12 +757,42 @@ class changes and advancement leave gear intact.
   structured items remain intact under Other Items. There is no automatic
   purchase, sale or quantity adjustment.
 
+### Customizing a Strike
+
+Edit a weapon, weapon relic or shield and open **Strike Overrides**. The
+number beside the heading counts customized fields. The preview below the
+controls updates as you edit. A relic keeps its overrides when unaligned.
+Its published alignment benefits still require alignment.
+
+- **Damage Adjustment** adds or subtracts a whole number after tier scaling.
+  It stacks with the hero’s [Strike Damage adjustment](#manual-stat-adjustments).
+  Success damage stops at zero. Failure halves success and rounds down.
+  Critical bonuses still apply at zero success damage.
+- **Damage Type Override** replaces the primary damage type, including an
+  attuned type. Independently written effects keep their own damage types.
+- **Target Override** and **Keywords Override** replace their respective
+  text. Separate keywords with commas. For a polearm that can also be thrown,
+  describe the alternate target and keyword in Target Override. The weapon
+  keeps its type, group and training. Resolve the condition at the table.
+- **Attack Defense Override** lets you choose Guard or Spirit.
+- **Weapon Group Critical Effect Override** replaces the whole group benefit,
+  including a blade’s extra damage. **Additional Effect** appends text to
+  existing effects. Older attacks can have fixed outcome text. The preview
+  identifies outcomes that retain that text.
+
+Clear a field or select **Default** to restore its generated value. **Reset
+Strike Overrides** clears all seven fields for this item. The hero’s shared
+adjustment still applies. Choose **Save Changes** or **Add to Inventory**
+to keep edits. **Cancel** discards them, including a reset.
+
 ### Equipment records and authoring
 
 Version 1 drafts may store `equipment` before class selection. The first
 class selection transfers it to `sheet.equipment`. Existing inventory,
 custom descriptions, attacks, quantities, previous planning notes and
 gameplay counters remain separate from generated display values.
+Each item can store an optional `flavorText` string alongside `description`
+(Notes). Existing version 1 saves need no migration.
 
 [Strike resolution](../src/character/equipment.ts) fills missing outcomes
 from the published type and group. Existing linked attacks keep their IDs
@@ -759,8 +830,10 @@ Use the pencil to change the name, tier, configuration, description, properties
 or abilities. Each **Save Ability** updates the open relic form. Finish with
 **Add to Inventory** or **Save Changes** to persist the relic.
 
-- **Add Granted Ability** can be used repeatedly or skipped entirely. Relic
-  Properties in Gear shows the definitions even when the relic is unaligned.
+- **Add Granted Ability** can be used repeatedly or skipped entirely. Gear
+  shows these abilities even when the relic is unaligned.
+  Each ability has its own **Flavor Text** under **Optional Details**.
+  Changing the relic’s flavor leaves its granted abilities unchanged.
 - Align the relic within the usual slot limit. Armor and shields also need
   to be equipped for their custom powers to appear. Handle wielding and other
   situational requirements at the table. Base equipment uses the usual Strike
@@ -795,9 +868,14 @@ custom entries remain attached to their original sources.
 
 On the character sheet, open **Hero → Stat Adjustments** below Hero Statistics.
 Enter signed whole numbers for maximum HP, recoveries, mana, proficiency bonus,
-Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
+Strike Damage, Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
 a field or enter zero to remove that adjustment. The panel previews the result
 before saving. Closing the tab without applying discards unsubmitted edits.
+
+**Strike Damage** shows the shared modifier, starting at zero. It applies
+after tier scaling to the hero’s generated equipment Strikes, including
+natural weapons and shields. It leaves companion attacks, spells and
+techniques unchanged. Check each weapon’s final damage in Gear or Combat.
 
 The **Calculated** column includes published benefits. Proficiency changes
 also feed the calculated HP and defenses. **Total** includes the direct

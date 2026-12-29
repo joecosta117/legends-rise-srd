@@ -79,6 +79,7 @@ async function check(width) {
   await panel.getByLabel("Fortune", { exact: true }).fill("3");
   await button("Increase Misfortune").tap();
   await share.check();
+  assert.equal(await panel.getByLabel("Include Character Name").count(), 0);
   await checkRoll("1d20 + 6 + 1d6", "d20 (11) + 6 + d6 (4)", 21);
   await share.uncheck();
   await p.evaluate(() =>
@@ -95,7 +96,7 @@ async function check(width) {
   assert.equal(request.name, "GM Roll");
   assert.equal(
     request.message,
-    "&{template:default} {{name=GM Roll}} {{Total=21}} {{Dice=d20 (11) + 6 + d6 (4)}} {{Formula=1d20 + 6 + 1d6}}",
+    "&{template:default} {{name=GM Roll}} {{Result=**21** (d20 [11] + 6 + d6 [4])}} {{Formula=1d20 + 6 + 1d6}}",
   );
   assert(
     await panel.evaluate(
@@ -110,7 +111,7 @@ async function check(width) {
   await roll.tap();
   assert.equal(
     (await messages())[1].message,
-    "Legends Rise • GM Roll • d20 (11) + 6 + d6 (4) = 21 • Formula: 1d20 + 6 + 1d6",
+    "Legends Rise • GM Roll • Result: 21 (d20 [11] + 6 + d6 [4]) • Formula: 1d20 + 6 + 1d6",
   );
   await share.uncheck();
   await roll.tap();

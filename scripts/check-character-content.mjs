@@ -1,3 +1,5 @@
+import { checkStrikes } from "./check-strikes.mjs";
+import { checkAbilityUpgrades } from "./check-ability-upgrades.mjs";
 import { checkProjections } from "./check-projections.mjs";
 import { checkDualLifecycle } from "./check-dual-lifecycle.mjs";
 import { checkDualTalents } from "./check-dual-talents.mjs";
@@ -53,6 +55,7 @@ try {
   await checkDualLifecycle(server);
   await checkMythicalTalents(server);
   await checkEquipmentEditor(server);
+  await checkStrikes(server);
   await checkDefenses(server);
   const { files, published, indexed, complete } = await checkInventory(server);
   const { loadAbilities, requiresAttack } = await server.ssrLoadModule(
@@ -176,6 +179,11 @@ try {
   await published("ancestries", ancestries);
   await published("themes", themes);
   const ids = new Set();
+  const abilities = [];
+  function uniqueAbility(feature) {
+    unique(feature.id);
+    abilities.push(feature);
+  }
   function unique(id) {
     assert.match(id, /^[a-z0-9-]+(\.[a-z0-9-]+)+$/);
     assert.ok(!ids.has(id), "Duplicate official ID " + id);
@@ -192,7 +200,7 @@ try {
       owner.talents ??
       owner.traits.flatMap((trait) => [trait, ...(trait.choices ?? [])]);
     for (const feature of features) {
-      unique(feature.id);
+      uniqueAbility(feature);
       assert.ok(feature.id.startsWith(owner.id + "."), feature.id);
       if (owner.talents)
         indexed("themeTalent", feature, {
@@ -314,7 +322,7 @@ try {
   }
   const available = await loadAbilities(
     library.map((f) => {
-      unique(f.id);
+      uniqueAbility(f);
       return { id: "library-" + f.id, sourceId: "library", contentId: f.id };
     }),
   );
@@ -680,7 +688,7 @@ try {
         );
     }
     const learned = powers.map((f) => {
-      unique(f.id);
+      uniqueAbility(f);
       return { id: "test-" + f.id, sourceId: prefix, contentId: f.id };
     });
     const actual = await loadAbilities(learned);
@@ -820,7 +828,7 @@ try {
       f,
       ...(f.choices ?? []),
     ])) {
-      unique(feature.id);
+      uniqueAbility(feature);
       assert.equal(feature.id.slice(0, feature.id.lastIndexOf(".")), owner.id);
       if (!owner.secondClass)
         indexed("archetypeFeature", feature, {
@@ -988,6 +996,7 @@ try {
     ]),
     /Unknown official ability/,
   );
+  await checkAbilityUpgrades(server, abilities);
   complete();
   const equipmentCount = ids.size - beforeEquipment;
   assert.deepEqual(hero.equipment.equippedIds, ["scimitar", "light"]);

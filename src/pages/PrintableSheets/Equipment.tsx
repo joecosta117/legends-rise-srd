@@ -1,8 +1,10 @@
 import type { HeroDraft } from "../../character/drafts";
 import {
+  itemFlavor,
   itemLabel,
   loadEquipment,
   isRelicDefinition,
+  strikeItems,
 } from "../../character/equipment";
 import {
   allItems,
@@ -28,6 +30,8 @@ export async function equipmentReference(
   const { equipment, statistics } = hero;
   const { state } = draft;
   const items = allItems(equipment);
+  // A weapon or shield's flavor already appears on its Strike in the reference.
+  const strikes = new Set(strikeItems(equipment));
   const activeCustom = alignedCustomRelics(equipment);
   const entries = await Promise.all(
     items.map(async (item) => {
@@ -86,6 +90,7 @@ export async function equipmentReference(
       const creature = entry && "creature" in entry && entry.creature;
       const body = entry && "body" in entry && !item.active && entry.body;
       const ability = !item.active && relic?.ability;
+      const flavorText = !strikes.has(item) && itemFlavor(item);
       // Keep short properties with the item. Rich rules and long notes need a card.
       const properties = [attributes, armorText, item.description]
         .filter(Boolean)
@@ -95,6 +100,7 @@ export async function equipmentReference(
         ability ||
         creature ||
         description ||
+        flavorText ||
         inactiveCustom ||
         properties.length > 76 ||
         properties.includes("\n")
@@ -107,6 +113,11 @@ export async function equipmentReference(
             {name}{" "}
             <small>{[location, attributes].filter(Boolean).join(" · ")}</small>
           </h3>
+          {flavorText && (
+            <div className="custom-text">
+              <em>{flavorText}</em>
+            </div>
+          )}
           {armorText && <div>{armorText}</div>}
           {item.description && (
             <div className="custom-text">{item.description}</div>

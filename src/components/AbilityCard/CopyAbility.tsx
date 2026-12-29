@@ -5,7 +5,7 @@ import { AbilityContext } from "./context";
 import { abilityClipboard, type ClipboardAbility } from "./abilityClipboard";
 import "./copy.scss";
 
-type Props = Omit<ClipboardAbility, "name" | "details"> & {
+type Props = Omit<ClipboardAbility, "name" | "details" | "upgrades"> & {
   name?: string;
   accordion?: boolean;
 };
@@ -32,6 +32,7 @@ export default function CopyAbility({
             name: title,
             actType: actType ?? owner?.actType,
             details: owner?.details?.(),
+            upgrades: owner?.upgrades,
             card: {
               ...ability.card,
               frequency: ability.card.frequency || owner?.frequency,

@@ -1,6 +1,7 @@
 import type { SheetData } from "./drafts";
 import {
   gmTalent,
+  strikeTextFields,
   validCounter,
   type CharacterConfig,
   type FeatureSource,
@@ -22,6 +23,18 @@ function numbers(value: unknown) {
 }
 function optionalText(value: unknown) {
   return value === undefined || typeof value === "string";
+}
+function validStrikeOverrides(value: unknown) {
+  return (
+    record(value) &&
+    Object.entries(value).every(([key, field]) => {
+      if (key === "damageAdjustment") return Number.isSafeInteger(field);
+      if (typeof field !== "string") return false;
+      if (key === "defense")
+        return !field.trim() || field === "Guard" || field === "Spirit";
+      return strikeTextFields.some((name) => name === key);
+    })
+  );
 }
 function optionalNumber(value: unknown) {
   return value === undefined || Number.isFinite(value);
@@ -189,6 +202,7 @@ export function validSheet(
   if (
     !record(value) ||
     value.mythicalTalents !== undefined ||
+    value.strikeDamageAdjustment !== undefined ||
     !Number.isFinite(value.tier) ||
     !Number.isFinite(value.proficiencyBonus) ||
     !optionalText(value.portrait) ||
@@ -346,10 +360,13 @@ export function validEquipment(
                   !armor.includes(item) &&
                   (item.customRelic.category === "Other" ||
                     item.customRelic.category === "Implements")))) &&
+        (item.strikeOverrides === undefined ||
+          validStrikeOverrides(item.strikeOverrides)) &&
         optionalText(item.attunement) &&
         optionalText(item.armorType) &&
         optionalText(item.name) &&
         optionalText(item.description) &&
+        optionalText(item.flavorText) &&
         optionalText(item.contentId) &&
         optionalText(item.weaponType) &&
         optionalText(item.weaponGroup) &&

@@ -34,6 +34,10 @@ export interface SceneUse {
 export interface TextFeature extends AttackEffect, SceneUse {
   experienceChoices?: number;
   readonly id: string;
+  // Direct presentation links to owned official abilities, independent of prerequisites.
+  readonly upgradesAbilityIds?: readonly string[];
+  // Reuse a fragment of body when only part of this feature upgrades the target.
+  readonly upgradeBody?: React.ReactElement;
   name: string;
   body: React.ReactElement;
   // A usable benefit can follow the parent feature's introductory rules.

@@ -229,13 +229,21 @@ export async function checkDrafts(server) {
         type: "Action",
       },
     });
-    full.sheet.equipment.items.push({ id: "token", name: "Keepsake" });
+    full.sheet.equipment.items.push({
+      id: "token",
+      name: "Keepsake",
+      description: "Wrapped in linen.\nReturn to the archivist.",
+      flavorText: "A brass seal.\nThe crest is worn smooth.",
+    });
+    full.state.backstory = "Born at sea.\n\nRaised ashore.";
+    full.state.campaignNotes = "Visit the port.\nAsk about the seal.";
     full.state.miscellaneousGear = "Journal\nMap";
     full.state.expended = ["personal"];
     full.state.hp = 7;
     full.state.quantities = { token: 2 };
     full.overrides.guard = 15;
     full.adjustments = {
+      strikeDamage: -1,
       maxHP: -2,
       proficiencyBonus: 1,
       guard: 1,
@@ -254,6 +262,7 @@ export async function checkDrafts(server) {
     full.sheet.equipment.items.push({
       id: "lens",
       name: "Lens",
+      flavorText: "Clouded glass.\nA star gleams within.",
       active: false,
       customRelic: {
         tier: 1,
@@ -262,6 +271,10 @@ export async function checkDrafts(server) {
         grants: structuredClone(full.customFeatures),
       },
     });
+    full.sheet.equipment.weapons[0].strikeOverrides = {
+      target: "One foe",
+      damageAdjustment: 2,
+    };
     full.abilityOrder = {
       Action: ["personal", "strike:bow", "strike-scimitar"],
       Reaction: ["custom:star"],
@@ -413,6 +426,9 @@ export async function checkDrafts(server) {
       (hero) => (hero.experiences = ["Ambiguous"]),
       (hero) => (hero.sheet.abilities.at(-1).custom.experienceChoices = -1),
       (hero) => (hero.sheet.equipment.equippedIds = ["missing"]),
+      (hero) => (hero.sheet.equipment.weapons[0].flavorText = {}),
+      (hero) => (hero.sheet.equipment.armor[0].flavorText = null),
+      (hero) => (hero.sheet.equipment.items[0].flavorText = 1),
       (hero) => (hero.sheet.attacks[0].weaponId = "missing"),
       (hero) => (hero.sheet.abilities[0].sourceId = "missing"),
       (hero) => (hero.sheet.abilities.at(-1).custom.body.effect = {}),

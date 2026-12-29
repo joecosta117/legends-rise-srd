@@ -1,3 +1,5 @@
+@use "../../styles/rich-rules";
+
 .gear-editor {
   max-width: 600px;
   line-height: 1.45;
@@ -108,6 +110,27 @@
     .gear-status {
       color: #dedede;
     }
+    .gear-line .item__description {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      color: #ccc;
+      font-size: 14px;
+    }
+    .relic-properties {
+      @include rich-rules.prose;
+      margin-top: 8px;
+      border-top: 1px solid #484848;
+      padding-top: 6px;
+      font-size: 15px;
+
+      h4 {
+        margin: 0 0 3px;
+        color: #dbc58d;
+        font-size: 15px;
+        font-weight: 600;
+      }
+    }
     .gear-line {
       gap: 0;
     }
@@ -181,8 +204,42 @@
     margin-top: 10px;
   }
 }
-.sheetPower[data-custom="true"] .power-card__body,
 .custom-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.gear-editor .gear-form {
+  .strike-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+
+    textarea {
+      display: block;
+      field-sizing: content;
+      min-height: 4.2em;
+      max-height: 12em;
+    }
+    .field-control::placeholder {
+      color: #aaa;
+    }
+    small:not(:first-child) {
+      margin-top: -5px;
+    }
+    .button {
+      justify-self: end;
+    }
+  }
+  .strike-preview {
+    color: #dedede;
+    span {
+      display: inline-block;
+      max-width: 100%;
+    }
+    b {
+      color: #dbc58d;
+      font-weight: 600;
+    }
+  }
 }

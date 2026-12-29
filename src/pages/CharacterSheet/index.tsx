@@ -2,6 +2,7 @@ import type { CompanionProfiles } from "../../character/companions";
 import IdentityActions from "./IdentityActions";
 import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
+import HeroNoteFields from "../../components/HeroNoteFields";
 import HeroPortrait from "../../components/HeroPortrait";
 import { resolveHero, type ProjectStats } from "../../character/resolve";
 import { isShield } from "../../character/equipment";
@@ -401,26 +402,12 @@ function CharacterTabs({
         )}
       </div>
       <div hidden={active !== "Notes"} className="notes">
-        {(
-          [
-            ["backstory", "Backstory"],
-            ["campaignNotes", "Campaign Notes"],
-          ] as const
-        ).map(([field, name]) => (
-          <label key={name}>
-            {name}
-            <textarea
-              aria-label={name}
-              className="field-control"
-              rows={6}
-              value={state[field]}
-              onChange={(event) => {
-                const text = event.target.value;
-                setState((prev) => ({ ...prev, [field]: text }));
-              }}
-            />
-          </label>
-        ))}
+        <HeroNoteFields
+          state={state}
+          change={(field, text) =>
+            setState((prev) => ({ ...prev, [field]: text }))
+          }
+        />
       </div>
     </div>
   );
@@ -621,6 +608,7 @@ async function prepare(draft: HeroDraft) {
           ]),
           equipment: gear,
           attacks: [],
+          strikeDamageAdjustment: draft.adjustments?.strikeDamage,
           progression,
         }
       : undefined;

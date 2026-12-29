@@ -228,7 +228,8 @@ function summonProfile(
   const { tier, proficiencyBonus: pb, level } = progression;
   const base = stats(key, grant, progression);
   base.pending.push(...pending);
-  if (major && aura && !aura.value) base.pending.push(aura.key);
+  const pendingAura = major && aura && !aura.value;
+  if (pendingAura) base.pending.push(aura.key);
   const auraType = major ? aura?.value?.toLowerCase() : undefined;
 
   const attack = melee(key, progression);
@@ -348,6 +349,7 @@ function summonProfile(
             huge: normalProgressionLevel(level) >= growth.hugeAtLevel,
           }
         : undefined,
+      destructiveAuraPending: !!pendingAura,
       destructiveAura: auraType
         ? { damage: tier, damageType: auraType }
         : undefined,

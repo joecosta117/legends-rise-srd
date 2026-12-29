@@ -172,9 +172,11 @@ async function resolve(draft: HeroDraft) {
         mana: raw?.mana ?? 0,
         recoveries: raw?.recoveries ?? 0,
         proficiencyBonus: automaticPB,
+        strikeDamage: 0, // The shared modifier has no weapon-specific base.
       },
       scores,
       proficiencyBonus: effectiveProficiency(next, active),
+      strikeDamage: adjustments?.strikeDamage ?? 0,
       resources: maximum?.resources,
       manaEligible: maximum?.manaEligible ?? false,
     };
