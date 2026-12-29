@@ -19,6 +19,7 @@ const full = [
   "learning-context",
   "mythic-editor",
   "character-import",
+  "equipment-text",
   "ability-copy",
   "ability-order",
   "companion-sheet",

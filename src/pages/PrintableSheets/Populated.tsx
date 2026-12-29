@@ -187,14 +187,16 @@ function Document({
       "contentId" in entry ? entry.contentId : "",
     ]),
   );
-  // Standard Strikes are complete in the core table. Keep authored card
+  // The core table has no descriptor. Keep flavored Strikes, authored card
   // overrides and attacks without resolved weapon damage in the reference.
   const tableOnly = new Set(
     attacks
       .filter(({ id, configured }) => {
         const original = hero.attacks.find((attack) => attack.id === id);
         return (
-          configured.damage && (!original || !Object.keys(original.card).length)
+          configured.damage &&
+          !configured.card.descriptor &&
+          (!original || !Object.keys(original.card).length)
         );
       })
       .map((attack) => attack.id),

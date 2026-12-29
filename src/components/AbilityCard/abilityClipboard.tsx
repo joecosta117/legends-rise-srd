@@ -55,7 +55,7 @@ export function abilityClipboard(
           )}
         </div>
       )}
-      {card.descriptor && (
+      {card.descriptor?.trim() && (
         <div>
           <em>{card.descriptor}</em>
         </div>

@@ -359,7 +359,9 @@ export default function ClassEditor({
         </div>
       )}
       {draft.notes.class && (
-        <p className="class-summary">Previous notes · {draft.notes.class}</p>
+        <p className="class-summary previous-notes">
+          Previous notes · {draft.notes.class}
+        </p>
       )}
       {choice && (!owner || (choice.subclassId && !sub)) && (
         <p role="alert">

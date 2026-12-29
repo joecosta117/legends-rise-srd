@@ -143,6 +143,7 @@ export type Item = {
   weaponGroup?: GroupId;
   id: string;
   description?: string;
+  flavorText?: string;
 } & (
   | { name: string; contentId?: OfficialItemId }
   | { contentId: NamedItemId; name?: never }

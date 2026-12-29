@@ -91,9 +91,11 @@ function AbilityCard({
             featureHeading={featureHeading}
           />
         )}
-        <div className="power-card__body">
+        <div className="power-card__body" data-custom={custom}>
           {metadata}
-          <p className="power-card__descriptor">{descriptor}</p>
+          {descriptor?.trim() && (
+            <p className="power-card__descriptor">{descriptor}</p>
+          )}
           {cardRules(card, custom)}
           {escalation && (
             <div className="power-card__footer">

@@ -92,6 +92,7 @@ export default function ItemForm({
       : (item?.name ?? ""),
   );
   const [notes, setNotes] = useState(item?.description ?? "");
+  const [flavorText, setFlavorText] = useState(item?.flavorText ?? "");
   const [implement, setImplement] = useState(item?.implement ?? false);
   const [attunement, setAttunement] = useState(item?.attunement ?? "");
   const base = book.armor.find(
@@ -142,6 +143,7 @@ export default function ItemForm({
       id,
       name: displayName,
       description: notes || undefined,
+      flavorText: flavorText.trim() ? flavorText : undefined,
       contentId:
         item?.contentId ??
         (kind === "Implement" ? book.implement.id : undefined),
@@ -377,17 +379,28 @@ export default function ItemForm({
               />
             </label>
           )}
-          {custom ? (
+          <label>
+            <span className="field-label">Flavor Text (Optional)</span>
+            <textarea
+              className="field-control"
+              rows={2}
+              value={flavorText}
+              onChange={(e) => setFlavorText(e.target.value)}
+            />
+          </label>
+          <label>
+            <span className="field-label">
+              {custom ? "Description" : "Notes (Optional)"}
+            </span>
+            <textarea
+              className="field-control"
+              rows={2}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+            />
+          </label>
+          {custom && (
             <>
-              <label>
-                <span className="field-label">Description</span>
-                <textarea
-                  className="field-control"
-                  rows={2}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </label>
               <label>
                 <span className="field-label">Properties</span>
                 <textarea
@@ -407,15 +420,6 @@ export default function ItemForm({
                 onEditing={setBusy}
               />
             </>
-          ) : (
-            <label>
-              <span className="field-label">Notes (Optional)</span>
-              <input
-                className="field-control"
-                value={notes}
-                onChange={(e) => setNotes(e.target.value)}
-              />
-            </label>
           )}
         </>
       )}

@@ -19,6 +19,10 @@ Defenses shows calculated scores and any GM overrides. Previous planning notes r
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
 
+In **Identity**, expand **Backstory and Campaign Notes** to write about your
+hero or record events during play. These optional fields save as you type
+and share their values and line breaks with the sheet’s **Notes** tab.
+
 ## Start with a pregenerated hero
 
 Open **Adventures → Pregenerated Heroes** and choose **View Hero** to read a level 1 hero’s story, experiences, playstyle and statistics. You can also search by name or filter global search to **Pregenerated Heroes** and enter a class.
@@ -685,6 +689,10 @@ class changes and advancement leave gear intact.
   Inventory**. The pencil opens the same form for edits. **Save Changes**
   keeps the item ID. Cancel discards the form. The trash button asks for
   confirmation and identifies linked powers or an Arcane Weapon selection.
+- **Flavor Text** is optional. Describe the item’s appearance or history.
+  Gear shows this text in italics. Use **Notes** for reminders and mechanical
+  details, or **Description** and **Properties** on a custom relic. These
+  fields accept multiple lines of plain text.
 - Give each weapon a name, type and group. The picker suggests groups
   based on the examples in Weapons. Every group remains available.
   Check unusual combinations with your GM. Mark a weapon or shield used as
@@ -695,14 +703,20 @@ class changes and advancement leave gear intact.
   range, hands and base damage. The group supplies the critical effect.
   Training affects the attack roll. Handle distance penalties, hand use,
   weapon changes and conditional effects at the table.
+  A weapon or shield’s flavor text replaces the generic Strike description,
+  including on relics. Leave it blank to keep the standard description.
+  Copy Ability and Share Ability use this same description. The printed
+  reference includes the flavored Strike alongside the usual attack table
+  on the core sheet. Other items print their flavor under Equipment & Relics.
 - Choose the armor type first. Leave the name blank to use the type’s name,
   such as Heavy Armor or Shield. Clear a custom name to restore the default.
   Equip armor and a shield independently. Untrained items can be carried
   and equipped. **Equipped bonuses** shows the trained contributions
   already included in the calculated defenses.
 - Choose a relic category and a relic to preview its published rules. Add
-  a weapon profile or base armor where applicable. Expand **Relic Properties**
-  to review the rules later. **Align** applies the relic’s benefits and
+  a weapon profile or base armor where applicable. On **Gear**, read
+  **Relic Properties** directly below the description and notes. Expand
+  individual granted abilities to read their cards. **Align** applies the relic’s benefits and
   **Unalign** removes them while retaining the item. Equipping armor or a
   shield is independent of alignment.
   The player tracks the 10 minutes, any wear or wield requirements and
@@ -722,6 +736,8 @@ Version 1 drafts may store `equipment` before class selection. The first
 class selection transfers it to `sheet.equipment`. Existing inventory,
 custom descriptions, attacks, quantities, previous planning notes and
 gameplay counters remain separate from generated display values.
+Each item can store an optional `flavorText` string alongside `description`
+(Notes). Existing version 1 saves need no migration.
 
 [Strike resolution](../src/character/equipment.ts) fills missing outcomes
 from the published type and group. Existing linked attacks keep their IDs
@@ -759,8 +775,10 @@ Use the pencil to change the name, tier, configuration, description, properties
 or abilities. Each **Save Ability** updates the open relic form. Finish with
 **Add to Inventory** or **Save Changes** to persist the relic.
 
-- **Add Granted Ability** can be used repeatedly or skipped entirely. Relic
-  Properties in Gear shows the definitions even when the relic is unaligned.
+- **Add Granted Ability** can be used repeatedly or skipped entirely. Gear
+  shows these abilities even when the relic is unaligned.
+  Each ability has its own **Flavor Text** under **Optional Details**.
+  Changing the relic’s flavor leaves its granted abilities unchanged.
 - Align the relic within the usual slot limit. Armor and shields also need
   to be equipped for their custom powers to appear. Handle wielding and other
   situational requirements at the table. Base equipment uses the usual Strike

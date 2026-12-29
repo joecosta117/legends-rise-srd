@@ -20,8 +20,10 @@ const types: (ActionType | "Passive")[] = [
 ];
 export function FeaturePreview({
   custom,
+  accordion,
 }: {
   custom: CustomFeature["custom"];
+  accordion?: boolean;
 }) {
   return (
     <div className="custom-text">
@@ -31,6 +33,7 @@ export function FeaturePreview({
         {...(typeof custom.body === "string"
           ? { descriptor: "", effect: custom.body }
           : custom.body)}
+        accordion={accordion}
         custom
       />
     </div>
@@ -142,15 +145,15 @@ function AbilityForm({
         )}
       </div>
       {field("effect", "Effect", 3)}
-      {type === "Reaction" && field("trigger", "Trigger")}
+      {type === "Reaction" && field("trigger", "Trigger", 2)}
       <details open={!!initial}>
         <summary>Optional Details</summary>
         <div className="gear-fields">
           {field("keywords", "Keywords (Comma Separated)")}
-          {field("requirement", "Requirements")}
+          {field("requirement", "Requirements", 2)}
           {type && (
             <>
-              {type === "Free Action" && field("trigger", "Trigger")}
+              {type === "Free Action" && field("trigger", "Trigger", 2)}
               {field("target", "Target or Range")}
               {field("duration", "Duration")}
               {field("mana", "Mana Cost")}

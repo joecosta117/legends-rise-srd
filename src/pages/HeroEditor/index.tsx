@@ -60,6 +60,7 @@ import {
   type HeroDraft,
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
+import HeroNoteFields from "../../components/HeroNoteFields";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import ManageHeroes from "./ManageHeroes";
 import { sections } from "./sections";
@@ -797,6 +798,19 @@ export default function HeroEditor() {
                   )
                 }
               />
+              <details key={"notes:" + draft.id}>
+                <summary>Backstory and Campaign Notes</summary>
+                <HeroNoteFields
+                  editor
+                  state={draft.state}
+                  change={(field, text) =>
+                    save({
+                      ...draft,
+                      state: { ...draft.state, [field]: text },
+                    })
+                  }
+                />
+              </details>
             </div>
           )}
           {id === "ancestry" ? (

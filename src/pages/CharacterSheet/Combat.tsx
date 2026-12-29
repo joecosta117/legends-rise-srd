@@ -190,7 +190,6 @@ export function ExpandablePower({
   return (
     <div
       className="sheetPower"
-      data-custom={power.customText}
       data-used={used}
       data-choice={power.selection || power.choiceStatus ? true : undefined}
     >

@@ -107,6 +107,18 @@
     grid-template-columns: minmax(0, 1fr) 86px;
     gap: 12px;
     margin-bottom: 14px;
+    details {
+      grid-column: 1 / -1;
+      summary {
+        cursor: pointer;
+        color: styles.$heading-gold;
+        padding-block: 10px;
+      }
+      label {
+        display: block;
+        margin-top: 8px;
+      }
+    }
   }
   .portrait-editor {
     grid-column: 1 / -1;
@@ -139,6 +151,9 @@
   }
   textarea {
     resize: vertical;
+  }
+  .previous-notes {
+    white-space: pre-wrap;
   }
   .references {
     gap: 8px 18px;
@@ -266,9 +281,6 @@
   .add-experience,
   .power-frame {
     margin-top: 12px;
-  }
-  .previous-notes {
-    white-space: pre-wrap;
   }
 }
 

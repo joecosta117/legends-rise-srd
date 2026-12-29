@@ -350,6 +350,7 @@ export function validEquipment(
         optionalText(item.armorType) &&
         optionalText(item.name) &&
         optionalText(item.description) &&
+        optionalText(item.flavorText) &&
         optionalText(item.contentId) &&
         optionalText(item.weaponType) &&
         optionalText(item.weaponGroup) &&

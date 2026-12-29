@@ -70,11 +70,16 @@ export type StrikeConfig = Pick<
   statistics?: CharacterConfig["statistics"];
 };
 export type ConfiguredAttack = Attack & {
+  card: Attack["card"] & { descriptor?: string };
   damage?: ReturnType<typeof weaponDamage>;
   attackBonus?: number;
   training?: string;
   criticalEffect?: string | React.ReactElement;
 };
+
+export function itemFlavor(item?: Item) {
+  return item?.flavorText?.trim() ? item.flavorText : undefined;
+}
 
 function isTrained(type: Weapon, training?: string[]) {
   if (type.id === "item.weapons.natural-melee") return true;
@@ -146,8 +151,12 @@ async function configure(
 ): Promise<ConfiguredAttack> {
   const item = hero.equipment.weapons.find((w) => w.id === attack.weaponId);
   const shield = hero.equipment.armor.find((w) => w.id === attack.weaponId);
+  const flavorText = itemFlavor(item ?? shield);
+  const card = flavorText
+    ? { ...attack.card, descriptor: flavorText }
+    : attack.card;
   const typeId = shield ? "item.weapons.standard-melee" : item?.weaponType;
-  if (!typeId) return attack;
+  if (!typeId) return { ...attack, card };
   const [type, group, armor, relic] = await Promise.all([
     loadEquipment(typeId),
     item?.weaponGroup && loadEquipment(item.weaponGroup),
@@ -158,7 +167,7 @@ async function configure(
     !("hands" in type) ||
     (group && !("examples" in group && !("hands" in group)))
   )
-    return attack;
+    return { ...attack, card };
   const benefit = relic && "benefit" in relic ? relic.benefit : undefined;
   let profile: Weapon =
     armor && "strikeDamage" in armor
@@ -214,22 +223,21 @@ async function configure(
           ? "1 engaged creature"
           : "1 creature · " + profile.range,
       ...damageText(damage),
-      ...attack.card,
+      ...card,
     },
   };
 }
 export function isShield(item: Item) {
   return (item.armorType ?? item.contentId) === "item.armor.shield";
 }
+export function strikeItems(gear: Equipment) {
+  return [...gear.weapons, ...gear.armor.filter(isShield)];
+}
 const attacks = new WeakMap<StrikeConfig, Promise<ConfiguredAttack[]>>();
 export function loadAttacks(hero: StrikeConfig) {
   let pending = attacks.get(hero);
   if (!pending) {
-    const carried = [
-      ...hero.equipment.weapons,
-      ...hero.equipment.armor.filter(isShield),
-    ];
-    const generated = carried
+    const generated = strikeItems(hero.equipment)
       .filter((item) => !hero.attacks.some((a) => a.weaponId === item.id))
       .map((item) => ({
         id: "strike:" + item.id,

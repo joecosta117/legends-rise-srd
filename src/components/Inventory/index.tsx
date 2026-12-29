@@ -21,6 +21,7 @@ import { classIds, loadClass } from "../../character/abilities";
 import { type HeroDraft, tierForLevel } from "../../character/drafts";
 import {
   isShield,
+  itemFlavor,
   itemLabel,
   weaponTraining,
   damageProfile,
@@ -42,7 +43,9 @@ import {
 } from "../../character/inventory";
 import type { Item } from "../../character/model";
 import { FeaturePreview } from "./CustomFeatures";
+import AbilityCard from "../AbilityCard";
 import { InfoAccordion } from "../Accordion/InfoAccordion";
+import PowerAccordion from "../Accordion/PowerAccordion";
 import ConfirmationDialog from "../ConfirmationDialog";
 import ItemForm, { Preview, type Editing } from "./ItemForm";
 import { armorFor, catalog, relicFor } from "./catalog";
@@ -193,7 +196,15 @@ export default function Inventory({
     startTransition(() => save(next));
   }
   function row({ item, section, kind, name }: (typeof entries)[number]) {
+    const flavorText = itemFlavor(item);
     const relic: Relic | undefined = relicFor(book, item);
+    const custom = item.customRelic;
+    const properties =
+      relic?.body ??
+      (custom?.properties.trim() && (
+        <div className="custom-text">{custom.properties}</div>
+      ));
+    const ability = relic?.ability?.card;
     const base = armorFor(book, item);
     const type = book.weapons.find((w) => w.id === item.weaponType);
     const group = book.groups.find((g) => g.id === item.weaponGroup);
@@ -225,10 +236,9 @@ export default function Inventory({
         <div className="gear-line">
           <div>
             <strong>{name}</strong>
-            {item.customRelic && (
+            {custom && (
               <span className="gear-tier">
-                Custom · {item.customRelic.category} · Tier{" "}
-                {item.customRelic.tier}
+                Custom · {custom.category} · Tier {custom.tier}
               </span>
             )}
             {relic && <span className="gear-tier">Tier {relic.tier}</span>}
@@ -249,6 +259,12 @@ export default function Inventory({
               </small>
             )}
             {status && <small className="gear-status">{status}</small>}
+            {flavorText && (
+              <small className="custom-text">
+                <em>{flavorText}</em>
+              </small>
+            )}
+            {!editor && relic?.description}
             {item.description && (
               <small className="custom-text">{item.description}</small>
             )}
@@ -271,6 +287,30 @@ export default function Inventory({
             <Trash2 size={17} aria-hidden />
           </button>
         </div>
+        {!editor && properties && (
+          <div className="relic-properties">
+            <h4>Relic Properties</h4>
+            {properties}
+          </div>
+        )}
+        {!editor && ability && (
+          <PowerAccordion
+            variant="info"
+            title={ability.name}
+            actType={ability.actType}
+            content={<AbilityCard {...ability} accordion />}
+          />
+        )}
+        {!editor &&
+          custom?.grants.map((grant) => (
+            <PowerAccordion
+              key={grant.id}
+              variant="info"
+              title={grant.custom.name || "Untitled Feature"}
+              actType={grant.custom.type ?? "Trait"}
+              content={<FeaturePreview custom={grant.custom} accordion />}
+            />
+          ))}
         {(section === "armor" || kind === "Relic") && (
           <div className="gear-actions">
             {section === "armor" && (
@@ -312,23 +352,20 @@ export default function Inventory({
               : "Unalign another relic first."}
           </small>
         )}
-        {item.customRelic &&
-          (item.customRelic.properties || !!item.customRelic.grants.length) && (
-            <InfoAccordion
-              title="Relic Properties"
-              content={
-                <>
-                  <div className="custom-text">
-                    {item.customRelic.properties}
-                  </div>
-                  {item.customRelic.grants.map((g) => (
-                    <FeaturePreview key={g.id} custom={g.custom} />
-                  ))}
-                </>
-              }
-            />
-          )}
-        {relic && <Preview relic={relic} />}
+        {editor && custom && (custom.properties || !!custom.grants.length) && (
+          <InfoAccordion
+            title="Relic Properties"
+            content={
+              <>
+                {properties}
+                {custom.grants.map((g) => (
+                  <FeaturePreview key={g.id} custom={g.custom} />
+                ))}
+              </>
+            }
+          />
+        )}
+        {editor && relic && <Preview relic={relic} />}
       </div>
     );
   }

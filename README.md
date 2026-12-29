@@ -25,7 +25,7 @@ Choose the smallest check that covers the edit. Times are approximate local wall
 |---|---|---|
 | `npm run validate` | Routine changes. Strict lint, TypeScript, content, character and search regressions. | About 1 minute |
 | `npm run browser:smoke` | Quick browser review. Cross-tab saves, rules updates, bestiary navigation and copy, and mocked contact submissions. | About 1 minute |
-| `npm run browser:full` | Broad interface changes or release review. All 21 suites including smoke, adventures, starter builds, pregenerated heroes, recovery, advancement and PDFs. | About 10 minutes |
+| `npm run browser:full` | Broad interface changes or release review. All 22 suites including smoke, adventures, starter builds, pregenerated heroes, recovery, advancement and PDFs. | About 10 minutes |
 
 Pull requests run `npm ci`, `npm run validate` and one Vite production build in a temporary directory. Browser checks are local and separate. Full already includes smoke.
 
@@ -87,7 +87,7 @@ Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
 | Contact form, footer and search navigation | `contact-browser` |
 | Editor, import and persistence | `editor-navigation`, `starter-editor`, `pregenerated-heroes-browser`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
 | Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
-| Abilities, Character Sheet and companions | `ability-copy`, `ability-order`, `companion-sheet` |
+| Abilities, Character Sheet and companions | `equipment-text`, `ability-copy`, `ability-order`, `companion-sheet` |
 | Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |
 | Printing | `print-sheets` |
 | GM tools and clipboard | `bestiary-browser`, `encounter-calculator`, `monster-generator` |
@@ -99,6 +99,7 @@ Pass a review directory as the second argument to keep responsive screenshots. T
 node scripts/check-pregenerated-heroes-browser.mjs "$BUILD_DIR" "$BUILD_DIR/../hero-review"
 node scripts/check-adventures-browser.mjs "$BUILD_DIR" "$BUILD_DIR/../adventure-review"
 node scripts/check-contact-browser.mjs "$BUILD_DIR" "$BUILD_DIR/../contact-review"
+node scripts/check-equipment-text.mjs "$BUILD_DIR" "$BUILD_DIR/../equipment-review"
 ```
 
 Other `scripts/check-*.mjs` files are imported helpers. For example, `check-drafts.mjs` runs through character content validation, `check-dual-sheets.mjs` through `dual-editor`, and `check-statblock-copy.mjs` through `bestiary-browser`.
