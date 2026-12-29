@@ -181,7 +181,8 @@ The default Roll20 template uses line breaks inside a field for structured parag
 1. Run `npm run check:content`, then `npm run build` and `node scripts/check-sheet-dice.mjs` with Chrome and Playwright available. The browser check accepts `PLAYWRIGHT_MODULE` for an external Playwright installation.
 2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the defense, general effect, individual outcomes and any restrictions. Confirm a Hero Point reroll stays compact.
 3. Use **Share Ability** on the same card. Confirm the surrounding prose and applicable card fields return, with no new roll, expenditure or change to the latest result. Share Enspell Weapon and check that all three bullets start on separate lines within one Effect field.
-4. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
+4. Open **Roll20 Setup & Settings** with sharing enabled. Clear **Include Character Name** and verify that only the hero prefix disappears from both titles. Companion names and the Hero Point suffix should remain. This browser preference defaults to enabled and applies across heroes.
+5. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
 
 ### Checking rich JSX in each consumer
 

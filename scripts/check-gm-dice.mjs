@@ -79,6 +79,7 @@ async function check(width) {
   await panel.getByLabel("Fortune", { exact: true }).fill("3");
   await button("Increase Misfortune").tap();
   await share.check();
+  assert.equal(await panel.getByLabel("Include Character Name").count(), 0);
   await checkRoll("1d20 + 6 + 1d6", "d20 (11) + 6 + d6 (4)", 21);
   await share.uncheck();
   await p.evaluate(() =>

@@ -142,7 +142,17 @@ async function check(width) {
   }
   await same();
   assert.deepEqual(await messages(), []);
+  const setup = roller.getByText("Roll20 Setup & Settings", { exact: true });
+  const includeName = roller.getByLabel("Include Character Name");
+  assert.equal(
+    await roller.locator("details").evaluate((el) => el.open),
+    false,
+  );
+  await setup.press("Enter");
+  assert.equal(await includeName.count(), 0);
   await sharing.press("Space");
+  assert.equal(await includeName.isChecked(), true);
+  await setup.tap();
   await universal.tap();
   await same();
   const [first] = await messages();
@@ -154,6 +164,26 @@ async function check(width) {
     first.message,
     `&{template:default} {{name=${first.character.name} • d20 Roll}} {{Total=17}} {{Dice=d20 (11) + 2 + d6 (4)}}`,
   );
+  await setup.tap();
+  await includeName.press("Space");
+  await sharing.tap();
+  assert.equal(await includeName.count(), 0);
+  await sharing.tap();
+  assert.equal(await includeName.isChecked(), false);
+  await includeName.scrollIntoViewIfNeeded();
+  assert.equal(
+    (await includeName.boundingBox()).x,
+    (await roller.getByLabel("Use Plain Text").boundingBox()).x,
+  );
+  assert.equal(
+    await roller.evaluate((el) => el.scrollWidth <= el.clientWidth),
+    true,
+  );
+  if (process.argv[3] && [320, 390, 1280].includes(width))
+    await page.screenshot({
+      path: process.argv[3] + "/settings-" + width + ".png",
+    });
+  await setup.tap();
   await close();
   assert.equal(await quick("Enspell Weapon").count(), 0);
   for (const name of ["Scimitar", "Gust", "Double Charge"]) {
@@ -195,6 +225,14 @@ async function check(width) {
   );
   const sent = await messages();
   assert.equal(sent.length, 13);
+  for (const [index, request] of sent.entries()) {
+    if (!index) continue;
+    const suffix = index >= 11 ? " • Hero Point" : "";
+    assert.ok(
+      request.message.includes("{{name=" + request.name + suffix + "}}"),
+    );
+    assert.equal(request.character.name, first.character.name);
+  }
   assert.deepEqual(
     sent.slice(1, 10).map((r) => r.name),
     ["Scimitar", "Gust", "Double Charge"].flatMap((name) => [name, name, name]),
@@ -228,6 +266,7 @@ async function check(width) {
   }
   assert.doesNotMatch(sent[12].message, /Critical|Defense|Attack=/);
   const gust = await shareOnly("Gust", true);
+  assert.match(gust, /{{name=Gust}}/);
   for (const field of [
     "Type=Action",
     "Spell=Air · Tier 0",
@@ -258,6 +297,7 @@ async function check(width) {
   await result("1d20", "5d20 (3) + 2");
   await roller.getByRole("button", { name: "Roll d20", exact: true }).tap();
   await result("1d20", "3d20 (3)");
+  assert.match((await messages()).at(-1).message, /{{name=d20 Roll}}/);
   await page.getByLabel("Misfortune", { exact: true }).fill("9");
   await close();
   await quick("Scimitar").tap();
@@ -307,7 +347,7 @@ async function check(width) {
   await result("1d20 − 1d12", "4d20 (3) + 3 − d12 (2)");
   const custom = (await messages()).at(-1);
   assert.equal(custom.name, "Test Bolt 1d20 r");
-  assert.ok(custom.message.includes(" • Test Bolt 1d20 r}} {{Total=4}}"));
+  assert.ok(custom.message.includes("{{name=Test Bolt 1d20 r}} {{Total=4}}"));
   assert.match(
     custom.message,
     /Defense=Spirit.*Attack=1.*Effect=Push 1 zone.*Critical=Staggered.*Success=Pushed.*Partial Success=Slowed.*Failure=Miss/,
@@ -319,6 +359,7 @@ async function check(width) {
   await close();
   await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
   const description = await shareOnly(rawAbility);
+  assert.match(description, /{{name=Test Bolt 1d20 r}}/);
   assert.match(description, /Frequency=Encounter.*Description=A flash/);
   assert.doesNotMatch(description, /\/roll|@|#|%|Total=999}}/);
   await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
@@ -348,6 +389,7 @@ async function check(width) {
     plainCard,
     /Description: A flash.*Defense: Spirit.*Attack: 1.*Effect: Push 1 zone/,
   );
+  assert.match(plainCard, /^Legends Rise • Test Bolt 1d20 r • Type:/);
   assert.doesNotMatch(plainCard, /[{}@#%&]|\/roll/);
   await toggle(rawAbility).tap({ position: { x: 20, y: 20 } });
   await ready.tap();
@@ -362,7 +404,7 @@ async function check(width) {
   assert.equal(all.length, 26);
   assert.equal(
     all.at(-1).message.split(" • Defense:")[0],
-    `Legends Rise • ${first.character.name} • Test Bolt 1d20 r • d20 (3) + 3 − d12 (2) = 4`,
+    `Legends Rise • Test Bolt 1d20 r • d20 (3) + 3 − d12 (2) = 4`,
   );
 
   await button("Hero").tap();
@@ -405,10 +447,19 @@ async function check(width) {
   await universal.tap();
   const [plain] = await messages();
   assert.equal(plain.character.name, "Míra 1d20 HP r");
-  assert.match(plain.message, /^Legends Rise • Míra 1d20 HP r • d20 Roll/);
+  assert.match(plain.message, /^Legends Rise • d20 Roll • d20/);
+  await setup.tap();
+  assert.equal(await includeName.isChecked(), false);
+  await includeName.tap();
+  await setup.tap();
+  await universal.tap();
+  assert.match(
+    (await messages()).at(-1).message,
+    /^Legends Rise • Míra 1d20 HP r • d20 Roll/,
+  );
   await sharing.tap();
   await universal.tap();
-  assert.equal((await messages()).length, 1);
+  assert.equal((await messages()).length, 2);
   assert.deepEqual(errors, []);
   // The same published spell now has ordinary, ancestry and mythical sources.
   const key = await page.evaluate(() => {

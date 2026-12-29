@@ -504,6 +504,9 @@ async function check(width) {
   assert.equal(await counter("Misfortune").inputValue(), "0");
   await counter("Fortune").fill("2");
   await roller.getByLabel("Share Rolls with Roll20").check();
+  await roller.locator("summary").tap();
+  await roller.getByLabel("Include Character Name").uncheck();
+  await roller.locator("summary").tap();
   await close();
   await quick("Hero Test", "22d20 (11) + 7 + d6 (4)");
   await quick(major + "Elemental Burst", hit);
@@ -525,9 +528,11 @@ async function check(width) {
     (await last()).message,
     /3 fire damage per attacking minion.*Same zone and target.*Multiply base damage/,
   );
+  assert.match((await last()).message, /{{name=Minor Summons - Far Strike}}/);
   const snapshot = await requests();
   await btn("Share Ability for " + minor + "Far Strike").tap();
   assert.equal((await requests()).length, snapshot.length + 1);
+  assert.match((await last()).message, /{{name=Minor Summons - Far Strike}}/);
   assert.match(
     (await last()).message,
     /Frequency=At-will.*Keywords=Magical, Ranged.*Target=1 creature within 3 zones.*Defense=Guard.*Group attack/,
@@ -625,18 +630,22 @@ async function check(width) {
   await quick(major + "Melee Strike", "13d20 (11) + 7 − d8 (5)");
   assert.match(
     (await last()).message,
-    /^Legends Rise .*Major Summons - Melee Strike.*Critical: 3 ongoing fire damage/,
+    /^Legends Rise • Major Summons - Melee Strike.*Critical: 3 ongoing fire damage/,
   );
   assert.doesNotMatch((await last()).message, /[\r\n{}]/);
   await open(heroes.mixed);
   await detect();
   await show();
+  assert.equal(
+    await roller.getByLabel("Include Character Name").isChecked(),
+    false,
+  );
   await counter("Fortune").fill("1");
   await close();
   await quick("Primal Beast - Melee Strike", "20d20 (11) + 6 + d4 (3)");
   assert.match(
     (await last()).message,
-    /Attack: 6 physical damage.*marked prey · \+3 damage.*knocked prone/,
+    /^Legends Rise • Primal Beast - Melee Strike .*Attack: 6 physical damage.*marked prey · \+3 damage.*knocked prone/,
   );
   await quick(major + "Celestial Challenge", "20d20 (11) + 6 + d4 (3)");
   assert.match(

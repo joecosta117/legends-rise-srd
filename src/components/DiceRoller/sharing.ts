@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import {
   beyond20Detected,
   subscribeBeyond20,
@@ -7,14 +7,8 @@ import { breakdown, type Roll } from "../../pages/CharacterSheet/dice";
 
 type Sharing = "off" | "card" | "text";
 
-function preference(key: string): Sharing {
-  try {
-    const value = localStorage.getItem(key);
-    if (value === "card" || value === "text") return value;
-  } catch {
-    // Storage may be blocked. Local rolls must still work.
-  }
-  return "off";
+function sharingMode(value: string | null): Sharing {
+  return value === "card" || value === "text" ? value : "off";
 }
 
 // Use literal, visually similar punctuation rather than HTML entities that
@@ -48,31 +42,47 @@ function sendChat(hero: string, name: string, message: string) {
   );
 }
 
-export function useSharing(key: string) {
-  const detected = useSyncExternalStore(subscribeBeyond20, beyond20Detected);
-  const [mode, setMode] = useState(() => preference(key));
+export function useRollPreference<T extends string | boolean>(
+  key: string,
+  parse: (value: string | null) => T,
+) {
+  const read = useCallback(() => {
+    try {
+      return parse(localStorage.getItem(key));
+    } catch {
+      // Storage may be blocked. Local rolls must still work.
+      return parse(null);
+    }
+  }, [key, parse]);
+  const [value, setValue] = useState(read);
   const [unsaved, setUnsaved] = useState(false);
   useEffect(() => {
     function sync(event: StorageEvent) {
       if (event.key === key || event.key === null) {
-        setMode(preference(key));
+        setValue(read());
         setUnsaved(false);
       }
     }
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, [key]);
+  }, [key, read]);
 
-  function change(next: Sharing) {
-    setMode(next);
+  function change(next: T) {
+    setValue(next);
     try {
-      localStorage.setItem(key, next);
+      localStorage.setItem(key, String(next));
       setUnsaved(false);
     } catch {
       setUnsaved(true);
     }
   }
 
+  return { value, change, unsaved };
+}
+
+export function useSharing(key: string) {
+  const detected = useSyncExternalStore(subscribeBeyond20, beyond20Detected);
+  const { value: mode, change, unsaved } = useRollPreference(key, sharingMode);
   const enabled = detected && mode !== "off";
 
   function publish(

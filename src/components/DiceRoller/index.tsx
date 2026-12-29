@@ -2,7 +2,7 @@ import { useState, useEffect, type ReactNode, type RefObject } from "react";
 import { Check, X } from "lucide-react";
 import { Counter } from "../../pages/CharacterSheet/Counter";
 import { formula, breakdown, type Roll } from "../../pages/CharacterSheet/dice";
-import type { useSharing } from "./sharing";
+import type { useRollPreference, useSharing } from "./sharing";
 import "./index.scss";
 
 export function Die() {
@@ -35,8 +35,16 @@ export function Die() {
   );
 }
 
-type Sharing = ReturnType<typeof useSharing>;
-function RollSharing({ detected, mode, change, unsaved }: Sharing) {
+type Sharing = ReturnType<typeof useSharing> & {
+  characterName?: ReturnType<typeof useRollPreference<boolean>>;
+};
+function RollSharing({
+  detected,
+  mode,
+  change,
+  unsaved,
+  characterName,
+}: Sharing) {
   return (
     <div className="rollSharing">
       <label>
@@ -51,10 +59,11 @@ function RollSharing({ detected, mode, change, unsaved }: Sharing) {
         {detected
           ? "Beyond20 detected"
           : "Beyond20 not detected · Local rolls only"}
-        {unsaved && " · Preference couldn’t be saved"}
+        {(unsaved || characterName?.unsaved) &&
+          " · Preference couldn’t be saved"}
       </small>
       <details>
-        <summary>Roll20 Setup</summary>
+        <summary>Roll20 Setup{characterName && " & Settings"}</summary>
         <ol>
           <li>
             <a
@@ -90,6 +99,16 @@ function RollSharing({ detected, mode, change, unsaved }: Sharing) {
               }
             />
             Use Plain Text
+          </label>
+        )}
+        {mode !== "off" && characterName && (
+          <label>
+            <input
+              type="checkbox"
+              checked={characterName.value}
+              onChange={(event) => characterName.change(event.target.checked)}
+            />
+            Include Character Name
           </label>
         )}
       </details>

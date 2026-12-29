@@ -67,6 +67,7 @@ async function check(width) {
   const url = site.resolvedUrls.local[0];
   await page.addInitScript(() => {
     localStorage.setItem("legends-rise.roll20", "card");
+    localStorage.setItem("legends-rise.roll20.includeCharacterName", "false");
     document.addEventListener("Beyond20_SendMessage", (e) => {
       window.lastMessage = e.detail[0].message;
     });
@@ -231,6 +232,7 @@ async function check(width) {
       message.includes("{{Description=" + text.replaceAll("\n", " ") + "}}"),
       message,
     );
+    assert(message.includes("{{name=" + name + "}}"), message);
     assert(!message.includes("Spare string"));
   }
   await page.getByRole("link", { name: "Edit Hero" }).click();
