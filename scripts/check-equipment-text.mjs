@@ -28,6 +28,7 @@ async function check(width) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const field = (name) => page.getByRole("textbox", { name, exact: true });
   const form = page.locator(".gear-form");
+  const row = (name) => page.getByRole("group", { name, exact: true });
   const activate = (el) => (width < 768 ? el.tap() : el.press("Enter"));
   const press = (name) =>
     width < 768 ? button(name).tap() : button(name).click();
@@ -81,6 +82,19 @@ async function check(width) {
   await field("Backstory").fill(story);
   await field("Campaign Notes").fill(campaign);
   await inspect(page.locator(".hero-editor .identity"), "identity");
+  // Reopen a version 1 save with both equipment and character adjustments.
+  await page.evaluate(() => {
+    const key =
+      "legends-rise:hero:" + new URL(location.href).searchParams.get("hero");
+    const hero = JSON.parse(localStorage.getItem(key));
+    hero.adjustments = { strikeDamage: 1 };
+    hero.sheet.equipment.weapons[1].strikeOverrides = {
+      damageAdjustment: 1,
+      damageType: "cold",
+      criticalEffect: "Freeze the target.",
+    };
+    localStorage.setItem(key, JSON.stringify(hero));
+  });
   await page.reload();
   await activate(summary);
   assert.equal(await field("Backstory").inputValue(), story);
@@ -88,17 +102,34 @@ async function check(width) {
   if (width <= 740) await nav.locator(".dropdown-button").tap();
   await activate(nav.getByRole("button", { name: /^\d+\. Equipment/ }).first());
   await press("Edit Long Ranged Bow");
+  const checkBow = async () => {
+    assert.match(
+      await form.innerText(),
+      /Success · 5 cold damage · Failure · 2 cold damage/,
+    );
+    assert.match(
+      await form.innerText(),
+      /Critical · 7 cold damage · Freeze the target/,
+    );
+  };
+  await checkBow();
   await itemFlavor.fill(bow);
   await notes.fill(reminder);
   await inspect(form, "equipment");
   await activate(button("Save Changes"));
   await page.getByRole("link", { name: "Open Sheet" }).first().click();
+  await press("Hero");
+  await activate(page.locator(".stat-adjustments button").first());
+  await page.getByLabel("Adjustment Notes (Optional)").fill("War god");
+  await press("Apply Adjustments");
   await press("Notes");
   assert.equal(await field("Backstory").inputValue(), story);
   assert.equal(await field("Campaign Notes").inputValue(), campaign);
   await field("Backstory").fill(story + "\n" + literal);
   await press("Gear");
+  assert.match(await row("Long Ranged Bow").innerText(), /5 cold damage/);
   await press("Edit Long Ranged Bow");
+  await checkBow();
   assert.equal(await notes.inputValue(), reminder);
   assert.equal(await itemFlavor.inputValue(), bow);
   await notes.fill("discard");
@@ -158,7 +189,6 @@ async function check(width) {
   }
   await page.reload();
   await press("Gear");
-  const row = (name) => page.getByRole("group", { name, exact: true });
   if (width === 1280 || width === 320) {
     const description = row("Light Armor").locator("small em");
     assert.equal(await description.innerText(), armor);
@@ -197,6 +227,9 @@ async function check(width) {
   await press("Align");
   await button("Unalign").waitFor();
   await press("Edit Stormcall");
+  await press("Strike Overrides");
+  await field("Target Override").fill("One foe");
+  await press("Reset Strike Overrides");
   await field("Properties").fill(" \n ");
   await press("Save Changes");
   await form.waitFor({ state: "hidden" });
@@ -244,8 +277,11 @@ async function check(width) {
   ]);
   const draft = JSON.parse(await readFile(await file.path(), "utf8"));
   const weapons = draft.sheet.equipment.weapons;
+  assert.equal(draft.adjustments.strikeDamage, 1);
+  assert.equal(weapons[1].strikeOverrides.damageAdjustment, 1);
   assert.equal(weapons[0].flavorText, undefined);
   assert.equal(weapons[1].description, reminder + "\n" + literal);
+  assert.equal(weapons[2].strikeOverrides, undefined);
   assert.equal(weapons[2].flavorText, storm);
   assert.equal(weapons[2].customRelic.grants[0].custom.body.descriptor, grant);
   await page
@@ -273,6 +309,8 @@ async function check(width) {
     "Hold the weapon.\nFace the tower.",
   ])
     assert(printed.includes(text), "Missing in print: " + text);
+  assert.match(printed, /7 cold damage/);
+  assert.match(printed, /Freeze the target/);
   assert.equal(printed.split(storm).length, 2);
   if (width === 1280 || width === 320) {
     assert(printed.includes(armor));

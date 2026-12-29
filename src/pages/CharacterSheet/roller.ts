@@ -30,7 +30,7 @@ export function useSheetRoller(
   const [latest, setLatest] = useState<{
     source?: string;
     ability?: string;
-    companionAttack?: SharedAbility;
+    attack?: SharedAbility;
     result: Roll;
   }>();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -39,12 +39,14 @@ export function useSheetRoller(
     counts.fortune,
     counts.misfortune,
   );
-  function roll(power?: SharedAbility & { id: string }) {
+  function roll(power?: SharedAbility & { id: string; attackBonus?: number }) {
     // The tab controls manual dice. The attacking creature controls power rolls
     // even when the player activates an enhancement from Combat or Hero.
     const actor = power?.attacker ? companion : hero;
     const result = rollDice(
-      power ? modifiers(bonus, actor.fortune, actor.misfortune) : options,
+      power
+        ? modifiers(power.attackBonus ?? bonus, actor.fortune, actor.misfortune)
+        : options,
     );
     const ability = power
       ? abilityTitle(power)
@@ -54,7 +56,7 @@ export function useSheetRoller(
     setLatest({
       source: power && rollSource(power),
       ability,
-      companionAttack: power?.attacker ? power : undefined,
+      attack: power,
       result,
     });
     sharing.shareRoll(result, power ?? ability);
@@ -65,7 +67,7 @@ export function useSheetRoller(
     if (!latest) return;
     const result = reroll(latest.result);
     setLatest({ ...latest, result });
-    sharing.shareRoll(result, latest.companionAttack ?? latest.ability);
+    sharing.shareRoll(result, latest.attack ?? latest.ability);
   }
   return {
     sharing,

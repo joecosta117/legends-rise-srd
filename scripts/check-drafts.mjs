@@ -243,6 +243,7 @@ export async function checkDrafts(server) {
     full.state.quantities = { token: 2 };
     full.overrides.guard = 15;
     full.adjustments = {
+      strikeDamage: -1,
       maxHP: -2,
       proficiencyBonus: 1,
       guard: 1,
@@ -270,6 +271,10 @@ export async function checkDrafts(server) {
         grants: structuredClone(full.customFeatures),
       },
     });
+    full.sheet.equipment.weapons[0].strikeOverrides = {
+      target: "One foe",
+      damageAdjustment: 2,
+    };
     full.abilityOrder = {
       Action: ["personal", "strike:bow", "strike-scimitar"],
       Reaction: ["custom:star"],

@@ -87,7 +87,7 @@ Use `node scripts/check-<suite>.mjs "$BUILD_DIR"` for each entry below.
 | Contact form, footer and search navigation | `contact-browser` |
 | Editor, import and persistence | `editor-navigation`, `starter-editor`, `pregenerated-heroes-browser`, `character-import`, `rules-browser`, `sheet-recovery` (editor and sheet), `concurrent-tabs` |
 | Learning, advancement and dual classes | `learning-context`, `mythic-editor`, `dual-editor` |
-| Abilities, Character Sheet and companions | `equipment-text`, `ability-copy`, `ability-order`, `companion-sheet` |
+| Abilities, Character Sheet and companions | `equipment-text`, `strike-editor`, `strike-output`, `ability-copy`, `ability-order`, `companion-sheet` |
 | Dice and simulated Beyond20 events | `sheet-dice`, `gm-dice` |
 | Printing | `print-sheets` |
 | GM tools and clipboard | `bestiary-browser`, `encounter-calculator`, `monster-generator` |

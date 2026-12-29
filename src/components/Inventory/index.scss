@@ -208,3 +208,38 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+.gear-editor .gear-form {
+  .strike-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+
+    textarea {
+      display: block;
+      field-sizing: content;
+      min-height: 4.2em;
+      max-height: 12em;
+    }
+    .field-control::placeholder {
+      color: #aaa;
+    }
+    small:not(:first-child) {
+      margin-top: -5px;
+    }
+    .button {
+      justify-self: end;
+    }
+  }
+  .strike-preview {
+    color: #dedede;
+    span {
+      display: inline-block;
+      max-width: 100%;
+    }
+    b {
+      color: #dbc58d;
+      font-weight: 600;
+    }
+  }
+}

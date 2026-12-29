@@ -608,6 +608,7 @@ async function prepare(draft: HeroDraft) {
           ]),
           equipment: gear,
           attacks: [],
+          strikeDamageAdjustment: draft.adjustments?.strikeDamage,
           progression,
         }
       : undefined;

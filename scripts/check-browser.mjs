@@ -20,6 +20,8 @@ const full = [
   "mythic-editor",
   "character-import",
   "equipment-text",
+  "strike-editor",
+  "strike-output",
   "ability-copy",
   "ability-order",
   "companion-sheet",

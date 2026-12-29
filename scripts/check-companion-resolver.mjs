@@ -390,7 +390,13 @@ export async function checkCompanionResolver(server) {
       const ranged = companionStrike(p, true).power;
       assert.notEqual(melee.id, ranged.id);
       const attack = attackFields(melee);
-      assert.deepEqual(attack, attackFields(ranged));
+      assert.equal(attack.Keywords, "Melee");
+      assert.equal(attack.Target, "1 engaged creature");
+      assert.deepEqual(attackFields(ranged), {
+        ...attack,
+        Keywords: "Magical, Ranged",
+        Target: "1 creature within " + p.farStrike.range + " zones",
+      });
       assert.equal(
         attack.Attack,
         p === minor

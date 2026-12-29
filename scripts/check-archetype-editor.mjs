@@ -182,17 +182,30 @@ export async function checkArchetypeEditor(server) {
     1,
   );
   const { loadAttacks } = await load("equipment.ts");
+  const { previewStrike, catalog: equipment } = await server.ssrLoadModule(
+    "/src/components/Inventory/catalog.ts",
+  );
   for (const [name, type, damage] of [
     ["Brawler", "natural-melee", 9],
     ["Wrecker", "heavy-melee", 15],
     ["Thrower", "thrown-ranged", 9],
     ["Draconic Scion", "natural-melee", 9],
   ]) {
-    const equipped = sheetConfig(await choose(base, root(name)));
+    const draft = await choose(base, root(name));
+    const equipped = sheetConfig(draft);
     equipped.equipment.weapons = [
       { id: "item", name: "Weapon", weaponType: "item.weapons." + type },
     ];
     const [strike] = await loadAttacks(equipped);
+    assert.deepEqual(
+      previewStrike(
+        await equipment,
+        draft,
+        equipped.progression.proficiencyBonus,
+        equipped.equipment.weapons[0],
+      ),
+      strike,
+    );
     assert.equal(strike.card.success, damage + " physical damage", name);
     if (name === "Thrower") assert.match(strike.card.target, /2 zones/);
   }

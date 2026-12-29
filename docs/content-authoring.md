@@ -135,11 +135,11 @@ When adding or revising an ability, check whether its user makes an attack roll.
 
 ### Choosing the attack passage for Roll20
 
-Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while an initial attack sends a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
+Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while attacks and their Hero Point rerolls send a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
 
 | Published content | What to author | Example |
 | --- | --- | --- |
-| A structured attack | Use `defense`, `damage`, `effect` and the applicable outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
+| A structured attack | Supply applicable `keywords`, `target`, `defense`, `damage`, `effect` and outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
 | A structured effect that calls for an attack | Set `attackRoll: true` beside `card`. Keep the instruction in `card.effect`. | [Double Charge](../src/content/styles/skirmish.tsx) includes the linked Charge and move instructions. |
 | Prose entirely about the attack | Set `attackRoll: true` beside `body`. The whole passage is relevant, so leave it unmarked. | [Frightening Howl](../src/content/classes/furyspawn.tsx) includes an introductory paragraph and a list of outcomes. |
 | Prose mixing an attack with other benefits or story text | Set `attackRoll: true` beside `body` and wrap the attack passage in a single `<AttackText>` marker. | [Celestial Ascension](../src/content/archetypes/archangel.tsx) separates the attack from the hero's return and eventual ascension. |
@@ -179,7 +179,7 @@ The default Roll20 template uses line breaks inside a field for structured parag
 #### Verifying the two messages
 
 1. Run `npm run check:content`, then `npm run build` and `node scripts/check-sheet-dice.mjs` with Chrome and Playwright available. The browser check accepts `PLAYWRIGHT_MODULE` for an external Playwright installation.
-2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the defense, general effect, individual outcomes and any restrictions. Confirm a Hero Point reroll stays compact.
+2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the combined **Result**, keywords, target, defense, individual outcomes, general effect and any restrictions. Confirm a Hero Point reroll keeps the attack details, all d20s, the kept value and any extra die.
 3. Use **Share Ability** on the same card. Confirm the surrounding prose and applicable card fields return, with no new roll, expenditure or change to the latest result. Share Enspell Weapon and check that all three bullets start on separate lines within one Effect field.
 4. Open **Roll20 Setup & Settings** with sharing enabled. Clear **Include Character Name** and verify that only the hero prefix disappears from both titles. Companion names and the Hero Point suffix should remain. This browser preference defaults to enabled and applies across heroes.
 5. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.

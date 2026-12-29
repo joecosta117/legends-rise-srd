@@ -1,8 +1,12 @@
 import {
   equipmentSources as sources,
+  isShield,
+  resolveStrike,
   type GroupId,
   type WeaponId,
 } from "../../character/equipment";
+import { type HeroDraft, tierForLevel } from "../../character/drafts";
+import type { Relic } from "../../content/equipment/types";
 import type { Item } from "../../character/model";
 
 export const catalog = Promise.all([
@@ -61,4 +65,37 @@ export function recommended(type: WeaponId, group: GroupId) {
     "item.groups.flails",
     "item.groups.polearms",
   ].includes(group);
+}
+
+// Use the already loaded catalog for both saved rows and unsaved form values.
+export function previewStrike(
+  book: Catalog,
+  draft: HeroDraft,
+  proficiencyBonus: number,
+  item: Item,
+) {
+  const shield = isShield(item);
+  const typeId = shield ? "item.weapons.standard-melee" : item.weaponType;
+  const type = book.weapons.find((w) => w.id === typeId);
+  if (!type) return;
+  const relic: Relic | undefined = relicFor(book, item);
+  const base = shield ? armorFor(book, item) : undefined;
+  return resolveStrike(
+    {
+      progression: {
+        level: draft.level,
+        tier: draft.sheet?.tier ?? tierForLevel(draft.level),
+        proficiencyBonus,
+      },
+      sources: draft.sources,
+      statistics: draft.sheet?.statistics,
+      strikeDamageAdjustment: draft.adjustments?.strikeDamage,
+    },
+    item,
+    type,
+    shield ? undefined : book.groups.find((g) => g.id === item.weaponGroup),
+    shield ? undefined : relic?.benefit,
+    base && "strikeDamage" in base ? base.strikeDamage : undefined,
+    draft.sheet?.attacks.find((a) => a.weaponId === item.id),
+  );
 }

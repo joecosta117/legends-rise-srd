@@ -529,6 +529,11 @@ async function check(width) {
     /3 fire damage per attacking minion.*Same zone and target.*Multiply base damage/,
   );
   assert.match((await last()).message, /{{name=Minor Summons - Far Strike}}/);
+  assert(
+    (await last()).message.includes(
+      "{{Result=**15** (d20 [11] + 7 − d4 [3])}} {{Keywords=Magical, Ranged}} {{Target=1 creature within 3 zones}} {{Defense=Guard}}",
+    ),
+  );
   const snapshot = await requests();
   await btn("Share Ability for " + minor + "Far Strike").tap();
   assert.equal((await requests()).length, snapshot.length + 1);
@@ -537,7 +542,7 @@ async function check(width) {
     (await last()).message,
     /Frequency=At-will.*Keywords=Magical, Ranged.*Target=1 creature within 3 zones.*Defense=Guard.*Group attack/,
   );
-  assert.doesNotMatch((await last()).message, /Total=|Dice=|glancing/i);
+  assert.doesNotMatch((await last()).message, /Total=|Dice=|Result=|glancing/i);
   await quick(major + "Explosive Sacrifice", hit);
   assert.match(
     (await last()).message,
@@ -548,7 +553,7 @@ async function check(width) {
   await quick(major + "Far Strike", hit);
   assert.match(
     (await last()).message,
-    /Attack=7 fire damage.*Critical=3 ongoing fire damage/,
+    /Critical=3 ongoing fire damage.*Attack=7 fire damage/,
   );
   await show();
   await counter("Misfortune").fill("3");
@@ -567,6 +572,11 @@ async function check(width) {
   assert.match(
     (await last()).message,
     /Major Summons - Far Strike • Hero Point.*Critical=3 ongoing fire damage/,
+  );
+  assert(
+    (await last()).message.includes(
+      "{{Result=**23** (d20 [11, 19] → 19 + 7 − d4 [3])}}",
+    ),
   );
   await page.evaluate(() => {
     Math.random = () => 0.5;
@@ -630,7 +640,7 @@ async function check(width) {
   await quick(major + "Melee Strike", "13d20 (11) + 7 − d8 (5)");
   assert.match(
     (await last()).message,
-    /^Legends Rise • Major Summons - Melee Strike.*Critical: 3 ongoing fire damage/,
+    /^Legends Rise • Major Summons - Melee Strike • Result: 13 \(d20 \[11\] \+ 7 − d8 \[5\]\) • Keywords: Melee • Target: 1 engaged creature • Defense: Guard.*Critical: 3 ongoing fire damage/,
   );
   assert.doesNotMatch((await last()).message, /[\r\n{}]/);
   await open(heroes.mixed);
@@ -645,7 +655,7 @@ async function check(width) {
   await quick("Primal Beast - Melee Strike", "20d20 (11) + 6 + d4 (3)");
   assert.match(
     (await last()).message,
-    /^Legends Rise • Primal Beast - Melee Strike .*Attack: 6 physical damage.*marked prey · \+3 damage.*knocked prone/,
+    /^Legends Rise • Primal Beast - Melee Strike .*knocked prone.*Attack: 6 physical damage.*marked prey · \+3 damage/,
   );
   await quick(major + "Celestial Challenge", "20d20 (11) + 6 + d4 (3)");
   assert.match(

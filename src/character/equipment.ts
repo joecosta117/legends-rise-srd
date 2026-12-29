@@ -1,6 +1,12 @@
 import { paths } from "./archetypes";
 import type { Weapon, WeaponGroup, Relic } from "../content/equipment/types";
-import type { Attack, CharacterConfig, Item } from "./model";
+import {
+  normalizeStrikeOverrides,
+  type Attack,
+  type CharacterConfig,
+  type Item,
+  type StrikeOverrides,
+} from "./model";
 
 export const equipmentSources = {
   weapons: async () => (await import("../content/equipment/weapons")).weapons,
@@ -64,14 +70,15 @@ export async function loadItemAbility(id: string) {
 export type Equipment = CharacterConfig["equipment"];
 export type StrikeConfig = Pick<
   CharacterConfig,
-  "equipment" | "attacks" | "progression"
+  "equipment" | "attacks" | "progression" | "strikeDamageAdjustment"
 > & {
   sources?: CharacterConfig["sources"];
   statistics?: CharacterConfig["statistics"];
 };
 export type ConfiguredAttack = Attack & {
-  card: Attack["card"] & { descriptor?: string };
+  card: Attack["card"] & { descriptor?: string; defense?: string };
   damage?: ReturnType<typeof weaponDamage>;
+  range?: string;
   attackBonus?: number;
   training?: string;
   criticalEffect?: string | React.ReactElement;
@@ -107,24 +114,32 @@ function weaponDamage(
   group: WeaponGroup | undefined,
   tier: number,
   proficiency: number,
+  adjustment: number,
+  overrides?: StrikeOverrides,
   benefit?: Relic["benefit"],
   attunement?: string,
 ) {
-  const hit = (type.damage + (benefit?.damagePerTier ?? 0)) * tier;
+  const base = (type.damage + (benefit?.damagePerTier ?? 0)) * tier;
+  const hit = Math.max(
+    0,
+    base + (overrides?.damageAdjustment ?? 0) + adjustment,
+  );
   const extra = benefit?.criticalPerTier
     ? benefit.criticalPerTier * tier
     : proficiency;
   const blade =
-    group && "damagePerTier" in group ? group.damagePerTier * tier : 0;
+    !overrides?.criticalEffect && group && "damagePerTier" in group
+      ? group.damagePerTier * tier
+      : 0;
   const damage =
     benefit?.damageType === "attuned"
       ? attunement || "attuned"
       : (benefit?.damageType ?? "physical");
   return {
-    type: damage,
+    type: overrides?.damageType ?? damage,
     failure: Math.floor(hit / 2),
     success: hit,
-    critical: hit + extra + blade,
+    critical: Math.max(0, hit + extra + blade),
     criticalNote: blade ? "including the blade critical effect" : "",
   };
 }
@@ -141,22 +156,16 @@ function damageText(values: ReturnType<typeof weaponDamage>) {
   };
 }
 
-export function damageProfile(...args: Parameters<typeof weaponDamage>) {
-  return damageText(weaponDamage(...args));
-}
-
 async function configure(
   hero: StrikeConfig,
   attack: Attack,
 ): Promise<ConfiguredAttack> {
   const item = hero.equipment.weapons.find((w) => w.id === attack.weaponId);
   const shield = hero.equipment.armor.find((w) => w.id === attack.weaponId);
-  const flavorText = itemFlavor(item ?? shield);
-  const card = flavorText
-    ? { ...attack.card, descriptor: flavorText }
-    : attack.card;
+  const owner = item ?? shield;
+  if (!owner) return attack;
   const typeId = shield ? "item.weapons.standard-melee" : item?.weaponType;
-  if (!typeId) return { ...attack, card };
+  if (!typeId) return withFlavor(attack, owner);
   const [type, group, armor, relic] = await Promise.all([
     loadEquipment(typeId),
     item?.weaponGroup && loadEquipment(item.weaponGroup),
@@ -167,12 +176,38 @@ async function configure(
     !("hands" in type) ||
     (group && !("examples" in group && !("hands" in group)))
   )
-    return { ...attack, card };
-  const benefit = relic && "benefit" in relic ? relic.benefit : undefined;
+    return withFlavor(attack, owner);
+  return resolveStrike(
+    hero,
+    owner,
+    type,
+    group,
+    relic && "benefit" in relic ? relic.benefit : undefined,
+    armor && "strikeDamage" in armor ? armor.strikeDamage : undefined,
+    attack,
+  );
+}
+
+function withFlavor(attack: Attack, item: Item) {
+  const descriptor = itemFlavor(item);
+  return descriptor
+    ? { ...attack, card: { ...attack.card, descriptor } }
+    : attack;
+}
+
+export function resolveStrike(
+  hero: Omit<StrikeConfig, "equipment" | "attacks">,
+  item: Item,
+  type: Weapon,
+  group?: WeaponGroup,
+  relicBenefit?: Relic["benefit"],
+  shieldDamage?: number,
+  attack: Attack = generatedAttack(item),
+): ConfiguredAttack {
+  const { card } = withFlavor(attack, item);
+  const overrides = normalizeStrikeOverrides(item.strikeOverrides);
   let profile: Weapon =
-    armor && "strikeDamage" in armor
-      ? { ...type, damage: armor.strikeDamage }
-      : type;
+    shieldDamage === undefined ? type : { ...type, damage: shieldDamage };
   for (const p of paths(hero.sources ?? [], hero.progression.level))
     for (const { weapon } of p.benefits) {
       if (weapon?.id === type.id)
@@ -197,8 +232,10 @@ async function configure(
     group,
     tier,
     proficiencyBonus,
-    benefit,
-    item?.attunement,
+    hero.strikeDamageAdjustment ?? 0,
+    overrides,
+    item.active ? relicBenefit : undefined,
+    item.attunement,
   );
   const trained = isTrained(type, hero.statistics?.weaponTraining);
   // Keep authored outcome overrides intact instead of summarizing them as base damage.
@@ -207,23 +244,34 @@ async function configure(
   );
   return {
     ...attack,
+    range: profile.range,
     damage: custom ? undefined : damage,
     properties: attack.properties ?? properties,
     training: trainingLabel(trained),
     attackBonus:
       trained === undefined ? undefined : trained ? proficiencyBonus : 0,
     criticalEffect:
-      !attack.card.critical && group && "critical" in group
-        ? group.critical
-        : undefined,
+      "critical" in attack.card
+        ? undefined
+        : (overrides?.criticalEffect ??
+          (group && "critical" in group ? group.critical : undefined)),
     card: {
-      keywords: type.range === "engaged" ? "Weapon, Melee" : "Weapon, Range",
+      keywords:
+        overrides?.keywords ??
+        (type.range === "engaged" ? "Weapon, Melee" : "Weapon, Range"),
       target:
-        type.range === "engaged"
+        overrides?.target ??
+        (type.range === "engaged"
           ? "1 engaged creature"
-          : "1 creature · " + profile.range,
+          : "1 creature · " + profile.range),
+      ...(overrides?.defense && { defense: overrides.defense }),
       ...damageText(damage),
       ...card,
+      ...(overrides?.additionalEffect && {
+        effect: [card.effect, overrides.additionalEffect]
+          .filter(Boolean)
+          .join(" "),
+      }),
     },
   };
 }
@@ -233,17 +281,16 @@ export function isShield(item: Item) {
 export function strikeItems(gear: Equipment) {
   return [...gear.weapons, ...gear.armor.filter(isShield)];
 }
+function generatedAttack(item: Item): Attack {
+  return { id: "strike:" + item.id, weaponId: item.id, card: {} };
+}
 const attacks = new WeakMap<StrikeConfig, Promise<ConfiguredAttack[]>>();
 export function loadAttacks(hero: StrikeConfig) {
   let pending = attacks.get(hero);
   if (!pending) {
     const generated = strikeItems(hero.equipment)
       .filter((item) => !hero.attacks.some((a) => a.weaponId === item.id))
-      .map((item) => ({
-        id: "strike:" + item.id,
-        weaponId: item.id,
-        card: {},
-      }));
+      .map(generatedAttack);
     pending = Promise.all(
       [...hero.attacks, ...generated].map((attack) => configure(hero, attack)),
     );

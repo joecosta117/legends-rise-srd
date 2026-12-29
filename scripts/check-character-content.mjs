@@ -1,3 +1,4 @@
+import { checkStrikes } from "./check-strikes.mjs";
 import { checkProjections } from "./check-projections.mjs";
 import { checkDualLifecycle } from "./check-dual-lifecycle.mjs";
 import { checkDualTalents } from "./check-dual-talents.mjs";
@@ -53,6 +54,7 @@ try {
   await checkDualLifecycle(server);
   await checkMythicalTalents(server);
   await checkEquipmentEditor(server);
+  await checkStrikes(server);
   await checkDefenses(server);
   const { files, published, indexed, complete } = await checkInventory(server);
   const { loadAbilities, requiresAttack } = await server.ssrLoadModule(

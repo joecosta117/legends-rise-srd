@@ -102,10 +102,18 @@ Review the changed statistics, lost features and dependent selections before
 confirming. Experiences over the new allowance remain available for GM review.
 Saving at the bottom of Review keeps **Open Sheet** in reach.
 
-Ability attacks always use effective proficiency with the current Fortune
-and Misfortune. The proficiency toggle applies to manual rolls. Rerolls
-retain the original modifiers and extra die. Apply casting effects and track
-expenditure manually. See [fixed spell grants](#fixed-spell-grants).
+Ability attacks use their resolved bonus with the current Fortune and
+Misfortune. Untrained weapon attacks omit proficiency. The proficiency
+toggle applies to manual rolls. Rerolls retain the original modifiers and
+extra die. Apply casting effects and track expenditure manually. See
+[fixed spell grants](#fixed-spell-grants).
+
+With Beyond20 sharing enabled, **Result** combines the total and dice,
+for example `12 (d20 [10] + 2)`. Attack rolls and Hero Point rerolls
+include available keywords, target, defense, outcomes and other effects.
+Use **Share Ability** for the full description and requirements without
+rolling. **Include Character Name** controls the hero prefix in either
+message format. **Use Plain Text** keeps the same details on one line.
 
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
@@ -706,8 +714,10 @@ class changes and advancement leave gear intact.
   A weapon or shield’s flavor text replaces the generic Strike description,
   including on relics. Leave it blank to keep the standard description.
   Copy Ability and Share Ability use this same description. The printed
-  reference includes the flavored Strike alongside the usual attack table
-  on the core sheet. Other items print their flavor under Equipment & Relics.
+  reference includes a full Strike for custom flavor, targeting, keywords,
+  alternate defense, replacement critical effects or additional effects.
+  Changes to damage amount or type alone fit in the core attack table.
+  Other items print their flavor under Equipment & Relics.
 - Choose the armor type first. Leave the name blank to use the type’s name,
   such as Heavy Armor or Shield. Clear a custom name to restore the default.
   Equip armor and a shield independently. Untrained items can be carried
@@ -729,6 +739,34 @@ class changes and advancement leave gear intact.
   edit. Record potions, supplies and other possessions as text. Imported
   structured items remain intact under Other Items. There is no automatic
   purchase, sale or quantity adjustment.
+
+### Customizing a Strike
+
+Edit a weapon, weapon relic or shield and open **Strike Overrides**. The
+number beside the heading counts customized fields. The preview below the
+controls updates as you edit. A relic keeps its overrides when unaligned.
+Its published alignment benefits still require alignment.
+
+- **Damage Adjustment** adds or subtracts a whole number after tier scaling.
+  It stacks with the hero’s [Strike Damage adjustment](#manual-stat-adjustments).
+  Success damage stops at zero. Failure halves success and rounds down.
+  Critical bonuses still apply at zero success damage.
+- **Damage Type Override** replaces the primary damage type, including an
+  attuned type. Independently written effects keep their own damage types.
+- **Target Override** and **Keywords Override** replace their respective
+  text. Separate keywords with commas. For a polearm that can also be thrown,
+  describe the alternate target and keyword in Target Override. The weapon
+  keeps its type, group and training. Resolve the condition at the table.
+- **Attack Defense Override** lets you choose Guard or Spirit.
+- **Weapon Group Critical Effect Override** replaces the whole group benefit,
+  including a blade’s extra damage. **Additional Effect** appends text to
+  existing effects. Older attacks can have fixed outcome text. The preview
+  identifies outcomes that retain that text.
+
+Clear a field or select **Default** to restore its generated value. **Reset
+Strike Overrides** clears all seven fields for this item. The hero’s shared
+adjustment still applies. Choose **Save Changes** or **Add to Inventory**
+to keep edits. **Cancel** discards them, including a reset.
 
 ### Equipment records and authoring
 
@@ -813,9 +851,14 @@ custom entries remain attached to their original sources.
 
 On the character sheet, open **Hero → Stat Adjustments** below Hero Statistics.
 Enter signed whole numbers for maximum HP, recoveries, mana, proficiency bonus,
-Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
+Strike Damage, Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
 a field or enter zero to remove that adjustment. The panel previews the result
 before saving. Closing the tab without applying discards unsubmitted edits.
+
+**Strike Damage** shows the shared modifier, starting at zero. It applies
+after tier scaling to the hero’s generated equipment Strikes, including
+natural weapons and shields. It leaves companion attacks, spells and
+techniques unchanged. Check each weapon’s final damage in Gear or Combat.
 
 The **Calculated** column includes published benefits. Proficiency changes
 also feed the calculated HP and defenses. **Total** includes the direct

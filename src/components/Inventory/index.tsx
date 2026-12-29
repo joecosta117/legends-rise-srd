@@ -18,14 +18,8 @@ import {
 } from "lucide-react";
 import { defenses } from "../../character/defenses";
 import { classIds, loadClass } from "../../character/abilities";
-import { type HeroDraft, tierForLevel } from "../../character/drafts";
-import {
-  isShield,
-  itemFlavor,
-  itemLabel,
-  weaponTraining,
-  damageProfile,
-} from "../../character/equipment";
+import type { HeroDraft } from "../../character/drafts";
+import { isShield, itemFlavor, itemLabel } from "../../character/equipment";
 import {
   activeRelics,
   effectiveProficiency,
@@ -48,7 +42,7 @@ import { InfoAccordion } from "../Accordion/InfoAccordion";
 import PowerAccordion from "../Accordion/PowerAccordion";
 import ConfirmationDialog from "../ConfirmationDialog";
 import ItemForm, { Preview, type Editing } from "./ItemForm";
-import { armorFor, catalog, relicFor } from "./catalog";
+import { previewStrike, armorFor, catalog, relicFor } from "./catalog";
 import "./index.scss";
 
 const categories = [
@@ -171,7 +165,6 @@ export default function Inventory({
   const used = alignmentUsed(items, state);
   const reserved = state.aligned.length;
   const atLimit = used >= limit;
-  const tier = sheet?.tier ?? tierForLevel(draft.level);
   const proficiency = effectiveProficiency(draft, activeItems);
   const equipped = gear.equippedIds ?? [];
   const names = new Map<string, string>();
@@ -209,15 +202,9 @@ export default function Inventory({
     const type = book.weapons.find((w) => w.id === item.weaponType);
     const group = book.groups.find((g) => g.id === item.weaponGroup);
     const profile =
-      type &&
-      damageProfile(
-        type,
-        group,
-        tier,
-        proficiency,
-        item.active ? relic?.benefit : undefined,
-        item.attunement,
-      );
+      type || isShield(item)
+        ? previewStrike(book, draft, proficiency, item)
+        : undefined;
     const worn = equipped.includes(item.id);
     const blocked = kind === "Relic" && !item.active && atLimit;
     const status = [
@@ -245,8 +232,8 @@ export default function Inventory({
             {relic && name !== relic.name && <small>{relic.name}</small>}
             {type && (
               <small>
-                {type.name} · {group?.name} · {profile?.success} ·{" "}
-                {weaponTraining(type, stats?.weaponTraining)}
+                {type.name} · {group?.name} · {profile?.card.success} ·{" "}
+                {profile?.training}
                 {item.implement && " · Implement"}
               </small>
             )}
@@ -256,6 +243,11 @@ export default function Inventory({
                   base.name + " · "}
                 {base.defense} · {armorTraining(base, stats?.armorTraining)}
                 {item.implement && " · Implement"}
+              </small>
+            )}
+            {!type && profile && (
+              <small>
+                Strike · {profile.card.success} · {profile.training}
               </small>
             )}
             {status && <small className="gear-status">{status}</small>}

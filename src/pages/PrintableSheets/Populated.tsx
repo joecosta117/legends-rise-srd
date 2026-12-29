@@ -1,6 +1,8 @@
 import { mythicalSummary } from "../../character/mythicalSummary";
 import { Suspense, use, useState } from "react";
 import { fromCharacter, readDrafts } from "../../character/drafts";
+import { strikeItems } from "../../character/equipment";
+import { strike } from "../../content/combat/strike";
 import { equipmentReference } from "./Equipment";
 import { Features, HeroNotes, MinionRules } from "./Features";
 import { resolveHero } from "../../character/resolve";
@@ -187,8 +189,21 @@ function Document({
       "contentId" in entry ? entry.contentId : "",
     ]),
   );
-  // The core table has no descriptor. Keep flavored Strikes, authored card
-  // overrides and attacks without resolved weapon damage in the reference.
+  // Damage totals and type fit the table. Keep customized instructions and
+  // alternate defenses together on a full card alongside the compact values.
+  const customized = new Set(
+    strikeItems(hero.equipment)
+      .filter(
+        ({ strikeOverrides: fields }) =>
+          fields &&
+          (fields.target ||
+            fields.keywords ||
+            fields.criticalEffect ||
+            fields.additionalEffect ||
+            (fields.defense && fields.defense !== strike.card.defense)),
+      )
+      .map((item) => item.id),
+  );
   const tableOnly = new Set(
     attacks
       .filter(({ id, configured }) => {
@@ -196,6 +211,7 @@ function Document({
         return (
           configured.damage &&
           !configured.card.descriptor &&
+          !(configured.weaponId && customized.has(configured.weaponId)) &&
           (!original || !Object.keys(original.card).length)
         );
       })

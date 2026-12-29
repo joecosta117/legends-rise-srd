@@ -134,9 +134,12 @@ export function abilityFields(power: SharedAbility, full: boolean) {
       add("Spell", displayName(spell.tradition) + " · Tier " + spell.tier);
     add("Details", power.detail);
   }
-  add("Source", power.sharedSource);
-  add("Selected", power.selection);
+  function attribution() {
+    add("Source", power.sharedSource);
+    add("Selected", power.selection);
+  }
   if (typeof body === "string" || isValidElement(body)) {
+    attribution();
     if (full && power.encounter) add("Frequency", "Encounter");
     add("Effect", full ? body : (attackExcerpt(body) ?? body));
     if (full && power.wielder) {
@@ -151,7 +154,12 @@ export function abilityFields(power: SharedAbility, full: boolean) {
     }
     return fields;
   }
+  const results = outcomeFields(body, power.customText);
+  function outcomes() {
+    for (const [label, value] of results) add(label, value);
+  }
   if (full) {
+    attribution();
     add("Frequency", body.frequency || (power.encounter ? "Encounter" : ""));
     add("Keywords", body.keywords);
     add("Description", body.descriptor);
@@ -161,13 +169,17 @@ export function abilityFields(power: SharedAbility, full: boolean) {
     add("Target", body.target);
     add("Mana Cost", body.mana);
     add("Duration", body.duration);
+  } else {
+    add("Keywords", body.keywords);
+    add("Target", body.target);
   }
   add("Defense", body.defense);
+  if (!full) outcomes();
   add("Attack", body.damage);
   add("Optional size", power.meleeOption);
   add("Effect", body.effect);
-  for (const [label, value] of outcomeFields(body, power.customText))
-    add(label, value);
+  if (full) outcomes();
+  else attribution();
   if (body.keywords?.split(",").some(isEscalation))
     add("Escalation · Round 3+", escalationRule);
   return fields;

@@ -62,6 +62,7 @@ type CastingGrant = {
   frequency?: SheetAbility["frequency"];
 };
 export type Power = SheetAbility & {
+  attackBonus?: number;
   attacker?: string;
   meleeOption?: string;
   element?: string;
@@ -140,6 +141,7 @@ export function usePowers(
       return {
         id: attack.id,
         configured: attack,
+        attackBonus: attack.attackBonus,
         rollable: requiresAttack({ name: strike.card.name, body: strike.card }),
         name: weapon || strike.card.name,
         type: strike.card.actType,

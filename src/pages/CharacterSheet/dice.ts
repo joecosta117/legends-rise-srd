@@ -45,21 +45,24 @@ export function formula({ proficiency, sign, sides }: Modifiers) {
     (sides ? (sign > 0 ? " + " : " − ") + "1d" + sides : "")
   );
 }
-export function breakdown(roll: Roll) {
+export function breakdown(roll: Roll, brackets: "()" | "[]" = "()") {
+  const [open, close] = brackets;
   const dice = [roll.original, ...roll.rerolls].join(", ");
   return (
-    "d20 (" +
+    "d20 " +
+    open +
     dice +
-    ")" +
+    close +
     (roll.rerolls.length ? " → " + roll.kept : "") +
     bonus(roll.proficiency) +
     (roll.sides
       ? (roll.sign > 0 ? " + " : " − ") +
         "d" +
         roll.sides +
-        " (" +
+        " " +
+        open +
         roll.extra +
-        ")"
+        close
       : "")
   );
 }

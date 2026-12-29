@@ -93,30 +93,30 @@ export function useSharing(key: string) {
     result?: Roll,
   ) {
     if (!enabled) return;
-    if (mode === "text") {
-      const parts = ["Legends Rise", title];
-      if (result) parts.push(breakdown(result) + " = " + result.total);
-      for (const [label, value] of fields)
-        parts.push(label + ": " + literal(value));
-      sendChat(hero, name, parts.join(" • "));
-    } else {
-      if (result)
-        fields.unshift(
-          ["Total", String(result.total)],
-          ["Dice", breakdown(result)],
-        );
-      // Roll20 groups lines inside a template field. Escape each line before
-      // joining it. Plain chat above must stay on one line.
-      const rows = fields.map(
-        ([label, value]) =>
-          `{{${label}=${value.split("\n").map(literal).join("\n")}}}`,
-      );
-      sendChat(
-        hero,
-        name,
-        [`&{template:default} {{name=${title}}}`, ...rows].join(" "),
+    // Only the numeric roll gets template markup and single brackets. Keep
+    // every authored field on the literal escaping path in both modes.
+    const rows = [
+      mode === "text"
+        ? "Legends Rise • " + title
+        : `&{template:default} {{name=${title}}}`,
+    ];
+    if (result) {
+      const dice = breakdown(result, "[]");
+      rows.push(
+        mode === "text"
+          ? `Result: ${result.total} (${dice})`
+          : `{{Result=**${result.total}** (${dice})}}`,
       );
     }
+    if (mode === "text") {
+      for (const [label, value] of fields)
+        rows.push(label + ": " + literal(value));
+    } else {
+      // Only template fields can contain structural line breaks.
+      for (const [label, value] of fields)
+        rows.push(`{{${label}=${value.split("\n").map(literal).join("\n")}}}`);
+    }
+    sendChat(hero, name, rows.join(mode === "text" ? " • " : " "));
   }
   return {
     detected,
