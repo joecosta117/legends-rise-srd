@@ -1,6 +1,6 @@
 # Legends Rise API Worker
 
-`legends-rise-api` is the Cloudflare Worker backing signed-in character sheets: Hono routing, Effect v4 services, BetterAuth (Google OAuth), Turso (libSQL) for ownership/sharing, and R2 for sheet draft JSON (including inline portraits). The SPA stays on Netlify and reaches the Worker through a same-origin `/api/*` proxy.
+`legends-rise-api` is the Cloudflare Worker backing signed-in character sheets: Hono routing, Effect v4 services, BetterAuth (Google OAuth), Turso (libSQL) for ownership/sharing, and R2 for sheet draft JSON (including inline portraits). The SPA stays on Netlify and is designed to reach the Worker through a same-origin `/api/*` proxy (repo-owner rule still pending; see [Deploy and Netlify proxy](#deploy-and-netlify-proxy)).
 
 ## Bootstrap first (recommended)
 
@@ -14,7 +14,7 @@ SITE_URL=https://<site>.netlify.app bash worker/scripts/bootstrap.sh --dry-run
 SITE_URL=https://<site>.netlify.app bash worker/scripts/bootstrap.sh
 ```
 
-Flags: `--dry-run`, `--env-file PATH` (default `worker/.dev.vars`; must exist, be gitignored, and have mode `0600`), `--site-url URL` (or `SITE_URL`), `--force-secrets`. `--force-secrets` re-uploads all five secrets; without it only missing secret names are uploaded. Relative `--env-file` paths resolve from your current directory.
+Flags: `--dry-run`, `--env-file PATH` (default `worker/.dev.vars`; must exist, be gitignored, untracked and have mode `0600`), `--site-url URL` (or `SITE_URL`), `--force-secrets`. `--force-secrets` re-uploads all five secrets; without it only missing secret names are uploaded. Relative `--env-file` paths resolve from your current directory.
 
 What the script does, in order:
 
@@ -37,22 +37,17 @@ Failure/recovery behavior:
 
 ### Manual prerequisites (one time, in your own accounts)
 
-Do these console steps first; the bootstrap script cannot create subscriptions, OAuth clients, or claim your `workers.dev` subdomain.
+Do these console steps first; the bootstrap script cannot create subscriptions, OAuth clients, or claim your `workers.dev` subdomain. Exact console paths and fields are in `docs/setup-runbook.md` Phase A.
 
-1. **Site URL from the repo owner**: get the exact production URL (`https://<site>.netlify.app`). It is the origin for `BETTER_AUTH_URL`/`APP_ORIGIN` and Google's redirect URI. Do not guess the site name.
-2. **Cloudflare + R2 subscription checkout**: sign up/log in at https://dash.cloudflare.com (Free plan). Open **Storage & databases -> R2 -> Overview** and complete the **R2 subscription checkout**. R2 requires a payment method even on the free tier (metered free allowances; stay on **Standard** storage class; Infrequent Access has no free tier).
-3. **Claim your `workers.dev` subdomain**: **Workers & Pages -> Change** (next to "Your subdomain") -> choose a name. Your Worker URL will be `https://legends-rise-api.<that-name>.workers.dev`. Do not deploy a placeholder Worker; the script deploys the real one.
-4. **Turso**: `turso auth signup` (new) or `turso auth login` (GitHub OAuth; free plan, no card). The script creates `legends-rise`; the DB token is `turso db tokens create`, **not** `turso auth token`.
-5. **Google Cloud OAuth client** (needs the site URL):
-   - Create a project (e.g. `Legends Rise Auth`, Location "No organization") at https://console.cloud.google.com/projectcreate.
-   - Open **Google Auth Platform** (former "OAuth consent screen"; `APIs & Services -> OAuth consent screen` lands there) -> **Get started**: App name `Legends Rise`; user support email and contact = your email; **Audience: External** (not "Personal"); agree -> Create.
+1. **Site URL from the repo owner** (`https://<site>.netlify.app`; do not guess the site name). It is the origin for `BETTER_AUTH_URL`/`APP_ORIGIN` and Google's redirect URI (runbook A1).
+2. **Cloudflare + R2 subscription checkout**: sign up/log in at https://dash.cloudflare.com (Free plan). Open **Storage & databases -> R2 -> Overview** and complete the **R2 subscription checkout** (payment method required even on the free tier; stay on **Standard** storage class; Infrequent Access has no free tier). Claim your `workers.dev` subdomain via **Workers & Pages -> Change** (next to "Your subdomain"); the Worker URL is `https://legends-rise-api.<that-name>.workers.dev`. Do not deploy a placeholder Worker (runbook A3).
+3. **Turso**: `turso auth signup` (new) or `turso auth login` (GitHub OAuth; free plan, no card). Bootstrap creates libSQL DB `legends-rise`; the DB token is `turso db tokens create`, **not** `turso auth token` (runbook A4).
+4. **Google Cloud OAuth client** (needs the site URL; runbook A5):
+   - Create a project at https://console.cloud.google.com/projectcreate. Open **Google Auth Platform** (former "OAuth consent screen") -> **Get started**: App name `Legends Rise`; support/contact = your email; **Audience: External** (not "Personal"); agree -> Create.
    - **Data Access**: confirm `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` are listed; save.
-   - **Audience**: **Publish app** -> confirm (Testing works only for added test users; publish before friends sign in). Basic sign-in scopes need no verification and no 7-day re-auth rule applies here.
-   - **Clients -> Create client**: Application type **Web application**; Name `Legends Rise Web`; Authorized JavaScript origins empty (server-side code flow); **Authorized redirect URIs** (exact, add both):
-     - `https://<site>/api/auth/callback/google`
-     - `http://localhost:5173/api/auth/callback/google`
-     Create -> copy the Client ID (`...apps.googleusercontent.com`) and Client secret (`GOCSPX-...`) immediately (the full secret is shown only at creation; rotate later with "Add secret"). Redirect-URI edits can take minutes to hours to apply.
-6. **Local tools + env file**:
+   - **Audience**: Add yourself under Test users while testing. **Publish app** -> confirm before friends sign in. Basic sign-in scopes can work for unlisted users even in Testing, but use test users for reliable access; no verification or "unverified app" warning is needed for these scopes and no 7-day re-auth rule applies (no offline access).
+   - **Clients -> Create client**: Application type **Web application**; Name `Legends Rise Web`; Authorized JavaScript origins empty (server-side code flow); **Authorized redirect URIs** (exact, add both): `https://<site>/api/auth/callback/google` and `http://localhost:5173/api/auth/callback/google`. Copy the Client ID (`...apps.googleusercontent.com`) and Client secret (`GOCSPX-...`) immediately (shown only at creation; rotate later with "Add secret"). Redirect-URI edits can take minutes to hours.
+5. **Local tools + env file** (runbook A2/A6):
    ```sh
    nvm use 24 && nvm alias default 24       # Node >= 22.19 required by wrangler 4.x
    node -v
@@ -65,30 +60,7 @@ Do these console steps first; the bootstrap script cannot create subscriptions, 
    cp worker/.dev.vars.example worker/.dev.vars
    chmod 600 worker/.dev.vars
    ```
-   Fill `worker/.dev.vars` (`BETTER_AUTH_SECRET` from `openssl rand -base64 32`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) with your editor or a secret prompt; never commit it, paste it into chat, or pass values on a command line. `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` may start empty—the script syncs them to the production `legends-rise` database. Note: that makes the env file point at production Turso; for local `turso dev` keep a separate ignored file or restore the local URL/token afterward. Check `git check-ignore worker/.dev.vars`.
-
-### After bootstrap: Netlify redirect, Google sign-in, smoke checks
-
-The repo owner owns Netlify. Send them the printed Worker URL and this rule, which must sit **before** the existing `/* -> /index.html` fallback in `netlify.toml` (it overrides dashboard redirects; do not add it only in the dashboard):
-
-```toml
-[[redirects]]
-  from = "/api/*"
-  to = "https://legends-rise-api.<that-name>.workers.dev/api/:splat"
-  status = 200
-  force = true
-```
-
-After the owner merges/deploys Netlify, verify through the site origin (not just `workers.dev`):
-
-```sh
-curl -i https://<site>.netlify.app/api/health   # 200 {"ok":true} (Worker JSON, not SPA HTML)
-curl -s https://<site>.netlify.app/ | head      # app still served
-curl -i https://<site>.netlify.app/api/sheets   # 401 {"error":"unauthorized"} signed out
-curl -i https://<site>.netlify.app/api/share/AAAAAAAAAAAA   # 404 {"error":"not_found"} signed out
-```
-
-**Google sign-in**: open `https://<site>.netlify.app/`, click **Sign in with Google**, choose the account, complete consent, and confirm Google redirects back through `https://<site>.netlify.app/api/auth/callback/google` to the app with a session. Signed-out owner routes must stay `401`; unknown/private share links must stay opaque `404`. Cookies are first-party because the browser only talks to the site origin.
+   Fill `worker/.dev.vars` (`BETTER_AUTH_SECRET` from `openssl rand -base64 32`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`) with your editor or a secret prompt; never commit it, paste it into chat, or pass values on a command line. `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` may start empty—the script syncs them to production `legends-rise`, so the file then points at production Turso; for local `turso dev` keep a separate ignored file or restore the local URL/token afterward. Check `git check-ignore worker/.dev.vars` and mode `0600`.
 
 ### Pasteable owner-agent handoff
 
@@ -151,9 +123,9 @@ Do not ask for secrets in chat and never print, log, echo, or pass secret values
 9. Google sign-in smoke test:
    - Open https://<site>/ in a browser, click Sign in with Google, complete consent, and confirm the callback reaches https://<site>/api/auth/callback/google and returns signed in. Sign out and confirm signed-out behavior above.
 
-10. Worker contract tests (from repo root; local prerequisites are in worker/README.md):
+10. Worker contract tests (from repo root; isolated by default; see Local dev and contract checks below):
    - npm --prefix worker run test:worker
-   - npm --prefix worker run check:api   # compatibility wrapper for the HTTP contract check
+   - npm --prefix worker run check:api   # compatibility wrapper; same isolated suite by default
 
 If any step fails: do not use --force-secrets blindly and do not paste secrets. For deploy issues use (cd worker && wrangler deployments list), (cd worker && wrangler versions view <version-id>), and wrangler rollback <version-id>; for partial secret uploads rerun the bootstrap (it uploads only missing names). If bootstrap refuses a remote TURSO_DATABASE_URL with TURSO_AUTH_TOKEN set, use a separate gitignored 0600 env file with --env-file instead of mixing local and prod Turso settings.
 ```
@@ -162,29 +134,31 @@ If any step fails: do not use --force-secrets blindly and do not paste secrets. 
 
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
-| ALL | `/api/auth/*` | — | BetterAuth handler (mounted before API routes) |
+| GET, POST | `/api/auth/*` | — | BetterAuth handler (mounted before API routes; BetterAuth owns its responses) |
 | GET | `/api/health` | — | `{ok:true}` |
 | GET | `/api/sheets` | session | own sheets `{sheets:[{id,title,updatedAt,public,shareId}]}` |
 | GET | `/api/sheets/shared` | session | claims pending email invites, then `{sheets:[{shareId,title,updatedAt}]}` (registered before `:sheetId`) |
-| GET | `/api/sheets/:sheetId` | session | own draft JSON + `ETag` |
-| PUT | `/api/sheets/:sheetId` | session | save draft; no `If-Match` = create-or-replace, with `If-Match` = update only (412 stale, 404 missing) |
-| DELETE | `/api/sheets/:sheetId` | session | delete draft JSON and DB rows |
-| GET | `/api/sheets/:sheetId/access` | session | owner access state `{shareId,public,invites,grants}` |
-| PUT | `/api/sheets/:sheetId/access` | session | public toggle, invite emails, revoke grants, rotate share link |
-| GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404 |
+| GET | `/api/sheets/:sheetId` | session | owner's raw draft JSON + `ETag`; 404 if unknown/foreign or R2 missing |
+| PUT | `/api/sheets/:sheetId` | session | save JSON object ≤1 MiB; no `If-Match` = create-or-replace, with `If-Match` = update only (412 stale, 404 missing/deleted/foreign); returns `{etag,shareId,title,updatedAt}` |
+| DELETE | `/api/sheets/:sheetId` | session | delete draft JSON and DB rows; `{ok:true}` |
+| GET | `/api/sheets/:sheetId/access` | session | owner access state `{shareId,public,invites,grants:[{userId,email}]}` |
+| PUT | `/api/sheets/:sheetId/access` | session | patch `{public?,inviteEmails?,revokeUserIds?,rotateShareLink?}`; returns access state |
+| GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404 (`canEdit` true only for owner) |
 
-R2 stores each owner's draft JSON at `sheets/<ownerId>/<sheetId>.json`, with a 1 MiB request body cap. Portraits are stored inline in the draft JSON as a data URL (cropped client-side, <= 150 KiB raw / ~205 KB base64); there is no separate art endpoint or object prefix.
+Unknown `/api/*` paths return opaque 404. R2 stores each owner's draft JSON at `sheets/<ownerId>/<sheetId>.json`, with a 1 MiB request body cap. Portraits are stored inline in the draft JSON as a data URL (cropped client-side, ≤150 KiB raw / ~205 KB base64); there is no separate art endpoint or object prefix.
 
 ## Layout
 
-- `src/index.ts` — Hono app, module-scope Effect runtime, route table, BetterAuth mount.
-- `src/auth.ts` — BetterAuth config (Google, Drizzle adapter, trusted origins, test-auth seam).
-- `src/services.ts` — Effect `Context.Service` definitions/layers (`Auth`, `Sheets`).
-- `src/repo.ts` — all SQL (Drizzle + `@libsql/client/web`); the only place to swap Turso/D1.
-- `src/http.ts` — Effect-to-Response bridge, error tag to opaque status mapping.
-- `src/env.ts` / `src/schema.ts` / `schema.sql` — env typing, Drizzle schema, SQL applied to Turso.
+- `src/index.ts` — Hono app, route table, BetterAuth mount, opaque 404 fallbacks (uses the runtime through `http.ts`).
+- `src/auth.ts` — BetterAuth config (Google, Drizzle adapter, trusted origins, database rate limit, test-auth seam).
+- `src/services.ts` — Effect `Context.Service` definitions/layers (`Auth`, `Sheets`) and module-scope `ManagedRuntime`.
+- `src/db.ts` / `src/schema.ts` / `schema.sql` — libSQL client + Drizzle instance, Drizzle schema, SQL applied to Turso.
+- `src/repo.ts` — all SQL (Drizzle + `@libsql/client/web`); the only place to swap SQLite providers.
+- `src/http.ts` — `run`/`runRaw` Effect-to-Response bridge using the runtime from `services.ts`, error tag to opaque status mapping.
+- `src/env.ts` / `src/errors.ts` — `cloudflare:workers` env typing, `Schema.TaggedError` error tags.
 - `scripts/bootstrap.sh` — idempotent provisioning/deploy script (`--dry-run` first).
-- `scripts/check-api.mjs` — zero-dependency HTTP contract check (Node ESM, global fetch).
+- `scripts/check-api.mjs` — compatibility wrapper for the contract suite (isolated by default; legacy `BASE_URL` live target).
+- `test/*.test.mjs`, `test/helpers/harness.mjs` — isolated contract suite and temp Turso/Wrangler harness.
 
 ## Environment
 
@@ -208,83 +182,59 @@ Secrets (`wrangler secret put <NAME>`; never commit or paste into chat):
 
 ## Local dev and contract checks
 
-Requires Node >= 22.19 (Node 24), Turso CLI, and wrangler (local devDependency or global).
+Requires Node ≥22.19 (Node 24), the Turso CLI, and wrangler (local devDependency or global).
 
 ```sh
-# 1. Install and generate Worker types (from worker/)
-cd worker
-npm install
-npx wrangler types
+# 1. Install and generate Worker types (in worker/)
+(cd worker && npm install && npx wrangler types)
 
 # 2. Configure local env: copy the example and fill in values (.dev.vars is gitignored, mode 0600)
-cp .dev.vars.example .dev.vars
-chmod 600 .dev.vars
+(cd worker && cp .dev.vars.example .dev.vars && chmod 600 .dev.vars)
 #    Local defaults: BETTER_AUTH_URL=http://localhost:5173, APP_ORIGIN=http://localhost:5173,
 #    ENABLE_TEST_AUTH=1, TURSO_DATABASE_URL=http://127.0.0.1:8080, TURSO_AUTH_TOKEN= (empty).
 #    BETTER_AUTH_URL must match the browser-facing origin for Google OAuth redirects
-#    (http://localhost:5173 in dev, served through the Vite /api proxy). check-api.mjs
-#    calls the worker directly and also passes with this value (APP_ORIGIN is trusted).
+#    (http://localhost:5173 in dev, served through the Vite /api proxy). The legacy
+#    live-target check calls the worker directly and also passes with this value
+#    (APP_ORIGIN is trusted).
 
-# 3. Start local Turso and apply the schema (from the repo root; or adjust paths from worker/)
-turso dev --db-file .dev/test.db --port 8080
-turso db shell http://127.0.0.1:8080 < worker/schema.sql
+# 3. Type-check the Worker (from the repo root)
+npm --prefix worker run check
 
-# 4. Start the Worker (from worker/, uses wrangler.jsonc + .dev.vars)
-npx wrangler dev --port 8787
-
-# 5. Run the Worker contract suite (from the repo root)
+# 4. Run the isolated Worker contract suite (from the repo root; no running stack needed)
 npm --prefix worker run test:worker
-# Compatibility wrapper for the HTTP contract check:
+# Compatibility wrapper; same isolated suite by default:
 npm --prefix worker run check:api
 
-# 6. Optional: SPA on http://localhost:5173 (root) — Vite proxies /api to localhost:8787
-npm run dev
+# 5. Optional manual stack: local Turso + schema, Worker, SPA
+turso dev --db-file .dev/test.db --port 8080
+turso db shell http://127.0.0.1:8080 < worker/schema.sql
+(cd worker && npx wrangler dev --port 8787)
+npm run dev   # SPA on http://localhost:5173; Vite proxies /api to localhost:8787
+
+# 6. Optional legacy live-target contract check against the running Worker above
+#    (requires ENABLE_TEST_AUTH=1 on that Worker and its configured local DB)
+BASE_URL=http://127.0.0.1:8787 npm --prefix worker run check:api
 ```
 
-`npm --prefix worker run test:worker` is the primary contract suite command: it starts an isolated `turso dev` + `wrangler dev` harness on ephemeral ports with a throwaway temp DB/config/`.dev.vars`, applies `schema.sql`, and shuts its child processes down after the suite, so it does not disturb your running local dev stack or `worker/.dev.vars`. It requires Node >= 22.19, `turso` CLI, and `npm --prefix worker install`.
+`test:worker` runs the `node:test` suite. Each test harness starts its own isolated `turso dev` + `wrangler dev` on ephemeral ports with a throwaway temp DB/config/`.dev.vars`, applies `schema.sql`, and shuts its child processes down afterwards, so it does not disturb a running local stack or `worker/.dev.vars`. It requires Node ≥22.19, the `turso` CLI and worker dependencies.
 
-The HTTP contract check (`worker/scripts/check-api.mjs`, run directly or through the compatibility wrapper `npm --prefix worker run check:api`) requires a manually running local worker with `ENABLE_TEST_AUTH=1` and a fresh/reset database with fixed test users `a@test.local` / `b@test.local` and unique sheet UUIDs per run. Reset between contract runs: stop `turso dev`, `rm -f .dev/test.db*`, restart `turso dev`, and re-apply `schema.sql`.
+`check-api.mjs` (directly or via `npm --prefix worker run check:api`) defaults to the same isolated suite. Setting `BASE_URL` selects the legacy live-target mode: it talks to an already-running worker with `ENABLE_TEST_AUTH=1`, uses per-run random test accounts and sheet UUIDs (no database reset needed), sends `Origin: http://localhost:5173` unless `WORKER_TEST_EXTERNAL_ORIGIN` overrides it, and never starts or stops server processes. See the script's `--help` for exact usage.
 
-## Deploy
+## Deploy and Netlify proxy
 
-Bootstrap-first: follow [Bootstrap first](#bootstrap-first-recommended) above. The manual equivalent, in order:
+Bootstrap-first: follow [Bootstrap first](#bootstrap-first-recommended). The manual deploy fallback (deploy first, five secrets via stdin, schema apply/verify, direct Worker curl checks, recovery) and the repo-owner Netlify `/api/*` rule, site-origin verification and Google sign-in smoke test are in [docs/setup-runbook.md](../docs/setup-runbook.md) sections B1 and B2. The proxy rule remains commented in `netlify.toml` and pending repo-owner activation and verification; it has not been probed in production from this branch. Unique post-deploy operations are below.
 
-1. Deploy first so the Worker exists (deploying before `wrangler secret put` avoids creating a draft stub Worker on a fresh account), passing the site origin for both config vars:
-   ```sh
-   cd worker
-   wrangler deploy --var BETTER_AUTH_URL:https://<site>.netlify.app --var APP_ORIGIN:https://<site>.netlify.app
-   ```
-2. List secret names (`wrangler secret list` prints names only; secrets survive code deploys), then put only missing secrets via stdin (or type at the prompt): `BETTER_AUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`.
-3. Apply/verify the schema: `turso db shell legends-rise < schema.sql`, then check 8 tables/6 indexes.
-4. Verify direct Worker: `curl -i https://legends-rise-api.<subdomain>.workers.dev/api/health` -> `200 {"ok":true}`; signed-out `/api/sheets` -> `401 {"error":"unauthorized"}`; signed-out `/api/share/AAAAAAAAAAAA` -> `404 {"error":"not_found"}`.
-5. Recovery: if deploy fails the previous version stays active (`wrangler deployments list`, `wrangler versions view <version-id>`, `wrangler rollback <version-id>`); if a secret upload fails, rerun bootstrap to fill missing names.
+## Operations
 
-## Netlify proxy
-
-The repo owner adds the `[[redirects]]` rule to `netlify.toml` **before** the existing `/* -> /index.html` rule (a commented template is already in `netlify.toml`; `netlify.toml` overrides dashboard redirects):
-
-```toml
-[[redirects]]
-  from = "/api/*"
-  to = "https://legends-rise-api.<subdomain>.workers.dev/api/:splat"
-  status = 200
-  force = true
-```
-
-Merge/deploy, then verify `curl -i https://<site>/api/health` returns the Worker JSON (not SPA HTML), `/` still serves the app, signed-out `/api/sheets` is `401`, and unknown share links are `404`. Then test Google sign-in from `https://<site>/` through `https://<site>/api/auth/callback/google`.
+- **Backup/restore one sheet:** the R2 object at `sheets/<ownerId>/<sheetId>.json` in bucket `legends-rise-sheets` is the raw `HeroDraft` JSON; use `wrangler r2 object get` / `put` against that key.
+- **Rotate secrets:** update `worker/.dev.vars` (mode `0600`) and rerun `bootstrap.sh --force-secrets` to re-upload all five via stdin, or `wrangler secret put <NAME>` for a single value via stdin. `TURSO_AUTH_TOKEN` comes from `turso db tokens create legends-rise`; rotate a Google client secret via "Add secret" then disable the old one. Rotating `BETTER_AUTH_SECRET` invalidates existing sessions.
 
 ## Handoff to the repo owner (fast follow)
 
-Recreate the same infrastructure under the owner's accounts by running the bootstrap script from this repo (see [Bootstrap first](#bootstrap-first-recommended) and the pasteable handoff block). The manual console checklist is:
-
-1. Cloudflare: complete the R2 subscription checkout, create bucket `legends-rise-sheets`, claim a `workers.dev` subdomain.
-2. Turso: create DB `legends-rise`, apply `schema.sql`, capture the DB URL and DB token.
-3. Google Cloud: OAuth Web client `Legends Rise Web` with redirect URIs `https://<site>/api/auth/callback/google` and `http://localhost:5173/api/auth/callback/google`, then Publish the app.
-4. Worker: run bootstrap (or deploy `legends-rise-api` with `--var BETTER_AUTH_URL`/`APP_ORIGIN` set to the site origin, then set all 5 secrets via stdin).
-5. Netlify: set the `/api/*` redirect target to the owner's Worker URL (before `/*`), deploy, and verify `https://<site>/api/health` plus Google sign-in through the site.
+Recreate the same infrastructure under the owner's accounts by running [Bootstrap first](#bootstrap-first-recommended) and using the [pasteable owner-agent handoff](#pasteable-owner-agent-handoff). The manual console checklist is in `docs/setup-runbook.md` Phase A; manual deploy/Netlify checks are in runbook B1/B2.
 
 ## Security notes
 
-- Opaque status policy: 404 `{"error":"not_found"}` is identical for unknown/private/foreign/malformed ids; 401 `{"error":"unauthorized"}` only for missing sessions; no 403 anywhere.
+- Opaque sheet/share status policy: on sheet/share routes, 404 `{"error":"not_found"}` is identical for unknown/private/foreign/malformed ids and 401 `{"error":"unauthorized"}` is only for missing sessions; no sheet/share route returns 403. BetterAuth owns `/api/auth/*` responses.
 - Secrets are never committed; `.dev.vars`, `.dev/`, `.wrangler/` are gitignored. The bootstrap script reads `.dev.vars` without evaluating it, requires mode `0600` and gitignored status, disables shell tracing (`set +x`) around secret handling, suppresses raw CLI output for token creation/`secret put`, uploads secret values only via stdin, and never prints or passes them in argv. Env updates are appended under existing `0600` permissions (no plaintext temp file). It syncs only `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` into the env file.
 - Test seam must stay disabled in production (`ENABLE_TEST_AUTH="0"` in `wrangler.jsonc`; bootstrap preflight rejects any other value).

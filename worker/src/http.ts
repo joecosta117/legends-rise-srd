@@ -9,7 +9,7 @@ export function jsonResponse(body: unknown, status = 200, headers?: HeadersInit)
   return new Response(JSON.stringify(body), { status, headers: merged })
 }
 
-export function errorResponse(status: number, error: string): Response {
+function errorResponse(status: number, error: string): Response {
   return jsonResponse({ error }, status)
 }
 
@@ -39,10 +39,12 @@ const mapFailure = (error: unknown): Response => {
   }
 }
 
-export async function run<A>(effect: Effect.Effect<A, unknown, AppServices>): Promise<Response> {
-  const exit = await runtime.runPromiseExit(effect)
-  if (Exit.isSuccess(exit)) return jsonResponse(exit.value)
-  return mapFailure(Cause.squash(exit.cause))
+export function run<A>(effect: Effect.Effect<A, unknown, AppServices>): Promise<Response> {
+  return runRaw(
+    Effect.gen(function* () {
+      return jsonResponse(yield* effect)
+    }),
+  )
 }
 
 export async function runRaw(

@@ -87,7 +87,7 @@ export default function PrintableSheets() {
               <Populated
                 key={(pregenerated ? "pregen:" : mode + ":") + id}
                 id={id}
-                mode={pregenerated ? "local" : mode}
+                mode={mode}
                 pregenerated={pregenerated}
               />
             )

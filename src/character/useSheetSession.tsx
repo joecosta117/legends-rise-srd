@@ -32,17 +32,9 @@ export function SheetSessionProvider({
   useEffect(() => {
     mounted.current = true;
     let cancelled = false;
-    const finishImport = (result: { imported: number; failed: number }) => {
-      if (cancelled || !mounted.current) return;
-      setImportState({
-        status: "done",
-        imported: result.imported,
-        failed: result.failed,
-      });
-    };
     void fetchSession()
       .then((session) => {
-        if (cancelled || !mounted.current) return;
+        if (cancelled) return;
         if (!session) {
           setUser(null);
           setStatus("signedOut");
@@ -51,10 +43,17 @@ export function SheetSessionProvider({
         setUser(session.user);
         setStatus("signedIn");
         setImportState({ status: "running", imported: 0, failed: 0 });
-        void migrateLocalDrafts().then(finishImport);
+        void migrateLocalDrafts().then((result) => {
+          if (cancelled) return;
+          setImportState({
+            status: "done",
+            imported: result.imported,
+            failed: result.failed,
+          });
+        });
       })
       .catch(() => {
-        if (cancelled || !mounted.current) return;
+        if (cancelled) return;
         setUser(null);
         setStatus("signedOut");
       });

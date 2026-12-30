@@ -116,6 +116,22 @@ function sheetPath(id: string): string {
   return `/api/sheets/${encodeURIComponent(id)}`;
 }
 
+function putSheet(id: string, body: string, etag?: string) {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+  };
+  if (etag !== undefined) headers["If-Match"] = etag;
+  return request(sheetPath(id), { method: "PUT", headers, body });
+}
+
+async function readSheetWrite(response: Response) {
+  const body = await readJson<{ etag?: string; shareId?: string }>(response);
+  return {
+    etag: normalizeEtag(body.etag ?? response.headers.get("ETag")),
+    shareId: body.shareId ?? "",
+  };
+}
+
 export async function listSheets(): Promise<SheetSummary[]> {
   const response = await request("/api/sheets");
   const body = await readJson<{ sheets?: SheetSummary[] }>(response);
@@ -134,16 +150,7 @@ export async function getSheet(
 export async function createSheet(
   draft: HeroDraft,
 ): Promise<{ etag: string; shareId: string }> {
-  const response = await request(sheetPath(draft.id), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(draft),
-  });
-  const body = await readJson<{ etag?: string; shareId?: string }>(response);
-  return {
-    etag: normalizeEtag(body.etag ?? response.headers.get("ETag")),
-    shareId: body.shareId ?? "",
-  };
+  return readSheetWrite(await putSheet(draft.id, JSON.stringify(draft)));
 }
 
 export async function updateSheet(
@@ -151,16 +158,7 @@ export async function updateSheet(
   draft: HeroDraft,
   etag: string,
 ): Promise<{ etag: string; shareId: string }> {
-  const response = await request(sheetPath(id), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json", "If-Match": etag },
-    body: JSON.stringify(draft),
-  });
-  const body = await readJson<{ etag?: string; shareId?: string }>(response);
-  return {
-    etag: normalizeEtag(body.etag ?? response.headers.get("ETag")),
-    shareId: body.shareId ?? "",
-  };
+  return readSheetWrite(await putSheet(id, JSON.stringify(draft), etag));
 }
 
 export async function deleteSheet(id: string): Promise<void> {
@@ -215,9 +213,5 @@ export async function getSharedSheet(
 }
 
 export async function putSheetText(id: string, text: string): Promise<void> {
-  await request(sheetPath(id), {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: text,
-  });
+  await putSheet(id, text);
 }

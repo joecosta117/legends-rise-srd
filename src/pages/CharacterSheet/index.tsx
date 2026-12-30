@@ -21,10 +21,7 @@ import {
   type HeroDraft,
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
-import {
-  useHeroSave,
-  type SaveErrorKind,
-} from "../../components/HeroSave/useHeroSave";
+import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import { download } from "../../character/download";
 import { pathGrants, selections } from "../../character/archetypes";
 import { ancestrySummary } from "../../character/ancestry";
@@ -503,13 +500,11 @@ export function ReadOnlySheet({ draft }: { draft: HeroDraft }) {
 function SaveRecovery({
   message,
   draft,
-  errorKind,
   retry,
   saveAsCopy,
 }: {
   draft: HeroDraft;
   message: string;
-  errorKind?: SaveErrorKind;
   retry: () => void;
   saveAsCopy?: () => void;
 }) {
@@ -523,7 +518,7 @@ function SaveRecovery({
       <button className="button button--primary" onClick={retry}>
         Retry Save
       </button>
-      {errorKind === "deleted" && saveAsCopy && (
+      {saveAsCopy && (
         <button className="button button--secondary" onClick={saveAsCopy}>
           Save as New Copy
         </button>
@@ -676,9 +671,10 @@ function PlaySheet({
         <SaveRecovery
           message={storage.error}
           draft={draft}
-          errorKind={cloud ? storage.errorKind : undefined}
           retry={() => save(draft, true)}
-          saveAsCopy={cloud ? saveCopy : undefined}
+          saveAsCopy={
+            cloud && storage.errorKind === "deleted" ? saveCopy : undefined
+          }
         />
       )}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>

@@ -17,24 +17,23 @@ const MAX_SHEET_BYTES = 1_048_576
 export type SessionUser = {
   readonly id: string
   readonly email: string
-  readonly name: string
 }
 
-export type SavedSheet = {
+type SavedSheet = {
   readonly etag: string
   readonly shareId: string
   readonly title: string
   readonly updatedAt: string
 }
 
-export type AccessView = {
+type AccessView = {
   readonly shareId: string
   readonly public: boolean
   readonly invites: string[]
   readonly grants: GrantView[]
 }
 
-export type SharedView = {
+type SharedView = {
   readonly shareId: string
   readonly title: string
   readonly canEdit: boolean
@@ -101,24 +100,22 @@ const normalizeEtag = (value: string): string => {
 
 const sheetKey = (ownerId: string, sheetId: string): string => `sheets/${ownerId}/${sheetId}.json`
 
-const normalizeEmails = (value: unknown): string[] | null => {
+const parseStringList = (value: unknown): string[] | null => {
   if (!Array.isArray(value)) return null
   if (!value.every((item): item is string => typeof item === "string")) return null
+  return value
+}
+
+const normalizeEmails = (items: string[]): string[] => {
   const seen = new Set<string>()
   const out: string[] = []
-  for (const item of value) {
+  for (const item of items) {
     const email = item.trim().toLowerCase()
     if (email === "" || seen.has(email)) continue
     seen.add(email)
     out.push(email)
   }
   return out
-}
-
-const parseStringList = (value: unknown): string[] | null => {
-  if (!Array.isArray(value)) return null
-  if (!value.every((item): item is string => typeof item === "string")) return null
-  return value
 }
 
 type AccessPatch = {
@@ -128,36 +125,25 @@ type AccessPatch = {
   readonly rotateShareLink?: boolean
 }
 
-const parseAccessPatch = (
-  body: Record<string, unknown>,
-): Effect.Effect<AccessPatch, InvalidBody> =>
-  Effect.gen(function* () {
-    const patch: {
-      public?: boolean
-      inviteEmails?: string[]
-      revokeUserIds?: string[]
-      rotateShareLink?: boolean
-    } = {}
-    if ("public" in body) {
-      if (typeof body.public !== "boolean") return yield* Effect.fail(new InvalidBody())
-      patch.public = body.public
-    }
-    if ("inviteEmails" in body) {
-      const emails = normalizeEmails(body.inviteEmails)
-      if (emails === null) return yield* Effect.fail(new InvalidBody())
-      patch.inviteEmails = emails
-    }
-    if ("revokeUserIds" in body) {
-      const ids = parseStringList(body.revokeUserIds)
-      if (ids === null) return yield* Effect.fail(new InvalidBody())
-      patch.revokeUserIds = ids
-    }
-    if ("rotateShareLink" in body) {
-      if (typeof body.rotateShareLink !== "boolean") return yield* Effect.fail(new InvalidBody())
-      patch.rotateShareLink = body.rotateShareLink
-    }
-    return patch
-  })
+const parseAccessPatch = (body: Record<string, unknown>): AccessPatch | null => {
+  const { public: isPublic, inviteEmails, revokeUserIds, rotateShareLink } = body
+  const emails = inviteEmails === undefined ? undefined : parseStringList(inviteEmails)
+  const ids = revokeUserIds === undefined ? undefined : parseStringList(revokeUserIds)
+  if (
+    (isPublic !== undefined && typeof isPublic !== "boolean") ||
+    (rotateShareLink !== undefined && typeof rotateShareLink !== "boolean") ||
+    emails === null ||
+    ids === null
+  ) {
+    return null
+  }
+  return {
+    public: isPublic,
+    inviteEmails: emails === undefined ? undefined : normalizeEmails(emails),
+    revokeUserIds: ids,
+    rotateShareLink,
+  }
+}
 
 const allowedFor = (
   row: SheetRow,
@@ -170,23 +156,30 @@ const allowedFor = (
     return yield* attempt("repo.grantExists", () => repo.grantExists(row.sheetId, viewer.id))
   })
 
-export interface AuthShape {
+interface AuthShape {
   readonly session: (headers: Headers) => Effect.Effect<SessionUser | null, InternalError>
   readonly requireUser: (headers: Headers) => Effect.Effect<SessionUser, Unauthorized | InternalError>
 }
 
 export class Auth extends Context.Service<Auth, AuthShape>()("Auth.Auth") {}
 
-export const AuthLive = Layer.succeed(Auth, {
-  session: Effect.fn("Auth.session")(function* (headers: Headers) {
+const fetchSession = (
+  headers: Headers,
+): Effect.Effect<SessionUser | null, InternalError> =>
+  Effect.gen(function* () {
     const result = yield* attempt("auth.getSession", () => auth.api.getSession({ headers }))
     if (result === null) return null
-    return { id: result.user.id, email: result.user.email, name: result.user.name }
+    return { id: result.user.id, email: result.user.email }
+  })
+
+const AuthLive = Layer.succeed(Auth, {
+  session: Effect.fn("Auth.session")(function* (headers: Headers) {
+    return yield* fetchSession(headers)
   }),
   requireUser: Effect.fn("Auth.requireUser")(function* (headers: Headers) {
-    const result = yield* attempt("auth.getSession", () => auth.api.getSession({ headers }))
-    if (result === null) return yield* Effect.fail(new Unauthorized())
-    return { id: result.user.id, email: result.user.email, name: result.user.name }
+    const user = yield* fetchSession(headers)
+    if (user === null) return yield* Effect.fail(new Unauthorized())
+    return user
   }),
 })
 
@@ -223,7 +216,18 @@ export interface SheetsShape {
 
 export class Sheets extends Context.Service<Sheets, SheetsShape>()("Sheets.Sheets") {}
 
-export const SheetsLive = Layer.effect(
+const requireOwnedRow = (
+  ownerId: string,
+  sheetId: string,
+): Effect.Effect<SheetRow, NotFound | InternalError> =>
+  Effect.gen(function* () {
+    if (!SHEET_ID_RE.test(sheetId)) return yield* Effect.fail(new NotFound())
+    const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
+    if (row === null) return yield* Effect.fail(new NotFound())
+    return row
+  })
+
+const SheetsLive = Layer.effect(
   Sheets,
   Effect.gen(function* () {
     const bucket = appEnv().BUCKET
@@ -240,9 +244,7 @@ export const SheetsLive = Layer.effect(
     })
 
     const getOwn = Effect.fn("Sheets.getOwn")(function* (ownerId: string, sheetId: string) {
-      if (!SHEET_ID_RE.test(sheetId)) return yield* Effect.fail(new NotFound())
-      const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
-      if (row === null) return yield* Effect.fail(new NotFound())
+      yield* requireOwnedRow(ownerId, sheetId)
       const obj = yield* attempt("r2.get", () => bucket.get(sheetKey(ownerId, sheetId)))
       if (obj === null) return yield* Effect.fail(new NotFound())
       const body = yield* attempt("r2.arrayBuffer", () => obj.arrayBuffer())
@@ -304,17 +306,13 @@ export const SheetsLive = Layer.effect(
     })
 
     const remove = Effect.fn("Sheets.remove")(function* (ownerId: string, sheetId: string) {
-      if (!SHEET_ID_RE.test(sheetId)) return yield* Effect.fail(new NotFound())
-      const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
-      if (row === null) return yield* Effect.fail(new NotFound())
+      yield* requireOwnedRow(ownerId, sheetId)
       yield* attempt("r2.deleteSheet", () => bucket.delete(sheetKey(ownerId, sheetId)))
       yield* attempt("repo.deleteSheetRows", () => repo.deleteSheetRows(sheetId))
     })
 
     const getAccess = Effect.fn("Sheets.getAccess")(function* (ownerId: string, sheetId: string) {
-      if (!SHEET_ID_RE.test(sheetId)) return yield* Effect.fail(new NotFound())
-      const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
-      if (row === null) return yield* Effect.fail(new NotFound())
+      const row = yield* requireOwnedRow(ownerId, sheetId)
       return yield* accessView(row)
     })
 
@@ -323,12 +321,11 @@ export const SheetsLive = Layer.effect(
       sheetId: string,
       request: Request,
     ) {
-      if (!SHEET_ID_RE.test(sheetId)) return yield* Effect.fail(new NotFound())
-      const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
-      if (row === null) return yield* Effect.fail(new NotFound())
+      yield* requireOwnedRow(ownerId, sheetId)
       const raw = yield* readBody(request, Number.POSITIVE_INFINITY)
       const body = yield* parseJsonObject(raw)
-      const patch = yield* parseAccessPatch(body)
+      const patch = parseAccessPatch(body)
+      if (patch === null) return yield* Effect.fail(new InvalidBody())
       if (patch.public !== undefined) {
         yield* attempt("repo.setPublic", () => repo.setPublic(sheetId, patch.public ?? false))
       }
@@ -397,7 +394,7 @@ export const SheetsLive = Layer.effect(
   }),
 )
 
-export const AppLive = Layer.mergeAll(AuthLive, SheetsLive)
+const AppLive = Layer.mergeAll(AuthLive, SheetsLive)
 
 export type AppServices = Auth | Sheets
 

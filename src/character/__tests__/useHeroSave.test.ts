@@ -8,7 +8,7 @@ import type { SessionUser } from "../authClient";
 import type { HeroDraft } from "../drafts";
 import { SheetSessionContext, type SheetSession } from "../sheetSession";
 import { heroKey, makeDraft } from "./fixtures";
-import { jsonResponse, stubFetch } from "./fetchStub";
+import { headersOf, jsonResponse, stubFetch } from "./fetchStub";
 import {
   actAndSettle,
   renderHook,
@@ -59,10 +59,6 @@ async function advance(ms: number) {
   await act(async () => {
     await vi.advanceTimersByTimeAsync(ms);
   });
-}
-
-function headersOf(init?: RequestInit) {
-  return (init?.headers ?? {}) as Record<string, string>;
 }
 
 const cloud = (userId = "user-a") => makeSession("cloud", userId);

@@ -29,6 +29,10 @@ export function stubFetch(handler: FetchHandler) {
   return { mock, calls };
 }
 
+export function headersOf(init?: RequestInit) {
+  return (init?.headers ?? {}) as Record<string, string>;
+}
+
 export function jsonResponse(
   body: unknown,
   options: { status?: number; headers?: Record<string, string> } = {},

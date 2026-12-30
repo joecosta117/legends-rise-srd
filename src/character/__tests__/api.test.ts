@@ -13,14 +13,11 @@ import {
   updateSheet,
 } from "../api";
 import { makeDraft } from "./fixtures";
-import { jsonResponse, stubFetch } from "./fetchStub";
+import { headersOf, jsonResponse, stubFetch } from "./fetchStub";
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-const headersOf = (init?: RequestInit) =>
-  (init?.headers ?? {}) as Record<string, string>;
 
 describe("api.ts", () => {
   it("lists own sheets with same-origin credentials and falls back to []", async () => {

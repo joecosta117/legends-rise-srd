@@ -42,7 +42,6 @@ afterEach(async () => {
   }
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  localStorage.clear();
 });
 
 describe("SheetSessionProvider", () => {

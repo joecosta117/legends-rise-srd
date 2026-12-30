@@ -86,7 +86,6 @@ export function useHeroSave() {
     Promise.resolve(true),
   );
   const flushRef = useRef<() => Promise<boolean>>(() => Promise.resolve(true));
-  const invalidateRef = useRef<() => void>(() => {});
 
   function showFeedback(kind: "automatic" | "manual") {
     window.clearTimeout(feedbackTimerRef.current);
@@ -97,6 +96,12 @@ export function useHeroSave() {
     );
   }
 
+  function showFailure(kind: SaveErrorKind) {
+    window.clearTimeout(feedbackTimerRef.current);
+    setFeedback("failed");
+    setErrorKind(kind);
+  }
+
   function canSend() {
     const active = currentUserIdRef.current;
     return (
@@ -104,13 +109,13 @@ export function useHeroSave() {
     );
   }
 
-  function etagFor(id: string): string | undefined {
+  const etagFor = useCallback((id: string): string | undefined => {
     if (etagUnassignedRef.current !== undefined) {
       etagMapRef.current.set(id, etagUnassignedRef.current);
       etagUnassignedRef.current = undefined;
     }
     return etagMapRef.current.get(id);
-  }
+  }, []);
 
   async function runPump(): Promise<boolean> {
     while (pendingRef.current) {
@@ -118,11 +123,7 @@ export function useHeroSave() {
       pendingRef.current = undefined;
       const gen = generationRef.current;
       if (!canSend()) {
-        if (gen === generationRef.current) {
-          window.clearTimeout(feedbackTimerRef.current);
-          setFeedback("failed");
-          setErrorKind("auth");
-        }
+        if (gen === generationRef.current) showFailure("auth");
         return false;
       }
       try {
@@ -140,9 +141,7 @@ export function useHeroSave() {
       } catch (error) {
         if (gen === generationRef.current) {
           if (!pendingRef.current) pendingRef.current = attempt;
-          window.clearTimeout(feedbackTimerRef.current);
-          setFeedback("failed");
-          setErrorKind(describeSaveError(error));
+          showFailure(describeSaveError(error));
         }
         return false;
       }
@@ -193,16 +192,11 @@ export function useHeroSave() {
       try {
         const saved = saveDraft(hero, previous);
         setErrorKind(undefined);
-        setFeedback(manual ? "manual" : "automatic");
-        feedbackTimerRef.current = window.setTimeout(
-          () => setFeedback(undefined),
-          manual ? 4000 : 3000,
-        );
+        showFeedback(manual ? "manual" : "automatic");
         return saved;
       } catch (error) {
         setReason(saveFailureReason(error));
-        setErrorKind("local");
-        setFeedback("failed");
+        showFailure("local");
         return undefined;
       }
     }
@@ -233,9 +227,7 @@ export function useHeroSave() {
   function saveAsCopy(hero: HeroDraft): HeroDraft | undefined {
     if (modeRef.current !== "cloud") return undefined;
     if (!canSend()) {
-      window.clearTimeout(feedbackTimerRef.current);
-      setFeedback("failed");
-      setErrorKind("auth");
+      showFailure("auth");
       return undefined;
     }
     const clone: HeroDraft = {
@@ -254,9 +246,7 @@ export function useHeroSave() {
       },
       (error: unknown) => {
         if (gen !== generationRef.current) return;
-        window.clearTimeout(feedbackTimerRef.current);
-        setFeedback("failed");
-        setErrorKind(describeSaveError(error));
+        showFailure(describeSaveError(error));
       },
     );
     return clone;
@@ -264,9 +254,6 @@ export function useHeroSave() {
 
   pumpRef.current = pump;
   flushRef.current = flush;
-  invalidateRef.current = () => {
-    generationRef.current++;
-  };
 
   useEffect(() => {
     const onPageHide = () => {
@@ -276,17 +263,11 @@ export function useHeroSave() {
       const active = currentUserIdRef.current;
       if (!active || active !== ownerRef.current) return;
       window.clearTimeout(sendTimerRef.current);
-      let etag = etagMapRef.current.get(pending.hero.id);
-      if (etagUnassignedRef.current !== undefined) {
-        etag = etagUnassignedRef.current;
-        etagMapRef.current.set(pending.hero.id, etag);
-        etagUnassignedRef.current = undefined;
-      }
-      keepaliveSave(pending.hero, etag);
+      keepaliveSave(pending.hero, etagFor(pending.hero.id));
     };
     window.addEventListener("pagehide", onPageHide);
     return () => window.removeEventListener("pagehide", onPageHide);
-  }, []);
+  }, [etagFor]);
 
   useEffect(() => {
     const entry = () => flushRef.current();
@@ -296,7 +277,7 @@ export function useHeroSave() {
       window.clearTimeout(sendTimerRef.current);
       window.clearTimeout(feedbackTimerRef.current);
       if (pendingRef.current) void pumpRef.current();
-      invalidateRef.current();
+      generationRef.current += 1;
     };
   }, []);
 

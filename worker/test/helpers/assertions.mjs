@@ -13,22 +13,6 @@ export function parseJson(text, label) {
   }
 }
 
-export function stable(value) {
-  if (Array.isArray(value)) return value.map(stable);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.keys(value)
-        .sort()
-        .map((key) => [key, stable(value[key])]),
-    );
-  }
-  return value;
-}
-
-export function jsonEqual(actual, expected) {
-  return JSON.stringify(stable(actual)) === JSON.stringify(stable(expected));
-}
-
 export function expectStatus(response, expected, label, text) {
   assert.equal(
     response.status,
@@ -39,8 +23,9 @@ export function expectStatus(response, expected, label, text) {
 
 export function expectJsonBody(text, expected, label) {
   const parsed = parseJson(text, label);
-  assert.ok(
-    jsonEqual(parsed, expected),
+  assert.deepStrictEqual(
+    parsed,
+    expected,
     `${label}: expected body ${preview(JSON.stringify(expected))}, got ${preview(text)}`,
   );
   return parsed;
@@ -62,8 +47,9 @@ export function assertSameHeaders(responses, headerNames, label) {
   });
   const first = signatures[0];
   for (let index = 1; index < signatures.length; index += 1) {
-    assert.ok(
-      jsonEqual(signatures[index], first),
+    assert.deepStrictEqual(
+      signatures[index],
+      first,
       `${label}: headers differ: ${preview(JSON.stringify(first))} vs ${preview(JSON.stringify(signatures[index]))}`,
     );
   }

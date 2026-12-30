@@ -43,6 +43,7 @@ export async function fetchSession(): Promise<AuthSession> {
 export async function signInWithGoogle(returnTo?: string): Promise<void> {
   const callbackURL =
     returnTo ?? window.location.pathname + window.location.search;
+  const startFailed = "Couldn’t start sign-in. Try again.";
   let response: Response;
   try {
     response = await fetch("/api/auth/sign-in/social", {
@@ -54,15 +55,14 @@ export async function signInWithGoogle(returnTo?: string): Promise<void> {
   } catch {
     throw new Error("Couldn’t reach sign-in. Check your connection and try again.");
   }
-  if (!response.ok) throw new Error("Couldn’t start sign-in. Try again.");
+  if (!response.ok) throw new Error(startFailed);
   let url: unknown;
   try {
     url = ((await response.json()) as { url?: unknown }).url;
   } catch {
-    throw new Error("Couldn’t start sign-in. Try again.");
+    throw new Error(startFailed);
   }
-  if (typeof url !== "string" || !url)
-    throw new Error("Couldn’t start sign-in. Try again.");
+  if (typeof url !== "string" || !url) throw new Error(startFailed);
   window.location.assign(url);
 }
 

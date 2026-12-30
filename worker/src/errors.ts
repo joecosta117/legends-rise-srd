@@ -6,5 +6,3 @@ export class InvalidBody extends Schema.TaggedError<InvalidBody>()("Api.InvalidB
 export class TooLarge extends Schema.TaggedError<TooLarge>()("Api.TooLarge", {}) {}
 export class Conflict extends Schema.TaggedError<Conflict>()("Api.Conflict", {}) {}
 export class Internal extends Schema.TaggedError<Internal>()("Api.Internal", { message: Schema.String }) {}
-
-export type ApiError = NotFound | Unauthorized | InvalidBody | TooLarge | Conflict

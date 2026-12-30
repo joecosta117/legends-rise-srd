@@ -11,7 +11,6 @@ import {
   expectJsonBody,
   expectOpaque,
   expectStatus,
-  jsonEqual,
   parseJson,
 } from "./helpers/assertions.mjs";
 
@@ -86,21 +85,22 @@ test("sharing access state: starts private with empty invites and grants", async
   const access = await harness.requestText(`/api/sheets/${uuid1}/access`, { jar: jarA });
   expectStatus(access.response, 200, "A GET access", access.text);
   const parsed = parseJson(access.text, "A GET access");
-  assert.ok(jsonEqual(parsed, { shareId, public: false, invites: [], grants: [] }));
+  assert.deepEqual(parsed, { shareId, public: false, invites: [], grants: [] });
 });
 
 test("sharing public/private: public share visible; private/unknown/malformed -> identical opaque 404", async () => {
   const { uuid1, shareId } = await seedSheet();
   const on = await putAccess(uuid1, { public: true }, "A PUT access public:true");
-  assert.ok(
-    jsonEqual(on.json, { shareId, public: true, invites: [], grants: [] }),
+  assert.deepEqual(
+    on.json,
+    { shareId, public: true, invites: [], grants: [] },
     `access response mismatch: ${on.text}`,
   );
 
   const pub = await harness.requestText(`/api/share/${shareId}`);
   expectStatus(pub.response, 200, "anonymous GET public share", pub.text);
   const shared = parseJson(pub.text, "anonymous GET public share");
-  assert.ok(jsonEqual(Object.keys(shared).sort(), ["canEdit", "shareId", "sheet", "title"]));
+  assert.deepEqual(Object.keys(shared).sort(), ["canEdit", "shareId", "sheet", "title"]);
   assert.equal(shared.shareId, shareId);
   assert.equal(shared.title, "Sheet One");
   assert.equal(shared.canEdit, false);
@@ -221,8 +221,8 @@ test("sharing invites: email normalization/claim via share view, grant e-mail/us
     { public: false, inviteEmails: [rawInvite, emailB, "", emailB.toUpperCase()] },
     "A PUT access inviteEmails",
   );
-  assert.ok(jsonEqual(invite.json.invites, [emailB]), `expected normalized [${emailB}]`);
-  assert.ok(jsonEqual(invite.json.grants, []));
+  assert.deepEqual(invite.json.invites, [emailB], `expected normalized [${emailB}]`);
+  assert.deepEqual(invite.json.grants, []);
 
   const view = await harness.requestText(`/api/share/${shareId}`, { jar: jarB });
   expectStatus(view.response, 200, "B GET share after invite", view.text);
@@ -257,8 +257,8 @@ test("sharing revoke + second viewer path: revoke kills access; invite claims vi
     { revokeUserIds: [userB.id] },
     "A PUT access revokeUserIds",
   );
-  assert.ok(jsonEqual(revoke.json.grants, []));
-  assert.ok(jsonEqual(revoke.json.invites, []));
+  assert.deepEqual(revoke.json.grants, []);
+  assert.deepEqual(revoke.json.invites, []);
 
   const revokedView = await harness.requestText(`/api/share/${shareId}`, { jar: jarB });
   expectOpaque(revokedView.response, revokedView.text, 404, NOT_FOUND_BODY, "B GET share after revoke");
@@ -270,7 +270,7 @@ test("sharing revoke + second viewer path: revoke kills access; invite claims vi
   assert.deepEqual(emptyRows, [], "revoked sheet still listed in shared list");
 
   const reinvite = await putAccess(uuid1, { inviteEmails: [emailB] }, "A PUT access re-invite");
-  assert.ok(jsonEqual(reinvite.json.invites, [emailB]));
+  assert.deepEqual(reinvite.json.invites, [emailB]);
 
   // Claiming through the shared-list path (not the share view).
   const claimedList = await harness.requestText("/api/sheets/shared", { jar: jarB });
@@ -283,7 +283,7 @@ test("sharing revoke + second viewer path: revoke kills access; invite claims vi
   const access = await harness.requestText(`/api/sheets/${uuid1}/access`, { jar: jarA });
   expectStatus(access.response, 200, "A GET access after shared-list claim", access.text);
   const accessJson = parseJson(access.text, "A GET access after shared-list claim");
-  assert.ok(jsonEqual(accessJson.invites, []));
+  assert.deepEqual(accessJson.invites, []);
   assert.ok(Array.isArray(accessJson.grants) && accessJson.grants.length === 1);
   assert.equal(accessJson.grants[0].userId, userB.id);
   assert.equal(accessJson.grants[0].email, emailB);
@@ -320,8 +320,9 @@ test("sharing access boundary: invalid owned access patches -> 400 bad_request w
 
   const after = await harness.requestText(`/api/sheets/${uuid1}/access`, { jar: jarA });
   expectStatus(after.response, 200, "A GET access after invalid patches", after.text);
-  assert.ok(
-    jsonEqual(parseJson(after.text, "A GET access after invalid patches"), beforeJson),
+  assert.deepEqual(
+    parseJson(after.text, "A GET access after invalid patches"),
+    beforeJson,
     "invalid access patches mutated state",
   );
 });
@@ -338,7 +339,7 @@ test("sharing rotate: rotateShareLink invalidates old URL for anonymous/grantee;
   assert.match(rotate.json.shareId, /^[A-Za-z0-9_-]{12}$/);
   assert.notEqual(rotate.json.shareId, shareId, "rotateShareLink did not change shareId");
   assert.equal(rotate.json.public, true);
-  assert.ok(jsonEqual(rotate.json.grants, [{ userId: userB.id, email: emailB }]));
+  assert.deepEqual(rotate.json.grants, [{ userId: userB.id, email: emailB }]);
 
   const oldShareId = shareId;
   const newShareId = rotate.json.shareId;
@@ -371,7 +372,7 @@ test("sharing delete cascade: delete removes R2 draft, permissions, grants, invi
     { public: false, inviteEmails: ["ghost@test.local"] },
     "A PUT access seed invite",
   );
-  assert.ok(jsonEqual(seeded.json.invites, ["ghost@test.local"]));
+  assert.deepEqual(seeded.json.invites, ["ghost@test.local"]);
   assert.ok(Array.isArray(seeded.json.grants) && seeded.json.grants.length === 1);
 
   const oldShareId = shareId;
@@ -407,14 +408,12 @@ test("sharing delete cascade: delete removes R2 draft, permissions, grants, invi
 
   const freshAccess = await harness.requestText(`/api/sheets/${uuid1}/access`, { jar: jarA });
   expectStatus(freshAccess.response, 200, "A GET recreated access", freshAccess.text);
-  assert.ok(
-    jsonEqual(parseJson(freshAccess.text, "A GET recreated access"), {
-      shareId: recreated.shareId,
-      public: false,
-      invites: [],
-      grants: [],
-    }),
-  );
+  assert.deepEqual(parseJson(freshAccess.text, "A GET recreated access"), {
+    shareId: recreated.shareId,
+    public: false,
+    invites: [],
+    grants: [],
+  });
 
   const bRecreated = await harness.requestText(`/api/share/${recreated.shareId}`, { jar: jarB });
   expectOpaque(bRecreated.response, bRecreated.text, 404, NOT_FOUND_BODY, "B GET recreated private share");
@@ -424,7 +423,4 @@ test("sharing delete cascade: delete removes R2 draft, permissions, grants, invi
     (entry) => entry.shareId === recreated.shareId,
   );
   assert.deepEqual(recreatedRows, [], "stale grant survived delete/recreate");
-
-  const cleanup = await harness.requestText(`/api/sheets/${uuid1}`, { jar: jarA, method: "DELETE" });
-  expectStatus(cleanup.response, 200, "A DELETE recreated sheet", cleanup.text);
 });

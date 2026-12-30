@@ -109,11 +109,11 @@ async function prepare(
 
 export default function Populated({
   id,
-  mode = "local",
+  mode,
   pregenerated = false,
 }: {
   id: string;
-  mode?: SheetMode;
+  mode: SheetMode;
   pregenerated?: boolean;
 }) {
   const [pending] = useState(() => prepare(id, pregenerated, mode));
