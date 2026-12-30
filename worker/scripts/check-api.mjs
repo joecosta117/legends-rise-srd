@@ -120,19 +120,10 @@ const state = {
   etag2: null,
   shareId: null,
   newShareId: null,
-  art: null,
-  artVersion: null,
-  artEtag: null,
 };
 
 state.body1 = JSON.stringify({ id: state.uuid1, name: "Sheet One", version: 1 });
 state.body2 = JSON.stringify({ id: state.uuid1, name: "Sheet One", version: 1, notes: "revised" });
-state.art = Buffer.concat([
-  Buffer.from("RIFF"),
-  Buffer.from([0x10, 0x00, 0x00, 0x00]),
-  Buffer.from("WEBP"),
-  Buffer.from("VP8L-fake-payload"),
-]);
 
 let passed = 0;
 let failed = 0;
@@ -197,7 +188,6 @@ await check("b: unauthenticated owner routes -> 401 identical body", async () =>
     ["DELETE /api/sheets/x", "/api/sheets/x", { method: "DELETE" }],
     ["GET /api/sheets/x", "/api/sheets/x", { method: "GET" }],
     ["GET /api/sheets/x/access", "/api/sheets/x/access", { method: "GET" }],
-    ["PUT /api/sheets/x/art", "/api/sheets/x/art", { method: "PUT", headers: { "Content-Type": "image/webp" }, body: state.art }],
   ];
   const bodies = [];
   for (const [label, path, options] of cases) {
@@ -276,10 +266,9 @@ await check("e: If-Match wrong -> 412, correct -> 200 new etag, list still 1", a
   expect(Array.isArray(listJson.sheets) && listJson.sheets.length === 1, `GET /api/sheets: expected 1 row, got ${preview(list.text)}`);
 });
 
-// e2. Sheet size limit
-await check("e2: ~1.5 MiB portrait sheet -> 200, >4 MiB sheet -> 413 too_large", async () => {
-  expect(state.etag2, "missing etag from check e");
-  const portrait = "data:image/webp;base64," + "A".repeat(1_500_000);
+// e2. Inline portrait budget (<=150 KiB raw => ~205 KB base64 data URL)
+await check("e2: inline 150 KiB portrait data URL fits: ~205 KB sheet -> 200", async () => {
+  const portrait = "data:image/webp;base64," + "A".repeat(204800);
   const withPortrait = JSON.stringify({
     id: state.uuid1,
     name: "Sheet One",
@@ -287,31 +276,40 @@ await check("e2: ~1.5 MiB portrait sheet -> 200, >4 MiB sheet -> 413 too_large",
     notes: "revised",
     portrait,
   });
+  expect(Buffer.byteLength(withPortrait) > 204800, `portrait sheet unexpectedly small: ${Buffer.byteLength(withPortrait)} bytes`);
   const accepted = await requestText(`/api/sheets/${state.uuid1}`, {
     jar: state.jarA,
     method: "PUT",
-    headers: { "Content-Type": "application/json", "If-Match": state.etag2 },
+    headers: { "Content-Type": "application/json" },
     body: withPortrait,
   });
-  expectStatus(accepted.res, 200, "PUT sheet ~1.5 MiB portrait", accepted.text);
-  const acceptedJson = parseJson(accepted.text, "PUT sheet ~1.5 MiB portrait");
-  expect(typeof acceptedJson.etag === "string" && acceptedJson.etag.length > 0, `PUT sheet ~1.5 MiB portrait: missing etag in ${preview(accepted.text)}`);
+  expectStatus(accepted.res, 200, "PUT sheet ~205 KB portrait", accepted.text);
+  const acceptedJson = parseJson(accepted.text, "PUT sheet ~205 KB portrait");
+  expect(typeof acceptedJson.etag === "string" && acceptedJson.etag.length > 0, `PUT sheet ~205 KB portrait: missing etag in ${preview(accepted.text)}`);
   state.etag2 = acceptedJson.etag;
 
+  const got = await requestText(`/api/sheets/${state.uuid1}`, { jar: state.jarA });
+  expectStatus(got.res, 200, "GET sheet ~205 KB portrait", got.text);
+  expect(got.text === withPortrait, `GET sheet ~205 KB portrait: round-trip body differs (got ${Buffer.byteLength(got.text)} bytes)`);
+});
+
+// e3. Sheet body limit (1 MiB)
+await check("e3: sheet body >1 MiB -> 413 too_large", async () => {
   const tooBigBody = JSON.stringify({
     id: state.uuid1,
     name: "Sheet One",
     version: 1,
-    filler: "x".repeat(4 * 1024 * 1024 + 64 * 1024),
+    filler: "A".repeat(1_100_000),
   });
+  expect(Buffer.byteLength(tooBigBody) > 1_048_576, `too-big sheet unexpectedly small: ${Buffer.byteLength(tooBigBody)} bytes`);
   const tooBig = await requestText(`/api/sheets/${state.uuid1}`, {
     jar: state.jarA,
     method: "PUT",
-    headers: { "Content-Type": "application/json", "If-Match": state.etag2 },
+    headers: { "Content-Type": "application/json" },
     body: tooBigBody,
   });
-  expectStatus(tooBig.res, 413, "PUT sheet >4 MiB", tooBig.text);
-  expect(tooBig.text === TOO_LARGE_BODY, `PUT sheet >4 MiB: expected ${TOO_LARGE_BODY}, got ${preview(tooBig.text)}`);
+  expectStatus(tooBig.res, 413, "PUT sheet >1 MiB", tooBig.text);
+  expect(tooBig.text === TOO_LARGE_BODY, `PUT sheet >1 MiB: expected ${TOO_LARGE_BODY}, got ${preview(tooBig.text)}`);
 });
 
 // f. Opaque 404
@@ -438,72 +436,8 @@ await check("h: invite emails, claim, shared list, grants, revoke, rotate link",
   expectStatus(newShare.res, 200, "anonymous GET new share after rotate", newShare.text);
 });
 
-// i. Art
-await check("i: art upload, anonymous fetch, ETag/304, type/magic/size validation", async () => {
-  expect(state.newShareId, "missing rotated shareId from check h");
-  const upload = await requestText(`/api/sheets/${state.uuid1}/art`, {
-    jar: state.jarA,
-    method: "PUT",
-    headers: { "Content-Type": "image/webp" },
-    body: state.art,
-  });
-  expectStatus(upload.res, 200, "A PUT art", upload.text);
-  const artJson = parseJson(upload.text, "A PUT art");
-  expect(typeof artJson.version === "string" && /^[a-f0-9]{8}\.webp$/.test(artJson.version), `PUT art: version format invalid: ${preview(JSON.stringify(artJson.version))}`);
-  expect(artJson.portrait === `art:${artJson.version}`, `PUT art: portrait expected art:${artJson.version}, got ${preview(JSON.stringify(artJson.portrait))}`);
-  state.artVersion = artJson.version;
-
-  const fetchArt = await request(`/api/share/${state.newShareId}/art/${state.artVersion}`);
-  const bytes = Buffer.from(await fetchArt.arrayBuffer());
-  expectStatus(fetchArt, 200, "anonymous GET art", `bytes=${bytes.length}`);
-  expect(Buffer.compare(bytes, state.art) === 0, `anonymous GET art: bytes differ (got ${bytes.length} bytes)`);
-  const etag = fetchArt.headers.get("etag");
-  expect(Boolean(etag), "anonymous GET art: missing ETag header");
-  state.artEtag = etag;
-
-  const cached = await request(`/api/share/${state.newShareId}/art/${state.artVersion}`, {
-    headers: { "If-None-Match": state.artEtag },
-  });
-  expectStatus(cached, 304, "anonymous GET art If-None-Match", "");
-  await cached.arrayBuffer().catch(() => {});
-
-  const png = await requestText(`/api/sheets/${state.uuid1}/art`, {
-    jar: state.jarA,
-    method: "PUT",
-    headers: { "Content-Type": "image/png" },
-    body: Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
-  });
-  expectStatus(png.res, 400, "A PUT art image/png", png.text);
-
-  const badMagic = await requestText(`/api/sheets/${state.uuid1}/art`, {
-    jar: state.jarA,
-    method: "PUT",
-    headers: { "Content-Type": "image/webp" },
-    body: Buffer.from("not-a-webp-file"),
-  });
-  expectStatus(badMagic.res, 400, "A PUT art bad magic", badMagic.text);
-
-  const bigBody = Buffer.alloc(512 * 1024 + 1);
-  Buffer.from("RIFF").copy(bigBody, 0);
-  Buffer.from("WEBP").copy(bigBody, 8);
-  const tooBig = await requestText(`/api/sheets/${state.uuid1}/art`, {
-    jar: state.jarA,
-    method: "PUT",
-    headers: { "Content-Type": "image/webp" },
-    body: bigBody,
-  });
-  expectStatus(tooBig.res, 413, "A PUT art >512 KiB", tooBig.text);
-});
-
-// l. Malformed art version (checked while the share is public)
-await check("l: malformed share art version -> opaque 404", async () => {
-  expect(state.newShareId, "missing rotated shareId from check h");
-  const { res, text } = await requestText(`/api/share/${state.newShareId}/art/not-a-version`);
-  expectNotFound(res, text, "GET malformed art version");
-});
-
 // j. Delete
-await check("j: A DELETE sheet removes sheet, share, art, and list row", async () => {
+await check("j: A DELETE sheet removes sheet, share and list row", async () => {
   const del = await requestText(`/api/sheets/${state.uuid1}`, { jar: state.jarA, method: "DELETE" });
   expectStatus(del.res, 200, "A DELETE sheet", del.text);
   expectBody(del.text, { ok: true }, "A DELETE sheet");
@@ -513,9 +447,6 @@ await check("j: A DELETE sheet removes sheet, share, art, and list row", async (
 
   const share = await requestText(`/api/share/${state.newShareId}`);
   expectNotFound(share.res, share.text, "anonymous GET deleted share");
-
-  const art = await requestText(`/api/share/${state.newShareId}/art/${state.artVersion}`);
-  expectNotFound(art.res, art.text, "anonymous GET deleted art");
 
   const list = await requestText("/api/sheets", { jar: state.jarA });
   expectStatus(list.res, 200, "A GET /api/sheets after delete", list.text);

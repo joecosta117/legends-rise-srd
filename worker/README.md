@@ -1,6 +1,6 @@
 # Legends Rise API Worker
 
-`legends-rise-api` is the Cloudflare Worker backing signed-in character sheets: Hono routing, Effect v4 services, BetterAuth (Google OAuth), Turso (libSQL) for ownership/sharing, and R2 for sheet JSON + character art. The SPA stays on Netlify and reaches the Worker through a same-origin `/api/*` proxy.
+`legends-rise-api` is the Cloudflare Worker backing signed-in character sheets: Hono routing, Effect v4 services, BetterAuth (Google OAuth), Turso (libSQL) for ownership/sharing, and R2 for sheet draft JSON (including inline portraits). The SPA stays on Netlify and reaches the Worker through a same-origin `/api/*` proxy.
 
 ## Routes
 
@@ -12,18 +12,18 @@
 | GET | `/api/sheets/shared` | session | claims pending email invites, then `{sheets:[{shareId,title,updatedAt}]}` (registered before `:sheetId`) |
 | GET | `/api/sheets/:sheetId` | session | own draft JSON + `ETag` |
 | PUT | `/api/sheets/:sheetId` | session | save draft; no `If-Match` = create-or-replace, with `If-Match` = update only (412 stale, 404 missing) |
-| DELETE | `/api/sheets/:sheetId` | session | delete draft, art objects, and DB rows |
+| DELETE | `/api/sheets/:sheetId` | session | delete draft JSON and DB rows |
 | GET | `/api/sheets/:sheetId/access` | session | owner access state `{shareId,public,invites,grants}` |
 | PUT | `/api/sheets/:sheetId/access` | session | public toggle, invite emails, revoke grants, rotate share link |
-| PUT | `/api/sheets/:sheetId/art` | session | WebP/JPEG <= 512 KiB, magic-checked -> `{version,portrait}` |
 | GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404 |
-| GET | `/api/share/:shareId/art/:version` | optional | art bytes, `ETag`/304, same visibility as share |
+
+R2 stores each owner's draft JSON at `sheets/<ownerId>/<sheetId>.json`, with a 1 MiB request body cap. Portraits are stored inline in the draft JSON as a data URL (cropped client-side, <= 150 KiB raw / ~205 KB base64); there is no separate art endpoint or object prefix.
 
 ## Layout
 
 - `src/index.ts` — Hono app, module-scope Effect runtime, route table, BetterAuth mount.
 - `src/auth.ts` — BetterAuth config (Google, Drizzle adapter, trusted origins, test-auth seam).
-- `src/services.ts` — Effect `Context.Service` definitions/layers (`Auth`, `Db`, `Sheets`, `Art`).
+- `src/services.ts` — Effect `Context.Service` definitions/layers (`Auth`, `Sheets`).
 - `src/repo.ts` — all SQL (Drizzle + `@libsql/client/web`); the only place to swap Turso/D1.
 - `src/http.ts` — Effect-to-Response bridge, error tag to opaque status mapping.
 - `src/env.ts` / `src/schema.ts` / `schema.sql` — env typing, Drizzle schema, SQL applied to Turso.
@@ -120,4 +120,3 @@ Recreate the same infrastructure under the owner's accounts, following `docs/set
 
 - Opaque status policy: 404 `{"error":"not_found"}` is identical for unknown/private/foreign/malformed ids; 401 `{"error":"unauthorized"}` only for missing sessions; no 403 anywhere.
 - Secrets are never committed; `.dev.vars`, `.dev/`, `.wrangler/` are gitignored. Test seam must stay disabled in production (`ENABLE_TEST_AUTH="0"`).
-- Art responses are `Cache-Control: private` so share revocation takes effect immediately; ETags are versioned by content hash.

@@ -1,14 +1,14 @@
 # Backend design proposal: login-backed, shareable character sheets
 
-Status: **proposal for review** — implementation lives on branch `backend/persistence-design` (worktree `../legends-rise-srd-persist`); see `worker/README.md` for local dev, deploy, and handoff setup. Source constraints: `backend-design.md` (final plan section).
+Status: **proposal for review** — implementation lives on branch `backend/persistence-design` (worktree `../legends-rise-srd-persist`); see `worker/README.md` for local dev, deploy, and handoff setup. Source constraints: `backend-design.md` (final plan section). Update: R2 art endpoint removed (Option A approved): portraits stay inline in the draft JSON.
 
-Goal: swap localStorage for a tiny API (Cloudflare Worker, Hono + Effect v4) that stores HeroDraft JSON in R2, ownership/sharing in Turso (SQLite), Google login via BetterAuth, optional character art, and opaque status codes. No schema or API versioning.
+Goal: swap localStorage for a tiny API (Cloudflare Worker, Hono + Effect v4) that stores HeroDraft JSON in R2, ownership/sharing in Turso (SQLite), Google login via BetterAuth, character portraits stored inline in the hero JSON, and opaque status codes. No schema or API versioning.
 
 ## 1. What exists today (verified in `src/`)
 
 - **Single persistence module** `src/character/drafts.ts`: `readDrafts()`, `saveDraft()`, `deleteDraft()`, `duplicateDraft()`, `parseDraft()`; synchronous; one localStorage key per hero: `legends-rise:hero:<uuid>` (`:491`). No TTL. Optimistic concurrency = JSON-string compare of the previous saved copy (`checkStored` `:514-526`, throws "Saved hero changed").
 - **Stored shape is `HeroDraft`** (`drafts.ts:67-96`): `version: 1`, `id` (client `crypto.randomUUID()`), `name`, `level`, `state`, `notes`, `sources`, `overrides`, optional `sheet` (`SheetData`), `equipment`, choices. Validation lives here (`isDraft`) and in `src/character/validateSheet.ts`; `parseDraft` is the only gate and throws `"Invalid or unsupported hero draft"`. No owner/user field. Typical JSON size is small (KB to low tens of KB; unmeasured).
-- **`portrait?: string`** exists on `CharacterConfig` (`model.ts:202`, validated only as optional text, `validateSheet.ts:157`) and is rendered as `<img src={portrait}>` (`CharacterSheet/index.tsx:73-80`). No UI or upload code ever sets it. Art is *inside* the sheet JSON.
+- **`portrait?: string`** exists on `CharacterConfig` (`model.ts:202`, validated only as optional text, `validateSheet.ts:157`). Main's browser-side cropper/compressor (`src/character/portraitUpload.ts`, `AdjustPortrait`) sets it as an inline base64 data URL, rendered via `portraitSource`/`HeroPortrait` (`portraitSource` rejects anything that isn't a verified ≤2 MiB raster data URL). The portrait is *inside* the hero JSON.
 - **Consumers (all synchronous reads at mount):** `HeroEditor/index.tsx` (library read `:81`; save via `useHeroSave`), `ManageHeroes.tsx` (list, duplicate, delete, export), `CharacterSheet/index.tsx` (`PlaySheet` `:437`, autosave per edit `:463-483`), `PrintableSheets/Populated.tsx` (`:26-30`), `HeroSave/useHeroSave.ts`. Export = `download.ts` (pretty JSON blob); import = `HeroEditor/index.tsx:202-217` (always mints a new UUID).
 - **Routing** (`src/App.tsx`): `createBrowserRouter`, every page `lazy()`, no `:param` routes. Hero is selected by query only: `/hero-editor?hero=<id>`, `/character-sheet?hero=<id>`, `/printable-character-sheets?hero=<id>&page=`. `netlify.toml` rewrites `/*` -> `/index.html` (200), so a new `/share/:shareId` route works with no host change.
 - **No auth, no env vars, no API calls** except a stale Render email form (`EmailForm/index.tsx`).
@@ -72,7 +72,8 @@ Justification: `share_id` makes share URLs opaque and rotatable without exposing
 
 **R2** (binding `BUCKET`, bucket `legends-rise-sheets`):
 - `sheets/<ownerId>/<sheetId>.json` — the `HeroDraft` JSON verbatim (no wrapper, no version prefix, per `backend-design.md`).
-- `art/<ownerId>/<sheetId>-<version>` — `<version>` = `<first 8 hex of sha256(bytes)>.<webp|jpg>`.
+
+Portraits are embedded in the draft JSON, not stored as separate R2 objects: Joe's cropper produces a square ≤512 px WebP/PNG/JPEG compressed to ≤150 KiB (~205 KB base64), well under the worker's 1 MiB draft cap.
 
 **DB behind one seam:** all SQL sits in `worker/src/repo.ts` (Drizzle + `@libsql/client/web`), exposed through a single Effect `Db` service. Swapping Turso <-> D1 later changes that file, the wrangler binding, and `schema.sql` only (see 3b).
 
@@ -97,25 +98,23 @@ Justification: `share_id` makes share URLs opaque and rotatable without exposing
 | GET | `/api/sheets` | session | own sheets: `{sheets:[{id,title,updatedAt,public,shareId}]}` (DB only) |
 | GET | `/api/sheets/:sheetId` | session | own `HeroDraft` + `ETag` (R2) |
 | PUT | `/api/sheets/:sheetId` | session | save `HeroDraft` (body <= 1 MiB, JSON object); without `If-Match` = create-or-replace for owner (used by import); with `If-Match` = update only: 412 on stale, 404 if deleted (never recreate) |
-| DELETE | `/api/sheets/:sheetId` | session | delete JSON, all `art/<owner>/<sheetId>-*`, DB rows |
+| DELETE | `/api/sheets/:sheetId` | session | delete JSON + DB rows |
 | PUT | `/api/sheets/:sheetId/access` | session | body `{public?: boolean, inviteEmails?: string[], revokeUserIds?: string[], rotateShareLink?: boolean}` -> sets public, replaces pending `sheet_invites`, revokes claimed grants -> `{shareId}` |
 | GET | `/api/sheets/:sheetId/access` | session | own access state: `{shareId, public, invites, grants:[{userId,email}]}` (404 if not owner) |
 | GET | `/api/sheets/shared` | session | claim pending email invites for `lower(user.email)`, then list sheets granted to my `user.id`: `{sheets:[{shareId,title,updatedAt}]}` |
-| PUT | `/api/sheets/:sheetId/art` | session | raw image body (webp/jpeg <= 512 KB, magic-byte checked) -> `{version, portrait:"art:<version>"}` |
 | GET | `/api/share/:shareId` | optional | claim pending email invites for the signed-in email, then shared view `{shareId, title, canEdit, sheet: HeroDraft}` if owner/public/granted, else 404 (invite email used once; no `emailVerified` gating) |
-| GET | `/api/share/:shareId/art/:version` | optional | art bytes, `ETag`/304; same visibility check as share view |
 | GET | `/api/health` | — | `{ok:true}` |
 
 Register `/api/sheets/shared` before `/api/sheets/:sheetId`. No route for duplicate (client clones the draft + PUTs a new id) or `/api/me` (`useSession` uses `/api/auth/get-session`). No schema validation server-side: the worker checks "JSON object, under cap"; `parseDraft` in the SPA stays the single validator (per the no-versioning decision).
 
-**Where the checks live:** one `repo` query per route. Owner route: `WHERE sheet_id = ? AND owner_id = ?` (row or `NotFound`). Share/art: `SELECT owner_id, public, EXISTS(grant for session user_id) ... WHERE share_id = ?`, then `public || owner || granted`. No route ever returns 403.
+**Where the checks live:** one `repo` query per route. Owner route: `WHERE sheet_id = ? AND owner_id = ?` (row or `NotFound`). Share: `SELECT owner_id, public, EXISTS(grant for session user_id) ... WHERE share_id = ?`, then `public || owner || granted`. No route ever returns 403.
 
 ## 5. Opaque status policy
 
 Rule: **a response may depend on whether a resource exists only if the caller is already authorized to see it.**
 
-- **404** `{"error":"not_found"}` — identical status, body and headers for: unknown `shareId`, private sheet without grant, someone else's `sheetId` on an owner route, missing art, malformed id.
-- **401** `{"error":"unauthorized"}` — only "no/invalid session" on session-required routes, decided before any sheet id is touched (so it is identical for every id). Never used on share/art routes: logged-out visitors just get 404 (or 200 if public).
+- **404** `{"error":"not_found"}` — identical status, body and headers for: unknown `shareId`, private sheet without grant, someone else's `sheetId` on an owner route, malformed id.
+- **401** `{"error":"unauthorized"}` — only "no/invalid session" on session-required routes, decided before any sheet id is touched (so it is identical for every id). Never used on share routes: logged-out visitors just get 404 (or 200 if public).
 - **400 / 412 / 413** (`bad_request`, `conflict`, `too_large`) — only after the caller is proven owner of that sheet (own-body problems leak nothing).
 - **429** `{"error":"rate_limited"}` — uniform. **500** `{"error":"internal"}` — generic body, real cause logged with `Effect.logError`.
 - **No 403, no distinct bodies.** SPA maps every 404 to one "Sheet not available" view (identical for deleted / private / typo). On a share 404 while logged out the page may show a "Sign in" button ("If a friend shared this with you, sign in with the email they added.") — shown for *all* 404s, so it leaks nothing.
@@ -125,15 +124,16 @@ Rule: **a response may depend on whether a resource exists only if the caller is
 
 - **Share URL**: `https://<site>/share/<shareId>` — one link per sheet, reused for both modes. It resolves when the sheet is public **or** the signed-in user's `user.id` is in `sheet_grants` **or** the user is the owner. Toggling `public` off or revoking a grant kills access immediately (same URL then 404s). "Reset link" sets `rotateShareLink: true` -> new `share_id`, old link dead. Never put `sheetId` or owner id in a URL.
 - **Invite claim (email used once, no view-time email matching)**: the owner adds emails; the worker stores `lower(trim(email))` in `sheet_invites`. On the two viewer paths (`GET /api/share/:shareId`, `GET /api/sheets/shared`), a signed-in caller's `lower(user.email)` claims matching invites in one batch (`INSERT INTO sheet_grants(sheet_id, user_id) SELECT sheet_id, ? FROM sheet_invites WHERE email = ?; DELETE FROM sheet_invites WHERE email = ?`). No `emailVerified` gating: BetterAuth maps Google's `email_verified` claim straight to `user.emailVerified`, and a false claim still creates a session by default, so gating would add a failure mode without changing trust. After claiming, access is by `user.id`, so a later email change keeps access; invites for emails nobody signs in with simply sit unclaimed. No invitation emails; the owner tells the friend out-of-band.
-- **SPA routes**: new lazy route `/share/:shareId` -> `src/pages/SharedSheet/index.tsx` rendering the existing sheet read-only (reuse `CharacterSheet`/`PlaySheet` with a `readOnly` flag: no save, no export/edit actions, no autosave, portrait resolved from `art:`). `ManageHeroes` gets a "Shared with me" section (from `/api/sheets/shared`, each row links to `/share/<shareId>`), and a per-sheet "Share" dialog (public toggle, email list, copy link, reset link) calling `PUT /api/sheets/:sheetId/access`. Public visitors never see edit affordances.
-- `portrait` helper: `art:<version>` -> `/api/share/<shareId>/art/<version>`; any other string is passed through unchanged (keeps legacy exported drafts working).
+- **SPA routes**: new lazy route `/share/:shareId` -> `src/pages/SharedSheet/index.tsx` rendering the existing sheet read-only (reuse `CharacterSheet`/`PlaySheet` with a `readOnly` flag: no save, no export/edit actions, no autosave; portraits are inline data URLs rendered through the same `portraitSource`/`HeroPortrait` pipeline as the editable view). `ManageHeroes` gets a "Shared with me" section (from `/api/sheets/shared`, each row links to `/share/<shareId>`), and a per-sheet "Share" dialog (public toggle, email list, copy link, reset link) calling `PUT /api/sheets/:sheetId/access`. Public visitors never see edit affordances.
+- **Portraits on shared views**: `/api/share/:shareId` returns the `HeroDraft` with its inline `portrait` data URL, so the read-only view renders the same `portraitSource`/`HeroPortrait` path as the owner's sheet; no separate image request is made.
 
-## 7. Character art
+## 7. Character portraits
 
-- **Downsample in the browser** (recommended): no WASM, no paid Images, fits the Workers Free 10 ms CPU limit and 128 MB memory. Pipeline: `createImageBitmap(file, { imageOrientation: "from-image" })` -> scale so max edge <= 1024 (`OffscreenCanvas`, `imageSmoothingQuality = "high"`) -> `convertToBlob({ type: "image/webp", quality: 0.85 })`; if the returned `blob.type` is not `image/webp` (Safari fallback to PNG) re-encode via `<canvas>.toBlob("image/jpeg", 0.85)`. EXIF is baked in and the re-encode strips location metadata. Target <= ~300 KB (lower quality if > 512 KB).
-- Worker `PUT /api/sheets/:sheetId/art`: owner-only; `Content-Type` in `image/webp|image/jpeg`; body <= 512 KB; sniff magic bytes (`RIFF....WEBP` / `FFD8FF`); `version = <sha256[0..8]>.<ext>`; write `art/<ownerId>/<sheetId>-<version>`; return `{version, portrait:"art:<version>"}`. The SPA sets `sheet.portrait` and saves the draft (JSON stays tiny; old art versions are garbage-collected on sheet delete; optionally on replace).
-- `GET /api/share/:shareId/art/:version`: visibility check (public / owner / granted) -> R2 get -> `ETag: obj.httpEtag`, `304` on matching `If-None-Match`, `Cache-Control: private, max-age=3600` (not `public`, so revoking a share takes effect; no Workers Caching on authed routes). Versioned filenames mean content never changes under a URL.
-- No Cloudflare Images / Transformations in v1 (binding is free up to 5k transforms/month and could replace the browser step later if desired; paid Images is not needed).
+- **Inline in the hero JSON (Option A, approved):** portraits stay in `HeroDraft.portrait` / `sheet.portrait` as base64 data URLs, exactly as merged from main. No separate R2 art objects, no art upload/fetch routes.
+- **Browser-side crop + compress (main's pipeline):** `portraitUpload.ts` / `AdjustPortrait` / `HeroPortrait` sniff magic bytes and reject animated images, bake in EXIF orientation, crop to a square ≤512 px, and compress to ≤150 KiB (WebP/PNG/JPEG, quality ladder). `portraitSource` validates the data URL (declared type, base64, ≤2 MiB, raster signature) before render.
+- **Import:** accepts drafts with embedded portrait data URLs up to 2 MiB; normal stored portraits are ≤150 KiB (~205 KB base64).
+- **Why not separate art storage:** an earlier R2 `PUT /api/sheets/:sheetId/art` + `GET /api/share/:shareId/art/:version` stack was built and then removed after review because inline ≤150 KiB portraits fit comfortably under the 1 MiB worker draft cap, keeping R2 cost at $0 at friends scale.
+- **No Cloudflare Images / Transformations** and no worker-side image processing.
 
 ## 8. Effect v4 shape
 
@@ -143,7 +143,7 @@ Rule: **a response may depend on whether a resource exists only if the caller is
 worker/
   package.json  wrangler.jsonc  tsconfig.json  schema.sql  README.md
   src/index.ts     Hono app, module-scope runtime, routes
-  src/services.ts  Context.Service: Auth, Db, Sheets, Art  (+ Layers from cloudflare:workers env)
+  src/services.ts  Context.Service: Auth, Db, Sheets  (+ Layers from cloudflare:workers env)
   src/repo.ts      all SQL (Drizzle + @libsql/client/web)
   src/errors.ts    NotFound | Unauthorized | InvalidBody | TooLarge | Conflict (Schema.TaggedError)
   src/http.ts      run(): Effect -> Response, error -> status mapping
@@ -223,7 +223,7 @@ wrangler deploy
 
 **Modules & components:**
 - Keep `src/character/drafts.ts`, `validateSheet.ts`, and `download.ts` untouched (preserves `scripts/check-drafts.mjs`, `scripts/check-sheet-recovery.mjs`, and all 8 signed-out Playwright scripts).
-- Add `src/character/api.ts` (`listSheets`, `getSheet`, `saveSheet`, `deleteSheet`, `setAccess`, `listShared`, `getSharedSheet`, art upload) and `src/character/portrait.ts` (downsample + `art:` URL resolution).
+- Add `src/character/api.ts` (`listSheets`, `getSheet`, `saveSheet`, `deleteSheet`, `setAccess`, `listShared`, `getSharedSheet`). Keep main's `src/character/portrait.ts` (`rasterType`/`portraitSource` only), `portraitUpload.ts`, and `AdjustPortrait`/`HeroPortrait` as the inline portrait pipeline; no art upload/downsample code is added.
 - Update `src/components/HeroSave/useHeroSave.ts`: sync `drafts.ts` when signed-out; debounced (~400 ms, flush on manual save/`pagehide`/sign-out) async `PUT` with `If-Match` when signed-in, pinning `expectedUserId` to block cross-account replay.
 - Update `HeroEditor`, `ManageHeroes`, `CharacterSheet`, `PrintableSheets` to load through `useSheetSession` (keyed to remount on `userA -> userB` or `user -> null`, never on `null -> user`), keeping `?hero=<id>` links and lazy routes intact.
 - Add lazy `/share/:shareId` (`src/pages/SharedSheet/index.tsx`) reusing `CharacterSheet` in `readOnly` mode (with an `"Edit hero"` link when `canEdit`), plus `"Shared with me"` and a Share dialog in `ManageHeroes`.
@@ -250,7 +250,7 @@ wrangler deploy
 | 3 | **Auth**: BetterAuth config + Google provider, Hono mount, `Auth` service, SPA auth client + Navigation login/logout, dev `.dev.vars`/Google redirect | 1 | M | Browser: Google login on localhost -> `useSession` populated; logout clears; `/api/sheets` with cookie returns 200 |
 | 4 | **Permissions/sharing**: `PUT .../access`, `GET /api/sheets/shared`, `/share/:shareId` read-only page, share dialog, shared-with-me list | 2,3 | M | two Google accounts: grant -> second sees sheet read-only; remove -> 404; public toggle -> logged-out view; rotate -> old link 404 |
 | 5 | **Frontend swap**: `api.ts`, `useSheetSession` mode hook (local signed-out / cloud signed-in), async `useHeroSave` (debounced, If-Match, pinned user id), async editor/sheet/print/manage, auto-import of local heroes, sign-in/out UI | 2,3 | L | Signed-out path identical (existing SSR + Playwright storage scripts pass unchanged); signed-in: save/reload/duplicate/delete/import/export work; auto-import removes each key only after 2xx, failed keys retryable; 412/401/404 recovery paths work |
-| 6 | **Art**: browser downsample, `PUT .../art`, `GET /api/share/:shareId/art/:version`, portrait field + upload UI + read-only render | 2,3 | M | Upload ~5 MB JPEG -> stored WebP <= 1024px, <= 512 KB; sheet JSON small; ETag/304; private vs public caching headers verified |
+| 6 | **Portraits (inline, Option A)**: separate R2 art stack dropped after review; use main's browser cropper (`AdjustPortrait`/`portraitUpload.ts`, ≤512 px, ≤150 KiB) + `portraitSource`/`HeroPortrait` + read-only render on shared view; draft cap 1 MiB | 2,3 | S | Uploaded portrait saved inline as data URL; draft PUT under 1 MiB cap; renders on own and shared read-only views; portrait validation/rejection paths verified |
 | 7 | **Verification/hardening**: opaque-status curl matrix script, Playwright viewport checks at 320/360/375/390/768/1280 (signed-out scripts unchanged + API-mocked signed-in pass), lint/build/`git diff --check`, fresh-account provisioning dry-run | all | M | all checks green; matrix script committed; cleanup notes in docs |
 
 Verification approach: `wrangler dev` + `curl` for status/header matrix (opaque 404s, 401s, 304s); browser checks per AGENTS.md viewport list using the existing Playwright + Vite preview pattern (`PLAYWRIGHT_MODULE`), with `page.route` or a dev-only seed to avoid live accounts where possible; `npm run lint -- --max-warnings 0`, `npm run build`, `npm run check:content`, `git diff --check`.
@@ -263,20 +263,20 @@ Verification approach: `wrangler dev` + `curl` for status/header matrix (opaque 
 - **Locked — Worker runtime:** Hono + Effect v4 `ManagedRuntime` bridge (`run()` helper, `Schema.TaggedError` -> opaque status mapping).
 - **Locked — Grant identity:** `sheet_grants` keyed on BetterAuth `user.id`, populated via one-time email invite claim.
 - **Decision 5 (recommended, awaiting confirmation) — Signed-in/out behavior & migration:** Keep signed-out on today's `localStorage` (`drafts.ts`), cloud-only when signed in, and auto-import local heroes on sign-in (deleting each key on `2xx` with Retry on failure). Simplest coherent model with zero signed-out regression and zero Playwright churn; tradeoff is an empty local library after sign-out and unowned leftovers if a partial failure is abandoned on a shared browser.
-- **Decision 6 (open, deferred) — Art downsampling:** Recommend browser-side (`createImageBitmap` + `OffscreenCanvas` -> WebP/JPEG <= 1024px, <= 512 KB, free on Workers Free); alternative is Cloudflare Images binding (5k free transforms/mo, more moving parts).
+- **Locked — Portraits (Option A):** Inline in the hero JSON via main's browser-side cropper (`AdjustPortrait`/`portraitUpload.ts`: square ≤512 px, ≤150 KiB, data URL); `portraitSource` validates the ≤2 MiB accepted data URL on render. Separate R2 art endpoint removed; worker draft cap back to 1 MiB.
 
 ## 13. Risks and gotchas
 
 - **Cross-site cookies/OAuth state** break on Safari if the SPA calls the Worker directly; solved by the proxy (or bearer plugin fallback). `trustedOrigins` and `baseURL` must match the *browser-facing* origin.
-- **Workers Free limits**: 10 ms CPU, 128 MB memory, 50 subrequests, 100 MB body, 100k req/day. Fine for JSON + Turso HTTP + R2; any worker-side image processing is not (hence browser downsample).
+- **Workers Free limits**: 10 ms CPU, 128 MB memory, 50 subrequests, 100 MB body, 100k req/day. Fine for JSON + Turso HTTP + R2; any worker-side image processing is not (portraits are processed in the browser by main's cropper pipeline).
 - **Node 22.19+** required by wrangler 4.177 (current Node 20).
 - Invite claim is email-once: whoever first signs in with a matching `lower(trim(email))` claims the grant, so an invite to a mistyped address can be claimed by that address's owner (same as email-based sharing anywhere). Claims run only on the two viewer paths (`/api/share/:shareId`, `/api/sheets/shared`), never as a per-request write; a sheet granted but never viewed shows up the first time the grantee opens the shared list or link. After claiming, access follows `user.id`, not email.
 - `turso auth token` (platform login token) != DB token: use `turso db tokens create`.
 - `wrangler.json` overrides `wrangler.jsonc` if both exist; `wrangler types` replaces `@cloudflare/workers-types`.
 - `If-None-Match`: compare `obj.httpEtag` yourself and return 304 (R2 `onlyIf` path returns 412).
 - Autosave on every edit must be debounced/coalesced or PUT-per-keystroke will hammer the API; keep `If-Match` conflict handling and the save-failure recovery UI.
-- `portrait` is currently unvalidated free-form text; only `art:` values resolve through the API, anything else is passed through as today.
-- R2 free tier (10 GB, 1M Class A, 10M Class B/month, free egress) is far beyond needs. No Workers Caching on authed/art routes (revocation correctness); versioned art keys + ETag are enough.
+- `portrait` is now an inline data URL validated by `portraitSource` (magic-byte/type match, base64, max 2 MiB accepted on import, normally ≤150 KiB from the cropper); the worker draft cap is 1 MiB, so oversized portraits are rejected client-side or on import before save.
+- R2 free tier (10 GB, 1M Class A, 10M Class B/month, free egress) is far beyond needs. No Workers Caching on authed routes (revocation correctness); sheet JSON ETag is enough.
 - Many existing browser regression scripts seed `legends-rise:hero:*`; they need an API mock or a storage adapter or they will fail after the swap (workstream 7).
 - Effect v4 newer API surface: don't copy v3 examples (`Context.Tag`, `catchAll`, `@effect/platform`). `@effect/platform-cloudflare` is not needed and has no HTTP/R2 bindings.
 

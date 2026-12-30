@@ -8,12 +8,11 @@ import type { GrantView, OwnSheet, SheetRow, SharedSheet } from "./repo.js"
 
 const SHEET_ID_RE = /^[A-Za-z0-9_-]{1,64}$/
 const SHARE_ID_RE = /^[A-Za-z0-9_-]{12}$/
-const ART_VERSION_RE = /^[a-f0-9]{8}\.(webp|jpg)$/
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
 
-// 4 MiB: allows sheet JSON with an embedded portrait data URL (up to ~2.7 MB base64).
-const MAX_SHEET_BYTES = 4_194_304
-const MAX_ART_BYTES = 524_288
+// 1 MiB: portraits live inline in the draft JSON (<=150 KiB raw webp -> ~205 KB base64),
+// leaving ample room for the rest of the draft. There is no separate art store.
+const MAX_SHEET_BYTES = 1_048_576
 
 export type SessionUser = {
   readonly id: string
@@ -41,10 +40,6 @@ export type SharedView = {
   readonly canEdit: boolean
   readonly sheet: Record<string, unknown>
 }
-
-export type ArtResult =
-  | { readonly kind: "not_modified"; readonly etag: string }
-  | { readonly kind: "ok"; readonly bytes: ArrayBuffer; readonly etag: string; readonly contentType: string }
 
 const failureMessage = (cause: unknown): string => (cause instanceof Error ? cause.message : String(cause))
 
@@ -105,9 +100,6 @@ const normalizeEtag = (value: string): string => {
 }
 
 const sheetKey = (ownerId: string, sheetId: string): string => `sheets/${ownerId}/${sheetId}.json`
-const artKey = (ownerId: string, sheetId: string, version: string): string =>
-  `art/${ownerId}/${sheetId}-${version}`
-const artPrefix = (ownerId: string, sheetId: string): string => `art/${ownerId}/${sheetId}-`
 
 const normalizeEmails = (value: unknown): string[] | null => {
   if (!Array.isArray(value)) return null
@@ -316,20 +308,6 @@ export const SheetsLive = Layer.effect(
       const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
       if (row === null) return yield* Effect.fail(new NotFound())
       yield* attempt("r2.deleteSheet", () => bucket.delete(sheetKey(ownerId, sheetId)))
-      const prefix = artPrefix(ownerId, sheetId)
-      const keys: string[] = []
-      let cursor: string | undefined = undefined
-      do {
-        const listed = yield* attempt("r2.list", () =>
-          bucket.list(cursor === undefined ? { prefix, limit: 1000 } : { prefix, limit: 1000, cursor }),
-        )
-        for (const object of listed.objects) keys.push(object.key)
-        cursor = listed.truncated ? listed.cursor : undefined
-      } while (cursor !== undefined)
-      for (let index = 0; index < keys.length; index += 1000) {
-        const chunk = keys.slice(index, index + 1000)
-        yield* attempt("r2.deleteArt", () => bucket.delete(chunk))
-      }
       yield* attempt("repo.deleteSheetRows", () => repo.deleteSheetRows(sheetId))
     })
 
@@ -419,112 +397,8 @@ export const SheetsLive = Layer.effect(
   }),
 )
 
-export interface ArtShape {
-  readonly upload: (
-    ownerId: string,
-    sheetId: string,
-    request: Request,
-  ) => Effect.Effect<
-    { version: string; portrait: string },
-    NotFound | InvalidBody | TooLarge | InternalError
-  >
-  readonly get: (
-    shareId: string,
-    version: string,
-    viewer: SessionUser | null,
-    ifNoneMatch: string | null,
-  ) => Effect.Effect<ArtResult, NotFound | InternalError>
-}
+export const AppLive = Layer.mergeAll(AuthLive, SheetsLive)
 
-export class Art extends Context.Service<Art, ArtShape>()("Art.Art") {}
-
-const matchesMagic = (bytes: Uint8Array, ext: "webp" | "jpg"): boolean => {
-  if (ext === "webp") {
-    return (
-      bytes.length >= 12 &&
-      bytes[0] === 0x52 &&
-      bytes[1] === 0x49 &&
-      bytes[2] === 0x46 &&
-      bytes[3] === 0x46 &&
-      bytes[8] === 0x57 &&
-      bytes[9] === 0x45 &&
-      bytes[10] === 0x42 &&
-      bytes[11] === 0x50
-    )
-  }
-  return bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
-}
-
-export const ArtLive = Layer.effect(
-  Art,
-  Effect.gen(function* () {
-    const bucket = appEnv().BUCKET
-
-    const upload = Effect.fn("Art.upload")(function* (
-      ownerId: string,
-      sheetId: string,
-      request: Request,
-    ) {
-      if (!SHEET_ID_RE.test(sheetId)) return yield* Effect.fail(new NotFound())
-      const row = yield* attempt("repo.getOwnRow", () => repo.getOwnRow(ownerId, sheetId))
-      if (row === null) return yield* Effect.fail(new NotFound())
-      const contentType = request.headers.get("content-type")
-      if (contentType !== "image/webp" && contentType !== "image/jpeg") {
-        return yield* Effect.fail(new InvalidBody())
-      }
-      const raw = yield* readBody(request, MAX_ART_BYTES)
-      const ext: "webp" | "jpg" = contentType === "image/webp" ? "webp" : "jpg"
-      if (!matchesMagic(raw, ext)) return yield* Effect.fail(new InvalidBody())
-      const digest = yield* attempt("crypto.digest", () =>
-        crypto.subtle.digest("SHA-256", raw),
-      )
-      const hex = Array.from(new Uint8Array(digest), (byte) =>
-        byte.toString(16).padStart(2, "0"),
-      ).join("")
-      const version = `${hex.slice(0, 8)}.${ext}`
-      yield* attempt("r2.put", () =>
-        bucket.put(artKey(ownerId, sheetId, version), raw, {
-          httpMetadata: { contentType },
-        }),
-      )
-      return { version, portrait: `art:${version}` }
-    })
-
-    const get = Effect.fn("Art.get")(function* (
-      shareId: string,
-      version: string,
-      viewer: SessionUser | null,
-      ifNoneMatch: string | null,
-    ) {
-      if (!SHARE_ID_RE.test(shareId) || !ART_VERSION_RE.test(version)) {
-        return yield* Effect.fail(new NotFound())
-      }
-      const row = yield* attempt("repo.getRowByShareId", () => repo.getRowByShareId(shareId))
-      if (row === null) return yield* Effect.fail(new NotFound())
-      const allowed = yield* allowedFor(row, viewer)
-      if (!allowed) return yield* Effect.fail(new NotFound())
-      const obj = yield* attempt("r2.get", () =>
-        bucket.get(artKey(row.ownerId, row.sheetId, version)),
-      )
-      if (obj === null) return yield* Effect.fail(new NotFound())
-      if (ifNoneMatch !== null && ifNoneMatch === obj.httpEtag) {
-        return { kind: "not_modified", etag: obj.httpEtag } as const
-      }
-      const bytes = yield* attempt("r2.arrayBuffer", () => obj.arrayBuffer())
-      return {
-        kind: "ok",
-        bytes,
-        etag: obj.httpEtag,
-        contentType: obj.httpMetadata?.contentType ?? "image/webp",
-      } as const
-    })
-
-    return Art.of({ upload, get })
-  }),
-)
-
-export const AppLive = Layer.mergeAll(AuthLive, SheetsLive, ArtLive)
-
-export type AppServices = Auth | Sheets | Art
+export type AppServices = Auth | Sheets
 
 export const runtime = ManagedRuntime.make(AppLive)

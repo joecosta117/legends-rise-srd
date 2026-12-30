@@ -90,7 +90,6 @@ export default function SharedSheet() {
     );
 
   const { data } = state;
-  const resolvedShareId = data.shareId || shareId || "";
   return (
     <>
       {data.canEdit && (
@@ -103,7 +102,7 @@ export default function SharedSheet() {
           </Link>
         </div>
       )}
-      <ReadOnlySheet draft={data.sheet} shareId={resolvedShareId} />
+      <ReadOnlySheet draft={data.sheet} />
     </>
   );
 }

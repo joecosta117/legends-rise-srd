@@ -214,22 +214,6 @@ export async function getSharedSheet(
   };
 }
 
-export async function uploadArt(
-  sheetId: string,
-  blob: Blob,
-): Promise<{ version: string; portrait: string }> {
-  const response = await request(`${sheetPath(sheetId)}/art`, {
-    method: "PUT",
-    headers: { "Content-Type": blob.type || "application/octet-stream" },
-    body: blob,
-  });
-  return readJson<{ version: string; portrait: string }>(response);
-}
-
-export function artUrl(shareId: string, version: string): string {
-  return `/api/share/${encodeURIComponent(shareId)}/art/${encodeURIComponent(version)}`;
-}
-
 export async function putSheetText(id: string, text: string): Promise<void> {
   await request(sheetPath(id), {
     method: "PUT",

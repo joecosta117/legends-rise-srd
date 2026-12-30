@@ -98,7 +98,7 @@ What the repo owner does for Netlify (owner-coordinated only):
   status = 200
   force = true
 ```
-- Merge to `main` so it deploys; verify `curl -i https://<site>/api/health` returns the worker JSON (not the SPA HTML) and `curl -s https://<site>/` still returns the app. The browser then sees everything as first-party on the site origin (Netlify forwards cookies both ways; the worker sets no `Domain` attribute; proxy hard limit 26 s timeout; request bodies are buffered - art is already capped at 512 KB).
+- Merge to `main` so it deploys; verify `curl -i https://<site>/api/health` returns the worker JSON (not the SPA HTML) and `curl -s https://<site>/` still returns the app. The browser then sees everything as first-party on the site origin (Netlify forwards cookies both ways; the worker sets no `Domain` attribute; proxy hard limit 26 s timeout; request bodies are buffered; the draft cap is 1 MiB).
 - Owner's own infrastructure is a fast-follow: `worker/README.md` lists the same steps/values so the owner can recreate Cloudflare/R2/Turso/Google under their account and swap URLs/secrets.
 
 ## What to hand back and how

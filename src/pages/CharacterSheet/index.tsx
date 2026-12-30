@@ -16,7 +16,6 @@ import {
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import {
   acquiredExperiences,
-  draftPortrait,
   fromCharacter,
   readDrafts,
   type HeroDraft,
@@ -29,8 +28,7 @@ import {
 import { download } from "../../character/download";
 import { pathGrants, selections } from "../../character/archetypes";
 import { ancestrySummary } from "../../character/ancestry";
-import { getSheet, getSheetAccess } from "../../character/api";
-import { portraitUrl } from "../../character/portrait";
+import { getSheet } from "../../character/api";
 import { useSheetSession } from "../../character/sheetSession";
 
 import { alignedCustomRelics, relicPowers } from "../../character/inventory";
@@ -81,41 +79,13 @@ function ArchetypeNames({ sources }: Pick<CharacterConfig, "sources">) {
   return names ? <small className="archetypeNames">{names}</small> : null;
 }
 
-type PortraitResolver = (
-  portrait: string | undefined,
-) => string | undefined;
-
-function SheetPortrait({
-  value,
-  resolvePortrait,
-}: {
-  value?: string;
-  resolvePortrait?: PortraitResolver;
-}) {
-  const resolved = resolvePortrait ? resolvePortrait(value) : value;
-  if (
-    resolvePortrait &&
-    resolved &&
-    (resolved.startsWith("/") ||
-      resolved.startsWith("http://") ||
-      resolved.startsWith("https://"))
-  )
-    return <img className="portrait" src={resolved} alt="" />;
-  return <HeroPortrait value={resolved} />;
-}
-
 function DraftHeader({
   draft,
   partial,
-  resolvePortrait,
 }: {
   draft: HeroDraft;
   partial?: PowerConfig;
-  resolvePortrait?: PortraitResolver;
 }) {
-  const portrait = resolvePortrait
-    ? resolvePortrait(draft.portrait)
-    : draft.portrait;
   const identity = (
     <>
       <h1>{draft.name || "Unnamed Hero"}</h1>
@@ -135,9 +105,9 @@ function DraftHeader({
       </p>
     </>
   );
-  return portrait ? (
+  return draft.portrait ? (
     <header className="draft-identity">
-      <SheetPortrait value={draft.portrait} resolvePortrait={resolvePortrait} />
+      <HeroPortrait value={draft.portrait} />
       <div>{identity}</div>
     </header>
   ) : (
@@ -145,17 +115,11 @@ function DraftHeader({
   );
 }
 
-function HeroHeader({
-  hero,
-  resolvePortrait,
-}: {
-  hero: CharacterConfig;
-  resolvePortrait?: PortraitResolver;
-}) {
-  const { progression, sources } = hero;
+function HeroHeader({ hero }: { hero: CharacterConfig }) {
+  const { portrait, progression, sources } = hero;
   return (
     <header>
-      <SheetPortrait value={hero.portrait} resolvePortrait={resolvePortrait} />
+      <HeroPortrait value={portrait} />
       <div>
         <h1>{hero.name}</h1>
         {[
@@ -519,13 +483,7 @@ export default function CharacterSheet({
 const noop = () => {};
 const readOnlySetState: SheetProps["setState"] = () => {};
 
-export function ReadOnlySheet({
-  draft,
-  shareId,
-}: {
-  draft: HeroDraft;
-  shareId: string;
-}) {
+export function ReadOnlySheet({ draft }: { draft: HeroDraft }) {
   const ready = useMemo(() => prepare(draft), [draft]);
   return (
     <main className="sheet" data-readonly="true">
@@ -535,7 +493,6 @@ export function ReadOnlySheet({
           draft={draft}
           save={noop}
           setState={readOnlySetState}
-          resolvePortrait={(portrait) => portraitUrl(portrait, shareId)}
           readOnly
         />
       </Suspense>
@@ -614,7 +571,6 @@ function PlaySheet({
           : undefined),
   );
   const [loading, setLoading] = useState(cloud && requested);
-  const [shareId, setShareId] = useState<string | undefined>(undefined);
   const storage = useHeroSave();
   const storageRef = useRef(storage);
   storageRef.current = storage;
@@ -631,18 +587,9 @@ function PlaySheet({
     async function load() {
       try {
         const { draft: loaded, etag } = await getSheet(id);
-        let accessShareId: string | undefined;
-        if (draftPortrait(loaded)?.startsWith("art:")) {
-          try {
-            accessShareId = (await getSheetAccess(id)).shareId;
-          } catch {
-            // Keep the placeholder icon when the share link isn't available.
-          }
-        }
         if (cancelled) return;
         storageRef.current.clear();
         storageRef.current.setEtag(etag);
-        setShareId(accessShareId);
         setSaved(loaded);
         setDraft(loaded);
         setReady(prepare(loaded));
@@ -749,11 +696,6 @@ function PlaySheet({
           save={save}
           draft={draft}
           setState={setState}
-          resolvePortrait={
-            cloud
-              ? (portrait) => portraitUrl(portrait, shareId)
-              : undefined
-          }
         />
       </Suspense>
       {!storage.error && (
@@ -851,7 +793,6 @@ function SheetBody({
   draft,
   save,
   setState,
-  resolvePortrait,
   readOnly = false,
 }: {
   actions?: ReactNode;
@@ -859,7 +800,6 @@ function SheetBody({
   draft: HeroDraft;
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
-  resolvePortrait?: PortraitResolver;
   readOnly?: boolean;
 }) {
   const {
@@ -880,13 +820,9 @@ function SheetBody({
   return (
     <>
       {hero ? (
-        <HeroHeader hero={hero} resolvePortrait={resolvePortrait} />
+        <HeroHeader hero={hero} />
       ) : (
-        <DraftHeader
-          draft={draft}
-          partial={partial}
-          resolvePortrait={resolvePortrait}
-        />
+        <DraftHeader draft={draft} partial={partial} />
       )}
       {actions}
       {!!withheld.length && (
