@@ -53,7 +53,7 @@ Do these console steps first; the bootstrap script cannot create subscriptions, 
    node -v
    npm install -g wrangler                  # verify: wrangler --version
    # Turso CLI (macOS): brew install tursodatabase/tap/turso   (or: brew upgrade turso)
-   turso version                            # verify: turso auth whoami
+   turso --version                          # verify: turso auth whoami
    npm --prefix worker install
    wrangler login && wrangler whoami
    turso auth login && turso auth whoami
@@ -73,7 +73,7 @@ Do not ask for secrets in chat and never print, log, echo, or pass secret values
 1. Preconditions and CLIs (Node >= 22.19):
    - nvm use 24 && nvm alias default 24; node -v
    - npm install -g wrangler; wrangler --version
-   - Ensure Turso CLI is installed (macOS: brew install tursodatabase/tap/turso, or brew upgrade turso); turso version
+   - Ensure Turso CLI is installed (macOS: brew install tursodatabase/tap/turso, or brew upgrade turso); turso --version
    - npm --prefix worker install
 
 2. Logins:
@@ -219,6 +219,20 @@ BASE_URL=http://127.0.0.1:8787 npm --prefix worker run check:api
 `test:worker` runs the `node:test` suite. Each test harness starts its own isolated `turso dev` + `wrangler dev` on ephemeral ports with a throwaway temp DB/config/`.dev.vars`, applies `schema.sql`, and shuts its child processes down afterwards, so it does not disturb a running local stack or `worker/.dev.vars`. It requires Node ≥22.19, the `turso` CLI and worker dependencies.
 
 `check-api.mjs` (directly or via `npm --prefix worker run check:api`) defaults to the same isolated suite. Setting `BASE_URL` selects the legacy live-target mode: it talks to an already-running worker with `ENABLE_TEST_AUTH=1`, uses per-run random test accounts and sheet UUIDs (no database reset needed), sends `Origin: http://localhost:5173` unless `WORKER_TEST_EXTERNAL_ORIGIN` overrides it, and never starts or stops server processes. See the script's `--help` for exact usage.
+
+## Integration CI check
+
+The `Validate` workflow's `integration` job runs on Node 24 and `ubuntu-24.04`, installs root and worker dependencies with `npm ci`, and runs `npm run test:integration`. The suite dispatches `Request` objects directly to the real Worker Hono/Effect/auth/repo stack in Node, applies the same `schema.sql` to a temporary file through the existing Node libSQL entry, and uses an in-memory R2 binding. It needs no HTTP listener, daemon, or Cloudflare, Turso, Google, or Netlify credentials.
+
+Local equivalent (from the repository root; prerequisites: Node 24 and npm):
+
+```sh
+npm ci
+npm --prefix worker ci
+npm run test:integration
+```
+
+The job covers real frontend persistence, authentication, local-draft import, and Worker API behavior against the in-process Worker, temporary libSQL database, and in-memory R2 binding. The default legacy worker contract harness (`test:worker`/`check:api`, above) is unchanged: it still uses workerd via `wrangler dev`, a local Turso HTTP server for libSQL compatibility, and real local R2 simulation. The integration job does not perform live Google OAuth sign-in, contact the deployed Worker, Cloudflare, Turso, R2, or Netlify, or deploy anything.
 
 ## Deploy and Netlify proxy
 

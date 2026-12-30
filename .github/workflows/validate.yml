@@ -14,3 +14,15 @@ jobs:
       - run: npm test
       - run: npm run validate
       - run: npm exec -- vite build --outDir "$RUNNER_TEMP/build"
+  integration:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm --prefix worker ci
+      - run: npm run test:integration
