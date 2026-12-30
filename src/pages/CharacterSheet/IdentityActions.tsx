@@ -1,6 +1,7 @@
-import { Suspense, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { HeroDraft } from "../../character/drafts";
+import ConfirmationDialog from "../../components/ConfirmationDialog";
 
 async function loadAdvancement(draft: HeroDraft) {
   const [{ default: Dialog }, { preview }] = await Promise.all([
@@ -13,49 +14,113 @@ async function loadAdvancement(draft: HeroDraft) {
 export default function IdentityActions({
   draft,
   saved,
+  cloud = false,
+  saving = false,
   save,
 }: {
   draft: HeroDraft;
   saved: boolean;
-  save: (next: HeroDraft) => HeroDraft | undefined;
+  cloud?: boolean;
+  saving?: boolean;
+  save: (next: HeroDraft) => Promise<HeroDraft | undefined>;
 }) {
   const navigate = useNavigate();
   const [preview, setPreview] =
     useState<Awaited<ReturnType<typeof loadAdvancement>>>();
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const editor = "/hero-editor?hero=" + encodeURIComponent(draft.id);
+  const [confirmLevel, setConfirmLevel] = useState(false);
+  const active = useRef(true);
+  const running = useRef(false);
+  useEffect(
+    () => () => {
+      active.current = false;
+    },
+    [],
+  );
+  const editorFor = (id: string) =>
+    "/hero-editor?hero=" + encodeURIComponent(id);
+
+  async function run(task: () => Promise<void>) {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    try {
+      await task();
+    } finally {
+      running.current = false;
+      if (active.current) setBusy(false);
+    }
+  }
+
+  function openLevelPreview() {
+    setFailed(false);
+    void run(async () => {
+      try {
+        const next = await loadAdvancement(draft);
+        if (active.current) setPreview(next);
+      } catch {
+        if (active.current) setFailed(true);
+      }
+    });
+  }
+
+  function editHero() {
+    void run(async () => {
+      const result = await save(draft);
+      if (active.current && result) navigate(editorFor(result.id));
+    });
+  }
+
+  function saveAndLevel() {
+    setConfirmLevel(false);
+    void run(async () => {
+      const result = await save(draft);
+      if (!active.current || !result) return;
+      try {
+        const next = await loadAdvancement(result);
+        if (active.current) setPreview(next);
+      } catch {
+        if (active.current) setFailed(true);
+      }
+    });
+  }
+
   return (
     <>
+      {confirmLevel && (
+        <ConfirmationDialog
+          title="Save Unsaved Changes?"
+          onCancel={() => setConfirmLevel(false)}
+          onConfirm={saveAndLevel}
+        >
+          Leveling up will save your unsaved gameplay changes first.
+        </ConfirmationDialog>
+      )}
       <div className="identityActions">
         {saved ? (
-          <Link className="button button--primary" to={editor}>
+          <Link className="button button--primary" to={editorFor(draft.id)}>
             Edit Hero
           </Link>
         ) : (
           <button
             className="button button--primary"
-            onClick={() => {
-              if (save(draft)) navigate(editor);
-            }}
+            disabled={busy || saving}
+            onClick={editHero}
           >
-            Edit Hero
+            {busy ? "Saving…" : "Edit Hero"}
           </button>
         )}
         {draft.level < Number.MAX_SAFE_INTEGER && (
           <button
             className="button button--secondary"
-            disabled={loading}
-            onClick={async () => {
-              setLoading(true);
-              setFailed(false);
-              try {
-                setPreview(await loadAdvancement(draft));
-              } catch {
-                setFailed(true);
-              } finally {
-                setLoading(false);
+            disabled={busy || saving}
+            onClick={() => {
+              if (cloud && !saved) {
+                setConfirmLevel(true);
+                return;
               }
+              openLevelPreview();
             }}
           >
             Level Up
@@ -83,9 +148,13 @@ export default function IdentityActions({
             change={preview.change}
             cancel={() => setPreview(undefined)}
             confirm={(advancement) => {
+              const updated = preview.change.updated;
               setPreview(undefined);
-              if (save(preview.change.updated))
-                navigate(editor, { state: { advancement } });
+              void run(async () => {
+                const result = await save(updated);
+                if (active.current && result)
+                  navigate(editorFor(result.id), { state: { advancement } });
+              });
             }}
           />
         </Suspense>

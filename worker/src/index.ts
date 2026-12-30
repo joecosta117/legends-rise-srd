@@ -1,21 +1,33 @@
 import { Effect } from "effect"
 import { Hono } from "hono"
 import { auth } from "./auth.js"
-import { jsonResponse, notFoundResponse, run, runRaw } from "./http.js"
-import { Auth, Sheets } from "./services.js"
-import type { SessionUser, SheetsShape } from "./services.js"
+import { notFoundResponse, run, runRaw } from "./http.js"
+import { Art, Auth, Sheets } from "./services.js"
+import type { SessionUser } from "./services.js"
 
 const app = new Hono()
 
-const withOwner = <A, E>(
+const withUser = <A, E>(
   headers: Headers,
-  callback: (user: SessionUser, sheets: SheetsShape) => Effect.Effect<A, E>,
+  mode: "read" | "mutate",
+  callback: (user: SessionUser) => Effect.Effect<A, E, Sheets | Art>,
 ) =>
   Effect.gen(function* () {
     const authService = yield* Auth
-    const user = yield* authService.requireUser(headers)
-    const sheets = yield* Sheets
-    return yield* callback(user, sheets)
+    const user =
+      mode === "mutate"
+        ? yield* authService.requireMutationUser(headers)
+        : yield* authService.requireUser(headers)
+    return yield* callback(user)
+  })
+
+const binaryResponse = (result: { bytes: ArrayBuffer; contentType: string }): Response =>
+  new Response(result.bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": result.contentType,
+      "Cache-Control": "no-store",
+    },
   })
 
 app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw))
@@ -24,78 +36,141 @@ app.get("/api/health", (c) => c.json({ ok: true }, 200, { "Cache-Control": "no-s
 
 app.get("/api/sheets", (c) =>
   run(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      Effect.map(sheets.listOwn(user.id), (list) => ({ sheets: list })),
+    withUser(c.req.raw.headers, "read", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return { sheets: yield* sheets.listOwn(user.id) }
+      }),
     ),
   ),
 )
 
 app.get("/api/sheets/shared", (c) =>
   run(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      Effect.map(sheets.listShared(user.id, user.email), (list) => ({ sheets: list })),
+    withUser(c.req.raw.headers, "read", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return { sheets: yield* sheets.listShared(user) }
+      }),
+    ),
+  ),
+)
+
+app.post("/api/sheets/:sheetId", (c) =>
+  run(
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return yield* sheets.create(user.id, c.req.param("sheetId"), c.req.raw)
+      }),
     ),
   ),
 )
 
 app.get("/api/sheets/:sheetId", (c) =>
   runRaw(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      Effect.map(
-        sheets.getOwn(user.id, c.req.param("sheetId")),
-        (found) =>
-          new Response(found.body, {
-            status: 200,
-            headers: {
-              "Content-Type": "application/json",
-              ETag: found.etag,
-              "Cache-Control": "no-store",
-            },
-          }),
-      ),
+    withUser(c.req.raw.headers, "read", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        const found = yield* sheets.getOwn(user.id, c.req.param("sheetId"))
+        return new Response(found.body, {
+          status: 200,
+          headers: {
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+          },
+        })
+      }),
     ),
   ),
 )
 
 app.put("/api/sheets/:sheetId", (c) =>
-  runRaw(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      Effect.map(sheets.save(user.id, c.req.param("sheetId"), c.req.raw), (saved) =>
-        jsonResponse(
-          {
-            etag: saved.etag,
-            shareId: saved.shareId,
-            title: saved.title,
-            updatedAt: saved.updatedAt,
-          },
-          200,
-          { ETag: saved.etag },
-        ),
-      ),
+  run(
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return yield* sheets.update(user.id, c.req.param("sheetId"), c.req.raw)
+      }),
     ),
   ),
 )
 
 app.delete("/api/sheets/:sheetId", (c) =>
   run(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      Effect.map(sheets.remove(user.id, c.req.param("sheetId")), () => ({ ok: true })),
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        yield* sheets.remove(user.id, c.req.param("sheetId"))
+        return { ok: true }
+      }),
     ),
   ),
 )
 
 app.get("/api/sheets/:sheetId/access", (c) =>
   run(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      sheets.getAccess(user.id, c.req.param("sheetId")),
+    withUser(c.req.raw.headers, "read", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return yield* sheets.getAccess(user.id, c.req.param("sheetId"))
+      }),
     ),
   ),
 )
 
 app.put("/api/sheets/:sheetId/access", (c) =>
   run(
-    withOwner(c.req.raw.headers, (user, sheets) =>
-      sheets.setAccess(user.id, c.req.param("sheetId"), c.req.raw),
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return yield* sheets.setAccess(user.id, c.req.param("sheetId"), c.req.raw)
+      }),
+    ),
+  ),
+)
+
+app.post("/api/sheets/:sheetId/access/invites", (c) =>
+  run(
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return yield* sheets.addInvite(user.id, c.req.param("sheetId"), c.req.raw)
+      }),
+    ),
+  ),
+)
+
+app.delete("/api/sheets/:sheetId/access/invites", (c) =>
+  run(
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const sheets = yield* Sheets
+        return yield* sheets.removeInvite(user.id, c.req.param("sheetId"), c.req.raw)
+      }),
+    ),
+  ),
+)
+
+app.post("/api/sheets/:sheetId/art", (c) =>
+  run(
+    withUser(c.req.raw.headers, "mutate", (user) =>
+      Effect.gen(function* () {
+        const art = yield* Art
+        return yield* art.upload(user.id, c.req.param("sheetId"), c.req.raw)
+      }),
+    ),
+  ),
+)
+
+app.get("/api/sheets/:sheetId/art/:version", (c) =>
+  runRaw(
+    withUser(c.req.raw.headers, "read", (user) =>
+      Effect.gen(function* () {
+        const art = yield* Art
+        const result = yield* art.getOwn(user.id, c.req.param("sheetId"), c.req.param("version"))
+        return binaryResponse(result)
+      }),
     ),
   ),
 )
@@ -107,6 +182,22 @@ app.get("/api/share/:shareId", (c) =>
       const viewer = yield* authService.session(c.req.raw.headers)
       const sheets = yield* Sheets
       return yield* sheets.viewShare(c.req.param("shareId"), viewer)
+    }),
+  ),
+)
+
+app.get("/api/share/:shareId/art/:version", (c) =>
+  runRaw(
+    Effect.gen(function* () {
+      const authService = yield* Auth
+      const viewer = yield* authService.session(c.req.raw.headers)
+      const art = yield* Art
+      const result = yield* art.getShare(
+        c.req.param("shareId"),
+        c.req.param("version"),
+        viewer,
+      )
+      return binaryResponse(result)
     }),
   ),
 )

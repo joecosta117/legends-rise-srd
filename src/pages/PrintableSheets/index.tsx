@@ -23,9 +23,7 @@ export default function PrintableSheets() {
   const page = pages.find(([key]) => key === params.get("page"))?.[0] ?? "";
   const mode = session.mode === "cloud" ? "cloud" : "local";
   const waiting =
-    !pregenerated &&
-    id !== null &&
-    (session.status === "pending" || !session.ready);
+    !pregenerated && id !== null && session.status === "pending";
   return (
     <main className="print-sheets">
       <style>{"@page { size: portrait; margin: 12mm; }"}</style>

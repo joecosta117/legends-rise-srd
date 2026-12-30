@@ -4,6 +4,8 @@ import { Check, Copy, RotateCw, X } from "lucide-react";
 import {
   ApiError,
   getSheetAccess,
+  inviteSheetEmail,
+  revokeSheetEmail,
   setSheetAccess,
   type AccessUpdate,
   type SheetAccess,
@@ -13,6 +15,7 @@ import "./share.scss";
 
 type Props = {
   sheetId: string;
+  accountId: string;
   title: string;
   onClose: () => void;
   onUpdated?: (summary: Partial<SheetSummary>) => void;
@@ -23,13 +26,20 @@ function shareErrorMessage(reason: unknown): string {
     if (reason.status === 401)
       return "Your session expired. Sign in again and retry.";
     if (reason.status === 400)
-      return "Check the email addresses and try again.";
+      return "Check the email address and try again.";
+    if (reason.status === 429)
+      return "Too many requests. Wait a moment and try again.";
   }
   return "Couldn’t update sharing. Check your connection and try again.";
 }
 
+function normalizeEmail(value: string) {
+  return value.trim().toLowerCase();
+}
+
 export default function ShareDialog({
   sheetId,
+  accountId,
   title,
   onClose,
   onUpdated,
@@ -40,7 +50,7 @@ export default function ShareDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const [access, setAccess] = useState<SheetAccess>();
-  const [invitesText, setInvitesText] = useState("");
+  const [inviteEmail, setInviteEmail] = useState("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string>();
   const [error, setError] = useState("");
@@ -62,7 +72,6 @@ export default function ShareDialog({
       (next) => {
         if (cancelled) return;
         setAccess(next);
-        setInvitesText(next.invites.join(", "));
         setLoading(false);
       },
       () => {
@@ -87,17 +96,76 @@ export default function ShareDialog({
     return () => window.clearTimeout(timer);
   }, [copyState]);
 
+  function applyAccess(next: SheetAccess) {
+    setAccess(next);
+    onUpdated?.({ shareId: next.shareId, public: next.public });
+  }
+
   async function update(change: AccessUpdate, key: string, message: string) {
     if (busy) return;
     setBusy(key);
     setError("");
     setStatus("");
     try {
-      const next = await setSheetAccess(sheetId, change);
-      setAccess(next);
-      if (change.inviteEmails) setInvitesText(next.invites.join(", "));
-      onUpdated?.({ shareId: next.shareId, public: next.public });
+      const next = await setSheetAccess(sheetId, change, accountId);
+      applyAccess(next);
       setStatus(message);
+    } catch (reason) {
+      setError(shareErrorMessage(reason));
+    } finally {
+      setBusy(undefined);
+    }
+  }
+
+  async function invite() {
+    if (busy) return;
+    const email = normalizeEmail(inviteEmail);
+    if (!email) {
+      setError("Enter an email address to invite.");
+      return;
+    }
+    setBusy("invite");
+    setError("");
+    setStatus("");
+    try {
+      const next = await inviteSheetEmail(sheetId, email, accountId);
+      if (next) applyAccess(next);
+      else
+        setAccess((current) =>
+          current
+            ? { ...current, invites: [...new Set([...current.invites, email])] }
+            : current,
+        );
+      setInviteEmail("");
+      setStatus("Invited " + email + ".");
+    } catch (reason) {
+      setError(shareErrorMessage(reason));
+    } finally {
+      setBusy(undefined);
+    }
+  }
+
+  async function revoke(email: string) {
+    if (busy) return;
+    setBusy("revoke:" + email);
+    setError("");
+    setStatus("");
+    try {
+      const next = await revokeSheetEmail(sheetId, email, accountId);
+      if (next) applyAccess(next);
+      else
+        setAccess((current) =>
+          current
+            ? {
+                ...current,
+                invites: current.invites.filter((item) => item !== email),
+                grants: current.grants.filter(
+                  (item) => normalizeEmail(item.email) !== normalizeEmail(email),
+                ),
+              }
+            : current,
+        );
+      setStatus("Revoked access for " + email + ".");
     } catch (reason) {
       setError(shareErrorMessage(reason));
     } finally {
@@ -116,14 +184,6 @@ export default function ShareDialog({
     } catch {
       setCopyState("failed");
     }
-  }
-
-  function saveInvites() {
-    const inviteEmails = invitesText
-      .split(/[\s,;]+/)
-      .map((email) => email.trim())
-      .filter(Boolean);
-    void update({ inviteEmails }, "invites", "Invites saved.");
   }
 
   const link = access
@@ -250,6 +310,17 @@ export default function ShareDialog({
               />
               <span>Anyone with the link can view</span>
             </label>
+            {access.public ? (
+              <p className="share-warning" role="alert">
+                Warning: anyone with the link can view this hero, including its
+                backstory, notes and equipment. Only share the link with people
+                you trust.
+              </p>
+            ) : (
+              <p className="share-help">
+                The link is private. Only people you invite can view this hero.
+              </p>
+            )}
           </section>
           <section aria-labelledby={inviteId}>
             <h3 id={inviteId}>Invited People</h3>
@@ -261,6 +332,14 @@ export default function ShareDialog({
                   <li key={"invite:" + email}>
                     <span>{email}</span>
                     <span className="share-pending">Pending</span>
+                    <button
+                      type="button"
+                      className="button button--tertiary"
+                      disabled={busy !== undefined}
+                      onClick={() => void revoke(email)}
+                    >
+                      Revoke
+                    </button>
                   </li>
                 ))}
                 {access.grants.map((grant) => (
@@ -270,13 +349,7 @@ export default function ShareDialog({
                       type="button"
                       className="button button--tertiary"
                       disabled={busy !== undefined}
-                      onClick={() =>
-                        void update(
-                          { revokeUserIds: [grant.userId] },
-                          "revoke:" + grant.userId,
-                          "Revoked access for " + grant.email + ".",
-                        )
-                      }
+                      onClick={() => void revoke(grant.email)}
                     >
                       Revoke
                     </button>
@@ -284,29 +357,38 @@ export default function ShareDialog({
                 ))}
               </ul>
             )}
-            <label className="field-label" htmlFor={inviteId + "-emails"}>
-              Invite Emails
-            </label>
-            <textarea
-              id={inviteId + "-emails"}
-              className="field-control share-invites"
-              rows={2}
-              value={invitesText}
-              disabled={busy !== undefined}
-              onChange={(event) => setInvitesText(event.currentTarget.value)}
-            />
-            <p className="share-help">
-              They can view it after signing in with this email. Separate
-              multiple emails with commas or new lines.
-            </p>
-            <button
-              type="button"
-              className="button button--primary"
-              disabled={busy !== undefined}
-              onClick={saveInvites}
+            <form
+              className="share-invite-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void invite();
+              }}
             >
-              Save Invites
-            </button>
+              <label className="field-label" htmlFor={inviteId + "-email"}>
+                Invite Email
+              </label>
+              <div className="share-link">
+                <input
+                  id={inviteId + "-email"}
+                  className="field-control"
+                  type="email"
+                  autoComplete="off"
+                  value={inviteEmail}
+                  disabled={busy !== undefined}
+                  onChange={(event) => setInviteEmail(event.currentTarget.value)}
+                />
+                <button
+                  type="submit"
+                  className="button button--primary"
+                  disabled={busy !== undefined}
+                >
+                  Invite
+                </button>
+              </div>
+            </form>
+            <p className="share-help">
+              They can view it after signing in with this email.
+            </p>
           </section>
         </>
       ) : null}

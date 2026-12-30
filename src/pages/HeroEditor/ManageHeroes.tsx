@@ -25,6 +25,11 @@ import {
   type SheetSummary,
 } from "../../character/api";
 import { download, downloadJSON } from "../../character/download";
+import {
+  copyLocalHero,
+  listLocalCopyOffers,
+  type LocalCopyOffer,
+} from "../../character/localCopies";
 import { useSheetSession } from "../../character/sheetSession";
 import { displayName } from "../../content/classStats";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
@@ -41,8 +46,9 @@ export type CloudLibraryApi = {
 
 type Props = {
   currentId: string;
+  accountId?: string;
   unsaved: boolean;
-  load: (hero: HeroDraft, etag?: string) => void;
+  load: (hero: HeroDraft) => void;
   close: () => void;
   reset: () => void;
   cloudLibrary?: CloudLibraryApi;
@@ -72,29 +78,6 @@ function formatTime(value: string) {
   });
 }
 
-function ImportAlert() {
-  const session = useSheetSession();
-  if (
-    session.status !== "signedIn" ||
-    session.importState.status !== "done" ||
-    session.importState.failed <= 0
-  )
-    return null;
-  const failed = session.importState.failed;
-  return (
-    <p role="alert" className="import-alert">
-      {failed} local {failed === 1 ? "hero" : "heroes"} couldn’t upload —{" "}
-      <button
-        type="button"
-        className="button button--tertiary"
-        onClick={() => session.retryImport()}
-      >
-        Retry
-      </button>
-    </p>
-  );
-}
-
 function dialogFocusTrap(event: KeyboardEvent<HTMLDialogElement>) {
   event.stopPropagation();
   if (event.key !== "Tab") return;
@@ -110,6 +93,7 @@ function dialogFocusTrap(event: KeyboardEvent<HTMLDialogElement>) {
 
 export default function ManageHeroes({
   currentId,
+  accountId,
   unsaved,
   load,
   close,
@@ -117,10 +101,12 @@ export default function ManageHeroes({
   cloudLibrary,
 }: Props) {
   const session = useSheetSession();
-  if (session.mode === "cloud")
-    return cloudLibrary ? (
+  if (session.mode === "cloud") {
+    const activeAccount = accountId ?? session.user?.id;
+    return cloudLibrary && activeAccount ? (
       <CloudManageHeroes
         currentId={currentId}
+        accountId={activeAccount}
         unsaved={unsaved}
         load={load}
         close={close}
@@ -128,6 +114,7 @@ export default function ManageHeroes({
         library={cloudLibrary}
       />
     ) : null;
+  }
   return (
     <LocalManageHeroes
       currentId={currentId}
@@ -218,7 +205,6 @@ function LocalManageHeroes({
           </button>
         </header>
         <p>Heroes saved in this browser. Export JSON to keep a backup.</p>
-        <ImportAlert />
         {library.warning && <p role="alert">{library.warning}</p>}
         {error && <p role="alert">{error}</p>}
         <div role="status">{message}</div>
@@ -371,20 +357,30 @@ function LocalManageHeroes({
 
 function CloudManageHeroes({
   currentId,
+  accountId,
   unsaved,
   load,
   close,
   reset,
   library,
-}: Omit<Props, "cloudLibrary"> & { library: CloudLibraryApi }) {
+}: Omit<Props, "cloudLibrary" | "accountId"> & {
+  accountId: string;
+  library: CloudLibraryApi;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const [deleting, setDeleting] = useState<SheetSummary>();
   const [sharing, setSharing] = useState<SheetSummary>();
+  const session = useSheetSession();
+  const accountEmail = session.user?.email ?? "your account";
   const [shared, setShared] = useState<SharedSummary[]>([]);
+  const [offers, setOffers] = useState<LocalCopyOffer[]>(() =>
+    listLocalCopyOffers(accountId),
+  );
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [copying, setCopying] = useState<string>();
 
   useLayoutEffect(() => {
     const modal = dialog.current!;
@@ -425,9 +421,9 @@ function CloudManageHeroes({
     setMessage("");
     setError("");
     try {
-      const { draft, etag } = await getSheet(hero.id);
+      const { draft } = await getSheet(hero.id);
       setBusy(false);
-      load(draft, etag);
+      load(draft);
     } catch {
       setBusy(false);
       setError("Couldn’t load this hero. Check your connection and try again.");
@@ -451,10 +447,10 @@ function CloudManageHeroes({
       for (let i = 2; names.has(copy.name); i++)
         copy.name = name + " (Copy " + i + ")";
       copy.modifiedAt = new Date().toISOString();
-      const result = await createSheet(copy);
+      const result = await createSheet(copy, accountId, { sheetId: hero.id });
       library.update((list) => [
         {
-          id: copy.id,
+          id: result.id,
           title: copy.name,
           updatedAt: copy.modifiedAt ?? "",
           public: false,
@@ -469,6 +465,27 @@ function CloudManageHeroes({
       );
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function copyLocal(offer: LocalCopyOffer) {
+    if (busy || copying) return;
+    setCopying(offer.draft.id);
+    setMessage("");
+    setError("");
+    try {
+      await copyLocalHero(offer.draft, accountId);
+      setOffers(listLocalCopyOffers(accountId));
+      setMessage(
+        "Copied " + heroName(offer.draft) + " to " + accountEmail + ".",
+      );
+      await reload();
+    } catch {
+      setError(
+        "Couldn’t copy this local hero. Check your connection and try again.",
+      );
+    } finally {
+      setCopying(undefined);
     }
   }
 
@@ -495,7 +512,7 @@ function CloudManageHeroes({
     setError("");
     setBusy(true);
     try {
-      await deleteSheet(hero.id);
+      await deleteSheet(hero.id, accountId);
       library.update((list) => list.filter((d) => d.id !== hero.id));
       if (hero.id === currentId) reset();
       setMessage("Deleted " + summaryName(hero) + ".");
@@ -533,7 +550,6 @@ function CloudManageHeroes({
           </button>
         </header>
         <p>Heroes saved in your account. Export JSON to keep a backup.</p>
-        <ImportAlert />
         {library.error && <p role="alert">{library.error}</p>}
         {error && <p role="alert">{error}</p>}
         <div role="status">{message}</div>
@@ -635,6 +651,57 @@ function CloudManageHeroes({
             })}
           </ul>
         )}
+        {offers.length > 0 && (
+          <section
+            className="local-copy-offers"
+            aria-labelledby="local-offers-heading"
+          >
+            <h3 id="local-offers-heading">Local Heroes</h3>
+            <p>
+              Destination account: <strong>{accountEmail}</strong>. Heroes saved
+              in this browser stay here when you copy them.
+            </p>
+            <ul>
+              {offers.map((offer) => (
+                <li key={offer.draft.id}>
+                  <div className="hero-name">
+                    <h3>{heroName(offer.draft)}</h3>
+                    {offer.status === "changed" && (
+                      <span>Changed since last copy</span>
+                    )}
+                  </div>
+                  <div className="hero-details">
+                    <span>{description(offer.draft)}</span>
+                    {offer.draft.modifiedAt && (
+                      <time dateTime={offer.draft.modifiedAt}>
+                        Modified {formatTime(offer.draft.modifiedAt)}
+                      </time>
+                    )}
+                  </div>
+                  <div
+                    className="hero-actions"
+                    role="group"
+                    aria-label={heroName(offer.draft)}
+                  >
+                    <button
+                      type="button"
+                      className="button button--secondary"
+                      disabled={busy || copying !== undefined}
+                      onClick={() => void copyLocal(offer)}
+                    >
+                      <Copy size={15} aria-hidden />
+                      {copying === offer.draft.id
+                        ? "Copying…"
+                        : offer.status === "changed"
+                          ? "Copy again"
+                          : "Copy"}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {shared.length > 0 && (
           <section className="shared-with-me" aria-labelledby="shared-heading">
             <h3 id="shared-heading">Shared with me</h3>
@@ -673,6 +740,7 @@ function CloudManageHeroes({
       {sharing && (
         <ShareDialog
           sheetId={sharing.id}
+          accountId={accountId}
           title={summaryName(sharing)}
           onClose={() => setSharing(undefined)}
           onUpdated={(partial) =>

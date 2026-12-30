@@ -49,24 +49,18 @@ CREATE TABLE IF NOT EXISTS rate_limit (
   count INTEGER NOT NULL,
   last_request INTEGER NOT NULL
 );
-CREATE TABLE IF NOT EXISTS sheet_permissions (
-  sheet_id TEXT PRIMARY KEY NOT NULL,
+CREATE TABLE IF NOT EXISTS sheet (
+  id TEXT PRIMARY KEY NOT NULL,
   owner_id TEXT NOT NULL,
-  public INTEGER NOT NULL DEFAULT 0,
   share_id TEXT NOT NULL UNIQUE,
-  title TEXT NOT NULL DEFAULT '',
-  updated_at TEXT NOT NULL
+  public INTEGER NOT NULL DEFAULT 0
 );
-CREATE INDEX IF NOT EXISTS sheet_permissions_owner ON sheet_permissions(owner_id);
-CREATE TABLE IF NOT EXISTS sheet_grants (
-  sheet_id TEXT NOT NULL,
-  user_id TEXT NOT NULL,
-  PRIMARY KEY (sheet_id, user_id)
-);
-CREATE INDEX IF NOT EXISTS sheet_grants_user ON sheet_grants(user_id);
-CREATE TABLE IF NOT EXISTS sheet_invites (
-  sheet_id TEXT NOT NULL,
+CREATE INDEX IF NOT EXISTS sheet_owner ON sheet(owner_id);
+CREATE TABLE IF NOT EXISTS sheet_access (
+  sheet_id TEXT NOT NULL REFERENCES sheet(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
+  claimed_by TEXT,
   PRIMARY KEY (sheet_id, email)
 );
-CREATE INDEX IF NOT EXISTS sheet_invites_email ON sheet_invites(email);
+CREATE INDEX IF NOT EXISTS sheet_access_email ON sheet_access(email);
+CREATE INDEX IF NOT EXISTS sheet_access_claimed_by ON sheet_access(claimed_by);

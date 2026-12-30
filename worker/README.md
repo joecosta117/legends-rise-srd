@@ -1,6 +1,8 @@
 # Legends Rise API Worker
 
-`legends-rise-api` is the Cloudflare Worker backing signed-in character sheets: Hono routing, Effect v4 services, BetterAuth (Google OAuth), Turso (libSQL) for ownership/sharing, and R2 for sheet draft JSON (including inline portraits). The SPA stays on Netlify and is designed to reach the Worker through a same-origin `/api/*` proxy (repo-owner rule still pending; see [Deploy and Netlify proxy](#deploy-and-netlify-proxy)).
+`legends-rise-api` is the Cloudflare Worker backing signed-in character sheets: Hono routing, Effect v4 services, BetterAuth (Google OAuth), Turso (libSQL) for accounts, sheet ownership and access, and R2 for draft JSON plus separately stored portrait art. The SPA stays on Netlify and reaches the Worker through a same-origin `/api/*` proxy (repo-owner rule still pending; see [Deploy and Netlify proxy](#deploy-and-netlify-proxy)).
+
+The browser talks only to relative `/api/*` paths on the Netlify origin. Every app mutation also sends `X-Account-Id` with the signed-in account ID; the Worker rejects missing or stale headers with the same opaque `401 {"error":"unauthorized"}`.
 
 ## Bootstrap first (recommended)
 
@@ -10,28 +12,32 @@
 # 1. Read-only verification and plan; makes no live changes and does not touch localhost:5173
 SITE_URL=https://<site>.netlify.app bash worker/scripts/bootstrap.sh --dry-run
 
-# 2. Real provision + deploy (same site URL; --site-url also works)
+# 2. Provision R2 + Turso + schema and upload/verify secrets; does NOT deploy by default
 SITE_URL=https://<site>.netlify.app bash worker/scripts/bootstrap.sh
+
+# 3. Manual explicit deploy when ready (choose one)
+(cd worker && wrangler deploy --var BETTER_AUTH_URL:https://<site>.netlify.app --var APP_ORIGIN:https://<site>.netlify.app)
+SITE_URL=https://<site>.netlify.app bash worker/scripts/bootstrap.sh --deploy
 ```
 
-Flags: `--dry-run`, `--env-file PATH` (default `worker/.dev.vars`; must exist, be gitignored, untracked and have mode `0600`), `--site-url URL` (or `SITE_URL`), `--force-secrets`. `--force-secrets` re-uploads all five secrets; without it only missing secret names are uploaded. Relative `--env-file` paths resolve from your current directory.
+Flags: `--dry-run`, `--env-file PATH` (default `worker/.dev.vars`; must exist, be gitignored, untracked and have mode `0600`), `--site-url URL` (or `SITE_URL`), `--force-secrets`, `--deploy`. `--deploy` is the only way the script deploys; without it the script stops after provisioning and secret upload and prints the exact manual `wrangler deploy` command. Relative `--env-file` paths resolve from your current directory.
 
 What the script does, in order:
 
-1. **Preflight**: Node >= 22.19, `wrangler` and `turso` presence, login via `wrangler whoami` and `turso auth whoami`, env file is gitignored and `0600`, site URL is an HTTPS origin, Worker config/schema exist, `ENABLE_TEST_AUTH` is `"0"` and the R2 binding is `legends-rise-sheets`.
+1. **Preflight**: Node >= 22.19, `wrangler` and `turso` presence, login via `wrangler whoami` and `turso auth whoami`, env file is gitignored and `0600`, site URL is an HTTPS origin (not localhost/workers.dev), Worker config/schema exist, `ENABLE_TEST_AUTH` is `"0"` and the R2 binding is `legends-rise-sheets`.
 2. **R2**: lists buckets; creates `legends-rise-sheets` if missing (with subscription guidance on failure).
 3. **Turso**: lists databases; creates `legends-rise` if missing (default libSQL, no `--tursodb`); reads the URL with `turso db show legends-rise --url`; reuses a compatible existing `TURSO_AUTH_TOKEN` (env URL matches `legends-rise`), or creates a fresh token (output captured internally, never forwarded) and appends it to the env file under `0600`. If `TURSO_DATABASE_URL` points at a different **remote** database while `TURSO_AUTH_TOKEN` is set, it fails closed and asks for a separate gitignored `0600` env file instead of retargeting. Only `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` are synced; `BETTER_AUTH_URL`, `APP_ORIGIN`, and `ENABLE_TEST_AUTH` are left untouched.
-4. **Schema**: applies `worker/schema.sql` via `turso db shell` and verifies exactly 8 tables and 6 indexes, including `rate_limit`, `sheet_permissions`, `sheet_grants`, and `sheet_invites`.
-5. **Deploy**: `wrangler deploy --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE` (these override the `REPLACE-ME` values in `wrangler.jsonc`; no config edit needed).
-6. **Secrets**: lists Worker secret names and puts only missing secrets (or all five with `--force-secrets`) via each secret's stdin. Values are never printed, logged, or placed in argv. On a fresh account deploy happens before secrets because `wrangler secret put` before the first deploy creates a draft stub Worker; secrets survive later deploys.
-7. **Verify**: `GET $WORKER_URL/api/health` -> `200 {"ok":true}`, `GET $WORKER_URL/api/sheets` signed out -> `401 {"error":"unauthorized"}`, `GET $WORKER_URL/api/share/AAAAAAAAAAAA` signed out -> `404 {"error":"not_found"}`.
-8. **Print**: Worker URL, version/rollback hints, and the exact Netlify `[[redirects]]` snippet.
+4. **Schema**: applies `worker/schema.sql` via `turso db shell` and verifies exactly 7 tables and 6 indexes: tables `account, rate_limit, session, sheet, sheet_access, user, verification`; indexes `account_user_id, session_user_id, sheet_access_claimed_by, sheet_access_email, sheet_owner, verification_identifier`. App tables are only `sheet(id, owner_id, share_id, public)` and `sheet_access(sheet_id, email, claimed_by)` plus BetterAuth tables.
+5. **Secrets before first deploy**: lists Worker secret names and puts only missing secrets (or all five with `--force-secrets`) via each secret's stdin. If the Worker does not exist yet, all five are uploaded before the first deploy. Values are never printed, logged, or placed in argv.
+6. **Deploy (explicit only)**: only with `--deploy`, runs `wrangler deploy --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE` (these override the `REPLACE-ME` values in `wrangler.jsonc`; no config edit needed). Without `--deploy`, prints the manual deploy command and skips deployment/verification. `BETTER_AUTH_URL`/`APP_ORIGIN` in `worker/.dev.vars` are not changed, so localhost stays the effective local dev/test origin.
+7. **Verify (after `--deploy`)**: `GET $WORKER_URL/api/health` -> `200 {"ok":true}`, `GET $WORKER_URL/api/sheets` signed out -> `401 {"error":"unauthorized"}`, `GET $WORKER_URL/api/share/AAAAAAAAAAAA` signed out -> `404 {"error":"not_found"}`.
+8. **Print**: Worker URL, version/rollback hints, and the exact Netlify `[[redirects]]` snippet. Netlify proxy activation remains pending with the repo owner.
 
 Dry-run only performs read-only verification (lists/read-only queries) and prints what would change. It never creates resources, writes the env file, deploys, uploads secrets, or disturbs a local `localhost:5173` dev server.
 
 Failure/recovery behavior:
 
-- Deploy failure leaves the previous deployment active (if the Worker existed) and does not upload secrets; fix the error and rerun (schema/R2/Turso steps are idempotent).
+- Deploy failure leaves the previous deployment active (if the Worker existed); already-uploaded secrets are preserved. Fix the error and rerun or deploy manually (schema/R2/Turso/secret steps are idempotent).
 - Secret upload failure stops immediately; already-uploaded secrets are preserved. Rerun the script to upload only missing secret names.
 - Verification failure after deploy: inspect `wrangler deployments list`, `wrangler versions view <version-id>`, or `wrangler tail`, then roll back with `wrangler rollback <version-id>`.
 
@@ -71,7 +77,7 @@ You are helping the Legends Rise repo owner provision and verify their own backe
 Do not ask for secrets in chat and never print, log, echo, or pass secret values as command-line arguments. Work from the repo root.
 
 1. Preconditions and CLIs (Node >= 22.19):
-   - nvm use 24 && nvm alias default 24; node -v
+   - nvm use 24; node -v
    - npm install -g wrangler; wrangler --version
    - Ensure Turso CLI is installed (macOS: brew install tursodatabase/tap/turso, or brew upgrade turso); turso --version
    - npm --prefix worker install
@@ -98,20 +104,25 @@ Do not ask for secrets in chat and never print, log, echo, or pass secret values
    - SITE_URL=https://<site> bash worker/scripts/bootstrap.sh --dry-run
    - Review the plan/findings. Do not proceed past blockers.
 
-6. Real bootstrap:
+6. Real provisioning and secrets (no deploy by default):
    - SITE_URL=https://<site> bash worker/scripts/bootstrap.sh
-   - It lists/creates R2 bucket legends-rise-sheets, lists/creates Turso DB legends-rise, syncs TURSO_DATABASE_URL/TURSO_AUTH_TOKEN into the 0600 env file, applies worker/schema.sql, deploys legends-rise-api with --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE, uploads only missing secrets (or all with --force-secrets) via stdin, and prints the Worker URL plus Netlify snippet.
+   - It lists/creates R2 bucket legends-rise-sheets, lists/creates Turso DB legends-rise, syncs TURSO_DATABASE_URL/TURSO_AUTH_TOKEN into the 0600 env file, applies worker/schema.sql (7 tables / 6 indexes: sheet, sheet_access plus BetterAuth tables), and uploads missing secrets (or all with --force-secrets) via stdin BEFORE any deploy.
 
-7. Verify after bootstrap (replace <worker-url> with the printed URL):
+7. Explicit deploy when ready (manual only):
+   - (cd worker && wrangler deploy --var BETTER_AUTH_URL:https://<site> --var APP_ORIGIN:https://<site>)
+   - Or pass --deploy to bootstrap: SITE_URL=https://<site> bash worker/scripts/bootstrap.sh --deploy
+   - The script only deploys with --deploy; local env values stay on localhost for local dev/tests.
+
+8. Verify after deploy (replace <worker-url> with the printed URL):
    - curl -i <worker-url>/api/health                         # 200 {"ok":true}
    - curl -i <worker-url>/api/sheets                         # 401 {"error":"unauthorized"}
    - curl -i <worker-url>/api/share/AAAAAAAAAAAA             # 404 {"error":"not_found"}
    - Schema check:
      turso db shell legends-rise "SELECT type, name FROM sqlite_master WHERE type IN ('table','index') AND name NOT LIKE 'sqlite_%' ORDER BY type, name;"
-     Expect 8 tables (account, rate_limit, session, sheet_grants, sheet_invites, sheet_permissions, user, verification) and 6 indexes (account_user_id, session_user_id, sheet_grants_user, sheet_invites_email, sheet_permissions_owner, verification_identifier).
+     Expect 7 tables (account, rate_limit, session, sheet, sheet_access, user, verification) and 6 indexes (account_user_id, session_user_id, sheet_access_claimed_by, sheet_access_email, sheet_owner, verification_identifier).
    - Secret names only: (cd worker && wrangler secret list --format json) shows BETTER_AUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, TURSO_DATABASE_URL, TURSO_AUTH_TOKEN; it never shows values.
 
-8. Repo-owner Netlify coordination:
+9. Repo-owner Netlify coordination (pending):
    - Ask the repo owner to add this rule ABOVE [[redirects]] "/* -> /index.html" in netlify.toml, then merge/deploy:
        [[redirects]]
          from = "/api/*"
@@ -120,45 +131,62 @@ Do not ask for secrets in chat and never print, log, echo, or pass secret values
          force = true
    - Verify through the site: curl -i https://<site>/api/health returns 200 {"ok":true}; https://<site>/ still serves the app; signed-out /api/sheets is 401 and /api/share/AAAAAAAAAAAA is 404.
 
-9. Google sign-in smoke test:
+10. Google sign-in smoke test:
    - Open https://<site>/ in a browser, click Sign in with Google, complete consent, and confirm the callback reaches https://<site>/api/auth/callback/google and returns signed in. Sign out and confirm signed-out behavior above.
 
-10. Worker contract tests (from repo root; isolated by default; see Local dev and contract checks below):
+11. Contract and integration tests (from repo root; isolated by default):
    - npm --prefix worker run test:worker
    - npm --prefix worker run check:api   # compatibility wrapper; same isolated suite by default
+   - npm run test:integration            # in-process real frontend -> Worker suite; no credentials
 
 If any step fails: do not use --force-secrets blindly and do not paste secrets. For deploy issues use (cd worker && wrangler deployments list), (cd worker && wrangler versions view <version-id>), and wrangler rollback <version-id>; for partial secret uploads rerun the bootstrap (it uploads only missing names). If bootstrap refuses a remote TURSO_DATABASE_URL with TURSO_AUTH_TOKEN set, use a separate gitignored 0600 env file with --env-file instead of mixing local and prod Turso settings.
 ```
 
 ## Routes
 
+All app mutations require a session **and** `X-Account-Id` matching the session user ID; missing/mismatched headers return opaque `401 {"error":"unauthorized"}`. Read routes require a session except public/granted share reads. No sheet/share route returns 403.
+
 | Method | Path | Auth | Notes |
 | --- | --- | --- | --- |
 | GET, POST | `/api/auth/*` | — | BetterAuth handler (mounted before API routes; BetterAuth owns its responses) |
 | GET | `/api/health` | — | `{ok:true}` |
-| GET | `/api/sheets` | session | own sheets `{sheets:[{id,title,updatedAt,public,shareId}]}` |
-| GET | `/api/sheets/shared` | session | claims pending email invites, then `{sheets:[{shareId,title,updatedAt}]}` (registered before `:sheetId`) |
-| GET | `/api/sheets/:sheetId` | session | owner's raw draft JSON + `ETag`; 404 if unknown/foreign or R2 missing |
-| PUT | `/api/sheets/:sheetId` | session | save JSON object ≤1 MiB; no `If-Match` = create-or-replace, with `If-Match` = update only (412 stale, 404 missing/deleted/foreign); returns `{etag,shareId,title,updatedAt}` |
-| DELETE | `/api/sheets/:sheetId` | session | delete draft JSON and DB rows; `{ok:true}` |
+| GET | `/api/sheets` | session | own sheets `{sheets:[{id,title,updatedAt,public,shareId}]}`; `title` from R2 draft, `updatedAt` from R2 upload |
+| GET | `/api/sheets/shared` | session | claims pending invites for a verified email, then `{sheets:[{shareId,title,updatedAt}]}` (registered before `:sheetId`) |
+| POST | `/api/sheets/:sheetId` | session + `X-Account-Id` | create from client-generated fresh UUID; returns `200 {id,shareId}`; existing own ID is idempotent and does not overwrite stored bytes; foreign/malformed opaque 404 |
+| GET | `/api/sheets/:sheetId` | session | owner's raw draft JSON; 404 if unknown/foreign or R2 missing |
+| PUT | `/api/sheets/:sheetId` | session + `X-Account-Id` | update existing owner sheet only (404 missing/foreign), JSON object ≤1 MiB; last-write-wins, no ETag/If-Match; returns `200 {id,shareId}` |
+| DELETE | `/api/sheets/:sheetId` | session + `X-Account-Id` | delete draft, DB sheet/access rows, and all art objects; `{ok:true}`; missing/foreign 404 |
 | GET | `/api/sheets/:sheetId/access` | session | owner access state `{shareId,public,invites,grants:[{userId,email}]}` |
-| PUT | `/api/sheets/:sheetId/access` | session | patch `{public?,inviteEmails?,revokeUserIds?,rotateShareLink?}`; returns access state |
-| GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404 (`canEdit` true only for owner) |
+| PUT | `/api/sheets/:sheetId/access` | session + `X-Account-Id` | patch `{public?,rotateShareLink?}`; returns access state |
+| POST | `/api/sheets/:sheetId/access/invites` | session + `X-Account-Id` | body `{email}`: add normalized email invite row; returns access state |
+| DELETE | `/api/sheets/:sheetId/access/invites` | session + `X-Account-Id` | body `{email}`: remove pending invite or claimed grant for that email; returns access state |
+| POST | `/api/sheets/:sheetId/art` | session + `X-Account-Id` | raw image body ≤150 KiB, Content-Type `image/webp|jpeg|png|gif`, magic bytes verified; returns `{portrait:"art:<sha256-8>.<ext>"}` |
+| GET | `/api/sheets/:sheetId/art/:version` | session | owner artwork bytes (404 foreign/missing) |
+| GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404; `canEdit` true only for owner; shared projection redacts planning `notes` to `{}` |
+| GET | `/api/share/:shareId/art/:version` | optional | artwork bytes when caller is owner/public/granted and the sheet's current portrait ref is exactly `art:<version>`; otherwise opaque 404 |
 
-Unknown `/api/*` paths return opaque 404. R2 stores each owner's draft JSON at `sheets/<ownerId>/<sheetId>.json`, with a 1 MiB request body cap. Portraits are stored inline in the draft JSON as a data URL (cropped client-side, ≤150 KiB raw / ~205 KB base64); there is no separate art endpoint or object prefix.
+Storage:
+
+- **Turso tables**: BetterAuth owns `user`, `session`, `account`, `verification`, and `rate_limit`. App tables are only:
+  - `sheet(id PRIMARY KEY, owner_id, share_id UNIQUE, public)` with index `sheet_owner(owner_id)`.
+  - `sheet_access(sheet_id, email, claimed_by)` primary key `(sheet_id, email)` with indexes `sheet_access_email(email)` and `sheet_access_claimed_by(claimed_by)`. `claimed_by IS NULL` is a pending email invite; a signed-in user whose email is verified claims it to their account ID. Revoking removes the row by email.
+- **R2 bucket `legends-rise-sheets`**:
+  - Deterministic draft key: `sheets/<ownerId>/<sheetId>.json` — raw `HeroDraft` JSON, 1 MiB cap.
+  - Separate art objects: `art/<ownerId>/<sheetId>/<version>` where `<version>` is the first 8 hex chars of the SHA-256 of the bytes plus extension (`webp`, `jpg`, `png`, `gif`). Portrait refs in drafts are `art:<version>`; legacy inline `data:` portraits are stripped by the Worker (the frontend uploads legacy/copied portraits and writes `art:` refs). Owner and share art GET routes append `/art/:version` to the sheet/share route.
 
 ## Layout
 
 - `src/index.ts` — Hono app, route table, BetterAuth mount, opaque 404 fallbacks (uses the runtime through `http.ts`).
-- `src/auth.ts` — BetterAuth config (Google, Drizzle adapter, trusted origins, database rate limit, test-auth seam).
-- `src/services.ts` — Effect `Context.Service` definitions/layers (`Auth`, `Sheets`) and module-scope `ManagedRuntime`.
+- `src/auth.ts` — BetterAuth config (Google, Drizzle adapter, trusted origins, database rate limit, test-auth seam; test-auth new users are marked email-verified so invite-claim tests work).
+- `src/services.ts` — Effect `Context.Service` definitions/layers (`Auth`, `Sheets`, `Art`) and module-scope `ManagedRuntime`.
 - `src/db.ts` / `src/schema.ts` / `schema.sql` — libSQL client + Drizzle instance, Drizzle schema, SQL applied to Turso.
 - `src/repo.ts` — all SQL (Drizzle + `@libsql/client/web`); the only place to swap SQLite providers.
 - `src/http.ts` — `run`/`runRaw` Effect-to-Response bridge using the runtime from `services.ts`, error tag to opaque status mapping.
 - `src/env.ts` / `src/errors.ts` — `cloudflare:workers` env typing, `Schema.TaggedError` error tags.
-- `scripts/bootstrap.sh` — idempotent provisioning/deploy script (`--dry-run` first).
+- `scripts/bootstrap.sh` — idempotent provisioning/secrets script (`--dry-run` first; deploy only with `--deploy` or manually).
 - `scripts/check-api.mjs` — compatibility wrapper for the contract suite (isolated by default; legacy `BASE_URL` live target).
 - `test/*.test.mjs`, `test/helpers/harness.mjs` — isolated contract suite and temp Turso/Wrangler harness.
+- `test/helpers/node-integration.mjs`, `node-memory-r2.mjs`, `node-cloudflare-workers.mjs`, `node-libsql.mjs` — shared in-process helpers for `tests/integration/**`.
 
 ## Environment
 
@@ -168,7 +196,7 @@ Non-secret vars (`wrangler.jsonc` in prod, `.dev.vars` locally):
 | --- | --- | --- |
 | `BETTER_AUTH_URL` | `https://<site>.netlify.app` | Browser-facing BetterAuth base URL |
 | `APP_ORIGIN` | `https://<site>.netlify.app` | Trusted SPA origin |
-| `ENABLE_TEST_AUTH` | `"0"` | **Must stay `"0"` in production**; `"1"` enables the email/password test seam for `check-api.mjs` |
+| `ENABLE_TEST_AUTH` | `"0"` | **Must stay `"0"` in production**; `"1"` enables the email/password test seam for tests/`check-api.mjs` |
 
 Secrets (`wrangler secret put <NAME>`; never commit or paste into chat):
 
@@ -193,9 +221,8 @@ Requires Node ≥22.19 (Node 24), the Turso CLI, and wrangler (local devDependen
 #    Local defaults: BETTER_AUTH_URL=http://localhost:5173, APP_ORIGIN=http://localhost:5173,
 #    ENABLE_TEST_AUTH=1, TURSO_DATABASE_URL=http://127.0.0.1:8080, TURSO_AUTH_TOKEN= (empty).
 #    BETTER_AUTH_URL must match the browser-facing origin for Google OAuth redirects
-#    (http://localhost:5173 in dev, served through the Vite /api proxy). The legacy
-#    live-target check calls the worker directly and also passes with this value
-#    (APP_ORIGIN is trusted).
+#    (http://localhost:5173 in dev, served through the Vite /api proxy). Local dev/test
+#    effective origins stay on localhost; only an explicit production deploy overrides vars.
 
 # 3. Type-check the Worker (from the repo root)
 npm --prefix worker run check
@@ -222,7 +249,7 @@ BASE_URL=http://127.0.0.1:8787 npm --prefix worker run check:api
 
 ## Integration CI check
 
-The `Validate` workflow's `integration` job runs on Node 24 and `ubuntu-24.04`, installs root and worker dependencies with `npm ci`, and runs `npm run test:integration`. The suite dispatches `Request` objects directly to the real Worker Hono/Effect/auth/repo stack in Node, applies the same `schema.sql` to a temporary file through the existing Node libSQL entry, and uses an in-memory R2 binding. It needs no HTTP listener, daemon, or Cloudflare, Turso, Google, or Netlify credentials.
+The `Validate` workflow's `integration` job runs on Node 24 and `ubuntu-24.04`, installs root and worker dependencies with `npm ci`, and runs `npm run test:integration`. The suite dispatches `Request` objects directly to the real Worker Hono/Effect/auth/repo stack in Node, applies the same `schema.sql` to a temporary file through the shared Node libSQL helper, and uses an in-memory R2 binding. It needs no HTTP listener, daemon, or Cloudflare, Turso, Google, or Netlify credentials.
 
 Local equivalent (from the repository root; prerequisites: Node 24 and npm):
 
@@ -232,23 +259,24 @@ npm --prefix worker ci
 npm run test:integration
 ```
 
-The job covers real frontend persistence, authentication, local-draft import, and Worker API behavior against the in-process Worker, temporary libSQL database, and in-memory R2 binding. The default legacy worker contract harness (`test:worker`/`check:api`, above) is unchanged: it still uses workerd via `wrangler dev`, a local Turso HTTP server for libSQL compatibility, and real local R2 simulation. The integration job does not perform live Google OAuth sign-in, contact the deployed Worker, Cloudflare, Turso, R2, or Netlify, or deploy anything.
+The job covers real frontend persistence through `src/character/api.ts`, local drafts/copies, the `useHeroSave` hook, and Worker API behavior against the in-process Worker, temporary libSQL database, and in-memory R2 binding: manual hook save acknowledgement, last-write-wins updates, stale-account rejection, invite/verified-claim/revoke, opt-in repeat local copy, delete, 1 MiB cap, and portrait refs/authorized art routes. The default Worker contract harness (`test:worker`/`check:api`, above) is unchanged: it still uses workerd via `wrangler dev`, a local Turso HTTP server for libSQL compatibility, and real local R2 simulation. The integration job does not perform live Google OAuth sign-in, contact the deployed Worker, Cloudflare, Turso, R2, or Netlify, or deploy anything.
 
 ## Deploy and Netlify proxy
 
-Bootstrap-first: follow [Bootstrap first](#bootstrap-first-recommended). The manual deploy fallback (deploy first, five secrets via stdin, schema apply/verify, direct Worker curl checks, recovery) and the repo-owner Netlify `/api/*` rule, site-origin verification and Google sign-in smoke test are in [docs/setup-runbook.md](../docs/setup-runbook.md) sections B1 and B2. The proxy rule remains commented in `netlify.toml` and pending repo-owner activation and verification; it has not been probed in production from this branch. Unique post-deploy operations are below.
+Provision and upload secrets first with `worker/scripts/bootstrap.sh` (no deploy by default), then deploy explicitly: either run `(cd worker && wrangler deploy --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE)` or rerun bootstrap with `--deploy`. Secrets are uploaded/verified before the first deploy. Manual deploy fallback details (schema apply/verify, secrets via stdin, direct Worker curl checks, recovery) and the repo-owner Netlify `/api/*` rule, site-origin verification and Google sign-in smoke test are in [docs/setup-runbook.md](../docs/setup-runbook.md) sections B1 and B2. The proxy rule remains commented in `netlify.toml` and pending repo-owner activation and verification; it has not been probed in production from this branch. Unique post-deploy operations are below.
 
 ## Operations
 
-- **Backup/restore one sheet:** the R2 object at `sheets/<ownerId>/<sheetId>.json` in bucket `legends-rise-sheets` is the raw `HeroDraft` JSON; use `wrangler r2 object get` / `put` against that key.
+- **Backup/restore one sheet:** the R2 object at `sheets/<ownerId>/<sheetId>.json` in bucket `legends-rise-sheets` is the raw `HeroDraft` JSON; use `wrangler r2 object get` / `put` against that key. Portrait art objects are separate at `art/<ownerId>/<sheetId>/<version>`; copy or restore them with the draft refs that name them.
 - **Rotate secrets:** update `worker/.dev.vars` (mode `0600`) and rerun `bootstrap.sh --force-secrets` to re-upload all five via stdin, or `wrangler secret put <NAME>` for a single value via stdin. `TURSO_AUTH_TOKEN` comes from `turso db tokens create legends-rise`; rotate a Google client secret via "Add secret" then disable the old one. Rotating `BETTER_AUTH_SECRET` invalidates existing sessions.
 
 ## Handoff to the repo owner (fast follow)
 
-Recreate the same infrastructure under the owner's accounts by running [Bootstrap first](#bootstrap-first-recommended) and using the [pasteable owner-agent handoff](#pasteable-owner-agent-handoff). The manual console checklist is in `docs/setup-runbook.md` Phase A; manual deploy/Netlify checks are in runbook B1/B2.
+Recreate the same infrastructure under the owner's accounts by running [Bootstrap first](#bootstrap-first-recommended) and using the [pasteable owner-agent handoff](#pasteable-owner-agent-handoff). The manual console checklist is in `docs/setup-runbook.md` Phase A; manual deploy/Netlify checks are in runbook B1/B2. Netlify proxy activation is still pending.
 
 ## Security notes
 
-- Opaque sheet/share status policy: on sheet/share routes, 404 `{"error":"not_found"}` is identical for unknown/private/foreign/malformed ids and 401 `{"error":"unauthorized"}` is only for missing sessions; no sheet/share route returns 403. BetterAuth owns `/api/auth/*` responses.
-- Secrets are never committed; `.dev.vars`, `.dev/`, `.wrangler/` are gitignored. The bootstrap script reads `.dev.vars` without evaluating it, requires mode `0600` and gitignored status, disables shell tracing (`set +x`) around secret handling, suppresses raw CLI output for token creation/`secret put`, uploads secret values only via stdin, and never prints or passes them in argv. Env updates are appended under existing `0600` permissions (no plaintext temp file). It syncs only `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` into the env file.
+- Opaque sheet/share status policy: on sheet/share routes, 404 `{"error":"not_found"}` is identical for unknown/private/foreign/malformed ids and 401 `{"error":"unauthorized"}` is only for missing sessions or missing/mismatched `X-Account-Id` on mutations; no sheet/share route returns 403. BetterAuth owns `/api/auth/*` responses.
+- Invites are normalized lowercase emails stored as pending rows in `sheet_access`; only a signed-in account with a verified email claims them (`claimed_by` becomes the account ID), and revoking by email removes pending or claimed access. Share reads redact planning `notes`.
+- Secrets are never committed; `.dev.vars`, `.dev/`, `.wrangler/` are gitignored. The bootstrap script reads `.dev.vars` without evaluating it, requires mode `0600` and gitignored status, disables shell tracing (`set +x`) around secret handling, suppresses raw CLI output for token creation/`secret put`, uploads secret values only via stdin, and never prints or passes them in argv. Env updates are appended under existing `0600` permissions (no plaintext temp file). It syncs only `TURSO_DATABASE_URL`/`TURSO_AUTH_TOKEN` into the env file and never changes localhost dev vars.
 - Test seam must stay disabled in production (`ENABLE_TEST_AUTH="0"` in `wrangler.jsonc`; bootstrap preflight rejects any other value).

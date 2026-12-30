@@ -31,10 +31,8 @@ const mapFailure = (error: unknown): Response => {
       return errorResponse(400, "bad_request")
     case "Api.TooLarge":
       return errorResponse(413, "too_large")
-    case "Api.Conflict":
-      return errorResponse(412, "conflict")
     default:
-      Effect.runFork(Effect.logError("api.internal_error", error))
+      Effect.runFork(Effect.logError("api.internal_error"))
       return errorResponse(500, "internal")
   }
 }

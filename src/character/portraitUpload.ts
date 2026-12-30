@@ -171,11 +171,20 @@ export async function decodePortrait(file: File, signal: AbortSignal) {
   }
 }
 
-export async function processPortrait(
+export async function processPortraitBlob(
   square: HTMLCanvasElement,
   signal: AbortSignal,
 ) {
   const blob = await compress(square, signal);
+  signal.throwIfAborted();
+  return blob;
+}
+
+export async function processPortrait(
+  square: HTMLCanvasElement,
+  signal: AbortSignal,
+) {
+  const blob = await processPortraitBlob(square, signal);
   signal.throwIfAborted();
   const value = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

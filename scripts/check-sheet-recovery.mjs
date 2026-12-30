@@ -26,6 +26,9 @@ async function check(width) {
     hasTouch: true,
     reducedMotion: "reduce",
   });
+  await context.route("**/api/auth/get-session", (route) =>
+    route.fulfill({ status: 200, contentType: "application/json", body: "null" }),
+  );
   const page = await context.newPage();
   page.setDefaultTimeout(8000);
   const errors = [];
@@ -181,6 +184,12 @@ async function checkEditor(page, width, button, dialog, unloadAllowed) {
     }
     await button("Back").tap();
     await button("Back").tap();
+    // Reopen the draft so manual Save Hero starts from a fresh editing state,
+    // matching the other viewports after their remount.
+    await goHome();
+    await page.locator("main.homepage").waitFor();
+    await page.goBack();
+    await name.waitFor();
   }
   const baseline = await read();
   await page.evaluate(() => {

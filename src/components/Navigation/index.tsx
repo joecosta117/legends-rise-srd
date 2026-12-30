@@ -4,7 +4,6 @@ import { ChevronDown, LogIn, LogOut, Menu, Search, X } from "lucide-react";
 import GlobalSearch from "../GlobalSearch";
 import { signInWithGoogle, signOut } from "../../character/authClient";
 import { useSheetSession } from "../../character/sheetSession";
-import { flushPendingSaves } from "../HeroSave/useHeroSave";
 import "./index.scss";
 
 const desktopQuery = "(min-width: 1240px)";
@@ -96,7 +95,13 @@ export default function Navigation() {
   async function signIn() {
     setAccountError("");
     try {
-      await signInWithGoogle(window.location.pathname + window.location.search);
+      // Local hero IDs do not exist in the cloud library. Open the signed-in
+      // editor without carrying the local hero query across sign-in.
+      const returnTo =
+        location.pathname === "/hero-editor"
+          ? "/hero-editor"
+          : window.location.pathname + window.location.search;
+      await signInWithGoogle(returnTo);
     } catch (reason) {
       setAccountError(
         reason instanceof Error
@@ -111,13 +116,6 @@ export default function Navigation() {
     setAccountBusy(true);
     setAccountError("");
     try {
-      const ok = await flushPendingSaves();
-      if (!ok) {
-        setAccountError(
-          "Couldn’t save your latest changes. Retry or export your hero before signing out.",
-        );
-        return;
-      }
       await signOut();
       window.location.assign("/hero-editor");
     } catch (reason) {

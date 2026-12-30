@@ -8,6 +8,7 @@ type Props = {
   value: number;
   max?: number;
   health?: boolean;
+  readOnly?: boolean;
   onChange: (value: number) => void;
 };
 export function Counter({
@@ -16,6 +17,7 @@ export function Counter({
   value,
   max,
   health,
+  readOnly = false,
   onChange,
 }: Props) {
   const name = context ? context + " " + label : label;
@@ -39,23 +41,43 @@ export function Counter({
     setBlank(raw === "");
     onChange(next);
   }
+  const heading = (
+    <span>
+      {label}
+      {health && <small>{shaken ? "Shaken" : "Shaken at " + threshold}</small>}
+      {max !== undefined && !inlineMax && <small> Maximum {max}</small>}
+      {max !== undefined && !validCounter(max) && (
+        <small role="status">
+          {" "}
+          {max < 0 || max > Number.MAX_SAFE_INTEGER
+            ? "Maximum outside the counter range."
+            : "Fractional maximum. Track whole points."}
+        </small>
+      )}
+    </span>
+  );
+  if (readOnly)
+    return (
+      <div className="counter" data-resource={label} data-shaken={shaken}>
+        {heading}
+        <div className="stepper">
+          <span className="amount counter-value">
+            {text}
+            {inlineMax && <span>/{max}</span>}
+          </span>
+        </div>
+        {health && (
+          <progress
+            aria-label={context ? context + " Health" : "Health"}
+            max={max}
+            value={value}
+          />
+        )}
+      </div>
+    );
   return (
     <div className="counter" data-resource={label} data-shaken={shaken}>
-      <span>
-        {label}
-        {health && (
-          <small>{shaken ? "Shaken" : "Shaken at " + threshold}</small>
-        )}
-        {max !== undefined && !inlineMax && <small> Maximum {max}</small>}
-        {max !== undefined && !validCounter(max) && (
-          <small role="status">
-            {" "}
-            {max < 0 || max > Number.MAX_SAFE_INTEGER
-              ? "Maximum outside the counter range."
-              : "Fractional maximum. Track whole points."}
-          </small>
-        )}
-      </span>
+      {heading}
       <div className="stepper">
         <button
           type="button"

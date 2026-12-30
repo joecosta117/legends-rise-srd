@@ -237,6 +237,12 @@ export async function startHarness() {
   const externalBase = (process.env.WORKER_TEST_EXTERNAL_BASE_URL || "").trim().replace(/\/+$/, "");
 
   if (externalBase) {
+    const externalHost = new URL(externalBase).hostname;
+    if (!["127.0.0.1", "localhost", "::1", "[::1]"].includes(externalHost)) {
+      throw new Error(
+        `Local tests must not point at a remote Worker: ${externalBase}`,
+      );
+    }
     await waitForExternalHealth(externalBase);
     const trustedOrigin = (process.env.WORKER_TEST_EXTERNAL_ORIGIN || "http://localhost:5173").replace(
       /\/+$/,
@@ -248,6 +254,9 @@ export async function startHarness() {
       email,
       stop: async () => {},
       cleanupSync: () => {},
+      sql: async () => {
+        throw new Error("SQL helper is unavailable in external BASE_URL mode");
+      },
     });
     return harness;
   }
@@ -389,6 +398,20 @@ export async function startHarness() {
       stop,
       cleanupSync,
       details: () => ({ tursoUrl, workerPort, tursoPort, tempDir }),
+      sql: async (statement) => {
+        const result = spawnSync(tursoBin, ["db", "shell", tursoUrl], {
+          cwd: tempDir,
+          env: childEnv,
+          input: statement,
+          encoding: "utf8",
+          timeout: 30000,
+        });
+        if (result.error || result.status !== 0) {
+          throw new Error(
+            `turso db shell failed: ${result.error?.message || result.stderr || result.stdout}`,
+          );
+        }
+      },
     });
   } catch (error) {
     await stop();
@@ -396,18 +419,23 @@ export async function startHarness() {
   }
 }
 
-function buildHarness({ baseUrl, trustedOrigin, email, stop, cleanupSync, details }) {
+function buildHarness({ baseUrl, trustedOrigin, email, stop, cleanupSync, details, sql }) {
   // Each test file runs in its own process; keep auth rate-limit buckets per file
   // so isolated/external runs and concurrent files cannot trip each other's 10s
   // sign-in/sign-up limits (production Cloudflare supplies this header itself).
   const clientIp = `198.18.${(process.pid >> 8) & 255}.${process.pid & 255}`;
+  let authRequestCount = 0;
+  const nextAuthIp = () => {
+    authRequestCount += 1;
+    return `198.19.${process.pid & 255}.${(authRequestCount * 37) & 255}`;
+  };
 
   const request = async (
     pathname,
     { jar = null, method = "GET", headers = {}, body = null, origin = false } = {},
   ) => {
     const requestHeaders = new Headers(headers);
-    requestHeaders.set("cf-connecting-ip", clientIp);
+    if (!requestHeaders.has("cf-connecting-ip")) requestHeaders.set("cf-connecting-ip", clientIp);
     if (origin) requestHeaders.set("Origin", trustedOrigin);
     if (jar) {
       const cookie = jar.header();
@@ -431,11 +459,12 @@ function buildHarness({ baseUrl, trustedOrigin, email, stop, cleanupSync, detail
 
   const authenticate = async (jar, { name, email: userEmail }) => {
     const password = PASSWORD;
+    const authHeaders = { "Content-Type": "application/json", "cf-connecting-ip": nextAuthIp() };
     const signUp = await requestText("/api/auth/sign-up/email", {
       jar,
       method: "POST",
       origin: true,
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders,
       body: JSON.stringify({ name, email: userEmail, password }),
     });
     if (signUp.response.status !== 200 && signUp.response.status !== 201) {
@@ -449,7 +478,7 @@ function buildHarness({ baseUrl, trustedOrigin, email, stop, cleanupSync, detail
       jar,
       method: "POST",
       origin: true,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...authHeaders, "cf-connecting-ip": nextAuthIp() },
       body: JSON.stringify({ email: userEmail, password }),
     });
     if (signIn.response.status !== 200) {
@@ -459,7 +488,10 @@ function buildHarness({ baseUrl, trustedOrigin, email, stop, cleanupSync, detail
       );
     }
 
-    const session = await requestText("/api/auth/get-session", { jar });
+    const session = await requestText("/api/auth/get-session", {
+      jar,
+      headers: { "cf-connecting-ip": nextAuthIp() },
+    });
     if (session.response.status !== 200) {
       throw new Error(`get-session for ${userEmail} failed: ${session.response.status} ${session.text}`);
     }
@@ -484,6 +516,7 @@ function buildHarness({ baseUrl, trustedOrigin, email, stop, cleanupSync, detail
     request,
     requestText,
     authenticate,
+    sql,
     stop,
     cleanupSync,
     details: details ? details() : null,

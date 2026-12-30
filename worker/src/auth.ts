@@ -2,9 +2,11 @@ import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "@better-auth/drizzle-adapter"
 import { db } from "./db.js"
 import { appEnv } from "./env.js"
+import * as repo from "./repo.js"
 import * as schema from "./schema.js"
 
 const env = appEnv()
+const testAuth = String(env.ENABLE_TEST_AUTH) === "1"
 
 export const auth = betterAuth({
   baseURL: env.BETTER_AUTH_URL,
@@ -18,7 +20,28 @@ export const auth = betterAuth({
     },
   },
   emailAndPassword: {
-    enabled: String(env.ENABLE_TEST_AUTH) === "1",
+    enabled: testAuth,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        before: async () => {
+          if (!testAuth) return
+          return { data: { emailVerified: true } }
+        },
+      },
+    },
+    session: {
+      create: {
+        after: async (session) => {
+          try {
+            await repo.claimInvitesForUser(session.userId)
+          } catch {
+            // Access/list paths retry claiming; never block sign-in on it.
+          }
+        },
+      },
+    },
   },
   rateLimit: {
     enabled: true,

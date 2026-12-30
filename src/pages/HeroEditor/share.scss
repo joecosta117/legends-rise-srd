@@ -93,6 +93,15 @@ html:has(.share-dialog[open]) {
       flex: none;
     }
   }
+  .share-warning {
+    margin: 4px 0 0;
+    padding: 8px 10px;
+    border: 1px solid #964437;
+    border-left-width: 3px;
+    border-radius: 7px;
+    background: #302323;
+    color: #ffbbaa;
+  }
   .share-people {
     list-style: none;
     margin: 0 0 12px;
@@ -101,12 +110,17 @@ html:has(.share-dialog[open]) {
     overflow-y: auto;
     li {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 4px 8px;
       padding: 6px 0;
       border-bottom: 1px solid #414141;
       font-size: 14px;
+      > span:first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
     }
     .button {
       min-height: 36px;
@@ -118,6 +132,12 @@ html:has(.share-dialog[open]) {
   .share-pending {
     font-size: 13px;
     color: #bbb;
+  }
+  .share-invite-form {
+    margin-top: 10px;
+    .share-link {
+      margin-top: 4px;
+    }
   }
   .share-invites {
     resize: vertical;

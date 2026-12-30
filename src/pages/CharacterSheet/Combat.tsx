@@ -106,15 +106,18 @@ export type EncounterState = {
 export function FeaturePower({
   feature,
   encounter,
+  readOnly = false,
 }: {
   feature: CustomFeature;
   encounter: EncounterState;
+  readOnly?: boolean;
 }) {
   return (
     <ExpandablePower
       power={independent(feature)}
       encounter={encounter}
       bySource
+      readOnly={readOnly}
     />
   );
 }
@@ -122,12 +125,24 @@ function Usage({
   id,
   name,
   encounter,
+  readOnly = false,
 }: {
   id: string;
   name: string;
   encounter: EncounterState;
+  readOnly?: boolean;
 }) {
   const used = encounter.expended.includes(id);
+  if (readOnly)
+    return (
+      <span
+        className="usage-status"
+        data-used={used}
+        aria-label={name + " · " + (used ? "Expended" : "Ready")}
+      >
+        <span>{used ? "Expended" : "Ready"}</span>
+      </span>
+    );
   return (
     <button
       type="button"
@@ -144,10 +159,12 @@ export function ExpandablePower({
   power,
   encounter,
   bySource = false,
+  readOnly = false,
 }: {
   power: Power;
   encounter: EncounterState;
   bySource?: boolean;
+  readOnly?: boolean;
 }) {
   const grants = power.spell?.grants;
   const single =
@@ -212,6 +229,7 @@ export function ExpandablePower({
                   encounter={encounter}
                   id={grant.id}
                   name={power.name + " · " + grant.name}
+                  readOnly={readOnly}
                 />
               )}
             </div>
@@ -272,10 +290,16 @@ export function ExpandablePower({
           encounter={encounter}
           id={single.id}
           name={power.name + " · " + single.name}
+          readOnly={readOnly}
         />
       ) : (
         power.limit && (
-          <Usage encounter={encounter} id={power.id} name={power.name} />
+          <Usage
+            encounter={encounter}
+            id={power.id}
+            name={power.name}
+            readOnly={readOnly}
+          />
         )
       )}
     </div>
@@ -285,8 +309,14 @@ type Props = {
   details: SheetDetails;
   hero: CharacterConfig | PowerConfig;
   encounter: EncounterState;
+  readOnly?: boolean;
 };
-export function HeroFeatures({ hero, encounter, details }: Props) {
+export function HeroFeatures({
+  hero,
+  encounter,
+  details,
+  readOnly = false,
+}: Props) {
   const { powers, sources, training, magic } = usePowers(
     hero,
     useRoller().profiles,
@@ -336,6 +366,7 @@ export function HeroFeatures({ hero, encounter, details }: Props) {
                 }}
                 encounter={encounter}
                 bySource
+                readOnly={readOnly}
               />
             ) : (
               <div key={pick.slot} className="sheetPower">
@@ -409,6 +440,7 @@ export function HeroFeatures({ hero, encounter, details }: Props) {
                 power={power}
                 encounter={encounter}
                 bySource
+                readOnly={readOnly}
               />
             ))}
           </section>
@@ -439,6 +471,7 @@ export function HeroFeatures({ hero, encounter, details }: Props) {
                   power={power}
                   encounter={encounter}
                   bySource
+                  readOnly={readOnly}
                 />
               ))}
           </section>
@@ -453,9 +486,13 @@ export function Combat({
   encounter,
   draft,
   setOrder,
+  readOnly = false,
+  manualSave = false,
 }: Props & {
   draft: HeroDraft;
   setOrder: (order: HeroDraft["abilityOrder"]) => void;
+  readOnly?: boolean;
+  manualSave?: boolean;
 }) {
   const { sections, powers } = useCombatSections(
     hero,
@@ -495,45 +532,52 @@ export function Combat({
   }
   return (
     <>
-      <div className="orderControls">
-        <button
-          type="button"
-          ref={toggle}
-          className={
-            editing ? "button button--primary" : "button button--tertiary reset"
-          }
-          onClick={() => {
-            setEditing(!editing);
-            announce("");
-          }}
-        >
-          {editing ? (
-            "Done"
-          ) : (
-            <>
-              <ArrowUpDown size={16} aria-hidden />
-              Reorder Abilities
-            </>
-          )}
-        </button>
-        {editing && (
+      {!readOnly && (
+        <div className="orderControls">
           <button
             type="button"
-            className="button button--tertiary reset"
-            disabled={!draft.abilityOrder}
+            ref={toggle}
+            className={
+              editing
+                ? "button button--primary"
+                : "button button--tertiary reset"
+            }
             onClick={() => {
-              setOrder(undefined);
-              announce("Default order restored.");
-              toggle.current?.focus();
+              setEditing(!editing);
+              announce("");
             }}
           >
-            Restore Default Order
+            {editing ? (
+              "Done"
+            ) : (
+              <>
+                <ArrowUpDown size={16} aria-hidden />
+                Reorder Abilities
+              </>
+            )}
           </button>
-        )}
-      </div>
+          {editing && (
+            <button
+              type="button"
+              className="button button--tertiary reset"
+              disabled={!draft.abilityOrder}
+              onClick={() => {
+                setOrder(undefined);
+                announce("Default order restored.");
+                toggle.current?.focus();
+              }}
+            >
+              Restore Default Order
+            </button>
+          )}
+        </div>
+      )}
       {editing && (
         <div className="orderNotice">
-          Move abilities within each category. Changes save automatically.
+          Move abilities within each category.{" "}
+          {manualSave
+            ? "Save the hero to keep these changes."
+            : "Changes save automatically."}
           <span role="status">{notice}</span>
         </div>
       )}
@@ -541,15 +585,18 @@ export function Combat({
         <section key={group.heading}>
           <div className="sectionTitle">
             <h2>{group.heading}</h2>
-            {!editing && index === 0 && powers.some((power) => power.limit) && (
-              <button
-                className="button button--tertiary reset"
-                title="Restore encounter and scene powers at the start of the next scene"
-                onClick={encounter.reset}
-              >
-                Reset Powers
-              </button>
-            )}
+            {!readOnly &&
+              !editing &&
+              index === 0 &&
+              powers.some((power) => power.limit) && (
+                <button
+                  className="button button--tertiary reset"
+                  title="Restore encounter and scene powers at the start of the next scene"
+                  onClick={encounter.reset}
+                >
+                  Reset Powers
+                </button>
+              )}
           </div>
           {editing && (
             <ol className="orderList">
@@ -591,12 +638,13 @@ export function Combat({
                 key={power.id}
                 power={power}
                 encounter={encounter}
+                readOnly={readOnly}
               />
             ))}
           </div>
         </section>
       ))}
-      {editing && (
+      {!readOnly && editing && (
         <button
           type="button"
           className="button button--primary"

@@ -1,16 +1,26 @@
 import { UserRound } from "lucide-react";
 import { useMemo, useState } from "react";
-import { portraitSource } from "../../character/portrait";
+import { portraitUrl } from "../../character/portrait";
 import "./index.scss";
 
 export default function HeroPortrait({
   value,
+  sheetId,
+  shareId,
   preview = false,
 }: {
   value?: string;
+  sheetId?: string;
+  shareId?: string;
   preview?: boolean;
 }) {
-  const { src } = useMemo(() => portraitSource(value), [value]);
+  const src = useMemo(
+    () =>
+      value?.startsWith("art:")
+        ? portraitUrl(value, { sheetId, shareId })
+        : undefined,
+    [value, sheetId, shareId],
+  );
   const [failed, setFailed] = useState<string>();
   if (src && src !== failed)
     return (

@@ -10,9 +10,9 @@ REPO_ROOT="$(cd -- "$WORKER_DIR/.." && pwd -P)"; ORIG_PWD="$PWD"
 WORKER_NAME="legends-rise-api" R2_BUCKET="legends-rise-sheets" TURSO_DB_NAME="legends-rise"
 WORKER_CONFIG="$WORKER_DIR/wrangler.jsonc" SCHEMA_FILE="$WORKER_DIR/schema.sql"
 SECRET_NAMES_LIST="BETTER_AUTH_SECRET GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET TURSO_DATABASE_URL TURSO_AUTH_TOKEN"
-EXPECTED_TABLES="account,rate_limit,session,sheet_grants,sheet_invites,sheet_permissions,user,verification"
-EXPECTED_INDEXES="account_user_id,session_user_id,sheet_grants_user,sheet_invites_email,sheet_permissions_owner,verification_identifier"
-DRY_RUN=0 FORCE_SECRETS=0 ENV_FILE_ARG="" SITE_URL_ARG=""
+EXPECTED_TABLES="account,rate_limit,session,sheet,sheet_access,user,verification"
+EXPECTED_INDEXES="account_user_id,session_user_id,sheet_access_claimed_by,sheet_access_email,sheet_owner,verification_identifier"
+DRY_RUN=0 FORCE_SECRETS=0 DEPLOY=0 ENV_FILE_ARG="" SITE_URL_ARG=""
 DOTENV_BETTER_AUTH_SECRET="" DOTENV_GOOGLE_CLIENT_ID="" DOTENV_GOOGLE_CLIENT_SECRET=""
 DOTENV_TURSO_DATABASE_URL="" DOTENV_TURSO_AUTH_TOKEN=""
 section() { printf '\n== %s ==\n' "$*"; }
@@ -20,17 +20,20 @@ ok() { printf 'OK   %s\n' "$*"; }
 plan() { printf 'PLAN %s\n' "$*"; }
 die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 usage() {
-  printf '%s\n' 'Usage: bash worker/scripts/bootstrap.sh [--dry-run] [--env-file PATH] [--site-url URL] [--force-secrets]' \
+  printf '%s\n' 'Usage: bash worker/scripts/bootstrap.sh [--dry-run] [--env-file PATH] [--site-url URL] [--force-secrets] [--deploy]' \
     '  --dry-run        Read-only verification/plan; no live mutations.' \
     '  --env-file PATH  Dotenv file (default worker/.dev.vars; must be gitignored, mode 0600).' \
     '  --site-url URL   HTTPS site origin (or SITE_URL) for BETTER_AUTH_URL and APP_ORIGIN.' \
-    '  --force-secrets  Re-upload all 5 Worker secrets (default: only missing secret names).'
+    '  --force-secrets  Re-upload all 5 Worker secrets (default: only missing secret names).' \
+    '  --deploy         After provisioning and uploading secrets, deploy and verify the Worker.' \
+    '                   Without --deploy, no deploy is performed; run the printed wrangler command.'
 }
 parse_args() {
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --dry-run) DRY_RUN=1; shift ;;
       --force-secrets) FORCE_SECRETS=1; shift ;;
+      --deploy) DEPLOY=1; shift ;;
       --env-file) [ "$#" -ge 2 ] || die "--env-file requires a path"; ENV_FILE_ARG=$2; shift 2 ;;
       --env-file=*) ENV_FILE_ARG=${1#*=}; shift ;;
       --site-url) [ "$#" -ge 2 ] || die "--site-url requires a URL"; SITE_URL_ARG=$2; shift 2 ;;
@@ -240,14 +243,14 @@ schema_state() {
   [ "$CUR_TABLES" = "$EXPECTED_TABLES" ] && [ "$CUR_INDEXES" = "$EXPECTED_INDEXES" ]
 }
 ensure_schema() {
-  local rc=0 msg="schema verified: 8 tables / 6 indexes (rate_limit, sheet_permissions, sheet_grants, sheet_invites)"
+  local rc=0 msg="schema verified: 7 tables / 6 indexes (rate_limit, sheet, sheet_access)"
   [ "${DB_READY:-0}" = 1 ] || return 0
   schema_state || rc=$?
   if [ "$rc" = 0 ]; then ok "$msg"; return; fi
   [ "$rc" = 2 ] && die "could not query schema on $TURSO_DB_NAME"
-  if [ "$DRY_RUN" = 1 ]; then plan "would apply worker/schema.sql and verify 8 tables / 6 indexes (rate_limit, sheet_permissions, sheet_grants, sheet_invites)"; return; fi
+  if [ "$DRY_RUN" = 1 ]; then plan "would apply worker/schema.sql and verify 7 tables / 6 indexes (rate_limit, sheet, sheet_access)"; return; fi
   "$TURSO_BIN" db shell "$TURSO_DB_NAME" < "$SCHEMA_FILE" >/dev/null 2>&1 || die "failed to apply worker/schema.sql"
-  schema_state || die "schema verification failed (tables: ${CUR_TABLES:-?}; indexes: ${CUR_INDEXES:-?}; expected 8 tables / 6 indexes)"
+  schema_state || die "schema verification failed (tables: ${CUR_TABLES:-?}; indexes: ${CUR_INDEXES:-?}; expected 7 tables / 6 indexes)"
   ok "$msg"
 }
 list_secrets() {
@@ -273,14 +276,16 @@ ensure_secrets() {
   local rc=0 name missing="" value
   if [ "$DRY_RUN" = 1 ]; then
     list_secrets || rc=$?
-    if [ "$rc" = 1 ]; then plan "Worker $WORKER_NAME not deployed yet; all 5 secrets would be uploaded via stdin after first deploy"; return; fi
+    if [ "$rc" = 1 ]; then plan "Worker $WORKER_NAME not deployed yet; all 5 secrets would be uploaded via stdin before first deploy"; return; fi
     if [ "$rc" = 2 ]; then printf '%s\n' "$SECRET_LIST_ERR" >&2; die "wrangler secret list failed"; fi
-    if [ "$FORCE_SECRETS" = 1 ]; then plan "would re-upload all 5 secrets via stdin (--force-secrets)"; return; fi
+    if [ "$FORCE_SECRETS" = 1 ]; then plan "would re-upload all 5 secrets via stdin (--force-secrets) before deploy"; return; fi
     for name in $SECRET_NAMES_LIST; do if ! secret_has "$name"; then missing="${missing:+$missing }$name"; fi; done
-    if [ -n "$missing" ]; then plan "would upload missing secrets via stdin after deploy: $missing"; else ok "all 5 Worker secrets present; none to upload"; fi
+    if [ -n "$missing" ]; then plan "would upload missing secrets via stdin before deploy: $missing"; else ok "all 5 Worker secrets present; none to upload"; fi
     return
   fi
-  list_secrets || { rc=$?; [ -n "${SECRET_LIST_ERR:-}" ] && printf '%s\n' "$SECRET_LIST_ERR" >&2; die "wrangler secret list failed after deploy (rc=$rc)"; }
+  list_secrets || rc=$?
+  if [ "$rc" = 2 ]; then [ -n "${SECRET_LIST_ERR:-}" ] && printf '%s\n' "$SECRET_LIST_ERR" >&2; die "wrangler secret list failed before deploy (rc=$rc)"; fi
+  if [ "$rc" = 1 ]; then SECRET_NAMES=""; ok "Worker $WORKER_NAME not deployed yet; uploading all secrets first"; fi
   set +x
   for name in $SECRET_NAMES_LIST; do
     if [ "$FORCE_SECRETS" = 1 ] || ! secret_has "$name"; then
@@ -290,13 +295,22 @@ ensure_secrets() {
       unset value; ok "uploaded secret $name via stdin (value not printed)"
     fi
   done
+  rc=0
   list_secrets || { rc=$?; [ -n "${SECRET_LIST_ERR:-}" ] && printf '%s\n' "$SECRET_LIST_ERR" >&2; die "could not verify secrets after upload (rc=$rc)"; }
   for name in $SECRET_NAMES_LIST; do secret_has "$name" || die "secret missing after upload: $name; rerun bootstrap"; done
   ok "all 5 Worker secrets present"
 }
 deploy_worker() {
   local out parsed
-  if [ "$DRY_RUN" = 1 ]; then plan "would deploy with --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE"; return; fi
+  if [ "$DEPLOY" != 1 ]; then
+    if [ "$DRY_RUN" = 1 ]; then
+      plan "would NOT deploy (manual explicit deploy only; pass --deploy or run: cd worker && wrangler deploy --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE)"
+    else
+      plan "skipped deploy (manual explicit deploy only); when ready run: (cd worker && wrangler deploy --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE) or rerun bootstrap with --deploy"
+    fi
+    return 1
+  fi
+  if [ "$DRY_RUN" = 1 ]; then plan "would deploy with --var BETTER_AUTH_URL:$SITE --var APP_ORIGIN:$SITE"; return 0; fi
   if ! out=$(wrangler_run deploy --var "BETTER_AUTH_URL:$SITE" --var "APP_ORIGIN:$SITE" 2>&1); then printf '%s\n' "$out" >&2; die "wrangler deploy failed; inspect wrangler deployments list (previous deployment stays active) and rerun"; fi
   parsed=$(printf '%s' "$out" | "$NODE_BIN" -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const c=s.replace(/\x1b\[[0-9;]*m/g,"");const u=c.match(/https:\/\/[A-Za-z0-9.-]+\.workers\.dev/);const v=c.match(/Version ID:\s*([0-9a-f-]{36})/i);console.log(u?u[0]:"");console.log(v?v[1]:"");})')
   WORKER_URL=$(printf '%s\n' "$parsed" | sed -n '1p'); VERSION_ID=$(printf '%s\n' "$parsed" | sed -n '2p')
@@ -323,8 +337,9 @@ print_next_steps() {
   local url=${1:-https://legends-rise-api.<your-workers-subdomain>.workers.dev}
   printf '\nWorker URL: %s\n' "$url"
   if [ "$DRY_RUN" = 0 ] && [ -n "${VERSION_ID:-}" ]; then printf 'Version ID: %s\n' "$VERSION_ID"; fi
+  if [ "$DEPLOY" != 1 ]; then printf 'Manual deploy (after secrets): (cd worker && wrangler deploy --var BETTER_AUTH_URL:%s --var APP_ORIGIN:%s)\n' "$SITE" "$SITE"; fi
   cat <<EOF
-Netlify proxy rule (repo owner; add ABOVE "/* -> /index.html" in netlify.toml):
+Netlify proxy rule remains pending owner activation (add ABOVE "/* -> /index.html" in netlify.toml):
 [[redirects]]
   from = "/api/*"
   to = "${url}/api/:splat"
@@ -338,13 +353,17 @@ main() {
   parse_args "$@"
   section "Preflight"
   resolve_env; resolve_site; load_env_values; preflight
-  if [ "$DRY_RUN" = 1 ]; then section "Dry run (verification only; no changes)"; else section "Provision and deploy"; fi
-  ensure_r2; ensure_turso; ensure_schema; deploy_worker; ensure_secrets
-  if [ "$DRY_RUN" = 1 ]; then
-    plan "would verify GET /api/health -> 200, signed-out GET /api/sheets -> 401, signed-out GET /api/share/AAAAAAAAAAAA -> 404"
-    print_next_steps
+  if [ "$DRY_RUN" = 1 ]; then section "Dry run (verification only; no changes)"; else section "Provision and configure"; fi
+  ensure_r2; ensure_turso; ensure_schema; ensure_secrets
+  if deploy_worker; then
+    if [ "$DRY_RUN" = 1 ]; then
+      plan "would verify GET /api/health -> 200, signed-out GET /api/sheets -> 401, signed-out GET /api/share/AAAAAAAAAAAA -> 404"
+      print_next_steps
+    else
+      section "Post-deploy verification"; verify_worker; print_next_steps "$WORKER_URL"
+    fi
   else
-    section "Post-deploy verification"; verify_worker; print_next_steps "$WORKER_URL"
+    print_next_steps
   fi
 }
 main "$@"

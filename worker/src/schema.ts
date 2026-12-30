@@ -69,39 +69,29 @@ export const rateLimit = sqliteTable("rate_limit", {
   lastRequest: integer("last_request").notNull(),
 })
 
-export const sheetPermissions = sqliteTable(
-  "sheet_permissions",
+export const sheet = sqliteTable(
+  "sheet",
   {
-    sheetId: text("sheet_id").primaryKey().notNull(),
+    id: text("id").primaryKey().notNull(),
     ownerId: text("owner_id").notNull(),
-    public: integer("public", { mode: "boolean" }).notNull().default(false),
     shareId: text("share_id").notNull().unique(),
-    title: text("title").notNull().default(""),
-    updatedAt: text("updated_at").notNull(),
+    public: integer("public", { mode: "boolean" }).notNull().default(false),
   },
-  (table) => [index("sheet_permissions_owner").on(table.ownerId)],
+  (table) => [index("sheet_owner").on(table.ownerId)],
 )
 
-export const sheetGrants = sqliteTable(
-  "sheet_grants",
+export const sheetAccess = sqliteTable(
+  "sheet_access",
   {
-    sheetId: text("sheet_id").notNull(),
-    userId: text("user_id").notNull(),
-  },
-  (table) => [
-    primaryKey({ columns: [table.sheetId, table.userId] }),
-    index("sheet_grants_user").on(table.userId),
-  ],
-)
-
-export const sheetInvites = sqliteTable(
-  "sheet_invites",
-  {
-    sheetId: text("sheet_id").notNull(),
+    sheetId: text("sheet_id")
+      .notNull()
+      .references(() => sheet.id, { onDelete: "cascade" }),
     email: text("email").notNull(),
+    claimedBy: text("claimed_by"),
   },
   (table) => [
     primaryKey({ columns: [table.sheetId, table.email] }),
-    index("sheet_invites_email").on(table.email),
+    index("sheet_access_email").on(table.email),
+    index("sheet_access_claimed_by").on(table.claimedBy),
   ],
 )

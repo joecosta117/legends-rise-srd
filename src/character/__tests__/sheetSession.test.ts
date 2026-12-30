@@ -1,4 +1,4 @@
-import { act, createElement, type ReactNode } from "react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SheetSessionProvider } from "../useSheetSession";
 import { useSheetSession, type SheetSession } from "../sheetSession";
@@ -45,30 +45,27 @@ afterEach(async () => {
 });
 
 describe("SheetSessionProvider", () => {
-  it("transitions pending -> signedIn -> importing -> ready and deletes imported keys", async () => {
+  it("transitions pending -> signedIn with cloud mode and no automatic import", async () => {
     const draft = makeDraft({ id: "session-hero", name: "Session Hero" });
-    localStorage.setItem(heroKey("session-hero"), JSON.stringify(draft));
+    const text = JSON.stringify(draft);
+    localStorage.setItem(heroKey("session-hero"), text);
     const sessionGate = deferred<Response>();
-    const putGate = deferred<Response>();
     const { calls } = stubFetch((url) => {
       if (url === "/api/auth/get-session") return sessionGate.promise;
-      return putGate.promise;
+      throw new Error("unexpected request " + url);
     });
 
     const handle = await mountSession();
-    expect(handle.result.current).toMatchObject({
+    expect(handle.result.current).toEqual({
       status: "pending",
       user: null,
       mode: null,
-      ready: false,
-      importState: { status: "idle", imported: 0, failed: 0 },
     });
+    expect("ready" in handle.result.current).toBe(false);
+    expect("importState" in handle.result.current).toBe(false);
+    expect("retryImport" in handle.result.current).toBe(false);
     expect(calls[0].url).toBe("/api/auth/get-session");
     expect(calls[0].init?.credentials).toBe("same-origin");
-
-    // Retrying while pending is a no-op.
-    handle.result.current.retryImport();
-    expect(handle.result.current.importState.status).toBe("idle");
 
     await actAndSettle(async () => {
       sessionGate.resolve(
@@ -78,45 +75,37 @@ describe("SheetSessionProvider", () => {
       );
       for (let i = 0; i < 10; i++) await Promise.resolve();
     });
-    expect(handle.result.current).toMatchObject({
+    expect(handle.result.current).toEqual({
       status: "signedIn",
       mode: "cloud",
       user: { id: "user-a", name: "Aria", email: "aria@example.com" },
-      ready: false,
-      importState: { status: "running", imported: 0, failed: 0 },
     });
-    expect(calls[1].url).toBe("/api/sheets/session-hero");
-    expect(calls[1].init?.method).toBe("PUT");
-
-    await actAndSettle(() => {
-      putGate.resolve(new Response(null, { status: 204 }));
-    });
-    expect(handle.result.current).toMatchObject({
-      status: "signedIn",
-      mode: "cloud",
-      ready: true,
-      importState: { status: "done", imported: 1, failed: 0 },
-    });
-    expect(localStorage.getItem(heroKey("session-hero"))).toBeNull();
+    expect(calls).toHaveLength(1);
+    expect(localStorage.getItem(heroKey("session-hero"))).toBe(text);
     await handle.unmount();
   });
 
-  it("signedIn with no local drafts becomes ready after an empty import", async () => {
-    stubFetch((url) =>
+  it("signedIn has no local draft keys left behind or removed", async () => {
+    const draft = makeDraft({ id: "session-2", name: "Session Two" });
+    const text = JSON.stringify(draft);
+    localStorage.setItem(heroKey("session-2"), text);
+    const { calls } = stubFetch((url) =>
       url === "/api/auth/get-session"
         ? jsonResponse({
             user: { id: "user-a", name: "Aria", email: "aria@example.com" },
           })
-        : new Response(null, { status: 204 }),
+        : jsonResponse({}),
     );
     const handle = await mountSession();
     await settle();
     expect(handle.result.current).toMatchObject({
       status: "signedIn",
       mode: "cloud",
-      ready: true,
-      importState: { status: "done", imported: 0, failed: 0 },
     });
+    expect(calls.map((call) => call.url)).toEqual([
+      "/api/auth/get-session",
+    ]);
+    expect(localStorage.getItem(heroKey("session-2"))).toBe(text);
   });
 
   it.each([
@@ -130,74 +119,16 @@ describe("SheetSessionProvider", () => {
         throw new TypeError("Failed to fetch");
       },
     ],
-  ])("treats %s as signed out and ready", async (_label, response) => {
+  ])("treats %s as signed out and local mode", async (_label, response) => {
     const { mock } = stubFetch(() => response());
     const handle = await mountSession();
     await settle();
-    expect(handle.result.current).toMatchObject({
+    expect(handle.result.current).toEqual({
       status: "signedOut",
       mode: "local",
       user: null,
-      ready: true,
-      importState: { status: "idle", imported: 0, failed: 0 },
     });
     expect(mock).toHaveBeenCalledTimes(1);
-
-    // retryImport is ignored while signed out.
-    handle.result.current.retryImport();
-    await settle();
-    expect(handle.result.current.importState.status).toBe("idle");
-    expect(mock).toHaveBeenCalledTimes(1);
-  });
-
-  it("keeps failed local heroes and retries them on demand", async () => {
-    const draft = makeDraft({ id: "retry-hero", name: "Retry Hero" });
-    localStorage.setItem(heroKey("retry-hero"), JSON.stringify(draft));
-    const retryGate = deferred<Response>();
-    let puts = 0;
-    stubFetch((url) => {
-      if (url === "/api/auth/get-session") {
-        return jsonResponse({
-          user: { id: "user-a", name: "Aria", email: "aria@example.com" },
-        });
-      }
-      puts++;
-      return puts === 1
-        ? jsonResponse({ error: "internal" }, { status: 500 })
-        : retryGate.promise;
-    });
-
-    const handle = await mountSession();
-    await settle();
-    expect(handle.result.current).toMatchObject({
-      status: "signedIn",
-      mode: "cloud",
-      ready: true,
-      importState: { status: "done", imported: 0, failed: 1 },
-    });
-    expect(localStorage.getItem(heroKey("retry-hero"))).toBe(
-      JSON.stringify(draft),
-    );
-
-    await act(async () => {
-      handle.result.current.retryImport();
-      await Promise.resolve();
-    });
-    expect(handle.result.current).toMatchObject({
-      ready: false,
-      importState: { status: "running", imported: 0, failed: 0 },
-    });
-
-    await actAndSettle(() => {
-      retryGate.resolve(new Response(null, { status: 204 }));
-    });
-    expect(puts).toBe(2);
-    expect(handle.result.current).toMatchObject({
-      status: "signedIn",
-      ready: true,
-      importState: { status: "done", imported: 1, failed: 0 },
-    });
-    expect(localStorage.getItem(heroKey("retry-hero"))).toBeNull();
   });
 
   it("ignores late session responses after unmount", async () => {

@@ -1,14 +1,23 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm"
+import { and, asc, eq, isNull, sql } from "drizzle-orm"
 import { db } from "./db.js"
-import { sheetGrants, sheetInvites, sheetPermissions, user } from "./schema.js"
+import { sheet, sheetAccess, user } from "./schema.js"
 
-export type SheetRow = typeof sheetPermissions.$inferSelect
+export type SheetRow = typeof sheet.$inferSelect
 
-export type OwnSheet = {
+export type OwnSheetRow = {
   id: string
+  public: boolean
+  shareId: string
+}
+
+export type OwnSheet = OwnSheetRow & {
   title: string
   updatedAt: string
-  public: boolean
+}
+
+export type SharedSheetRow = {
+  id: string
+  ownerId: string
   shareId: string
 }
 
@@ -23,6 +32,11 @@ export type GrantView = {
   email: string
 }
 
+export type AccessRow = {
+  email: string
+  claimedBy: string | null
+}
+
 const SHARE_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 export function newShareId(): string {
@@ -32,151 +46,171 @@ export function newShareId(): string {
   return out
 }
 
-export async function listOwn(ownerId: string): Promise<OwnSheet[]> {
+export async function listOwnRows(ownerId: string): Promise<OwnSheetRow[]> {
   return db
-    .select({
-      id: sheetPermissions.sheetId,
-      title: sheetPermissions.title,
-      updatedAt: sheetPermissions.updatedAt,
-      public: sheetPermissions.public,
-      shareId: sheetPermissions.shareId,
-    })
-    .from(sheetPermissions)
-    .where(eq(sheetPermissions.ownerId, ownerId))
-    .orderBy(desc(sheetPermissions.updatedAt))
+    .select({ id: sheet.id, public: sheet.public, shareId: sheet.shareId })
+    .from(sheet)
+    .where(eq(sheet.ownerId, ownerId))
 }
 
 export async function getRow(sheetId: string): Promise<SheetRow | null> {
-  const rows = await db
-    .select()
-    .from(sheetPermissions)
-    .where(eq(sheetPermissions.sheetId, sheetId))
-    .limit(1)
+  const rows = await db.select().from(sheet).where(eq(sheet.id, sheetId)).limit(1)
   return rows[0] ?? null
 }
 
 export async function getOwnRow(ownerId: string, sheetId: string): Promise<SheetRow | null> {
   const rows = await db
     .select()
-    .from(sheetPermissions)
-    .where(and(eq(sheetPermissions.sheetId, sheetId), eq(sheetPermissions.ownerId, ownerId)))
+    .from(sheet)
+    .where(and(eq(sheet.id, sheetId), eq(sheet.ownerId, ownerId)))
     .limit(1)
   return rows[0] ?? null
 }
 
 export async function getRowByShareId(shareId: string): Promise<SheetRow | null> {
-  const rows = await db
-    .select()
-    .from(sheetPermissions)
-    .where(eq(sheetPermissions.shareId, shareId))
-    .limit(1)
+  const rows = await db.select().from(sheet).where(eq(sheet.shareId, shareId)).limit(1)
   return rows[0] ?? null
 }
 
 export async function insertRow(input: {
-  sheetId: string
+  id: string
   ownerId: string
   shareId: string
-  title: string
-  updatedAt: string
 }): Promise<SheetRow | null> {
   const rows = await db
-    .insert(sheetPermissions)
+    .insert(sheet)
     .values({ ...input, public: false })
     .onConflictDoNothing()
     .returning()
   return rows[0] ?? null
 }
 
-export async function updateRowMeta(
+export async function setPublic(
   ownerId: string,
   sheetId: string,
-  title: string,
-  updatedAt: string,
+  isPublic: boolean,
 ): Promise<void> {
   await db
-    .update(sheetPermissions)
-    .set({ title, updatedAt })
-    .where(and(eq(sheetPermissions.sheetId, sheetId), eq(sheetPermissions.ownerId, ownerId)))
-}
-
-export async function setPublic(sheetId: string, isPublic: boolean): Promise<void> {
-  await db
-    .update(sheetPermissions)
+    .update(sheet)
     .set({ public: isPublic })
-    .where(eq(sheetPermissions.sheetId, sheetId))
+    .where(and(eq(sheet.id, sheetId), eq(sheet.ownerId, ownerId)))
 }
 
-export async function setShareId(sheetId: string, shareId: string): Promise<void> {
-  await db.update(sheetPermissions).set({ shareId }).where(eq(sheetPermissions.sheetId, sheetId))
-}
-
-export async function listInvites(sheetId: string): Promise<string[]> {
-  const rows = await db
-    .select({ email: sheetInvites.email })
-    .from(sheetInvites)
-    .where(eq(sheetInvites.sheetId, sheetId))
-    .orderBy(asc(sheetInvites.email))
-  return rows.map((row) => row.email)
-}
-
-export async function listGrants(sheetId: string): Promise<GrantView[]> {
-  return db
-    .select({ userId: sheetGrants.userId, email: user.email })
-    .from(sheetGrants)
-    .innerJoin(user, eq(sheetGrants.userId, user.id))
-    .where(eq(sheetGrants.sheetId, sheetId))
-    .orderBy(asc(sheetGrants.userId))
-}
-
-export async function replaceInvites(sheetId: string, emails: string[]): Promise<void> {
-  await db.delete(sheetInvites).where(eq(sheetInvites.sheetId, sheetId))
-  if (emails.length > 0) {
-    await db
-      .insert(sheetInvites)
-      .values(emails.map((email) => ({ sheetId, email })))
-      .onConflictDoNothing()
-  }
-}
-
-export async function revokeGrants(sheetId: string, userIds: string[]): Promise<void> {
-  if (userIds.length === 0) return
+export async function setShareId(
+  ownerId: string,
+  sheetId: string,
+  shareId: string,
+): Promise<void> {
   await db
-    .delete(sheetGrants)
-    .where(and(eq(sheetGrants.sheetId, sheetId), inArray(sheetGrants.userId, userIds)))
+    .update(sheet)
+    .set({ shareId })
+    .where(and(eq(sheet.id, sheetId), eq(sheet.ownerId, ownerId)))
 }
 
-export async function claimInvites(userId: string, email: string): Promise<void> {
-  await db.run(
-    sql`INSERT OR IGNORE INTO sheet_grants (sheet_id, user_id) SELECT sheet_id, ${userId} FROM sheet_invites WHERE email = ${email}`,
-  )
-  await db.delete(sheetInvites).where(eq(sheetInvites.email, email))
-}
-
-export async function listShared(userId: string): Promise<SharedSheet[]> {
+export async function listAccessForOwner(
+  ownerId: string,
+  sheetId: string,
+): Promise<AccessRow[]> {
   return db
-    .select({
-      shareId: sheetPermissions.shareId,
-      title: sheetPermissions.title,
-      updatedAt: sheetPermissions.updatedAt,
-    })
-    .from(sheetPermissions)
-    .innerJoin(sheetGrants, eq(sheetPermissions.sheetId, sheetGrants.sheetId))
-    .where(eq(sheetGrants.userId, userId))
-    .orderBy(desc(sheetPermissions.updatedAt))
+    .select({ email: sheetAccess.email, claimedBy: sheetAccess.claimedBy })
+    .from(sheetAccess)
+    .innerJoin(sheet, eq(sheetAccess.sheetId, sheet.id))
+    .where(and(eq(sheetAccess.sheetId, sheetId), eq(sheet.ownerId, ownerId)))
+    .orderBy(asc(sheetAccess.email))
 }
 
-export async function grantExists(sheetId: string, userId: string): Promise<boolean> {
+export async function addInvite(
+  ownerId: string,
+  sheetId: string,
+  email: string,
+): Promise<boolean> {
+  const rows = await db.all<{ sheet_id: string }>(sql`
+    INSERT INTO sheet_access (sheet_id, email, claimed_by)
+    SELECT id, ${email}, NULL
+    FROM sheet
+    WHERE id = ${sheetId} AND owner_id = ${ownerId}
+    ON CONFLICT(sheet_id, email) DO UPDATE SET email = excluded.email
+    RETURNING sheet_id
+  `)
+  return rows.length > 0
+}
+
+export async function removeAccess(
+  ownerId: string,
+  sheetId: string,
+  email: string,
+): Promise<void> {
+  await db.run(sql`
+    DELETE FROM sheet_access
+    WHERE sheet_id = ${sheetId}
+      AND email = ${email}
+      AND EXISTS (
+        SELECT 1 FROM sheet
+        WHERE sheet.id = ${sheetId} AND sheet.owner_id = ${ownerId}
+      )
+  `)
+}
+
+export async function claimInvitesByEmail(email: string, userId: string): Promise<void> {
+  await db
+    .update(sheetAccess)
+    .set({ claimedBy: userId })
+    .where(and(eq(sheetAccess.email, email), isNull(sheetAccess.claimedBy)))
+}
+
+export async function claimInvitesForUser(userId: string): Promise<void> {
   const rows = await db
-    .select({ sheetId: sheetGrants.sheetId })
-    .from(sheetGrants)
-    .where(and(eq(sheetGrants.sheetId, sheetId), eq(sheetGrants.userId, userId)))
+    .select({ email: user.email, emailVerified: user.emailVerified })
+    .from(user)
+    .where(eq(user.id, userId))
+    .limit(1)
+  const found = rows[0]
+  if (!found || !found.emailVerified) return
+  await claimInvitesByEmail(found.email.trim().toLowerCase(), userId)
+}
+
+export async function accessGranted(sheetId: string, userId: string): Promise<boolean> {
+  const rows = await db
+    .select({ sheetId: sheetAccess.sheetId })
+    .from(sheetAccess)
+    .innerJoin(user, eq(sheetAccess.claimedBy, user.id))
+    .where(
+      and(
+        eq(sheetAccess.sheetId, sheetId),
+        eq(sheetAccess.claimedBy, userId),
+        eq(user.emailVerified, true),
+      ),
+    )
     .limit(1)
   return rows.length > 0
 }
 
-export async function deleteSheetRows(sheetId: string): Promise<void> {
-  await db.delete(sheetGrants).where(eq(sheetGrants.sheetId, sheetId))
-  await db.delete(sheetInvites).where(eq(sheetInvites.sheetId, sheetId))
-  await db.delete(sheetPermissions).where(eq(sheetPermissions.sheetId, sheetId))
+export async function listSharedRows(userId: string): Promise<SharedSheetRow[]> {
+  return db
+    .selectDistinct({
+      id: sheet.id,
+      ownerId: sheet.ownerId,
+      shareId: sheet.shareId,
+    })
+    .from(sheet)
+    .innerJoin(sheetAccess, eq(sheet.id, sheetAccess.sheetId))
+    .innerJoin(user, eq(sheetAccess.claimedBy, user.id))
+    .where(and(eq(sheetAccess.claimedBy, userId), eq(user.emailVerified, true)))
+}
+
+export async function deleteSheetRows(ownerId: string, sheetId: string): Promise<void> {
+  await db.batch([
+    db.run(sql`
+      DELETE FROM sheet_access
+      WHERE sheet_id = ${sheetId}
+        AND EXISTS (
+          SELECT 1 FROM sheet
+          WHERE sheet.id = ${sheetId} AND sheet.owner_id = ${ownerId}
+        )
+    `),
+    db.run(sql`
+      DELETE FROM sheet
+      WHERE id = ${sheetId} AND owner_id = ${ownerId}
+    `),
+  ])
 }

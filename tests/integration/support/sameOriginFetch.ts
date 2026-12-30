@@ -15,12 +15,18 @@ type FetchAdapter = (
   init?: RequestInit,
 ) => Promise<Response>;
 
-function readBody(body: BodyInit | null | undefined): string | null {
+function readBody(body: BodyInit | null | undefined): BodyInit | null {
   if (body === undefined || body === null) return null;
   if (typeof body === "string") return body;
   if (body instanceof URLSearchParams) return body.toString();
+  if (
+    body instanceof Blob ||
+    body instanceof ArrayBuffer ||
+    ArrayBuffer.isView(body)
+  )
+    return body;
   throw new TypeError(
-    "Integration fetch adapter only supports text request bodies",
+    "Integration fetch adapter only supports text, Blob and binary request bodies",
   );
 }
 

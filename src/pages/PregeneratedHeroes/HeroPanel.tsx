@@ -6,6 +6,7 @@ import { createPregeneratedHero } from "../../character/createPregeneratedHero";
 import type { HeroDraft } from "../../character/drafts";
 import { download } from "../../character/download";
 import { resolveHero } from "../../character/resolve";
+import { useSheetSession } from "../../character/sheetSession";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 
 async function summary(id: PregeneratedHeroId) {
@@ -23,10 +24,24 @@ async function summary(id: PregeneratedHeroId) {
 }
 
 export default function HeroPanel({ id }: { id: PregeneratedHeroId }) {
+  const session = useSheetSession();
   const [pending] = useState(() => summary(id));
+  if (session.status === "pending")
+    return <p role="status">Preparing hero…</p>;
+  const user = session.user;
+  if (session.mode === "cloud" && !user)
+    return <p role="status">Preparing hero…</p>;
+  const cloud = session.mode === "cloud";
+  const accountId = cloud && user ? user.id : undefined;
   return (
     <Suspense fallback={<p role="status">Preparing hero…</p>}>
-      <Actions id={id} pending={pending} />
+      <Actions
+        key={(cloud ? "cloud:" + accountId : "local") + ":" + id}
+        id={id}
+        pending={pending}
+        cloud={cloud}
+        accountId={accountId}
+      />
     </Suspense>
   );
 }
@@ -34,13 +49,17 @@ export default function HeroPanel({ id }: { id: PregeneratedHeroId }) {
 function Actions({
   id,
   pending,
+  cloud,
+  accountId,
 }: {
   id: PregeneratedHeroId;
   pending: ReturnType<typeof summary>;
+  cloud: boolean;
+  accountId?: string;
 }) {
   const stats = use(pending);
   const navigate = useNavigate();
-  const storage = useHeroSave();
+  const storage = useHeroSave(accountId);
   const [unsaved, setUnsaved] = useState<HeroDraft>();
   const [creating, setCreating] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -68,7 +87,8 @@ function Actions({
     }
     // The player may have opened another hero during creation.
     if (!active.current) return;
-    const saved = storage.persist(draft);
+    const saved = await storage.save(draft, undefined);
+    if (!active.current) return;
     if (saved) {
       navigate("/character-sheet?hero=" + encodeURIComponent(saved.id));
       return;
@@ -78,6 +98,7 @@ function Actions({
     active.current = false;
   }
 
+  const saving = creating || storage.status === "saving";
   return (
     <>
       <dl>
@@ -89,8 +110,9 @@ function Actions({
         ))}
       </dl>
       <p>
-        Play Hero saves your own editable copy in this browser. You can print
-        without saving.
+        Play Hero saves your own editable copy{" "}
+        {cloud ? "to your account" : "in this browser"}. You can print without
+        saving.
       </p>
       {failed && (
         <p role="alert">
@@ -102,10 +124,10 @@ function Actions({
       <button
         type="button"
         className="button button--primary"
-        onClick={play}
-        disabled={creating}
+        onClick={() => void play()}
+        disabled={saving}
       >
-        {creating ? "Saving…" : unsaved ? "Retry Save" : "Play Hero"}
+        {saving ? "Saving…" : unsaved || storage.status === "failed" ? "Retry Save" : "Play Hero"}
       </button>
       {unsaved && (
         <button

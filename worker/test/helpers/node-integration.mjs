@@ -94,6 +94,7 @@ export async function startNodeHarness() {
       trustedOrigin,
       email,
       stop,
+      db,
     });
   } catch (error) {
     try {
@@ -105,8 +106,13 @@ export async function startNodeHarness() {
   }
 }
 
-function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop }) {
+function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop, db }) {
   const clientIp = `198.18.${(process.pid >> 8) & 255}.${process.pid & 255}`;
+  let authRequestCount = 0;
+  const nextAuthIp = () => {
+    authRequestCount += 1;
+    return `198.19.${process.pid & 255}.${(authRequestCount * 37) & 255}`;
+  };
 
   const fetch = async (request) => app.fetch(request);
 
@@ -115,7 +121,7 @@ function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop }) {
     { jar = null, method = "GET", headers = {}, body = null, origin = false } = {},
   ) => {
     const requestHeaders = new Headers(headers);
-    requestHeaders.set("cf-connecting-ip", clientIp);
+    if (!requestHeaders.has("cf-connecting-ip")) requestHeaders.set("cf-connecting-ip", clientIp);
     if (origin) requestHeaders.set("Origin", trustedOrigin);
     if (jar) {
       const cookie = jar.header();
@@ -140,11 +146,12 @@ function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop }) {
 
   const authenticate = async (jar, { name, email: userEmail }) => {
     const password = PASSWORD;
+    const authHeaders = { "Content-Type": "application/json", "cf-connecting-ip": nextAuthIp() };
     const signUp = await requestText("/api/auth/sign-up/email", {
       jar,
       method: "POST",
       origin: true,
-      headers: { "Content-Type": "application/json" },
+      headers: authHeaders,
       body: JSON.stringify({ name, email: userEmail, password }),
     });
     if (signUp.response.status !== 200 && signUp.response.status !== 201) {
@@ -158,7 +165,7 @@ function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop }) {
       jar,
       method: "POST",
       origin: true,
-      headers: { "Content-Type": "application/json" },
+      headers: { ...authHeaders, "cf-connecting-ip": nextAuthIp() },
       body: JSON.stringify({ email: userEmail, password }),
     });
     if (signIn.response.status !== 200) {
@@ -168,7 +175,10 @@ function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop }) {
       );
     }
 
-    const session = await requestText("/api/auth/get-session", { jar });
+    const session = await requestText("/api/auth/get-session", {
+      jar,
+      headers: { "cf-connecting-ip": nextAuthIp() },
+    });
     if (session.response.status !== 200) {
       throw new Error(
         `get-session for ${userEmail} failed: ${session.response.status} ${session.text}`,
@@ -197,8 +207,12 @@ function buildNodeHarness({ app, baseUrl, trustedOrigin, email, stop }) {
     email,
     password: PASSWORD,
     fetch,
+    request,
     requestText,
     authenticate,
+    sql: async (statement) => {
+      await db.$client.execute(statement);
+    },
     stop,
   };
 }

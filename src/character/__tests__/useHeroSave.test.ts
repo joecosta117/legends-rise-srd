@@ -1,14 +1,11 @@
 import { act, createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  flushPendingSaves,
-  useHeroSave,
-} from "../../components/HeroSave/useHeroSave";
+import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import type { SessionUser } from "../authClient";
 import type { HeroDraft } from "../drafts";
 import { SheetSessionContext, type SheetSession } from "../sheetSession";
 import { heroKey, makeDraft } from "./fixtures";
-import { headersOf, jsonResponse, stubFetch } from "./fetchStub";
+import { deferred, headersOf, jsonResponse, stubFetch } from "./fetchStub";
 import {
   actAndSettle,
   renderHook,
@@ -29,17 +26,16 @@ function makeSession(mode: "local" | "cloud", userId?: string): SheetSession {
     status: signedIn ? "signedIn" : "signedOut",
     user: signedIn ? sessionUser(userId) : null,
     mode,
-    ready: true,
-    importState: { status: "idle", imported: 0, failed: 0 },
-    retryImport: () => {},
   };
 }
 
-async function mountSave(initial: SheetSession) {
+async function mountSave(initial: SheetSession, accountId?: string) {
   let current = initial;
   const Wrapper = ({ children }: { children: ReactNode }) =>
     createElement(SheetSessionContext.Provider, { value: current }, children);
-  const handle = await renderHook(() => useHeroSave(), { wrapper: Wrapper });
+  const handle = await renderHook(() => useHeroSave(accountId), {
+    wrapper: Wrapper,
+  });
   openHooks.push(handle);
   return {
     result: handle.result,
@@ -55,12 +51,6 @@ async function mountSave(initial: SheetSession) {
   };
 }
 
-async function advance(ms: number) {
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(ms);
-  });
-}
-
 const cloud = (userId = "user-a") => makeSession("cloud", userId);
 
 afterEach(async () => {
@@ -74,7 +64,7 @@ afterEach(async () => {
 });
 
 describe("useHeroSave local mode", () => {
-  it("saves synchronously through drafts.ts and reports automatic/manual feedback", async () => {
+  it("persists synchronously on edit and save without any network calls", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
     const { mock } = stubFetch(() => jsonResponse({}));
@@ -83,7 +73,7 @@ describe("useHeroSave local mode", () => {
 
     let saved: HeroDraft | undefined;
     await actAndSettle(() => {
-      saved = mount.result.current.persist(draft);
+      saved = mount.result.current.edit(draft);
     });
     expect(saved).toMatchObject({
       id: "local-1",
@@ -93,47 +83,43 @@ describe("useHeroSave local mode", () => {
     expect(JSON.parse(localStorage.getItem(heroKey("local-1"))!)).toEqual(
       saved,
     );
-    expect(mount.result.current.feedback).toBe("automatic");
+    expect(mount.result.current.status).toBe("saved");
     expect(mount.result.current.errorKind).toBeUndefined();
     expect(mount.result.current.error).toBe("");
-    await advance(3000);
-    expect(mount.result.current.feedback).toBeUndefined();
 
-    await actAndSettle(() => {
-      saved = mount.result.current.persist(
+    vi.setSystemTime(new Date("2026-01-01T00:00:01.000Z"));
+    let manual: HeroDraft | undefined;
+    await act(async () => {
+      manual = await mount.result.current.save(
         { ...saved!, name: "Renamed" },
         saved,
-        true,
       );
     });
-    expect(mount.result.current.feedback).toBe("manual");
-    expect(mount.result.current.errorKind).toBeUndefined();
+    expect(manual?.name).toBe("Renamed");
+    expect(mount.result.current.status).toBe("saved");
     expect(JSON.parse(localStorage.getItem(heroKey("local-1"))!).name).toBe(
       "Renamed",
     );
-    await advance(4000);
-    expect(mount.result.current.feedback).toBeUndefined();
     expect(mock).not.toHaveBeenCalled();
   });
 
-  it("reports stale local copies and storage quota failures", async () => {
-    vi.useFakeTimers();
+  it("reports stale local copies and storage quota failures with draft retained", async () => {
     const mount = await mountSave(makeSession("local"));
     const draft = makeDraft({ id: "local-2", name: "Stored" });
     let saved: HeroDraft | undefined;
     await actAndSettle(() => {
-      saved = mount.result.current.persist(draft);
+      saved = mount.result.current.edit(draft);
     });
 
     let stale: HeroDraft | undefined;
     await actAndSettle(() => {
-      stale = mount.result.current.persist(
+      stale = mount.result.current.edit(
         { ...draft, name: "Edited elsewhere" },
         { ...saved!, name: "Different previous" },
       );
     });
     expect(stale).toBeUndefined();
-    expect(mount.result.current.feedback).toBe("failed");
+    expect(mount.result.current.status).toBe("failed");
     expect(mount.result.current.errorKind).toBe("local");
     expect(mount.result.current.error).toBe(
       "Couldn’t save this hero. Your edits are only in this tab. The saved copy changed. Export your edits before reopening the latest copy in Manage Heroes.",
@@ -147,539 +133,448 @@ describe("useHeroSave local mode", () => {
     });
     try {
       await actAndSettle(() => {
-        mount.result.current.persist(makeDraft({ id: "local-3" }));
+        mount.result.current.edit(makeDraft({ id: "local-3" }));
       });
     } finally {
       setItem.mockRestore();
     }
     expect(mount.result.current.errorKind).toBe("local");
-    expect(mount.result.current.feedback).toBe("failed");
+    expect(mount.result.current.status).toBe("failed");
     expect(mount.result.current.error).toContain(
       "Browser storage limit reached. Export a backup before freeing space, then retry.",
     );
   });
 
-  it("clears local feedback and no-ops cloud-only helpers", async () => {
-    vi.useFakeTimers();
+  it("clears local feedback and keeps cloud-only state idle", async () => {
     const { mock } = stubFetch(() => jsonResponse({}));
     const mount = await mountSave(makeSession("local"));
     const draft = makeDraft({ id: "local-4" });
 
     await actAndSettle(() => {
-      mount.result.current.persist(draft);
+      mount.result.current.edit(draft);
     });
-    expect(mount.result.current.feedback).toBe("automatic");
+    expect(mount.result.current.status).toBe("saved");
     await actAndSettle(() => {
       mount.result.current.clear();
     });
-    expect(mount.result.current.feedback).toBeUndefined();
+    expect(mount.result.current.status).toBe("editing");
     expect(mount.result.current.errorKind).toBeUndefined();
-    await act(async () => {
-      await expect(mount.result.current.flush()).resolves.toBe(true);
-    });
-    expect(mount.result.current.saveAsCopy(draft)).toBeUndefined();
-    mount.result.current.setEtag("ignored");
+    expect(mount.result.current.error).toBe("");
     expect(mock).not.toHaveBeenCalled();
   });
 });
 
 describe("useHeroSave cloud mode", () => {
-  it("debounces automatic saves by 400ms and chains ETags with If-Match", async () => {
+  it("marks editing without writing, then creates with POST using draft.id on save", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
-    const { calls } = stubFetch((_url, _init, call) =>
-      jsonResponse({ etag: `etag-${call}`, shareId: "share-1" }),
-    );
+    const { calls } = stubFetch((_url, init) => {
+      const body = JSON.parse(String(init?.body));
+      return jsonResponse({ id: body.id, shareId: "share-1" });
+    });
     const mount = await mountSave(cloud());
     const draft = makeDraft({ id: "cloud-1", name: "First" });
 
-    let first: HeroDraft | undefined;
+    let edited: HeroDraft | undefined;
     await actAndSettle(() => {
-      first = mount.result.current.persist(draft);
+      edited = mount.result.current.edit(draft);
     });
-    expect(first?.modifiedAt).toBe("2026-01-01T00:00:00.000Z");
-    expect(mount.result.current.feedback).toBe("automatic");
-    await advance(399);
+    expect(edited).toEqual(draft);
+    expect(edited?.modifiedAt).toBeUndefined();
+    expect(mount.result.current.status).toBe("editing");
+    await vi.advanceTimersByTimeAsync(5000);
     expect(calls).toHaveLength(0);
-    await advance(1);
+
+    vi.setSystemTime(new Date("2026-01-01T00:00:05.000Z"));
+    let saved: HeroDraft | undefined;
+    await act(async () => {
+      saved = await mount.result.current.save(draft);
+    });
+    expect(saved?.id).toBe("cloud-1");
+    expect(saved?.modifiedAt).toBe("2026-01-01T00:00:05.000Z");
+    expect(mount.result.current.status).toBe("saved");
+    expect(mount.result.current.errorKind).toBeUndefined();
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe("/api/sheets/cloud-1");
-    expect(calls[0].init?.method).toBe("PUT");
+    expect(calls[0].init?.method).toBe("POST");
     expect(calls[0].init?.credentials).toBe("same-origin");
     expect(headersOf(calls[0].init)).toEqual({
       "Content-Type": "application/json",
+      "X-Account-Id": "user-a",
     });
     expect(JSON.parse(String(calls[0].init?.body))).toMatchObject({
       id: "cloud-1",
       name: "First",
+      modifiedAt: "2026-01-01T00:00:05.000Z",
+    });
+    expect(headersOf(calls[0].init)["If-Match"]).toBeUndefined();
+  });
+
+  it("returns the staged portrait and reuses its art reference on the next save", async () => {
+    const png = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR";
+    const pngDataUrl = `data:image/png;base64,${btoa(png)}`;
+    const { calls } = stubFetch((url, init) => {
+      if (url.endsWith("/art"))
+        return jsonResponse({ portrait: "art:stagedhook.webp" });
+      if (init?.method === "POST") {
+        const body = JSON.parse(String(init?.body));
+        return jsonResponse({ id: body.id, shareId: "share-portrait" });
+      }
+      return jsonResponse({ id: "cloud-portrait", shareId: "share-portrait" });
+    });
+    const mount = await mountSave(cloud());
+    const draft = makeDraft({
+      id: "cloud-portrait",
+      name: "Portrait",
+      portrait: pngDataUrl,
+    });
+    let saved: HeroDraft | undefined;
+    await act(async () => {
+      saved = await mount.result.current.save(draft);
+    });
+    expect(saved?.portrait).toBe("art:stagedhook.webp");
+    expect(saved?.id).toBe("cloud-portrait");
+    expect(calls.map((call) => `${call.init?.method} ${call.url}`)).toEqual([
+      "POST /api/sheets/cloud-portrait/art",
+      "POST /api/sheets/cloud-portrait",
+    ]);
+
+    let renamed: HeroDraft | undefined;
+    await act(async () => {
+      renamed = await mount.result.current.save(
+        { ...saved!, name: "Renamed" },
+        saved,
+      );
+    });
+    expect(renamed?.portrait).toBe("art:stagedhook.webp");
+    expect(renamed?.name).toBe("Renamed");
+    expect(calls).toHaveLength(3);
+    expect(calls[2].url).toBe("/api/sheets/cloud-portrait");
+    expect(calls[2].init?.method).toBe("PUT");
+    const body = JSON.parse(String(calls[2].init?.body));
+    expect(body.portrait).toBe("art:stagedhook.webp");
+    expect(body.name).toBe("Renamed");
+  });
+
+  it("fails a save when create or update does not return exact 200", async () => {
+    const mount = await mountSave(cloud());
+    const previous = makeDraft({ id: "cloud-status" });
+    stubFetch(() =>
+      jsonResponse(
+        { id: "cloud-status", shareId: "share-status" },
+        { status: 201 },
+      ),
+    );
+    let result: HeroDraft | undefined;
+    await act(async () => {
+      result = await mount.result.current.save(previous);
+    });
+    expect(result).toBeUndefined();
+    expect(mount.result.current.status).toBe("failed");
+    stubFetch(() => new Response(null, { status: 204 }));
+    await act(async () => {
+      result = await mount.result.current.save(previous, previous);
+    });
+    expect(result).toBeUndefined();
+    expect(mount.result.current.status).toBe("failed");
+  });
+
+  it("retries a failed create with the same target ID after staging art once", async () => {
+    const png = "\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR";
+    const draft = makeDraft({
+      id: "retry-create",
+      portrait: `data:image/png;base64,${btoa(png)}`,
+    });
+    let sheets = 0;
+    const { calls } = stubFetch((url, init) => {
+      if (url.endsWith("/art"))
+        return jsonResponse({ portrait: "art:retry.webp" });
+      if (init?.method === "POST") {
+        sheets++;
+        if (sheets === 1)
+          return jsonResponse({ error: "internal" }, { status: 500 });
+        const body = JSON.parse(String(init?.body));
+        return jsonResponse({ id: body.id, shareId: "share-retry" });
+      }
+      throw new Error("unexpected " + url);
+    });
+    const mount = await mountSave(cloud());
+    let result: HeroDraft | undefined;
+    await act(async () => {
+      result = await mount.result.current.save(draft);
+    });
+    expect(result).toBeUndefined();
+    expect(mount.result.current.status).toBe("failed");
+    await act(async () => {
+      result = await mount.result.current.save(draft);
+    });
+    expect(result?.id).toBe("retry-create");
+    expect(result?.portrait).toBe("art:retry.webp");
+    expect(mount.result.current.status).toBe("saved");
+    expect(
+      calls.map((call) => `${call.init?.method} ${call.url}`),
+    ).toEqual([
+      "POST /api/sheets/retry-create/art",
+      "POST /api/sheets/retry-create",
+      "POST /api/sheets/retry-create/art",
+      "POST /api/sheets/retry-create",
+    ]);
+  });
+
+  it("updates with PUT, reports saving until the 200 ack, then saved", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-01-01T00:00:00.000Z"));
+    const gate = deferred<Response>();
+    const { calls } = stubFetch(() => gate.promise);
+    const mount = await mountSave(cloud("acct-1"), "acct-1");
+    const previous = makeDraft({ id: "cloud-2", name: "Before" });
+    const revised = { ...previous, name: "After" };
+
+    let pending!: Promise<HeroDraft | undefined>;
+    await actAndSettle(() => {
+      pending = mount.result.current.save(revised, previous);
+    });
+    expect(mount.result.current.status).toBe("saving");
+    expect(calls).toHaveLength(1);
+    expect(calls[0].url).toBe("/api/sheets/cloud-2");
+    expect(calls[0].init?.method).toBe("PUT");
+    expect(headersOf(calls[0].init)).toEqual({
+      "Content-Type": "application/json",
+      "X-Account-Id": "acct-1",
+    });
+    expect(JSON.parse(String(calls[0].init?.body))).toMatchObject({
+      id: "cloud-2",
+      name: "After",
       modifiedAt: "2026-01-01T00:00:00.000Z",
     });
-    expect(mount.result.current.errorKind).toBeUndefined();
+    expect(headersOf(calls[0].init)["If-Match"]).toBeUndefined();
 
-    await actAndSettle(() => {
-      mount.result.current.persist({ ...draft, name: "Second" });
-    });
-    await advance(399);
-    expect(calls).toHaveLength(1);
-    await advance(1);
-    expect(calls).toHaveLength(2);
-    expect(headersOf(calls[1].init)).toEqual({
-      "Content-Type": "application/json",
-      "If-Match": "etag-1",
-    });
-    expect(JSON.parse(String(calls[1].init?.body)).name).toBe("Second");
-
-    await actAndSettle(() => {
-      mount.result.current.persist({ ...draft, name: "Third" }, undefined, true);
-    });
-    expect(calls).toHaveLength(3);
-    expect(headersOf(calls[2].init)["If-Match"]).toBe("etag-2");
-    expect(mount.result.current.feedback).toBe("manual");
-  });
-
-  it("coalesces rapid edits into one PUT and resets the debounce timer", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "e1" }));
-    const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-2" });
-
-    await actAndSettle(() => {
-      mount.result.current.persist({ ...draft, name: "One" });
-    });
-    await advance(300);
-    await actAndSettle(() => {
-      mount.result.current.persist({ ...draft, name: "Two" });
-    });
-    await advance(300);
-    expect(calls).toHaveLength(0);
-    await advance(100);
-    expect(calls).toHaveLength(1);
-    expect(JSON.parse(String(calls[0].init?.body)).name).toBe("Two");
-  });
-
-  it("uses setEtag for updates and clear cancels pending saves and errors", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "next-etag" }));
-    const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-3" });
-
-    await actAndSettle(() => {
-      mount.result.current.setEtag("initial-etag");
-    });
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
-    });
-    await advance(399);
-    expect(calls).toHaveLength(0);
-    await actAndSettle(() => {
-      mount.result.current.clear();
-    });
-    await advance(500);
-    expect(calls).toHaveLength(0);
-    expect(mount.result.current.feedback).toBeUndefined();
-
-    await actAndSettle(() => {
-      mount.result.current.setEtag('"raw-etag"');
-    });
-    await actAndSettle(() => {
-      mount.result.current.persist(draft, undefined, true);
-    });
-    expect(calls).toHaveLength(1);
-    expect(headersOf(calls[0].init)["If-Match"]).toBe('"raw-etag"');
-    await actAndSettle(() => {
-      mount.result.current.clear();
-    });
-    expect(mount.result.current.errorKind).toBeUndefined();
-  });
-
-  it("maps 412 to conflict, keeps the pending draft, and retries with the same If-Match", async () => {
-    vi.useFakeTimers();
-    let attempts = 0;
-    const { calls } = stubFetch(() => {
-      attempts++;
-      return attempts === 1
-        ? jsonResponse({ error: "conflict" }, { status: 412 })
-        : jsonResponse({ etag: "fresh-etag" });
-    });
-    const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-4" });
-
-    await actAndSettle(() => {
-      mount.result.current.setEtag("stale-etag");
-    });
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
-    });
-    await advance(400);
-    expect(calls).toHaveLength(1);
-    expect(mount.result.current.feedback).toBe("failed");
-    expect(mount.result.current.errorKind).toBe("conflict");
-    expect(mount.result.current.error).toContain(
-      "changed in another tab or device",
-    );
-
-    let ok = false;
+    let saved: HeroDraft | undefined;
     await act(async () => {
-      ok = await mount.result.current.flush();
+      gate.resolve(jsonResponse({ id: "cloud-2", shareId: "share-2" }));
+      saved = await pending;
     });
-    expect(ok).toBe(true);
-    expect(calls).toHaveLength(2);
-    expect(headersOf(calls[1].init)["If-Match"]).toBe("stale-etag");
+    expect(saved).toMatchObject({ id: "cloud-2", name: "After" });
+    expect(mount.result.current.status).toBe("saved");
     expect(mount.result.current.errorKind).toBeUndefined();
-    expect(mount.result.current.feedback).toBe("automatic");
-
-    await actAndSettle(() => {
-      mount.result.current.persist({ ...draft, name: "After retry" }, undefined, true);
-    });
-    expect(calls).toHaveLength(3);
-    expect(headersOf(calls[2].init)["If-Match"]).toBe("fresh-etag");
   });
 
-  it("maps 404 to deleted and creates a new copy with saveAsCopy", async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date("2026-02-01T00:00:00.000Z"));
-    const { calls } = stubFetch((_url, _init, call) =>
-      call === 1
-        ? jsonResponse({ error: "not_found" }, { status: 404 })
-        : jsonResponse({ etag: `copy-etag-${call}` }),
-    );
+  it("keeps editing when an edit arrives while a save is in flight", async () => {
+    const gate = deferred<Response>();
+    let calls = 0;
+    const { calls: fetchCalls } = stubFetch(() => {
+      calls++;
+      return calls === 1
+        ? gate.promise
+        : jsonResponse({ id: "cloud-3", shareId: "share-3" });
+    });
     const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-5", name: "Deleted Hero" });
+    const previous = makeDraft({ id: "cloud-3", name: "First" });
+    const second = { ...previous, name: "Second" };
 
+    let pending!: Promise<HeroDraft | undefined>;
     await actAndSettle(() => {
-      mount.result.current.setEtag("old-etag");
+      pending = mount.result.current.save(second, previous);
     });
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
-    });
-    await advance(400);
-    expect(mount.result.current.errorKind).toBe("deleted");
-    expect(mount.result.current.error).toContain(
-      "This hero was deleted on another device. Export JSON or save it as a new copy.",
-    );
+    expect(mount.result.current.status).toBe("saving");
 
-    vi.setSystemTime(new Date("2026-02-01T00:00:01.000Z"));
-    let copy: HeroDraft | undefined;
+    let edited: HeroDraft | undefined;
     await actAndSettle(() => {
-      copy = mount.result.current.saveAsCopy(draft);
+      edited = mount.result.current.edit(
+        { ...previous, name: "Latest" },
+        previous,
+      );
     });
-    expect(copy).toBeDefined();
-    expect(copy!.id).not.toBe(draft.id);
-    expect(copy!.name).toBe("Deleted Hero");
-    expect(copy!.modifiedAt).toBe("2026-02-01T00:00:01.000Z");
-    expect(calls).toHaveLength(2);
-    expect(calls[1].url).toBe(`/api/sheets/${copy!.id}`);
-    expect(calls[1].init?.method).toBe("PUT");
-    expect(headersOf(calls[1].init)).toEqual({
-      "Content-Type": "application/json",
-    });
-    expect(JSON.parse(String(calls[1].init?.body)).id).toBe(copy!.id);
-    expect(mount.result.current.errorKind).toBeUndefined();
-    expect(mount.result.current.feedback).toBe("automatic");
+    expect(edited?.name).toBe("Latest");
+    expect(mount.result.current.status).toBe("editing");
 
-    await actAndSettle(() => {
-      mount.result.current.persist({ ...copy!, name: "Edited Copy" }, undefined, true);
+    let saved: HeroDraft | undefined;
+    await act(async () => {
+      gate.resolve(jsonResponse({ id: "cloud-3", shareId: "share-3" }));
+      saved = await pending;
     });
-    expect(calls).toHaveLength(3);
-    expect(calls[2].url).toBe(`/api/sheets/${copy!.id}`);
-    expect(headersOf(calls[2].init)["If-Match"]).toBe("copy-etag-2");
+    expect(saved?.name).toBe("Second");
+    expect(mount.result.current.status).toBe("editing");
+    expect(
+      JSON.parse(String(fetchCalls[0].init?.body)).name,
+    ).toBe("Second");
+
+    let latest: HeroDraft | undefined;
+    await act(async () => {
+      latest = await mount.result.current.save(
+        { ...previous, name: "Latest" },
+        previous,
+      );
+    });
+    expect(latest?.name).toBe("Latest");
+    expect(mount.result.current.status).toBe("saved");
+    expect(fetchCalls).toHaveLength(2);
   });
 
-  it("maps 401 to auth and blocks retry flush", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() =>
-      jsonResponse({ error: "unauthorized" }, { status: 401 }),
-    );
+  it("maps 401 to auth, 404 to deleted, and network/500 failures to failed without writing storage", async () => {
     const mount = await mountSave(cloud());
-    await actAndSettle(() => {
-      mount.result.current.persist(makeDraft({ id: "cloud-6" }));
+    const previous = makeDraft({ id: "cloud-4" });
+    const draft = { ...previous, name: "Unsaved" };
+
+    stubFetch(() => jsonResponse({ error: "unauthorized" }, { status: 401 }));
+    let result: HeroDraft | undefined;
+    await act(async () => {
+      result = await mount.result.current.save(draft, previous);
     });
-    await advance(400);
+    expect(result).toBeUndefined();
+    expect(mount.result.current.status).toBe("failed");
     expect(mount.result.current.errorKind).toBe("auth");
-    expect(mount.result.current.feedback).toBe("failed");
     expect(mount.result.current.error).toBe(
       "Your session expired. Sign in again to save, or export JSON to keep your changes.",
     );
+    expect(localStorage.getItem(heroKey("cloud-4"))).toBeNull();
 
-    let ok = true;
+    stubFetch(() => jsonResponse({ error: "not_found" }, { status: 404 }));
     await act(async () => {
-      ok = await mount.result.current.flush();
+      result = await mount.result.current.save(draft, previous);
     });
-    expect(ok).toBe(false);
-    expect(calls).toHaveLength(2);
-    expect(mount.result.current.errorKind).toBe("auth");
-  });
+    expect(mount.result.current.status).toBe("failed");
+    expect(mount.result.current.errorKind).toBe("deleted");
+    expect(mount.result.current.error).toBe(
+      "This hero was deleted on another device. Export JSON or save it as a new copy.",
+    );
 
-  it("maps network failures and 500s to network and retries the pending draft", async () => {
-    vi.useFakeTimers();
     let attempts = 0;
     const { calls } = stubFetch(() => {
       attempts++;
       if (attempts === 1) throw new TypeError("Failed to fetch");
-      if (attempts === 2) {
+      if (attempts === 2)
         return jsonResponse({ error: "internal" }, { status: 500 });
-      }
-      return jsonResponse({ etag: "recovered" });
+      return jsonResponse({ id: "cloud-4", shareId: "share-4" });
     });
-    const mount = await mountSave(cloud());
-    await actAndSettle(() => {
-      mount.result.current.persist(makeDraft({ id: "cloud-7" }));
+    await act(async () => {
+      result = await mount.result.current.save(draft, previous);
     });
-    await advance(400);
-    expect(calls).toHaveLength(1);
+    expect(mount.result.current.status).toBe("failed");
     expect(mount.result.current.errorKind).toBe("network");
     expect(mount.result.current.error).toBe(
       "Couldn’t save this hero to your account. Check your connection and retry; export JSON to keep your changes.",
     );
-
-    let ok = true;
     await act(async () => {
-      ok = await mount.result.current.flush();
+      result = await mount.result.current.save(draft, previous);
     });
-    expect(ok).toBe(false);
-    expect(calls).toHaveLength(2);
     expect(mount.result.current.errorKind).toBe("network");
-
     await act(async () => {
-      ok = await mount.result.current.flush();
+      result = await mount.result.current.save(draft, previous);
     });
-    expect(ok).toBe(true);
+    expect(result?.name).toBe("Unsaved");
     expect(calls).toHaveLength(3);
+    expect(mount.result.current.status).toBe("saved");
+    expect(mount.result.current.errorKind).toBeUndefined();
+    expect(mount.result.current.error).toBe("");
+  });
+
+  it("fails invalid success JSON as failed and ignores a late ack after clear", async () => {
+    const gate = deferred<Response>();
+    const { calls } = stubFetch(() => gate.promise);
+    const mount = await mountSave(cloud());
+    const previous = makeDraft({ id: "cloud-5" });
+    let pending!: Promise<HeroDraft | undefined>;
+    await actAndSettle(() => {
+      pending = mount.result.current.save(previous, previous);
+    });
+    await actAndSettle(() => {
+      mount.result.current.clear();
+    });
+    expect(mount.result.current.status).toBe("editing");
+    await act(async () => {
+      gate.resolve(new Response("<html>", { status: 200 }));
+      await pending;
+    });
+    expect(calls).toHaveLength(1);
+    expect(mount.result.current.status).toBe("editing");
+    expect(mount.result.current.error).toBe("");
     expect(mount.result.current.errorKind).toBeUndefined();
   });
 
-  it("flushes immediately with flush() and cancels the debounce timer", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "etag" }));
-    const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-8" });
-
-    await act(async () => {
-      await expect(mount.result.current.flush()).resolves.toBe(true);
-    });
-    expect(calls).toHaveLength(0);
-
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
-    });
-    let ok = false;
-    await act(async () => {
-      ok = await mount.result.current.flush();
-    });
-    expect(ok).toBe(true);
-    expect(calls).toHaveLength(1);
-    await advance(500);
-    expect(calls).toHaveLength(1);
-  });
-
-  it("flushes all mounted cloud saves with flushPendingSaves and reports failures", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch((url) =>
-      url.endsWith("/good")
-        ? jsonResponse({ etag: "ok" })
-        : jsonResponse({ error: "conflict" }, { status: 412 }),
+  it("binds saves to the pinned account and blocks an account switch", async () => {
+    const { calls } = stubFetch(() =>
+      jsonResponse({ id: "cloud-6", shareId: "share-6" }),
     );
-    const good = await mountSave(cloud());
-    const bad = await mountSave(cloud());
-    await actAndSettle(() => {
-      good.result.current.persist(makeDraft({ id: "good" }));
-      bad.result.current.persist(makeDraft({ id: "bad" }));
-    });
-    let result = true;
-    await act(async () => {
-      result = await flushPendingSaves();
-    });
-    expect(result).toBe(false);
-    expect(calls.map((call) => call.url).sort()).toEqual([
-      "/api/sheets/bad",
-      "/api/sheets/good",
-    ]);
-    expect(good.result.current.errorKind).toBeUndefined();
-    expect(bad.result.current.errorKind).toBe("conflict");
-
-    // Once every hook is healthy again the global flush reports success.
-    stubFetch(() => jsonResponse({ etag: "ok-2" }));
-    await act(async () => {
-      result = await flushPendingSaves();
-    });
-    expect(result).toBe(true);
-    expect(bad.result.current.errorKind).toBeUndefined();
-  });
-
-  it("blocks pending saves, flushes, and copies after an account switch", async () => {
-    vi.useFakeTimers();
-    const { mock } = stubFetch(() => jsonResponse({ etag: "etag" }));
     const mount = await mountSave(cloud("user-a"));
-    const draft = makeDraft({ id: "cloud-9" });
-
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
-    });
-    await mount.setSession(cloud("user-b"));
-
-    let ok = true;
-    await act(async () => {
-      ok = await mount.result.current.flush();
-    });
-    expect(ok).toBe(false);
-    expect(mount.result.current.errorKind).toBe("auth");
-    expect(mount.result.current.feedback).toBe("failed");
-
-    await actAndSettle(() => {
-      mount.result.current.persist(draft, undefined, true);
-    });
-    expect(mount.result.current.errorKind).toBe("auth");
-
-    let copy: HeroDraft | undefined;
-    await actAndSettle(() => {
-      copy = mount.result.current.saveAsCopy(draft);
-    });
-    expect(copy).toBeUndefined();
-    expect(mount.result.current.errorKind).toBe("auth");
-
-    let globalOk = false;
-    await act(async () => {
-      globalOk = await flushPendingSaves();
-    });
-    expect(globalOk).toBe(true);
-    expect(mock).not.toHaveBeenCalled();
-
-    // The same pinned owner can resume saving after a local interlude.
-    await mount.setSession(makeSession("local"));
-    await mount.setSession(cloud("user-a"));
-    await actAndSettle(() => {
-      mount.result.current.persist(draft, undefined, true);
-    });
-    expect(mock).toHaveBeenCalledTimes(1);
-  });
-
-  it("does not auto-send a pending cloud save after switching to local mode", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "etag" }));
-    const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-10" });
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
-    });
-    await mount.setSession(makeSession("local"));
-    await advance(400);
-    expect(calls).toHaveLength(0);
-    expect(mount.result.current.errorKind).toBe("auth");
+    const previous = makeDraft({ id: "cloud-6" });
 
     let saved: HeroDraft | undefined;
+    await act(async () => {
+      saved = await mount.result.current.save(previous, previous);
+    });
+    expect(saved?.id).toBe("cloud-6");
+    expect(calls).toHaveLength(1);
+    expect(headersOf(calls[0].init)["X-Account-Id"]).toBe("user-a");
+
+    await mount.setSession(cloud("user-b"));
+    await act(async () => {
+      saved = await mount.result.current.save(previous, previous);
+    });
+    expect(saved).toBeUndefined();
+    expect(mount.result.current.status).toBe("failed");
+    expect(mount.result.current.errorKind).toBe("auth");
+    expect(calls).toHaveLength(1);
+
+    await mount.setSession(makeSession("local"));
     await actAndSettle(() => {
-      saved = mount.result.current.persist(makeDraft({ id: "local-after" }));
+      saved = mount.result.current.edit(makeDraft({ id: "local-after" }));
     });
     expect(saved).toBeDefined();
     expect(localStorage.getItem(heroKey("local-after"))).not.toBeNull();
-    expect(localStorage.getItem(heroKey(draft.id))).toBeNull();
-    expect(calls).toHaveLength(0);
+    expect(localStorage.getItem(heroKey(previous.id))).toBeNull();
+
+    await mount.setSession(cloud("user-a"));
+    await act(async () => {
+      saved = await mount.result.current.save(previous, previous);
+    });
+    expect(saved?.id).toBe("cloud-6");
+    expect(calls).toHaveLength(2);
+    expect(headersOf(calls[1].init)["X-Account-Id"]).toBe("user-a");
   });
 
-  it("flushes the pending cloud draft with keepalive on pagehide", async () => {
+  it("rejects a mismatched explicit account or missing session account without fetching", async () => {
+    const { mock } = stubFetch(() => jsonResponse({}));
+    const mismatch = await mountSave(cloud("user-a"), "user-b");
+    let saved: HeroDraft | undefined;
+    await act(async () => {
+      saved = await mismatch.result.current.save(makeDraft({ id: "m" }));
+    });
+    expect(saved).toBeUndefined();
+    expect(mismatch.result.current.status).toBe("failed");
+    expect(mismatch.result.current.errorKind).toBe("auth");
+
+    const noAccount = await mountSave({
+      status: "signedIn",
+      user: null,
+      mode: "cloud",
+    });
+    await act(async () => {
+      saved = await noAccount.result.current.save(makeDraft({ id: "n" }));
+    });
+    expect(saved).toBeUndefined();
+    expect(noAccount.result.current.errorKind).toBe("auth");
+    expect(mock).not.toHaveBeenCalled();
+  });
+
+  it("never writes on pagehide, unmount, or timers", async () => {
     vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "etag" }));
+    const { calls } = stubFetch(() => jsonResponse({}));
     const mount = await mountSave(cloud());
-    const draft = makeDraft({ id: "cloud-11" });
-
+    const draft = makeDraft({ id: "cloud-7" });
     await actAndSettle(() => {
-      window.dispatchEvent(new Event("pagehide"));
-    });
-    expect(calls).toHaveLength(0);
-
-    await actAndSettle(() => {
-      mount.result.current.setEtag("etag-before");
-    });
-    await actAndSettle(() => {
-      mount.result.current.persist(draft);
+      mount.result.current.edit(draft);
     });
     await actAndSettle(() => {
       window.dispatchEvent(new Event("pagehide"));
     });
-    expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe("/api/sheets/cloud-11");
-    expect(calls[0].init?.method).toBe("PUT");
-    expect(calls[0].init?.keepalive).toBe(true);
-    expect(calls[0].init?.credentials).toBe("same-origin");
-    expect(headersOf(calls[0].init)).toEqual({
-      "Content-Type": "application/json",
-      "If-Match": "etag-before",
-    });
-    expect(JSON.parse(String(calls[0].init?.body))).toMatchObject({
-      id: "cloud-11",
-    });
-    await advance(400);
-    expect(calls).toHaveLength(1);
-  });
-
-  it("omits If-Match on pagehide without an etag", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "etag" }));
-    const mount = await mountSave(cloud("user-a"));
+    await vi.advanceTimersByTimeAsync(5000);
     await actAndSettle(() => {
-      mount.result.current.persist(makeDraft({ id: "no-etag" }));
-    });
-    await actAndSettle(() => {
-      window.dispatchEvent(new Event("pagehide"));
-    });
-    expect(calls).toHaveLength(1);
-    expect(headersOf(calls[0].init)).toEqual({
-      "Content-Type": "application/json",
-    });
-  });
-
-  it("skips pagehide when the account changed or in local mode", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "etag" }));
-    const cloudHook = await mountSave(cloud("user-a"));
-    await actAndSettle(() => {
-      cloudHook.result.current.persist(makeDraft({ id: "blocked" }));
-    });
-    await cloudHook.setSession(cloud("user-b"));
-    await actAndSettle(() => {
-      window.dispatchEvent(new Event("pagehide"));
-    });
-    expect(calls).toHaveLength(0);
-
-    const local = await mountSave(makeSession("local"));
-    await actAndSettle(() => {
-      local.result.current.persist(makeDraft({ id: "local-pagehide" }));
-    });
-    await actAndSettle(() => {
-      window.dispatchEvent(new Event("pagehide"));
-    });
-    expect(calls).toHaveLength(0);
-    expect(localStorage.getItem(heroKey("local-pagehide"))).not.toBeNull();
-  });
-
-  it("starts a pending cloud save on unmount cleanup", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() => jsonResponse({ etag: "etag" }));
-    const mount = await mountSave(cloud());
-    await actAndSettle(() => {
-      mount.result.current.persist(makeDraft({ id: "unmount-1" }));
+      mount.result.current.edit({ ...draft, name: "Edited" });
     });
     await mount.unmount();
-    expect(calls).toHaveLength(1);
-    expect(calls[0].url).toBe("/api/sheets/unmount-1");
-    await advance(400);
-    expect(calls).toHaveLength(1);
-  });
-
-  it("reports saveAsCopy failures", async () => {
-    vi.useFakeTimers();
-    const { calls } = stubFetch(() =>
-      jsonResponse({ error: "conflict" }, { status: 412 }),
-    );
-    const mount = await mountSave(cloud());
-    let copy: HeroDraft | undefined;
-    await actAndSettle(() => {
-      copy = mount.result.current.saveAsCopy(makeDraft({ id: "source" }));
-    });
-    expect(copy).toBeDefined();
-    expect(copy!.id).not.toBe("source");
-    expect(calls).toHaveLength(1);
-    expect(mount.result.current.errorKind).toBe("conflict");
-    expect(mount.result.current.feedback).toBe("failed");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(calls).toHaveLength(0);
+    expect(localStorage.getItem(heroKey("cloud-7"))).toBeNull();
   });
 });

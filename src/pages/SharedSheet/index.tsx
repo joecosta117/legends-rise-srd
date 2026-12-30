@@ -19,7 +19,7 @@ export default function SharedSheet() {
   const [state, setState] = useState<SharedState>({ status: "loading" });
   const [signingIn, setSigningIn] = useState(false);
   const [signInFailed, setSignInFailed] = useState(false);
-  const waiting = session.status === "pending" || !session.ready;
+  const waiting = session.status === "pending";
 
   useEffect(() => {
     if (waiting) return;
@@ -90,6 +90,7 @@ export default function SharedSheet() {
     );
 
   const { data } = state;
+  const resolvedShareId = data.shareId || shareId || "";
   return (
     <>
       {data.canEdit && (
@@ -102,7 +103,7 @@ export default function SharedSheet() {
           </Link>
         </div>
       )}
-      <ReadOnlySheet draft={data.sheet} />
+      <ReadOnlySheet draft={data.sheet} shareId={resolvedShareId} />
     </>
   );
 }

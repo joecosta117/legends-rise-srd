@@ -1,880 +1,386 @@
-#!/usr/bin/env node
-// Signed-in cloud character-sheet browser regression check.
-// Standalone: starts a fresh local Turso DB, wrangler dev, and the Vite dev
-// server (so the /api proxy applies), then drives Chrome via Playwright using
-// the dev email/password test seam (no Google account needed).
-//
-// Requirements: Node 24 PATH, turso CLI, Chrome + Playwright (PLAYWRIGHT_MODULE
-// may point to an existing Playwright index.mjs outside the repo).
-//
-// Usage:
-//   node scripts/check-cloud-sheets.mjs
+// Compact mocked cloud browser smoke.
+// Usage: node scripts/check-cloud-sheets.mjs "$BUILD_DIR"
+// Real API contracts are covered in tests/integration; this checks the UI flow:
+// manual Save/no autosave, opt-in local copy with retention, portrait staging,
+// signed-out data-URL handling, and a read-only shared view.
 
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
-import { readFile, rm } from "node:fs/promises";
-import net from "node:net";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { createLogger, createServer } from "vite";
+import { Buffer } from "node:buffer";
+import { createHash, randomBytes } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import { preview } from "vite";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const BASE = "http://localhost:5173";
-const WORKER = "http://127.0.0.1:8787";
-const TURSO = "http://127.0.0.1:8080";
-const DB_FILE = path.join(ROOT, ".dev", "browser-test.db");
-const PASSWORD = "test-password-123";
+const OUT_DIR = process.argv[2] || "dist";
 const STAMP = Date.now().toString(36);
-const EMAIL_A = `a+${STAMP}@test.local`;
-const EMAIL_B = `b+${STAMP}@test.local`;
-const EMAIL_C = `c+${STAMP}@test.local`;
-const HERO_NAME = `Aria Cloud ${STAMP}`;
-
-let passed = 0;
-let failed = 0;
-let browser;
-let vite;
-let turso;
-let wrangler;
+const PNG = await readFile("src/assets/fortune-icon-v2.png");
+const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || "playwright");
+const browser = await chromium.launch({ channel: "chrome" });
+const site = await preview({
+  build: { outDir: OUT_DIR },
+  preview: { host: "127.0.0.1", port: 4519 },
+});
+const base = site.resolvedUrls.local[0].replace(/\/$/, "");
+const origin = new URL(base).origin;
 const contexts = [];
-let tursoLog = "";
-let wranglerLog = "";
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
+const accountA = { id: `a-${STAMP}`, name: "User A", email: `a+${STAMP}@test.local` };
+const accountB = { id: `b-${STAMP}`, name: "User B", email: `b+${STAMP}@test.local` };
+const accounts = new Map([[accountA.id, accountA], [accountB.id, accountB]]);
+const sheets = new Map();
+const arts = new Map();
+const requests = [];
+const violations = [];
+const external = [];
+
+const json = (status, value) => ({ status, headers: { "Content-Type": "application/json" }, body: JSON.stringify(value) });
+const notFound = () => json(404, { error: "not_found" });
+const portraitOf = (draft) => (draft.sheet !== undefined ? draft.sheet?.portrait : draft.portrait);
+const newShareId = () => randomBytes(9).toString("base64url");
+const findShare = (id) => [...sheets.values()].find((s) => s.shareId === id);
+const accessView = (r) => ({
+  shareId: r.shareId, public: r.public, invites: [...r.invites],
+  grants: [...r.grants].map(([userId, email]) => ({ userId, email })),
+});
+const allowed = (r, account) =>
+  r.public || (!!account && (r.ownerId === account.id || r.grants.has(account.id) || r.invites.has(account.email.toLowerCase())));
+function claim(r, account) {
+  const email = account?.email.toLowerCase();
+  if (email && r.invites.has(email)) {
+    r.invites.delete(email);
+    r.grants.set(account.id, email);
+  }
 }
-
-async function poll(fn, { timeout = 10000, interval = 100, label = "condition" } = {}) {
-  const start = Date.now();
-  let lastError;
-  while (Date.now() - start < timeout) {
-    try {
-      const value = await fn();
-      if (value) return value;
-    } catch (error) {
-      lastError = error;
+function parseDraft(raw, id) {
+  let draft = null;
+  try { draft = JSON.parse(raw); } catch {}
+  if (!draft || typeof draft !== "object" || Array.isArray(draft) || draft.id !== id || draft.version !== 1) {
+    violations.push(`plain draft body required for ${id}`);
+    return null;
+  }
+  if (String(portraitOf(draft) || "").startsWith("data:"))
+    violations.push(`cloud draft stored a data URL portrait for ${id}`);
+  return draft;
+}
+async function handle(request, url, auth) {
+  const method = request.method();
+  const path = url.pathname;
+  const headers = request.headers();
+  const buffer = request.postDataBuffer();
+  const text = buffer ? buffer.toString("utf8") : "";
+  const entry = { method, path, headers, text, accountId: auth.accountId };
+  requests.push(entry);
+  if (path === "/api/auth/get-session")
+    return json(200, auth.accountId ? { user: accounts.get(auth.accountId) } : null);
+  const account = auth.accountId ? accounts.get(auth.accountId) : null;
+  const mutation = (method === "POST" || method === "PUT" || method === "DELETE") && path.startsWith("/api/sheets");
+  if (mutation && headers["x-account-id"] !== auth.accountId) {
+    violations.push(`missing X-Account-Id on ${method} ${path}`);
+    return json(401, { error: "unauthorized" });
+  }
+  const body = () => { try { return JSON.parse(text); } catch { return {}; } };
+  if (path === "/api/sheets" && method === "GET") {
+    if (!account) return json(401, { error: "unauthorized" });
+    return json(200, { sheets: [...sheets.values()].filter((s) => s.ownerId === account.id).map((s) => ({
+      id: s.id, title: s.draft.name.trim() || "Unnamed Hero", updatedAt: s.draft.modifiedAt || s.updatedAt, public: s.public, shareId: s.shareId,
+    })) });
+  }
+  if (path === "/api/sheets/shared" && method === "GET") {
+    if (!account) return json(401, { error: "unauthorized" });
+    const rows = [];
+    for (const r of sheets.values()) {
+      if (r.ownerId === account.id) continue;
+      claim(r, account);
+      if (r.grants.has(account.id)) rows.push({ shareId: r.shareId, title: r.draft.name, updatedAt: r.updatedAt });
     }
-    await sleep(interval);
+    return json(200, { sheets: rows });
   }
-  throw new Error(
-    `Timed out after ${timeout}ms waiting for ${label}${lastError ? `: ${lastError.message}` : ""}`,
-  );
-}
-
-function portBusy(port, host) {
-  return new Promise((resolve) => {
-    const socket = net.connect({ port, host });
-    const done = (busy) => {
-      socket.removeAllListeners();
-      socket.destroy();
-      resolve(busy);
-    };
-    socket.setTimeout(400);
-    socket.once("connect", () => done(true));
-    socket.once("timeout", () => done(false));
-    socket.once("error", () => done(false));
-  });
-}
-
-async function assertPortFree(port) {
-  const busy = (await portBusy(port, "127.0.0.1")) || (await portBusy(port, "::1"));
-  if (busy) {
-    throw new Error(
-      `Port ${port} is already in use. Stop the process listening on it before running this check.`,
-    );
+  const shareArt = /^\/api\/share\/([^/]+)\/art\/([^/]+)$/.exec(path);
+  if (shareArt && method === "GET") {
+    const r = findShare(shareArt[1]);
+    if (r) claim(r, account);
+    if (!r || !allowed(r, account)) return notFound();
+    const version = decodeURIComponent(shareArt[2]);
+    if (portraitOf(r.draft) !== `art:${version}`) return notFound();
+    const item = arts.get(`${r.ownerId}/${r.id}/${version}`);
+    return item ? { status: 200, headers: { "Content-Type": item.type }, body: item.bytes } : notFound();
   }
-}
-
-function spawnGroup(command, args, options) {
-  const child = spawn(command, args, {
-    ...options,
-    detached: true,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  child.exited = false;
-  child.once("exit", () => {
-    child.exited = true;
-  });
-  return child;
-}
-
-async function stopGroup(child) {
-  if (!child || child.pid === undefined) return;
-  try {
-    process.kill(-child.pid, "SIGTERM");
-  } catch {
-    try {
-      child.kill("SIGTERM");
-    } catch {
-      // Already gone.
+  const share = /^\/api\/share\/([^/]+)$/.exec(path);
+  if (share && method === "GET") {
+    const r = findShare(share[1]);
+    if (r) claim(r, account);
+    if (!r || !allowed(r, account)) return notFound();
+    return json(200, { shareId: r.shareId, title: r.draft.name, canEdit: false, sheet: r.draft });
+  }
+  const invites = /^\/api\/sheets\/([^/]+)\/access\/invites$/.exec(path);
+  if (invites && (method === "POST" || method === "DELETE")) {
+    const r = sheets.get(invites[1]);
+    if (!r || r.ownerId !== account?.id) return notFound();
+    const email = String(body().email || "").trim().toLowerCase();
+    if (!email) return json(400, { error: "bad_request" });
+    if (method === "POST") r.invites.add(email);
+    else {
+      r.invites.delete(email);
+      for (const [id, granted] of r.grants) if (granted === email) r.grants.delete(id);
+    }
+    return json(200, accessView(r));
+  }
+  const access = /^\/api\/sheets\/([^/]+)\/access$/.exec(path);
+  if (access) {
+    const r = sheets.get(access[1]);
+    if (!r || r.ownerId !== account?.id) return notFound();
+    if (method === "GET") return json(200, accessView(r));
+    if (method === "PUT") {
+      const patch = body();
+      if (typeof patch.public === "boolean") r.public = patch.public;
+      if (patch.rotateShareLink === true) r.shareId = newShareId();
+      return json(200, accessView(r));
     }
   }
-  for (let i = 0; i < 30 && !child.exited; i++) await sleep(100);
-  if (!child.exited) {
-    try {
-      process.kill(-child.pid, "SIGKILL");
-    } catch {
-      try {
-        child.kill("SIGKILL");
-      } catch {
-        // Already gone.
+  const art = /^\/api\/sheets\/([^/]+)\/art(?:\/([^/]+))?$/.exec(path);
+  if (art) {
+    if (!account) return json(401, { error: "unauthorized" });
+    const r = sheets.get(art[1]);
+    if (r && r.ownerId !== account.id) return notFound();
+    if (method === "POST" && !art[2]) {
+      const type = (headers["content-type"] || "").split(";")[0];
+      if (!/^image\/(webp|jpeg|png|gif)$/.test(type) || !buffer?.length) {
+        violations.push(`invalid art upload for ${art[1]}`);
+        return json(400, { error: "bad_request" });
       }
+      const ext = type === "image/jpeg" ? "jpg" : type.split("/")[1];
+      const version = `${createHash("sha256").update(buffer).digest("hex").slice(0, 8)}.${ext}`;
+      arts.set(`${account.id}/${art[1]}/${version}`, { bytes: buffer, type });
+      return json(200, { portrait: `art:${version}` });
+    }
+    if (method === "GET") {
+      const version = decodeURIComponent(art[2] || url.searchParams.get("version") || "");
+      const item = arts.get(`${account.id}/${art[1]}/${version}`);
+      return item ? { status: 200, headers: { "Content-Type": item.type }, body: item.bytes } : notFound();
     }
   }
-  await sleep(200);
-}
-
-function killPort(port) {
-  const result = spawnSync("lsof", ["-ti", `tcp:${port}`], { encoding: "utf8" });
-  if (result.status !== 0 || !result.stdout.trim()) return;
-  for (const pid of result.stdout.trim().split(/\s+/)) {
-    try {
-      process.kill(Number(pid), "SIGKILL");
-    } catch {
-      // Already gone.
+  const sheet = /^\/api\/sheets\/([^/]+)$/.exec(path);
+  if (sheet) {
+    const id = decodeURIComponent(sheet[1]);
+    const r = sheets.get(id);
+    if (method === "GET") {
+      if (!account) return json(401, { error: "unauthorized" });
+      return r && r.ownerId === account.id ? json(200, r.draft) : notFound();
+    }
+    if (!account) return json(401, { error: "unauthorized" });
+    if (r && r.ownerId !== account.id) return notFound();
+    if (method === "POST" || method === "PUT") {
+      if (method === "POST" && r) return json(200, { id, shareId: r.shareId });
+      if (method === "PUT" && !r) return notFound();
+      const draft = parseDraft(text, id);
+      if (!draft) return json(400, { error: "bad_request" });
+      const record = r || {
+        id,
+        ownerId: account.id,
+        shareId: newShareId(),
+        public: false,
+        invites: new Set(),
+        grants: new Map(),
+      };
+      record.draft = draft;
+      record.updatedAt = new Date().toISOString();
+      sheets.set(id, record);
+      return json(200, { id, shareId: record.shareId });
+    }
+    if (method === "DELETE") {
+      if (!r) return notFound();
+      sheets.delete(id);
+      return json(200, { ok: true });
     }
   }
+  return notFound();
 }
 
-async function waitForHttp(url, child, getLog, label) {
-  await poll(
-    async () => {
-      if (child && child.exited) {
-        throw new Error(`${label} exited before becoming ready:\n${getLog().slice(-2000)}`);
-      }
-      try {
-        const response = await fetch(url);
-        await response.body?.cancel().catch(() => {});
-        return response.status < 500 || response.status === 404 ? response : false;
-      } catch {
-        return false;
-      }
-    },
-    { timeout: 30000, interval: 250, label },
-  );
-}
-
-async function startServers() {
-  for (const port of [8080, 8787, 5173]) await assertPortFree(port);
-  await rm(DB_FILE, { force: true });
-  await rm(`${DB_FILE}-shm`, { force: true });
-  await rm(`${DB_FILE}-wal`, { force: true });
-
-  turso = spawnGroup(
-    "turso",
-    ["dev", "--db-file", DB_FILE, "--port", "8080"],
-    { cwd: ROOT },
-  );
-  turso.stdout.on("data", (chunk) => {
-    tursoLog = (tursoLog + chunk).slice(-8000);
-  });
-  turso.stderr.on("data", (chunk) => {
-    tursoLog = (tursoLog + chunk).slice(-8000);
-  });
-
-  await poll(
-    async () => {
-      if (turso.exited) throw new Error(`turso dev exited early:\n${tursoLog.slice(-2000)}`);
-      try {
-        const response = await fetch(TURSO);
-        await response.body?.cancel().catch(() => {});
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    { timeout: 20000, interval: 200, label: "turso dev" },
-  );
-
-  const schema = await readFile(path.join(ROOT, "worker", "schema.sql"), "utf8");
-  const applied = spawnSync("turso", ["db", "shell", TURSO], {
-    input: schema,
-    encoding: "utf8",
-    timeout: 30000,
-  });
-  if (applied.status !== 0) {
-    throw new Error(
-      `Failed to apply schema: ${applied.error?.message || applied.stderr || applied.stdout}`,
-    );
-  }
-
-  wrangler = spawnGroup("npx", ["wrangler", "dev", "--port", "8787"], {
-    cwd: path.join(ROOT, "worker"),
-  });
-  wrangler.stdout.on("data", (chunk) => {
-    wranglerLog = (wranglerLog + chunk).slice(-8000);
-  });
-  wrangler.stderr.on("data", (chunk) => {
-    wranglerLog = (wranglerLog + chunk).slice(-8000);
-  });
-  await waitForHttp(`${WORKER}/api/health`, wrangler, () => wranglerLog, "wrangler dev");
-
-  const logger = createLogger("error");
-  logger.warn = () => {};
-  logger.warnOnce = () => {};
-  logger.info = () => {};
-  vite = await createServer({
-    root: ROOT,
-    server: { port: 5173, strictPort: true },
-    logLevel: "error",
-    customLogger: logger,
-    css: {
-      preprocessorOptions: {
-        scss: { silenceDeprecations: ["import"], quietDeps: true },
-      },
-    },
-  });
-  await vite.listen();
-}
-
-async function stopServers() {
-  for (const context of contexts) {
-    await context.close().catch(() => {});
-  }
-  if (browser) await browser.close().catch(() => {});
-  if (vite) {
-    await vite.close().catch(() => {});
-    killPort(5173);
-  }
-  if (wrangler) {
-    await stopGroup(wrangler);
-    killPort(8787);
-  }
-  if (turso) {
-    await stopGroup(turso);
-    killPort(8080);
-  }
-  for (const suffix of ["", "-shm", "-wal"]) {
-    await rm(DB_FILE + suffix, { force: true });
-  }
-}
-
-async function newContext(name, options = {}) {
-  const context = await browser.newContext({
-    viewport: { width: 1280, height: 900 },
-    ...options,
-  });
+async function newContext(account = null, seed) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
   contexts.push(context);
-  context.label = name;
-  return context;
-}
-
-async function signIn(context, { name, email }) {
-  const signUp = await context.request.post(`${BASE}/api/auth/sign-up/email`, {
-    data: { name, email, password: PASSWORD },
-    headers: { Origin: BASE },
-  });
-  const signUpText = await signUp.text().catch(() => "");
-  const signInRes = await context.request.post(`${BASE}/api/auth/sign-in/email`, {
-    data: { email, password: PASSWORD },
-    headers: { Origin: BASE },
-  });
-  const signInText = await signInRes.text().catch(() => "");
-  assert.equal(
-    signInRes.status(),
-    200,
-    `sign-in for ${email} failed (sign-up ${signUp.status()}: ${signUpText}; sign-in ${signInRes.status()}: ${signInText})`,
-  );
-  const sessionRes = await context.request.get(`${BASE}/api/auth/get-session`);
-  assert.equal(sessionRes.status(), 200, "get-session failed");
-  const session = await sessionRes.json();
-  assert.ok(
-    session && session.user && typeof session.user.id === "string" && session.user.id,
-    `get-session missing user id: ${JSON.stringify(session)}`,
-  );
-  assert.equal(session.user.email, email);
-  return { id: session.user.id, name, email };
-}
-
-function watchErrors(page) {
-  const watch = { pageErrors: [], consoleErrors: [] };
-  page.on("pageerror", (error) => watch.pageErrors.push(error.message));
-  page.on("console", (message) => {
-    if (message.type() !== "error") return;
-    const text = message.text();
-    // Vite dev server noise (HMR/CSS warnings) is not a product failure.
-    if (/\[vite\]/i.test(text)) return;
-    watch.consoleErrors.push(text);
-  });
-  return watch;
-}
-
-function assertCleanErrors(watch, label) {
-  assert.deepEqual(watch.pageErrors, [], `${label}: page errors`);
-  assert.deepEqual(watch.consoleErrors, [], `${label}: console errors`);
-}
-
-async function openManage(page) {
-  await page.getByRole("button", { name: "Manage Heroes", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Manage Heroes" });
-  await dialog.waitFor();
-  return dialog;
-}
-
-async function openShareDialog(page, heroName) {
-  const row = page.getByRole("group", { name: heroName, exact: true });
-  await row.getByRole("button", { name: "Share", exact: true }).click();
-  const dialog = page.getByRole("dialog", { name: "Share Hero" });
-  await dialog.waitFor();
-  const linkInput = dialog.getByRole("textbox", { name: "Share link" });
-  await linkInput.waitFor();
-  await poll(
-    async () => /\/share\/[A-Za-z0-9_-]{12}$/.test(await linkInput.inputValue()),
-    { label: "share link value" },
-  );
-  return dialog;
-}
-
-function shareIdFromLink(link) {
-  const match = link.match(/\/share\/([A-Za-z0-9_-]{12})$/);
-  assert.ok(match, `Unexpected share link: ${link}`);
-  return match[1];
-}
-
-async function apiJson(context, pathname, init) {
-  const response = await context.request.fetch(`${BASE}${pathname}`, {
-    ...init,
-    headers: { Origin: BASE, ...(init?.headers ?? {}) },
-  });
-  const text = await response.text();
-  let body;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    body = text;
+  if (seed) {
+    await context.addInitScript(({ key, value }) => {
+      if (!sessionStorage.getItem("seeded")) {
+        sessionStorage.setItem("seeded", "1");
+        localStorage.setItem(key, value);
+      }
+    }, seed);
   }
-  return { response, body, text };
-}
-
-let state = {};
-
-async function check(name, fn) {
-  try {
-    await fn();
-    passed += 1;
-    console.log(`PASS ${name}`);
-  } catch (error) {
-    failed += 1;
-    const message = error instanceof Error ? error.message : String(error);
-    console.log(`FAIL ${name}: ${message}`);
-  }
-}
-
-let exitCode = 1;
-try {
-  await check("setup: start local Turso, wrangler dev, and Vite dev servers", async () => {
-    await startServers();
-    const health = await fetch(`${BASE}/api/health`);
-    assert.equal(health.status, 200);
-    assert.deepEqual(await health.json(), { ok: true });
+  const auth = { accountId: account?.id ?? null };
+  await context.route("**/*", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin) {
+      external.push(request.url());
+      return route.abort();
+    }
+    if (!url.pathname.startsWith("/api/")) return route.continue();
+    return route.fulfill(await handle(request, url, auth));
   });
-  if (failed === 0) {
-    const { chromium } = await import(
-      process.env.PLAYWRIGHT_MODULE || "playwright"
-    );
-    browser = await chromium.launch({ channel: "chrome" });
-
-await check("1: cloud editor saves a new hero to the account only", async () => {
-  const context = await newContext("userA");
-  const user = await signIn(context, { name: "User A", email: EMAIL_A });
-  state.contextA = context;
-  state.userA = user;
-
   const page = await context.newPage();
   page.setDefaultTimeout(10000);
-  await page.goto(`${BASE}/hero-editor`);
-  await page.getByText(EMAIL_A, { exact: true }).first().waitFor();
+  page.on("pageerror", (error) => violations.push(error.message));
+  return { context, page };
+}
+const mutations = () =>
+  requests.filter((r) => ["POST", "PUT", "DELETE"].includes(r.method) && r.path.startsWith("/api/"));
+
+let failed = false;
+try {
+  // Account A with one unchanged local hero: signing in leaves it local.
+  const localName = `Local Copy ${STAMP}`;
+  const localId = crypto.randomUUID();
+  const localDraft = {
+    version: 1, id: localId, name: localName, level: 1, notes: {}, sources: [], overrides: {}, modifiedAt: new Date().toISOString(),
+    state: { hp: 0, temporaryHP: 0, recoveries: 0, heroPoints: 0, extras: {}, gold: 0, aligned: [], backstory: "", campaignNotes: "", miscellaneousGear: "", expended: [] },
+  };
+  const localKey = `legends-rise:hero:${localId}`;
+  const localSeed = JSON.stringify(localDraft);
+  const { page } = await newContext(accountA, { key: localKey, value: localSeed });
+  await page.goto(`${base}/hero-editor`);
   await page.getByLabel("Hero Name").waitFor();
+  assert.equal(await page.evaluate((k) => localStorage.getItem(k), localKey), localSeed);
+  assert.equal(mutations().length, 0, "signing in must not auto-upload local heroes");
 
-  await page.getByRole("button", { name: "New Hero", exact: true }).click();
-  const putPromise = page.waitForResponse(
-    (response) =>
-      response.request().method() === "PUT" &&
-      /^\/api\/sheets\/[0-9a-f-]+$/.test(new URL(response.url()).pathname) &&
-      response.status() === 200,
+  // Manual cloud Save: no request while editing, POST create, Saved! after ack.
+  const heroName = `Cloud Hero ${STAMP}`;
+  await page.getByLabel("Hero Name").fill(heroName);
+  assert.equal(mutations().length, 0, "editing must not autosave to the network");
+  const created = page.waitForResponse(
+    (r) => r.request().method() === "POST" && /^\/api\/sheets\/[0-9a-f-]+$/.test(new URL(r.url()).pathname),
   );
-  await page.getByLabel("Hero Name").fill(HERO_NAME);
-  const put = await putPromise;
-  const sheetId = decodeURIComponent(new URL(put.url()).pathname.split("/").pop());
-  state.sheetId = sheetId;
-
-  await poll(
-    async () => new URL(page.url()).searchParams.get("hero") === sheetId,
-    { label: "?hero=<id> after first save" },
-  );
-  const heroKeys = await page.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith("legends-rise:hero:")),
-  );
-  assert.deepEqual(heroKeys, [], "signed-in editor must not write hero localStorage");
-
-  await page.reload();
-  await page.getByLabel("Hero Name").waitFor();
-  await poll(
-    async () => (await page.getByLabel("Hero Name").inputValue()) === HERO_NAME,
-    { label: "hero name after reload" },
-  );
-  assert.equal(new URL(page.url()).searchParams.get("hero"), sheetId);
-  assert.equal(await page.getByText(EMAIL_A, { exact: true }).count() > 0, true);
-
-  const listed = await apiJson(context, "/api/sheets");
-  assert.equal(listed.response.status(), 200);
-  const row = listed.body.sheets.find((sheet) => sheet.id === sheetId);
-  assert.ok(row, `GET /api/sheets missing ${sheetId}: ${listed.text}`);
-  assert.equal(row.title, HERO_NAME);
-});
-
-await check("2: cloud character sheet loads by ?hero=<id>", async () => {
-  const page = await state.contextA.newPage();
-  page.setDefaultTimeout(10000);
-  const watch = watchErrors(page);
-  await page.goto(`${BASE}/character-sheet?hero=${state.sheetId}`);
-  await page.getByRole("heading", { level: 1, name: HERO_NAME }).waitFor();
-  assert.equal(await page.getByText("Loading sheet…").count(), 0);
-  assertCleanErrors(watch, "cloud sheet page");
-  await page.close();
-});
-
-await check("3: Manage Heroes lists the cloud sheet with Share/Open Sheet", async () => {
-  const page = await state.contextA.newPage();
-  page.setDefaultTimeout(10000);
-  await page.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-  await page.getByLabel("Hero Name").waitFor();
-  const dialog = await openManage(page);
-  await dialog.getByRole("heading", { level: 3, name: HERO_NAME }).waitFor();
-  const row = dialog.getByRole("group", { name: HERO_NAME, exact: true });
-  await row.getByRole("button", { name: "Share", exact: true }).waitFor();
-  const openSheet = row.getByRole("link", { name: /Open Sheet/ });
-  assert.equal(await openSheet.count(), 1);
+  await page.getByRole("button", { name: "Save Hero", exact: true }).click();
+  assert.equal((await created).status(), 200);
+  await page.getByRole("button", { name: "Saved!", exact: true }).waitFor();
+  const create = requests.findLast((r) => r.method === "POST" && /^\/api\/sheets\/[0-9a-f-]+$/.test(r.path));
+  const sheetId = decodeURIComponent(create.path.split("/").pop());
+  assert.equal(create.headers["x-account-id"], accountA.id);
+  assert.equal(JSON.parse(create.text).id, sheetId);
+  assert.equal(JSON.parse(create.text).name, heroName);
+  await page.waitForURL((url) => url.searchParams.get("hero") === sheetId);
   assert.equal(
-    await openSheet.getAttribute("href"),
-    `/character-sheet?hero=${encodeURIComponent(state.sheetId)}`,
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("legends-rise:hero:")).length),
+    1,
+    "cloud save must not add browser hero keys",
   );
-  const time = dialog.locator(`li:has(h3:text-is("${HERO_NAME}")) time`);
-  await time.first().waitFor();
-  assert.match(await time.first().innerText(), /^Modified /);
-  assert.equal(
-    await dialog.getByRole("heading", { name: "Shared with me" }).count(),
-    0,
-    "Shared with me should be hidden when empty",
-  );
-  await page.close();
-});
 
-await check("4: owner sharing UI, public read-only viewer, owner Edit Hero link", async () => {
-  const ownerPage = await state.contextA.newPage();
-  ownerPage.setDefaultTimeout(10000);
-  await ownerPage.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-  await ownerPage.getByLabel("Hero Name").waitFor();
-  const manage = await openManage(ownerPage);
-  const share = await openShareDialog(ownerPage, HERO_NAME);
-  const link = await share.getByRole("textbox", { name: "Share link" }).inputValue();
-  assert.ok(link.startsWith(`${BASE}/share/`), `share link origin: ${link}`);
-  const shareId = shareIdFromLink(link);
-  state.shareId = shareId;
-
-  const checkbox = share.getByRole("checkbox", { name: "Anyone with the link can view" });
-  assert.equal(await checkbox.isChecked(), false);
-  const toggleResponse = ownerPage.waitForResponse(
-    (response) =>
-      response.request().method() === "PUT" &&
-      new URL(response.url()).pathname.endsWith("/access") &&
-      response.status() === 200,
+  // Portrait: Use Portrait posts binary art; Save Hero stores the art token.
+  const artUpload = page.waitForResponse(
+    (r) => r.request().method() === "POST" && new URL(r.url()).pathname === `/api/sheets/${sheetId}/art`,
   );
-  await checkbox.click();
-  await toggleResponse;
-  await poll(async () => (await checkbox.isChecked()) === true, { label: "public toggle" });
-  await share.getByText("Anyone with the link can view this hero.").waitFor();
-  await share.getByRole("button", { name: "Close", exact: true }).click();
-  await share.waitFor({ state: "hidden" });
+  await page.locator('.portrait-editor input[type="file"]').setInputFiles({ name: "portrait.png", mimeType: "image/png", buffer: PNG });
+  const adjust = page.getByRole("dialog", { name: "Adjust Portrait" });
+  await adjust.waitFor();
+  await adjust.getByRole("button", { name: "Use Portrait", exact: true }).click();
+  assert.equal((await artUpload).status(), 200);
+  await page.waitForFunction(() => { const img = document.querySelector("img.portrait"); return img && img.naturalWidth > 0 && img.getAttribute("src"); });
+  assert.equal(sheets.get(sheetId).draft.portrait, undefined, "draft saves only on Save Hero");
+  const artEntry = requests.findLast((r) => r.method === "POST" && r.path.endsWith("/art"));
+  assert.equal(artEntry.headers["x-account-id"], accountA.id);
+  const artKey = [...arts.keys()].find((k) => k.startsWith(`${accountA.id}/${sheetId}/`));
+  const token = artKey.split("/").pop();
+  assert.ok(arts.get(artKey).bytes.length > 0, "art upload body was empty");
+  assert.match(token, /^[a-f0-9]{8}\.(webp|png|jpg|gif)$/);
+  const put = page.waitForResponse(
+    (r) => r.request().method() === "PUT" && new URL(r.url()).pathname === `/api/sheets/${sheetId}`,
+  );
+  await page.getByRole("button", { name: "Save Hero", exact: true }).click();
+  assert.equal((await put).status(), 200);
+  await page.getByRole("button", { name: "Saved!", exact: true }).waitFor();
+  assert.equal(sheets.get(sheetId).draft.portrait, `art:${token}`);
+  assert(
+    requests.some((r) => r.method === "GET" && r.path === `/api/sheets/${sheetId}/art/${token}`),
+    "owner art must be fetched by version",
+  );
+
+  // Opt-in local copy: destination/retention copy, original stays in browser.
+  await page.getByRole("button", { name: "Manage Heroes", exact: true }).click();
+  const manage = page.getByRole("dialog", { name: "Manage Heroes" });
+  await manage.getByRole("heading", { name: "Local Heroes" }).waitFor();
+  const noteText = await manage.locator(".local-copy-offers p").innerText();
+  assert.match(noteText, /Destination account:/);
+  assert.ok(noteText.includes(accountA.email), `copy destination missing account: ${noteText}`);
+  assert.match(noteText, /stay here/i);
+  const copyPost = page.waitForResponse(
+    (r) => r.request().method() === "POST" && /^\/api\/sheets\/[0-9a-f-]+$/.test(new URL(r.url()).pathname),
+  );
+  await manage.getByRole("group", { name: localName, exact: true }).getByRole("button", { name: "Copy", exact: true }).click();
+  assert.equal((await copyPost).status(), 200);
+  await manage.getByText(new RegExp(`Copied .* to ${accountA.email.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`)).waitFor();
+  assert(
+    [...sheets.values()].some((s) => s.ownerId === accountA.id && s.draft.name === localName),
+    "opted-in copy missing from account",
+  );
+  assert.equal(await page.evaluate((k) => localStorage.getItem(k), localKey), localSeed);
   await manage.getByRole("button", { name: "Close", exact: true }).click();
   await manage.waitFor({ state: "hidden" });
 
-  const signedOut = await newContext("signed-out-public");
-  const viewer = await signedOut.newPage();
-  viewer.setDefaultTimeout(10000);
-  const watch = watchErrors(viewer);
-  await viewer.goto(`${BASE}/share/${shareId}`);
-  await viewer.getByRole("heading", { level: 1, name: HERO_NAME }).waitFor();
-  assert.equal(await viewer.locator('main[data-readonly="true"]').count(), 1);
-  for (const label of ["Save Hero", "Edit Hero", "Export JSON"]) {
-    assert.equal(
-      await viewer.getByText(label, { exact: true }).count(),
-      0,
-      `public viewer must not show ${label}`,
-    );
-  }
-  const editable = await viewer.evaluate(
-    () =>
-      [...document.querySelectorAll("main textarea, main input, main select")]
-        .filter((el) => !el.readOnly && !el.disabled).length,
-  );
-  assert.equal(editable, 0, "public viewer must not have editable fields");
-  const viewerKeys = await viewer.evaluate(() =>
-    Object.keys(localStorage).filter((key) => key.startsWith("legends-rise:hero:")),
-  );
-  assert.deepEqual(viewerKeys, [], "public viewer must not write hero localStorage");
-  assertCleanErrors(watch, "public share viewer");
-  state.signedOutContext = signedOut;
+  // Share UI + public read-only viewer with share art.
+  await page.getByRole("button", { name: "Manage Heroes", exact: true }).click();
+  const manage2 = page.getByRole("dialog", { name: "Manage Heroes" });
+  await manage2.getByRole("group", { name: heroName, exact: true }).getByRole("button", { name: "Share", exact: true }).click();
+  const share = page.getByRole("dialog", { name: "Share Hero" });
+  await share.waitFor();
+  const link = share.getByRole("textbox", { name: "Share link" });
+  await page.waitForFunction(() => /\/share\/[A-Za-z0-9_-]{12}$/.test(document.querySelector('dialog input[aria-label="Share link"]')?.value || ""));
+  const publicShareId = (await link.inputValue()).match(/\/share\/([A-Za-z0-9_-]{12})$/)[1];
+  const publicPut = page.waitForResponse((r) => r.request().method() === "PUT" && r.url().endsWith(`/api/sheets/${sheetId}/access`));
+  await share.getByRole("checkbox", { name: "Anyone with the link can view" }).click();
+  assert.equal((await publicPut).status(), 200);
+  await share.getByLabel("Invite Email").fill(accountB.email);
+  const invitePost = page.waitForResponse((r) => r.request().method() === "POST" && r.url().endsWith(`/api/sheets/${sheetId}/access/invites`));
+  await share.getByRole("button", { name: "Invite", exact: true }).click();
+  assert.equal((await invitePost).status(), 200);
+  assert.deepEqual(JSON.parse(requests.findLast((r) => r.path.endsWith("/access/invites")).text), { email: accountB.email });
 
-  const ownerShare = await state.contextA.newPage();
-  ownerShare.setDefaultTimeout(10000);
-  await ownerShare.goto(`${BASE}/share/${shareId}`);
-  await ownerShare.getByRole("heading", { level: 1, name: HERO_NAME }).waitFor();
-  const edit = ownerShare.getByRole("link", { name: "Edit Hero", exact: true });
-  await edit.waitFor();
+  const viewer = await newContext();
+  const shareArt = viewer.page.waitForResponse(
+    (r) => r.request().method() === "GET" && new URL(r.url()).pathname === `/api/share/${publicShareId}/art/${token}`,
+  );
+  await viewer.page.goto(`${base}/share/${publicShareId}`);
+  assert.equal((await shareArt).status(), 200);
+  await viewer.page.getByRole("heading", { level: 1, name: heroName }).waitFor();
+  await viewer.page.waitForFunction(() => { const img = document.querySelector("main.sheet img.portrait"); return img && img.naturalWidth > 0; });
+  assert.equal(await viewer.page.locator('main[data-readonly="true"]').count(), 1);
+  for (const label of ["Edit Hero", "Save Hero", "Export JSON"])
+    assert.equal(await viewer.page.getByText(label, { exact: true }).count(), 0);
   assert.equal(
-    await edit.getAttribute("href"),
-    `/character-sheet?hero=${encodeURIComponent(state.sheetId)}`,
-  );
-  await ownerShare.close();
-  await ownerPage.close();
-});
-
-await check("5: opaque 404 view for private/unknown/foreign links, never 403", async () => {
-  const priv = await apiJson(state.contextA, `/api/sheets/${state.sheetId}/access`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    data: { public: false },
-  });
-  assert.equal(priv.response.status(), 200);
-  const shareId = state.shareId;
-
-  const viewer = await state.signedOutContext.newPage();
-  viewer.setDefaultTimeout(10000);
-  const statuses = [];
-  viewer.on("response", (response) => statuses.push(response.status()));
-
-  const readUnavailable = async () => {
-    await viewer.getByRole("heading", { level: 1, name: "Sheet not available" }).waitFor();
-    const heading = await viewer.getByRole("heading", { level: 1 }).innerText();
-    const message = await viewer.locator("main.shared-sheet p").first().innerText();
-    return { heading, message };
-  };
-
-  const mainSignIn = (page) =>
-    page.locator("main.shared-sheet").getByRole("button", { name: "Sign In", exact: true });
-
-  await viewer.goto(`${BASE}/share/${shareId}`);
-  const privateView = await readUnavailable();
-  await mainSignIn(viewer).waitFor();
-
-  await viewer.goto(`${BASE}/share/AAAAAAAAAAAA`);
-  const unknownView = await readUnavailable();
-  await mainSignIn(viewer).waitFor();
-  assert.equal(privateView.heading, unknownView.heading);
-  assert.equal(privateView.message, unknownView.message);
-
-  const contextB = await newContext("userB");
-  const userB = await signIn(contextB, { name: "User B", email: EMAIL_B });
-  state.contextB = contextB;
-  state.userB = userB;
-  const pageB = await contextB.newPage();
-  pageB.setDefaultTimeout(10000);
-  pageB.on("response", (response) => statuses.push(response.status()));
-  await pageB.goto(`${BASE}/share/${shareId}`);
-  await pageB.getByRole("heading", { level: 1, name: "Sheet not available" }).waitFor();
-  const foreignView = {
-    heading: await pageB.getByRole("heading", { level: 1 }).innerText(),
-    message: await pageB.locator("main.shared-sheet p").first().innerText(),
-  };
-  assert.equal(foreignView.heading, privateView.heading);
-  assert.equal(foreignView.message, privateView.message);
-  assert.equal(
-    await mainSignIn(pageB).count(),
+    await viewer.page.evaluate(() => [...document.querySelectorAll("main input, main textarea, main select")].filter((el) => !el.readOnly && !el.disabled).length),
     0,
-    "signed-in non-granted viewer should not see Sign In",
-  );
-  assert.ok(!statuses.includes(403), `saw 403 response(s): ${statuses.join(",")}`);
-  await viewer.close();
-  await pageB.close();
-});
-
-await check("6: invite email claim, shared-with-me, read-only view, revoke", async () => {
-  const shareId = state.shareId;
-  const ownerPage = await state.contextA.newPage();
-  ownerPage.setDefaultTimeout(10000);
-  await ownerPage.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-  await ownerPage.getByLabel("Hero Name").waitFor();
-  await openManage(ownerPage);
-  const share = await openShareDialog(ownerPage, HERO_NAME);
-  await share.getByLabel("Invite Emails").fill(EMAIL_B);
-  const saveInvites = ownerPage.waitForResponse(
-    (response) =>
-      response.request().method() === "PUT" &&
-      new URL(response.url()).pathname.endsWith("/access") &&
-      response.status() === 200,
-  );
-  await share.getByRole("button", { name: "Save Invites", exact: true }).click();
-  await saveInvites;
-  await share.locator(".share-people li span", { hasText: EMAIL_B }).first().waitFor();
-  await share.getByRole("button", { name: "Close", exact: true }).click();
-  await share.waitFor({ state: "hidden" });
-  await ownerPage.close();
-
-  const pageB = await state.contextB.newPage();
-  pageB.setDefaultTimeout(10000);
-  const watchB = watchErrors(pageB);
-  await pageB.goto(`${BASE}/share/${shareId}`);
-  await pageB.getByRole("heading", { level: 1, name: HERO_NAME }).waitFor();
-  assert.equal(await pageB.locator('main[data-readonly="true"]').count(), 1);
-  assert.equal(await pageB.getByText("Edit Hero", { exact: true }).count(), 0);
-  assert.equal(await pageB.getByText("Save Hero", { exact: true }).count(), 0);
-  assert.equal(
-    await pageB.evaluate(
-      () =>
-        [...document.querySelectorAll("main textarea, main input, main select")]
-          .filter((el) => !el.readOnly && !el.disabled).length,
-    ),
-    0,
-    "granted viewer must not have editable fields",
   );
 
-  await pageB.goto(`${BASE}/hero-editor`);
-  await pageB.getByLabel("Hero Name").waitFor();
-  const manage = await openManage(pageB);
-  const sharedHeading = manage.getByRole("heading", { name: "Shared with me" });
-  await sharedHeading.waitFor();
-  await manage.getByRole("heading", { level: 3, name: HERO_NAME }).waitFor();
-  const viewLink = manage.getByRole("link", { name: "View Shared Sheet" }).first();
-  assert.equal(await viewLink.getAttribute("href"), `/share/${shareId}`);
-  await pageB.keyboard.press("Escape");
-  await manage.waitFor({ state: "hidden" });
-  assertCleanErrors(watchB, "granted viewer");
-  await pageB.close();
-
-  const revoke = await apiJson(state.contextA, `/api/sheets/${state.sheetId}/access`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    data: { revokeUserIds: [state.userB.id] },
-  });
-  assert.equal(revoke.response.status(), 200);
-  assert.deepEqual(revoke.body.grants, []);
-
-  const afterRevoke = await state.contextB.newPage();
-  afterRevoke.setDefaultTimeout(10000);
-  await afterRevoke.goto(`${BASE}/share/${shareId}`);
-  await afterRevoke
-    .getByRole("heading", { level: 1, name: "Sheet not available" })
-    .waitFor();
-  await afterRevoke.close();
-});
-
-await check("7: local hero auto-import on sign-in migrates to cloud", async () => {
-  const raw = await state.contextA.request.get(`${BASE}/api/sheets/${state.sheetId}`);
-  assert.equal(raw.status(), 200);
-  const draft = JSON.parse(await raw.text());
-  const migrationId = crypto.randomUUID();
-  const migrationName = `Migrated Hero ${STAMP}`;
-  draft.id = migrationId;
-  draft.name = migrationName;
-  draft.modifiedAt = new Date().toISOString();
-  const key = `legends-rise:hero:${migrationId}`;
-  const seed = JSON.stringify(draft);
-
-  const context = await newContext("userC");
-  await context.addInitScript(
-    ({ seedKey, seedValue }) => {
-      try {
-        if (sessionStorage.getItem("cloud-check-seeded")) return;
-        sessionStorage.setItem("cloud-check-seeded", "1");
-        localStorage.setItem(seedKey, seedValue);
-      } catch {
-        // Storage unavailable.
-      }
-    },
-    { seedKey: key, seedValue: seed },
-  );
-  await signIn(context, { name: "User C", email: EMAIL_C });
-  state.contextC = context;
-  const page = await context.newPage();
-  page.setDefaultTimeout(10000);
-  await page.goto(`${BASE}/hero-editor`);
-  await page.getByLabel("Hero Name").waitFor();
-  await poll(
-    async () => (await page.evaluate((k) => localStorage.getItem(k), key)) === null,
-    { label: "local hero key removed after upload" },
-  );
-
-  const manage = await openManage(page);
-  await manage.getByRole("heading", { level: 3, name: migrationName }).waitFor();
-  const listed = await apiJson(context, "/api/sheets");
-  assert.equal(listed.response.status(), 200);
-  const row = listed.body.sheets.find((sheet) => sheet.id === migrationId);
-  assert.ok(row, `GET /api/sheets for C missing ${migrationId}: ${listed.text}`);
-  assert.equal(row.title, migrationName);
-  await page.close();
-});
-
-await check("8: signed-out editor regression uses localStorage unchanged", async () => {
-  const raw = await state.contextA.request.get(`${BASE}/api/sheets/${state.sheetId}`);
-  assert.equal(raw.status(), 200);
-  const draft = JSON.parse(await raw.text());
-  const localId = crypto.randomUUID();
-  const initialName = `Local Seed ${STAMP}`;
-  draft.id = localId;
-  draft.name = initialName;
-  draft.modifiedAt = new Date().toISOString();
-  const key = `legends-rise:hero:${localId}`;
-  const seed = JSON.stringify(draft);
-
-  const context = await newContext("signed-out-regression");
-  await context.addInitScript(
-    ({ seedKey, seedValue }) => {
-      try {
-        if (sessionStorage.getItem("local-check-seeded")) return;
-        sessionStorage.setItem("local-check-seeded", "1");
-        localStorage.setItem(seedKey, seedValue);
-      } catch {
-        // Storage unavailable.
-      }
-    },
-    { seedKey: key, seedValue: seed },
-  );
-  const page = await context.newPage();
-  page.setDefaultTimeout(10000);
-  const watch = watchErrors(page);
-  await page.goto(`${BASE}/hero-editor?hero=${localId}`);
-  await page.getByLabel("Hero Name").waitFor();
-  await poll(
-    async () => (await page.getByLabel("Hero Name").inputValue()) === initialName,
-    { label: "local hero loaded from localStorage" },
-  );
-  const editedName = `Local Edited ${STAMP}`;
-  await page.getByLabel("Hero Name").fill(editedName);
-  await poll(
-    async () => {
-      const stored = await page.evaluate((k) => localStorage.getItem(k), key);
-      return stored && JSON.parse(stored).name === editedName;
-    },
-    { label: "local hero edit persisted" },
-  );
-  const manage = await openManage(page);
-  await manage.getByText("Heroes saved in this browser.").waitFor();
-  await manage.getByRole("heading", { level: 3, name: editedName }).waitFor();
-  assertCleanErrors(watch, "signed-out editor");
-  await page.close();
-});
-
-await check("9: viewports 320/375/1280 overflow, share dialog, Navigation account", async () => {
-  const shareId = state.shareId;
-  const pub = await apiJson(state.contextA, `/api/sheets/${state.sheetId}/access`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    data: { public: true },
-  });
-  assert.equal(pub.response.status(), 200);
-
-  const editorPage = await state.contextA.newPage();
-  editorPage.setDefaultTimeout(10000);
-  const publicPage = await state.signedOutContext.newPage();
-  publicPage.setDefaultTimeout(10000);
-
-  for (const width of [320, 375, 1280]) {
-    await editorPage.setViewportSize({ width, height: 900 });
-    await editorPage.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-    await editorPage.getByLabel("Hero Name").waitFor();
-    const editorOverflow = await editorPage.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    assert.ok(
-      editorOverflow.scrollWidth <= editorOverflow.innerWidth + 1,
-      `editor overflow at ${width}: ${JSON.stringify(editorOverflow)}`,
-    );
-
-    await publicPage.setViewportSize({ width, height: 900 });
-    await publicPage.goto(`${BASE}/share/${shareId}`);
-    await publicPage.getByRole("heading", { level: 1, name: HERO_NAME }).waitFor();
-    const shareOverflow = await publicPage.evaluate(() => ({
-      scrollWidth: document.documentElement.scrollWidth,
-      innerWidth: window.innerWidth,
-    }));
-    assert.ok(
-      shareOverflow.scrollWidth <= shareOverflow.innerWidth + 1,
-      `public share overflow at ${width}: ${JSON.stringify(shareOverflow)}`,
-    );
-  }
-
-  // Share dialog fits at 320.
-  await editorPage.setViewportSize({ width: 320, height: 900 });
-  await editorPage.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-  await editorPage.getByLabel("Hero Name").waitFor();
-  await openManage(editorPage);
-  const shareDialog = await openShareDialog(editorPage, HERO_NAME);
-  const fit = await shareDialog.evaluate((el) => {
-    const rect = el.getBoundingClientRect();
-    return {
-      scrollWidth: el.scrollWidth,
-      clientWidth: el.clientWidth,
-      left: rect.left,
-      right: rect.right,
-      innerWidth: window.innerWidth,
-    };
-  });
-  assert.ok(
-    fit.scrollWidth <= fit.clientWidth + 1,
-    `share dialog horizontal overflow at 320: ${JSON.stringify(fit)}`,
-  );
-  assert.ok(
-    fit.left >= -1 && fit.right <= fit.innerWidth + 1,
-    `share dialog extends past viewport at 320: ${JSON.stringify(fit)}`,
-  );
-  await shareDialog.getByRole("button", { name: "Close", exact: true }).click();
-  await editorPage.keyboard.press("Escape");
-
-  // Navigation account control: mobile menu at 320, inline at 1280 (>= 1240px breakpoint).
-  const navPage = await state.contextA.newPage();
-  navPage.setDefaultTimeout(10000);
-  await navPage.setViewportSize({ width: 320, height: 900 });
-  await navPage.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-  await navPage.getByLabel("Hero Name").waitFor();
-  const accountEmail = navPage.locator(".account-email");
-  assert.equal(await accountEmail.isVisible(), false, "account hidden in closed mobile menu");
-  await navPage.getByRole("button", { name: "Open menu" }).click();
-  await accountEmail.waitFor({ state: "visible" });
-  const signOut = navPage.getByRole("button", { name: "Sign Out", exact: true });
-  await signOut.waitFor({ state: "visible" });
-  assert.equal(await accountEmail.innerText(), EMAIL_A);
-  const mobileBox = await signOut.boundingBox();
-  assert.ok(mobileBox && mobileBox.x >= 0 && mobileBox.x + mobileBox.width <= 320 + 1);
-  await navPage.getByRole("button", { name: "Close menu" }).click();
-
-  await navPage.setViewportSize({ width: 1280, height: 900 });
-  await navPage.goto(`${BASE}/hero-editor?hero=${state.sheetId}`);
-  await navPage.getByLabel("Hero Name").waitFor();
-  await accountEmail.waitFor({ state: "visible" });
-  await signOut.waitFor({ state: "visible" });
-  assert.equal(await accountEmail.innerText(), EMAIL_A);
-  assert.equal(
-    await navPage.locator(".menu-toggle").isVisible(),
-    false,
-    "desktop navigation (>= 1240px) should not show the mobile menu toggle",
-  );
-  const desktopBox = await signOut.boundingBox();
-  assert.ok(desktopBox && desktopBox.x >= 0 && desktopBox.x + desktopBox.width <= 1280 + 1);
-  const navOverflow = await navPage.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  assert.ok(
-    navOverflow.scrollWidth <= navOverflow.innerWidth + 1,
-    `desktop nav overflow: ${JSON.stringify(navOverflow)}`,
-  );
-  await navPage.close();
-  await editorPage.close();
-  await publicPage.close();
-});
-
-  }
-  console.log(`RESULT: ${passed} passed, ${failed} failed`);
-  exitCode = failed === 0 ? 0 : 1;
+  // Signed-out legacy data URLs are ignored in editor and play sheet; export keeps exact bytes.
+  const legacyId = crypto.randomUUID();
+  const dataUrl = `data:image/png;base64,${PNG.toString("base64")}`;
+  const legacyKey = `legends-rise:hero:${legacyId}`;
+  const legacySeed = JSON.stringify({ ...localDraft, id: legacyId, name: `Legacy ${STAMP}`, portrait: dataUrl });
+  const legacy = await newContext(null, { key: legacyKey, value: legacySeed });
+  await legacy.page.goto(`${base}/hero-editor?hero=${legacyId}`);
+  await legacy.page.getByLabel("Hero Name").waitFor();
+  const editor = legacy.page.locator(".portrait-editor");
+  await editor.getByText("Sign in to add a portrait to your hero.", { exact: true }).waitFor();
+  await editor.locator("svg.portrait").waitFor();
+  assert.equal(await editor.locator("img.portrait").count(), 0);
+  assert.equal(await editor.locator('input[type="file"]').count(), 0);
+  const [download] = await Promise.all([
+    legacy.page.waitForEvent("download"),
+    legacy.page.getByRole("button", { name: "Export JSON", exact: true }).click(),
+  ]);
+  assert.equal(JSON.parse(await readFile(await download.path(), "utf8")).portrait, dataUrl);
+  await legacy.page.getByRole("link", { name: "Open Sheet", exact: true }).click();
+  await legacy.page.locator(".sheet").waitFor();
+  assert.equal(await legacy.page.locator(".sheet img.portrait").count(), 0);
+  await legacy.page.locator(".sheet svg.portrait").waitFor();
+  assert.equal(await legacy.page.evaluate((k) => localStorage.getItem(k), legacyKey), legacySeed);
+  assert.deepEqual(external, []);
+  assert.deepEqual(violations, []);
+  console.log("cloud browser smoke passed");
 } catch (error) {
-  failed += 1;
-  console.log(`FAIL fatal: ${error instanceof Error ? error.stack || error.message : String(error)}`);
-  console.log(`RESULT: ${passed} passed, ${failed} failed`);
-  exitCode = 1;
+  failed = true;
+  console.error(error instanceof Error ? error.stack || error.message : error);
 } finally {
-  await stopServers();
+  for (const context of contexts) await context.close().catch(() => {});
+  await browser.close().catch(() => {});
+  await site.close().catch(() => {});
 }
-console.log(`exit ${exitCode}`);
-process.exit(exitCode);
+process.exit(failed ? 1 : 0);

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { portraitSource, rasterType } from "../portrait";
+import {
+  artPortraitVersion,
+  dataUrlBlob,
+  decodePortraitDataUrl,
+  portraitSource,
+  portraitUrl,
+  rasterType,
+} from "../portrait";
 
 const png = "\x89PNG\r\n\x1a\n" + "\x00\x00\x00\rIHDR";
 const jpeg = "\xff\xd8\xff\xe0" + "\x00\x10JFIF\x00\x01";
@@ -120,5 +127,46 @@ describe("portraitSource", () => {
     expect(portraitSource(`data:image/png;base64,${over}`)).toEqual({
       oversized: true,
     });
+  });
+});
+
+describe("portrait conversion and art URLs", () => {
+  it("decodes valid data URLs into typed blobs", async () => {
+    const value = dataUrl("png", png);
+    const decoded = decodePortraitDataUrl(value);
+    expect("data" in decoded && decoded.data.type).toBe("png");
+    const blob = dataUrlBlob(value);
+    expect(blob?.type).toBe("image/png");
+    expect(blob?.size).toBe(png.length);
+    const bytes = new Uint8Array((await blob!.arrayBuffer()) as ArrayBuffer);
+    expect(String.fromCharCode(...bytes)).toBe(png);
+    expect(dataUrlBlob("data:image/png;base64,AAAA")).toBeUndefined();
+    expect(dataUrlBlob("https://example.com/a.png")).toBeUndefined();
+  });
+
+  it("parses art portrait versions and builds sheet/share art URLs", () => {
+    expect(artPortraitVersion("art:abcd1234.webp")).toBe("abcd1234.webp");
+    expect(artPortraitVersion("art:")).toBeUndefined();
+    expect(artPortraitVersion("art:a/b")).toBeUndefined();
+    expect(artPortraitVersion("not-art")).toBeUndefined();
+
+    expect(portraitUrl("art:abcd1234.webp", { sheetId: "sheet/1" })).toBe(
+      "/api/sheets/sheet%2F1/art/abcd1234.webp",
+    );
+    expect(portraitUrl("art:abcd1234.webp", { shareId: "share 1" })).toBe(
+      "/api/share/share%201/art/abcd1234.webp",
+    );
+    expect(portraitUrl("art:abcd1234.webp", "legacy-share")).toBe(
+      "/api/share/legacy-share/art/abcd1234.webp",
+    );
+    expect(portraitUrl("art:abcd1234.webp", {})).toBeUndefined();
+    expect(portraitUrl("art:bad/version", { sheetId: "s" })).toBeUndefined();
+    expect(portraitUrl(png && dataUrl("png", png), { sheetId: "s" })).toBe(
+      dataUrl("png", png),
+    );
+    expect(portraitUrl("https://example.com/a.png", { sheetId: "s" })).toBe(
+      "https://example.com/a.png",
+    );
+    expect(portraitUrl("data:text/html,oops", { sheetId: "s" })).toBeUndefined();
   });
 });

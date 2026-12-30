@@ -17,13 +17,11 @@ import {
 } from "./progress";
 import {
   lazy,
-  startTransition,
   Suspense,
   use,
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -63,7 +61,10 @@ import {
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
 import HeroNoteFields from "../../components/HeroNoteFields";
-import { useHeroSave } from "../../components/HeroSave/useHeroSave";
+import {
+  useHeroSave,
+  type SaveStatus,
+} from "../../components/HeroSave/useHeroSave";
 import ManageHeroes, { type CloudLibraryApi } from "./ManageHeroes";
 import { sections } from "./sections";
 import { offerBuilds } from "../../character/starterEligibility";
@@ -79,7 +80,13 @@ import {
 } from "./creation";
 import { portraitSource } from "../../character/portrait";
 import { download } from "../../character/download";
-import { getSheet, listSheets, type SheetSummary } from "../../character/api";
+import {
+  getSheet,
+  listSheets,
+  portraitUrl,
+  uploadSheetPortrait,
+  type SheetSummary,
+} from "../../character/api";
 import { signInWithGoogle } from "../../character/authClient";
 import { useSheetSession, type SheetMode } from "../../character/sheetSession";
 import "./index.scss";
@@ -101,6 +108,19 @@ const AncestryEditor = lazy(() => import("./AncestryEditor"));
 
 function title(draft: HeroDraft) {
   return (draft.name.trim() || "Unnamed Hero") + " · Level " + draft.level;
+}
+
+function withPortrait(draft: HeroDraft, portrait?: string): HeroDraft {
+  if (draft.sheet) {
+    const sheet = { ...draft.sheet };
+    if (portrait) sheet.portrait = portrait;
+    else delete sheet.portrait;
+    return { ...draft, sheet };
+  }
+  const next = { ...draft };
+  if (portrait) next.portrait = portrait;
+  else delete next.portrait;
+  return next;
 }
 
 type PendingChange = {
@@ -129,13 +149,15 @@ function restoredIndex(session?: Creation) {
 
 export default function HeroEditor() {
   const session = useSheetSession();
-  if (session.status === "pending" || !session.ready)
+  if (session.status === "pending")
     return (
       <main className="hero-editor">
         <p role="status">Loading…</p>
       </main>
     );
-  return session.mode === "cloud" ? <CloudEditor /> : <LocalEditor />;
+  if (session.mode === "cloud" && session.user)
+    return <CloudEditor key={session.user.id} accountId={session.user.id} />;
+  return <LocalEditor key="local" />;
 }
 
 function LocalEditor() {
@@ -165,11 +187,10 @@ function LocalEditor() {
 type CloudInit = {
   draft: HeroDraft;
   saved?: HeroDraft;
-  etag?: string;
   error: string;
 };
 
-function CloudEditor() {
+function CloudEditor({ accountId }: { accountId: string }) {
   const [params] = useSearchParams();
   const [heroId] = useState(() => params.get("hero"));
   const [initial, setInitial] = useState<CloudInit | undefined>(() =>
@@ -210,9 +231,9 @@ function CloudEditor() {
     if (!heroId) return;
     let cancelled = false;
     getSheet(heroId).then(
-      ({ draft, etag }) => {
+      ({ draft }) => {
         if (cancelled) return;
-        setInitial({ draft, saved: draft, etag, error: "" });
+        setInitial({ draft, saved: draft, error: "" });
       },
       () => {
         if (cancelled) return;
@@ -248,9 +269,9 @@ function CloudEditor() {
   return (
     <EditorBody
       mode="cloud"
+      accountId={accountId}
       initialDraft={initial.draft}
       initialSaved={initial.saved}
-      initialEtag={initial.etag}
       initialError={initial.error}
       libraryWarning={library.error}
       cloudLibrary={cloudLibrary}
@@ -260,9 +281,9 @@ function CloudEditor() {
 
 type EditorBodyProps = {
   mode: SheetMode;
+  accountId?: string;
   initialDraft: HeroDraft;
   initialSaved?: HeroDraft;
-  initialEtag?: string;
   initialError: string;
   libraryWarning: string;
   cloudLibrary?: CloudLibraryApi;
@@ -270,9 +291,9 @@ type EditorBodyProps = {
 
 function EditorBody({
   mode,
+  accountId,
   initialDraft,
   initialSaved,
-  initialEtag,
   initialError,
   libraryWarning,
   cloudLibrary,
@@ -292,18 +313,23 @@ function EditorBody({
   const [localWarning, setLocalWarning] = useState(libraryWarning);
   for (const source of selections(draft.sources)) use(prepareArchetype(source));
   const [managing, setManaging] = useState(false);
-  const storage = useHeroSave();
-  const { clear, setEtag } = storage;
-  const appliedEtag = useRef(false);
-  if (!appliedEtag.current) {
-    appliedEtag.current = true;
-    if (mode === "cloud" && initialEtag !== undefined) setEtag(initialEtag);
-  }
+  const storage = useHeroSave(accountId);
+  const { clear } = storage;
   const [cloudLoading, setCloudLoading] = useState(false);
   const cloudRequest = useRef(0);
   // Navigation can start before React commits the save feedback. Query
   // replacements from locate() keep this editor and its draft mounted.
   const unsaved = useRef(false);
+  const [hasUnsaved, setHasUnsaved] = useState(false);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const savingRef = useRef(false);
+  const lifecycle = useRef(0);
+  const changeVersion = useRef(0);
+  function setUnsaved(value: boolean) {
+    unsaved.current = value;
+    setHasUnsaved(value);
+  }
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       unsaved.current &&
@@ -349,12 +375,20 @@ function EditorBody({
   const section = sections[index];
   const { id, icon: Icon } = section;
   const followUp = !!guided && guided.steps.length > throughExperiences.length;
-  const dirty = !!storage.error;
-  const portrait = draftPortrait(draft);
-  const hiddenPortrait = useMemo(
-    () => portrait && !portraitSource(portrait).src,
-    [portrait],
-  );
+  const dirty = hasUnsaved || !!storage.error;
+  const storedPortrait = draftPortrait(draft);
+  const portrait =
+    mode === "cloud" && storedPortrait && !storedPortrait.startsWith("data:")
+      ? storedPortrait
+      : undefined;
+  const saveStatus: SaveStatus =
+    storage.status === "saving"
+      ? "saving"
+      : storage.status === "failed"
+        ? "failed"
+        : hasUnsaved
+          ? "editing"
+          : storage.status;
   const identity = identityNames(draft.sources, [
     "Ancestry",
     "Class",
@@ -369,10 +403,10 @@ function EditorBody({
 
   function openSheet() {
     const label = "Open Sheet";
-    return saved === draft ? (
+    return saved?.id ? (
       <Link
         className="button button--secondary"
-        to={"/character-sheet?hero=" + encodeURIComponent(draft.id)}
+        to={"/character-sheet?hero=" + encodeURIComponent(saved.id)}
       >
         {label}
       </Link>
@@ -428,11 +462,15 @@ function EditorBody({
   }
 
   const replaceHero = useCallback(
-    (hero?: HeroDraft, etag?: string) => {
+    (hero?: HeroDraft) => {
       revision.current++;
+      lifecycle.current++;
+      saveRequest.current++;
+      savingRef.current = false;
+      changeVersion.current = 0;
       unsaved.current = false;
+      setHasUnsaved(false);
       clear();
-      if (mode === "cloud") setEtag(hero ? etag : undefined);
       setFocus(undefined);
       setError("");
       setNotice("");
@@ -445,7 +483,7 @@ function EditorBody({
       setDraft(hero ?? newDraft());
       setIndex(0);
     },
-    [clear, mode, setEtag],
+    [clear],
   );
 
   // Local selections already own the draft. Only a different URL identity
@@ -471,10 +509,10 @@ function EditorBody({
     }
     setCloudLoading(true);
     getSheet(heroId).then(
-      ({ draft, etag }) => {
+      ({ draft }) => {
         if (request !== cloudRequest.current) return;
         setCloudLoading(false);
-        replaceHero(draft, etag);
+        replaceHero(draft);
         setIndex(restoredIndex(currentCreation(draft, location.state?.creation)));
       },
       () => {
@@ -488,13 +526,15 @@ function EditorBody({
 
   useLayoutEffect(
     () => () => {
-      // A file read can outlive the editor that started it.
+      // A file read or save can outlive the editor that started it.
       revision.current++;
+      lifecycle.current++;
+      saveRequest.current++;
     },
     [],
   );
 
-  function open(hero?: HeroDraft, importRevision?: number, etag?: string) {
+  function open(hero?: HeroDraft, importRevision?: number) {
     if (importRevision === undefined && importing) revision.current++;
     review({
       title: "Discard Unsaved Changes?",
@@ -506,15 +546,14 @@ function EditorBody({
           if (revision.current !== importRevision) return;
           if (mode === "cloud") {
             // Imported heroes are saved as new cloud sheets; never write to
-            // browser storage while signed in.
+            // browser storage while signed in. Wait for the server copy
+            // before putting its ID in the URL.
             replaceHero(hero);
-            const persisted = storage.persist(hero, undefined, true);
-            if (persisted) {
-              setDraft(persisted);
-              setSaved(persisted);
-            }
-            locate(hero.id, !saved);
+            changeVersion.current++;
+            setUnsaved(true);
+            locate(undefined, true, null);
             move(0);
+            void performSave(hero, undefined, null);
             return;
           }
           // A quota or storage failure must leave the current draft and its
@@ -530,51 +569,184 @@ function EditorBody({
             return;
           }
         }
-        replaceHero(next, etag);
+        replaceHero(next);
         locate(next?.id, !saved);
         move(0);
       },
     });
   }
 
-  function save(hero: HeroDraft, manual = false, session = creation) {
-    revision.current++;
-    if (hero.id !== draft.id || hero.level !== draft.level) setFocus(undefined);
-    const previous = saved?.id === hero.id ? saved : undefined;
-    const result = storage.persist(hero, previous, manual);
-    unsaved.current = !result;
-    setDraft(result ?? hero);
-    setSaved(result ?? previous);
-    if (result) setError("");
+  function creationFor(
+    hero: HeroDraft,
+    session: Creation | null | undefined = creation,
+  ) {
     const next =
       session && !session.classId && hero.classChoice
         ? { ...session, classId: hero.classChoice.id, steps: [id] }
         : session;
-    locate(
-      (result ?? previous)?.id,
-      true,
-      currentCreation(hero, next ?? null) ?? null,
-    );
+    return currentCreation(hero, next ?? null) ?? null;
   }
 
-  function saveAsNewCopy() {
-    const current = draft;
+  function save(hero: HeroDraft, session = creation) {
     revision.current++;
-    unsaved.current = false;
-    clear();
-    const copy = storage.saveAsCopy(current);
-    if (!copy) return;
-    setFocus(undefined);
+    changeVersion.current++;
+    if (hero.id !== draft.id || hero.level !== draft.level) setFocus(undefined);
+    const previous = saved?.id === hero.id ? saved : undefined;
+    if (mode === "local") {
+      const result = storage.edit(hero, previous);
+      setUnsaved(!result);
+      setDraft(result ?? hero);
+      setSaved(result ?? previous);
+      if (result) setError("");
+      locate((result ?? previous)?.id, true, creationFor(hero, session));
+      return;
+    }
+    setError("");
+    setDraft(hero);
+    setUnsaved(true);
+    // An unsaved new cloud hero waits for Save Hero before its ID enters the URL.
+    locate(saved?.id, true, creationFor(hero, session));
+  }
+
+  function changePortrait(next?: string) {
+    save(withPortrait(draft, next), creation);
+  }
+
+  const saveRequest = useRef(0);
+  async function performSave(
+    baseDraft: HeroDraft,
+    previous: HeroDraft | undefined,
+    session: Creation | null | undefined,
+  ) {
+    const request = ++saveRequest.current;
+    const life = lifecycle.current;
+    const version = changeVersion.current;
+    savingRef.current = true;
+    try {
+      const result = await storage.save(baseDraft, previous);
+      if (request !== saveRequest.current || life !== lifecycle.current)
+        return undefined;
+      if (!result) {
+        setUnsaved(true);
+        return undefined;
+      }
+      const newerEdits = version !== changeVersion.current;
+      setSaved(result);
+      if (newerEdits) {
+        setUnsaved(true);
+        const latest = { ...draftRef.current, id: result.id };
+        setDraft((current) =>
+          current.id === result.id
+            ? current
+            : { ...current, id: result.id },
+        );
+        locate(result.id, true, creationFor(latest, session));
+      } else {
+        setUnsaved(false);
+        setDraft(result);
+        setError("");
+        locate(result.id, true, creationFor(result, session));
+      }
+      return result;
+    } finally {
+      if (request === saveRequest.current) savingRef.current = false;
+    }
+  }
+
+  async function saveNow() {
+    if (savingRef.current || storage.status === "saving") return;
+    revision.current++;
+    const hero = draft;
+    const previous = saved?.id === hero.id ? saved : undefined;
+    if (mode === "local") {
+      const result = storage.edit(hero, previous);
+      setUnsaved(!result);
+      setDraft(result ?? hero);
+      setSaved(result ?? previous);
+      if (result) {
+        setError("");
+        locate(result.id, true, creationFor(result, creation));
+      }
+      return;
+    }
+    await performSave(hero, previous, creation);
+  }
+
+  async function saveAsNewCopy() {
+    if (mode !== "cloud" || !accountId || savingRef.current) return;
+    const current = draft;
+    const life = lifecycle.current;
+    const copy = structuredClone(current);
+    copy.id = crypto.randomUUID();
+    copy.modifiedAt = new Date().toISOString();
+    savingRef.current = true;
+    revision.current++;
     setError("");
     setNotice("");
-    setBuildError("");
-    setPending(undefined);
-    setReduction(undefined);
-    setRules(undefined);
-    setTarget(undefined);
-    setDraft(copy);
-    setSaved(copy);
-    locate(copy.id, true, currentCreation(copy, creation ?? null) ?? null);
+    try {
+      let prepared = copy;
+      const sourcePortrait = draftPortrait(copy);
+      if (sourcePortrait?.startsWith("art:")) {
+        const url = portraitUrl(sourcePortrait, { sheetId: current.id });
+        if (!url) throw new Error("Portrait unavailable");
+        const response = await fetch(url, { credentials: "same-origin" });
+        if (!response.ok) throw new Error("Portrait unavailable");
+        const blob = await response.blob();
+        const { portrait: token } = await uploadSheetPortrait(
+          copy.id,
+          blob,
+          accountId,
+        );
+        prepared = withPortrait(copy, token);
+      }
+      if (life !== lifecycle.current) return;
+      const result = await storage.save(prepared, undefined);
+      if (life !== lifecycle.current) return;
+      if (!result) throw new Error("Save failed");
+      setFocus(undefined);
+      setError("");
+      setNotice("");
+      setBuildError("");
+      setPending(undefined);
+      setReduction(undefined);
+      setRules(undefined);
+      setTarget(undefined);
+      changeVersion.current++;
+      setUnsaved(false);
+      setDraft(result);
+      setSaved(result);
+      locate(
+        result.id,
+        true,
+        currentCreation(result, creation ?? null) ?? null,
+      );
+      void cloudLibrary?.reload();
+    } catch {
+      if (life === lifecycle.current) {
+        setUnsaved(true);
+        setError(
+          "Couldn’t save this hero as a new copy. Check your connection and try again.",
+        );
+      }
+    } finally {
+      savingRef.current = false;
+    }
+  }
+
+  function requestSaveAsNewCopy() {
+    if (savingRef.current) return;
+    if (!unsaved.current) {
+      void saveAsNewCopy();
+      return;
+    }
+    review({
+      title: "Save as New Copy?",
+      warning:
+        "Your current hero has unsaved changes. The new copy includes your current edits.",
+      lost: [],
+      affected: [],
+      commit: () => void saveAsNewCopy(),
+    });
   }
 
   // Persist immediately, but keep the current list mounted while the new
@@ -585,8 +757,7 @@ function EditorBody({
     session?: Creation,
   ) {
     const commit = () => {
-      if (session) save(updated, false, session);
-      else startTransition(() => save(updated));
+      save(updated, session);
       done?.();
     };
     if (!draft.classChoice || !draft.sheet || draft.sheet === updated.sheet)
@@ -910,9 +1081,7 @@ function EditorBody({
               className="button button--tertiary"
               onClick={() => {
                 setSignInError("");
-                void signInWithGoogle(
-                  location.pathname + location.search,
-                ).catch((reason: unknown) => {
+                void signInWithGoogle("/hero-editor").catch((reason: unknown) => {
                   setSignInError(
                     reason instanceof Error
                       ? reason.message
@@ -934,8 +1103,8 @@ function EditorBody({
           {openSheet()}
           <HeroSave
             primary
-            feedback={storage.feedback}
-            onSave={() => startTransition(() => save(draft, true))}
+            status={saveStatus}
+            onSave={() => void saveNow()}
           />
         </div>
         <Suspense fallback={null}>
@@ -955,33 +1124,11 @@ function EditorBody({
             }}
           />
         </Suspense>
-        {hiddenPortrait && (
-          <p role="status">
-            Portrait hidden. Only embedded PNG, JPEG, GIF or WebP images up to 2
-            MiB are supported. Export JSON preserves the original.
-          </p>
-        )}
         {(mode === "cloud" ? libraryWarning : localWarning) && (
           <div role="alert">
             {mode === "cloud" ? libraryWarning : localWarning}
           </div>
         )}
-        {session.status === "signedIn" &&
-          session.importState.status === "done" &&
-          session.importState.failed > 0 && (
-            <div role="alert" className="import-alert">
-              {session.importState.failed} local{" "}
-              {session.importState.failed === 1 ? "hero" : "heroes"} couldn’t
-              upload —{" "}
-              <button
-                type="button"
-                className="button button--tertiary"
-                onClick={() => session.retryImport()}
-              >
-                Retry
-              </button>
-            </div>
-          )}
         {signInError && <div role="alert">{signInError}</div>}
         {error && <div role="alert">{error}</div>}
         {storage.error && (
@@ -993,7 +1140,8 @@ function EditorBody({
                 <button
                   type="button"
                   className="button button--secondary"
-                  onClick={saveAsNewCopy}
+                  disabled={savingRef.current}
+                  onClick={requestSaveAsNewCopy}
                 >
                   Save as New Copy
                 </button>
@@ -1065,6 +1213,9 @@ function EditorBody({
               <PortraitEditor
                 key={draft.id}
                 value={portrait}
+                sheetId={saved?.id ?? draft.id}
+                accountId={accountId}
+                signedIn={mode === "cloud"}
                 disabled={
                   busy ||
                   importing ||
@@ -1073,13 +1224,7 @@ function EditorBody({
                   rules === draft ||
                   reduction?.draft === draft
                 }
-                change={(portrait) =>
-                  save(
-                    draft.sheet
-                      ? { ...draft, sheet: { ...draft.sheet, portrait } }
-                      : { ...draft, portrait },
-                  )
-                }
+                change={changePortrait}
               />
               <details key={"notes:" + draft.id}>
                 <summary>Backstory and Campaign Notes</summary>
@@ -1258,8 +1403,8 @@ function EditorBody({
               <Review draft={draft} identity={identity} navigate={navigate}>
                 <HeroSave
                   primary
-                  feedback={storage.feedback}
-                  onSave={() => startTransition(() => save(draft, true))}
+                  status={saveStatus}
+                  onSave={() => void saveNow()}
                 />
                 {openSheet()}
               </Review>
@@ -1335,11 +1480,12 @@ function EditorBody({
       {managing && (
         <ManageHeroes
           currentId={draft.id}
+          accountId={accountId}
           unsaved={dirty}
           close={() => setManaging(false)}
-          load={(hero, etag) => {
+          load={(hero) => {
             setManaging(false);
-            open(hero, undefined, etag);
+            open(hero);
           }}
           reset={() => {
             replaceHero();
