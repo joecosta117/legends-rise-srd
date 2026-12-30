@@ -2,3 +2,7 @@ node_modules/
 .dev.vars
 .wrangler/
 .dev/
+/dist/
+.DS_Store
+*.tsbuildinfo
+npm-debug.log*

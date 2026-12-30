@@ -11,7 +11,8 @@ const SHARE_ID_RE = /^[A-Za-z0-9_-]{12}$/
 const ART_VERSION_RE = /^[a-f0-9]{8}\.(webp|jpg)$/
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/
 
-const MAX_SHEET_BYTES = 1_048_576
+// 4 MiB: allows sheet JSON with an embedded portrait data URL (up to ~2.7 MB base64).
+const MAX_SHEET_BYTES = 4_194_304
 const MAX_ART_BYTES = 524_288
 
 export type SessionUser = {

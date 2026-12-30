@@ -2,7 +2,8 @@ import { changePaths, featureName } from "../../character/classes";
 import { pathName, selections } from "../../character/archetypes";
 import type { HeroDraft } from "../../character/drafts";
 import { resolveHero } from "../../character/resolve";
-import { reviewStats } from "../HeroEditor/reviewStats";
+import { replacements } from "../../character/rulesUpdate";
+import { statChanges } from "../HeroEditor/reviewStats";
 import {
   added,
   newChoices,
@@ -16,17 +17,14 @@ export async function preview(draft: HeroDraft, level = draft.level + 1) {
     resolveHero(draft),
     resolveHero(change.updated),
   ]);
-  const old = new Map<string, string | number | undefined>(reviewStats(before));
-  const stats = reviewStats(after).flatMap(([label, value]) => {
-    const previous = old.get(label);
-    old.delete(label);
-    return previous === value || label === "Level"
-      ? []
-      : [label + " · " + (previous ?? "—") + " → " + (value ?? "—")];
-  });
-  for (const [label, value] of old)
-    if (value !== undefined) stats.push(label + " · " + value + " → —");
-  return { ...change, stats, draft, missing: after.missing };
+  const stats = statChanges(before, after);
+  return {
+    ...change,
+    stats,
+    draft,
+    replacements: replacements(before.changes, change.updated),
+    missing: after.missing,
+  };
 }
 
 export type LevelPreview = Awaited<ReturnType<typeof preview>>;

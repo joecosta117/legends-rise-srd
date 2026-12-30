@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .classes {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .classes-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }
 
 .progression table {
@@ -17,10 +17,10 @@
   }
 
   tbody tr:is(:nth-child(5), :nth-child(8)) td {
-    border-top-color: rgba($heading-gold, .65);
+    border-top-color: rgba(styles.$heading-gold, .65);
 
     &:first-child {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       font-weight: 600;
     }
   }

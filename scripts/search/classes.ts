@@ -1,6 +1,6 @@
 import ts from "typescript";
 import { companionBlocks } from "../../src/content/companions.ts";
-import { coreLines } from "../../src/content/classStats.ts";
+import { coreLines, prerequisiteLabel } from "../../src/content/classStats.ts";
 import { contentId } from "../../src/utils/contentId.ts";
 import type { SearchCategory, SearchEntry } from "../../src/search/model.ts";
 import {
@@ -237,8 +237,22 @@ function publishedEntries(
       optionalField(row, "subtitle") ?? optionalField(row, "heading");
     const alias = subtitle && literal(subtitle);
     const gate = optionalField(row, "prerequisite");
+    const requirement = optionalField(row, "requiresFeature");
+    const required =
+      requirement &&
+      features.find((f) => literal(field(f, "id")) === literal(requirement));
+    if (requirement && !required)
+      fail(requirement, "unknown class feature prerequisite");
+    const label = prerequisiteLabel(
+      gate && literal(gate),
+      required &&
+        literal(field(optionalField(required, "card") ?? required, "name")),
+    );
     const tier = optionalField(row, "tier");
     const data = body(contents(row));
+    const description = card
+      ? literal(field(card, "descriptor"))
+      : (alias ?? data.mechanics.split("\n")[0]);
     const reference =
       collection && prefix.startsWith("reference")
         ? literal(field(collection, "name"))
@@ -256,14 +270,13 @@ function publishedEntries(
         reference,
         tier: tier ? Number(tier.getText()) : undefined,
         actionType: card ? literal(field(card, "actType")) : undefined,
-        description: card
-          ? literal(field(card, "descriptor"))
-          : (alias ?? data.mechanics.split("\n")[0]),
+        description:
+          prefix === "talents" && label
+            ? label + " · " + description
+            : description,
         aliases: alias ? [alias] : undefined,
         keywords: data.keywords,
-        mechanics: [gate && literal(gate), data.mechanics]
-          .filter(Boolean)
-          .join("\n"),
+        mechanics: [label, data.mechanics].filter(Boolean).join("\n"),
       },
     });
     if (children)

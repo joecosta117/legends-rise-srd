@@ -1,14 +1,16 @@
-import { useEffect, useRef, useState } from "react";
-import { saveDraft, type HeroDraft } from "../../character/drafts";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  saveDraft,
+  saveFailureReason,
+  type HeroDraft,
+} from "../../character/drafts";
 import { ApiError, createSheet, updateSheet } from "../../character/api";
 import { useSheetSession, type SheetMode } from "../../character/sheetSession";
 
 export type SaveFeedback = "automatic" | "manual" | "failed" | undefined;
 export type SaveErrorKind = "local" | "conflict" | "deleted" | "auth" | "network";
 
-const saveErrorMessages: Record<SaveErrorKind, string> = {
-  local:
-    "Couldn’t save this hero. Export JSON to keep your changes. Check browser storage or reload if another tab changed the saved copy.",
+const saveErrorMessages: Record<Exclude<SaveErrorKind, "local">, string> = {
   conflict:
     "Couldn’t save this hero. It changed in another tab or device. Export JSON to keep your changes, then reload.",
   deleted:
@@ -63,6 +65,7 @@ export function useHeroSave() {
   const [errorKind, setErrorKind] = useState<SaveErrorKind | undefined>(
     undefined,
   );
+  const [reason, setReason] = useState("");
 
   const modeRef = useRef<SheetMode>(mode);
   modeRef.current = mode;
@@ -167,7 +170,7 @@ export function useHeroSave() {
     etagUnassignedRef.current = etag;
   }
 
-  function clear() {
+  const clear = useCallback(() => {
     window.clearTimeout(sendTimerRef.current);
     window.clearTimeout(feedbackTimerRef.current);
     sendTimerRef.current = undefined;
@@ -178,7 +181,7 @@ export function useHeroSave() {
     generationRef.current++;
     setFeedback(undefined);
     setErrorKind(undefined);
-  }
+  }, []);
 
   function persist(
     hero: HeroDraft,
@@ -196,7 +199,8 @@ export function useHeroSave() {
           manual ? 4000 : 3000,
         );
         return saved;
-      } catch {
+      } catch (error) {
+        setReason(saveFailureReason(error));
         setErrorKind("local");
         setFeedback("failed");
         return undefined;
@@ -303,7 +307,12 @@ export function useHeroSave() {
     flush,
     saveAsCopy,
     feedback,
-    error: errorKind ? saveErrorMessages[errorKind] : "",
+    error:
+      errorKind === "local"
+        ? "Couldn’t save this hero. Your edits are only in this tab. " + reason
+        : errorKind
+          ? saveErrorMessages[errorKind]
+          : "",
     errorKind,
   };
 }

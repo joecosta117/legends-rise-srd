@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .seeker {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .seeker-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

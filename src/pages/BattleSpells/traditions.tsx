@@ -31,20 +31,15 @@ function spellTiers(spells: readonly BattleSpell[]) {
         .filter((s) => s.tier === tier)
         .map((definition) => {
           const { name, actionType, anchor, card, supplement } = definition;
-          const ability = <AbilityCard accordion {...card} />;
+          const ability = (
+            <AbilityCard accordion {...card} supplement={supplement} />
+          );
           return {
             definition,
             name,
             actType: actionType,
             anchor,
-            spell: supplement ? (
-              <div>
-                {ability}
-                {supplement}
-              </div>
-            ) : (
-              ability
-            ),
+            spell: supplement ? <div>{ability}</div> : ability,
           };
         }),
   );

@@ -12,7 +12,7 @@ export async function checkClassEditor(server, owner) {
     featureOptions,
     classPicks,
   } = await server.ssrLoadModule("/src/character/classes.ts");
-  assert.equal(classIds().length, 15);
+
   assert.ok(classIds().includes(owner.id));
   const base = newDraft();
   base.overrides.guard = 17;

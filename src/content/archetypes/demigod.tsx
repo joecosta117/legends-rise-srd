@@ -62,6 +62,7 @@ export const demigod = {
     },
     {
       id: "archetype.demigod.miracle",
+      upgradesAbilityIds: ["ritual.wish"],
       level: 10,
       ritualGrant: "ritual.wish",
       name: "Miracle",

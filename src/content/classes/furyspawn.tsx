@@ -205,6 +205,7 @@ export const furyspawn = {
       features: [
         {
           id: "subclass.furyspawn.beast.strength-of-the-hunter",
+          upgradesAbilityIds: ["class.furyspawn.monstrous-form"],
           level: 1,
           origin: {
             theme: "theme.nature",
@@ -255,6 +256,7 @@ export const furyspawn = {
       features: [
         {
           id: "subclass.furyspawn.calamity.chosen-calamity",
+          upgradesAbilityIds: ["class.furyspawn.monstrous-form"],
           level: 1,
           origin: {
             theme: "theme.nature",
@@ -411,6 +413,7 @@ export const furyspawn = {
   talents: [
     {
       id: "class.furyspawn.accelerated-fury",
+      upgradesAbilityIds: ["class.furyspawn.fury"],
       requiresFeature: "class.furyspawn.fury",
       tier: 1,
       name: "Accelerated Fury",
@@ -435,6 +438,7 @@ export const furyspawn = {
       id: "class.furyspawn.origin-magic",
       tier: 1,
       originMagic: true,
+      prerequisite: "Prerequisite: a Furyspawn origin",
       name: "Origin Magic",
       body: (
         <>
@@ -480,6 +484,7 @@ export const furyspawn = {
       id: "class.furyspawn.origin-theme",
       tier: 1,
       originThemeTalent: true,
+      prerequisite: "Prerequisite: a Furyspawn origin",
       name: "Origin Theme",
       body: (
         <>
@@ -497,6 +502,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.rapid-transformation",
+      upgradesAbilityIds: ["class.furyspawn.monstrous-form"],
       tier: 1,
       name: "Rapid Transformation",
       body: (
@@ -510,6 +516,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.divine-fury",
+      upgradesAbilityIds: ["class.furyspawn.fury"],
       requiresFeature: "class.furyspawn.fury",
       tier: 2,
       prerequisite: "Requirement: divine subclass",
@@ -532,6 +539,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.dual-calamity",
+      upgradesAbilityIds: ["subclass.furyspawn.calamity.chosen-calamity"],
       tier: 2,
       prerequisite: "Requirement: calamity subclass",
       requiresSubclass: "subclass.furyspawn.calamity",
@@ -550,6 +558,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.explosive-fury",
+      upgradesAbilityIds: ["class.furyspawn.fury"],
       requiresFeature: "class.furyspawn.fury",
       tier: 2,
       name: "Explosive Fury",
@@ -565,6 +574,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.monstrous-titan",
+      upgradesAbilityIds: ["class.furyspawn.monstrous-form"],
       tier: 2,
       name: "Monstrous Titan",
       body: (
@@ -605,6 +615,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.wraith-form",
+      upgradesAbilityIds: ["class.furyspawn.monstrous-form"],
       tier: 2,
       prerequisite: "Requirement: undeath subclass",
       requiresSubclass: "subclass.furyspawn.undeath",
@@ -620,6 +631,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.always-angry",
+      upgradesAbilityIds: ["class.furyspawn.fury"],
       requiresFeature: "class.furyspawn.fury",
       tier: 3,
       name: "Always Angry",
@@ -631,6 +643,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.divine-transformation",
+      upgradesAbilityIds: ["class.furyspawn.monstrous-form"],
       tier: 3,
       prerequisite: "Requirement: divine subclass",
       requiresSubclass: "subclass.furyspawn.divine",
@@ -662,6 +675,7 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.greater-calamity",
+      upgradesAbilityIds: ["subclass.furyspawn.calamity.chosen-calamity"],
       tier: 3,
       prerequisite: "Requirement: calamity subclass",
       requiresSubclass: "subclass.furyspawn.calamity",
@@ -728,6 +742,10 @@ export const furyspawn = {
     },
     {
       id: "class.furyspawn.frightening-howl",
+      upgradesAbilityIds: [
+        "class.furyspawn.fury",
+        "class.furyspawn.monstrous-form",
+      ],
       tier: 3,
       prerequisite: "Requirement: beast subclass",
       requiresSubclass: "subclass.furyspawn.beast",

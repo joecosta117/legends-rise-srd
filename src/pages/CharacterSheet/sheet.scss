@@ -34,14 +34,11 @@
     color: #bbb;
     overflow-wrap: anywhere;
   }
-  .portrait {
-    width: 88px;
-    height: 88px;
-    object-fit: cover;
-    background: #363636;
-    color: #dbc58d;
-    border-radius: 50%;
-    border: 1px solid #756747;
+  > header > div:first-of-type {
+    overflow-wrap: anywhere;
+  }
+  .draft-identity p {
+    margin: 0;
   }
   .stats {
     margin-left: auto;
@@ -189,10 +186,6 @@
     .stats strong {
       font-size: 19px;
     }
-    .portrait {
-      width: 58px;
-      height: 58px;
-    }
     header > div:first-of-type {
       flex: 1;
       min-width: 215px;
@@ -269,6 +262,18 @@
     @include rich-rules.prose;
     padding: 10px 12px;
   }
+  .abilityUpgrades {
+    margin: 0 10px 10px;
+
+    h5 {
+      margin: 0 0 2px;
+      font-size: 1rem;
+      color: var(--power-heading);
+    }
+    .power-card__body + .power-card__body {
+      border-top: 1px solid #414141;
+    }
+  }
   .resource-key {
     margin: 6px 0;
     font-size: 13px;
@@ -289,17 +294,18 @@
       padding: 3px 10px;
     }
   }
-  .sheetPower[data-used="true"] .power-frame {
+  // Only the learned power owns a use control. Leave its upgrade heading neutral.
+  .sheetPower[data-used="true"] > .power-frame {
     --power-accent: #303530;
+    > h4 .power-header {
+      background: #2e332f;
+      color: #c5c8c5;
+    }
+    > h4 .power-header__subtitle {
+      color: #adb3ae;
+    }
   }
-  .sheetPower[data-used="true"] .power-header {
-    background: #2e332f;
-    color: #c5c8c5;
-  }
-  .sheetPower[data-used="true"] .power-header__subtitle {
-    color: #adb3ae;
-  }
-  .sheetPower:has(> .usage) .power-header {
+  .sheetPower:has(> .usage) > .power-frame > h4 .power-header {
     padding-right: 102px;
   }
   .sheetPower .power-header {

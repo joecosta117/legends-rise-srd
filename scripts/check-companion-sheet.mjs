@@ -29,11 +29,14 @@ async function fixtures() {
           9,
         )
       ).updated;
-      for (const slug of talents)
+      for (const talent of talents) {
+        const [slug, choice] = talent.split(":");
         d = applyClass(d, d.classChoice, content, undefined, d.level, content, {
           learn: id + "." + slug,
+          choice,
           exception: true,
         }).updated;
+      }
       return d;
     }
     const summoner = await create(
@@ -101,7 +104,49 @@ async function fixtures() {
       learn: "class.summoner.double-conjuring",
       slotId: "Class:9",
     }).updated;
-    return { summoner, mixed, binder, other, invalid, dual };
+    const fire = await create(
+      "Elaine",
+      "summoner",
+      "elementals",
+      { "subclass.summoner.elementals.elemental-alignment": ["fire"] },
+      "damning-summons",
+      "invigorating-summons",
+      "destructive-aura:Fire",
+      "double-conjuring",
+      "elemental-throes",
+      "loyal-defender",
+      "spell-conduit",
+    );
+    const pending = structuredClone(fire);
+    pending.id = "pending-aura";
+    const key = Object.keys(pending.classChoice.picks).find(
+      (k) => pending.classChoice.picks[k][0] === "Fire",
+    );
+    delete pending.classChoice.picks[key];
+    const stale = structuredClone(pending);
+    stale.id = "stale-aura";
+    stale.classChoice.picks[key] = ["Retired"];
+    const construct = await create(
+      "Rowan",
+      "summoner",
+      "constructs",
+      {},
+      "loyal-defender",
+    );
+    const shadow = await create("Mira", "summoner", "shadows", {});
+    return {
+      summoner,
+      mixed,
+      binder,
+      other,
+      invalid,
+      dual,
+      fire,
+      pending,
+      stale,
+      construct,
+      shadow,
+    };
   } finally {
     await vite.close();
   }
@@ -336,6 +381,33 @@ async function check(width) {
       );
     }
   }
+  await paper.goto(url + "printable-character-sheets?hero=" + heroes.fire.id);
+  const throes = paper
+    .locator(".print-power")
+    .filter({ hasText: "Elemental Throes" });
+  await throes.waitFor();
+  const printed = await throes.innerText();
+  assert.match(printed, /dies,.*all engaged enemies/);
+  assert.match(printed, /Minor Summons · 3 fire damage/);
+  assert.match(printed, /Major Summons · 6 fire damage/);
+  assert.doesNotMatch(printed, /physical|cold|Ability Upgrades/);
+  if (width === 1280) {
+    await checkPaper("fire", /Elemental Throes/);
+    if (process.argv[3])
+      await throes.screenshot({ path: process.argv[3] + "/throes.png" });
+    for (const [hero, action] of [
+      [heroes.construct, "Sentry's Slam"],
+      [heroes.shadow, "Draining Touch"],
+    ]) {
+      await paper.goto(url + "printable-character-sheets?hero=" + hero.id);
+      const power = paper.locator(".print-power").filter({ hasText: action });
+      await power.waitFor();
+      assert.equal(
+        (await power.innerText()).split("temporary hit points").length,
+        2,
+      );
+    }
+  }
   await paper.close();
   await page.goto(url + "rules/combat#rules/glancing-blows");
   const rule = page.locator('[id="rules/glancing-blows"] + p');
@@ -356,7 +428,15 @@ async function check(width) {
     second = counter("Major Summon 2 HP");
   assert.equal(await first.inputValue(), "30");
   await first.fill("0");
-  await counter("Major Summon 1 Temp HP").fill("5");
+  const temp = counter("Major Summon 1 Temp HP");
+  await temp.fill(String(Number.MAX_SAFE_INTEGER + 1));
+  assert.equal(await temp.inputValue(), String(Number.MAX_SAFE_INTEGER));
+  assert(await btn("Increase Major Summon 1 Temp HP").isDisabled());
+  await btn("Decrease Major Summon 1 Temp HP").press("Space");
+  assert.equal(await temp.inputValue(), String(Number.MAX_SAFE_INTEGER - 1));
+  await btn("Increase Major Summon 1 Temp HP").press("Enter");
+  assert.equal(await temp.inputValue(), String(Number.MAX_SAFE_INTEGER));
+  await temp.fill("5");
   await second.fill("18");
   await counter("Major Summon 2 Temp HP").fill("3");
   await btn("Restore Major Summon 1 to Full HP").tap();
@@ -430,6 +510,12 @@ async function check(width) {
   await open(heroes.mixed);
   assert.equal(await panel.locator("section").count(), 3);
   assert.equal(await counter("Major Summons HP").inputValue(), "30");
+  assert.match(
+    await panel.innerText(),
+    /marked prey · \+3 damage. When you use mark prey, you can command your primal beast/,
+  );
+  assert.doesNotMatch(await panel.innerText(), /Dual Predators/);
+  await shot("predators");
   await counter("Primal Beast HP").fill("9");
   await btn("Undying Companion · Ready").tap();
   await btn("Hero").tap();
@@ -438,6 +524,9 @@ async function check(width) {
   assert.equal(await panel.locator("section").count(), 1);
   await counter("Empowered Familiar HP").fill("13");
   await btn("Defensive Sacrifice · Ready").tap();
+  assert.match(await panel.innerText(), /Fly 1/);
+  assert.match(await panel.innerText(), /Against a Hex target · \+3 damage/);
+  assert.doesNotMatch(await panel.innerText(), /aberration|undead|fly speed/i);
   await shot("binder");
   await btn("Combat").tap();
   await btn("Defensive Sacrifice · Expended").tap();
@@ -496,6 +585,9 @@ async function check(width) {
   assert.equal(await counter("Misfortune").inputValue(), "0");
   await counter("Fortune").fill("2");
   await roller.getByLabel("Share Rolls with Roll20").check();
+  await roller.locator("summary").tap();
+  await roller.getByLabel("Include Character Name").uncheck();
+  await roller.locator("summary").tap();
   await close();
   await quick("Hero Test", "22d20 (11) + 7 + d6 (4)");
   await quick(major + "Elemental Burst", hit);
@@ -517,14 +609,21 @@ async function check(width) {
     (await last()).message,
     /3 fire damage per attacking minion.*Same zone and target.*Multiply base damage/,
   );
+  assert.match((await last()).message, /{{name=Minor Summons - Far Strike}}/);
+  assert(
+    (await last()).message.includes(
+      "{{Result=**15** (d20 [11] + 7 − d4 [3])}} {{Keywords=Magical, Ranged}} {{Target=1 creature within 3 zones}} {{Defense=Guard}}",
+    ),
+  );
   const snapshot = await requests();
   await btn("Share Ability for " + minor + "Far Strike").tap();
   assert.equal((await requests()).length, snapshot.length + 1);
+  assert.match((await last()).message, /{{name=Minor Summons - Far Strike}}/);
   assert.match(
     (await last()).message,
     /Frequency=At-will.*Keywords=Magical, Ranged.*Target=1 creature within 3 zones.*Defense=Guard.*Group attack/,
   );
-  assert.doesNotMatch((await last()).message, /Total=|Dice=|glancing/i);
+  assert.doesNotMatch((await last()).message, /Total=|Dice=|Result=|glancing/i);
   await quick(major + "Explosive Sacrifice", hit);
   assert.match(
     (await last()).message,
@@ -535,7 +634,7 @@ async function check(width) {
   await quick(major + "Far Strike", hit);
   assert.match(
     (await last()).message,
-    /Attack=7 fire damage.*Critical=3 ongoing fire damage/,
+    /Critical=3 ongoing fire damage.*Attack=7 fire damage/,
   );
   await show();
   await counter("Misfortune").fill("3");
@@ -555,6 +654,11 @@ async function check(width) {
     (await last()).message,
     /Major Summons - Far Strike • Hero Point.*Critical=3 ongoing fire damage/,
   );
+  assert(
+    (await last()).message.includes(
+      "{{Result=**23** (d20 [11, 19] → 19 + 7 − d4 [3])}}",
+    ),
+  );
   await page.evaluate(() => {
     Math.random = () => 0.5;
   });
@@ -565,6 +669,24 @@ async function check(width) {
     .locator(".sheetPower")
     .filter({ hasText: "Elemental Burst" });
   await burst.locator(".spell-accordion__button").tap();
+  if (width === 1280) {
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: async (text) => {
+            window.copiedBurst = text;
+          },
+        },
+      });
+    });
+    const beforeCopy = await requests();
+    await btn("Copy Ability for " + major + "Elemental Burst").click();
+    assert.match(
+      await page.evaluate(() => window.copiedBurst),
+      /Major Summons - Elemental Burst.*Attack vs Guard: 3 fire damage/s,
+    );
+    assert.deepEqual(await requests(), beforeCopy);
+  }
   await burst.getByRole("button", { name: "Share Ability", exact: true }).tap();
   assert.match(
     (await last()).message,
@@ -599,18 +721,166 @@ async function check(width) {
   await quick(major + "Melee Strike", "13d20 (11) + 7 − d8 (5)");
   assert.match(
     (await last()).message,
-    /^Legends Rise .*Major Summons - Melee Strike.*Critical: 3 ongoing fire damage/,
+    /^Legends Rise • Major Summons - Melee Strike • Result: 13 \(d20 \[11\] \+ 7 − d8 \[5\]\) • Keywords: Melee • Target: 1 engaged creature • Defense: Guard.*Critical: 3 ongoing fire damage/,
   );
   assert.doesNotMatch((await last()).message, /[\r\n{}]/);
+  for (const [hero, name, recipient, type] of [
+    [
+      heroes.construct,
+      "Sentry's Slam",
+      "choose an ally within the same zone to gain",
+      "physical",
+    ],
+    [heroes.shadow, "Draining Touch", "your major summons gains", "necrotic"],
+  ]) {
+    await open(hero);
+    await detect();
+    const expected =
+      "On a success or higher, " +
+      recipient +
+      " 3 temporary hit points (scene ends).";
+    const once = (text) => {
+      assert.equal(text.split("temporary hit points").length, 2, text);
+      assert(text.includes(expected), text);
+      assert(text.includes("6 " + type + " damage"), text);
+      assert.doesNotMatch(text, /temporary HP|temp HP for|equal to your tier/);
+    };
+    const hp = counter("Major Summons Temp HP");
+    const initial = await hp.inputValue();
+    await panel
+      .locator(".spell-accordion__button")
+      .filter({ hasText: name })
+      .press("Enter");
+    const action = panel.locator(".sheetPower").filter({ hasText: name });
+    once(await action.innerText());
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          async write([item]) {
+            window.copied = await (await item.getType("text/plain")).text();
+          },
+        },
+      });
+    });
+    await action.locator(".ability-copy button").click();
+    await page.waitForFunction(() => window.copied);
+    once(await page.evaluate(() => window.copied));
+    await action
+      .getByRole("button", { name: "Share Ability", exact: true })
+      .tap();
+    once((await last()).message);
+    await quick(major + name, "17d20 (11) + 6");
+    once((await last()).message);
+    assert.match((await last()).message, /Result: 17/);
+    await show();
+    const settings = roller.locator("summary");
+    await settings.tap();
+    await roller.getByLabel("Use Plain Text").uncheck();
+    await settings.tap();
+    await close();
+    await quick(major + name, "17d20 (11) + 6");
+    once((await last()).message);
+    assert.match((await last()).message, /Result=\*\*17/);
+    assert.equal(await hp.inputValue(), initial);
+    await show();
+    await settings.tap();
+    await roller.getByLabel("Use Plain Text").check();
+    await settings.tap();
+    await close();
+  }
+  await open(heroes.fire);
+  await detect();
+  const majorSection = panel.locator("section").last();
+  const minorSection = panel.locator("section").first();
+  assert.equal(await safe.count(), 1);
+  assert.match(await minorSection.innerText(), /3 fire damage on death/);
+  assert.match(await majorSection.innerText(), /6 fire damage on death/);
+  assert.equal(await first.inputValue(), "36");
+  assert.equal(await second.inputValue(), "36");
+  assert.match(
+    await majorSection.innerText(),
+    /dangerous zone \(3 fire damage\).*free action/,
+  );
+  assert.match(await majorSection.innerText(), /one maneuver to command both/);
+  assert.doesNotMatch(
+    await minorSection.innerText(),
+    /Destructive Aura|Double Conjuring/,
+  );
+  await card.press("Enter");
+  const upgrades = majorSection.locator(".abilityUpgrades");
+  const toggle = upgrades.getByRole("button", { name: "Ability Upgrades (4)" });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await toggle.tap();
+  await upgrades.locator("h5").first().waitFor();
+  assert.deepEqual(await upgrades.locator("h5").allTextContents(), [
+    "Damning Summons",
+    "Destructive Aura",
+    "Invigorating Summons",
+    "Double Conjuring",
+  ]);
+  assert.equal(
+    await majorSection
+      .locator(".spell-accordion__button")
+      .filter({
+        hasText:
+          /Damning Summons|Invigorating Summons|Destructive Aura|Double Conjuring/,
+      })
+      .count(),
+    0,
+  );
+  await fit();
+  await shot("conjure");
+  if (process.argv[3] && width === 1280) {
+    await majorSection
+      .locator(".companionStats")
+      .screenshot({ path: process.argv[3] + "/aura.png" });
+    await upgrades.screenshot({ path: process.argv[3] + "/upgrades.png" });
+  }
+  await toggle.press("Space");
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  for (const section of [minorSection, majorSection]) {
+    for (const name of ["Loyal Defender", "Spell Conduit"]) {
+      const ref = section.locator(".sheetPower").filter({ hasText: name });
+      await ref.locator(".spell-accordion__button").tap();
+      await ref
+        .getByRole("button", { name: "Share Ability", exact: true })
+        .click();
+      const text = (await last()).message;
+      if (name === "Loyal Defender") {
+        assert.match(text, /reaction.*Misfortune.*attack roll.*engaged/);
+        assert.doesNotMatch(text, /hit points increase/);
+        assert.equal(await ref.locator('a[href$="#engaged"]').count(), 1);
+      } else {
+        assert.match(text, /minor and major summons’ place/);
+        assert.equal(text.includes("Furthermore"), section === majorSection);
+      }
+    }
+  }
+  for (const hero of [heroes.pending, heroes.stale]) {
+    await open(hero);
+    assert.match(
+      await majorSection.innerText(),
+      /Choose a damage type in the Hero Editor/,
+    );
+    assert.doesNotMatch(
+      await majorSection.innerText(),
+      /dangerous zone|Retired/,
+    );
+    assert.doesNotMatch(await minorSection.innerText(), /Choose a damage type/);
+  }
   await open(heroes.mixed);
   await detect();
   await show();
+  assert.equal(
+    await roller.getByLabel("Include Character Name").isChecked(),
+    false,
+  );
   await counter("Fortune").fill("1");
   await close();
   await quick("Primal Beast - Melee Strike", "20d20 (11) + 6 + d4 (3)");
   assert.match(
     (await last()).message,
-    /Attack: 6 physical damage.*marked prey · \+3 damage.*knocked prone/,
+    /^Legends Rise • Primal Beast - Melee Strike .*knocked prone.*Attack: 6 physical damage.*marked prey · \+3 damage/,
   );
   await quick(major + "Celestial Challenge", "20d20 (11) + 6 + d4 (3)");
   assert.match(
@@ -646,6 +916,26 @@ async function check(width) {
   assert.equal(await first.inputValue(), "6");
   assert.equal(await second.inputValue(), "3");
   await fit();
+
+  // Editing temporary HP must not write the display cap back over recorded HP.
+  const surplus = structuredClone(heroes.summoner);
+  surplus.state.companions = { major: { hp: 31 } };
+  await page.evaluate(
+    (hero) =>
+      localStorage.setItem(
+        "legends-rise:hero:" + hero.id,
+        JSON.stringify(hero),
+      ),
+    surplus,
+  );
+  await open(surplus);
+  assert.equal(await first.inputValue(), "30");
+  await temp.fill("2");
+  const record = await page.evaluate(
+    (id) => JSON.parse(localStorage.getItem("legends-rise:hero:" + id)),
+    surplus.id,
+  );
+  assert.deepEqual(record.state.companions.major, { hp: 31, temporaryHP: 2 });
   assert.deepEqual(errors, []);
   await page.close();
   console.log(width, "companion sheet passed");

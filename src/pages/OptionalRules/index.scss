@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .optional-rules {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .optional-rules-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

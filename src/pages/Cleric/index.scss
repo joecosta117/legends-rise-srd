@@ -1,9 +1,9 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .cleric {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .cleric-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 }

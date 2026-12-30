@@ -1,4 +1,4 @@
-import { mythicalProficiency } from "./mythicalTalents";
+import { hasMythical, mythicalProficiency } from "./mythicalTalents";
 import { type HeroDraft, tierForLevel } from "./drafts";
 import { powerLimit } from "./model";
 import type { CharacterConfig, Item, LearnedAbility } from "./model";
@@ -36,9 +36,11 @@ export function alignmentLimit(
   details: { alignmentByProficiency: boolean } | undefined,
   active: Active[] = [],
 ) {
-  const extra =
-    draft.mythicalTalents?.filter((p) => p.contentId === "mythical.relic-user")
-      .length ?? 0;
+  const extra = hasMythical(draft.mythicalTalents, "mythical.relic-user")
+    ? draft.mythicalTalents!.filter(
+        (p) => p.contentId === "mythical.relic-user",
+      ).length
+    : 0;
   // Keep stored capacity for legacy sheets and fixed allowances.
   const base =
     draft.sheet && details?.alignmentByProficiency

@@ -21,6 +21,7 @@ export const infiniteWanderer = {
   features: [
     {
       id: "archetype.infinite-wanderer.worldly-jaunt",
+      upgradesAbilityIds: ["ritual.dimensional-travel"],
       level: 8,
       ritualGrant: "ritual.dimensional-travel",
       name: "Worldly Jaunt",
@@ -65,6 +66,7 @@ export const infiniteWanderer = {
     },
     {
       id: "archetype.infinite-wanderer.otherworldly-wanderer",
+      upgradesAbilityIds: ["ritual.realm-shift"],
       level: 10,
       ritualGrant: "ritual.realm-shift",
       name: "Otherworldly Wanderer",

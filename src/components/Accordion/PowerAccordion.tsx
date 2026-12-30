@@ -5,6 +5,8 @@ import {
 } from "../../utils/contentTarget";
 import { forwardRef, useEffect, useId, useState, type ReactNode } from "react";
 import { AbilityHeader } from "../AbilityCard/AbilityHeader";
+import { AbilityContext } from "../AbilityCard/context";
+import { cardHeading } from "../AbilityCard/fields";
 import "./spell.scss";
 
 interface PowerAccordionProps {
@@ -19,6 +21,8 @@ interface PowerAccordionProps {
   headerAction?: ReactNode;
   footer?: ReactNode;
   open?: boolean;
+  /** Controlled expansion for collections with bulk controls. */
+  expanded?: boolean;
   lazy?: boolean;
   onToggle?: (expanded: boolean) => void;
   stacked?: boolean;
@@ -35,6 +39,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
       headerAction,
       footer,
       open,
+      expanded: controlled,
       stacked,
       lazy,
       onToggle,
@@ -48,7 +53,8 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
     const destination =
       id && target !== undefined ? contentDestination(id, target) : nested;
     const initiallyOpen = Boolean(open || destination?.open);
-    const [expanded, setExpanded] = useState(initiallyOpen);
+    const [localOpen, setExpanded] = useState(initiallyOpen);
+    const expanded = controlled ?? localOpen;
     const [visited, setVisited] = useState(initiallyOpen);
     const panelId = useId();
 
@@ -69,7 +75,7 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
         aria-controls={panelId}
         onClick={() => {
           if (lazy) setVisited(true);
-          setExpanded(!expanded);
+          if (controlled === undefined) setExpanded(!expanded);
           onToggle?.(!expanded);
         }}
       >
@@ -81,6 +87,20 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
           subtitle={subtitle}
         />
       </button>
+    );
+
+    const body = actType ? (
+      <AbilityContext.Provider
+        value={{
+          name: cardHeading(title, actType).title ?? title,
+          actType,
+          details: prerequisite ? () => [prerequisite] : undefined,
+        }}
+      >
+        {content}
+      </AbilityContext.Provider>
+    ) : (
+      content
     );
 
     return (
@@ -113,13 +133,13 @@ const PowerAccordion = forwardRef<HTMLDivElement, PowerAccordionProps>(
           inert={!expanded}
         >
           <div className="spell-accordion__inner">
-            {(!lazy || visited) &&
+            {(!lazy || visited || expanded) &&
               (destination ? (
                 <ContentScope.Provider value={destination}>
-                  {content}
+                  {body}
                 </ContentScope.Provider>
               ) : (
-                content
+                body
               ))}
           </div>
         </div>

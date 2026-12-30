@@ -1,44 +1,16 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .general {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .general-content {
-  @include class-page-content();
-
-  &__tabs {
-    display: flex;
-    padding-top: 10px;
-    padding-bottom: 10px;
-    flex-flow: wrap;
-    margin-left: auto;
-    margin-right: auto;
-    font-size: 18px;
-    font-weight: bold;
-    border-bottom: 2px solid $gold;
-    width: 90%;
-    justify-content: center;
-  
-    &__tab {
-      cursor: pointer;
-
-      p {
-        margin-bottom: 0;
-      }
-    }
-  
-    &__divider {
-      color: $gold;
-      padding-left: 10px;
-      padding-right: 10px;
-    }
-  }
+  @include styles.class-page-content();
 }
 
 .attack-icon {
   padding-bottom: 0;
-  background-color: $white;
+  background-color: styles.$white;
   border-radius: 50%;
   width: 15px;
   vertical-align: middle;

@@ -30,6 +30,9 @@
     .dropdown {
       max-width: none;
     }
+    > .button {
+      place-self: end start;
+    }
   }
   .class-rating {
     display: flex;
@@ -92,6 +95,69 @@
     accent-color: $heading-gold;
     width: 18px;
     height: 18px;
+  }
+  fieldset.build-choices {
+    container-type: inline-size;
+    grid-column: 1 / -1;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    legend {
+      padding: 0;
+      font-size: 1.1rem;
+    }
+    .build-options {
+      display: grid;
+      gap: 10px;
+      margin: 8px 0;
+      @container (min-width: 540px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        label:last-child {
+          grid-column: 1 / -1;
+        }
+      }
+    }
+    label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin: 0;
+      padding: 12px;
+      background: #292929;
+      border: 1px solid #555;
+      border-radius: 7px;
+      cursor: pointer;
+      line-height: 1.4;
+      font-size: 0.94rem;
+      &:hover {
+        background: #363636;
+      }
+      &:has(:checked) {
+        background: #403a2e;
+        border-color: $heading-gold;
+      }
+      &:has(:focus-visible) {
+        outline: 2px solid $heading-gold;
+        outline-offset: 2px;
+      }
+      input {
+        margin: 3px 0 0;
+        width: 17px;
+        height: 17px;
+        flex: none;
+        accent-color: $heading-gold;
+      }
+      strong {
+        display: block;
+        font-size: 1rem;
+      }
+      small {
+        margin: 1px 0 6px;
+        color: #d8cbb2;
+        font-size: 0.875rem;
+      }
+    }
   }
   .starting-gear {
     border-top: 1px solid #484848;

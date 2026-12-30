@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles/variables/colors";
 
 .accordion {
   max-width: 600px;
@@ -17,47 +17,47 @@
   }
   &[data-act-type="Action"] {
     .accordion__header {
-      border-color: $actionred;
-      background: $actionred;
+      border-color: colors.$actionred;
+      background: colors.$actionred;
     }
     .accordion__content__container {
-      border-color: $actionred;
+      border-color: colors.$actionred;
     }
   }
   &[data-act-type="Maneuver"] {
     .accordion__header {
-      border-color: $maneuvergreen;
-      background: $maneuvergreen;
+      border-color: colors.$maneuvergreen;
+      background: colors.$maneuvergreen;
     }
     .accordion__content__container {
-      border-color: $maneuvergreen;
+      border-color: colors.$maneuvergreen;
     }
   }
   &[data-act-type="Reaction"] {
     .accordion__header {
-      border-color: $reactionorange;
-      background: $reactionorange;
+      border-color: colors.$reactionorange;
+      background: colors.$reactionorange;
     }
     .accordion__content__container {
-      border-color: $reactionorange;
+      border-color: colors.$reactionorange;
     }
   }
   &[data-act-type="Free"] {
     .accordion__header {
-      border-color: $freepurple;
-      background: $freepurple;
+      border-color: colors.$freepurple;
+      background: colors.$freepurple;
     }
     .accordion__content__container {
-      border-color: $freepurple;
+      border-color: colors.$freepurple;
     }
   }
   &[data-act-type="Ritual"] {
     .accordion__header {
-      border-color: $ritualblue;
-      background: $ritualblue;
+      border-color: colors.$ritualblue;
+      background: colors.$ritualblue;
     }
     .accordion__content__container {
-      border-color: $ritualblue;
+      border-color: colors.$ritualblue;
     }
   }
   &[data-type="spell"] {
@@ -79,9 +79,9 @@
     padding-bottom: 5px;
     padding-left: 10px;
     padding-right: 20px;
-    border: 1px solid $gold;
+    border: 1px solid colors.$gold;
     text-align: center;
-    background: $lightblack;
+    background: colors.$lightblack;
     display: flex;
     justify-content: space-between;
 
@@ -90,7 +90,7 @@
     }
 
     &[data-is-expanded="true"] {
-      background-color: $dimgrey;
+      background-color: colors.$dimgrey;
       margin-bottom: 0;
     }
   }
@@ -102,9 +102,9 @@
 
     &__container {
       padding: 10px;
-      border: 1px solid $gold;
+      border: 1px solid colors.$gold;
       border-top: none;
-      background: $lightblack;
+      background: colors.$lightblack;
       text-align: left;
 
       ul:last-child, p:last-child {

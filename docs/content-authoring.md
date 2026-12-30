@@ -1,5 +1,7 @@
 # Writing and revising Legends Rise content
 
+Use the [everyday quick reference](content-quick-reference.md) for routine edits and the [content style guide](content-style-guide.md) for wording, links and gameplay components. This detailed guide covers registration, special cases and mechanical integration.
+
 **Changing a rule?** Find its name in [src/content](../src/content/), edit the existing record, and keep its IDs and anchors. **Adding a new option?** Copy a neighbor in the same list, give it a fresh ID and public destination, then replace all borrowed rules and selection details. **Letting another feature use an existing power?** Reference that power instead of copying it.
 
 Run `npm run check:content` from the repository root. For a rename, save the old URL **before** editing.
@@ -51,9 +53,47 @@ Paths below start in `src/content/`. An **owner** is the tradition, style, class
 
 General rules, introductions and acquisition instructions still live under [src/pages](../src/pages/). See the [search guide](../scripts/search/README.md) for coverage outside the shared library.
 
+### Adding an adventure
+
+1. Add one literal entry to [the catalog](../src/content/adventures/index.ts). Choose a permanent lowercase, hyphenated ID for the URL. Keep the title, designation, level, party size, duration and description safe for players. The library and search both read this entry.
+2. Create a folder under `src/content/adventures/`. Follow [Suncrest](../src/content/adventures/suncrest/index.tsx) for an ordered array of sections with stable IDs, titles and TSX content. The first section opens by default. Keep each scene together and preserve published fragments such as `#scene-4`. Use [ReadAloud and Teaching](../src/components/Adventure/Passages.tsx), semantic headings, lists, labeled ScrollableTables and existing rule destinations.
+3. Compare each statblock with the [shared bestiary](#shared-bestiary). Import matching definitions directly from the relevant family. Keep differences in a [local module](../src/content/adventures/suncrest/monsters.tsx) with adventure-specific IDs. Check strikes, damage types, durations, triggers and scaling before sharing a definition. Keep these variants out of the public bestiary.
+4. Add a small page like [Suncrest.tsx](../src/pages/Adventures/Suncrest.tsx) and register its own lazy `/adventures/<id>` route in [App.tsx](../src/App.tsx). Keep scene imports out of the catalog. Update the TSX source after approval so all presentations use the same content.
+5. Extend [content checks](../scripts/check-adventures.mjs) for the adventure's choices, encounters and references. Run `npm run validate`, build, then run [the adventure browser suite](../scripts/check-adventures-browser.mjs) against that build. Check the catalog card, search result, direct links and narrow layouts.
+
+#### Encounter tools
+
+Keep each adventure’s starting values in its content folder. In [Suncrest’s encounter data](../src/content/adventures/suncrest/encounters.ts), `suncrestSetup(heroes)` counts player heroes only. It supplies the jailers, starting positions, rescue countdown and dragon HP. The scaling table uses the same HP rows as the statblock. Use the adventure’s approved numbers and the shared `shakenThreshold` helper. Pass the adjusted definition to [`monsterBlock`](../src/components/Bestiary/monsterEntry.tsx) so the displayed and copied statistics agree.
+
+For a three-zone battlefield, pass a descriptive `label` and a `ZoneLayout` to [`ZoneDiagram`](../src/components/Adventure/ZoneDiagram.tsx). Give each zone a unique name, starting occupants and an optional feature. In a `triangle` all zones connect and the first appears above the other two. In a `line` the second zone connects the two ends. Put flexible placement instructions below the zones. An initial `light` value of `Light`, `Dim` or `Darkness` enables manual lighting for that zone. Describe torches as they start.
+
+Pass the starting value to [`RescueCountdown`](../src/components/Adventure/RescueCountdown.tsx) through `initial`. Keep outcomes, complications and pacing in the scene for the GM. Check every party size, corrections, resets, and reopening scenes in the browser suite.
+
+#### Printable adventures
+
+Register a lazy `/adventures/<id>/print` route alongside the reader. Follow [PrintSuncrest](../src/pages/Adventures/PrintSuncrest.tsx) and pass the catalog entry and the same ordered sections to [PrintableAdventure](../src/pages/Adventures/PrintableAdventure.tsx). Keep narrative, callouts, rule links and creature definitions in the shared sections. The reader links to the print route automatically.
+
+Give each interactive reference a static equivalent where it occurs in the scene.
+
+- Build scaling tables from the encounter data for every supported party size. Suncrest uses four heroes for the dragon’s statblock and shows HP and shaken for all four sizes nearby.
+- Pass the initial layout and `print` to `ZoneDiagram`. Use a neutral label for the heroes, show initial lighting in words and retain placement exceptions. Keep the physical countdown instructions, outcomes and pacing. Omit the live counter.
+- Use [`monsterStats`](../src/components/Monster/monsterStats.tsx) for paper and `monsterBlock` for the reader. Supply identical definitions and scene-specific starting resources. Keep essential instructions in visible text. The preview prints tooltip labels and converts modifiers to words.
+
+Run `node scripts/check-adventures-browser.mjs dist <output-directory>` after building. The [print checks](../scripts/check-adventure-print.mjs) exercise a live encounter and export Letter and A4 PDFs. Inspect both for page numbers, legible rules, intact diagrams, table rows and ability entries. Browser pagination can vary with the selected paper, fonts and print settings.
+
+### Adventuring companions
+
+Keep an independent ally’s full statistics, strikes and abilities in [adventuringCompanions.tsx](../src/content/adventuringCompanions.tsx). Use `kind: "companion"`, a tier, a role and numeric maximum HP. Give the example a stable heading and spoiler-free introduction on the [Companions page](../src/pages/Companions/index.tsx). Global search reads that heading and prose.
+
+Render the public example with `monsterStats(deara)`. In [Suncrest](../src/content/adventures/suncrest/index.tsx), `block(deara, { starting: { hp: 6, recoveries: 4 } })` supplies 6/10 HP and 4/5 recoveries to the reader, clipboard and printed statblock. The [statblock](../src/components/Monster/monsterStats.tsx) derives shaken from maximum HP and maximum recoveries from role. Keep the reason for spent resources in the scene.
+
+Use `<MonsterGenerator companion />` for design guidance. It uses [Standard calculations and role recoveries](../src/content/monsterCreation.ts) for every tier. An authored companion can have individual adjustments, such as Deara’s Guard 11 and Spirit 11. Check both modes and their clipboard output with [the generator regression](../scripts/check-monster-generator.mjs).
+
+[Healing NPCs](../src/pages/CombatRules/index.tsx) gives ordinary NPCs, including [class companions and summons](#class-companions-and-summons), 1 recovery regardless of tier, threat or role. Leave this default off ordinary statblocks. A genuinely new summon has its own recovery. Recalling the same creature preserves expenditure until a safe rest. Use narrative healing only when resources need no tracking. Preserve specific healing abilities such as the Beastheart’s primal beast feature.
+
 ### Shared bestiary
 
-Edit the existing array in the appropriate [monster family](../src/content/bestiary/monsters/) or [hazards](../src/content/bestiary/hazards.tsx). The published pages and universal search read these sources. For an existing family, change only the definition and its reviewed [regression baseline](../scripts/bestiary-baseline.json). Keep the arrays and their properties statically readable. Follow the [entry types](../src/content/bestiary/types.ts) and the surrounding entries.
+Edit the existing array in the appropriate [monster family](../src/content/bestiary/monsters/) or [hazards](../src/content/bestiary/hazards.tsx). The published pages and universal search read these sources. For an existing family, change only the definition. Keep the arrays and their properties statically readable. Follow the [entry types](../src/content/bestiary/types.ts) and the surrounding entries.
 
 #### Adding and editing entries
 
@@ -77,9 +117,9 @@ Edit the existing array in the appropriate [monster family](../src/content/besti
 
 Local search matches the displayed name. [Universal search](../scripts/search/README.md) reads literal fields, shared traits and authored mechanics, including embedded creatures under their parent's destination. Tactics remain page-only. Keep normal edits in the TSX source. Dynamic builders and computed properties need explicit extractor support.
 
-Run `npm run check:content`. For an intentional change, run `PRINT_BESTIARY_BASELINE=1 node scripts/check-character-content.mjs` from the repository root. The candidate JSON prints before the comparison fails. Review the actual definition and rendered result, then copy only affected records into the corresponding `monsters` or `hazards` section of the baseline in source order. Each public anchor records a semantic digest covering its statblocks, a search digest and ordered member IDs by definition. An asterisk marks explicit attack metadata. Investigate unexpected changes before accepting them.
+Run `npm run check:content`. Check the named definition against its search destination, published fields and copy source. Review removed IDs and anchors in the diff. The check compares current consumers directly.
 
-Rerun `npm run check:content`, strict lint and the production build. With Playwright and Chrome available, run `node scripts/check-bestiary-browser.mjs dist` against that build. Check the direct URL, global search destination and relevant filters. Review narrow and wide layouts for new rich text. Update targeted fixtures when an approved change affects a specific assertion.
+Run strict lint and use the isolated production build shown in the [quick reference](content-quick-reference.md). With Playwright and Chrome available, run `node scripts/check-bestiary-browser.mjs "$build"` against that build. Check the direct URL, global search destination and relevant filters. Review narrow and wide layouts for new rich text. Update targeted fixtures when an approved change affects a specific assertion.
 
 #### Adding a source family
 
@@ -95,11 +135,11 @@ When adding or revising an ability, check whether its user makes an attack roll.
 
 ### Choosing the attack passage for Roll20
 
-Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while an initial attack sends a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
+Keep the published ability as the single source of truth. **Share Ability** uses the full ability, while attacks and their Hero Point rerolls send a shorter selection alongside the dice. Edit the original fields or prose once. Never maintain a second description for chat.
 
 | Published content | What to author | Example |
 | --- | --- | --- |
-| A structured attack | Use `defense`, `damage`, `effect` and the applicable outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
+| A structured attack | Supply applicable `keywords`, `target`, `defense`, `damage`, `effect` and outcome fields. The sheet includes those mechanics automatically. | [Gust](../src/content/spells/air.tsx) has Guard, general attack damage and a separate critical effect. |
 | A structured effect that calls for an attack | Set `attackRoll: true` beside `card`. Keep the instruction in `card.effect`. | [Double Charge](../src/content/styles/skirmish.tsx) includes the linked Charge and move instructions. |
 | Prose entirely about the attack | Set `attackRoll: true` beside `body`. The whole passage is relevant, so leave it unmarked. | [Frightening Howl](../src/content/classes/furyspawn.tsx) includes an introductory paragraph and a list of outcomes. |
 | Prose mixing an attack with other benefits or story text | Set `attackRoll: true` beside `body` and wrap the attack passage in a single `<AttackText>` marker. | [Celestial Ascension](../src/content/archetypes/archangel.tsx) separates the attack from the hero's return and eventual ascension. |
@@ -139,9 +179,29 @@ The default Roll20 template uses line breaks inside a field for structured parag
 #### Verifying the two messages
 
 1. Run `npm run check:content`, then `npm run build` and `node scripts/check-sheet-dice.mjs` with Chrome and Playwright available. The browser check accepts `PLAYWRIGHT_MODULE` for an external Playwright installation.
-2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the defense, general effect, individual outcomes and any restrictions. Confirm a Hero Point reroll stays compact.
+2. With Beyond20 enabled and pointed at a test campaign, roll from the header and the expanded card. Compare each chat result with the local dice and the published attack passage. Check the combined **Result**, keywords, target, defense, individual outcomes, general effect and any restrictions. Confirm a Hero Point reroll keeps the attack details, all d20s, the kept value and any extra die.
 3. Use **Share Ability** on the same card. Confirm the surrounding prose and applicable card fields return, with no new roll, expenditure or change to the latest result. Share Enspell Weapon and check that all three bullets start on separate lines within one Effect field.
-4. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
+4. Open **Roll20 Setup & Settings** with sharing enabled. Clear **Include Character Name** and verify that only the hero prefix disappears from both titles. Companion names and the Hero Point suffix should remain. This browser preference defaults to enabled and applies across heroes.
+5. Repeat with **Use Plain Text** enabled. Check that the wording and order survive in one message. The automated checks inspect outgoing messages. Verify final layout in Roll20 itself.
+
+### Checking rich JSX in each consumer
+
+Keep meaningful words in JSX children when practical. A helper that generates a label internally can look correct in the browser while search or a shared message loses the label.
+
+| Authored content | What to check |
+|---|---|
+| Paragraphs, emphasis, lists and rules links | Search and chat keep the words. Ability, bestiary and generator exports keep emphasis, numbered lists and absolute links to local rules in HTML. Plain text keeps list markers and link labels. |
+| ToolTip and Modifier | Check the visible game term, count and sign. Search uses static labels. Clipboard and chat use `inlineRuleLabel`. |
+| OrdinaryGrant | Book and class search use children. A dual sheet and its message use `limited` or omit that grant. Check the separate Optional Rules package text. |
+| GrantReference | Book and search use the introduction and separate ability entry. With a matching grant from the same source, the sheet and message name the ability. |
+| ElementBenefit | Book, editor and search include every branch. A configured sheet and its message show only the selected element. |
+| AttackText | Book and full share retain surrounding rules. The roll uses the marked passage. Keep attack metadata separate. |
+
+For a new helper, extend [the projection fixture](../scripts/projection-fixture.tsx) or test a real owner in [check-projections.mjs](../scripts/check-projections.mjs). Compare expected words, links and applicable branches with `npm run check:content`. Check the book and search result in the browser. Run `check-sheet-dice.mjs` for outgoing Beyond20 messages. For clipboard actions, run [the ability checks](../scripts/check-ability-copy.mjs), `check-bestiary-browser.mjs` or `check-monster-generator.mjs`. Clipboard handles trusted authored elements. Keep HTML escaping separate from Roll20 macro and template filtering.
+
+**Copy Ability** uses the same [card rules](../src/components/AbilityCard/rules.tsx) as the screen. Keep spell supplements and class creatures on their existing definitions. Compare the published card with a configured sheet copy when a weapon, selection or casting grant changes the result. Test a paste, save and reopen in Roll20 before confirming compatibility there.
+
+**Search probes.** The reader passed to `generateIndex` can substitute source parsed by the TypeScript reader, including class TSX. Use `probeIndex` in [search checks](../scripts/search/check.mjs) and verify the targeted result after the source match. Some shared data, including `dualPackages` and `packageLines`, is imported directly by `ruleEntries.ts`. For that path edit an isolated copy and run extraction in a fresh Node process from that copy. A reader override leaves an imported module unchanged.
 
 ## Copyable entries
 
@@ -269,7 +329,7 @@ this content. Preserve existing IDs and check search destinations after edits.
    Magic uses `mythical:<level>:power`. Preserve the original card and each
    independent permission. See [sheet behavior](hero-editor.md#fixed-spell-grants).
 
-Run `npm run check:content` for ordinary parity, sparse saves, mechanics and
+Run `npm run check:content` for ordinary progression, sparse saves, mechanics and
 spell compatibility. Against a production build run
 `node scripts/check-mythic-editor.mjs dist` and
 `node scripts/check-print-sheets.mjs dist` with Playwright and Chrome.
@@ -281,7 +341,7 @@ complete Warrior, Arcanist and Summoner builds through level 15 and back.
 - **Revise the power everywhere** by editing its original definition. For a change limited to one source, put the exception on that source. A free use of Move doesn't change Move's normal cost.
 - **Grant an existing power** by updating both the link and conditions in the body and the applicable ID field. Cleric uses `spellGrants: [{ contentId: "spell.life.quick-heal" }]`. Dimensional Boots uses `grants: ["spell.teleportation.dimensional-step"]`. Archetypes also support `techniqueGrant`, `ritualGrant` and `classGrants`. Don't assign a fixed spell when the player chooses one.
 - **Publish a distinct power** as a new card. A sibling class card can identify its parent with `grantedBy` as in Bard. For a usable clause within one feature, follow [Arcane Weapon](../src/content/classes/swordmage.tsx) with inline `body`, `grant.body` and `grant.actType`. Keep the written cost in sync. This remains one ID.
-- **For one hero**, use [Custom Features or Custom Relic](hero-editor.md#phase-10g-1--custom-relics-and-custom-abilities) in the app. Enter plain text and preview the card. Keep these definitions in the hero save and out of published registries, rulebook routes and search. Leave **Partial Success (skill rolls only)** blank for attacks. The custom editor retains the saved outcome keys for compatibility. Use the published workflow below only for official content.
+- **For one hero**, use [Custom Features or Custom Relic](hero-editor.md#custom-relics-and-custom-abilities) in the app. Enter plain text and preview the card. Keep these definitions in the hero save and out of published registries, rulebook routes and search. Leave **Partial Success (skill rolls only)** blank for attacks. The custom editor retains the saved outcome keys for compatibility. Use the published workflow below only for official content.
 - **Put it on a character** with a learned instance's own `id`, local `sourceId` and official `contentId`. See [Vesper](../src/character/vesper.ts). Separate use pools need separate instance IDs. The sheet derives aligned relic powers from the owned item’s ID. Skip the manual learned entry for these powers.
 
 For a **selection change**, start with the written rule. Warrior's Expanded Techniques pairs `prerequisite: "Requirement: weapon master subclass"` with `requiresSubclass: "subclass.warrior.weapon-master"`. Its `training: { choose: 2, from: ["style", "technique"] }` mirrors “Learn two”. A change to three needs both edits. Use `repeatable: true` only when explicitly allowed. Check upgrades' `minimumTier` and `weaponOnly` alongside their prerequisites.
@@ -322,6 +382,24 @@ For a **progression change**, review these together.
 | Magic | On the feature, keep `magic.mana` **totals** at 1/5/8, tradition restrictions, starting picks and `spellOrTraditionLevels` aligned with prose. Starting spells per tradition are additional to the general tier 0 benefit. Archetype `withoutMana` is conditional. |
 | Everyone | `classes/types.ts` → `talentLevels` feeds class instructions. Also check `src/components/ClassHeader/PublishedClassPage.tsx` for fixed headings, four slots and ordinal endings, plus `src/pages/Classes/index.tsx` for the table and `src/pages/ThemeTalents/index.tsx` for independent text. New level structures require code and test changes. |
 
+### Direct ability upgrades
+
+Add `upgradesAbilityIds` to an approved upgrading [TextFeature](../src/content/abilities.ts). List the stable official ID of each affected card or named passive. For example, [Expert Helper](../src/content/classes/commander.tsx) lists `["class.commander.quick-aid"]`. The sheet shows its rules only when both entries are owned. Keep `requiresFeature` for learning prerequisites. Neither field implies the other.
+
+- Enumerate every approved target. [Greater Performance](../src/content/classes/bard.tsx) includes Performance of Courage as well as each reference performance. Check this list when adding a performance.
+- Keep complete rules, rolls and uses on the source. The upgrade section defaults to its full body. For a partial rule, define the shared JSX once in [shared.tsx](../src/content/classes/shared.tsx), include it in the full body and assign that same value to `upgradeBody`. [Warden Training and Dual Predators](../src/content/classes/ranger.tsx) show how to preserve a condition link and a single sentence. This excerpt applies to every listed base for that source.
+- Keep links direct. Upgrading Chosen Calamity does not also upgrade Monstrous Form. Do not derive links from a name, prerequisite or keyword. Universal actions, companion profiles and relic-dependent effects remain outside this presentation.
+- Update the expected relationships in [the checks](../scripts/check-ability-upgrades.mjs) when the approved set changes. Run `npm run check:content` to verify valid IDs, unique targets and no self-links. Check the [digital sheet](../scripts/check-ability-upgrades-browser.mjs) with and without the source, including the standalone entry.
+- Compare the collapsed and expanded card’s clipboard output and simulated Beyond20 requests. Check both clipboard formats, absolute rules links, visible tooltip text and list structure. The same owned rules should appear once in a final **Upgrades** field for full shares, attacks and rerolls. Public rulebook copies stay generic. Printed references retain standalone descriptions.
+
+### Talent prerequisites
+
+For a single required class feature, set only `requiresFeature` to its official ID on the talent. For example, Constant Helper uses `"class.commander.quick-aid"`. The book, editor and search derive Quick Aid from the owner's feature or card. The editor checks ownership even when a dual package omits the feature. Independent grants count. Keep activation conditions in the ability and avoid turning examples into selection restrictions.
+
+Keep explicit `prerequisite` wording for subclass restrictions, alternatives or additional conditions. Opening Condemnation combines its Invoker subclass line with the derived Opening Prayer label. Diverse Pathfinder needs Favored Environment **or** Monster Bestiary. Keep the branch IDs in `additionalChoices` and the choice counts in its body. Origin Magic and Origin Theme require a Furyspawn origin.
+
+The checks read current structured gates, compare published labels and test eligibility independently. Run `npm run check:content` and `node scripts/check-learning-context.mjs` against a production build. Check the collapsed header, search summary and both owned and missing cases. A feature rename still needs a review of literal prose, test fixtures and old public links. A name-derived feature fragment may need a route alias even when its ID stays fixed.
+
 ### Archetype benefits
 
 Keep the printed text and [feature data](../src/content/archetypes/types.ts)
@@ -344,8 +422,8 @@ and extend the archetype regressions for new kinds of choices.
 1. Find the official class and feature IDs in `src/content/classes/<class>.tsx`. In [dualPackages](../src/content/dualClass.ts), add or edit the ordered class row. List only starting grants in `grants`, using the exact feature `id` and the published Optional Rules `text`. Set `thirdLevelFeatureId` separately, for example `class.arcanist.countermagic`. Use `requires` for its prerequisite. Keep the package title stable. Optional Rules and search share `packageLines` and derive the public fragment from `contentId("dual-class", row.title)`.
 2. Reuse the ordinary feature body. For changed wording, see Magesmith’s `<OrdinaryGrant limited={2}>4</OrdinaryGrant>` and the `starting` projection in [dualClass.tsx](../src/character/dualClass.tsx). Use the package’s `performance`, `upgradesLearned` or `magic` fields for actual restrictions. Check the effective card, print and shared message together. Never copy the talent or ability catalog.
 3. Keep the eligible traditions and `startingSpellTier: 1` on the ordinary magic feature. Full and minor grants use the shared schedules in `dualMagic`. Each tradition supplies its own tier 0 choice. Only full grants retain the additional tier 1 choice in a pair. Shared level purchases can qualify through either full caster. Talent learning stays with the granting class and spends one shared opportunity.
-4. For a talent that needs a specific feature, pair the visible prerequisite with `requiresFeature` using the official ID. Independent ownership counts. Use `requiresSubclass` for an actual subclass requirement. Leave independently usable talents ungated. For Diverse Pathfinder, each branch specifies its own `additionalChoices.environments.feature` or `creatureTypes.feature`. Learning a talent does not grant the missing alternatives.
-5. Update the independent package expectations in `scripts/check-dual-class.mjs` from the approved rules. Maintain the [talent inventory](phase-17d.md) by ID, including tier, repeatability, subclass and prerequisite. The talent check reads this table. Run `npm run check:content` and verify the existing class and Optional Rules links open the right panels. Check [legacy spell handling](phase-17.md#phase-17h-starting-spell-ruling) before changing a grant or slot ID.
+4. For a talent that needs a specific feature, set [`requiresFeature`](#talent-prerequisites) to the official ID. Independent ownership counts. Use `requiresSubclass` for an actual subclass requirement. Leave independently usable talents ungated. For Diverse Pathfinder, each branch specifies its own `additionalChoices.environments.feature` or `creatureTypes.feature`. Learning a talent does not grant the missing alternatives.
+5. Check the package against the intended rule, including missing prerequisites and retained purchases in both class orders. Run `npm run check:content` and verify the existing class and Optional Rules links open the right panels. Check [legacy spell handling](archive/dual-classing/phase-17.md#phase-17h-starting-spell-ruling) before changing a grant or slot ID.
 
 ### Magic traditions
 
@@ -421,6 +499,8 @@ For [Summoner](../src/content/classes/summoner.tsx), start with [shared values](
 - Preserve feature IDs and purchase IDs. Each Special Adaptations purchase has a distinct choice from `adaptations` under `classChoice.picks["talent:" + entry.id]`. Use `chooseAuraDamageType` for Destructive Aura at acquisition. Inherited element choices belong to the archetype. Leave missing choices unresolved.
 - Mark enhancements that use a melee Strike with `attackRoll` and specify the recipient of `temporaryHPOnStrike` where applicable. Elemental Burst uses its own attack. The [resolver](../src/character/companions.ts) checks grants and derives Far Strike from the completed Strike. The [attack cards](../src/pages/CharacterSheet/companionAttacks.tsx) supply the same results to the sheet and chat. Keep calculated values out of saves.
 
+For mixed benefits, share [authored JSX fragments](../src/content/classes/shared.tsx) between the complete published text and the contextual reference. For example, both summon profiles reuse Loyal Defender’s reaction while maximum HP already includes its bonus. Keep all variants in the book and editor. Use the resolved selection in personalized references and the resolved recipient and amount in a single enhancement Effect. Keep situational benefits manual. Conjure Summons displays its owned ability upgrades through the learned action.
+
 Run `npm run check:content` after editing. Update [content checks](../scripts/check-companion-content.mjs) and [numerical fixtures](../scripts/check-companion-resolver.mjs) for approved rules changes. Check [search extraction](../scripts/search/README.md) when moving bindings or JSX spreads. With a production build and Playwright available, run `node scripts/check-companion-sheet.mjs dist` for counters, rolls and sharing.
 
 ## Equipment benefits
@@ -452,8 +532,8 @@ Copy a complete neighboring module. Keep its named export and `as const satisfie
 | Style | Copy Skirmish's ID, name, description and techniques structure. Import into `src/pages/FightingStyles/index.tsx` → `styles`. Register `technique.<slug>` with `styleLoader` returning the whole published style. The picker and sheet share this registry. |
 | Ancestry or theme | Add to the folder's `index.ts`. Both need ID, anchor, name and description. Include ancestry size and traits or theme summary and talents. Load traits or talents. Include nested choices explicitly and review overview prose. |
 | Archetype | Copy [Ambusher](../src/content/archetypes/ambusher.tsx) or [Legendary Hero](../src/content/archetypes/legendary-hero.tsx). Supply ID, title, description, classification, level and features with IDs and levels. Heroic starts at 5 with features at 5/7 and category Combat Style, Mystical or Multiclass. Multiclass requires `secondClass`. Legendary starts at 8 with features at 8/10. Match HP to introduction or choice text. Import into `heroic.ts` or `legendary.ts`. Register the owner with `archetypeLoader` and include named choices as in Legendary Hero. |
-| Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Include extra reference cards explicitly as in Bard and Magesmith. |
-| Equipment source | Match filename and array export. Use a lowercase ID prefix, wire the page, [equipment loader](../src/character/equipment.ts), `scripts/search/equipment.ts` and character test inventory. |
+| Class | Copy Warrior's owner and routed page. Register the lazy route in `src/App.tsx`, rating in `src/components/ClassComplexity/index.tsx`, navigation in `src/components/ClassHeader/index.tsx` and listing in `src/pages/Classes/index.tsx`. Match ID to route. Search follows `PublishedClassPage`. Load via `classFeatures`. Add the matching package in `src/content/dualClass.ts`. Include extra reference cards explicitly as in Bard and Magesmith. |
+| Equipment source | Match filename and array export. Use a lowercase ID prefix, wire the page, [equipment loader](../src/character/equipment.ts), `scripts/search/equipment.ts` and verify character lookup. |
 
 A genuinely new collection needs a page or section, typed records, lookup for selectable content and a search reader. Follow [Extending coverage](../scripts/search/README.md#extending-coverage) for category, navigation and index wiring. Existing list additions don't need that work.
 
@@ -487,11 +567,25 @@ The command stops at the first failed stage. Fix it and rerun.
 
 For each new or revised ability, [check its attack roll](#attack-rolls-on-the-character-sheet) on a hero who has it. An attack should show a d20 beside the chevron and **Roll d20** inside the expanded card. Confirm that neither control appears on a non-attack ability.
 
+### Character fixtures and shared backups
+
+Keep version 1 gameplay counters in `state` as nonnegative safe integers.
+This includes HP, temporary HP, recoveries, mana, Hero Points, class
+resources, companion health, legacy quantities and aligned slot indices.
+Gold permits finite nonnegative fractions. Signed statistic adjustments
+and GM overrides retain their own rules. Avoid capping counters at derived
+maxima when preparing fixtures.
+
+For a visible `sheet.portrait`, use a base64 image data URL with a matching
+PNG, JPEG, GIF or WebP file up to 2 MiB decoded. Keep the full JSON file
+within 10 MiB. Review [backup and recovery guidance](hero-editor.md#keeping-a-draft)
+before distributing an example. Export retains hidden portrait strings.
+
 ### When a check fails
 
 - **Missing publication or loader.** For example, a new style needs both its import and placement in `FightingStyles` and a dynamic import in `src/character/abilities.tsx`. Fix both even if the page already renders. Check the owner prefix if lookup fails. Keep independent owners directly in their existing folder. A new helper will need an explicit exception in [check-inventory.mjs](../scripts/check-inventory.mjs). A new folder needs validation coverage too.
 - **Missing or misclassified result.** Look up the ID printed in the error and compare its name, parent, action, tier and anchor to the expected fields. Check the search adapter if a new JSX pattern is involved.
-- **Unexpected order or inventory.** Adding an ordinary battle spell, technique or class talent to its existing list requires no count updates. Insert talents in tier order. Historical minimums catch losses and existing talent IDs retain their relative order, tiers, gates and repeat flags. A new class needs progression expectations and a new equipment source needs an inventory entry. Intentional progression changes, new special cases or revised wording used by a targeted test may need a matching change in [character checks](../scripts/check-character-content.mjs) or [search checks](../scripts/search/check.mjs). Verify the affected entries before revising the expectation.
-- **A check passed but a link changed.** Minimum counts cannot catch every deletion offset by another addition. Check the diff for removed IDs and test old links. A green check doesn't guarantee the same meaning or destination.
+- **Unexpected order or inventory.** Insert talents in tier order. Compare the current owner list with page placement, loader and search registration. Review changes to public URLs and IDs. Ordinary additions need no count update. Inspect focused examples before changing any expected behavior in [character checks](../scripts/check-character-content.mjs) or [search checks](../scripts/search/check.mjs).
+- **A check passed but a link changed.** Registration checks cannot detect every ID removed consistently from all consumers. Check the diff for removed IDs and test old links. A green check doesn't guarantee the same meaning or destination.
 
 Finally, read the rendered rules, compare any mirrored values and test affected links with `npm run dev`. Check the sheet if the example hero has the option. The command can't verify prose meaning, every historical URL, browser behavior or a complete legal build. Run strict lint, production build and Git whitespace checks before release.

@@ -1,5 +1,6 @@
 import { normalLevelLimit } from "../../character/progression";
 import LevelPicker from "./LevelPicker";
+import PortraitEditor from "./PortraitEditor";
 import {
   prepareArchetype,
   selections,
@@ -21,6 +22,8 @@ import {
   use,
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -34,23 +37,47 @@ import {
   ExternalLink,
   LogIn,
   Plus,
+  RefreshCw,
   Users,
   Upload,
 } from "lucide-react";
-import { Link, useLocation, useSearchParams } from "react-router-dom";
-import { checkAncestry, checkReferences } from "../../character/references";
+import {
+  Link,
+  useBeforeUnload,
+  useBlocker,
+  useLocation,
+  useNavigationType,
+  useSearchParams,
+} from "react-router-dom";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import Dropdown from "../../components/Dropdown";
 import {
+  CounterError,
+  draftPortrait,
+  saveDraft,
+  saveFailureReason,
   newDraft,
   parseDraft,
   readDrafts,
   type HeroDraft,
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
+import HeroNoteFields from "../../components/HeroNoteFields";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
 import ManageHeroes, { type CloudLibraryApi } from "./ManageHeroes";
 import { sections } from "./sections";
+import { offerBuilds } from "../../character/starterEligibility";
+import {
+  appliedStarter,
+  changeCreationClass,
+  currentCreation,
+  nextCreationStep,
+  replaceStarter,
+  throughExperiences,
+  visit,
+  type Creation,
+} from "./creation";
+import { portraitSource } from "../../character/portrait";
 import { download } from "../../character/download";
 import { getSheet, listSheets, type SheetSummary } from "../../character/api";
 import { signInWithGoogle } from "../../character/authClient";
@@ -60,6 +87,7 @@ import "./index.scss";
 import { identityNames, type ClassChoice } from "../../character/model";
 const MythicalEditor = lazy(() => import("./MythicalEditor"));
 const LevelChange = lazy(() => import("../CharacterSheet/LevelUp"));
+const RulesUpdate = lazy(() => import("./RulesUpdate"));
 const Review = lazy(() => import("./Review"));
 const ArchetypeEditor = lazy(() => import("./ArchetypeEditor"));
 const MagicEditor = lazy(() => import("./MagicEditor"));
@@ -83,15 +111,21 @@ type PendingChange = {
   commit: () => void;
 };
 
-type EditorBodyProps = {
-  mode: SheetMode;
-  initialDraft: HeroDraft;
-  initialSaved?: HeroDraft;
-  initialEtag?: string;
-  initialError: string;
-  libraryWarning: string;
-  cloudLibrary?: CloudLibraryApi;
-};
+const buildTitle = "Class and Starter Build";
+const maxImportBytes = 10 * 1024 * 1024;
+const unavailable =
+  "That saved hero is unavailable in this browser. This is a new draft.";
+const cloudUnavailable =
+  "That saved hero is unavailable in your account. This is a new draft.";
+
+function restoredIndex(session?: Creation) {
+  return Math.max(
+    0,
+    sections.findIndex(
+      (s) => s.id === session?.steps[session.steps.length - 1],
+    ),
+  );
+}
 
 export default function HeroEditor() {
   const session = useSheetSession();
@@ -108,14 +142,12 @@ function LocalEditor() {
   const [params] = useSearchParams();
   const [initial] = useState(() => {
     const library = readDrafts();
-    const saved = library.drafts.find((item) => item.id === params.get("hero"));
+    const heroId = params.get("hero");
+    const saved = library.drafts.find((item) => item.id === heroId);
     return {
       draft: saved ?? newDraft(),
       saved,
-      error:
-        params.has("hero") && !saved
-          ? "That saved hero is unavailable in this browser. This is a new draft."
-          : "",
+      error: heroId !== null && !saved ? unavailable : "",
       warning: library.warning,
     };
   });
@@ -186,8 +218,7 @@ function CloudEditor() {
         if (cancelled) return;
         setInitial({
           draft: newDraft(),
-          error:
-            "That saved hero is unavailable in your account. This is a new draft.",
+          error: cloudUnavailable,
         });
       },
     );
@@ -227,6 +258,16 @@ function CloudEditor() {
   );
 }
 
+type EditorBodyProps = {
+  mode: SheetMode;
+  initialDraft: HeroDraft;
+  initialSaved?: HeroDraft;
+  initialEtag?: string;
+  initialError: string;
+  libraryWarning: string;
+  cloudLibrary?: CloudLibraryApi;
+};
+
 function EditorBody({
   mode,
   initialDraft,
@@ -244,36 +285,76 @@ function EditorBody({
     else change.commit();
   }
   const [params, setParams] = useSearchParams();
+  const heroId = params.get("hero");
+  const selectedId = useRef(heroId);
   const [saved, setSaved] = useState(initialSaved);
   const [draft, setDraft] = useState(initialDraft);
+  const [localWarning, setLocalWarning] = useState(libraryWarning);
   for (const source of selections(draft.sources)) use(prepareArchetype(source));
   const [managing, setManaging] = useState(false);
   const storage = useHeroSave();
+  const { clear, setEtag } = storage;
   const appliedEtag = useRef(false);
   if (!appliedEtag.current) {
     appliedEtag.current = true;
-    if (mode === "cloud" && initialEtag !== undefined)
-      storage.setEtag(initialEtag);
+    if (mode === "cloud" && initialEtag !== undefined) setEtag(initialEtag);
   }
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const cloudRequest = useRef(0);
+  // Navigation can start before React commits the save feedback. Query
+  // replacements from locate() keep this editor and its draft mounted.
+  const unsaved = useRef(false);
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      unsaved.current &&
+      (currentLocation.pathname !== nextLocation.pathname ||
+        new URLSearchParams(nextLocation.search).get("hero") !==
+          selectedId.current),
+  );
+  useBeforeUnload((event) => {
+    if (!unsaved.current) return;
+    event.preventDefault();
+    event.returnValue = true;
+  });
   const [error, setError] = useState(initialError);
   const [signInError, setSignInError] = useState("");
   const [importing, setImporting] = useState(false);
   const location = useLocation();
+  const navigationType = useNavigationType();
+  const [rules, setRules] = useState<HeroDraft | undefined>(() =>
+    navigationType === "PUSH" && location.state?.rules ? saved : undefined,
+  );
   const [focus, setFocus] = useState<Advancement | undefined>(() => {
     const session: Advancement | undefined = location.state?.advancement;
     return saved && session?.level === saved.level ? session : undefined;
   });
+  const creation = !focus
+    ? currentCreation(draft, location.state?.creation)
+    : undefined;
+  const changingBuild = creation?.reconsider !== undefined;
+  const choosing =
+    changingBuild || (!!creation && offerBuilds(draft, creation));
+  const selection = creation?.reconsider ?? creation?.selection;
+  const guided =
+    creation?.applied && creation.selection !== "custom" ? creation : undefined;
+  const [buildError, setBuildError] = useState("");
   const [index, setIndex] = useState(() =>
     focus
       ? sections.findIndex((s) => s.id === (focus.steps[0] ?? "review"))
-      : 0,
+      : restoredIndex(creation),
   );
   const [reduction, setReduction] = useState<LevelPreview>();
   const file = useRef<HTMLInputElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const section = sections[index];
   const { id, icon: Icon } = section;
+  const followUp = !!guided && guided.steps.length > throughExperiences.length;
   const dirty = !!storage.error;
+  const portrait = draftPortrait(draft);
+  const hiddenPortrait = useMemo(
+    () => portrait && !portraitSource(portrait).src,
+    [portrait],
+  );
   const identity = identityNames(draft.sources, [
     "Ancestry",
     "Class",
@@ -302,95 +383,271 @@ function EditorBody({
     );
   }
   const [target, setTarget] = useState<string>();
-  function navigate(next: number, slot?: string) {
+  function move(next: number, slot?: string) {
     setTarget(slot);
     setIndex(next);
     requestAnimationFrame(() => {
       heading.current?.focus({ preventScroll: true });
-      heading.current?.scrollIntoView({ block: "nearest" });
+      heading.current?.scrollIntoView({
+        block:
+          guided || (choosing && creation?.selection) ? "start" : "nearest",
+      });
     });
+  }
+  function navigate(next: number, slot?: string, steps?: Creation["steps"]) {
+    if (importing || (busy && choosing)) revision.current++;
+    setBuildError("");
+    if (creation && heroId) {
+      const step = sections[next].id;
+      locate(heroId ?? undefined, true, {
+        ...creation,
+        reconsider: undefined,
+        steps: steps ?? (guided ? visit(step) : [step]),
+      });
+    }
+    move(next, slot);
   }
 
   const revision = useRef(0);
-  function locate(id?: string) {
-    if (params.get("hero") === (id ?? null)) return;
+  function locate(id?: string, replace = true, session?: Creation | null) {
+    const same = heroId === (id ?? null);
+    if (same && session === location.state?.creation) return;
+    selectedId.current = id ?? null;
     const next = new URLSearchParams(params);
     if (id) next.set("hero", id);
     else next.delete("hero");
-    setParams(next, { replace: true });
+    // Commit the identity before a rapid Back can coalesce both router
+    // updates into the old ID while the new draft is already visible.
+    setParams(next, {
+      replace,
+      // Clear a finished preview in the same transition as the subclass
+      // save. Clearing it early unmounts the focused Custom Build controls.
+      flushSync: !same || !!session,
+      state: { ...(same && location.state), creation: session },
+    });
   }
 
-  function replaceHero(hero?: HeroDraft, etag?: string) {
-    revision.current++;
-    storage.clear();
-    if (mode === "cloud") storage.setEtag(hero ? etag : undefined);
-    setFocus(undefined);
-    setError("");
-    setNotice("");
-    setSaved(hero);
-    setDraft(hero ?? newDraft());
-    locate(hero?.id);
-    setIndex(0);
-  }
+  const replaceHero = useCallback(
+    (hero?: HeroDraft, etag?: string) => {
+      revision.current++;
+      unsaved.current = false;
+      clear();
+      if (mode === "cloud") setEtag(hero ? etag : undefined);
+      setFocus(undefined);
+      setError("");
+      setNotice("");
+      setBuildError("");
+      setPending(undefined);
+      setReduction(undefined);
+      setRules(undefined);
+      setTarget(undefined);
+      setSaved(hero);
+      setDraft(hero ?? newDraft());
+      setIndex(0);
+    },
+    [clear, mode, setEtag],
+  );
 
-  function open(hero?: HeroDraft, imported = false, etag?: string) {
+  // Local selections already own the draft. Only a different URL identity
+  // (including Back/Forward) needs a fresh copy from browser storage.
+  useLayoutEffect(() => {
+    if (heroId === selectedId.current) return;
+    selectedId.current = heroId;
+    setManaging(false);
+    const request = ++cloudRequest.current;
+    if (mode === "local") {
+      const current = readDrafts();
+      setLocalWarning(current.warning);
+      const hero = current.drafts.find((item) => item.id === heroId);
+      replaceHero(hero);
+      if (hero)
+        setIndex(restoredIndex(currentCreation(hero, location.state?.creation)));
+      if (heroId !== null && !hero) setError(unavailable);
+      return;
+    }
+    if (heroId === null) {
+      replaceHero();
+      return;
+    }
+    setCloudLoading(true);
+    getSheet(heroId).then(
+      ({ draft, etag }) => {
+        if (request !== cloudRequest.current) return;
+        setCloudLoading(false);
+        replaceHero(draft, etag);
+        setIndex(restoredIndex(currentCreation(draft, location.state?.creation)));
+      },
+      () => {
+        if (request !== cloudRequest.current) return;
+        setCloudLoading(false);
+        replaceHero();
+        setError(cloudUnavailable);
+      },
+    );
+  }, [heroId, replaceHero, location.state, mode]);
+
+  useLayoutEffect(
+    () => () => {
+      // A file read can outlive the editor that started it.
+      revision.current++;
+    },
+    [],
+  );
+
+  function open(hero?: HeroDraft, importRevision?: number, etag?: string) {
+    if (importRevision === undefined && importing) revision.current++;
     review({
       title: "Discard Unsaved Changes?",
-      lost: dirty ? ["Unsaved changes to " + title(draft)] : [],
+      lost: unsaved.current ? ["Unsaved changes to " + title(draft)] : [],
       affected: [],
       commit: () => {
-        if (imported && hero) {
-          setNotice("");
-          setError("");
-          save(hero);
-        } else replaceHero(hero, etag);
-        navigate(0);
+        let next = hero;
+        if (importRevision !== undefined && hero) {
+          if (revision.current !== importRevision) return;
+          if (mode === "cloud") {
+            // Imported heroes are saved as new cloud sheets; never write to
+            // browser storage while signed in.
+            replaceHero(hero);
+            const persisted = storage.persist(hero, undefined, true);
+            if (persisted) {
+              setDraft(persisted);
+              setSaved(persisted);
+            }
+            locate(hero.id, !saved);
+            move(0);
+            return;
+          }
+          // A quota or storage failure must leave the current draft and its
+          // failed-save protection intact, even after confirming an import.
+          try {
+            next = saveDraft(hero);
+          } catch (error) {
+            setError(
+              "Couldn’t save the imported hero. " +
+                saveFailureReason(error) +
+                " Your current hero is unchanged.",
+            );
+            return;
+          }
+        }
+        replaceHero(next, etag);
+        locate(next?.id, !saved);
+        move(0);
       },
     });
   }
 
-  function save(hero: HeroDraft, manual = false) {
+  function save(hero: HeroDraft, manual = false, session = creation) {
     revision.current++;
     if (hero.id !== draft.id || hero.level !== draft.level) setFocus(undefined);
     const previous = saved?.id === hero.id ? saved : undefined;
     const result = storage.persist(hero, previous, manual);
+    unsaved.current = !result;
     setDraft(result ?? hero);
     setSaved(result ?? previous);
     if (result) setError("");
-    locate((result ?? previous)?.id);
+    const next =
+      session && !session.classId && hero.classChoice
+        ? { ...session, classId: hero.classChoice.id, steps: [id] }
+        : session;
+    locate(
+      (result ?? previous)?.id,
+      true,
+      currentCreation(hero, next ?? null) ?? null,
+    );
   }
 
   function saveAsNewCopy() {
     const current = draft;
     revision.current++;
-    storage.clear();
+    unsaved.current = false;
+    clear();
     const copy = storage.saveAsCopy(current);
     if (!copy) return;
     setFocus(undefined);
     setError("");
     setNotice("");
+    setBuildError("");
+    setPending(undefined);
+    setReduction(undefined);
+    setRules(undefined);
+    setTarget(undefined);
     setDraft(copy);
     setSaved(copy);
-    locate(copy.id);
+    locate(copy.id, true, currentCreation(copy, creation ?? null) ?? null);
   }
 
   // Persist immediately, but keep the current list mounted while the new
   // hero resolves. A loading fallback would collapse the page on each edit.
-  function saveSelection(updated: HeroDraft) {
-    startTransition(() => save(updated));
+  async function saveSelection(
+    updated: HeroDraft,
+    done?: () => void,
+    session?: Creation,
+  ) {
+    const commit = () => {
+      if (session) save(updated, false, session);
+      else startTransition(() => save(updated));
+      done?.();
+    };
+    if (!draft.classChoice || !draft.sheet || draft.sheet === updated.sheet)
+      return commit();
+    // Class, talent and magic editors can all rematerialize class bases.
+    const request = ++revision.current;
+    try {
+      const { resolveHero, replacements } = await (resolver ??= import(
+        "../../character/resolve"
+      ));
+      const before = await resolveHero(draft);
+      if (request !== revision.current) return;
+      const replaced = replacements(before.changes, updated);
+      if (!replaced.length) return commit();
+      review({
+        title: "Replace Saved Values?",
+        lost: [],
+        affected: [],
+        warning:
+          "This edit will replace values that differ from current rules. " +
+          replaced.join(". "),
+        commit: () => {
+          if (request === revision.current) commit();
+        },
+      });
+    } catch {
+      setError("Couldn’t verify saved values. Your selections are unchanged.");
+    }
   }
 
   async function importFile(input: HTMLInputElement) {
     const selected = input.files?.[0];
     if (!selected) return;
     input.value = "";
+    if (selected.size > maxImportBytes) {
+      setError(
+        "This file exceeds the 10 MiB import limit. Choose a smaller Hero Editor JSON file.",
+      );
+      return;
+    }
+    const request = ++revision.current;
     setImporting(true);
     try {
-      const imported = parseDraft(await selected.text());
-      open({ ...imported, id: crypto.randomUUID() }, true);
-    } catch {
+      const json = await selected.text();
+      if (request !== revision.current) return;
+      const imported = parseDraft(json);
+      if (portraitSource(draftPortrait(imported)).oversized) {
+        setError(
+          "The embedded portrait exceeds 2 MiB. Use a smaller image in a copy of the file, then import again.",
+        );
+        return;
+      }
+      open({ ...imported, id: crypto.randomUUID() }, request);
+    } catch (error) {
+      if (request !== revision.current) return;
       setError(
-        "Couldn’t import this file. Choose a version 1 Hero Editor JSON export.",
+        error instanceof CounterError
+          ? error.message + " Correct a copy of the file and import it again."
+          : error instanceof SyntaxError
+            ? "This file contains malformed JSON. Check the file or choose another export."
+            : "Couldn’t import this file. Choose a version 1 Hero Editor JSON export.",
       );
     } finally {
       setImporting(false);
@@ -399,6 +656,82 @@ function EditorBody({
 
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  function reconsider(value?: string) {
+    if (!creation) return;
+    revision.current++;
+    setBuildError("");
+    locate(heroId ?? undefined, true, { ...creation, reconsider: value });
+    move(index);
+  }
+  function chooseBuild(selection: string) {
+    if (!choosing || !draft.classChoice) return;
+    revision.current++;
+    setBuildError("");
+    if (changingBuild && creation) {
+      locate(heroId ?? undefined, true, { ...creation, reconsider: selection });
+      return;
+    }
+    locate(heroId ?? undefined, true, {
+      heroId: draft.id,
+      classId: draft.classChoice.id,
+      selection,
+      steps: ["class"],
+    });
+  }
+  async function startBuild() {
+    if (busy || !choosing || !creation || !selection) return;
+    if (selection === "custom") {
+      // Resume manual editing without changing the hero or losing the
+      // record of what the previous starter supplied.
+      locate(heroId ?? undefined, true, {
+        ...creation,
+        selection,
+        reconsider: undefined,
+        steps: ["class"],
+      });
+      move(index);
+      return;
+    }
+    const request = ++revision.current;
+    setBusy(true);
+    setBuildError("");
+    try {
+      if (changingBuild) {
+        const change = await replaceStarter(draft, creation);
+        if (request !== revision.current) return;
+        review({
+          title: "Change Build?",
+          warning:
+            "This starter replaces your current subclass and class-funded choices.",
+          lost: change.lost,
+          affected: change.affected,
+          commit: () => {
+            if (request !== revision.current) return;
+            saveSelection(
+              change.updated,
+              () => move(restoredIndex(change.session)),
+              change.session,
+            );
+          },
+        });
+        return;
+      }
+      const { applyStarterBuild } = await import(
+        "../../character/applyStarterBuild"
+      );
+      const updated = await applyStarterBuild(draft, selection, creation);
+      if (request !== revision.current) return;
+      const session = appliedStarter(draft, updated);
+      await saveSelection(updated, () => move(restoredIndex(session)), session);
+    } catch {
+      if (request === revision.current)
+        setBuildError(
+          "Couldn’t apply this build. Your hero is unchanged. Choose Custom Build to keep your selections and finish manually.",
+        );
+    } finally {
+      setBusy(false);
+    }
+  }
   async function changeArchetypes(
     roots: Selection[],
     title: string,
@@ -430,8 +763,7 @@ function EditorBody({
           lost,
           affected,
           commit: () => {
-            saveSelection(updated);
-            done?.();
+            void saveSelection(updated, done);
           },
         });
     } catch {
@@ -447,6 +779,7 @@ function EditorBody({
     },
   ) {
     const request = ++revision.current;
+    setBuildError("");
     setBusy(true);
     try {
       const { changeClass } = await import("../../character/classes");
@@ -455,6 +788,14 @@ function EditorBody({
         choice,
         draft.level,
       );
+      const changed =
+        creation &&
+        draft.classChoice &&
+        !ancestryEdit &&
+        !choice.dual &&
+        choice.id !== draft.classChoice.id
+          ? await changeCreationClass(draft, updated, creation?.applied)
+          : undefined;
       if (request !== revision.current) return;
       review({
         title: ancestryEdit
@@ -466,7 +807,11 @@ function EditorBody({
                   draft.sources.find((s) => s.kind === "Class")?.contentId)
               ? "Change Subclass?"
               : "Change Class?",
-        lost: [...(ancestryEdit?.lost ?? []), ...lost],
+        lost: [
+          ...(ancestryEdit?.lost ?? []),
+          ...lost,
+          ...(changed?.lost ?? []),
+        ],
         affected: [...(ancestryEdit?.affected ?? []), ...affected],
         commit: () => {
           setNotice(
@@ -475,7 +820,9 @@ function EditorBody({
           saveSelection(
             choice.dual && draft.dualSetup
               ? { ...updated, dualSetup: undefined }
-              : updated,
+              : (changed?.updated ?? updated),
+            undefined,
+            changed?.session,
           );
         },
       });
@@ -487,15 +834,33 @@ function EditorBody({
       setBusy(false);
     }
   }
+  if (cloudLoading)
+    return (
+      <main className="hero-editor">
+        <p role="status">Loading…</p>
+      </main>
+    );
   return (
     <main className="hero-editor" aria-busy={busy}>
+      {blocker.state === "blocked" && (
+        <ConfirmationDialog
+          title="Discard Unsaved Changes?"
+          onCancel={blocker.reset}
+          onConfirm={blocker.proceed}
+        >
+          Leaving the editor will discard your unsaved changes. Cancel to retry
+          saving or export a JSON backup.
+        </ConfirmationDialog>
+      )}
       <h1>Hero Editor</h1>
       <p>
-        {focus
-          ? "Next and Back follow new choices for level " +
-            draft.level +
-            ". You can still jump to any section."
-          : "Follow the steps in order or jump to any section."}{" "}
+        {guided
+          ? "Next follows your remaining choices. You can revisit any section to customize your hero."
+          : focus
+            ? "Next and Back follow new choices for level " +
+              draft.level +
+              ". You can still jump to any section."
+            : "Follow the steps in order or jump to any section."}{" "}
         {mode === "cloud"
           ? "Edits save automatically to your account. Open Review to see your remaining choices."
           : "Edits save automatically in this browser. Open Review to see your remaining choices."}
@@ -508,15 +873,18 @@ function EditorBody({
           </button>
           <button
             className="button button--secondary"
-            disabled={busy || importing}
-            onClick={() => setManaging(true)}
+            disabled={busy}
+            onClick={() => {
+              if (importing) revision.current++;
+              setManaging(true);
+            }}
           >
             <Users size={17} aria-hidden />
             Manage Heroes
           </button>
           <button
             className="button button--tertiary"
-            disabled={importing}
+            disabled={busy || importing}
             onClick={() => file.current?.click()}
           >
             <Upload size={17} aria-hidden />
@@ -570,12 +938,34 @@ function EditorBody({
             onSave={() => startTransition(() => save(draft, true))}
           />
         </div>
-        {id !== "review" && (
-          <Suspense fallback={null}>
-            <ReferenceWarning draft={draft} />
-          </Suspense>
+        <Suspense fallback={null}>
+          <ReferenceWarning
+            draft={draft}
+            showWarning={id !== "review"}
+            saved={saved === draft}
+            open={rules === draft}
+            toggle={setRules}
+            apply={(next) => {
+              setRules(undefined);
+              save(next);
+            }}
+            review={() => {
+              setRules(undefined);
+              navigate(sections.findIndex((s) => s.id === "review"));
+            }}
+          />
+        </Suspense>
+        {hiddenPortrait && (
+          <p role="status">
+            Portrait hidden. Only embedded PNG, JPEG, GIF or WebP images up to 2
+            MiB are supported. Export JSON preserves the original.
+          </p>
         )}
-        {libraryWarning && <div role="alert">{libraryWarning}</div>}
+        {(mode === "cloud" ? libraryWarning : localWarning) && (
+          <div role="alert">
+            {mode === "cloud" ? libraryWarning : localWarning}
+          </div>
+        )}
         {session.status === "signedIn" &&
           session.importState.status === "done" &&
           session.importState.failed > 0 && (
@@ -614,19 +1004,36 @@ function EditorBody({
       </div>
       <div className="workspace">
         <Suspense fallback={<p>Loading sections…</p>}>
-          <Navigation draft={draft} index={index} navigate={navigate} />
+          <Navigation
+            choosing={choosing}
+            draft={draft}
+            index={index}
+            navigate={navigate}
+          />
         </Suspense>
         <section>
           <h2 ref={heading} tabIndex={-1}>
             <Icon aria-hidden />
-            {section.title}
+            {id === "class" && choosing ? buildTitle : section.title}
           </h2>
           {id !== "talents" &&
             id !== "themes" &&
             id !== "heroic" &&
             id !== "legendary" &&
             !(id === "class" && (draft.dualSetup || draft.classChoice?.dual)) &&
-            section.guide && <p>{section.guide}</p>}
+            section.guide && (
+              <p>
+                {id === "class" && changingBuild
+                  ? "Choose a starter to preview the changes, or choose Custom Build to keep your selections and edit them yourself."
+                  : id === "class" && choosing
+                    ? "Start with a suggested build or customize your hero from scratch."
+                    : id === "class" && followUp
+                      ? "Review your class choices and customize them if you like."
+                      : id === "experiences" && guided?.applied?.experience
+                        ? `Your build suggested “${guided.applied.experience}”. You can edit your experiences to fit your hero.`
+                        : section.guide}
+              </p>
+            )}
           {id === "identity" && draft.sheet && !draft.classChoice && (
             <p>
               Changing level updates a recognized legacy class to its published
@@ -654,7 +1061,39 @@ function EditorBody({
                     level,
                   )
                 }
-              />{" "}
+              />
+              <PortraitEditor
+                key={draft.id}
+                value={portrait}
+                disabled={
+                  busy ||
+                  importing ||
+                  managing ||
+                  !!pending ||
+                  rules === draft ||
+                  reduction?.draft === draft
+                }
+                change={(portrait) =>
+                  save(
+                    draft.sheet
+                      ? { ...draft, sheet: { ...draft.sheet, portrait } }
+                      : { ...draft, portrait },
+                  )
+                }
+              />
+              <details key={"notes:" + draft.id}>
+                <summary>Backstory and Campaign Notes</summary>
+                <HeroNoteFields
+                  editor
+                  state={draft.state}
+                  change={(field, text) =>
+                    save({
+                      ...draft,
+                      state: { ...draft.state, [field]: text },
+                    })
+                  }
+                />
+              </details>
             </div>
           )}
           {id === "ancestry" ? (
@@ -684,6 +1123,22 @@ function EditorBody({
             <Suspense fallback={<p>Loading classes…</p>}>
               {notice && <p role="status">{notice}</p>}
               <ClassEditor
+                followUp={followUp}
+                changeBuild={
+                  !choosing && creation && draft.classChoice?.subclassId
+                    ? () => reconsider("")
+                    : undefined
+                }
+                builds={
+                  choosing
+                    ? {
+                        selection,
+                        changingBuild,
+                        choose: chooseBuild,
+                        busy,
+                      }
+                    : undefined
+                }
                 removeUpgrade={(name, commit) =>
                   review({
                     title: "Remove Upgrade?",
@@ -843,10 +1298,21 @@ function EditorBody({
               ))}
             </div>
           )}
+          {id === "class" && buildError && <p role="alert">{buildError}</p>}
           <Suspense fallback={null}>
             <Pager
               key={draft.id + ":" + draft.level}
               focus={focus}
+              steps={changingBuild ? undefined : guided?.steps}
+              cancelBuild={changingBuild ? () => reconsider() : undefined}
+              start={
+                id === "class" &&
+                choosing &&
+                (changingBuild || selection !== "custom")
+                  ? startBuild
+                  : undefined
+              }
+              disabled={id === "class" && (busy || (choosing && !selection))}
               draft={draft}
               index={index}
               navigate={navigate}
@@ -873,9 +1339,12 @@ function EditorBody({
           close={() => setManaging(false)}
           load={(hero, etag) => {
             setManaging(false);
-            open(hero, false, etag);
+            open(hero, undefined, etag);
           }}
-          reset={() => replaceHero()}
+          reset={() => {
+            replaceHero();
+            locate();
+          }}
           cloudLibrary={cloudLibrary}
         />
       )}
@@ -918,20 +1387,70 @@ function EditorBody({
   );
 }
 
-function ReferenceWarning({ draft }: { draft: HeroDraft }) {
-  const references = draft.sheet ?? draft.equipment;
-  const missing = [
-    ...(references ? use(checkReferences(references)) : []),
-    ...(draft.techniques ? use(checkReferences(draft.techniques)) : []),
-    ...(draft.spells ? use(checkReferences(draft.spells)) : []),
-    ...(draft.ancestry ? use(checkAncestry(draft.ancestry)).missing : []),
-  ];
-  if (!missing.length) return null;
+// Keep the full resolver off the blank editor route.
+let resolver: Promise<typeof import("../../character/resolve")>;
+function ReferenceWarning({
+  draft,
+  showWarning,
+  saved,
+  open,
+  toggle,
+  apply,
+  review,
+}: {
+  draft: HeroDraft;
+  showWarning: boolean;
+  saved: boolean;
+  open: boolean;
+  toggle: (draft?: HeroDraft) => void;
+  apply: (next: HeroDraft) => void;
+  review: () => void;
+}) {
+  if (
+    !draft.sheet &&
+    !draft.equipment &&
+    !draft.ancestry &&
+    !draft.techniques &&
+    !draft.spells &&
+    !draft.mythicalTalents?.length &&
+    !draft.sources.length
+  )
+    return null;
+  const { resolveHero } = use((resolver ??= import("../../character/resolve")));
+  const resolved = use(resolveHero(draft));
+  const { missing, changes, withheld } = resolved;
+  const offer = saved && (changes.length > 0 || withheld.length > 0);
   return (
-    <div role="alert">
-      Couldn’t load {missing.join(", ")}. All references are preserved. Gear,
-      Notes and any recorded experiences remain available on the sheet.
-    </div>
+    <>
+      {offer && (
+        <button
+          type="button"
+          className="button button--secondary button--rules-update"
+          onClick={() => toggle(draft)}
+        >
+          <RefreshCw size={17} aria-hidden />
+          Review Rules Updates
+        </button>
+      )}
+      {offer && open && (
+        <Suspense fallback={<p role="status">Loading rules…</p>}>
+          <RulesUpdate
+            draft={draft}
+            resolved={resolved}
+            close={() => toggle()}
+            save={apply}
+            review={review}
+          />
+        </Suspense>
+      )}
+      {showWarning && missing.length > 0 && (
+        <div role="alert">
+          Couldn’t load {missing.join(", ")}. All references are preserved.
+          Gear, Notes and any recorded experiences remain available on the
+          sheet.
+        </div>
+      )}
+    </>
   );
 }
 
@@ -940,7 +1459,17 @@ function Pager({
   index,
   navigate,
   focus,
-}: SectionNavigation & { focus?: Advancement }) {
+  steps,
+  cancelBuild,
+  start,
+  disabled,
+}: SectionNavigation & {
+  focus?: Advancement;
+  steps?: Creation["steps"];
+  cancelBuild?: () => void;
+  start?: () => void;
+  disabled: boolean;
+}) {
   const progress = useProgress(draft);
   const [order, setOrder] = useState(focus?.steps ?? []);
   const id = sections[index].id;
@@ -951,14 +1480,29 @@ function Pager({
     : [];
   const unlocked = open.filter((step) => !order.includes(step));
   if (unlocked.length) setOrder([...order, ...unlocked]);
-  const route = focus
-    ? [...order.filter((step) => step === id || open.includes(step)), "review"]
-    : sections
-        .filter((s) => s.id === id || guidedSection(s.id, progress))
-        .map((s) => s.id);
-  const position = route.indexOf(id);
+  const route: Creation["steps"] = steps
+    ? id === "review"
+      ? steps
+      : [...steps, nextCreationStep(steps, progress)]
+    : focus
+      ? [
+          ...order.filter((step) => step === id || open.includes(step)),
+          "review",
+        ]
+      : sections
+          .filter((s) => s.id === id || guidedSection(s.id, progress))
+          .map((s) => s.id);
+  const position = steps ? steps.length - 1 : route.indexOf(id);
   function step(direction: 1 | -1) {
     const next = route[position + direction];
+    if (steps) {
+      navigate(
+        sections.findIndex((s) => s.id === next),
+        undefined,
+        direction === 1 ? [...steps, next] : steps.slice(0, -1),
+      );
+      return;
+    }
     const shared =
       focus && next === "talents"
         ? progress.shared.find(
@@ -975,16 +1519,29 @@ function Pager({
     );
   }
   return (
-    <div className="actions pager">
-      {position > 0 && (
-        <button className="button button--secondary" onClick={() => step(-1)}>
-          <ArrowLeft size={17} aria-hidden />
-          Back
+    <div
+      className="actions pager"
+      data-guided-class={(steps && id === "class") || undefined}
+    >
+      {cancelBuild ? (
+        <button className="button button--secondary" onClick={cancelBuild}>
+          Cancel
         </button>
+      ) : (
+        position > 0 && (
+          <button className="button button--secondary" onClick={() => step(-1)}>
+            <ArrowLeft size={17} aria-hidden />
+            Back
+          </button>
+        )
       )}
       {position < route.length - 1 && (
-        <button className="button button--primary" onClick={() => step(1)}>
-          Next
+        <button
+          className="button button--primary"
+          disabled={disabled}
+          onClick={start ?? (() => step(1))}
+        >
+          {steps && route[position + 1] === "review" ? "Review Hero" : "Next"}
           <ArrowRight size={17} aria-hidden />
         </button>
       )}
@@ -995,10 +1552,15 @@ function Pager({
 type SectionNavigation = {
   draft: HeroDraft;
   index: number;
-  navigate: (i: number, slot?: string) => void;
+  navigate: (i: number, slot?: string, steps?: Creation["steps"]) => void;
 };
 
-function Navigation({ draft, index, navigate }: SectionNavigation) {
+function Navigation({
+  draft,
+  index,
+  navigate,
+  choosing,
+}: SectionNavigation & { choosing: boolean }) {
   const { pending, shared, prerequisites, magic, training, available } =
     useProgress(draft);
   const alternative = (id: string) =>
@@ -1034,7 +1596,7 @@ function Navigation({ draft, index, navigate }: SectionNavigation) {
     .map((s, i) => ({ ...s, i }))
     .filter((s) => s.id !== "mythical" || draft.level > normalLevelLimit);
   const stepLabel = (i: number) =>
-    `${visible.findIndex((s) => s.i === i) + 1}. ${sections[i].title}`;
+    `${visible.findIndex((s) => s.i === i) + 1}. ${choosing && sections[i].id === "class" ? buildTitle : sections[i].title}`;
   const mobile = (i: number) =>
     stepLabel(i) +
     (status[i]

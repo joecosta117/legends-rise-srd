@@ -5,6 +5,7 @@ import "./index.scss";
 import { Fragment, useState } from "react";
 import { TalentAccordion } from "../../components/Accordion/TalentAccordion";
 import { useLocation } from "react-router-dom";
+import CopyAbility from "../../components/AbilityCard/CopyAbility";
 import { themes } from "../../content/themes";
 
 function ThemeTalents() {
@@ -71,6 +72,13 @@ function Themes({ target }: { target: string }) {
                     .map((talent) => (
                       <TalentAccordion key={talent.id} title={talent.name}>
                         {talent.body}
+                        <CopyAbility
+                          name={talent.name}
+                          actType={
+                            "actType" in talent ? talent.actType : undefined
+                          }
+                          card={{ descriptor: "", effect: talent.body }}
+                        />
                       </TalentAccordion>
                     ))}
                 </Fragment>

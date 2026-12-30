@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .ranger {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .ranger-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 
   .no-spacing {
     li {

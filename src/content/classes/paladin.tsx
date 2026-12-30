@@ -265,6 +265,7 @@ export const paladin = {
   talents: [
     {
       id: "class.paladin.burning-smite",
+      upgradesAbilityIds: ["class.paladin.divine-smite"],
       tier: 1,
       name: "Burning Smite",
       body: (
@@ -282,6 +283,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.communal-restoration",
+      upgradesAbilityIds: ["class.paladin.restorative-touch"],
       requiresFeature: "class.paladin.restorative-touch",
       tier: 1,
       name: "Communal Restoration",
@@ -354,6 +356,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.blinding-smite",
+      upgradesAbilityIds: ["class.paladin.divine-smite"],
       tier: 2,
       prerequisite: "Requirement: censor subclass",
       requiresSubclass: "subclass.paladin.censor",
@@ -373,6 +376,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.divine-martyr",
+      upgradesAbilityIds: ["subclass.paladin.guardian.divine-shield"],
       tier: 2,
       prerequisite: "Requirement: guardian subclass",
       requiresSubclass: "subclass.paladin.guardian",
@@ -388,6 +392,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.purifying-touch",
+      upgradesAbilityIds: ["class.paladin.restorative-touch"],
       requiresFeature: "class.paladin.restorative-touch",
       tier: 2,
       anchor: "talents/purifying-touch",
@@ -491,6 +496,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.banishing-smite",
+      upgradesAbilityIds: ["class.paladin.divine-smite"],
       tier: 3,
       name: "Banishing Smite",
       body: (
@@ -505,6 +511,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.omnipresent-shield",
+      upgradesAbilityIds: ["subclass.paladin.guardian.divine-shield"],
       tier: 3,
       prerequisite: "Requirement: guardian subclass",
       requiresSubclass: "subclass.paladin.guardian",
@@ -519,6 +526,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.rejuvenating-touch",
+      upgradesAbilityIds: ["class.paladin.restorative-touch"],
       requiresFeature: "class.paladin.restorative-touch",
       tier: 3,
       name: "Rejuvenating Touch",
@@ -534,6 +542,7 @@ export const paladin = {
     },
     {
       id: "class.paladin.relentless-judgement",
+      upgradesAbilityIds: ["subclass.paladin.censor.gaze-of-judgement"],
       tier: 3,
       prerequisite: "Requirement: censor subclass",
       requiresSubclass: "subclass.paladin.censor",

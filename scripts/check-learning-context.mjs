@@ -104,6 +104,37 @@ async function check(width) {
       await page.evaluate(() => document.documentElement.scrollWidth),
       width,
     );
+  for (const [slug, anchor, label] of [
+    ["commander", "constant-helper", "Prerequisite: Quick Aid"],
+    ["warrior", "greater-interrupt", "Prerequisite: Interrupt Attack"],
+    ["furyspawn", "accelerated-fury", "Prerequisite: Fury"],
+    [
+      "cleric",
+      "opening-condemnation",
+      "Prerequisite: Opening Prayer · Requirement: invoker subclass",
+    ],
+    [
+      "ranger",
+      "diverse-pathfinder",
+      "Prerequisite: Favored Environment or Monster Bestiary",
+    ],
+  ]) {
+    await page.goto(url + "classes/" + slug + "#talents/" + anchor);
+    const panel = page.locator('[id="talents/' + anchor + '"]');
+    const toggle = panel.locator(".spell-accordion__button").first();
+    const gate = toggle.locator(".power-header__prerequisite");
+    await gate.waitFor();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true", anchor);
+    assert.equal(await gate.innerText(), label);
+    await fit();
+    await toggle.press("Space");
+    assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+    assert(await gate.isVisible());
+    assert.equal(await gate.innerText(), label);
+    await toggle.tap();
+    assert.equal(await toggle.getAttribute("aria-expanded"), "true");
+    await fit();
+  }
   const dropdown = (key) =>
     main.locator('[data-type="' + key + '"] .dropdown-button');
   async function choose(key, label) {
@@ -124,7 +155,7 @@ async function check(width) {
   const box = main.locator(".talent-editor .allowance");
   async function open(file) {
     await page.goto(url + "hero-editor");
-    await main.locator("input[type=file]").setInputFiles({
+    await main.locator('input[type="file"][accept*="json"]').setInputFiles({
       name: file + ".json",
       mimeType: "application/json",
       buffer: Buffer.from(JSON.stringify(heroes[file])),
@@ -415,6 +446,7 @@ async function check(width) {
     last.y >= bounds.y && last.y + last.height <= bounds.y + bounds.height,
   );
   await warrior.tap();
+  await page.getByRole("radio", { name: "Custom Build" }).check();
   await dropdown("subclass").waitFor();
   await trigger.press("ArrowUp");
   await page.waitForFunction(
@@ -423,11 +455,61 @@ async function check(width) {
   await page.keyboard.press("Escape");
   assert.equal(await trigger.getAttribute("aria-expanded"), "false");
 
+  // Custom Wardens see the substitution in both places and choose their
+  // own equipment. A shield keeps its identity when used as an implement.
+  await page.goto(url + "hero-editor");
+  await jump("3. Class");
+  await choose("class", "Ranger");
+  await page.getByRole("radio", { name: "Custom Build" }).check();
+  await choose("subclass", "Warden");
+  const option = "a shield instead of one of your weapons";
+  await main.locator(".starting-gear").filter({ hasText: option }).waitFor();
+  await jump("5. Equipment");
+  await main
+    .locator(".starting-equipment")
+    .filter({ hasText: option })
+    .waitFor();
+  await btn("Add Armor").tap();
+  await choose("armor-type", "Shield");
+  const implement = main.getByRole("checkbox", {
+    name: "Also Used as an Implement",
+  });
+  await implement.press("Space");
+  await btn("Add to Inventory").press("Enter");
+  const shield = main.getByRole("group", { name: "Shield", exact: true });
+  await shield.filter({ hasText: "Implement" }).waitFor();
+  await btn("Equip Shield").tap();
+  await main.getByText(/Equipped bonuses · Guard \+1/).waitFor();
+  const equipment = (await reading()).sheet.equipment;
+  assert.equal(equipment.armor.length, 1);
+  assert.equal(equipment.items.length, 0);
+  await page.reload();
+  await jump("5. Equipment");
+  await btn("Edit Shield").tap();
+  assert.ok(await implement.isChecked());
+  assert.deepEqual((await reading()).sheet.equipment, equipment);
+  await fit();
+
   await open("warrior");
   await jump("5. Equipment");
-  async function gear() {
-    const properties = button("Relic Properties");
-    await properties.tap();
+  async function gear(editor) {
+    const preview = button("Relic Properties");
+    const properties = page.locator(".gear-row").getByRole("link", {
+      name: "dimensional step",
+      exact: true,
+    });
+    if (editor) await preview.tap();
+    else {
+      await page
+        .getByRole("heading", { name: "Relic Properties", exact: true })
+        .waitFor();
+      assert.equal(await preview.count(), 0);
+    }
+    await properties.waitFor();
+    assert.equal(
+      await properties.getAttribute("href"),
+      "/battle-spells#teleportation-dimensional-step",
+    );
     await button("Add Relic").tap();
     const category = page.locator(
       '[data-type="relic-category"] .dropdown-button',
@@ -451,11 +533,13 @@ async function check(width) {
         y > 0 && Math.abs(now - y) < 48,
         [width, from, y, now].join(" "),
       );
-      assert.equal(await properties.getAttribute("aria-expanded"), "true");
+      if (editor)
+        assert.equal(await preview.getAttribute("aria-expanded"), "true");
+      assert(await properties.isVisible());
       assert.equal(await category.innerText(), "Other");
     }
   }
-  await gear();
+  await gear(true);
   await jump("13. Review");
   const bottom = main.locator(".hero-review");
   const manual = bottom.getByRole("button", { name: "Save Hero" });
@@ -468,7 +552,7 @@ async function check(width) {
   );
   await bottom.getByRole("link", { name: "Open Sheet" }).tap();
   await button("Gear").tap();
-  await gear();
+  await gear(false);
   await button("Align").tap();
   await button("Unalign").waitFor();
   await button("Combat").tap();

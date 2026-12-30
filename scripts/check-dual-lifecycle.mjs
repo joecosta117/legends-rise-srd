@@ -808,6 +808,13 @@ export async function checkDualLifecycle(server) {
     },
   });
   playing = round(playing);
+  const beforePreview = structuredClone(playing);
+  const rangedId = (hero) =>
+    hero.sheet.abilities.find(
+      (a) => a.contentId === "class.summoner.ranged-combatant",
+    )?.id;
+  const learnedId = rangedId(playing);
+  assert.ok(learnedId);
   const resolved = await resolveHero(playing);
   assert.equal(resolved.companions.major.melee.attackBonus, 8);
   assert.equal(resolved.companions.major.maxHP, 38);
@@ -824,6 +831,7 @@ export async function checkDualLifecycle(server) {
     assert.equal(change.updated.sheet.abilities, playing.sheet.abilities);
     assert.deepEqual(round(change.updated).state, playing.state);
   }
+  assert.deepEqual(playing, beforePreview);
   const fire = await changeClass(
     playing,
     { ...playing.classChoice, picks: { [element]: ["fire"] } },
@@ -878,6 +886,8 @@ export async function checkDualLifecycle(server) {
     round(back.updated).state.companions,
     playing.state.companions,
   );
+  for (const hero of [saved, single.updated, back.updated])
+    assert.equal(rangedId(hero), learnedId);
   assert(!has(back.updated, "class.summoner.master-conjurer"));
   console.log(
     "Dual lifecycle: mythical benefits, shared purchases, archetypes, saved ownership and gameplay state",

@@ -14,6 +14,13 @@ Follow a neighboring entry in the same collection. Keep names, identifiers,
 array entries and supported JSX props statically readable.
 
 - `extract.ts` reads magic traditions and battle spells.
+- Adventures use page destinations without fragments. The library and each
+  published adventure get one result apiece. Keep the fields in
+  `src/content/adventures/index.ts` literal and spoiler-free. Scene text,
+  NPCs, local variants and GM instructions stay outside the index.
+- It also reads the profiles in `src/character/pregeneratedHeroes.ts`. Keep
+  the ID, name, title, ancestry, class and subclass fields literal. The ID
+  is the public fragment for both the card and the search result.
 - `bestiary.ts` follows the ordered family spreads in
   `src/content/bestiary/monsters/index.ts`. Each spread uses the default
   import matching the family file name. The hazard reader indexes
@@ -74,8 +81,8 @@ accordion and search use it, including for nested cards.
   conditions and exceptions on the item. Never infer a specific spell from
   a tradition or scroll tier. Character equipment sources use the owned
   instance ID as the source ID for explicitly selected powers. Keep a separate
-  learned ID for each use pool. See the [handoff](../../docs/shared-content-handoff.md#phase-8-equipment-and-magic-items)
-  for the sheet configuration and checks.
+  learned ID for each use pool. See [equipment records](../../docs/hero-editor.md#equipment-records-and-authoring)
+  and [equipment benefits and checks](../../docs/content-authoring.md#equipment-benefits).
 
 ## Shared archetypes
 
@@ -152,7 +159,11 @@ route slug. Furyspawn uses the legacy Vessel folder and CSS class.
   features. For Arcane Weapon the inline body and inline `grant.body` share
   a paragraph. Only the grant has an action cost. A card's `requirement`
   governs activation. Keep a talent's verbatim `prerequisite` and its
-  `requiresSubclass` ID together. Use `repeatable` only where explicit.
+  `requiresSubclass` ID together. The reader resolves `requiresFeature` against
+  the owner's feature or card name and adds it to the summary and mechanics.
+  See [talent prerequisites](../../docs/content-authoring.md#talent-prerequisites)
+  and [rich JSX and search probes](../../docs/content-authoring.md#checking-rich-jsx-in-each-consumer).
+  Use `repeatable` only where explicit.
   Reuse identical JSX via a named import from `./shared` inside a fragment.
 - Keep a suit's list item in `description` and its nested card in `ability`.
   Suit abilities are siblings of Mech Suit in the URL. Keep each card excerpt
@@ -338,12 +349,55 @@ For search alone and pre-release checks use the following commands.
 ```sh
 node --experimental-strip-types scripts/search/check.mjs
 npm run lint -- --max-warnings 0
-npm run build
-npm run preview
+out=$(mktemp -d)
+npm run build -- --outDir "$out"
+npm run preview -- --outDir "$out"
 ```
 
-The check prints counts, JSON size, initialization and median/p95 query times.
-Use the build output for compressed engine and virtual module sizes.
+### Measuring search
+
+Use a fresh Node process for each sample on the same machine and Node
+version. The check reports record counts and serialized JSON sizes. It
+times three operations separately with `performance.now()`.
+
+- **Index initialization** measures only `createSearch(entries)`. The
+  extracted records are already in memory.
+- **First query** measures a single unfiltered `dazed` search on that new
+  index. The result assertion runs after the timer stops.
+- **Warm queries** run after the correctness checks. The script times
+  individual calls through 50 passes over the fixed `cases` keys, in order.
+  It reports the sample count, median and nearest-rank 95th percentile.
+
+For **asset loading**, use the production preview in a fresh Chrome context
+with no throttling. On the home page the following snippet should return
+zero files. Open Search, enter `dazed`, wait for the first result and run
+it again. Expect the engine and four virtual data modules. Use a fresh
+context for each repeat and record the browser version.
+
+```js
+(() => {
+  const files = performance.getEntriesByType("resource").filter(
+    (r) => /\/assets\/(?:engine-|_virtual_search-).*\.js$/.test(r.name),
+  );
+  return {
+    count: files.length,
+    decodedBytes: files.reduce((sum, r) => sum + r.decodedBodySize, 0),
+    loadWindowMs: files.length
+      ? Math.max(...files.map((r) => r.responseEnd)) -
+        Math.min(...files.map((r) => r.startTime))
+      : null,
+  };
+})()
+```
+
+The window spans the first request start through the last response,
+including overlap. It does not measure module evaluation, indexing, query
+execution or rendering. Use the build output for compressed module sizes.
+Keep browser and Node timings separate. Local preview results depend on
+the machine and do not predict a player's network latency.
+
+### Diagnosing missing results
+
 Inspect generated records directly when an entry is missing.
 
 ```sh

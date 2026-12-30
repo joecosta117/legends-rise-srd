@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .ancestries {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .ancestries-content {
-  @include page-content();
+  @include styles.page-content();
 
   .ancestry-count {
     margin: 0 0 10px;
@@ -35,7 +35,7 @@
     h5,
     h6 {
       margin: 0 0 4px;
-      color: $heading-gold;
+      color: styles.$heading-gold;
       font-size: 1em;
       font-weight: 600;
     }

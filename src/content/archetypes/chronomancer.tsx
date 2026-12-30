@@ -40,6 +40,7 @@ export const chronomancer = {
     },
     {
       id: "archetype.chronomancer.time-dilation",
+      upgradesAbilityIds: ["spell.time.chronal-adjustment"],
       level: 5,
       spellGrants: [{ contentId: "spell.time.chronal-adjustment" }],
       ifSpellKnown: { tier: 0, tradition: "time" },

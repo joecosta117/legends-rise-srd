@@ -4,8 +4,8 @@ export const majorMonster = {
   name: "Major Monster",
   description: (
     <span>
-      Major monsters get two turns per round, but can't take these turns in a
-      row. Major monsters also deal half damage on a failed attack roll.
+      Major monsters get two nonconsecutive turns and one reaction per round.
+      They also deal half damage on a failed attack roll.
     </span>
   ),
 } as const satisfies Trait;
@@ -14,10 +14,10 @@ export const bossMonster = {
   name: "Boss Monster",
   description: (
     <span>
-      Boss monsters get two turns per round, but can't take these turns in a
-      row. At the end of a boss monster's turn, they can take direct damage
-      equal to double their proficiency bonus to end one effect affecting them.
-      Boss monsters also deal half damage on a failed attack roll.
+      Boss monsters get two nonconsecutive turns and one reaction per round. At
+      the end of either turn, they can take direct damage equal to double their
+      proficiency bonus to end one effect affecting them. They also deal half
+      damage on a failed attack roll.
     </span>
   ),
 } as const satisfies Trait;
@@ -26,8 +26,8 @@ export const majorHazard = {
   name: "Major Hazard",
   description: (
     <span>
-      Major hazards get two turns per round, but can't take these turns in a
-      row. Major hazards also deal half damage on a failed attack roll.
+      Major hazards get two nonconsecutive turns and one reaction per round.
+      They also deal half damage on a failed attack roll.
     </span>
   ),
 } as const satisfies Trait;

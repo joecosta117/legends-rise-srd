@@ -1,6 +1,8 @@
 # Hero Editor
 
-Open Hero Creation → Hero Editor at `/hero-editor`. Follow the numbered
+Use this guide to build and advance a hero, [manage saved heroes](#managing-saved-heroes), [recover a draft](#keeping-a-draft) or [review rules updates](#review-rules-updates). For implementation details, see the [character system](architecture/character-system.md) and [persistence](architecture/persistence.md). For routine rule changes, start with the [content quick reference](content-quick-reference.md).
+
+Open Heroes → Hero Editor at `/hero-editor`. Follow the numbered
 sections or jump directly to one. Mythical Talents appears above level 10.
 The sidebar stays in view on desktop and scrolls locally on shorter
 screens. The mobile section dropdown offers the same destinations as the desktop menu.
@@ -8,10 +10,44 @@ Review links directly to the sections with outstanding selections.
 **Next** and **Back** skip inapplicable learning sections and locked
 archetypes. Use the full menu for browsing or GM-approved exceptions.
 
+Learning or removing an option keeps your tabs, filters, search text and
+expanded cards within that section. Leaving the section resets the view.
+These preferences stay out of the hero save.
+
 Name, level, ancestry, class, subclass, experiences, equipment, class talents, theme talents, fighting styles, techniques, magic and both archetypes are editable.
 Defenses shows calculated scores and any GM overrides. Previous planning notes remain available for reference. Phase 10A Talents text remains read-only under Class Talents
 (`notes.talents`). Themes and Theme Talents retains `notes.themes` the same way. If an old
 draft has ancestry or class notes, its section shows them read-only.
+
+In **Identity**, expand **Backstory and Campaign Notes** to write about your
+hero or record events during play. These optional fields save as you type
+and share their values and line breaks with the sheet’s **Notes** tab.
+
+## Start with a pregenerated hero
+
+Open **Adventures → Pregenerated Heroes** and choose **View Hero** to read a level 1 hero’s story, experiences, playstyle and statistics. You can also search by name or filter global search to **Pregenerated Heroes** and enter a class.
+
+**Play Hero** saves a fresh copy in this browser and opens its Character Sheet. Choose **Edit Hero** to customize the name, portrait, experiences, equipment or other selections. Find the profile in **Backstory** under **Notes** on the sheet. You can spend abilities and level up as usual. Choosing **Play Hero** again from the public profile starts another independent copy.
+
+If saving fails, keep the profile open. Use **Export JSON** for a backup, address the storage issue and choose **Retry Save**. You can also [import the backup](#keeping-a-draft) in the Hero Editor.
+
+To print the original hero without saving, choose **Print Character Sheet** on the public profile. Select one or two reference columns, then **Print / Save as PDF** with Letter or A4 paper. To print your own changes, start from the saved Character Sheet instead.
+
+## Portraits
+
+In **Identity**, choose **Upload Portrait** or **Replace** and select a
+static JPEG, PNG or WebP up to 12 MiB, 25 megapixels and 8,192 pixels per side.
+In **Adjust Portrait**, drag the artwork and use **Zoom** to frame the square.
+With a keyboard, Tab to the preview and use the arrow keys to move the artwork.
+Tab to the slider to adjust zoom.
+
+**Use Portrait** saves the framed square at up to 512 × 512 pixels. Cancel
+or press Escape to keep the current portrait. To reframe it later, choose
+**Replace** and select your original file again. **Remove** clears the portrait.
+
+The portrait appears on the digital sheet and travels in JSON backups.
+Printed sheets omit it. Each saved copy uses browser storage. If saving
+fails, [export the open draft before leaving](#keeping-a-draft).
 
 ## Mythic levels
 
@@ -66,10 +102,28 @@ Review the changed statistics, lost features and dependent selections before
 confirming. Experiences over the new allowance remain available for GM review.
 Saving at the bottom of Review keeps **Open Sheet** in reach.
 
-Ability attacks always use effective proficiency with the current Fortune
-and Misfortune. The proficiency toggle applies to manual rolls. Rerolls
-retain the original modifiers and extra die. Apply casting effects and track
-expenditure manually. See [fixed spell grants](#fixed-spell-grants).
+Ability attacks use their resolved bonus with the current Fortune and
+Misfortune. Untrained weapon attacks omit proficiency. The proficiency
+toggle applies to manual rolls. Rerolls retain the original modifiers and
+extra die. Apply casting effects and track expenditure manually. See
+[fixed spell grants](#fixed-spell-grants).
+
+With Beyond20 sharing enabled, **Result** combines the total and dice,
+for example `12 (d20 [10] + 2)`. Attack rolls and Hero Point rerolls
+include available keywords, target, defense, outcomes and other effects.
+Use **Share Ability** for the full description and requirements without
+rolling. **Include Character Name** controls the hero prefix in either
+message format. **Use Plain Text** keeps the same details on one line.
+
+**Share Ability** includes your owned **Ability Upgrades** in the same
+message, even when the section is collapsed. Attack rolls and Hero Point
+rerolls include those rules too. Apply conditional effects yourself.
+Where **Copy Ability** is available, both rich and plain text include the
+same upgrades. Sharing a feature directly keeps its complete rules. For
+example, sharing Mark Prey includes only the command from Dual Predators,
+while sharing Dual Predators also includes the beast’s damage benefit.
+Rulebook copies stay generic. The printable sheet lists learned features
+individually.
 
 Use **Review** during creation and after changing level. The summary shows
 identity, class, subclass, ancestry and archetypes, followed by progression,
@@ -160,6 +214,57 @@ without populating class statistics.
 
 ## Choosing a class and subclass
 
+### Starting at level 1
+
+Enter a name, choose an ancestry and choose a class. For a new single-class
+hero, **Class and Starter Build** offers two suggested builds and **Custom
+Build**. You can switch cards freely before applying a starter.
+
+You can enter experiences or add equipment before choosing a class. A
+starter keeps your experiences and reuses matching gear you already own.
+It adds its suggested experience to the first available regular selection.
+If your allowance is full or you already have that experience, it leaves
+your entries alone. Trained and GM-approved experiences stay separate.
+
+- Choose a starter and press **Next** to fill in the subclass, starting
+  choices and equipment. Review or edit your entries in **Experiences**.
+- **Next** visits sections that still need choices, in editor order. A
+  Cleric returns to Class for Divine Origin. The suggested faith associations
+  are editable in Magic. Human and Gnome benefits can leave a talent or
+  spell to choose. If your ancestry already supplies a starter talent or
+  spell, you keep it and choose how to spend the open class selection.
+  This also applies when a talent you learned through ancestry already
+  supplies a starter choice, such as a fighting style or Bardic performance.
+- **Review Hero** opens Review. Follow its links to finish skipped choices.
+  **Back** retraces guided visits. Use the sidebar or **Jump to Section**
+  at any time to change equipment, abilities or other selections.
+- **Custom Build** opens the regular subclass and class choices. Follow
+  the numbered sections to make your own selections. Dual-class heroes
+  and heroes starting above level 1 use this regular workflow.
+
+During creation, return to **Class and Subclass** and select **Change
+Build** to see both starters for your class again. Select a starter and
+press **Next** to preview the changes. Choosing **Custom Build** and
+pressing **Next** keeps your current selections and resumes manual editing.
+Simply revisiting Class never reapplies a starter.
+
+Choosing a different class offers that class’s two starters and **Custom
+Build**. For either kind of change, check the confirmation for choices
+you’ll lose, including unchanged starter gear and the original suggested
+experience. **Cancel** keeps the current hero intact. Edited gear and
+experiences stay with your hero, including gear renamed on the Character
+Sheet before using your browser’s Back button.
+
+Refreshing the current editor page restores a pending card or guided step.
+Leaving level 1 or enabling **Dual Classing** ends starter guidance for
+this visit. Returning to level 1 or turning off Dual Classing keeps you
+in ordinary editing. Opening a configured hero in a new editor visit also
+uses ordinary editing.
+If saving fails, use **Retry Save** or export a backup before leaving the
+page.
+
+### Dual classing
+
 For a dual-class hero, enable **Dual Classing** in Class and choose two
 different classes in **Class A** and **Class B**. Select one complete defense
 package and one source of starting equipment guidance. Changing this guidance
@@ -173,6 +278,8 @@ source. Review any dependent losses before confirming a change. Use Review
 to find outstanding choices and open the same sheet from the editor or
 Manage Heroes. Version 1 saves keep an unfinished pair in `dualSetup` and
 a configured pair in `classChoice.dual`.
+
+### Editing class choices
 
 Choose Class and Subclass to load a published class. Compare Subclasses
 marks the active subclass and lets you preview alternatives without changing
@@ -309,7 +416,7 @@ Upgrader changes active capacity only.
   major summons gain maximum HP. Earth Elemental Link instead gives the hero
   2 Guard while unarmored or in mystic robes and a separate maximum HP bonus.
   Both HP increases equal the hero’s proficiency bonus. The sheet applies the
-  hero’s benefits automatically. Track summon benefits manually. The editor and rulebook retain the full published comparisons.
+  hero’s benefits automatically. The Companions tab includes permanent summon improvements in its statistics and actions. Apply situational effects manually, including damage from Destructive Aura. The editor and rulebook retain the full published comparisons.
 - A subclass feature with a class-level `grantedBy` appears under its parent
   in Upcoming Features. At level 3 the Summoner sheet shows the actual
   subclass ability with Summons Enhancement as its origin.
@@ -351,7 +458,7 @@ selection first. Class Talents and Review count each unspent talent once,
 even when both sections offer alternatives. Only talents gained at or after
 the permission's printed level qualify. Saint can use the level 9 talent,
 including during direct creation, but cannot use an unspent level 6 talent.
-See the [archetype learning audit](phase-3-archetype-learning.md).
+See the [archived archetype learning audit](archive/hero-editor/phase-3-archetype-learning.md).
 
 **Change Archetype** reopens the catalog. Replacement, removal and level
 reduction preview losses before confirmation. **GM-Approved Exceptions**
@@ -591,31 +698,52 @@ Human’s conditional proficiency benefit does not grant an experience.
 
 **Equipment** and the sheet’s **Gear** tab use the same [inventory
 editor](../src/components/Inventory/index.tsx). The editor also displays
-the class’s published starting entitlement and suggestions. Use them once
-at creation. Class changes and advancement never supply or remove gear.
+the class’s published starting entitlement and suggestions. Wardens can
+choose heavy armor instead of light armor and a shield instead of one
+weapon. Use these choices once at creation. Outside starter creation,
+class changes and advancement leave gear intact.
+
+Both Swordmage starter builds include light armor, a sword or spear as the
+Arcane Weapon and implement, and a Longbow. For a custom Swordmage, add one
+armor and one weapon, then add an implement or another weapon. If a weapon
+serves as your implement, select **Also Used as an Implement** on that weapon.
+The editor shows the allowance and lets you manage the inventory manually.
+Opening an existing hero leaves their equipment unchanged.
 
 - Choose **Add** in a category, configure the item and select **Add to
   Inventory**. The pencil opens the same form for edits. **Save Changes**
   keeps the item ID. Cancel discards the form. The trash button asks for
   confirmation and identifies linked powers or an Arcane Weapon selection.
+- **Flavor Text** is optional. Describe the item’s appearance or history.
+  Gear shows this text in italics. Use **Notes** for reminders and mechanical
+  details, or **Description** and **Properties** on a custom relic. These
+  fields accept multiple lines of plain text.
 - Give each weapon a name, type and group. The picker suggests groups
   based on the examples in Weapons. Every group remains available.
-  Check unusual combinations with your GM. Mark a weapon used as an
-  implement or add a separate named Magic Implement. Handle the 10-minute
+  Check unusual combinations with your GM. Mark a weapon or shield used as
+  an implement or add a separate named Magic Implement. Handle the 10-minute
   preparation and wielding requirements during play.
 - Combat lists each carried weapon and shield by name with **Strike** as
   the secondary label. Expand it for the published ability. Type supplies
   range, hands and base damage. The group supplies the critical effect.
   Training affects the attack roll. Handle distance penalties, hand use,
   weapon changes and conditional effects at the table.
+  A weapon or shield’s flavor text replaces the generic Strike description,
+  including on relics. Leave it blank to keep the standard description.
+  Copy Ability and Share Ability use this same description. The printed
+  reference includes a full Strike for custom flavor, targeting, keywords,
+  alternate defense, replacement critical effects or additional effects.
+  Changes to damage amount or type alone fit in the core attack table.
+  Other items print their flavor under Equipment & Relics.
 - Choose the armor type first. Leave the name blank to use the type’s name,
   such as Heavy Armor or Shield. Clear a custom name to restore the default.
   Equip armor and a shield independently. Untrained items can be carried
   and equipped. **Equipped bonuses** shows the trained contributions
   already included in the calculated defenses.
 - Choose a relic category and a relic to preview its published rules. Add
-  a weapon profile or base armor where applicable. Expand **Relic Properties**
-  to review the rules later. **Align** applies the relic’s benefits and
+  a weapon profile or base armor where applicable. On **Gear**, read
+  **Relic Properties** directly below the description and notes. Expand
+  individual granted abilities to read their cards. **Align** applies the relic’s benefits and
   **Unalign** removes them while retaining the item. Equipping armor or a
   shield is independent of alignment.
   The player tracks the 10 minutes, any wear or wield requirements and
@@ -629,12 +757,42 @@ at creation. Class changes and advancement never supply or remove gear.
   structured items remain intact under Other Items. There is no automatic
   purchase, sale or quantity adjustment.
 
+### Customizing a Strike
+
+Edit a weapon, weapon relic or shield and open **Strike Overrides**. The
+number beside the heading counts customized fields. The preview below the
+controls updates as you edit. A relic keeps its overrides when unaligned.
+Its published alignment benefits still require alignment.
+
+- **Damage Adjustment** adds or subtracts a whole number after tier scaling.
+  It stacks with the hero’s [Strike Damage adjustment](#manual-stat-adjustments).
+  Success damage stops at zero. Failure halves success and rounds down.
+  Critical bonuses still apply at zero success damage.
+- **Damage Type Override** replaces the primary damage type, including an
+  attuned type. Independently written effects keep their own damage types.
+- **Target Override** and **Keywords Override** replace their respective
+  text. Separate keywords with commas. For a polearm that can also be thrown,
+  describe the alternate target and keyword in Target Override. The weapon
+  keeps its type, group and training. Resolve the condition at the table.
+- **Attack Defense Override** lets you choose Guard or Spirit.
+- **Weapon Group Critical Effect Override** replaces the whole group benefit,
+  including a blade’s extra damage. **Additional Effect** appends text to
+  existing effects. Older attacks can have fixed outcome text. The preview
+  identifies outcomes that retain that text.
+
+Clear a field or select **Default** to restore its generated value. **Reset
+Strike Overrides** clears all seven fields for this item. The hero’s shared
+adjustment still applies. Choose **Save Changes** or **Add to Inventory**
+to keep edits. **Cancel** discards them, including a reset.
+
 ### Equipment records and authoring
 
 Version 1 drafts may store `equipment` before class selection. The first
 class selection transfers it to `sheet.equipment`. Existing inventory,
 custom descriptions, attacks, quantities, previous planning notes and
 gameplay counters remain separate from generated display values.
+Each item can store an optional `flavorText` string alongside `description`
+(Notes). Existing version 1 saves need no migration.
 
 [Strike resolution](../src/character/equipment.ts) fills missing outcomes
 from the published type and group. Existing linked attacks keep their IDs
@@ -663,13 +821,61 @@ rules, maximums, movement, vision, resistances and other fixed bonuses
 without overwriting base values or current counters. Explicit overrides
 take precedence.
 
+### Custom relics and custom abilities
+
+In **Equipment** or **Gear**, choose **Add Relic** and switch **Relic Source**
+to **Custom Relic**. Choose the category and tier, then configure the base
+weapon, armor or shield as applicable. The category stays fixed after creation.
+Use the pencil to change the name, tier, configuration, description, properties
+or abilities. Each **Save Ability** updates the open relic form. Finish with
+**Add to Inventory** or **Save Changes** to persist the relic.
+
+- **Add Granted Ability** can be used repeatedly or skipped entirely. Gear
+  shows these abilities even when the relic is unaligned.
+  Each ability has its own **Flavor Text** under **Optional Details**.
+  Changing the relic’s flavor leaves its granted abilities unchanged.
+- Align the relic within the usual slot limit. Armor and shields also need
+  to be equipped for their custom powers to appear. Handle wielding and other
+  situational requirements at the table. Base equipment uses the usual Strike
+  and defense rules. Freeform properties never modify calculated values.
+- For blessings, curses and other independent gifts, use **Hero → Custom
+  Features → Add Custom Feature**. Choose **Passive** for a simple effect.
+  Use **Optional Details** for keywords, requirements or flavor. Active cards
+  can display mana costs. Players spend mana manually.
+- Use **Partial Success (skill rolls only)** only when the ability calls for a
+  skill roll. Leave it blank for attacks. The preview and both sheet tabs
+  show **Partial Success** when filled. Existing saves keep their outcome text.
+- **Encounter** and **Once per scene** uses are shared across Combat and Hero.
+  Tap **Ready** or **Expended** to switch an individual use. Both frequencies
+  refresh at the start of the next scene. Tap **Reset Powers** in Combat
+  to restore both together, including powers hidden by equipment changes.
+  A limited free cast belongs to its granting feature or item. Learning the same spell separately
+  leaves it available for ordinary casting.
+- Unaligning or unequipping a relic keeps its spent uses until the next reset.
+  Editing names, rules text or switching between the two equivalent frequencies
+  preserves spent uses. Switching to an unlimited power clears its spent marker.
+  Removing a custom relic ends access.
+  **Removed Custom Relics → Restore** returns it unaligned with its original
+  definitions. As with other equipment, removal clears spent uses and Strike overrides.
+
+Version 1 saves can include optional `customFeatures` on the draft and
+`customRelic` on an item. Both use the same plain ability definitions and
+stable local IDs. The sheet derives granted instances from the item ID and
+grant ID. Class edits and duplication preserve these records. Older learned
+custom entries remain attached to their original sources.
+
 ## Manual stat adjustments
 
 On the character sheet, open **Hero → Stat Adjustments** below Hero Statistics.
 Enter signed whole numbers for maximum HP, recoveries, mana, proficiency bonus,
-Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
+Strike Damage, Guard or Spirit. Add an optional note and select **Apply Adjustments**. Clear
 a field or enter zero to remove that adjustment. The panel previews the result
 before saving. Closing the tab without applying discards unsubmitted edits.
+
+**Strike Damage** shows the shared modifier, starting at zero. It applies
+after tier scaling to the hero’s generated equipment Strikes, including
+natural weapons and shields. It leaves companion attacks, spells and
+techniques unchanged. Check each weapon’s final damage in Gear or Combat.
 
 The **Calculated** column includes published benefits. Proficiency changes
 also feed the calculated HP and defenses. **Total** includes the direct
@@ -678,10 +884,17 @@ Spirit score until cleared in the editor. Its adjustment stays saved while
 the override is active. Resource maximums stop at zero. A mana adjustment
 can give a hero a mana pool without teaching spells.
 
-Full counters follow their new maximum. Damage, spent recoveries and spent
-mana stay at their current values. As with other reductions, check a spent
-counter if the new maximum falls below it. Gear changes preserve current
-counters. Temporary HP, encounter uses and unrelated notes stay intact.
+Full counters follow their new maximum when it is a whole number from
+0 through 9,007,199,254,740,991. If a custom or adjusted maximum is outside
+that range or fractional, the sheet flags it and retains the recorded
+counter. The original maximum and adjustment stay in the export. A counter
+above its maximum can still be spent one point at a time. Gold can include
+fractions.
+
+Damage, spent recoveries and spent mana stay at their current values.
+As with other reductions, check a spent counter if the new maximum falls
+below it. Gear changes preserve current counters. Temporary HP, encounter
+uses and unrelated notes stay intact.
 
 The optional version 1 `adjustments` object travels with local copies and
 JSON exports. [The resolver](../src/character/resolve.ts) combines it with
@@ -750,25 +963,157 @@ importing a hero also asks before discarding unsaved edits.
 **New Hero** starts a blank level 1 draft. The first edit or **Save Hero**
 creates its browser copy. Further edits save immediately. The editor URL
 tracks the open saved hero so refreshing returns to the same record.
+Choosing Hero Editor from the main menu keeps your current hero. After
+switching away from a saved hero, Back and Forward reopen the saved versions
+of the heroes you visited. Individual edits do not add history entries.
 
 The editor and sheet briefly show **Saved** for three seconds after an
 automatic save. A successful manual save changes **Save Hero** to
 **✓ Saved!** for four seconds. Both indicators wait for the browser write
 to succeed. A failed write leaves edits in memory and shows a persistent
-warning. Use **Export JSON** before leaving or reloading, then check browser
-storage and retry. If another tab changed the record, load the newer copy
-after backing up your work.
+warning. **Export JSON before leaving, reloading or changing browser settings.**
+Keep the exported file until you verify a successful save.
 
-On the sheet, **Retry Save** uses the last successfully saved version to
-check for changes in another tab. Back and in-app links ask before
-discarding failed edits. Cancel to stay on the sheet, then retry or export.
+- **Storage limit reached** — back up your heroes before freeing space. Clearing site data removes local heroes.
+- **Storage blocked** — check the site's storage permissions and retry.
+- **Changed or missing copy** — open Manage Heroes after exporting. Load the latest copy or import your backup as a separate hero.
+- **Invalid draft** — check the edited fields. A backup with invalid values may need repair before import.
+- **Unreadable saved copy** — keep the unsaved export and use Manage Heroes to download the original separately if available.
+- **Other failures** — the browser did not establish a specific cause. Keep the export and check browser storage before retrying.
+
+In the editor and on the sheet, **Retry Save** uses the last successful save
+to check for changes in another tab. Back and in-app links ask before
+discarding failed edits. Cancel to keep editing, then retry or export.
 The browser may also warn before a reload or tab close. Unsaved edits
 exist only in the open tab until a write succeeds or you export them.
 
+**Use one editing tab per hero.** Each tab keeps the version it last loaded
+or saved. Before saving or deleting, the app compares that version with
+browser storage. If another tab has already saved a different version or
+deleted the hero, the stale action fails. Retry uses the same baseline.
+Export the conflicting draft first, then reopen Manage Heroes for a fresh
+list. Load the latest saved copy or import your backup as a separate hero.
+Duplication copies the saved snapshot shown in Manage Heroes.
+
+The comparison and write are separate. Two overlapping saves can both
+report success while only one edit survives. Open tabs do not live-sync.
+Keep JSON backups when transferring edits between tabs or devices.
+
 **Export JSON** downloads the current draft even if saving failed.
 **Import JSON** reads a version 1 draft and saves a copy under a fresh
-hero ID, preserving local source IDs. Backups include personal notes, so
+hero ID, preserving local source IDs. If you edit the draft, change sections
+or switch heroes while the file is being read, the editor cancels that import.
+Choose the file again when ready. Backups include personal notes, so
 review them before sharing.
+
+Import accepts files up to **10 MiB** including the encoded portrait.
+The editor checks file size before reading. A failed import leaves the open
+hero and any unsaved edits in place. Browser storage can fill up even for
+a file within the limit. Keep your backup until you verify the saved copy.
+
+The sheet displays embedded base64 PNG, JPEG, GIF and WebP portraits up to
+**2 MiB** of image file data after base64 decoding. External addresses,
+unsupported formats and broken images use the usual placeholder. Export
+retains the portrait string. An oversized supported portrait in an existing
+save stays hidden. To import a backup containing one, shrink or remove the
+image in a separate copy first.
+
+If a saved hero needs numerical repair, open **Manage Heroes** and choose
+**Export Original JSON**. Keep the original safe. Edit a copy in a text
+editor, find the field named in the warning (for example, `state.hp` means
+`hp` inside `state`) and enter the intended value. Import the corrected
+copy and check the sheet. If another field is flagged, correct it too.
+The original remains in browser storage and its warning stays visible.
+
+**Unreadable record** means the app could not safely interpret the stored
+text or match its ID to the storage key. **Manage Heroes** lists it by
+storage ID and offers **Export Original JSON** whenever the browser can
+read the text. The download preserves the text exactly, including malformed
+JSON and whitespace. Keep it as a backup. Correct a separate copy before
+importing it. Export cannot recover deleted or inaccessible browser data.
+
+### Managing saved heroes
+
+**Manage Heroes** opens the local library. The current hero is marked
+**Currently Open**. Each entry shows its name, level, class when known
+and the last successful save time when available. Older records without
+the optional version 1 `modifiedAt` timestamp remain readable. The next
+successful save adds the timestamp.
+
+- **Load** opens a saved hero in Identity. The editor asks before discarding
+  unsaved changes.
+- **Duplicate** creates an independent saved copy with a new hero ID and
+  a copy suffix. It keeps the original open and preserves the copy’s
+  talents, source associations, inventory, notes and gameplay state.
+- **Export JSON** in the manager downloads that hero’s saved copy. To
+  include unsaved edits, use the editor’s export instead.
+- **Delete** requires the styled confirmation dialog. Confirm permanently
+  deletes only that browser record. Deleting the open hero starts a blank
+  draft with a fresh ID. It stays unsaved until edited or manually saved.
+
+### Review Rules Updates
+
+**Review Rules Updates** appears on the saved hero's sheet and in Hero
+Editor when a stored class value differs from the current rules or a
+class resource needs attention. The sheet link opens the comparison
+in the editor. A difference may be intentional. Opening a hero, checking
+the comparison or dismissing it leaves the saved record alone.
+
+1. Use **Export Backup** to download the saved hero before making changes.
+2. In **Character Rules Update**, check only the values you want to
+   replace. The left side shows the saved base and the right side shows
+   the published value. **After Applying** shows changes to effective
+   totals and counters, including the effect of existing adjustments.
+3. Choose **Apply Selected Changes** to save, or **Cancel** or Escape to
+   keep everything. Unchecked differences can keep the review link visible.
+   If saving fails, use **Export JSON** to keep the edited copy. Retry
+   after addressing the storage issue. Preserve both copies if another
+   tab changed the record.
+
+This action supports ordinary single-class heroes through level 10 with a
+recorded class and consistent progression, without archetypes or pending
+dual setup. It can update base HP, recoveries, an existing mana maximum,
+a single recorded Land speed with a matching class bonus, and additions
+to weapon or armor training. It leaves GM adjustments and overrides intact.
+A later selection or level change that would replace a flagged base shows
+a separate warning. Read the proposed values before confirming.
+
+A full counter follows a changed maximum when the previous limit is
+known. For example, 14 base HP with a +3 adjustment and 17 current HP
+becomes 21 current HP if the base rises to 18. Spent and surplus amounts
+remain. If an old limit depends on a benefit that may have changed, the
+current amount stays put. Check that amount with your GM. Temporary HP
+and companion state stay intact. A stored balance alone cannot establish
+a class resource. An unverified class tracker may be hidden while the
+original data stays in your backup. Gear and adjustments can still supply
+mana separately.
+
+Review reductions in training, custom movement, unavailable resources,
+complex builds and retired choices with your GM. **Review in Editor**
+opens Review for outstanding selections and warnings. Check Class and
+Equipment for training changes. Older sheets without an explicit class
+may have no comparison at all. Published ability text, spells, defense
+bonuses, active relic effects and companion profiles continue to resolve
+when you open the hero. They can change even if you keep a saved base.
+
+### When published choices change
+
+A saved version 1 hero can still appear in the library and import with a
+retired feature or talent. The editor and Review identify unavailable
+references or purchases that no longer qualify. Open **Export JSON** to
+keep a copy including the original identifiers, learned instances, sources
+and gameplay state. Import creates a separate hero. Opening a record does
+not replace an outdated choice with the current option.
+
+The sheet restricts combat and populated printing while references or
+eligibility are unresolved. Gear, Notes and recorded experiences remain
+accessible. Review the flagged choices with your GM before changing them.
+Use the existing replacement controls where available and read the loss
+preview. If a retired package cannot be selected in the current editor,
+keep the original and review an exported copy with the designer. A stored
+total is not proof that a benefit still applies.
+
+## Opening the sheet
 
 Open Sheet takes you to `/character-sheet?hero=<id>`. Edit Hero returns to
 the same saved record. A blank draft offers Gear and Notes. Weapons unlock
@@ -782,14 +1127,6 @@ Export JSON works from either view.
 The sheet combines overlapping weapon training for display. All grants
 remain on the hero. Expand a technique or spell to see detailed acquisition
 sources when the header shows only the shorter label.
-
-Each draft uses a separate `legends-rise:hero:<id>` localStorage key.
-Storage is specific to the browser profile and site. Clearing site data loses
-local drafts. Keep exports for backup and transfers. If another tab changed
-the saved record, export the current changes before reloading. The comparison
-before writing or deleting can detect a stale copy. Simultaneous writes can still race.
-Malformed or newer records are skipped with a warning. Add a reader or migration before changing
-the version. Run `npm run check:content` for the draft and content regressions.
 
 ## Version 1 and recovery
 
@@ -814,8 +1151,9 @@ the version. Run `npm run check:content` for the draft and content regressions.
   hero intact. Ability and equipment lookups use the existing lazy loaders.
   Unavailable references remain in storage and backups. Both views warn and
   the sheet still offers free-form Gear and Notes. Retry after restoring
-  access to the published content. Source group labels and owner IDs are
-  retained without checking eligibility or verifying every owner.
+  access to the published content. The reader retains source group labels
+  and owner IDs. Resolution checks managed purchases against current grants
+  without claiming to verify every legacy or custom source.
 - Review includes available resource bonuses and manual adjustments even
   when a power is unavailable. Rebuilding class and archetype grants keeps
   unrecognized generated powers and their spent uses. An unavailable spell
@@ -823,213 +1161,3 @@ the version. Run `npm run check:content` for the draft and content regressions.
 - Early Phase 10A planning drafts without sheet or state receive empty
   gameplay state. Later schema changes should use a new version and an
   explicit migration.
-
-## Phase 5 review — Learning and browsing
-
-Within each learning section, learning and removal keep the current tabs,
-filters, search text and expanded cards. A card that no longer matches the
-current list disappears. Its open state returns if it appears again in the
-same section. Leaving the section starts a fresh browsing session. These
-preferences are local to the editor and are omitted from hero saves.
-
-| Acceptance case | Expected result |
-| --- | --- |
-| Level 6 Shadow Rogue with Chronomancer | Only the level 6 class talent offers Magic. Learning and removing Haste keeps Time expanded under Acquired, retains the spell filters and keeps the card in view under All. |
-| Same Rogue in Class Talents and Theme Talents | Learning and removing Low Blow and Mighty Deed preserves search, tier and expanded cards. Spending the level 6 class talent hides Learn Magic. |
-| Level 6 Arcanist with Archer | The summary offers martial learning. Learning and removing Assisting Shot or Bastion leaves the other list and its filters intact. |
-| Level 9 Arcanist with Archer and Saint | Both actions appear. Opening either leaves the saved hero unchanged. Spending the level 9 talent on Nature leaves only the level 6 martial choice. Spending it on Bastion hides both actions. |
-
-Run [the learning browser checks](../scripts/check-learning-context.mjs)
-with `node scripts/check-learning-context.mjs` after building. These also cover
-sheet advancement, level reduction, cancellation, guided steps, dropdowns,
-Review and equipment scroll position, and scene resets. The Chrome,
-Playwright and build directory settings match the recovery checks below.
-
-## Review checkpoint
-
-After a production build, run `node scripts/check-sheet-recovery.mjs` with
-Chrome and Playwright available. Set `PLAYWRIGHT_MODULE` to the absolute path
-of Playwright’s `index.mjs` if it is installed separately. The optional first
-argument selects a build directory other than `dist`. This browser check
-uses isolated contexts and simulated storage failures.
-
-Run `node scripts/check-sheet-dice.mjs` with the same settings to compare
-the universal roller, expanded attacks and header d20 buttons. The check
-uses fixed dice draws in isolated browser contexts and covers Vesper Vale,
-custom attacks, adjusted proficiency, opposing counters and rerolls.
-
-Run `npm run check:content` to include the permanent
-[ancestry regressions](../scripts/check-ancestry-editor.mjs). These
-exercise every ordered pair of distinct parents and test selection,
-serialization, source isolation and overrides. The approved mixed Wight
-clarification changes only the mechanics text in the Wight and Undead
-search records. The pre-revision 1,975-record digest including the newline was
-`fa6fe3f814bb968065054e94608a8b86bac56d2aa8a579f134db6824a096865d`.
-
-[Class regressions](../scripts/check-class-editor.mjs) cover all 15 classes
-and 48 subclasses at levels 1, 3, 5, 8 and 10. They check grants, source
-links, representative restrictions, counters, overrides, legacy data and
-JSON round trips. The approved Elementals revision changes only the text of
-Elementals, Elemental Alignment and Elemental Link. The subsequent wording
-refinement affects only Elementals and Elemental Alignment. All 1,975 IDs and
-destinations are unchanged. The updated SHA-256 of the generated JSON
-including the newline is
-`f8711bf4eaeb812acfcbef4ce7d66f7afaf29693f9db25148f8dcda612cc4f19`.
-
-Phase 10C-1 keeps that index byte-for-byte identical. The
-[draft checks](../scripts/check-drafts.mjs) cover experience allowances,
-simulated feature grants, training, GM exceptions, incomplete drafts,
-storage, JSON validation and preservation during class and level changes.
-
-Phase 10C-2 preserves the same search digest. [Equipment regressions](../scripts/check-equipment-editor.mjs)
-cover weapon pairings, Strike profiles, armor stacking, training, alignment,
-relic grants, legacy items, class changes, custom overrides and JSON round trips.
-
-Phase 10C-3 preserves the same search digest. [Defense regressions](../scripts/check-defenses.mjs)
-cover class and subclass bonuses, mixed ancestry, armor training, relics,
-duplicate effects, advancement, overrides, Vesper and imported scores.
-
-Phase 10D-1 retains the same search digest. [Talent regressions](../scripts/check-talent-editor.mjs)
-cover tier limits, shared and reserved picks, repeatable instances, dependent
-grants, exceptions, expenditure and JSON round trips.
-
-Phase 10D-2 adds [theme regressions](../scripts/check-theme-editor.mjs)
-for every published theme talent, duplicate sources, restricted opportunities,
-cross-section allocation, repeated choices, automatic grants, sheet resolution
-and JSON round trips. Run them with `npm run check:content`.
-
-Phase 10E-1 retains the same search digest. [Training regressions](../scripts/check-training-editor.mjs)
-exercise each style and technique, repeatable grants, dependencies, downtime,
-incomplete drafts, legacy IDs and JSON round trips.
-
-[Magic regressions](../scripts/check-magic-editor.mjs) cover the published
-catalog, source changes, progression, ritual study, simulated Flame Magic
-and Time Magic, legacy Vesper and JSON round trips. Phase 10E-2 preserves
-the search digest.
-
-[Archetype regressions](../scripts/check-archetype-editor.mjs) cover all 68
-owners, level gates, feature progression, HP, multiclass exceptions, talent
-and training choices, retained state and JSON round trips. Magic checks now
-select Pyromancer and Chronomancer through the editor resolver. Phase 10F
-retains the same search digest. Phases 10G-1 through 10G-4 retain this digest.
-
-[Stat regressions](../scripts/check-stat-adjustments.mjs) cover Vesper, signed
-changes, full and spent resources, advancement, overrides, Earth Elemental
-Link, proficiency stacking, critical damage and relic alignment limits.
-
-[Magesmith regressions](../scripts/check-magesmith-editor.mjs) exercise every
-upgrade and subclass, tier restrictions, repeated grants, sheet powers,
-source changes, retained state and JSON round trips.
-
-[Integration regressions](../scripts/check-hero-review.mjs) run through
-`npm run check:content`. They cover section counts, tier transitions,
-overlapping sources, retained exceptions, custom content and Vesper.
-[Section progress](../src/pages/HeroEditor/progress.ts) feeds both navigation
-layouts and Review. [Hero resolution](../src/character/resolve.ts) supplies
-the same progression, defenses and resources to Review and the sheet.
-
-## Adding choices in later phases
-
-- [HeroDraft](../src/character/drafts.ts) holds incomplete player input.
-  Keep legacy notes intact. Add typed selections as their controls arrive.
-  [FeatureSource](../src/character/model.ts) groups choices by stable local
-  ID. Use optional `contentId` for the published owner and `sourceId` for the
-  local granting source. A Bard can have two Theme entries pointing to one
-  Class entry. A further theme can point to another source. Treat styles and
-  traditions the same way. Keep repeated instances distinct. Resolve owner IDs through shared
-  content when selections become interactive.
-- Read published definitions lazily. Derive fixed themes, training, resources,
-  and features from class and progression. Keep starting equipment as
-  guidance and player-owned items separate from generated defaults. Some core
-  rules remain JSX and will need structured fields or player confirmation.
-- Collect learning opportunities from ancestry, class, subclass, talents,
-  archetypes and GM-approved custom sources. Use level, benefits and these
-  opportunities to guide section availability. Preserve access for recorded
-  choices and exceptions. Never infer magic or style access solely from the
-  starting class.
-- Apply explicit overrides last. An absent Guard or Spirit override inherits
-  the calculated value.
-  Materialize a complete CharacterConfig for play once sufficient data exists.
-  Keep learned instance IDs, owned item IDs and source links intact. Replace
-  edited arrays and objects for the sheet caches. Preserve GameplayState
-  separately when rebuilding, including current HP, mana and expended uses.
-
-### Phase 10G-1 — Custom relics and custom abilities
-
-In **Equipment** or **Gear**, choose **Add Relic** and switch **Relic Source**
-to **Custom Relic**. Choose the category and tier, then configure the base
-weapon, armor or shield as applicable. The category stays fixed after creation.
-Use the pencil to change the name, tier, configuration, description, properties
-or abilities. Each **Save Ability** updates the open relic form. Finish with
-**Add to Inventory** or **Save Changes** to persist the relic.
-
-- **Add Granted Ability** can be used repeatedly or skipped entirely. Relic
-  Properties in Gear shows the definitions even when the relic is unaligned.
-- Align the relic within the usual slot limit. Armor and shields also need
-  to be equipped for their custom powers to appear. Handle wielding and other
-  situational requirements at the table. Base equipment uses the usual Strike
-  and defense rules. Freeform properties never modify calculated values.
-- For blessings, curses and other independent gifts, use **Hero → Custom
-  Features → Add Custom Feature**. Choose **Passive** for a simple effect.
-  Use **Optional Details** for keywords, requirements or flavor. Active cards
-  can display mana costs. Players spend mana manually.
-- Use **Partial Success (skill rolls only)** only when the ability calls for a
-  skill roll. Leave it blank for attacks. The preview and both sheet tabs
-  show **Partial Success** when filled. Existing saves keep their outcome text.
-- **Encounter** and **Once per scene** uses are shared across Combat and Hero.
-  Tap **Ready** or **Expended** to switch an individual use. Both frequencies
-  refresh at the start of the next scene. Tap **Reset Powers** in Combat
-  to restore both together, including powers hidden by equipment changes.
-  A limited free cast belongs to its granting feature or item. Learning the same spell separately
-  leaves it available for ordinary casting.
-- Unaligning or unequipping a relic keeps its spent uses until the next reset.
-  Editing names, rules text or switching between the two equivalent frequencies
-  preserves spent uses. Switching to an unlimited power clears its spent marker.
-  Removing a custom relic ends access.
-  **Removed Custom Relics → Restore** returns it unaligned with its original
-  definitions. As with other equipment, removal clears spent uses and Strike overrides.
-
-Version 1 saves can include optional `customFeatures` on the draft and
-`customRelic` on an item. Both use the same plain ability definitions and
-stable local IDs. The sheet derives granted instances from the item ID and
-grant ID. Class edits and duplication preserve these records. Older learned
-custom entries remain attached to their original sources.
-
-### Phase 10H — Local hero management and save feedback (completed early)
-
-**Manage Heroes** opens the local library. The current hero is marked
-**Currently Open**. Each entry shows its name, level, class when known
-and the last successful save time when available. Older records without
-the optional version 1 `modifiedAt` timestamp remain readable. The next
-successful save adds the timestamp.
-
-- **Load** opens a saved hero in Identity. The editor asks before discarding
-  unsaved changes.
-- **Duplicate** creates an independent saved copy with a new hero ID and
-  a copy suffix. It keeps the original open and preserves the copy’s
-  talents, source associations, inventory, notes and gameplay state.
-- **Export JSON** in the manager downloads that hero’s saved copy. To
-  include unsaved edits, use the editor’s export instead.
-- **Delete** requires the styled confirmation dialog. Confirm permanently
-  deletes only that browser record. Deleting the open hero starts a blank
-  draft with a fresh ID. It stays unsaved until edited or manually saved.
-
-See [Keeping a draft](#keeping-a-draft) for save feedback and recovery.
-This work was brought forward during Phase 10D-1.
-
-### Phase 11 — Optional accounts and cross-device synchronization (future)
-
-Offer optional user accounts with backend character storage and cross-device
-synchronization. Keep local guest characters available without an account
-and retain portable JSON backups through import and export. All backend
-implementation is outside the scope of Phase 10.
-
-### Future sheet enhancements
-
-- Spell summons may depend on the effective casting tier. Account for
-  upcasting, High Magic and Warlock features before deriving statistics.
-  The printed spell tier alone may give the wrong result.
-- Class summons and companions whose statistics depend on proficiency
-  bonus may support deterministic scaling from the hero’s effective PB.
-- Let players reorder combat abilities and persist their preferred order
-  per hero across sessions.

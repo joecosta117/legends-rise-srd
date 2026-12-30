@@ -2,6 +2,8 @@ import type { CompanionProfiles } from "../../character/companions";
 import IdentityActions from "./IdentityActions";
 import StatAdjustments from "./StatAdjustments";
 import CustomFeatures from "../../components/Inventory/CustomFeatures";
+import HeroNoteFields from "../../components/HeroNoteFields";
+import HeroPortrait from "../../components/HeroPortrait";
 import { resolveHero, type ProjectStats } from "../../character/resolve";
 import { isShield } from "../../character/equipment";
 import { trainingValue } from "../../content/classStats";
@@ -14,6 +16,7 @@ import {
 import ConfirmationDialog from "../../components/ConfirmationDialog";
 import {
   acquiredExperiences,
+  draftPortrait,
   fromCharacter,
   readDrafts,
   type HeroDraft,
@@ -32,7 +35,7 @@ import { useSheetSession } from "../../character/sheetSession";
 
 import { alignedCustomRelics, relicPowers } from "../../character/inventory";
 
-import { UserRound, Ruler, Eye, Footprints } from "lucide-react";
+import { Ruler, Eye, Footprints, RefreshCw } from "lucide-react";
 import {
   lazy,
   Suspense,
@@ -82,6 +85,66 @@ type PortraitResolver = (
   portrait: string | undefined,
 ) => string | undefined;
 
+function SheetPortrait({
+  value,
+  resolvePortrait,
+}: {
+  value?: string;
+  resolvePortrait?: PortraitResolver;
+}) {
+  const resolved = resolvePortrait ? resolvePortrait(value) : value;
+  if (
+    resolvePortrait &&
+    resolved &&
+    (resolved.startsWith("/") ||
+      resolved.startsWith("http://") ||
+      resolved.startsWith("https://"))
+  )
+    return <img className="portrait" src={resolved} alt="" />;
+  return <HeroPortrait value={resolved} />;
+}
+
+function DraftHeader({
+  draft,
+  partial,
+  resolvePortrait,
+}: {
+  draft: HeroDraft;
+  partial?: PowerConfig;
+  resolvePortrait?: PortraitResolver;
+}) {
+  const portrait = resolvePortrait
+    ? resolvePortrait(draft.portrait)
+    : draft.portrait;
+  const identity = (
+    <>
+      <h1>{draft.name || "Unnamed Hero"}</h1>
+      <p>
+        Level {draft.level} draft ·{" "}
+        {draft.ancestry
+          ? draft.sources
+              .filter((s) => s.kind === "Ancestry")
+              .map((s) => s.name)
+              .join(" / ")
+          : partial
+            ? "Your equipment is available during play."
+            : acquiredExperiences(draft).length
+              ? "Hero, Gear and Notes are available while you plan your hero."
+              : "Gear and Notes are available while you plan your hero."}
+        <ArchetypeNames sources={draft.sources} />
+      </p>
+    </>
+  );
+  return portrait ? (
+    <header className="draft-identity">
+      <SheetPortrait value={draft.portrait} resolvePortrait={resolvePortrait} />
+      <div>{identity}</div>
+    </header>
+  ) : (
+    identity
+  );
+}
+
 function HeroHeader({
   hero,
   resolvePortrait,
@@ -90,16 +153,9 @@ function HeroHeader({
   resolvePortrait?: PortraitResolver;
 }) {
   const { progression, sources } = hero;
-  const portrait = resolvePortrait
-    ? resolvePortrait(hero.portrait)
-    : hero.portrait;
   return (
     <header>
-      {portrait ? (
-        <img className="portrait" src={portrait} alt="" />
-      ) : (
-        <UserRound className="portrait" aria-hidden />
-      )}
+      <SheetPortrait value={hero.portrait} resolvePortrait={resolvePortrait} />
       <div>
         <h1>{hero.name}</h1>
         {[
@@ -404,27 +460,32 @@ function CharacterTabs({
         )}
       </div>
       <div hidden={active !== "Notes"} className="notes">
-        {(
-          [
-            ["backstory", "Backstory"],
-            ["campaignNotes", "Campaign Notes"],
-          ] as const
-        ).map(([field, name]) => (
-          <label key={name}>
-            {name}
-            <textarea
-              aria-label={name}
-              className="field-control"
-              rows={6}
-              readOnly={readOnly}
-              value={state[field]}
-              onChange={(event) => {
-                const text = event.target.value;
-                setState((prev) => ({ ...prev, [field]: text }));
-              }}
-            />
-          </label>
-        ))}
+        {readOnly ? (
+          (
+            [
+              ["backstory", "Backstory"],
+              ["campaignNotes", "Campaign Notes"],
+            ] as const
+          ).map(([field, name]) => (
+            <label key={name}>
+              {name}
+              <textarea
+                aria-label={name}
+                className="field-control"
+                rows={6}
+                readOnly
+                value={state[field]}
+              />
+            </label>
+          ))
+        ) : (
+          <HeroNoteFields
+            state={state}
+            change={(field, text) =>
+              setState((prev) => ({ ...prev, [field]: text }))
+            }
+          />
+        )}
       </div>
     </div>
   );
@@ -483,8 +544,8 @@ export function ReadOnlySheet({
 }
 
 function SaveRecovery({
-  draft,
   message,
+  draft,
   errorKind,
   retry,
   saveAsCopy,
@@ -531,7 +592,14 @@ function PlaySheet({
   cloud: boolean;
   requested: boolean;
 }) {
-  const [library] = useState(() => (cloud ? { drafts: [] } : readDrafts()));
+  const [library] = useState(() =>
+    cloud
+      ? { drafts: [], repairs: [], unreadable: [], warning: "" }
+      : readDrafts(),
+  );
+  const repair = cloud
+    ? undefined
+    : library.repairs.find((entry) => entry.id === id);
   const [saved, setSaved] = useState<HeroDraft | undefined>(() =>
     cloud ? undefined : library.drafts.find((entry) => entry.id === id),
   );
@@ -541,7 +609,9 @@ function PlaySheet({
         ? undefined
         : fromCharacter(character)
       : saved ??
-        (id === character.config.id ? fromCharacter(character) : undefined),
+        (!repair && id === character.config.id
+          ? fromCharacter(character)
+          : undefined),
   );
   const [loading, setLoading] = useState(cloud && requested);
   const [shareId, setShareId] = useState<string | undefined>(undefined);
@@ -562,7 +632,7 @@ function PlaySheet({
       try {
         const { draft: loaded, etag } = await getSheet(id);
         let accessShareId: string | undefined;
-        if (loaded.sheet?.portrait?.startsWith("art:")) {
+        if (draftPortrait(loaded)?.startsWith("art:")) {
           try {
             accessShareId = (await getSheetAccess(id)).shareId;
           } catch {
@@ -602,9 +672,11 @@ function PlaySheet({
     return (
       <main className="sheet">
         <p role="alert">
-          {cloud
-            ? "This hero couldn’t be loaded from your account."
-            : "This hero couldn’t be loaded in this browser."}
+          {repair
+            ? "This hero needs numerical repair. Export the original in Manage Heroes."
+            : cloud
+              ? "This hero couldn’t be loaded from your account."
+              : "This hero couldn’t be loaded in this browser."}
         </p>
         <Link className="button button--secondary" to="/hero-editor">
           Hero Editor
@@ -655,12 +727,8 @@ function PlaySheet({
       )}
       {storage.error && (
         <SaveRecovery
+          message={storage.error}
           draft={draft}
-          message={
-            cloud
-              ? storage.error
-              : "Couldn’t save this hero. Your edits are only in this tab. Check browser storage and retry. If another tab changed this hero, export your edits before reloading."
-          }
           errorKind={cloud ? storage.errorKind : undefined}
           retry={() => save(draft, true)}
           saveAsCopy={cloud ? saveCopy : undefined}
@@ -725,6 +793,8 @@ async function prepare(draft: HeroDraft) {
     progression,
     base,
     project,
+    changes,
+    withheld,
   } = await resolveHero(draft);
   const partial: PowerConfig | undefined =
     !base &&
@@ -758,6 +828,7 @@ async function prepare(draft: HeroDraft) {
           ]),
           equipment: gear,
           attacks: [],
+          strikeDamageAdjustment: draft.adjustments?.strikeDamage,
           progression,
         }
       : undefined;
@@ -768,6 +839,8 @@ async function prepare(draft: HeroDraft) {
     hero,
     project,
     partial,
+    changes,
+    withheld,
     missing,
     summary: d ? ancestrySummary(d, draft.overrides) : undefined,
   };
@@ -795,6 +868,8 @@ function SheetBody({
     companions,
     hero,
     partial,
+    changes,
+    withheld,
     missing,
     summary,
     project,
@@ -807,25 +882,29 @@ function SheetBody({
       {hero ? (
         <HeroHeader hero={hero} resolvePortrait={resolvePortrait} />
       ) : (
-        <>
-          <h1>{draft.name || "Unnamed Hero"}</h1>
-          <p>
-            Level {draft.level} draft ·{" "}
-            {draft.ancestry
-              ? draft.sources
-                  .filter((s) => s.kind === "Ancestry")
-                  .map((s) => s.name)
-                  .join(" / ")
-              : partial
-                ? "Your equipment is available during play."
-                : acquiredExperiences(draft).length
-                  ? "Hero, Gear and Notes are available while you plan your hero."
-                  : "Gear and Notes are available while you plan your hero."}
-            <ArchetypeNames sources={draft.sources} />
-          </p>
-        </>
+        <DraftHeader
+          draft={draft}
+          partial={partial}
+          resolvePortrait={resolvePortrait}
+        />
       )}
       {actions}
+      {!!withheld.length && (
+        <p>
+          Unverified class resources hidden · {withheld.join(", ")}. Saved
+          values are preserved.
+        </p>
+      )}
+      {actions && (changes.length > 0 || withheld.length > 0) && (
+        <Link
+          className="button button--secondary button--rules-update"
+          to={"/hero-editor?hero=" + encodeURIComponent(draft.id)}
+          state={{ rules: true }}
+        >
+          <RefreshCw size={17} aria-hidden />
+          Review Rules Updates
+        </Link>
+      )}
       {missing.length > 0 && (
         <p role="alert">
           Couldn’t load {missing.join(", ")}. References are preserved. Gear,

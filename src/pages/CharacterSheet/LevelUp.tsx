@@ -26,6 +26,7 @@ export default function LevelUp({
     ? newBenefits(after, before)
     : newBenefits(before, after);
   const groups: [string, string[]][] = [
+    ["Saved values this level change will replace", change.replacements],
     ["Statistics", stats],
     [reducing ? "Features Lost" : "Automatic Features", automatic],
     [

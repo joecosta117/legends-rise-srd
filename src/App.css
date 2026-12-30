@@ -5,3 +5,10 @@
   width: 100%;
   background-color: #242424;
 }
+
+@media screen {
+  #root {
+    display: flex;
+    flex-direction: column;
+  }
+}

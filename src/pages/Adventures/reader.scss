@@ -1,0 +1,213 @@
+@use "../../styles/variables/colors";
+@use "../../styles/rich-rules";
+
+.adventure-reader {
+  .adventure-links,
+  .adventure-expansion,
+  .adventure-controls {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .adventure-links {
+    > :first-child {
+      margin-left: -12px;
+      margin-right: auto;
+    }
+    @media (max-width: 610px) {
+      > :first-child {
+        flex-basis: 100%;
+        justify-content: flex-start;
+      }
+      .button--secondary {
+        flex: 1 1 auto;
+        padding-inline: 10px;
+      }
+    }
+  }
+  .adventure-controls {
+    margin-bottom: 16px;
+    button {
+      padding-inline: 10px;
+    }
+    .adventure-party {
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      strong {
+        color: colors.$heading-champagne;
+        margin-right: 5px;
+      }
+      button {
+        min-width: 44px;
+        font-variant-numeric: tabular-nums;
+      }
+      [aria-pressed="true"] {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+    }
+  }
+  > .spell-accordion[data-style] {
+    max-width: none;
+    margin-bottom: 10px;
+    > h2 {
+      display: flex;
+      background: #363636;
+      border: 0;
+      margin: 0;
+    }
+    .power-header {
+      box-sizing: border-box;
+      padding: 10px 14px;
+      min-height: 48px;
+      font-size: 1.06rem;
+      line-height: 1.35;
+      &:hover {
+        background: #424242;
+      }
+    }
+    .spell-accordion__button {
+      min-width: 0;
+    }
+    .spell-accordion__button:focus-visible {
+      outline: 2px solid colors.$heading-gold;
+      outline-offset: -2px;
+    }
+    // Long sections open in one layout pass, including hash navigation.
+    .spell-accordion__panel {
+      transition: none;
+    }
+  }
+}
+
+.adventure-text {
+  padding: clamp(12px, 2.5vw, 22px);
+  line-height: 1.55;
+  @include rich-rules.links;
+  @include rich-rules.lists;
+  > :first-child {
+    margin-top: 0;
+  }
+  > :last-child {
+    margin-bottom: 0;
+  }
+  > p,
+  > ul {
+    margin: 0 0 14px;
+  }
+  > ul li + li {
+    margin-top: 8px;
+  }
+  .internal-link {
+    color: colors.$heading-champagne;
+  }
+  #modifier,
+  .jailer-count strong {
+    white-space: nowrap;
+  }
+  > .monster {
+    margin: 16px auto;
+    .stat-grid dd {
+      text-wrap: balance;
+    }
+    .power-card__meta {
+      display: inline-flex;
+      max-width: 100%;
+      margin-bottom: 0;
+    }
+    .internal-link {
+      color: inherit;
+    }
+  }
+  .table-scroll {
+    table {
+      width: 100%;
+      font-size: 0.93rem;
+    }
+    td,
+    th {
+      vertical-align: top;
+      overflow-wrap: normal;
+    }
+    tbody tr[aria-current="true"] > * {
+      background: #3d372c;
+      color: colors.$heading-gold;
+      font-weight: 600;
+    }
+    .current-party {
+      font-size: 0.85rem;
+    }
+  }
+  .read-aloud,
+  .teaching,
+  .suggested-pacing {
+    padding: 14px 16px;
+    margin-bottom: 16px;
+    border-radius: 7px;
+    border-left: 3px solid var(--passage-accent);
+    p {
+      margin: 0;
+    }
+    p + p {
+      margin-top: 10px;
+    }
+  }
+  .passage-label {
+    color: var(--passage-accent);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+    svg {
+      flex-shrink: 0;
+    }
+  }
+  .read-aloud {
+    --passage-accent: #{colors.$heading-gold};
+    background: #37332c;
+    color: colors.$offwhite;
+  }
+  .teaching {
+    --passage-accent: #a9c7df;
+    background: #2d3339;
+  }
+  .suggested-pacing {
+    --passage-accent: #{colors.$heading-champagne};
+    background: #333;
+    h4 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+    dl {
+      margin: 8px 0 12px;
+    }
+    dl > div {
+      display: grid;
+      grid-template-columns: 6rem 1fr;
+      gap: 6px;
+      border-top: 1px solid #484848;
+      padding: 6px 0;
+    }
+    dt {
+      color: colors.$heading-gold;
+      font-weight: 600;
+    }
+    dd {
+      margin: 0;
+    }
+  }
+  @media (max-width: 480px) {
+    .read-aloud,
+    .teaching,
+    .suggested-pacing {
+      padding: 10px;
+    }
+    .table-scroll :is(th, td) {
+      padding: 7px;
+    }
+  }
+}

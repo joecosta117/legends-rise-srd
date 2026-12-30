@@ -52,17 +52,24 @@ const groups = [
     ],
   },
   {
-    title: "Running the Game",
+    title: "Adventures",
+    links: [
+      ["/adventures", "Adventures"],
+      ["/pregenerated-heroes", "Pregenerated Heroes"],
+    ],
+  },
+  {
+    title: "Game Master",
     links: [
       ["/gm-advice", "GM Advice"],
       ["/encounters", "Building Encounters"],
       ["/building-threats", "Building Monsters & Hazards"],
+      ["/companions", "Companions"],
       ["/hazards", "Hazards"],
       ["/monsters", "Monsters"],
       ["/optional-rules", "Optional Rules"],
     ],
   },
-  { title: "Contact", links: [["/contact", "Contact"]] },
 ] as const;
 export default function Navigation() {
   const location = useLocation();
@@ -190,12 +197,14 @@ export default function Navigation() {
   useLayoutEffect(() => {
     if (!mobile) return;
     const y = window.scrollY;
-    const page = document.getElementById("page-content")!;
-    page.inert = true;
+    const content = document.querySelectorAll<HTMLElement>(
+      "#page-content, .site-footer",
+    );
+    for (const element of content) element.inert = true;
     document.body.classList.add("menu-open");
     document.body.style.top = -y + "px";
     return () => {
-      page.inert = false;
+      for (const element of content) element.inert = false;
       document.body.classList.remove("menu-open");
       document.body.style.removeProperty("top");
       window.scrollTo(0, y);
@@ -245,19 +254,6 @@ export default function Navigation() {
         </button>
         <div id="destinations" data-visible={mobile}>
           {groups.map(({ title, links }, i) => {
-            if (links.length === 1)
-              return (
-                <NavLink
-                  key={title}
-                  to={links[0][0]}
-                  onClick={close}
-                  onFocus={() => {
-                    if (!mobile) setOpen(undefined);
-                  }}
-                >
-                  {title}
-                </NavLink>
-              );
             const expanded = open === title;
             return (
               <div
@@ -307,7 +303,16 @@ export default function Navigation() {
                   hidden={!expanded}
                 >
                   {links.map(([to, label]) => (
-                    <NavLink key={to} to={to} onClick={close}>
+                    <NavLink
+                      key={to}
+                      to={
+                        to === "/hero-editor" &&
+                        matchPath(to, location.pathname)
+                          ? location
+                          : to
+                      }
+                      onClick={close}
+                    >
                       {label}
                     </NavLink>
                   ))}

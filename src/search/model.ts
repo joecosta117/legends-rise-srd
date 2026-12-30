@@ -1,4 +1,6 @@
 export const routes = {
+  adventure: "/adventures",
+  pregeneratedHero: "/pregenerated-heroes",
   rule: "/rules",
   condition: "/conditions",
   keyword: "/abilities-and-keywords",

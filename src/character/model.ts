@@ -128,7 +128,47 @@ export const relicCategories = [
   "Weapons",
   "Other",
 ] as const;
+export interface StrikeOverrides {
+  damageAdjustment?: number;
+  damageType?: string;
+  target?: string;
+  keywords?: string;
+  defense?: "Guard" | "Spirit";
+  criticalEffect?: string;
+  additionalEffect?: string;
+}
+
+export const strikeTextFields = [
+  "damageType",
+  "target",
+  "keywords",
+  "criticalEffect",
+  "additionalEffect",
+] as const;
+
+export function normalizeStrikeOverrides(values?: StrikeOverrides) {
+  if (!values) return;
+  const result = { ...values };
+  if (!result.damageAdjustment) delete result.damageAdjustment;
+  if (!result.defense?.trim()) delete result.defense;
+  for (const key of strikeTextFields) {
+    const text = result[key]?.trim();
+    if (text) result[key] = text;
+    else delete result[key];
+  }
+  const count = Object.keys(result).length;
+  if (!count) return;
+  // Returning to Default may leave an explicit undefined field in form state.
+  if (
+    count === Object.keys(values).length &&
+    strikeTextFields.every((key) => values[key] === result[key])
+  )
+    return values;
+  return result;
+}
+
 export type Item = {
+  strikeOverrides?: StrikeOverrides;
   customRelic?: {
     category: (typeof relicCategories)[number];
     tier: number;
@@ -143,6 +183,7 @@ export type Item = {
   weaponGroup?: GroupId;
   id: string;
   description?: string;
+  flavorText?: string;
 } & (
   | { name: string; contentId?: OfficialItemId }
   | { contentId: NamedItemId; name?: never }
@@ -194,6 +235,7 @@ export interface ClassChoice {
   picks: Record<string, string[]>;
 }
 export interface CharacterConfig {
+  strikeDamageAdjustment?: number;
   mythicalTalents?: MythicalSelection[];
   classChoice?: ClassChoice;
   ancestry?: AncestryChoices;
@@ -242,7 +284,7 @@ export type CompanionPlay = Partial<
   Record<CompanionSlot, { hp: number; temporaryHP?: number }>
 > & { doubleConjuringUsed?: boolean };
 
-export function validCompanionHP(value: unknown) {
+export function validCounter(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 

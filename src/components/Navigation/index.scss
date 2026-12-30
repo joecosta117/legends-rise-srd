@@ -146,6 +146,13 @@ body.menu-open {
     }
   }
   @media (min-width: $desktop) {
+    // Narrow desktop widths: tighten category padding before the account
+    // control pushes the bar past its max width.
+    @media (max-width: 1360px) {
+      .category button {
+        padding-inline: 5px;
+      }
+    }
     .menu-toggle {
       display: none;
     }
@@ -180,7 +187,8 @@ body.menu-open {
         min-height: 38px;
       }
     }
-    .category:nth-last-of-type(2) .submenu {
+    .category:nth-last-child(2) .submenu,
+    .category:last-child .submenu {
       left: auto;
       right: 0;
     }

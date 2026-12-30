@@ -1,5 +1,6 @@
-import { ModifierText } from "../Modifier";
-import { outcomeFields, escalationRule, isEscalation } from "./fields";
+import CopyAbility from "./CopyAbility";
+import { cardRules } from "./rules";
+import { escalationRule, cardKeywords } from "./fields";
 import { useContentTarget } from "../../utils/contentTarget";
 import "./index.scss";
 import "./card.scss";
@@ -15,6 +16,7 @@ interface AbilityCardProps {
   actType?: string;
   accordion?: boolean;
   custom?: boolean;
+  supplement?: JSX.Element;
   descriptor: string;
   frequency?: string;
   keywords?: string;
@@ -37,69 +39,20 @@ interface AbilityCardProps {
 
 function AbilityCard({
   name,
+  actType,
   featureHeading,
-  effectTiers,
-  partialOrLower,
-  cast,
   accordion,
   custom,
-  actType,
-  descriptor,
-  frequency,
-  keywords,
-  mana,
-  duration,
-  trigger,
-  target,
-  damage,
-  defense,
-  critical,
-  success,
-  partial,
-  failure,
-  effect,
-  requirement,
+  supplement,
+  ...card
 }: AbilityCardProps) {
+  const { frequency, keywords, descriptor } = card;
   const destination = useContentTarget(accordion ? undefined : name);
-  const terms =
-    keywords
-      ?.split(",")
-      .map((term) => term.trim())
-      .filter(Boolean) ?? [];
-  const escalation = terms.some(isEscalation);
-  const ordinary = escalation
-    ? terms.filter((term) => !isEscalation(term)).join(", ")
-    : keywords;
+  const { ordinary, escalation } = cardKeywords(keywords);
   const frequencyKind = frequency
     ?.trim()
     .toLowerCase()
     .match(/^(at-will|encounter|spell|recharge)\b/)?.[1];
-
-  const formatted = (value: string | JSX.Element) =>
-    typeof value === "string" ? <ModifierText text={value} /> : value;
-
-  function outcome(
-    label: string,
-    value: string | JSX.Element | undefined,
-    index: number,
-  ) {
-    if (!value) return null;
-    return (
-      <div key={index}>
-        <b data-outcome={label}>{label}:</b> {formatted(value)}
-      </div>
-    );
-  }
-
-  const outcomes = (
-    <>
-      {cast && <b>Ritual Skill Roll</b>}
-      {outcomeFields(
-        { cast, critical, success, partial, partialOrLower, failure },
-        custom,
-      ).map(([label, value], index) => outcome(label, value, index))}
-    </>
-  );
 
   const metadata = (frequency || ordinary) && (
     <div className="power-card__meta">
@@ -124,82 +77,50 @@ function AbilityCard({
   );
 
   return (
-    <div
-      id={destination?.path}
-      className={accordion ? "power-card" : "power-frame power-card"}
-      data-type={actType}
-      data-is-accordion={accordion}
-    >
-      {!accordion && (
-        <AbilityHeader
-          name={name}
-          actType={actType}
-          featureHeading={featureHeading}
-        />
-      )}
-      <div className="power-card__body">
-        {metadata}
-        <p className="power-card__descriptor">{descriptor}</p>
-        {cast && (
-          <div>
-            <b>Cast:</b> {cast}
-          </div>
+    <>
+      <div
+        id={destination?.path}
+        className={accordion ? "power-card" : "power-frame power-card"}
+        data-type={actType}
+        data-is-accordion={accordion}
+      >
+        {!accordion && (
+          <AbilityHeader
+            name={name}
+            actType={actType}
+            featureHeading={featureHeading}
+          />
         )}
-        {requirement && (
-          <div>
-            <b>Requirement:</b> {formatted(requirement)}
-          </div>
-        )}
-        {trigger && (
-          <div>
-            <b>Trigger:</b> {trigger}
-          </div>
-        )}
-        {target && (
-          <div>
-            <b>Target:</b> {target}
-          </div>
-        )}
-        {mana && (
-          <div>
-            <b>Mana Cost:</b> {mana}
-          </div>
-        )}
-        {duration && (
-          <div>
-            <b>Duration:</b> {duration}
-          </div>
-        )}
-        {defense && (
-          <div>
-            <b>
-              Attack vs {defense}
-              {damage && ":"}
-            </b>
-            {damage && <> {formatted(damage)}</>}
-          </div>
-        )}
-        {!cast && !effectTiers && outcomes}
-        {effect && (
-          <div>
-            <b>Effect:</b> {formatted(effect)}
-          </div>
-        )}
-        {(cast || effectTiers) && outcomes}
-        {escalation && (
-          <div className="power-card__footer">
-            <Link
-              className="internal-link"
-              to="/abilities-and-keywords#keywords"
-            >
-              <Flame size={16} aria-hidden="true" />
-              Escalation · Round 3+
-            </Link>
-            <div>{escalationRule}</div>
-          </div>
-        )}
+        <div className="power-card__body" data-custom={custom}>
+          {metadata}
+          {descriptor?.trim() && (
+            <p className="power-card__descriptor">{descriptor}</p>
+          )}
+          {cardRules(card, custom)}
+          {escalation && (
+            <div className="power-card__footer">
+              <Link
+                className="internal-link"
+                to="/abilities-and-keywords#keywords"
+              >
+                <Flame size={16} aria-hidden="true" />
+                Escalation · Round 3+
+              </Link>
+              <div>{escalationRule}</div>
+            </div>
+          )}
+          <CopyAbility
+            name={name}
+            actType={actType}
+            accordion={accordion}
+            card={card}
+            custom={custom}
+            supplement={supplement}
+          />
+        </div>
       </div>
-    </div>
+      {supplement}
+    </>
   );
 }
 

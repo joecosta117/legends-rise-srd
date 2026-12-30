@@ -51,7 +51,10 @@ type Benefits = Pick<
     upgrades?: { initial: number; perClassTalent: number };
     talents?: { class: number; theme: number };
     energyTypes?: readonly string[];
-    realms?: readonly string[];
+    realms?: readonly {
+      id: string;
+      benefit: NonNullable<Benefits["benefit"]>;
+    }[];
     mutations?: readonly string[];
   };
 type ChampionChoice = TextFeature & Benefits & { level: 8; hitPoints: 10 | 14 };

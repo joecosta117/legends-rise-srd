@@ -5,6 +5,7 @@ import Dropdown from "../../components/Dropdown";
 import { shakenThreshold } from "../../components/Monster/rules";
 import ScrollableTable from "../../components/ScrollableTable";
 import {
+  companionRecoveries,
   monsterStats,
   roleNames,
   threatNames,
@@ -14,6 +15,7 @@ import {
   type Tier,
 } from "../../content/monsterCreation";
 import { clipboardContent } from "../../utils/clipboardContent";
+import "./index.scss";
 
 const notRecommended = "Not recommended";
 const bossActions = [
@@ -22,24 +24,35 @@ const bossActions = [
   [5, "Raise the stakes with a powerful finisher."],
 ] as const;
 
-export default function MonsterGenerator() {
+export default function MonsterGenerator({
+  companion = false,
+}: {
+  companion?: boolean;
+}) {
   const [tier, setTier] = useState<Tier>(1);
-  const [threat, setThreat] = useState<Threat>("Standard");
+  const [selectedThreat, setThreat] = useState<Threat>("Standard");
+  const threat = companion ? "Standard" : selectedThreat;
   const [role, setRole] = useState<Role>("Bruiser");
   const [name, setName] = useState("");
   const stats = monsterStats(tier, threat, role);
   const minion = threat === "Minion";
   const boss = threat === "Boss";
-  const title = name.trim() || "Monster";
-  const classification = [`Tier ${tier}`, threat, stats.role]
-    .filter(Boolean)
-    .join(" ");
+  const creature = companion ? "Companion" : "Monster";
+  const title = name.trim() || creature;
+  const Heading = companion ? "h4" : "h3";
+  const classification = companion
+    ? `Tier ${tier} ${role} Companion`
+    : [`Tier ${tier}`, threat, stats.role].filter(Boolean).join(" ");
+  const tip = companion
+    ? stats.tip?.replace(/\bheroes\b/g, "enemies")
+    : stats.tip;
   const numbers = [
     ["HP", stats.hp],
     ["Shaken", shakenThreshold(stats.hp)],
     ["Guard", stats.guard],
     ["Spirit", stats.spirit],
     ["PB", "+" + stats.pb],
+    ...(companion ? [["Recoveries", companionRecoveries[role]]] : []),
     ["Major features", stats.features],
   ] as const;
   const defense = `If Spirit is primary, use Guard ${stats.alternateGuard} and Spirit ${stats.alternateSpirit}.`;
@@ -122,11 +135,15 @@ export default function MonsterGenerator() {
   }
 
   return (
-    <section className="monster-generator" aria-label="Monster Stat Generator">
-      <h3>
+    <section
+      className="monster-generator"
+      data-companion={companion || undefined}
+      aria-label={`${creature} Stat Generator`}
+    >
+      <Heading>
         <Swords size={19} aria-hidden />
-        Monster Stat Generator
-      </h3>
+        {companion ? classification : "Monster Stat Generator"}
+      </Heading>
       <div className="generator-inputs">
         <Dropdown
           type="tier"
@@ -138,16 +155,18 @@ export default function MonsterGenerator() {
             onClick: () => setTier(t),
           }))}
         />
-        <Dropdown
-          type="threat"
-          label="Threat"
-          startLabel="Standard"
-          selected={threat}
-          items={threatNames.map((t) => ({
-            label: t,
-            onClick: () => setThreat(t),
-          }))}
-        />
+        {!companion && (
+          <Dropdown
+            type="threat"
+            label="Threat"
+            startLabel="Standard"
+            selected={threat}
+            items={threatNames.map((t) => ({
+              label: t,
+              onClick: () => setThreat(t),
+            }))}
+          />
+        )}
         <Dropdown
           type="role"
           label="Role"
@@ -193,7 +212,7 @@ export default function MonsterGenerator() {
       <p className="generator-note">{damageNotes}</p>
       <p className="generator-note">{automatic}</p>
       <div className="generator-tips">
-        {stats.tip && <p>{stats.tip}</p>}
+        {tip && <p>{tip}</p>}
         {reminders && <p>{reminders}</p>}
         {boss && (
           <div className="generator-boss">
@@ -204,7 +223,7 @@ export default function MonsterGenerator() {
       </div>
       <div className="generator-copy">
         <label className="field-label">
-          Monster Name (optional)
+          {creature} Name (optional)
           <input
             type="text"
             className="field-control"
@@ -215,7 +234,7 @@ export default function MonsterGenerator() {
         </label>
         <CopyButton
           key={classification + title}
-          label="Copy Statistics"
+          label={companion ? "Copy Statblock" : "Copy Statistics"}
           name={title}
           content={copyStatistics}
         />

@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles/variables/colors";
 
 .ability {
   max-width: 600px;
@@ -14,48 +14,48 @@
 
   &[data-type="Action"] {
     .ability__details {
-      border-color: $actionred;
+      border-color: colors.$actionred;
     }
 
     .ability__title {
-      background: $actionred;
+      background: colors.$actionred;
     }
     
   }
   &[data-type="Maneuver"] {
     .ability__details {
-      border-color: $maneuvergreen;
+      border-color: colors.$maneuvergreen;
     }
 
     .ability__title {
-      background: $maneuvergreen;
+      background: colors.$maneuvergreen;
     }
   }
   &[data-type="Reaction"] {
     .ability__details {
-      border-color: $reactionorange;
+      border-color: colors.$reactionorange;
     }
 
     .ability__title {
-      background: $reactionorange;
+      background: colors.$reactionorange;
     }
   }
   &[data-type="Free"] {
     .ability__details {
-      border-color: $freepurple;
+      border-color: colors.$freepurple;
     }
 
     .ability__title {
-      background: $freepurple;
+      background: colors.$freepurple;
     }
   }
   &[data-type="Ritual"] {
     .ability__details {
-      border-color: $ritualblue;
+      border-color: colors.$ritualblue;
     }
 
     .ability__title {
-      background: $ritualblue;
+      background: colors.$ritualblue;
     }
   }
   
@@ -63,7 +63,7 @@
     font-size: 16px;
     font-weight: bold;
     padding: 5px 10px;
-    background: $actionred;
+    background: colors.$actionred;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -75,7 +75,7 @@
 
   &__details {
     padding: 8px;
-    border: 2px solid $white;
+    border: 2px solid colors.$white;
   }
 
   p {
@@ -98,13 +98,13 @@
     font-size: 14px;
     
     & span[data-type="MGT"] {
-      color: $physicalred;
+      color: colors.$physicalred;
     }
     & span[data-type="RES"] {
-      color: $mysticalblue;
+      color: colors.$mysticalblue;
     }
     & span[data-type="EVN"] {
-      color: $evasiongold;
+      color: colors.$evasiongold;
     }
   }
 

@@ -4,11 +4,12 @@ import type {
   AncestryBenefit,
   AncestryTrait,
 } from "../content/ancestries/types";
-import type {
-  AncestryChoices,
-  CharacterConfig,
-  FeatureSource,
-  LearnedAbility,
+import {
+  validCounter,
+  type AncestryChoices,
+  type CharacterConfig,
+  type FeatureSource,
+  type LearnedAbility,
 } from "./model";
 import type { HeroDraft, SheetData, Adjustments } from "./drafts";
 import {
@@ -309,13 +310,22 @@ export function adjustCounters(
   next: CharacterConfig["resources"],
 ) {
   const state = { ...current };
-  if (state.hp === (previous?.maxHP ?? 0)) state.hp = next.maxHP;
-  if (state.recoveries === (previous?.recoveries ?? 0))
-    state.recoveries = next.recoveries;
-  if (state.heroPoints === (previous ? (previous.startingHeroPoints ?? 1) : 0))
-    state.heroPoints = next.startingHeroPoints ?? 1;
+  // A valid adjustment can take a calculated maximum outside the save range.
+  if (state.hp === (previous?.maxHP ?? 0) && validCounter(next.maxHP))
+    state.hp = next.maxHP;
   if (
-    next.mana !== undefined &&
+    state.recoveries === (previous?.recoveries ?? 0) &&
+    validCounter(next.recoveries)
+  )
+    state.recoveries = next.recoveries;
+  const starting = next.startingHeroPoints ?? 1;
+  if (
+    state.heroPoints === (previous ? (previous.startingHeroPoints ?? 1) : 0) &&
+    validCounter(starting)
+  )
+    state.heroPoints = starting;
+  if (
+    validCounter(next.mana) &&
     (state.mana === undefined || state.mana === previous?.mana)
   )
     state.mana = next.mana;

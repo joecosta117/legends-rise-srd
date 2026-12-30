@@ -1,3 +1,4 @@
+import { talentPrerequisite } from "../../content/talentPrerequisite";
 import {
   themes,
   themeGroups,
@@ -375,7 +376,15 @@ export default function TalentEditor({
           offer: full
             ? { reason: "All options acquired", choices: [] }
             : {
-                ...talentOffer(t, d.sub?.id, slots, learned, undefined, owned),
+                ...talentOffer(
+                  t,
+                  d.sub?.id,
+                  slots,
+                  learned,
+                  undefined,
+                  owned,
+                  owner,
+                ),
                 choices: available,
               },
         };
@@ -692,7 +701,7 @@ export default function TalentEditor({
                         : undefined
                   }
                   actType={"card" in t ? t.card.actType : undefined}
-                  prerequisite={t.prerequisite}
+                  prerequisite={talentPrerequisite(owner, t)}
                   content={
                     "card" in t ? (
                       <AbilityCard {...t.card} accordion />

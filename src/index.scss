@@ -1,4 +1,5 @@
-@import "./styles/index.scss";
+@use "sass:meta";
+@use "./styles/variables/colors";
 
 img.icon,
 img.attack-icon {
@@ -21,13 +22,13 @@ h1 {
   .power-frame > *
 ) {
   text-align: left;
-  color: $textwhite;
+  color: colors.$textwhite;
   overflow-wrap: anywhere;
   scroll-margin-top: 4.5rem;
 
   &:is(h1) {
     margin-block: 16px 12px;
-    border-bottom: 2px solid $heading-gold;
+    border-bottom: 2px solid colors.$heading-gold;
 
     &:first-child {
       margin-top: 0;
@@ -36,16 +37,16 @@ h1 {
 
   &:is(h2) {
     margin-block: 24px 10px;
-    border-bottom: 2px solid $softred;
+    border-bottom: 2px solid colors.$softred;
   }
 
   &:is(h3) {
     margin-block: 16px 6px;
-    color: $heading-gold;
+    color: colors.$heading-gold;
   }
 
   &:is(h4) {
-    color: $heading-champagne;
+    color: colors.$heading-champagne;
     margin-block: 12px 4px;
     letter-spacing: 0.025em;
   }
@@ -67,23 +68,24 @@ h1 {
   }
 
   h2 {
-    background: $softred;
-    color: $textwhite;
+    background: colors.$softred;
+    color: colors.$textwhite;
     padding: 5px 10px;
   }
 
   h3.header {
-    background: $bkgdgolddark;
+    background: colors.$bkgdgolddark;
     padding: 5px 10px;
   }
 
   h4.header {
-    background: $dimgrey;
+    background: colors.$dimgrey;
     padding: 5px;
   }
 }
 
-@import "./styles/controls";
+// Keep shared controls after the global heading rules in the cascade.
+@include meta.load-css("./styles/controls");
 
 // Rules include legacy fragments and scoped destinations inside panels.
 :where(h1, h2, h3, h4, h5, li, p, tr, .table-scroll)[id] {

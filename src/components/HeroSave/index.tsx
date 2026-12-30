@@ -30,7 +30,7 @@ export default function HeroSave({
         ) : (
           <>
             <Save size={17} aria-hidden />
-            Save Hero
+            {feedback === "failed" ? "Retry Save" : "Save Hero"}
           </>
         )}
       </button>

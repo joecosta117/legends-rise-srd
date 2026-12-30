@@ -1,0 +1,8 @@
+.ability-copy {
+  margin-top: 8px;
+  text-align: right;
+
+  @media print {
+    display: none;
+  }
+}

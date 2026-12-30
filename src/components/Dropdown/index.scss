@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles/variables/colors";
 
 .dropdown {
   position: relative;
@@ -12,7 +12,7 @@
     text-align: left;
     cursor: pointer;
     svg {
-      color: $heading-gold;
+      color: colors.$heading-gold;
       flex: none;
     }
     &[aria-expanded="true"] svg {
@@ -39,7 +39,7 @@
   &-heading {
     padding: 7px 10px;
     background: #242424;
-    color: $heading-gold;
+    color: colors.$heading-gold;
     font-size: 14px;
     font-weight: 600;
   }
@@ -57,7 +57,7 @@
     border: none;
     overflow-wrap: anywhere;
     &[aria-pressed="true"] {
-      color: $heading-gold;
+      color: colors.$heading-gold;
       background: #292929;
       font-weight: 600;
     }
@@ -65,7 +65,7 @@
       background: #454545;
     }
     &:focus-visible {
-      outline: 2px solid $heading-gold;
+      outline: 2px solid colors.$heading-gold;
       outline-offset: -2px;
     }
   }

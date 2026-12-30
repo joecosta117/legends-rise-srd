@@ -10,7 +10,11 @@ export function mythicalSummary(
 ) {
   return (picks ?? [])
     .map((pick) => {
-      const talent = mythicalTalents.find((t) => t.id === pick.contentId)!;
+      const talent = mythicalTalents.find((t) => t.id === pick.contentId) ?? {
+        id: pick.contentId,
+        name: "Unavailable · " + pick.contentId,
+        body: "This selection is preserved. Review it before replacing or removing it.",
+      };
       const level = slotLevel(pick.slot);
       let detail: string | undefined;
       if (pick.contentId === "mythical.resistance")

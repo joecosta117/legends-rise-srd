@@ -1,5 +1,13 @@
-import { displayName } from "../../content/classStats";
 import {
+  auraZone,
+  auraEnd,
+  jointCommand,
+  dualPredatorsCommand,
+} from "../../content/classes/shared";
+import {
+  companionVariant,
+  movement,
+  greaterFamiliarRule,
   strikeText,
   companionStrike,
   criticalEffect,
@@ -48,14 +56,8 @@ export function CompanionStatistics({
   const critical = summon && criticalEffect(summon);
   const conditional = conditionalStrike(p);
   const c = summon?.conditional;
-  const variant = [
-    summon?.element,
-    "commandWithMarkPrey" in p && p.type,
-    p.creatureType,
-  ]
-    .filter(Boolean)
-    .map((v) => displayName(String(v)))
-    .join(" ");
+  const variant = companionVariant(p);
+  const aura = c?.destructiveAura;
   return (
     <>
       <div className="sectionTitle">
@@ -74,11 +76,7 @@ export function CompanionStatistics({
           <b>Guard {p.guard}</b>
           <b>Spirit {p.spirit}</b>
           {group && <b>{p.maxHP} HP each</b>}
-          <span>
-            {Object.entries(p.speeds)
-              .map(([type, speed]) => displayName(type) + " " + speed)
-              .join(" · ")}
-          </span>
+          <span>{movement(p)}</span>
           <span>{p.nightVision ? "Night Vision" : "Normal vision"}</span>
           {summon?.underwaterBreathing && <span>Underwater breathing</span>}
         </div>
@@ -116,16 +114,31 @@ export function CompanionStatistics({
         {conditional && (
           <div>
             {conditional}
-            {"commandWithMarkPrey" in p && ". Command with Mark Prey."}
+            {"commandWithMarkPrey" in p && p.commandWithMarkPrey && (
+              <>. {dualPredatorsCommand}</>
+            )}
           </div>
         )}
         {"manaCost" in p && (
           <div>Empower · {p.manaCost} mana · Focus until scene ends</div>
         )}
         {"undeadOvercome" in p && p.undeadOvercome && (
+          <div>{greaterFamiliarRule(p)}</div>
+        )}
+        {aura && (
           <div>
-            At 0 HP · Overcome to stay at {p.undeadOvercome.surviveAt} HP unless
-            the damage was holy or a critical success.
+            <b>Destructive Aura</b> · {auraZone} ({aura.damage}{" "}
+            {aura.damageType} damage). {auraEnd}
+          </div>
+        )}
+        {c?.destructiveAuraPending && (
+          <div>
+            <b>Destructive Aura</b> · Choose a damage type in the Hero Editor.
+          </div>
+        )}
+        {summon?.doubleConjuring && (
+          <div>
+            <b>Double Conjuring</b> · {jointCommand}
           </div>
         )}
         {c?.allyOvercomeFortune && (

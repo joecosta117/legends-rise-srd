@@ -17,29 +17,46 @@ const pages = [
 export default function PrintableSheets() {
   const [params] = useSearchParams();
   const session = useSheetSession();
-  const id = params.get("hero");
+  const saved = params.get("hero");
+  const id = saved ?? params.get("pregen");
+  const pregenerated = saved === null && id !== null;
   const page = pages.find(([key]) => key === params.get("page"))?.[0] ?? "";
   const mode = session.mode === "cloud" ? "cloud" : "local";
   const waiting =
-    id !== null && (session.status === "pending" || !session.ready);
+    !pregenerated &&
+    id !== null &&
+    (session.status === "pending" || !session.ready);
   return (
     <main className="print-sheets">
       <style>{"@page { size: portrait; margin: 12mm; }"}</style>
       <h1>Printable Character Sheets</h1>
-      <p>
-        Choose a standalone page below, or open a hero’s{" "}
-        <Link
-          className="internal-link"
-          to={
-            id !== null
-              ? "/character-sheet?hero=" + encodeURIComponent(id)
-              : "/hero-editor"
-          }
-        >
-          {id !== null ? "character sheet" : "sheet from the Hero Editor"}
-        </Link>{" "}
-        and choose Print Character Sheet.
-      </p>
+      {pregenerated ? (
+        <p>
+          Print without saving a copy, or return to{" "}
+          <Link
+            className="internal-link"
+            to={"/pregenerated-heroes#" + encodeURIComponent(id)}
+          >
+            Pregenerated Heroes
+          </Link>
+          .
+        </p>
+      ) : (
+        <p>
+          Choose a standalone page below, or open a hero’s{" "}
+          <Link
+            className="internal-link"
+            to={
+              id !== null
+                ? "/character-sheet?hero=" + encodeURIComponent(id)
+                : "/hero-editor"
+            }
+          >
+            {id !== null ? "character sheet" : "sheet from the Hero Editor"}
+          </Link>{" "}
+          and choose Print Character Sheet.
+        </p>
+      )}
       <nav aria-label="Printable pages">
         {pages.map(([key, label]) => {
           const selected = id === null && page === key;
@@ -67,7 +84,12 @@ export default function PrintableSheets() {
             waiting ? (
               <p role="status">Preparing sheet…</p>
             ) : (
-              <Populated key={mode + ":" + id} id={id} mode={mode} />
+              <Populated
+                key={(pregenerated ? "pregen:" : mode + ":") + id}
+                id={id}
+                mode={pregenerated ? "local" : mode}
+                pregenerated={pregenerated}
+              />
             )
           ) : page === "combat" ? (
             <BasicCombat />

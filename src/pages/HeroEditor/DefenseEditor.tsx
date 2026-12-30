@@ -98,7 +98,11 @@ export default function DefenseEditor({
           </>
         }
       />
-      {draft.notes.defenses && <p>Previous notes · {draft.notes.defenses}</p>}
+      {draft.notes.defenses && (
+        <p className="previous-notes">
+          Previous notes · {draft.notes.defenses}
+        </p>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import "./App.css";
 import Navigation from "./components/Navigation";
+import SiteFooter from "./components/SiteFooter";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -13,6 +14,10 @@ import PageBoundary from "./components/PageBoundary";
 import { SheetSessionProvider } from "./character/useSheetSession";
 
 const HeroEditor = lazy(() => import("./pages/HeroEditor"));
+const PregeneratedHeroes = lazy(() => import("./pages/PregeneratedHeroes"));
+const Adventures = lazy(() => import("./pages/Adventures"));
+const Suncrest = lazy(() => import("./pages/Adventures/Suncrest"));
+const PrintSuncrest = lazy(() => import("./pages/Adventures/PrintSuncrest"));
 const PrintableSheets = lazy(() => import("./pages/PrintableSheets"));
 const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
 const SharedSheet = lazy(() => import("./pages/SharedSheet"));
@@ -59,6 +64,7 @@ const ContactPage = lazy(() => import("./pages/ContactPage"));
 const Monsters = lazy(() => import("./pages/Monsters"));
 const EncounterDesign = lazy(() => import("./pages/EncounterDesign"));
 const BuildingMonsters = lazy(() => import("./pages/BuildingMonsters"));
+const Companions = lazy(() => import("./pages/Companions"));
 const Hazards = lazy(() => import("./pages/Hazards"));
 const Vessel = lazy(() => import("./pages/Vessel"));
 const OptionalRules = lazy(() => import("./pages/OptionalRules"));
@@ -77,10 +83,21 @@ const router = createBrowserRouter(
               <Outlet />
             </PageBoundary>
           </ScrollToTop>
+          <SiteFooter />
         </>
       }
     >
       <Route path="/hero-editor" element={<HeroEditor />} />
+      <Route path="/pregenerated-heroes" element={<PregeneratedHeroes />} />
+      <Route path="/adventures" element={<Adventures />} />
+      <Route
+        path="/adventures/shadows-beneath-suncrest"
+        element={<Suncrest />}
+      />
+      <Route
+        path="/adventures/shadows-beneath-suncrest/print"
+        element={<PrintSuncrest />}
+      />
       <Route path="/printable-character-sheets" element={<PrintableSheets />} />
       <Route path="/character-sheet" element={<CharacterSheet />} />
       <Route path="/share/:shareId" element={<SharedSheet />} />
@@ -102,7 +119,6 @@ const router = createBrowserRouter(
       <Route path="/classes/swordmage" element={<Swordmage />} />
       <Route path="/classes/warrior" element={<Warrior />} />
       <Route path="/classes/furyspawn" element={<Vessel />} />
-      {/* <Route path="/classes/dual-class" element={<DualClass />} /> */}
       <Route path="/theme-talents" element={<ThemeTalents />} />
       <Route path="/fighting-styles" element={<FightingStyles />} />
       <Route path="/battle-spells" element={<BattleSpells />} />
@@ -112,7 +128,6 @@ const router = createBrowserRouter(
       <Route path="/mounts" element={<Mounts />} />
       <Route path="/heroic-archetypes" element={<HeroicArchetypes />} />
       <Route path="/legendary-archetypes" element={<LegendaryArchetypes />} />
-      {/* <Route path="/ritual-spells" element={<RitualSpells />} /> */}
       <Route path="/consumables" element={<Consumables />} />
       <Route path="/relics" element={<Relics />} />
       <Route path="/combat-abilities" element={<CombatActs />} />
@@ -130,6 +145,7 @@ const router = createBrowserRouter(
       <Route path="/monsters" element={<Monsters />} />
       <Route path="/encounters" element={<EncounterDesign />} />
       <Route path="/building-threats" element={<BuildingMonsters />} />
+      <Route path="/companions" element={<Companions />} />
       <Route path="/hazards" element={<Hazards />} />
       <Route path="/optional-rules" element={<OptionalRules />} />
       <Route path="/gm-advice" element={<GMGuidance />} />

@@ -1,0 +1,19 @@
+.sheet,
+.portrait-editor {
+  .portrait {
+    width: 88px;
+    height: 88px;
+    object-fit: contain;
+    background: #363636;
+    color: #dbc58d;
+    border-radius: 7px;
+    border: 1px solid #756747;
+    @media (max-width: 899px) {
+      width: 58px;
+      height: 58px;
+    }
+  }
+  svg.portrait {
+    border-radius: 50%;
+  }
+}

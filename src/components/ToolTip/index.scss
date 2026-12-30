@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles/variables/colors";
 
 .tooltip-container {
   position: relative;
@@ -17,7 +17,7 @@
   background: #363636;
   border: 1px solid #555555;
   border-radius: 7px;
-  box-shadow: 0 3px 12px rgba($black, 0.35);
+  box-shadow: 0 3px 12px rgba(colors.$black, 0.35);
   color: #dedede;
   font-size: 14px;
   line-height: 1.4;

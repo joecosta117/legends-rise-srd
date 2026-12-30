@@ -53,6 +53,8 @@ export async function checkEquipmentEditor(server) {
   const sword = {
     id: "blade",
     name: "Sunrise",
+    description: "First note\n\nSecond note",
+    flavorText: "You draw the blade.\nDawn breaks.",
     weaponType: "item.weapons.standard-melee",
     weaponGroup: "item.groups.blades",
     implement: true,
@@ -61,6 +63,8 @@ export async function checkEquipmentEditor(server) {
   draft.notes.equipment = "Previous notes";
   draft.state.gold = 32;
   draft.state.miscellaneousGear = "Silk rope\n2 potions";
+  draft.state.backstory = "A long road.\nA new home.";
+  draft.state.campaignNotes = "First session\nFind the map.";
   draft.state.aligned = [0];
   assert.deepEqual(copy(draft), draft);
   assert.throws(() =>
@@ -89,6 +93,8 @@ export async function checkEquipmentEditor(server) {
       assert.equal(d.equipment, undefined);
       assert.deepEqual(hero.equipment.weapons, [sword]);
       assert.deepEqual(d.notes, draft.notes);
+      assert.equal(d.state.backstory, draft.state.backstory);
+      assert.equal(d.state.campaignNotes, draft.state.campaignNotes);
       assert.equal(d.state.gold, 32);
       assert.deepEqual(d.state.aligned, [0]);
       assert.equal(d.state.miscellaneousGear, draft.state.miscellaneousGear);
@@ -107,6 +113,7 @@ export async function checkEquipmentEditor(server) {
         tier + Number(name === "magesmith" && level >= 3),
       );
       const [strike] = await loadAttacks(hero);
+      assert.equal(strike.card.descriptor, sword.flavorText);
       assert.equal(strike.card.success, 3 * tier + " physical damage");
       assert.equal(strike.training === "Trained", name !== "arcanist");
       assert.equal(
@@ -178,6 +185,7 @@ export async function checkEquipmentEditor(server) {
   assert.ok(recommended(sword.weaponType, sword.weaponGroup));
   assert.ok(!recommended(sword.weaponType, "item.groups.bows"));
   for (const type of book.weapons) {
+    if (type.id.endsWith("-ranged")) assert.match(type.name, / Ranged$/);
     assert.equal(
       weaponTraining(type, []) === "Trained",
       type.name === "Natural Melee",
@@ -192,6 +200,8 @@ export async function checkEquipmentEditor(server) {
         },
       };
       const [strike] = await loadAttacks(hero);
+      if (type.id.endsWith("-ranged"))
+        assert.match(strike.properties, / ranged /);
       assert.ok(strike.card.target.includes(type.range));
       assert.equal(strike.criticalEffect, group.critical);
       assert.equal(strike.card.success, type.damage + " physical damage");
@@ -237,7 +247,7 @@ export async function checkEquipmentEditor(server) {
       html.replace(/<[^>]*>/g, ""),
       /Partial Success: A complication.*Failure: No progress/,
     );
-    assert.doesNotMatch(html, /Partial or Lower/);
+    assert.doesNotMatch(html, /Partial or Lower|power-card__descriptor/);
   }
   const published = renderToStaticMarkup(
     createElement(AbilityCard, {
@@ -254,7 +264,12 @@ export async function checkEquipmentEditor(server) {
         name: "Burst",
         type: "Action",
         encounter: true,
-        body: { ...results, frequency: "Encounter", effect: "Flash" },
+        body: {
+          ...results,
+          descriptor: "A flash.\nYour foes look away.",
+          frequency: "Encounter",
+          effect: "Flash",
+        },
       },
     },
     { id: "custom:sight", custom: { name: "Sight", body: "See in the dark." } },
@@ -282,8 +297,21 @@ export async function checkEquipmentEditor(server) {
   );
   const strike = async (d) =>
     (await loadAttacks(sheetConfig(d))).find((a) => a.weaponId === blade.id);
-  assert.ok(await strike(armed));
+  assert.equal((await strike(armed)).card.descriptor, blade.flavorText);
   assert.deepEqual(await strike(armed), await strike(add(legacy, sword)));
+  for (const item of [
+    sword,
+    blade,
+    { ...sword, active: true, contentId: "item.relicweapons.keen-weapon" },
+  ]) {
+    const blank = await strike(add(legacy, { ...item, flavorText: " \n\t" }));
+    assert.equal(blank.card.descriptor, undefined);
+    assert.deepEqual(await strike(add(legacy, item)), {
+      ...blank,
+      card: { ...blank.card, descriptor: sword.flavorText },
+    });
+  }
+  assert.throws(() => add(legacy, { ...blade, flavorText: [] }));
   const spent = granted(armed)[0].id;
   armed.state.expended.push(spent);
   const off = add(armed, { ...blade, active: false });
@@ -354,11 +382,14 @@ export async function checkEquipmentEditor(server) {
     changeItem(legacy, scimitar.id, "weapons", {
       ...scimitar,
       name: "New name",
+      flavorText: "Steel sings.",
     }),
   );
   const attacks = await loadAttacks(sheetConfig(renamed));
   assert.equal(attacks.length, 2);
   assert.equal(attacks[0].id, "strike-scimitar");
+  assert.equal(attacks[0].card.descriptor, "Steel sings.");
+  assert.equal(attacks[1].card.descriptor, undefined);
   assert.equal(attacks[0].card.success, "Custom damage");
   assert.equal(attacks[1].weaponId, "bow");
   const removed = copy(changeItem(renamed, "scimitar", "weapons"));
@@ -408,14 +439,40 @@ export async function checkEquipmentEditor(server) {
       [relic.ability?.id, ...(relic.grants ?? [])].filter(Boolean),
     );
     await loadAbilities(granted);
-    if (relic.name === "Belt of Vitality")
-      assert.equal(hero.resources.maxHP, 14);
-    if (relic.name === "Bracers of Defense")
-      assert.equal((await defenses(d)).scores.guard, 13);
-    if (relic.name === "Boots of Speed")
-      assert.equal(hero.statistics.movement[0].speed, 2);
-    if (relic.name === "Ring of Heroism")
-      assert.equal(hero.progression.proficiencyBonus, 3);
+    const benefit = relic.benefit ?? {};
+    const where = "Relic benefit " + relic.id + " (src/content/equipment)";
+    const base = sheetConfig(legacy);
+    const pb = base.progression.proficiencyBonus + (benefit.proficiency ?? 0);
+    assert.equal(hero.progression.proficiencyBonus, pb, where + " proficiency");
+    assert.equal(
+      hero.resources.maxHP,
+      base.resources.maxHP + pb * (benefit.hpPerProficiency ?? 0),
+      where + " HP",
+    );
+    assert.equal(
+      hero.resources.recoveries,
+      base.resources.recoveries + (benefit.recoveries ?? 0),
+      where + " recoveries",
+    );
+    assert.equal(
+      hero.resources.mana,
+      base.resources.mana + (benefit.mana ?? 0),
+      where + " mana",
+    );
+    assert.equal(
+      hero.statistics.movement[0].speed,
+      base.statistics.movement[0].speed + (benefit.speed ?? 0),
+      where + " speed",
+    );
+    const { scores } = await defenses(d);
+    for (const stat of ["guard", "spirit"])
+      assert.equal(
+        scores[stat],
+        base.statistics[stat] +
+          (benefit[stat] ?? 0) +
+          (benefit.proficiency ?? 0),
+        where + " " + stat,
+      );
     const inactive = changeItem(d, item.id, "items", {
       ...item,
       active: false,

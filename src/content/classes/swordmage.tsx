@@ -236,6 +236,7 @@ export const swordmage = {
     },
     {
       id: "class.swordmage.dimensional-enspell",
+      upgradesAbilityIds: ["class.swordmage.enspell-weapon"],
       level: 3,
       name: "Dimensional Enspell",
       body: (
@@ -484,6 +485,7 @@ export const swordmage = {
     },
     {
       id: "class.swordmage.dimensional-switch",
+      upgradesAbilityIds: ["subclass.swordmage.aegis.aegis-shield"],
       tier: 2,
       prerequisite: "Requirement: aegis subclass",
       requiresSubclass: "subclass.swordmage.aegis",
@@ -585,6 +587,9 @@ export const swordmage = {
     },
     {
       id: "class.swordmage.frequent-interrupt",
+      upgradesAbilityIds: [
+        "subclass.swordmage.mage-hunter.dimensional-interrupt",
+      ],
       tier: 3,
       prerequisite: "Requirement: mage hunter subclass",
       requiresSubclass: "subclass.swordmage.mage-hunter",
@@ -600,6 +605,7 @@ export const swordmage = {
     },
     {
       id: "class.swordmage.rapid-aegis",
+      upgradesAbilityIds: ["subclass.swordmage.aegis.aegis-shield"],
       tier: 3,
       prerequisite: "Requirement: aegis subclass",
       requiresSubclass: "subclass.swordmage.aegis",
@@ -612,6 +618,7 @@ export const swordmage = {
     },
     {
       id: "class.swordmage.supreme-swordmage",
+      upgradesAbilityIds: ["class.swordmage.enspell-weapon"],
       tier: 3,
       name: "Supreme Swordmage",
       body: (
@@ -625,6 +632,9 @@ export const swordmage = {
     },
     {
       id: "class.swordmage.unleash-chaos",
+      upgradesAbilityIds: [
+        "subclass.swordmage.chaos-knight.destructive-enspell",
+      ],
       tier: 3,
       prerequisite: "Requirement: chaos knight subclass",
       requiresSubclass: "subclass.swordmage.chaos-knight",

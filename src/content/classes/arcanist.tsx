@@ -433,6 +433,7 @@ export const arcanist = {
     },
     {
       id: "class.arcanist.magic-surge",
+      upgradesAbilityIds: ["class.arcanist.high-magic"],
       tier: 2,
       prerequisite: "Requirement: warmage subclass",
       requiresSubclass: "subclass.arcanist.warmage",
@@ -480,6 +481,7 @@ export const arcanist = {
     },
     {
       id: "class.arcanist.arcane-ascension",
+      upgradesAbilityIds: ["subclass.arcanist.sorcerer.unleash-arcane"],
       tier: 3,
       prerequisite: "Requirement: sorcerer subclass",
       requiresSubclass: "subclass.arcanist.sorcerer",
@@ -520,6 +522,7 @@ export const arcanist = {
     },
     {
       id: "class.arcanist.unparalleled-magic",
+      upgradesAbilityIds: ["class.arcanist.high-magic"],
       frequency: "Once per scene",
       tier: 3,
       name: "Unparalleled Magic",

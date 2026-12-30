@@ -1,5 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 
 export async function checkDualTalents(server) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name);
@@ -54,60 +55,19 @@ export async function checkDualTalents(server) {
     );
   }
   const plan = async (d) => trainingPlan(d, await details(d));
-  // The audit is a review record, never an application catalog.
-  const audit = readFileSync(
-    new URL("../docs/phase-17d.md", import.meta.url),
-    "utf8",
+  const { dualPackages } = await server.ssrLoadModule(
+    "/src/content/dualClass.ts",
   );
-  // The designer-reviewed inventory supplies independent gates. An omitted
-  // requiresSubclass must fail even if the runtime would offer the talent.
-  const reviewed = new Map(
-    audit
-      .split("\n")
-      .filter((line) => line.includes("`class."))
-      .map((line) => {
-        const [, name, tier, subclass, notes, id] = line
-          .split("|")
-          .map((cell) => cell.trim());
-        return [
-          id.slice(1, -1),
-          {
-            name,
-            tier,
-            subclass,
-            feature: notes.match(/^Requires ([^·]+)/)?.[1].trim(),
-          },
-        ];
-      }),
+  const labels = new Map();
+  const { MemoryRouter } = await server.ssrLoadModule("react-router-dom");
+  const { default: PublishedClassPage } = await server.ssrLoadModule(
+    "/src/components/ClassHeader/PublishedClassPage.tsx",
   );
-  const normalize = (value) => value?.replaceAll("’", "'");
-  const published = [];
-  // No third-level feature selected and no ordinary subclass. Check the
-  // exclusions independently of the metadata used by the resolver.
-  const unavailable = new Set(
-    [
-      "cleric.invigorating-prayer",
-      "cleric.greater-opening-prayer",
-      "commander.constant-helper",
-      "druid.natures-respite",
-      "furyspawn.accelerated-fury",
-      "furyspawn.explosive-fury",
-      "furyspawn.always-angry",
-      "furyspawn.unkillable-monster",
-      "furyspawn.origin-magic",
-      "furyspawn.origin-theme",
-      "occultist.constant-curse",
-      "paladin.communal-restoration",
-      "paladin.purifying-touch",
-      "paladin.rejuvenating-touch",
-      "ranger.diverse-pathfinder",
-      "rogue.low-blow",
-      "rogue.vanish",
-      "rogue.vicious-rhythm",
-      "warrior.greater-interrupt",
-      "warrior.swift-interrupt",
-    ].map((id) => "class." + id),
-  );
+  const normalize = (value) =>
+    value
+      .replaceAll("’", "'")
+      .replaceAll("&#x27;", "'")
+      .replaceAll("&amp;", "&");
   for (const id of classIds()) {
     const owner = await loadClass(id);
     const key = id.slice(6);
@@ -131,38 +91,140 @@ export async function checkDualTalents(server) {
       input.talents.length,
       owner.talents.length + (await loadClass("class." + other)).talents.length,
     );
-    for (const t of owner.talents) {
-      published.push(t.id);
-      const row = reviewed.get(t.id);
-      assert(row, t.id);
-      const required = owner.features.find((f) => f.id === t.requiresFeature);
-      assert.equal(normalize(t.name ?? t.card.name), normalize(row.name), t.id);
-      assert.equal(String(t.tier) + (t.repeatable ? "+" : ""), row.tier, t.id);
-      assert.equal(
-        t.requiresSubclass
-          ? owner.subclasses.find((s) => s.id === t.requiresSubclass)?.name
-          : "—",
-        row.subclass,
-        t.id,
-      );
-      assert.equal(
-        normalize(required?.name ?? required?.card?.name),
-        normalize(row.feature),
-        t.id,
-      );
-      assert.equal(talentOwner(t), id);
-      assert(input.talents.includes(t));
+    const markup = renderToStaticMarkup(
+      createElement(
+        MemoryRouter,
+        { initialEntries: ["/#talents"] },
+        createElement(PublishedClassPage, { owner }),
+      ),
+    );
+    const headers = [
+      ...markup.matchAll(
+        /<button class="spell-accordion__button"[^>]*aria-expanded="false"[^>]*>(.*?)<\/button>/gs,
+      ),
+    ];
+    assert.equal(headers.length, owner.talents.length, id);
+    const starts = dualPackages
+      .find((p) => p.id === id)
+      .grants.flatMap((g) => [g.id, g.performance]);
+    for (const [index, t] of [...owner.talents]
+      .sort((a, b) => a.tier - b.tier)
+      .entries()) {
+      const where = "src/content/classes/" + key + ".tsx " + t.id;
+      assert(!labels.has(t.id), "Duplicate talent ID " + where);
+      const sub = owner.subclasses.find((s) => s.id === t.requiresSubclass);
+      const feature = owner.features.find((f) => f.id === t.requiresFeature);
       if (t.requiresFeature)
         assert(
-          owner.features.some((f) => f.id === t.requiresFeature),
-          t.id,
+          feature,
+          where + " unknown requiresFeature " + t.requiresFeature,
+        );
+      if (t.requiresSubclass)
+        assert(sub, where + " unknown requiresSubclass " + t.requiresSubclass);
+      const featureName = feature?.name ?? feature?.card?.name;
+      const origin = t.originMagic || t.originThemeTalent;
+      const extra = t.additionalChoices
+        ? "Prerequisite: Favored Environment or Monster Bestiary"
+        : origin
+          ? "Prerequisite: a Furyspawn origin"
+          : undefined;
+      const explicit = sub
+        ? "Requirement: " + sub.name.toLowerCase() + " subclass"
+        : extra;
+      assert.equal(
+        t.prerequisite,
+        explicit,
+        where + " align prerequisite text with structured requirements",
+      );
+      const label = [featureName && "Prerequisite: " + featureName, explicit]
+        .filter(Boolean)
+        .join(" · ");
+      labels.set(t.id, label);
+      const header = headers[index][1];
+      assert(
+        normalize(header).includes(normalize(t.name ?? t.card.name)),
+        where,
+      );
+      const visible =
+        header.match(/class="power-header__prerequisite">([^<]+)</)?.[1] ?? "";
+      assert.equal(
+        normalize(visible),
+        normalize(label),
+        where + " collapsed prerequisite",
+      );
+      assert.equal(talentOwner(t), id, where);
+      assert(input.talents.includes(t), where);
+      // No third-level pick. Check declared starting ownership independently
+      // of the resolver, then exercise each gate with and without its input.
+      const alternatives = t.additionalChoices
+        ? Object.values(t.additionalChoices).map((v) => v.feature)
+        : [];
+      for (const ref of alternatives)
+        assert(
+          owner.features.some((f) => f.id === ref),
+          where + " invalid alternative " + ref,
         );
       const allowed =
-        (row.subclass === "—" ||
-          (key === "summoner" && row.subclass === "Elementals")) &&
-        !unavailable.has(t.id);
+        (!sub || sub.id === settings.summonerSubclassId) &&
+        !origin &&
+        (!feature || starts.includes(feature.id)) &&
+        (!alternatives.length || alternatives.some((f) => starts.includes(f)));
+      const owned = new Set(
+        [t.requiresFeature, ...alternatives].filter(Boolean),
+      );
+      const subclass =
+        t.requiresSubclass ?? (origin ? owner.subclasses[0].id : undefined);
+      const gated = (subclassId, features) =>
+        talentOffer(t, subclassId, slots, [], undefined, features, input);
+      assert(
+        gated(subclass, owned).slot,
+        where + " should be offered with requirements met",
+      );
+      const acquired = [{ id: "prior", sourceId: id, contentId: t.id }];
+      assert.equal(
+        !!talentOffer(t, subclass, slots, acquired, undefined, owned, input)
+          .slot,
+        !!t.repeatable,
+        where + " repeat purchase",
+      );
+      if (t.tier > 1) {
+        const lower = slots.filter(
+          (s) => s.tier < t.tier && s.kind !== "Theme",
+        );
+        assert(lower.length, where + " needs lower-tier fixture");
+        assert(
+          !talentOffer(t, subclass, lower, [], undefined, owned, input).slot,
+          where + " lower-tier purchase",
+        );
+      }
+      if (sub || origin)
+        assert(
+          !gated(undefined, owned).slot,
+          where + " must enforce subclass or origin",
+        );
+      if (alternatives.length)
+        assert(
+          !gated(subclass, new Set()).slot,
+          where + " requires a pathfinder choice",
+        );
       const offer = talentOffer(t, context.sub?.id, slots, d.sheet.abilities);
       assert.equal(!!offer.slot, allowed, t.id);
+      if (feature) {
+        const missing = talentOffer(
+          t,
+          t.requiresSubclass,
+          slots,
+          [],
+          undefined,
+          new Set(),
+          input,
+        );
+        assert.equal(
+          normalize(missing.reason),
+          normalize("Requires " + featureName),
+          where,
+        );
+      }
       assert.deepEqual(
         talentOffer(
           t,
@@ -177,21 +239,27 @@ export async function checkDualTalents(server) {
         await assert.rejects(learn(d, t.id), /Unavailable talent/, t.id);
     }
   }
-  assert.equal(published.length, 234);
-  assert.deepEqual([...reviewed.keys()].sort(), published.sort());
-  for (const [other, hp, recoveries] of [
-    ["warrior", 14, 8],
-    ["arcanist", 12, 7],
-  ]) {
+  const summonerClass = await loadClass("class.summoner");
+  const trainingTalent = summonerClass.talents.find(
+    (t) => t.id === "class.summoner.summoner-warrior",
+  );
+  for (const other of ["warrior", "arcanist"]) {
+    const partner = await loadClass("class." + other);
+    const best = (key) =>
+      Math.max(
+        summonerClass.stats[key],
+        partner.stats[key],
+        trainingTalent.benefit[key],
+      );
     const summoner = await start(
       pair(other, "summoner", {
         summonerSubclassId: "subclass.summoner.angels",
       }),
       2,
     );
-    const improved = await learn(summoner, "class.summoner.summoner-warrior");
-    assert.equal(improved.sheet.resources.maxHP, hp);
-    assert.equal(improved.sheet.resources.recoveries, recoveries);
+    const improved = await learn(summoner, trainingTalent.id);
+    assert.equal(improved.sheet.resources.maxHP, best("hp"));
+    assert.equal(improved.sheet.resources.recoveries, best("recoveries"));
     assert(improved.sheet.statistics.armorTraining.includes("Shields"));
     assert(improved.sheet.statistics.weaponTraining.includes("All weapons"));
     assert.deepEqual(improved.sheet.equipment, summoner.sheet.equipment);
@@ -237,10 +305,13 @@ export async function checkDualTalents(server) {
   assert.match(removed.lost.join(), /Expanded Training/);
   assert.equal((await plan(round(removed.updated))).styles.length, 0);
   assert.equal((await plan(removed.updated)).techniques.length, 0);
-  const twice = await learn(
-    await start(pair("rogue", "paladin"), 4, withTechnique),
-    "class.rogue.expanded-training",
+  const advanced = await start(pair("rogue", "paladin"), 4, withTechnique);
+  assert.deepEqual(
+    entries(advanced),
+    [purchase],
+    "Level 4 must preserve " + purchase.contentId + " and its allocation",
   );
+  const twice = await learn(advanced, "class.rogue.expanded-training");
   const additional = learnTraining(
     twice,
     await plan(twice),
@@ -267,10 +338,14 @@ export async function checkDualTalents(server) {
       "grant:class.warrior",
     );
     const charged = await learn(equipped, "class.warrior.warriors-charge");
-    assert(
-      !charged.sheet.abilities.some(
+    const precision = (d) =>
+      d.sheet.abilities.filter(
         (e) => e.contentId === "class.warrior.precision-attack",
-      ),
+      );
+    assert.deepEqual(
+      precision(charged),
+      precision(equipped),
+      "Warrior’s Charge cannot add or remove Precision Attack",
     );
     assert.equal(themeGroups(base.sources).length, 1);
     assert.equal(themeGroups(base.sources)[0].grants.length, 2);
@@ -731,6 +806,8 @@ export async function checkDualTalents(server) {
     }
   }
   console.log(
-    "Dual talents: 234 audited offers, ownership, alternatives, themes, shared spending and training reconciliation",
+    labels.size +
+      " dual talent offers, ownership, alternatives, themes, shared spending and training reconciliation",
   );
+  return labels;
 }

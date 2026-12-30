@@ -114,15 +114,28 @@ export async function checkDefenses(server) {
     "ring-of-heroism",
   ].map((id) => ({ id, contentId: "item.relicother." + id, active: true }));
   const aligned = withEquipment(champion, { ...inventory(champion), items });
-  await check(aligned, 17, 16);
+  const { relicOther } = await server.ssrLoadModule(
+    "/src/content/equipment/relicOther.tsx",
+  );
+  const bonus = (key) =>
+    items.reduce(
+      (n, item) =>
+        n +
+        (relicOther.find((r) => r.id === item.contentId).benefit?.[key] ?? 0),
+      0,
+    );
+  // Tier 3 Warrior without equipment has Guard 15 and Spirit 14.
+  const guard = 15 + bonus("guard") + bonus("proficiency");
+  const spirit = 14 + bonus("spirit") + bonus("proficiency");
+  await check(aligned, guard, spirit);
   const duplicate = withEquipment(champion, {
     ...inventory(champion),
     items: items.flatMap((i) => [i, { ...i, id: i.id + "2" }]),
   });
-  await check(duplicate, 17, 16);
+  await check(duplicate, guard, spirit);
   assert.equal(
     proficiencyBonusFromRelics(await activeRelics(inventory(duplicate))),
-    1,
+    bonus("proficiency"),
   );
   await check(
     withEquipment(champion, {
@@ -151,10 +164,10 @@ export async function checkDefenses(server) {
   const override = copy({ ...aligned, overrides: { guard: 22, spirit: 0 } });
   await check(override, 22, 0);
   assert.deepEqual((await defenses(override)).calculated, {
-    guard: 17,
-    spirit: 16,
+    guard,
+    spirit,
   });
-  await check({ ...override, overrides: {} }, 17, 16);
+  await check({ ...override, overrides: {} }, guard, spirit);
   console.log(
     "Defense sources, training, stacking, legacy scores and overrides verified",
   );

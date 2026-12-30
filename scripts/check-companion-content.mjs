@@ -33,6 +33,55 @@ export async function checkCompanionContent(server) {
   assert.equal(benefit("ranged-combatant").farStrikeRange, 3);
   // Search normalizes whitespace, while JSX can drop it after an expression.
   const { MemoryRouter } = await server.ssrLoadModule("react-router-dom");
+  const html = (node) =>
+    renderToStaticMarkup(createElement(MemoryRouter, null, node));
+  const text = (node) =>
+    html(node)
+      .replace(/<[^>]*>/g, "")
+      .replace(/\s+/g, " ");
+  const talentBody = (id) =>
+    owner.talents.find((t) => t.id === "class.summoner." + id).body;
+  assert.match(
+    text(talentBody("loyal-defender")),
+    /hit points increase by your proficiency bonus.*use your reaction/,
+  );
+  assert.match(html(talentBody("loyal-defender")), /#attack-roll.*#engaged/);
+  assert.match(
+    text(talentBody("spell-conduit")),
+    /minor and major summons’ place. Furthermore,.*gain the same benefit/,
+  );
+  assert.match(
+    text(talentBody("elemental-throes")),
+    /tier .*proficiency bonus .*all engaged enemies.*physical .*fire .*cold/,
+  );
+  for (const [id, recipient] of [
+    ["constructs.sentrys-slam", "choose an ally within the same zone to gain"],
+    ["shadows.draining-touch", "they gain"],
+  ]) {
+    const card = owner.subclasses
+      .flatMap((s) => s.features)
+      .find((f) => f.id === "subclass.summoner." + id).card;
+    assert.equal(
+      text(card.effect),
+      "Your major summons can melee strike, and on a success or higher, " +
+        recipient +
+        " temporary hit points equal to your tier (scene ends).",
+    );
+  }
+  const greater = (await loadClass("class.occultist")).talents.find(
+    (t) => t.id === "class.occultist.greater-familiar",
+  );
+  assert.match(
+    text(greater.body),
+    /Aberration: On a successful strike .*dazed .*Fiend: .*fly speed of 1.*Undead: .*overcome roll.*1 hit point.*critical success or holy damage/,
+  );
+  const beast = (await loadClass("class.ranger")).subclasses
+    .flatMap((s) => s.features)
+    .find((f) => f.id === "subclass.ranger.beastheart.primal-beast");
+  assert.match(
+    text(beast.body),
+    /air, water, or land based animal.*once per turn.*safe rest/,
+  );
   const alignmentText = (name) => {
     const feature = owner.subclasses.find((s) => s.name === name).features[0];
     return renderToStaticMarkup(

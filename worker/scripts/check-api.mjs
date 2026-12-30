@@ -13,6 +13,7 @@ const PASSWORD = "test-password-123";
 const NOT_FOUND_BODY = '{"error":"not_found"}';
 const UNAUTHORIZED_BODY = '{"error":"unauthorized"}';
 const CONFLICT_BODY = '{"error":"conflict"}';
+const TOO_LARGE_BODY = '{"error":"too_large"}';
 
 class CookieJar {
   constructor() {
@@ -273,6 +274,44 @@ await check("e: If-Match wrong -> 412, correct -> 200 new etag, list still 1", a
   expectStatus(list.res, 200, "A GET /api/sheets after update", list.text);
   const listJson = parseJson(list.text, "A GET /api/sheets after update");
   expect(Array.isArray(listJson.sheets) && listJson.sheets.length === 1, `GET /api/sheets: expected 1 row, got ${preview(list.text)}`);
+});
+
+// e2. Sheet size limit
+await check("e2: ~1.5 MiB portrait sheet -> 200, >4 MiB sheet -> 413 too_large", async () => {
+  expect(state.etag2, "missing etag from check e");
+  const portrait = "data:image/webp;base64," + "A".repeat(1_500_000);
+  const withPortrait = JSON.stringify({
+    id: state.uuid1,
+    name: "Sheet One",
+    version: 1,
+    notes: "revised",
+    portrait,
+  });
+  const accepted = await requestText(`/api/sheets/${state.uuid1}`, {
+    jar: state.jarA,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "If-Match": state.etag2 },
+    body: withPortrait,
+  });
+  expectStatus(accepted.res, 200, "PUT sheet ~1.5 MiB portrait", accepted.text);
+  const acceptedJson = parseJson(accepted.text, "PUT sheet ~1.5 MiB portrait");
+  expect(typeof acceptedJson.etag === "string" && acceptedJson.etag.length > 0, `PUT sheet ~1.5 MiB portrait: missing etag in ${preview(accepted.text)}`);
+  state.etag2 = acceptedJson.etag;
+
+  const tooBigBody = JSON.stringify({
+    id: state.uuid1,
+    name: "Sheet One",
+    version: 1,
+    filler: "x".repeat(4 * 1024 * 1024 + 64 * 1024),
+  });
+  const tooBig = await requestText(`/api/sheets/${state.uuid1}`, {
+    jar: state.jarA,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", "If-Match": state.etag2 },
+    body: tooBigBody,
+  });
+  expectStatus(tooBig.res, 413, "PUT sheet >4 MiB", tooBig.text);
+  expect(tooBig.text === TOO_LARGE_BODY, `PUT sheet >4 MiB: expected ${TOO_LARGE_BODY}, got ${preview(tooBig.text)}`);
 });
 
 // f. Opaque 404

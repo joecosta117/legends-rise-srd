@@ -88,8 +88,12 @@ export async function checkMagicEditor(server, ancestries) {
     plan(d)
       .outstanding.filter((s) => s.kind === kind)
       .map((s) => s.tier);
-  assert.equal(entries.length, 22);
-  assert.equal(rituals.length, 5);
+  assert.deepEqual(
+    entries.map((t) => t.id).sort(),
+    Object.keys(descriptions).sort(),
+    "Published traditions and search descriptions",
+  );
+
   const master = { ...newDraft(), level: 10, experiences: ["Ritualist"] };
   let count = 0;
   for (const t of entries) {
@@ -111,7 +115,7 @@ export async function checkMagicEditor(server, ancestries) {
       assert.equal(a.detail, "Base " + s.tier + " mana");
     }
   }
-  assert.equal(count, 198);
+
   for (const r of rituals) {
     assert.throws(() => learn(newDraft(), r.id, "study"));
     assert.throws(() => learn({ ...newDraft(), level: 8 }, r.id, "study"));

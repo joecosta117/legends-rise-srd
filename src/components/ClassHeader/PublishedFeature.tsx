@@ -29,8 +29,8 @@ export function PublishedFeature({
         <AbilityCard
           featureHeading={ownHeading ? undefined : subclass ? 5 : true}
           {...entry.card}
+          supplement={entry.creature}
         />
-        {entry.creature}
       </Fragment>
     );
   }

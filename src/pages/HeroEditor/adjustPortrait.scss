@@ -1,0 +1,66 @@
+@use "../../styles/variables/colors";
+
+.confirmation-dialog:has(.portrait-crop) {
+  width: min(390px, 100% - 24px);
+  footer {
+    margin-top: 6px;
+  }
+}
+.portrait-crop {
+  font-size: 15px;
+  .crop-frame {
+    width: min(100%, max(130px, 100dvh - 285px));
+    margin: 12px auto 6px;
+    position: relative;
+    &:has(canvas:active)::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(to right, transparent calc(100% - 1px), #ffffff50 0),
+        linear-gradient(to bottom, transparent calc(100% - 1px), #ffffff50 0);
+      background-size: calc(100% / 3) calc(100% / 3);
+    }
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    background: #363636;
+    box-shadow: 0 0 0 1px #756747;
+    border-radius: 7px;
+    touch-action: none;
+    cursor: grab;
+    &:active {
+      cursor: grabbing;
+    }
+  }
+  small {
+    display: block;
+    text-align: center;
+    color: #bbb;
+    font-size: 14px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    height: 44px;
+    accent-color: colors.$heading-gold;
+  }
+  span {
+    color: colors.$heading-gold;
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid colors.$heading-gold;
+    outline-offset: 2px;
+  }
+}

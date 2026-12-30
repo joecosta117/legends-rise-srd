@@ -18,13 +18,8 @@ import {
 } from "lucide-react";
 import { defenses } from "../../character/defenses";
 import { classIds, loadClass } from "../../character/abilities";
-import { type HeroDraft, tierForLevel } from "../../character/drafts";
-import {
-  isShield,
-  itemLabel,
-  weaponTraining,
-  damageProfile,
-} from "../../character/equipment";
+import type { HeroDraft } from "../../character/drafts";
+import { isShield, itemFlavor, itemLabel } from "../../character/equipment";
 import {
   activeRelics,
   effectiveProficiency,
@@ -42,10 +37,12 @@ import {
 } from "../../character/inventory";
 import type { Item } from "../../character/model";
 import { FeaturePreview } from "./CustomFeatures";
+import AbilityCard from "../AbilityCard";
 import { InfoAccordion } from "../Accordion/InfoAccordion";
+import PowerAccordion from "../Accordion/PowerAccordion";
 import ConfirmationDialog from "../ConfirmationDialog";
 import ItemForm, { Preview, type Editing } from "./ItemForm";
-import { armorFor, catalog, relicFor } from "./catalog";
+import { previewStrike, armorFor, catalog, relicFor } from "./catalog";
 import "./index.scss";
 
 const categories = [
@@ -58,16 +55,21 @@ const categories = [
 function Starting({
   draft,
   owner,
+  option,
 }: {
   draft: HeroDraft;
   owner?: Awaited<ReturnType<typeof loadClass>>;
+  option?: React.ReactElement;
 }) {
   return (
     <div className="starting-equipment">
       {owner ? (
         <>
           <strong>{owner.name}</strong>
-          <ul>{owner.equipment}</ul>
+          <ul>
+            {owner.equipment}
+            {option}
+          </ul>
         </>
       ) : draft.classChoice?.dual ? (
         <>Choose starting equipment in Class and Subclass.</>
@@ -163,7 +165,6 @@ export default function Inventory({
   const used = alignmentUsed(items, state);
   const reserved = state.aligned.length;
   const atLimit = used >= limit;
-  const tier = sheet?.tier ?? tierForLevel(draft.level);
   const proficiency = effectiveProficiency(draft, activeItems);
   const equipped = gear.equippedIds ?? [];
   const names = new Map<string, string>();
@@ -188,20 +189,22 @@ export default function Inventory({
     startTransition(() => save(next));
   }
   function row({ item, section, kind, name }: (typeof entries)[number]) {
+    const flavorText = itemFlavor(item);
     const relic: Relic | undefined = relicFor(book, item);
+    const custom = item.customRelic;
+    const properties =
+      relic?.body ??
+      (custom?.properties.trim() && (
+        <div className="custom-text">{custom.properties}</div>
+      ));
+    const ability = relic?.ability?.card;
     const base = armorFor(book, item);
     const type = book.weapons.find((w) => w.id === item.weaponType);
     const group = book.groups.find((g) => g.id === item.weaponGroup);
     const profile =
-      type &&
-      damageProfile(
-        type,
-        group,
-        tier,
-        proficiency,
-        item.active ? relic?.benefit : undefined,
-        item.attunement,
-      );
+      type || isShield(item)
+        ? previewStrike(book, draft, proficiency, item)
+        : undefined;
     const worn = equipped.includes(item.id);
     const blocked = kind === "Relic" && !item.active && atLimit;
     const status = [
@@ -220,18 +223,17 @@ export default function Inventory({
         <div className="gear-line">
           <div>
             <strong>{name}</strong>
-            {item.customRelic && (
+            {custom && (
               <span className="gear-tier">
-                Custom · {item.customRelic.category} · Tier{" "}
-                {item.customRelic.tier}
+                Custom · {custom.category} · Tier {custom.tier}
               </span>
             )}
             {relic && <span className="gear-tier">Tier {relic.tier}</span>}
             {relic && name !== relic.name && <small>{relic.name}</small>}
             {type && (
               <small>
-                {type.name} · {group?.name} · {profile?.success} ·{" "}
-                {weaponTraining(type, stats?.weaponTraining)}
+                {type.name} · {group?.name} · {profile?.card.success} ·{" "}
+                {profile?.training}
                 {item.implement && " · Implement"}
               </small>
             )}
@@ -240,9 +242,21 @@ export default function Inventory({
                 {base.name.toLowerCase() !== name.toLowerCase() &&
                   base.name + " · "}
                 {base.defense} · {armorTraining(base, stats?.armorTraining)}
+                {item.implement && " · Implement"}
+              </small>
+            )}
+            {!type && profile && (
+              <small>
+                Strike · {profile.card.success} · {profile.training}
               </small>
             )}
             {status && <small className="gear-status">{status}</small>}
+            {flavorText && (
+              <small className="custom-text">
+                <em>{flavorText}</em>
+              </small>
+            )}
+            {!editor && relic?.description}
             {item.description && (
               <small className="custom-text">{item.description}</small>
             )}
@@ -265,6 +279,30 @@ export default function Inventory({
             <Trash2 size={17} aria-hidden />
           </button>
         </div>
+        {!editor && properties && (
+          <div className="relic-properties">
+            <h4>Relic Properties</h4>
+            {properties}
+          </div>
+        )}
+        {!editor && ability && (
+          <PowerAccordion
+            variant="info"
+            title={ability.name}
+            actType={ability.actType}
+            content={<AbilityCard {...ability} accordion />}
+          />
+        )}
+        {!editor &&
+          custom?.grants.map((grant) => (
+            <PowerAccordion
+              key={grant.id}
+              variant="info"
+              title={grant.custom.name || "Untitled Feature"}
+              actType={grant.custom.type ?? "Trait"}
+              content={<FeaturePreview custom={grant.custom} accordion />}
+            />
+          ))}
         {(section === "armor" || kind === "Relic") && (
           <div className="gear-actions">
             {section === "armor" && (
@@ -306,23 +344,20 @@ export default function Inventory({
               : "Unalign another relic first."}
           </small>
         )}
-        {item.customRelic &&
-          (item.customRelic.properties || !!item.customRelic.grants.length) && (
-            <InfoAccordion
-              title="Relic Properties"
-              content={
-                <>
-                  <div className="custom-text">
-                    {item.customRelic.properties}
-                  </div>
-                  {item.customRelic.grants.map((g) => (
-                    <FeaturePreview key={g.id} custom={g.custom} />
-                  ))}
-                </>
-              }
-            />
-          )}
-        {relic && <Preview relic={relic} />}
+        {editor && custom && (custom.properties || !!custom.grants.length) && (
+          <InfoAccordion
+            title="Relic Properties"
+            content={
+              <>
+                {properties}
+                {custom.grants.map((g) => (
+                  <FeaturePreview key={g.id} custom={g.custom} />
+                ))}
+              </>
+            }
+          />
+        )}
+        {editor && relic && <Preview relic={relic} />}
       </div>
     );
   }
@@ -344,7 +379,13 @@ export default function Inventory({
   );
   return (
     <div className="gear-editor">
-      {editor && <Starting draft={draft} owner={owner} />}
+      {editor && (
+        <Starting
+          draft={draft}
+          owner={owner}
+          option={details?.sub?.equipmentOption}
+        />
+      )}
       <div className="gear-totals">
         <label>
           <span className="field-label">Gold</span>

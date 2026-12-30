@@ -1,3 +1,4 @@
+import { ClassExample } from "../../components/ClassHeader/ClassFeatureBody";
 import Modifier from "../../components/Modifier";
 import ScrollableTable from "../../components/ScrollableTable";
 import { Link } from "react-router-dom";
@@ -71,7 +72,7 @@ export const cleric = {
       level: 1,
       faithTraditions: 3,
       supplement: (
-        <>
+        <ClassExample>
           <h4>Deity Example Table</h4>
           <ScrollableTable label="Deity examples">
             <thead>
@@ -127,7 +128,7 @@ export const cleric = {
               </tr>
             </tbody>
           </ScrollableTable>
-        </>
+        </ClassExample>
       ),
       name: "Divine Origin",
       body: (
@@ -140,8 +141,11 @@ export const cleric = {
             <Link className="internal-link" to="/battle-spells">
               magic traditions
             </Link>{" "}
-            associated with your source. If unsure, here are some examples of
-            deities you can use:
+            associated with your source.
+            <ClassExample>
+              {" "}
+              If unsure, here are some examples of deities you can use:
+            </ClassExample>
           </p>
         </>
       ),
@@ -367,6 +371,7 @@ export const cleric = {
   talents: [
     {
       id: "class.cleric.cleansing-prayer",
+      upgradesAbilityIds: ["spell.life.quick-heal"],
       tier: 1,
       name: "Cleansing Prayer",
       body: (
@@ -462,6 +467,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.invigorating-prayer",
+      upgradesAbilityIds: ["class.cleric.opening-prayer"],
       requiresFeature: "class.cleric.opening-prayer",
       tier: 2,
       name: "Invigorating Prayer",
@@ -483,6 +489,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.mass-inspiration",
+      upgradesAbilityIds: ["subclass.cleric.shepherd.divine-inspiration"],
       tier: 2,
       prerequisite: "Requirement: shepherd subclass",
       requiresSubclass: "subclass.cleric.shepherd",
@@ -522,6 +529,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.wartime-healing",
+      upgradesAbilityIds: ["spell.life.quick-heal"],
       tier: 2,
       prerequisite: "Requirement: champion subclass",
       requiresSubclass: "subclass.cleric.champion",
@@ -541,6 +549,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.wrathful-healing",
+      upgradesAbilityIds: ["spell.life.quick-heal"],
       tier: 2,
       prerequisite: "Requirement: invoker subclass",
       requiresSubclass: "subclass.cleric.invoker",
@@ -581,6 +590,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.greater-inspiration",
+      upgradesAbilityIds: ["subclass.cleric.shepherd.divine-inspiration"],
       tier: 3,
       prerequisite: "Requirement: shepherd subclass",
       requiresSubclass: "subclass.cleric.shepherd",
@@ -602,6 +612,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.greater-opening-prayer",
+      upgradesAbilityIds: ["class.cleric.opening-prayer"],
       requiresFeature: "class.cleric.opening-prayer",
       tier: 3,
       name: "Greater Opening Prayer",
@@ -616,6 +627,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.opening-condemnation",
+      upgradesAbilityIds: ["class.cleric.opening-prayer"],
       requiresFeature: "class.cleric.opening-prayer",
       tier: 3,
       prerequisite: "Requirement: invoker subclass",
@@ -638,6 +650,7 @@ export const cleric = {
     },
     {
       id: "class.cleric.plentiful-prayers",
+      upgradesAbilityIds: ["class.cleric.prayer-of-healing"],
       frequency: "Once per scene",
       tier: 3,
       name: "Plentiful Prayers",

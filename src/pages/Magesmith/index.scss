@@ -1,11 +1,11 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .magesmith {
-  @include page-layout();
+  @include styles.page-layout();
 }
 
 .magesmith-content {
-  @include class-page-content();
+  @include styles.class-page-content();
 
   .performances {
     display: grid;

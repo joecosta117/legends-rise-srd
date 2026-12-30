@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { checkStarterBuilds } from "./check-starter-builds.mjs";
 
 export async function checkHeroReview(server, ancestries) {
   const load = (name) => server.ssrLoadModule("/src/character/" + name);
@@ -83,6 +84,7 @@ export async function checkHeroReview(server, ancestries) {
     const { pending, shared } = await progress(d);
     assert.deepEqual([...Object.values(pending).flat(), ...shared], []);
   };
+  await checkStarterBuilds(server, ancestries, progress);
   const blank = await progress(newDraft());
   assert.deepEqual(Object.keys(blank.pending), [
     "identity",
@@ -107,6 +109,7 @@ export async function checkHeroReview(server, ancestries) {
       [expected],
     );
   }
+  const warriorHP = (await loadClass("class.warrior")).stats.hp;
   const fighter = await start("warrior", "slayer");
   // Simulate an older export with a retired class feature.
   const rowan = round(fighter);
@@ -144,7 +147,7 @@ export async function checkHeroReview(server, ancestries) {
   for (const hero of [rowan, advanced]) {
     const result = await resolveHero(hero);
     assert.deepEqual(result.missing, [retired.contentId]);
-    assert.equal(result.hero.resources.maxHP, 21); // 14 base + 2 Dwarf + 5 manual
+    assert.equal(result.hero.resources.maxHP, warriorHP + 2 + 5); // Dwarf and manual bonuses
     assert.deepEqual(
       result.hero.resources,
       result.project(hero.adjustments).resources,
@@ -156,7 +159,10 @@ export async function checkHeroReview(server, ancestries) {
     contentId: "item.relicother.belt-of-vitality",
     active: true,
   });
-  assert.equal((await resolveHero(equipped)).hero.resources.maxHP, 23);
+  assert.equal(
+    (await resolveHero(equipped)).hero.resources.maxHP,
+    warriorHP + 2 + 5 + 2,
+  );
   const martial = await train(await train(fighter), 0);
   await complete(martial);
   const first = await progress(martial);

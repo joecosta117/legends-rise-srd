@@ -1,8 +1,14 @@
 import { mythicalSummary } from "../../character/mythicalSummary";
 import { Suspense, use, useState } from "react";
+import {
+  fromCharacter,
+  readDrafts,
+  type HeroDraft,
+} from "../../character/drafts";
 import { getSheet } from "../../character/api";
-import { fromCharacter, readDrafts, type HeroDraft } from "../../character/drafts";
 import type { SheetMode } from "../../character/sheetSession";
+import { strikeItems } from "../../character/equipment";
+import { strike } from "../../content/combat/strike";
 import { equipmentReference } from "./Equipment";
 import { Features, HeroNotes, MinionRules } from "./Features";
 import { resolveHero } from "../../character/resolve";
@@ -25,19 +31,43 @@ import {
   PageFooter,
 } from "./Paper";
 
-async function prepare(id: string, mode: SheetMode) {
-  let draft: HeroDraft | undefined;
-  if (mode === "cloud") {
-    try {
-      ({ draft } = await getSheet(id));
-    } catch {
-      return;
-    }
-  } else {
-    draft =
-      readDrafts().drafts.find((d) => d.id === id) ??
-      (id === vesper.config.id ? fromCharacter(vesper) : undefined);
+function savedDraft(id: string) {
+  const library = readDrafts();
+  if (library.repairs.some((entry) => entry.id === id)) return;
+  return (
+    library.drafts.find((d) => d.id === id) ??
+    (id === vesper.config.id ? fromCharacter(vesper) : undefined)
+  );
+}
+
+async function pregeneratedDraft(id: string) {
+  const [{ pregeneratedHeroes }, { createPregeneratedHero }] =
+    await Promise.all([
+      import("../../character/pregeneratedHeroes"),
+      import("../../character/createPregeneratedHero"),
+    ]);
+  const definition = pregeneratedHeroes.find((hero) => hero.id === id);
+  if (definition) return createPregeneratedHero(definition.id);
+}
+
+async function cloudDraft(id: string) {
+  try {
+    const { draft } = await getSheet(id);
+    return draft;
+  } catch {
+    return undefined;
   }
+}
+
+async function prepare(
+  id: string,
+  pregenerated: boolean,
+  mode: SheetMode,
+) {
+  let draft: HeroDraft | undefined;
+  if (pregenerated) draft = await pregeneratedDraft(id);
+  else if (mode === "cloud") draft = await cloudDraft(id);
+  else draft = savedDraft(id);
   if (!draft) return;
   const { hero, companions, missing, defense } = await resolveHero(draft);
   if (!hero || missing.length) return;
@@ -77,19 +107,37 @@ async function prepare(id: string, mode: SheetMode) {
   };
 }
 
-export default function Populated({ id, mode }: { id: string; mode: SheetMode }) {
-  const [pending] = useState(() => prepare(id, mode));
+export default function Populated({
+  id,
+  mode = "local",
+  pregenerated = false,
+}: {
+  id: string;
+  mode?: SheetMode;
+  pregenerated?: boolean;
+}) {
+  const [pending] = useState(() => prepare(id, pregenerated, mode));
   return (
     <Suspense fallback={<p role="status">Preparing hero…</p>}>
-      <Resolved pending={pending} />
+      <Resolved pending={pending} pregenerated={pregenerated} />
     </Suspense>
   );
 }
 
-function Resolved({ pending }: { pending: ReturnType<typeof prepare> }) {
+function Resolved({
+  pending,
+  pregenerated,
+}: {
+  pending: ReturnType<typeof prepare>;
+  pregenerated: boolean;
+}) {
   const data = use(pending);
   return data ? (
     <Document {...data} />
+  ) : pregenerated ? (
+    <p role="alert">
+      That hero is unavailable. Choose a hero from Pregenerated Heroes.
+    </p>
   ) : (
     <p role="alert">
       This hero is unavailable or incomplete. Check the character sheet in the
@@ -165,14 +213,30 @@ function Document({
       "contentId" in entry ? entry.contentId : "",
     ]),
   );
-  // Standard Strikes are complete in the core table. Keep authored card
-  // overrides and attacks without resolved weapon damage in the reference.
+  // Damage totals and type fit the table. Keep customized instructions and
+  // alternate defenses together on a full card alongside the compact values.
+  const customized = new Set(
+    strikeItems(hero.equipment)
+      .filter(
+        ({ strikeOverrides: fields }) =>
+          fields &&
+          (fields.target ||
+            fields.keywords ||
+            fields.criticalEffect ||
+            fields.additionalEffect ||
+            (fields.defense && fields.defense !== strike.card.defense)),
+      )
+      .map((item) => item.id),
+  );
   const tableOnly = new Set(
     attacks
       .filter(({ id, configured }) => {
         const original = hero.attacks.find((attack) => attack.id === id);
         return (
-          configured.damage && (!original || !Object.keys(original.card).length)
+          configured.damage &&
+          !configured.card.descriptor &&
+          !(configured.weaponId && customized.has(configured.weaponId)) &&
+          (!original || !Object.keys(original.card).length)
         );
       })
       .map((attack) => attack.id),

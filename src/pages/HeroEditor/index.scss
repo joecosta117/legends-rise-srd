@@ -1,4 +1,4 @@
-@import "../../styles/index.scss";
+@use "../../styles";
 
 .hero-editor {
   max-width: 980px;
@@ -6,18 +6,18 @@
   text-align: left;
   line-height: 1.5;
   overflow-wrap: anywhere;
-  @include page-content();
+  @include styles.page-content();
   .library {
     padding: 12px;
     background: #303030;
     border: 1px solid #484848;
-    border-left: 3px solid $heading-gold;
+    border-left: 3px solid styles.$heading-gold;
     border-radius: 7px;
     margin-bottom: 20px;
     .hero-summary {
       flex: 1 1 180px;
       strong {
-        color: $heading-gold;
+        color: styles.$heading-gold;
       }
       small {
         display: block;
@@ -69,8 +69,8 @@
       line-height: 1.2;
       gap: 10px;
       &[aria-current] {
-        background: $heading-gold;
-        color: $bkgdblack;
+        background: styles.$heading-gold;
+        color: styles.$bkgdblack;
       }
     }
     .dropdown {
@@ -82,7 +82,7 @@
     line-height: 1.25;
     padding-bottom: 8px;
     svg {
-      color: $heading-gold;
+      color: styles.$heading-gold;
     }
   }
   .spell-accordion__inner:has(.dropdown-button[aria-expanded="true"]) {
@@ -107,9 +107,53 @@
     grid-template-columns: minmax(0, 1fr) 86px;
     gap: 12px;
     margin-bottom: 14px;
+    details {
+      grid-column: 1 / -1;
+      summary {
+        cursor: pointer;
+        color: styles.$heading-gold;
+        padding-block: 10px;
+      }
+      label {
+        display: block;
+        margin-top: 8px;
+      }
+    }
+  }
+  .portrait-editor {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 5px 12px;
+    .preview {
+      display: grid;
+      justify-items: center;
+      max-width: 90px;
+    }
+    small {
+      grid-column: 1 / -1;
+      color: #bbb;
+      font-size: 14px;
+      &:empty {
+        display: none;
+      }
+    }
+    [role="alert"] {
+      color: #ffbbaa;
+    }
+    @media (max-width: 420px) {
+      .button {
+        font-size: 14px;
+        padding-inline: 9px;
+      }
+    }
   }
   textarea {
     resize: vertical;
+  }
+  .previous-notes {
+    white-space: pre-wrap;
   }
   .references {
     gap: 8px 18px;
@@ -122,13 +166,26 @@
     .button--primary {
       margin-left: auto;
     }
+    // Keep the existing action within reach above the long class reference.
+    @media (min-height: 560px) {
+      &[data-guided-class] {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        padding-block: 10px;
+        background: styles.$bkgdblack;
+      }
+    }
+  }
+  section:has(.pager[data-guided-class]) .class-editor :focus {
+    scroll-margin-bottom: 5rem;
   }
   .entry {
     border-bottom: 1px solid #484848;
     padding-bottom: 8px;
     white-space: pre-wrap;
     button {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       padding-inline: 0;
     }
   }
@@ -179,7 +236,7 @@
     outline: none;
   }
   > section > h2:focus-visible {
-    outline: 2px solid $heading-gold;
+    outline: 2px solid styles.$heading-gold;
     outline-offset: 3px;
   }
   @media (min-width: 741px) {
@@ -201,12 +258,12 @@
     padding: 10px 12px;
     background: #292929;
     border: 1px solid #484848;
-    border-left: 3px solid $heading-gold;
+    border-left: 3px solid styles.$heading-gold;
     border-radius: 7px;
     font-size: 0.9rem;
     color: #ccc;
     strong {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       font-size: 1rem;
     }
   }
@@ -225,9 +282,6 @@
   .power-frame {
     margin-top: 12px;
   }
-  .previous-notes {
-    white-space: pre-wrap;
-  }
 }
 
 .hero-editor .defense-editor {
@@ -244,7 +298,7 @@
       white-space: nowrap;
     }
     tbody tr:last-child > * {
-      color: $heading-gold;
+      color: styles.$heading-gold;
       font-weight: 600;
       background: #363636;
     }
