@@ -1,0 +1,100 @@
+@use "../../styles/variables/colors";
+@use "../../styles/rich-rules";
+
+.feature-suggestions {
+  min-width: 0;
+  width: min(100%, 600px);
+  .building-threats-content > & {
+    justify-self: start;
+  }
+  margin-bottom: 6px;
+
+  .monster-generator & {
+    margin-block: 14px 0;
+  }
+
+  .power-frame {
+    margin: 0;
+  }
+
+  .feature-list {
+    @include rich-rules.links;
+    @include rich-rules.lists;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #dedede;
+    padding: 0 10px;
+
+    #modifier {
+      white-space: nowrap;
+    }
+
+    > p {
+      margin: 0;
+      padding: 10px 0;
+      color: #ccc;
+    }
+  }
+
+  .feature-example {
+    padding: 10px 0;
+
+    &:not(:first-child) {
+      border-top: 1px solid #484848;
+    }
+    h5 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0 10px;
+      margin: 0 0 4px;
+      font-size: 17px;
+      color: colors.$heading-gold;
+
+      span {
+        color: #bbb;
+        font-size: 14px;
+        font-weight: 400;
+      }
+    }
+    .power-card__meta {
+      color: #bbb;
+      margin-bottom: 3px;
+    }
+  }
+
+  .feature-guidance,
+  .feature-tools {
+    font-size: 14px;
+    color: #ccc;
+    margin-top: 6px;
+  }
+
+  .feature-guidance {
+    padding-left: 8px;
+    border-left: 2px solid #555;
+  }
+
+  .feature-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+
+    .stat-copy {
+      margin-left: auto;
+      text-align: right;
+      [role="status"]:not(:empty) {
+        display: block;
+      }
+    }
+    .button {
+      font-size: 14px;
+      padding: 6px 10px;
+      min-width: 138px;
+      @media (pointer: fine) {
+        min-height: 34px;
+      }
+    }
+  }
+}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Swords } from "lucide-react";
 import CopyButton from "../../components/CopyButton";
 import Dropdown from "../../components/Dropdown";
@@ -10,6 +10,7 @@ import {
   roleNames,
   threatNames,
   tiers,
+  type MonsterStats,
   type Role,
   type Threat,
   type Tier,
@@ -26,8 +27,10 @@ const bossActions = [
 
 export default function MonsterGenerator({
   companion = false,
+  renderFeatures,
 }: {
   companion?: boolean;
+  renderFeatures?: (stats: MonsterStats) => ReactNode;
 }) {
   const [tier, setTier] = useState<Tier>(1);
   const [selectedThreat, setThreat] = useState<Threat>("Standard");
@@ -213,6 +216,12 @@ export default function MonsterGenerator({
       <p className="generator-note">{automatic}</p>
       <div className="generator-tips">
         {tip && <p>{tip}</p>}
+        {!companion && stats.role === "Disabler" && (
+          <p>
+            Ordinary conditions on special attacks are part of the Disabler
+            role. They don’t count toward the major feature allowance.
+          </p>
+        )}
         {reminders && <p>{reminders}</p>}
         {boss && (
           <div className="generator-boss">
@@ -221,6 +230,7 @@ export default function MonsterGenerator({
           </div>
         )}
       </div>
+      {renderFeatures?.(stats)}
       <div className="generator-copy">
         <label className="field-label">
           {creature} Name (optional)

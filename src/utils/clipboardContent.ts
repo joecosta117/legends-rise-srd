@@ -1,4 +1,4 @@
-import { Children, isValidElement, type ReactNode } from "react";
+import { Children, createElement, isValidElement, type ReactNode } from "react";
 import { inlineRuleLabel } from "./inlineRuleLabel";
 
 type InlineProps = Parameters<typeof inlineRuleLabel>[0] & {
@@ -23,6 +23,7 @@ export function clipboardContent(
   content: ReactNode,
   origin = window.location.origin,
   linkColor?: string,
+  inlineLinks?: ReadonlyMap<string, string>,
 ) {
   let text = "";
   let html = "";
@@ -41,7 +42,11 @@ export function clipboardContent(
     if (!isValidElement<InlineProps>(node)) return;
     const { type, props } = node;
     const label = inlineRuleLabel(props) ?? props.infoLabel;
-    if (label !== undefined) return literal(label);
+    if (label !== undefined) {
+      const href = inlineLinks?.get(label);
+      if (href) return write(createElement("a", { href }, label.toLowerCase()));
+      return literal(label);
+    }
     if (type === "img") return literal(props.alt?.replace(/ icon$/, "") ?? "");
     const href = props.to ?? props.href;
     if (
