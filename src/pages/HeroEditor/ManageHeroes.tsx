@@ -1,28 +1,56 @@
 import { classIdentity } from "../../character/model";
-import { useLayoutEffect, useRef, useState } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { Copy, Download, Trash2, X } from "lucide-react";
+import { Copy, Download, Share2, Trash2, X } from "lucide-react";
 import {
   deleteDraft,
   duplicateDraft,
   readDrafts,
   type HeroDraft,
 } from "../../character/drafts";
+import {
+  createSheet,
+  deleteSheet,
+  getSheet,
+  listShared,
+  type SharedSummary,
+  type SheetSummary,
+} from "../../character/api";
 import { download } from "../../character/download";
+import { useSheetSession } from "../../character/sheetSession";
 import { displayName } from "../../content/classStats";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
+import ShareDialog from "./ShareDialog";
 import "./manage.scss";
+
+export type CloudLibraryApi = {
+  summaries: SheetSummary[];
+  loading: boolean;
+  error: string;
+  reload: () => Promise<void>;
+  update: (updater: (summaries: SheetSummary[]) => SheetSummary[]) => void;
+};
 
 type Props = {
   currentId: string;
   unsaved: boolean;
-  load: (hero: HeroDraft) => void;
+  load: (hero: HeroDraft, etag?: string) => void;
   close: () => void;
   reset: () => void;
+  cloudLibrary?: CloudLibraryApi;
 };
 function heroName(hero: HeroDraft) {
   return hero.name.trim() || "Unnamed Hero";
+}
+function summaryName(summary: { title: string }) {
+  return summary.title.trim() || "Unnamed Hero";
 }
 function description(hero: HeroDraft) {
   const source = hero.sources.find((s) => s.kind === "Class");
@@ -36,6 +64,35 @@ function description(hero: HeroDraft) {
     .filter(Boolean)
     .join(" · ");
 }
+function formatTime(value: string) {
+  return new Date(value).toLocaleString(undefined, {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
+function ImportAlert() {
+  const session = useSheetSession();
+  if (
+    session.status !== "signedIn" ||
+    session.importState.status !== "done" ||
+    session.importState.failed <= 0
+  )
+    return null;
+  const failed = session.importState.failed;
+  return (
+    <p role="alert" className="import-alert">
+      {failed} local {failed === 1 ? "hero" : "heroes"} couldn’t upload —{" "}
+      <button
+        type="button"
+        className="button button--tertiary"
+        onClick={() => session.retryImport()}
+      >
+        Retry
+      </button>
+    </p>
+  );
+}
 
 export default function ManageHeroes({
   currentId,
@@ -43,7 +100,51 @@ export default function ManageHeroes({
   load,
   close,
   reset,
+  cloudLibrary,
 }: Props) {
+  const session = useSheetSession();
+  if (session.mode === "cloud")
+    return cloudLibrary ? (
+      <CloudManageHeroes
+        currentId={currentId}
+        unsaved={unsaved}
+        load={load}
+        close={close}
+        reset={reset}
+        library={cloudLibrary}
+      />
+    ) : null;
+  return (
+    <LocalManageHeroes
+      currentId={currentId}
+      unsaved={unsaved}
+      load={load}
+      close={close}
+      reset={reset}
+    />
+  );
+}
+
+function dialogFocusTrap(event: KeyboardEvent<HTMLDialogElement>) {
+  event.stopPropagation();
+  if (event.key !== "Tab") return;
+  const buttons =
+    event.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled");
+  const first = buttons[0],
+    last = buttons[buttons.length - 1];
+  if (event.target === (event.shiftKey ? first : last)) {
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  }
+}
+
+function LocalManageHeroes({
+  currentId,
+  unsaved,
+  load,
+  close,
+  reset,
+}: Omit<Props, "cloudLibrary">) {
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const [library, setLibrary] = useState(() => {
@@ -106,20 +207,7 @@ export default function ManageHeroes({
           event.preventDefault();
           close();
         }}
-        onKeyDown={(event) => {
-          event.stopPropagation();
-          if (event.key !== "Tab") return;
-          const buttons =
-            event.currentTarget.querySelectorAll<HTMLButtonElement>(
-              "button:enabled",
-            );
-          const first = buttons[0],
-            last = buttons[buttons.length - 1];
-          if (event.target === (event.shiftKey ? first : last)) {
-            event.preventDefault();
-            (event.shiftKey ? last : first).focus();
-          }
-        }}
+        onKeyDown={dialogFocusTrap}
       >
         <header>
           <h2 id="manage-heading">Manage Heroes</h2>
@@ -133,6 +221,7 @@ export default function ManageHeroes({
           </button>
         </header>
         <p>Heroes saved in this browser. Export JSON to keep a backup.</p>
+        <ImportAlert />
         {library.warning && <p role="alert">{library.warning}</p>}
         {error && <p role="alert">{error}</p>}
         <div role="status">{message}</div>
@@ -152,11 +241,7 @@ export default function ManageHeroes({
                     <span>{description(hero)}</span>
                     {hero.modifiedAt && (
                       <time dateTime={hero.modifiedAt}>
-                        Modified{" "}
-                        {new Date(hero.modifiedAt).toLocaleString(undefined, {
-                          dateStyle: "medium",
-                          timeStyle: "short",
-                        })}
+                        Modified {formatTime(hero.modifiedAt)}
                       </time>
                     )}
                   </div>
@@ -228,6 +313,344 @@ export default function ManageHeroes({
           <p>
             Permanently delete <strong>{heroName(deleting)}</strong> (
             {description(deleting)}) from this browser? This can’t be undone.
+          </p>
+          {deleting.id === currentId && (
+            <p>
+              The editor will open a new blank hero.
+              {unsaved ? " Unsaved changes will also be lost." : ""}
+            </p>
+          )}
+        </ConfirmationDialog>
+      )}
+    </>,
+    document.body,
+  );
+}
+
+function CloudManageHeroes({
+  currentId,
+  unsaved,
+  load,
+  close,
+  reset,
+  library,
+}: Omit<Props, "cloudLibrary"> & { library: CloudLibraryApi }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const dismiss = useRef<HTMLButtonElement>(null);
+  const [deleting, setDeleting] = useState<SheetSummary>();
+  const [sharing, setSharing] = useState<SheetSummary>();
+  const [shared, setShared] = useState<SharedSummary[]>([]);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useLayoutEffect(() => {
+    const modal = dialog.current!;
+    modal.showModal();
+    dismiss.current?.focus();
+    return () => modal.close();
+  }, []);
+
+  const reload = library.reload;
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listShared().then(
+      (items) => {
+        if (!cancelled) setShared(items);
+      },
+      () => {
+        if (!cancelled) setShared([]);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const summaries = [...library.summaries].sort(
+    (a, b) =>
+      Number(b.id === currentId) - Number(a.id === currentId) ||
+      (b.updatedAt ?? "").localeCompare(a.updatedAt ?? ""),
+  );
+
+  async function loadHero(hero: SheetSummary) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      const { draft, etag } = await getSheet(hero.id);
+      setBusy(false);
+      load(draft, etag);
+    } catch {
+      setBusy(false);
+      setError("Couldn’t load this hero. Check your connection and try again.");
+    }
+  }
+
+  async function duplicate(hero: SheetSummary) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      const { draft } = await getSheet(hero.id);
+      const copy = structuredClone(draft);
+      copy.id = crypto.randomUUID();
+      const name = draft.name.trim() || "Unnamed Hero";
+      const names = new Set(
+        library.summaries.map((item) => item.title.trim()),
+      );
+      copy.name = name + " (Copy)";
+      for (let i = 2; names.has(copy.name); i++)
+        copy.name = name + " (Copy " + i + ")";
+      copy.modifiedAt = new Date().toISOString();
+      const result = await createSheet(copy);
+      library.update((list) => [
+        {
+          id: copy.id,
+          title: copy.name,
+          updatedAt: copy.modifiedAt ?? "",
+          public: false,
+          shareId: result.shareId,
+        },
+        ...list,
+      ]);
+      setMessage("Created " + heroName(copy) + ".");
+    } catch {
+      setError(
+        "Couldn’t duplicate this hero. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function exportHero(hero: SheetSummary) {
+    if (busy) return;
+    setBusy(true);
+    setMessage("");
+    setError("");
+    try {
+      const { draft } = await getSheet(hero.id);
+      download(draft);
+    } catch {
+      setError(
+        "Couldn’t export this hero. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(hero: SheetSummary) {
+    setDeleting(undefined);
+    setMessage("");
+    setError("");
+    setBusy(true);
+    try {
+      await deleteSheet(hero.id);
+      library.update((list) => list.filter((d) => d.id !== hero.id));
+      if (hero.id === currentId) reset();
+      setMessage("Deleted " + summaryName(hero) + ".");
+      requestAnimationFrame(() => dismiss.current?.focus());
+    } catch {
+      setError(
+        "Couldn’t delete this hero. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return createPortal(
+    <>
+      <dialog
+        className="manage-heroes"
+        ref={dialog}
+        aria-labelledby="manage-heading"
+        onCancel={(event) => {
+          event.preventDefault();
+          close();
+        }}
+        onKeyDown={dialogFocusTrap}
+      >
+        <header>
+          <h2 id="manage-heading">Manage Heroes</h2>
+          <button
+            className="button button--tertiary"
+            ref={dismiss}
+            aria-label="Close"
+            onClick={close}
+          >
+            <X size={20} />
+          </button>
+        </header>
+        <p>Heroes saved in your account. Export JSON to keep a backup.</p>
+        <ImportAlert />
+        {library.error && <p role="alert">{library.error}</p>}
+        {error && <p role="alert">{error}</p>}
+        <div role="status">{message}</div>
+        {library.loading && !summaries.length ? (
+          <p role="status">Loading heroes…</p>
+        ) : !summaries.length ? (
+          <p>No saved heroes yet.</p>
+        ) : (
+          <ul>
+            {summaries.map((hero) => {
+              const current = hero.id === currentId;
+              return (
+                <li key={hero.id} aria-current={current || undefined}>
+                  <div className="hero-name">
+                    <h3>{summaryName(hero)}</h3>
+                    {current && <span>Currently Open</span>}
+                  </div>
+                  <div className="hero-details">
+                    <span>
+                      {hero.public
+                        ? "Anyone with the link can view"
+                        : "Private"}
+                    </span>
+                    {hero.updatedAt && (
+                      <time dateTime={hero.updatedAt}>
+                        Modified {formatTime(hero.updatedAt)}
+                      </time>
+                    )}
+                  </div>
+                  {current && unsaved && (
+                    <p>
+                      These actions use the saved copy. Export unsaved edits
+                      from the editor.
+                    </p>
+                  )}
+                  <div
+                    className="hero-actions"
+                    role="group"
+                    aria-label={summaryName(hero)}
+                  >
+                    <button
+                      className="button button--secondary"
+                      disabled={busy || (current && !unsaved)}
+                      onClick={() => void loadHero(hero)}
+                    >
+                      Load
+                    </button>
+                    <Link
+                      className="button button--secondary"
+                      to={
+                        "/character-sheet?hero=" + encodeURIComponent(hero.id)
+                      }
+                      target={unsaved ? "_blank" : undefined}
+                      rel="noopener"
+                    >
+                      Open Sheet{unsaved && " in New Tab"}
+                    </Link>
+                    <button
+                      className="button button--secondary"
+                      disabled={busy}
+                      onClick={() => void duplicate(hero)}
+                    >
+                      <Copy size={15} aria-hidden />
+                      Duplicate
+                    </button>
+                    <button
+                      className="button button--tertiary"
+                      disabled={busy}
+                      onClick={() => void exportHero(hero)}
+                    >
+                      <Download size={15} aria-hidden />
+                      Export JSON
+                    </button>
+                    <button
+                      className="button button--secondary"
+                      disabled={busy}
+                      onClick={() => {
+                        setMessage("");
+                        setSharing(hero);
+                      }}
+                    >
+                      <Share2 size={15} aria-hidden />
+                      Share
+                    </button>
+                    <button
+                      className="button button--tertiary delete-hero"
+                      disabled={busy}
+                      onClick={() => {
+                        setMessage("");
+                        setDeleting(hero);
+                      }}
+                    >
+                      <Trash2 size={15} aria-hidden />
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {shared.length > 0 && (
+          <section className="shared-with-me" aria-labelledby="shared-heading">
+            <h3 id="shared-heading">Shared with me</h3>
+            <ul>
+              {shared.map((item) => (
+                <li key={item.shareId}>
+                  <div className="hero-name">
+                    <h3>{summaryName(item)}</h3>
+                  </div>
+                  <div className="hero-details">
+                    <span>View only</span>
+                    {item.updatedAt && (
+                      <time dateTime={item.updatedAt}>
+                        Modified {formatTime(item.updatedAt)}
+                      </time>
+                    )}
+                  </div>
+                  <div
+                    className="hero-actions"
+                    role="group"
+                    aria-label={summaryName(item)}
+                  >
+                    <Link
+                      className="button button--secondary"
+                      to={"/share/" + encodeURIComponent(item.shareId)}
+                    >
+                      View Shared Sheet
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </dialog>
+      {sharing && (
+        <ShareDialog
+          sheetId={sharing.id}
+          title={summaryName(sharing)}
+          onClose={() => setSharing(undefined)}
+          onUpdated={(partial) =>
+            library.update((list) =>
+              list.map((item) =>
+                item.id === sharing.id ? { ...item, ...partial } : item,
+              ),
+            )
+          }
+        />
+      )}
+      {deleting && (
+        <ConfirmationDialog
+          title="Delete Hero?"
+          onCancel={() => setDeleting(undefined)}
+          onConfirm={() => void remove(deleting)}
+        >
+          <p>
+            Permanently delete <strong>{summaryName(deleting)}</strong> from
+            your account? This can’t be undone.
           </p>
           {deleting.id === currentId && (
             <p>

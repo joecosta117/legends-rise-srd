@@ -10,10 +10,12 @@ import {
 } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import PageBoundary from "./components/PageBoundary";
+import { SheetSessionProvider } from "./character/useSheetSession";
 
 const HeroEditor = lazy(() => import("./pages/HeroEditor"));
 const PrintableSheets = lazy(() => import("./pages/PrintableSheets"));
 const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
+const SharedSheet = lazy(() => import("./pages/SharedSheet"));
 const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
 const Ancestries = lazy(() => import("./pages/Ancestries"));
 const Classes = lazy(() => import("./pages/Classes"));
@@ -81,6 +83,7 @@ const router = createBrowserRouter(
       <Route path="/hero-editor" element={<HeroEditor />} />
       <Route path="/printable-character-sheets" element={<PrintableSheets />} />
       <Route path="/character-sheet" element={<CharacterSheet />} />
+      <Route path="/share/:shareId" element={<SharedSheet />} />
       <Route path="/hero-creation-steps" element={<HeroCreationSteps />} />
       <Route path="/ancestries" element={<Ancestries />} />
       <Route path="/classes" element={<Classes />} />
@@ -136,5 +139,9 @@ const router = createBrowserRouter(
 );
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <SheetSessionProvider>
+      <RouterProvider router={router} />
+    </SheetSessionProvider>
+  );
 }

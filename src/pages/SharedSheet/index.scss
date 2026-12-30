@@ -1,0 +1,23 @@
+.shared-sheet {
+  .shared-sheet__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  [role="alert"] {
+    color: #f4a29a;
+  }
+}
+
+.shared-sheet__bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: clamp(10px, 2vw, 24px) clamp(10px, 2vw, 24px) 0;
+
+  + .sheet {
+    padding-top: 12px;
+  }
+}

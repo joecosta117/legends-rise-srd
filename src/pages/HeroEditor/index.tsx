@@ -14,7 +14,16 @@ import {
   useTalentSummary,
   useProgress,
 } from "./progress";
-import { lazy, startTransition, Suspense, use, useRef, useState } from "react";
+import {
+  lazy,
+  startTransition,
+  Suspense,
+  use,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   Check,
   Clock,
@@ -23,6 +32,7 @@ import {
   ArrowRight,
   Download,
   ExternalLink,
+  LogIn,
   Plus,
   Users,
   Upload,
@@ -39,9 +49,12 @@ import {
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
 import { useHeroSave } from "../../components/HeroSave/useHeroSave";
-import ManageHeroes from "./ManageHeroes";
+import ManageHeroes, { type CloudLibraryApi } from "./ManageHeroes";
 import { sections } from "./sections";
 import { download } from "../../character/download";
+import { getSheet, listSheets, type SheetSummary } from "../../character/api";
+import { signInWithGoogle } from "../../character/authClient";
+import { useSheetSession, type SheetMode } from "../../character/sheetSession";
 import "./index.scss";
 
 import { identityNames, type ClassChoice } from "../../character/model";
@@ -70,7 +83,160 @@ type PendingChange = {
   commit: () => void;
 };
 
+type EditorBodyProps = {
+  mode: SheetMode;
+  initialDraft: HeroDraft;
+  initialSaved?: HeroDraft;
+  initialEtag?: string;
+  initialError: string;
+  libraryWarning: string;
+  cloudLibrary?: CloudLibraryApi;
+};
+
 export default function HeroEditor() {
+  const session = useSheetSession();
+  if (session.status === "pending" || !session.ready)
+    return (
+      <main className="hero-editor">
+        <p role="status">Loading…</p>
+      </main>
+    );
+  return session.mode === "cloud" ? <CloudEditor /> : <LocalEditor />;
+}
+
+function LocalEditor() {
+  const [params] = useSearchParams();
+  const [initial] = useState(() => {
+    const library = readDrafts();
+    const saved = library.drafts.find((item) => item.id === params.get("hero"));
+    return {
+      draft: saved ?? newDraft(),
+      saved,
+      error:
+        params.has("hero") && !saved
+          ? "That saved hero is unavailable in this browser. This is a new draft."
+          : "",
+      warning: library.warning,
+    };
+  });
+  return (
+    <EditorBody
+      mode="local"
+      initialDraft={initial.draft}
+      initialSaved={initial.saved}
+      initialError={initial.error}
+      libraryWarning={initial.warning}
+    />
+  );
+}
+
+type CloudInit = {
+  draft: HeroDraft;
+  saved?: HeroDraft;
+  etag?: string;
+  error: string;
+};
+
+function CloudEditor() {
+  const [params] = useSearchParams();
+  const [heroId] = useState(() => params.get("hero"));
+  const [initial, setInitial] = useState<CloudInit | undefined>(() =>
+    heroId ? undefined : { draft: newDraft(), error: "" },
+  );
+  const [library, setLibrary] = useState<{
+    summaries: SheetSummary[];
+    loading: boolean;
+    error: string;
+  }>({ summaries: [], loading: true, error: "" });
+  const requestRef = useRef(0);
+
+  const reload = useCallback(() => {
+    const request = ++requestRef.current;
+    setLibrary((current) => ({ ...current, loading: true }));
+    return listSheets().then(
+      (summaries) => {
+        if (request !== requestRef.current) return;
+        setLibrary({ summaries, loading: false, error: "" });
+      },
+      () => {
+        if (request !== requestRef.current) return;
+        setLibrary((current) => ({
+          ...current,
+          loading: false,
+          error:
+            "Couldn’t load your saved heroes. Check your connection and try again.",
+        }));
+      },
+    );
+  }, []);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  useEffect(() => {
+    if (!heroId) return;
+    let cancelled = false;
+    getSheet(heroId).then(
+      ({ draft, etag }) => {
+        if (cancelled) return;
+        setInitial({ draft, saved: draft, etag, error: "" });
+      },
+      () => {
+        if (cancelled) return;
+        setInitial({
+          draft: newDraft(),
+          error:
+            "That saved hero is unavailable in your account. This is a new draft.",
+        });
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [heroId]);
+
+  const cloudLibrary: CloudLibraryApi = {
+    summaries: library.summaries,
+    loading: library.loading,
+    error: library.error,
+    reload,
+    update: (updater) =>
+      setLibrary((current) => ({
+        ...current,
+        summaries: updater(current.summaries),
+      })),
+  };
+
+  if (!initial)
+    return (
+      <main className="hero-editor">
+        <p role="status">Loading…</p>
+      </main>
+    );
+  return (
+    <EditorBody
+      mode="cloud"
+      initialDraft={initial.draft}
+      initialSaved={initial.saved}
+      initialEtag={initial.etag}
+      initialError={initial.error}
+      libraryWarning={library.error}
+      cloudLibrary={cloudLibrary}
+    />
+  );
+}
+
+function EditorBody({
+  mode,
+  initialDraft,
+  initialSaved,
+  initialEtag,
+  initialError,
+  libraryWarning,
+  cloudLibrary,
+}: EditorBodyProps) {
+  const session = useSheetSession();
   const [pending, setPending] = useState<PendingChange>();
   function review(change: PendingChange) {
     if (change.warning || change.lost.length || change.affected.length)
@@ -78,19 +244,19 @@ export default function HeroEditor() {
     else change.commit();
   }
   const [params, setParams] = useSearchParams();
-  const [library] = useState(readDrafts);
-  const [saved, setSaved] = useState(() =>
-    library.drafts.find((item) => item.id === params.get("hero")),
-  );
-  const [draft, setDraft] = useState(() => saved ?? newDraft());
+  const [saved, setSaved] = useState(initialSaved);
+  const [draft, setDraft] = useState(initialDraft);
   for (const source of selections(draft.sources)) use(prepareArchetype(source));
   const [managing, setManaging] = useState(false);
   const storage = useHeroSave();
-  const [error, setError] = useState(
-    params.has("hero") && !saved
-      ? "That saved hero is unavailable in this browser. This is a new draft."
-      : "",
-  );
+  const appliedEtag = useRef(false);
+  if (!appliedEtag.current) {
+    appliedEtag.current = true;
+    if (mode === "cloud" && initialEtag !== undefined)
+      storage.setEtag(initialEtag);
+  }
+  const [error, setError] = useState(initialError);
+  const [signInError, setSignInError] = useState("");
   const [importing, setImporting] = useState(false);
   const location = useLocation();
   const [focus, setFocus] = useState<Advancement | undefined>(() => {
@@ -154,9 +320,10 @@ export default function HeroEditor() {
     setParams(next, { replace: true });
   }
 
-  function replaceHero(hero?: HeroDraft) {
+  function replaceHero(hero?: HeroDraft, etag?: string) {
     revision.current++;
     storage.clear();
+    if (mode === "cloud") storage.setEtag(hero ? etag : undefined);
     setFocus(undefined);
     setError("");
     setNotice("");
@@ -166,7 +333,7 @@ export default function HeroEditor() {
     setIndex(0);
   }
 
-  function open(hero?: HeroDraft, imported = false) {
+  function open(hero?: HeroDraft, imported = false, etag?: string) {
     review({
       title: "Discard Unsaved Changes?",
       lost: dirty ? ["Unsaved changes to " + title(draft)] : [],
@@ -176,7 +343,7 @@ export default function HeroEditor() {
           setNotice("");
           setError("");
           save(hero);
-        } else replaceHero(hero);
+        } else replaceHero(hero, etag);
         navigate(0);
       },
     });
@@ -191,6 +358,20 @@ export default function HeroEditor() {
     setSaved(result ?? previous);
     if (result) setError("");
     locate((result ?? previous)?.id);
+  }
+
+  function saveAsNewCopy() {
+    const current = draft;
+    revision.current++;
+    storage.clear();
+    const copy = storage.saveAsCopy(current);
+    if (!copy) return;
+    setFocus(undefined);
+    setError("");
+    setNotice("");
+    setDraft(copy);
+    setSaved(copy);
+    locate(copy.id);
   }
 
   // Persist immediately, but keep the current list mounted while the new
@@ -315,8 +496,9 @@ export default function HeroEditor() {
             draft.level +
             ". You can still jump to any section."
           : "Follow the steps in order or jump to any section."}{" "}
-        Edits save automatically in this browser. Open Review to see your
-        remaining choices.
+        {mode === "cloud"
+          ? "Edits save automatically to your account. Open Review to see your remaining choices."
+          : "Edits save automatically in this browser. Open Review to see your remaining choices."}
       </p>
       <div className="library">
         <div className="actions">
@@ -354,6 +536,27 @@ export default function HeroEditor() {
             <Download size={17} aria-hidden />
             Export JSON
           </button>
+          {session.status === "signedOut" && (
+            <button
+              type="button"
+              className="button button--tertiary"
+              onClick={() => {
+                setSignInError("");
+                void signInWithGoogle(
+                  location.pathname + location.search,
+                ).catch((reason: unknown) => {
+                  setSignInError(
+                    reason instanceof Error
+                      ? reason.message
+                      : "Couldn’t start sign-in. Try again.",
+                  );
+                });
+              }}
+            >
+              <LogIn size={17} aria-hidden />
+              Sign In
+            </button>
+          )}
         </div>
         <div className="actions" data-review={id === "review" || undefined}>
           <div className="hero-summary">
@@ -372,9 +575,42 @@ export default function HeroEditor() {
             <ReferenceWarning draft={draft} />
           </Suspense>
         )}
-        {library.warning && <div role="alert">{library.warning}</div>}
+        {libraryWarning && <div role="alert">{libraryWarning}</div>}
+        {session.status === "signedIn" &&
+          session.importState.status === "done" &&
+          session.importState.failed > 0 && (
+            <div role="alert" className="import-alert">
+              {session.importState.failed} local{" "}
+              {session.importState.failed === 1 ? "hero" : "heroes"} couldn’t
+              upload —{" "}
+              <button
+                type="button"
+                className="button button--tertiary"
+                onClick={() => session.retryImport()}
+              >
+                Retry
+              </button>
+            </div>
+          )}
+        {signInError && <div role="alert">{signInError}</div>}
         {error && <div role="alert">{error}</div>}
-        {storage.error && <div role="alert">{storage.error}</div>}
+        {storage.error && (
+          <div role="alert">
+            {storage.error}
+            {mode === "cloud" && storage.errorKind === "deleted" && (
+              <>
+                {" "}
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  onClick={saveAsNewCopy}
+                >
+                  Save as New Copy
+                </button>
+              </>
+            )}
+          </div>
+        )}
       </div>
       <div className="workspace">
         <Suspense fallback={<p>Loading sections…</p>}>
@@ -635,11 +871,12 @@ export default function HeroEditor() {
           currentId={draft.id}
           unsaved={dirty}
           close={() => setManaging(false)}
-          load={(hero) => {
+          load={(hero, etag) => {
             setManaging(false);
-            open(hero);
+            open(hero, false, etag);
           }}
           reset={() => replaceHero()}
+          cloudLibrary={cloudLibrary}
         />
       )}
       {pending && (

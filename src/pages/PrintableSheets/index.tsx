@@ -1,6 +1,7 @@
 import { PrintModifiers } from "../../components/Modifier/printContext";
 import { lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useSheetSession } from "../../character/sheetSession";
 import { Core, BlankReference, PrintButton } from "./Paper";
 import "./print.scss";
 
@@ -15,8 +16,12 @@ const pages = [
 
 export default function PrintableSheets() {
   const [params] = useSearchParams();
+  const session = useSheetSession();
   const id = params.get("hero");
   const page = pages.find(([key]) => key === params.get("page"))?.[0] ?? "";
+  const mode = session.mode === "cloud" ? "cloud" : "local";
+  const waiting =
+    id !== null && (session.status === "pending" || !session.ready);
   return (
     <main className="print-sheets">
       <style>{"@page { size: portrait; margin: 12mm; }"}</style>
@@ -59,7 +64,11 @@ export default function PrintableSheets() {
       <PrintModifiers.Provider value={true}>
         <Suspense fallback={<p role="status">Preparing sheet…</p>}>
           {id !== null ? (
-            <Populated key={id} id={id} />
+            waiting ? (
+              <p role="status">Preparing sheet…</p>
+            ) : (
+              <Populated key={mode + ":" + id} id={id} mode={mode} />
+            )
           ) : page === "combat" ? (
             <BasicCombat />
           ) : (

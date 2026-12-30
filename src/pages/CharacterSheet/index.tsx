@@ -19,10 +19,16 @@ import {
   type HeroDraft,
 } from "../../character/drafts";
 import HeroSave from "../../components/HeroSave";
-import { useHeroSave } from "../../components/HeroSave/useHeroSave";
+import {
+  useHeroSave,
+  type SaveErrorKind,
+} from "../../components/HeroSave/useHeroSave";
 import { download } from "../../character/download";
 import { pathGrants, selections } from "../../character/archetypes";
 import { ancestrySummary } from "../../character/ancestry";
+import { getSheet, getSheetAccess } from "../../character/api";
+import { portraitUrl } from "../../character/portrait";
+import { useSheetSession } from "../../character/sheetSession";
 
 import { alignedCustomRelics, relicPowers } from "../../character/inventory";
 
@@ -31,9 +37,12 @@ import {
   lazy,
   Suspense,
   use,
+  useEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
+  type ReactNode,
   type SetStateAction,
 } from "react";
 import {
@@ -69,8 +78,21 @@ function ArchetypeNames({ sources }: Pick<CharacterConfig, "sources">) {
   return names ? <small className="archetypeNames">{names}</small> : null;
 }
 
-function HeroHeader({ hero }: { hero: CharacterConfig }) {
-  const { portrait, progression, sources } = hero;
+type PortraitResolver = (
+  portrait: string | undefined,
+) => string | undefined;
+
+function HeroHeader({
+  hero,
+  resolvePortrait,
+}: {
+  hero: CharacterConfig;
+  resolvePortrait?: PortraitResolver;
+}) {
+  const { progression, sources } = hero;
+  const portrait = resolvePortrait
+    ? resolvePortrait(hero.portrait)
+    : hero.portrait;
   return (
     <header>
       {portrait ? (
@@ -225,6 +247,7 @@ function CharacterTabs({
   summary,
   state,
   setState,
+  readOnly = false,
 }: Omit<SheetProps, "hero"> & {
   details: SheetDetails;
   selected?: string;
@@ -237,6 +260,7 @@ function CharacterTabs({
   experiences: string[];
   partial?: PowerConfig;
   summary?: string;
+  readOnly?: boolean;
 }) {
   const encounter: EncounterState = {
     expended: state.expended,
@@ -321,7 +345,9 @@ function CharacterTabs({
         <Overview
           details={details}
           adjustments={
-            <StatAdjustments project={project} draft={draft} save={save} />
+            readOnly ? null : (
+              <StatAdjustments project={project} draft={draft} save={save} />
+            )
           }
           hero={hero}
           encounter={encounter}
@@ -332,30 +358,40 @@ function CharacterTabs({
           <h2>Custom Features</h2>
           <div className="gear-editor">
             <div className="gear-form">
-              <CustomFeatures
-                features={draft.customFeatures ?? []}
-                render={(feature) => (
-                  <FeaturePower feature={feature} encounter={encounter} />
-                )}
-                change={(customFeatures) => {
-                  const lost = draft.customFeatures?.filter(
-                    (old) =>
-                      !customFeatures.some(
-                        (f) => f.id === old.id && powerLimit(f.custom),
-                      ),
-                  );
-                  save({
-                    ...draft,
-                    customFeatures,
-                    state: {
-                      ...state,
-                      expended: state.expended.filter(
-                        (id) => !lost?.some((f) => f.id === id),
-                      ),
-                    },
-                  });
-                }}
-              />
+              {readOnly ? (
+                (draft.customFeatures ?? []).map((feature) => (
+                  <FeaturePower
+                    key={feature.id}
+                    feature={feature}
+                    encounter={encounter}
+                  />
+                ))
+              ) : (
+                <CustomFeatures
+                  features={draft.customFeatures ?? []}
+                  render={(feature) => (
+                    <FeaturePower feature={feature} encounter={encounter} />
+                  )}
+                  change={(customFeatures) => {
+                    const lost = draft.customFeatures?.filter(
+                      (old) =>
+                        !customFeatures.some(
+                          (f) => f.id === old.id && powerLimit(f.custom),
+                        ),
+                    );
+                    save({
+                      ...draft,
+                      customFeatures,
+                      state: {
+                        ...state,
+                        expended: state.expended.filter(
+                          (id) => !lost?.some((f) => f.id === id),
+                        ),
+                      },
+                    });
+                  }}
+                />
+              )}
             </div>
           </div>
         </section>
@@ -380,6 +416,7 @@ function CharacterTabs({
               aria-label={name}
               className="field-control"
               rows={6}
+              readOnly={readOnly}
               value={state[field]}
               onChange={(event) => {
                 const text = event.target.value;
@@ -398,16 +435,65 @@ export default function CharacterSheet({
   character?: Character;
 }) {
   const [params] = useSearchParams();
-  const id = params.get("hero") ?? character.config.id;
-  return <PlaySheet key={id} id={id} character={character} />;
+  const session = useSheetSession();
+  const requested = params.get("hero");
+  const id = requested ?? character.config.id;
+  if (session.status === "pending" || !session.ready)
+    return (
+      <main className="sheet">
+        <p role="status">Loading sheet…</p>
+      </main>
+    );
+  return (
+    <PlaySheet
+      key={id}
+      id={id}
+      character={character}
+      cloud={session.mode === "cloud"}
+      requested={requested !== null}
+    />
+  );
+}
+
+const noop = () => {};
+const readOnlySetState: SheetProps["setState"] = () => {};
+
+export function ReadOnlySheet({
+  draft,
+  shareId,
+}: {
+  draft: HeroDraft;
+  shareId: string;
+}) {
+  const ready = useMemo(() => prepare(draft), [draft]);
+  return (
+    <main className="sheet" data-readonly="true">
+      <Suspense fallback={<p role="status">Loading sheet…</p>}>
+        <SheetBody
+          ready={ready}
+          draft={draft}
+          save={noop}
+          setState={readOnlySetState}
+          resolvePortrait={(portrait) => portraitUrl(portrait, shareId)}
+          readOnly
+        />
+      </Suspense>
+    </main>
+  );
 }
 
 function SaveRecovery({
   draft,
+  message,
+  errorKind,
   retry,
+  saveAsCopy,
 }: {
   draft: HeroDraft;
+  message: string;
+  errorKind?: SaveErrorKind;
   retry: () => void;
+  saveAsCopy?: () => void;
 }) {
   useBeforeUnload((event) => {
     event.preventDefault();
@@ -415,14 +501,15 @@ function SaveRecovery({
   });
   return (
     <div className="sheetActions">
-      <span role="alert">
-        Couldn’t save this hero. Your edits are only in this tab. Check browser
-        storage and retry. If another tab changed this hero, export your edits
-        before reloading.
-      </span>
+      <span role="alert">{message}</span>
       <button className="button button--primary" onClick={retry}>
         Retry Save
       </button>
+      {errorKind === "deleted" && saveAsCopy && (
+        <button className="button button--secondary" onClick={saveAsCopy}>
+          Save as New Copy
+        </button>
+      )}
       <button
         className="button button--secondary"
         onClick={() => download(draft)}
@@ -433,27 +520,92 @@ function SaveRecovery({
   );
 }
 
-function PlaySheet({ id, character }: { id: string; character: Character }) {
-  const [library] = useState(readDrafts);
-  const [saved, setSaved] = useState(() =>
-    library.drafts.find((entry) => entry.id === id),
+function PlaySheet({
+  id,
+  character,
+  cloud,
+  requested,
+}: {
+  id: string;
+  character: Character;
+  cloud: boolean;
+  requested: boolean;
+}) {
+  const [library] = useState(() => (cloud ? { drafts: [] } : readDrafts()));
+  const [saved, setSaved] = useState<HeroDraft | undefined>(() =>
+    cloud ? undefined : library.drafts.find((entry) => entry.id === id),
   );
-  const [draft, setDraft] = useState<HeroDraft | undefined>(
-    () =>
-      saved ??
-      (id === character.config.id ? fromCharacter(character) : undefined),
+  const [draft, setDraft] = useState<HeroDraft | undefined>(() =>
+    cloud
+      ? requested
+        ? undefined
+        : fromCharacter(character)
+      : saved ??
+        (id === character.config.id ? fromCharacter(character) : undefined),
   );
+  const [loading, setLoading] = useState(cloud && requested);
+  const [shareId, setShareId] = useState<string | undefined>(undefined);
   const storage = useHeroSave();
+  const storageRef = useRef(storage);
+  storageRef.current = storage;
   // Register before the first edit. Back can arrive before React commits
   // the feedback from a failed write or a successful retry.
   const unsaved = useRef(false);
   const blocker = useBlocker(() => unsaved.current);
   // Keep the config and its cached lookups stable across counter and text edits.
   const [ready, setReady] = useState(() => draft && prepare(draft));
+
+  useEffect(() => {
+    if (!cloud || !requested) return;
+    let cancelled = false;
+    async function load() {
+      try {
+        const { draft: loaded, etag } = await getSheet(id);
+        let accessShareId: string | undefined;
+        if (loaded.sheet?.portrait?.startsWith("art:")) {
+          try {
+            accessShareId = (await getSheetAccess(id)).shareId;
+          } catch {
+            // Keep the placeholder icon when the share link isn't available.
+          }
+        }
+        if (cancelled) return;
+        storageRef.current.clear();
+        storageRef.current.setEtag(etag);
+        setShareId(accessShareId);
+        setSaved(loaded);
+        setDraft(loaded);
+        setReady(prepare(loaded));
+        setLoading(false);
+      } catch {
+        if (cancelled) return;
+        setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [cloud, requested, id]);
+
+  useEffect(() => {
+    unsaved.current = !!storage.error;
+  }, [storage.error]);
+
+  if (loading)
+    return (
+      <main className="sheet">
+        <p role="status">Loading sheet…</p>
+      </main>
+    );
   if (!draft || !ready)
     return (
       <main className="sheet">
-        <p role="alert">This hero couldn’t be loaded in this browser.</p>
+        <p role="alert">
+          {cloud
+            ? "This hero couldn’t be loaded from your account."
+            : "This hero couldn’t be loaded in this browser."}
+        </p>
         <Link className="button button--secondary" to="/hero-editor">
           Hero Editor
         </Link>
@@ -470,10 +622,18 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
     )
       setReady(prepare(next));
     const result = storage.persist(next, saved, manual);
-    unsaved.current = !result;
+    unsaved.current = !result || !!storage.error;
     setDraft(result ?? next);
     if (result) setSaved(result);
     return result;
+  };
+  const saveCopy = () => {
+    const copy = storage.saveAsCopy(draft);
+    if (!copy) return;
+    setDraft(copy);
+    setSaved(copy);
+    setReady(prepare(copy));
+    unsaved.current = false;
   };
   const setState: SheetProps["setState"] = (update) => {
     save({
@@ -494,7 +654,17 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
         </ConfirmationDialog>
       )}
       {storage.error && (
-        <SaveRecovery draft={draft} retry={() => save(draft, true)} />
+        <SaveRecovery
+          draft={draft}
+          message={
+            cloud
+              ? storage.error
+              : "Couldn’t save this hero. Your edits are only in this tab. Check browser storage and retry. If another tab changed this hero, export your edits before reloading."
+          }
+          errorKind={cloud ? storage.errorKind : undefined}
+          retry={() => save(draft, true)}
+          saveAsCopy={cloud ? saveCopy : undefined}
+        />
       )}
       <Suspense fallback={<p role="status">Loading sheet…</p>}>
         <SheetBody
@@ -511,11 +681,22 @@ function PlaySheet({ id, character }: { id: string; character: Character }) {
           save={save}
           draft={draft}
           setState={setState}
+          resolvePortrait={
+            cloud
+              ? (portrait) => portraitUrl(portrait, shareId)
+              : undefined
+          }
         />
       </Suspense>
       {!storage.error && (
         <div className="sheetActions">
-          {!saved && <span>Sample hero · Edits save a local copy.</span>}
+          {!saved && (
+            <span>
+              {cloud
+                ? "Sample hero · Edits save a copy to your account."
+                : "Sample hero · Edits save a local copy."}
+            </span>
+          )}
           <HeroSave
             feedback={storage.feedback}
             onSave={() => save(draft, true)}
@@ -597,12 +778,16 @@ function SheetBody({
   draft,
   save,
   setState,
+  resolvePortrait,
+  readOnly = false,
 }: {
-  actions: React.ReactNode;
+  actions?: ReactNode;
   ready: ReturnType<typeof prepare>;
   draft: HeroDraft;
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
+  resolvePortrait?: PortraitResolver;
+  readOnly?: boolean;
 }) {
   const {
     details,
@@ -620,7 +805,7 @@ function SheetBody({
   return (
     <>
       {hero ? (
-        <HeroHeader hero={hero} />
+        <HeroHeader hero={hero} resolvePortrait={resolvePortrait} />
       ) : (
         <>
           <h1>{draft.name || "Unnamed Hero"}</h1>
@@ -680,6 +865,7 @@ function SheetBody({
             hero={playable}
             state={state}
             setState={setState}
+            readOnly={readOnly}
           />
         </div>
       </SheetRoller>

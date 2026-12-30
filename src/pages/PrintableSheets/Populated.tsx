@@ -1,6 +1,8 @@
 import { mythicalSummary } from "../../character/mythicalSummary";
 import { Suspense, use, useState } from "react";
-import { fromCharacter, readDrafts } from "../../character/drafts";
+import { getSheet } from "../../character/api";
+import { fromCharacter, readDrafts, type HeroDraft } from "../../character/drafts";
+import type { SheetMode } from "../../character/sheetSession";
 import { equipmentReference } from "./Equipment";
 import { Features, HeroNotes, MinionRules } from "./Features";
 import { resolveHero } from "../../character/resolve";
@@ -23,10 +25,19 @@ import {
   PageFooter,
 } from "./Paper";
 
-async function prepare(id: string) {
-  const draft =
-    readDrafts().drafts.find((d) => d.id === id) ??
-    (id === vesper.config.id ? fromCharacter(vesper) : undefined);
+async function prepare(id: string, mode: SheetMode) {
+  let draft: HeroDraft | undefined;
+  if (mode === "cloud") {
+    try {
+      ({ draft } = await getSheet(id));
+    } catch {
+      return;
+    }
+  } else {
+    draft =
+      readDrafts().drafts.find((d) => d.id === id) ??
+      (id === vesper.config.id ? fromCharacter(vesper) : undefined);
+  }
   if (!draft) return;
   const { hero, companions, missing, defense } = await resolveHero(draft);
   if (!hero || missing.length) return;
@@ -66,8 +77,8 @@ async function prepare(id: string) {
   };
 }
 
-export default function Populated({ id }: { id: string }) {
-  const [pending] = useState(() => prepare(id));
+export default function Populated({ id, mode }: { id: string; mode: SheetMode }) {
+  const [pending] = useState(() => prepare(id, mode));
   return (
     <Suspense fallback={<p role="status">Preparing hero…</p>}>
       <Resolved pending={pending} />

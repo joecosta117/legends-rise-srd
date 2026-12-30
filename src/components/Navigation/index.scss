@@ -1,6 +1,6 @@
 @use "../../styles/variables/colors" as *;
 $height: 56px;
-$desktop: 1060px;
+$desktop: 1240px;
 #page-content {
   padding-top: $height;
 }
@@ -112,6 +112,39 @@ body.menu-open {
     border-left: 1px solid #484848;
     border-radius: 0;
   }
+  .navigation__account {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid #414141;
+    .account-email {
+      min-width: 0;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      padding-inline: 4px;
+      color: #bbb;
+      font-size: 13px;
+    }
+    button {
+      width: 100%;
+      justify-content: center;
+      &:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+    }
+    .account-error {
+      flex-basis: 100%;
+      margin: 4px 0 0;
+      color: #ffbbaa;
+      font-size: 13px;
+    }
+  }
   @media (min-width: $desktop) {
     .menu-toggle {
       display: none;
@@ -147,9 +180,39 @@ body.menu-open {
         min-height: 38px;
       }
     }
-    .category:nth-last-child(2) .submenu {
+    .category:nth-last-of-type(2) .submenu {
       left: auto;
       right: 0;
+    }
+    .navigation__account {
+      position: relative;
+      flex-wrap: nowrap;
+      margin: 0 0 0 8px;
+      padding: 0 0 0 8px;
+      border-top: 0;
+      border-left: 1px solid #414141;
+      .account-email {
+        max-width: 100px;
+      }
+      button {
+        width: auto;
+        padding-inline: 6px;
+        font-size: 14px;
+      }
+      .account-error {
+        position: absolute;
+        top: 100%;
+        right: 0;
+        z-index: 2;
+        width: max-content;
+        max-width: min(300px, calc(100vw - 24px));
+        margin: 4px 0 0;
+        padding: 8px 10px;
+        background: #292929;
+        border: 1px solid #555;
+        border-radius: 7px;
+        box-shadow: 0 10px 22px #0005;
+      }
     }
   }
 

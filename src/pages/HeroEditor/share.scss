@@ -1,0 +1,132 @@
+@use "../../styles/variables/colors" as *;
+html:has(.share-dialog[open]) {
+  overflow: hidden;
+}
+.share-dialog {
+  box-sizing: border-box;
+  width: min(560px, 100% - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: clamp(12px, 3vw, 20px);
+  background: #292929;
+  border: 1px solid #555;
+  border-radius: 7px;
+  color: #dedede;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+  overflow-y: auto;
+  &::backdrop {
+    background: #000a;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    border-bottom: 1px solid $softred;
+    color: $offwhite;
+    h2 {
+      margin: 0;
+      padding: 0;
+      border: 0;
+      font-size: 1.25rem;
+    }
+    .button {
+      padding: 8px;
+    }
+  }
+  h3 {
+    margin: 16px 0 6px;
+    font-size: 15px;
+    color: $heading-gold;
+  }
+  p {
+    margin: 10px 0;
+    font-size: 14px;
+    color: #ccc;
+  }
+  [role="alert"] {
+    color: #ffbbaa;
+  }
+  [role="status"]:not(:empty) {
+    color: $heading-gold;
+    font-size: 14px;
+  }
+  section {
+    margin-top: 12px;
+  }
+  .share-title {
+    margin: 10px 0 0;
+    color: $heading-gold;
+    font-weight: 600;
+  }
+  .share-link {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    .field-control {
+      flex: 1 1 220px;
+      font-size: 14px;
+    }
+    .button {
+      flex: none;
+    }
+  }
+  .share-copy-status {
+    min-height: 1.5em;
+    margin: 4px 0 8px;
+  }
+  .share-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 15px;
+    cursor: pointer;
+    input {
+      width: 20px;
+      height: 20px;
+      accent-color: $heading-gold;
+      flex: none;
+    }
+  }
+  .share-people {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    max-height: 180px;
+    overflow-y: auto;
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px solid #414141;
+      font-size: 14px;
+    }
+    .button {
+      min-height: 36px;
+      padding: 4px 8px;
+      font-size: 14px;
+      color: #efada2;
+    }
+  }
+  .share-pending {
+    font-size: 13px;
+    color: #bbb;
+  }
+  .share-invites {
+    resize: vertical;
+    min-height: 64px;
+    font-size: 15px;
+  }
+  .share-help {
+    margin: 4px 0 10px;
+    font-size: 13px;
+    color: #bbb;
+  }
+}
