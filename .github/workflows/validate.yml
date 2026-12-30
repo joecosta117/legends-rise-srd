@@ -11,5 +11,6 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
+      - run: npm test
       - run: npm run validate
       - run: npm exec -- vite build --outDir "$RUNNER_TEMP/build"

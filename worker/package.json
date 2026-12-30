@@ -7,7 +7,9 @@
     "deploy": "wrangler deploy",
     "types": "wrangler types",
     "check": "tsc --noEmit -p tsconfig.json",
-    "test": "node scripts/check-api.mjs"
+    "test": "node scripts/check-api.mjs",
+    "test:worker": "node --test --test-concurrency=1 test/*.test.mjs",
+    "check:api": "node scripts/check-api.mjs"
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",
