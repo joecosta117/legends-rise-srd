@@ -30,7 +30,10 @@ function spaced(items: ReactNode[]) {
   );
 }
 
-function ability(a: NonNullable<Actions["actions"]>[number], index: number) {
+export function statblockAbility(
+  a: NonNullable<Actions["actions"]>[number],
+  index?: number,
+) {
   return (
     <Fragment key={index}>
       <div>
@@ -86,7 +89,7 @@ export function statblockAbilities(block: Actions) {
           <Fragment key={title}>
             <h3>{title}</h3>
             {title === "Boss Actions" && <div>{bossActionRule}</div>}
-            <section>{spaced(items.map(ability))}</section>
+            <section>{spaced(items.map(statblockAbility))}</section>
           </Fragment>
         ) : null,
       )}

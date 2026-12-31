@@ -81,6 +81,14 @@ Give each interactive reference a static equivalent where it occurs in the scene
 
 Run `node scripts/check-adventures-browser.mjs dist <output-directory>` after building. The [print checks](../scripts/check-adventure-print.mjs) exercise a live encounter and export Letter and A4 PDFs. Inspect both for page numbers, legible rules, intact diagrams, table rows and ability entries. Browser pagination can vary with the selected paper, fonts and print settings.
 
+### Suggested monster features
+
+Edit [monsterFeatures.tsx](../src/content/monsterFeatures.tsx) for both **Determine the Role** and the **Monster Stat Generator**. Each role has five examples. The monster’s recommended allowance comes from [monsterStats](../src/content/monsterCreation.ts). Ordinary conditions on a Disabler’s special attacks are a role benefit and don’t spend that allowance.
+
+Write each example’s mechanics once in `rules`. Without statistics, show the general formula. With statistics, use the resolver’s `pb`, `tier`, `automatic` and `damage` values. Sweeping Strike uses `damage("melee").atWill` for each target. Volley and Devastating Blast use the at-will and recharge values from `damage("range-multi")`. Preserve the “not recommended” guidance for missing Minor damage values. Minions have no role.
+
+Use linked terms and the shared card fields where appropriate. Keep design notes in `guidance` and bestiary links in `examples` so **Copy Feature** uses the monster statblock format for the name and resolved rules. These suggestions have no grants, statblock entries or independent search records. Run `node scripts/check-monster-generator.mjs <build-directory> <review-directory>` for responsive screenshots, rule text and clipboard samples.
+
 ### Adventuring companions
 
 Keep an independent ally’s full statistics, strikes and abilities in [adventuringCompanions.tsx](../src/content/adventuringCompanions.tsx). Use `kind: "companion"`, a tier, a role and numeric maximum HP. Give the example a stable heading and spoiler-free introduction on the [Companions page](../src/pages/Companions/index.tsx). Global search reads that heading and prose.

@@ -3,8 +3,13 @@ import ScrollableTable from "../../components/ScrollableTable";
 import Modifier from "../../components/Modifier";
 import "./index.scss";
 import { Link } from "react-router-dom";
-import { adjustmentRows, tierRows } from "../../content/monsterCreation";
+import {
+  adjustmentRows,
+  roleNames,
+  tierRows,
+} from "../../content/monsterCreation";
 import MonsterGenerator from "./MonsterGenerator";
+import SuggestedFeatures from "./SuggestedFeatures";
 
 function BuildingMonsters() {
   useCollectionTarget();
@@ -99,7 +104,9 @@ function BuildingMonsters() {
           monster's statistics and damage guidelines. The following sections
           explain how to customize your monster further.
         </p>
-        <MonsterGenerator />
+        <MonsterGenerator
+          renderFeatures={(stats) => <SuggestedFeatures stats={stats} />}
+        />
         <h3
           id="rules/building-monsters/monster-name-and-type"
           className="header"
@@ -371,11 +378,25 @@ function BuildingMonsters() {
             <span>
               <b>Disabler: </b> Disablers specialize in restricting the heroes'
               options through negative conditions, forced movement, and other
-              forms of battlefield control. Their special abilities should
-              reflect this role. For example, if the disabler has an ice ray
-              ability, in addition to damage, it should slow the hero on a
-              successful attack roll.
+              forms of battlefield control. An ordinary condition on a special
+              attack is a benefit of the role, just like a Bruiser’s extra melee
+              damage. It doesn’t count toward the monster’s major feature
+              allowance. For example, an ice ray can slow a hero on a successful
+              attack roll in addition to dealing damage.
             </span>
+            <p>
+              The tier 1 Standard{" "}
+              <Link className="internal-link" to="/monsters#aberrant-cultist">
+                Aberrant Cultist
+              </Link>{" "}
+              deals 2 psychic damage with Maddening Thought and imposes{" "}
+              <Link className="internal-link" to="/conditions#hindered">
+                hindered
+              </Link>{" "}
+              (next turn ends) on a success. Its one major feature is Summon
+              Tentacle, a separate maneuver that can seize a creature within 2
+              zones.
+            </p>
           </li>
           <li>
             <span>
@@ -400,6 +421,20 @@ function BuildingMonsters() {
             </span>
           </li>
         </ul>
+        <p>
+          Browse five suggested major features for each role. You can adapt an
+          example to another role. Use the monster’s tier and threat to{" "}
+          <Link
+            className="internal-link"
+            to="/building-threats#rules/building-monsters/extra-features"
+          >
+            determine how many major features to give it
+          </Link>
+          .
+        </p>
+        {roleNames.map((role) => (
+          <SuggestedFeatures key={role} role={role} />
+        ))}
         <h3 id="rules/building-monsters/basic-strikes" className="header">
           Basic Strikes
         </h3>

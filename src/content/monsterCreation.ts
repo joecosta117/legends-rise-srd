@@ -175,7 +175,11 @@ export const adjustmentRows = {
             ? "—"
             : "-",
       bonus.length ? "Add tier to " + bonus.join(" and ") + " damage" : "-",
-      guard ? "+" + guard + " to Guard" : "-",
+      guard
+        ? "+" + guard + " to Guard"
+        : name === "Disabler"
+          ? "Special attacks impose conditions"
+          : "-",
     ];
   }),
 };
@@ -228,6 +232,9 @@ export function monsterStats(tier: Tier, threat: Threat, selection: Role) {
     features: tier + rule.features,
     automatic: lowThreat ? undefined : threat === "Boss" ? 2 * tier : tier,
     attacks,
+    damage,
     tip: profile?.tip,
   };
 }
+
+export type MonsterStats = ReturnType<typeof monsterStats>;
