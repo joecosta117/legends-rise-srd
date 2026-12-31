@@ -159,7 +159,7 @@ async function checkTools(page, button, activate) {
     [3, 2, 45, 22],
     [4, 2, 60, 30],
     [5, 3, 60, 30],
-    [6, 4, 75, 37],
+    [6, 4, 80, 40],
   ]) {
     await choose(heroes);
     await remaining(heroes, heroes);

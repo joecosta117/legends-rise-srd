@@ -159,7 +159,7 @@ export async function checkAdventures(server) {
     [
       ["3", 45, 22],
       ["4–5", 60, 30],
-      ["6", 75, 37],
+      ["6", 80, 40],
     ],
   );
   const young = official("young-umbral-dragon");
@@ -173,7 +173,7 @@ export async function checkAdventures(server) {
     [3, 2, false, 45],
     [4, 2, true, 60],
     [5, 3, true, 60],
-    [6, 4, true, 75],
+    [6, 4, true, 80],
   ]) {
     const setup = suncrestSetup(heroes);
     assert.equal(setup.guards, guards);

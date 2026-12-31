@@ -7,7 +7,7 @@ export type PartySize = (typeof partySizes)[number];
 export const dragonHP: { heroes: PartySize[]; hp: number }[] = [
   { heroes: [3], hp: 45 },
   { heroes: [4, 5], hp: 60 },
-  { heroes: [6], hp: 75 },
+  { heroes: [6], hp: 80 },
 ];
 
 export function suncrestSetup(party: PartySize | "print") {
