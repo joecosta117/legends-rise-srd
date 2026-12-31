@@ -130,7 +130,7 @@ export async function checkAdventurePrint(reader, activate, output) {
     [3, 45, 22],
     [4, 60, 30],
     [5, 60, 30],
-    [6, 75, 37],
+    [6, 80, 40],
   ]);
   assert.match(
     await paper.locator("#scene-4").innerText(),
