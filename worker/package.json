@@ -1,0 +1,25 @@
+{
+  "name": "legends-rise-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/check-api.mjs",
+    "test:worker": "node --test --test-concurrency=1 test/*.test.mjs",
+    "check:api": "node scripts/check-api.mjs"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "better-auth": "^1.7.32",
+    "drizzle-orm": "^0.45.4",
+    "effect": "^4.2.2",
+    "hono": "^5.0.6"
+  },
+  "devDependencies": {
+    "typescript": "~5.7.2",
+    "wrangler": "^4.177.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "legends-rise-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "r2_buckets": [{ "binding": "BUCKET", "bucket_name": "legends-rise-sheets" }],
+  "vars": {
+    "BETTER_AUTH_URL": "https://REPLACE-ME.netlify.app",
+    "APP_ORIGIN": "https://REPLACE-ME.netlify.app",
+    "ENABLE_TEST_AUTH": "0"
+  }
+}

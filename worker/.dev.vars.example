@@ -1,0 +1,16 @@
+# Copy to .dev.vars (gitignored) and fill in. Do not commit real secrets.
+# BetterAuth base URL used by the worker (browser-facing origin in prod; the Vite SPA origin in
+# local browser dev so Google OAuth returns through the /api proxy: http://localhost:5173).
+BETTER_AUTH_URL=http://localhost:5173
+# Trusted SPA origin (Vite dev server).
+APP_ORIGIN=http://localhost:5173
+# Dev/test only: enables the BetterAuth email/password test seam. MUST be "0" in production.
+ENABLE_TEST_AUTH=1
+# Generate a throwaway dev value, e.g. `openssl rand -base64 32`.
+BETTER_AUTH_SECRET=change-me-dev-secret
+# Google OAuth Web client (see docs/setup-runbook.md A5).
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+# Local Turso server (`turso dev`) or a dev database URL. No token needed for `turso dev`.
+TURSO_DATABASE_URL=http://127.0.0.1:8080
+TURSO_AUTH_TOKEN=

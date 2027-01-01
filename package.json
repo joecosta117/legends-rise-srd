@@ -11,7 +11,11 @@
     "check:content": "tsc -b && node scripts/check-character-content.mjs && node --experimental-strip-types scripts/search/check.mjs",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "worker:dev": "npm --prefix worker run dev",
+    "worker:deploy": "npm --prefix worker run deploy",
+    "worker:types": "npm --prefix worker run types",
+    "worker:check": "npm --prefix worker run check"
   },
   "dependencies": {
     "fuse.js": "^7.5.0",
