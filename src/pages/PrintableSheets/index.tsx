@@ -1,6 +1,7 @@
 import { PrintModifiers } from "../../components/Modifier/printContext";
 import { lazy, Suspense } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import { useSheetSession } from "../../character/sheetSession";
 import { Core, BlankReference, PrintButton } from "./Paper";
 import "./print.scss";
 
@@ -15,10 +16,14 @@ const pages = [
 
 export default function PrintableSheets() {
   const [params] = useSearchParams();
+  const session = useSheetSession();
   const saved = params.get("hero");
   const id = saved ?? params.get("pregen");
   const pregenerated = saved === null && id !== null;
   const page = pages.find(([key]) => key === params.get("page"))?.[0] ?? "";
+  const mode = session.mode === "cloud" ? "cloud" : "local";
+  const waiting =
+    !pregenerated && id !== null && session.status === "pending";
   return (
     <main className="print-sheets">
       <style>{"@page { size: portrait; margin: 12mm; }"}</style>
@@ -74,11 +79,16 @@ export default function PrintableSheets() {
       <PrintModifiers.Provider value={true}>
         <Suspense fallback={<p role="status">Preparing sheet…</p>}>
           {id !== null ? (
-            <Populated
-              key={(pregenerated ? "pregen:" : "hero:") + id}
-              id={id}
-              pregenerated={pregenerated}
-            />
+            waiting ? (
+              <p role="status">Preparing sheet…</p>
+            ) : (
+              <Populated
+                key={(pregenerated ? "pregen:" : mode + ":") + id}
+                id={id}
+                mode={mode}
+                pregenerated={pregenerated}
+              />
+            )
           ) : page === "combat" ? (
             <BasicCombat />
           ) : (

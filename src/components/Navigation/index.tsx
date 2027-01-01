@@ -1,10 +1,12 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { matchPath, NavLink, useLocation } from "react-router-dom";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { ChevronDown, LogIn, LogOut, Menu, Search, X } from "lucide-react";
 import GlobalSearch from "../GlobalSearch";
+import { signInWithGoogle, signOut } from "../../character/authClient";
+import { useSheetSession } from "../../character/sheetSession";
 import "./index.scss";
 
-const desktopQuery = "(min-width: 1060px)";
+const desktopQuery = "(min-width: 1240px)";
 
 const groups = [
   {
@@ -70,6 +72,7 @@ const groups = [
 ] as const;
 export default function Navigation() {
   const location = useLocation();
+  const session = useSheetSession();
   const current = groups.find((group) =>
     group.links.some(([path]) =>
       matchPath({ path, end: false }, location.pathname),
@@ -78,6 +81,8 @@ export default function Navigation() {
   const [searching, setSearching] = useState(false);
   const [mobile, setMobile] = useState(false);
   const [open, setOpen] = useState<string>();
+  const [accountBusy, setAccountBusy] = useState(false);
+  const [accountError, setAccountError] = useState("");
   const hover = useRef(false);
   const nav = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -85,6 +90,43 @@ export default function Navigation() {
     setMobile(false);
     setOpen(undefined);
     hover.current = false;
+  }
+
+  async function signIn() {
+    setAccountError("");
+    try {
+      // Local hero IDs do not exist in the cloud library. Open the signed-in
+      // editor without carrying the local hero query across sign-in.
+      const returnTo =
+        location.pathname === "/hero-editor"
+          ? "/hero-editor"
+          : window.location.pathname + window.location.search;
+      await signInWithGoogle(returnTo);
+    } catch (reason) {
+      setAccountError(
+        reason instanceof Error
+          ? reason.message
+          : "Couldn’t start sign-in. Try again.",
+      );
+    }
+  }
+
+  async function handleSignOut() {
+    if (accountBusy) return;
+    setAccountBusy(true);
+    setAccountError("");
+    try {
+      await signOut();
+      window.location.assign("/hero-editor");
+    } catch (reason) {
+      setAccountError(
+        reason instanceof Error
+          ? reason.message
+          : "Couldn’t sign out. Try again.",
+      );
+    } finally {
+      setAccountBusy(false);
+    }
   }
 
   useLayoutEffect(() => {
@@ -276,6 +318,43 @@ export default function Navigation() {
               </div>
             );
           })}
+          {session.status !== "pending" && (
+            <div className="navigation__account">
+              {session.status === "signedOut" ? (
+                <button
+                  type="button"
+                  className="account-sign-in"
+                  onClick={() => void signIn()}
+                >
+                  <LogIn size={16} aria-hidden />
+                  Sign In
+                </button>
+              ) : (
+                <>
+                  <span
+                    className="account-email"
+                    title={session.user?.email ?? undefined}
+                  >
+                    {session.user?.email}
+                  </span>
+                  <button
+                    type="button"
+                    className="account-sign-out"
+                    disabled={accountBusy}
+                    onClick={() => void handleSignOut()}
+                  >
+                    <LogOut size={16} aria-hidden />
+                    Sign Out
+                  </button>
+                </>
+              )}
+              {accountError && (
+                <p className="account-error" role="alert">
+                  {accountError}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </nav>

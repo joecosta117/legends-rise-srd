@@ -1,6 +1,12 @@
 import { mythicalSummary } from "../../character/mythicalSummary";
 import { Suspense, use, useState } from "react";
-import { fromCharacter, readDrafts } from "../../character/drafts";
+import {
+  fromCharacter,
+  readDrafts,
+  type HeroDraft,
+} from "../../character/drafts";
+import { getSheet } from "../../character/api";
+import type { SheetMode } from "../../character/sheetSession";
 import { strikeItems } from "../../character/equipment";
 import { strike } from "../../content/combat/strike";
 import { equipmentReference } from "./Equipment";
@@ -44,8 +50,24 @@ async function pregeneratedDraft(id: string) {
   if (definition) return createPregeneratedHero(definition.id);
 }
 
-async function prepare(id: string, pregenerated: boolean) {
-  const draft = pregenerated ? await pregeneratedDraft(id) : savedDraft(id);
+async function cloudDraft(id: string) {
+  try {
+    const { draft } = await getSheet(id);
+    return draft;
+  } catch {
+    return undefined;
+  }
+}
+
+async function prepare(
+  id: string,
+  pregenerated: boolean,
+  mode: SheetMode,
+) {
+  let draft: HeroDraft | undefined;
+  if (pregenerated) draft = await pregeneratedDraft(id);
+  else if (mode === "cloud") draft = await cloudDraft(id);
+  else draft = savedDraft(id);
   if (!draft) return;
   const { hero, companions, missing, defense } = await resolveHero(draft);
   if (!hero || missing.length) return;
@@ -87,12 +109,14 @@ async function prepare(id: string, pregenerated: boolean) {
 
 export default function Populated({
   id,
+  mode,
   pregenerated = false,
 }: {
   id: string;
+  mode: SheetMode;
   pregenerated?: boolean;
 }) {
-  const [pending] = useState(() => prepare(id, pregenerated));
+  const [pending] = useState(() => prepare(id, pregenerated, mode));
   return (
     <Suspense fallback={<p role="status">Preparing hero…</p>}>
       <Resolved pending={pending} pregenerated={pregenerated} />

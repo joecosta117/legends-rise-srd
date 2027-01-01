@@ -11,6 +11,7 @@ import {
 } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop";
 import PageBoundary from "./components/PageBoundary";
+import { SheetSessionProvider } from "./character/useSheetSession";
 
 const HeroEditor = lazy(() => import("./pages/HeroEditor"));
 const PregeneratedHeroes = lazy(() => import("./pages/PregeneratedHeroes"));
@@ -152,5 +153,9 @@ const router = createBrowserRouter(
 );
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <SheetSessionProvider>
+      <RouterProvider router={router} />
+    </SheetSessionProvider>
+  );
 }
