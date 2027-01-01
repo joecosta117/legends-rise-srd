@@ -1064,12 +1064,14 @@ In the browser library (signed out):
 
 In the account library (signed in):
 
-- **Load**, **Open Sheet**, **Duplicate**, **Export JSON** and **Delete** act on
-  the saved account copies. The editor asks before discarding unsaved changes;
-  export unsaved edits from the editor first.
+- **Load**, **Open Sheet**, **Duplicate**, **Export JSON**, **Share** and
+  **Delete** act on the saved account copies. The editor asks before discarding
+  unsaved changes; export unsaved edits from the editor first.
+- **Share** opens the sharing dialog for the selected hero.
 - **Local Heroes** offers browser-saved heroes that are new or changed since
   the last copy to the current account. Choose **Copy** or **Copy again** to
   save a separate copy to the account. The original stays in this browser.
+- **Shared with me** lists heroes shared to your account as view-only.
 
 ### Review Rules Updates
 
