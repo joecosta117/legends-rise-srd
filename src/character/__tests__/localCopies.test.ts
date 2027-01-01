@@ -170,7 +170,7 @@ describe("local copy offers", () => {
     expect(localStorage.getItem(heroKey(draft.id))).not.toBeNull();
   });
 
-  it("forwards sheet source context and stages copied art under the fresh copy ID", async () => {
+  it("forwards source context and stages copied art under the fresh copy ID", async () => {
     const draft = makeDraft({
       id: "local-art",
       name: "Art Hero",
@@ -192,14 +192,14 @@ describe("local copy offers", () => {
       throw new Error("unexpected " + url);
     });
     const created = await copyLocalHero(draft, "acct-a", {
-      sheetId: "source-sheet",
+      shareId: "source-share",
     });
     expect(created.id).not.toBe(draft.id);
     expect(created.shareId).toBe("share-art");
     expect(
       calls.map((call) => `${call.init?.method ?? "GET"} ${call.url}`),
     ).toEqual([
-      "GET /api/sheets/source-sheet/art/abcd1234.webp",
+      "GET /api/share/source-share/art/abcd1234.webp",
       `POST /api/sheets/${created.id}/art`,
       `POST /api/sheets/${created.id}`,
     ]);

@@ -18,6 +18,24 @@ export type SheetSummary = {
   shareId: string;
 };
 
+export type SharedSummary = {
+  shareId: string;
+  title: string;
+  updatedAt: string;
+};
+
+export type SheetAccess = {
+  shareId: string;
+  public: boolean;
+  invites: string[];
+  grants: { userId: string; email: string }[];
+};
+
+export type AccessUpdate = {
+  public?: boolean;
+  rotateShareLink?: boolean;
+};
+
 export type SheetWrite = {
   id: string;
   shareId: string;
@@ -26,6 +44,7 @@ export type SheetWrite = {
 
 export type PortraitSource = {
   sheetId?: string;
+  shareId?: string;
 };
 
 export class ApiError extends Error {
@@ -205,6 +224,8 @@ async function readSourcePortrait(
   let path: string;
   if (source.sheetId)
     path = `${sheetPath(source.sheetId)}/art/${encodeURIComponent(version)}`;
+  else if (source.shareId)
+    path = `/api/share/${encodeURIComponent(source.shareId)}/art/${encodeURIComponent(version)}`;
   else return undefined;
   const response = await request(path);
   let bytes: ArrayBuffer;
@@ -318,6 +339,50 @@ export async function deleteSheet(
   });
 }
 
+export async function getSheetAccess(id: string): Promise<SheetAccess> {
+  const response = await request(`${sheetPath(id)}/access`);
+  return readJson<SheetAccess>(response);
+}
+
+export async function setSheetAccess(
+  id: string,
+  update: AccessUpdate,
+  accountId: string,
+): Promise<SheetAccess> {
+  const response = await request(`${sheetPath(id)}/access`, {
+    method: "PUT",
+    headers: jsonHeaders(accountId),
+    body: JSON.stringify(update),
+  });
+  return readJson<SheetAccess>(response);
+}
+
+export async function inviteSheetEmail(
+  id: string,
+  email: string,
+  accountId: string,
+): Promise<SheetAccess> {
+  const response = await request(`${sheetPath(id)}/access/invites`, {
+    method: "POST",
+    headers: jsonHeaders(accountId),
+    body: JSON.stringify({ email }),
+  });
+  return readJson<SheetAccess>(response);
+}
+
+export async function revokeSheetEmail(
+  id: string,
+  email: string,
+  accountId: string,
+): Promise<SheetAccess> {
+  const response = await request(`${sheetPath(id)}/access/invites`, {
+    method: "DELETE",
+    headers: jsonHeaders(accountId),
+    body: JSON.stringify({ email }),
+  });
+  return readJson<SheetAccess>(response);
+}
+
 export async function uploadSheetPortrait(
   id: string,
   blob: Blob,
@@ -337,4 +402,32 @@ export async function uploadSheetPortrait(
   if (typeof body.portrait !== "string" || !body.portrait)
     throw new ApiError(response.status, "invalid_response");
   return { portrait: body.portrait };
+}
+
+export async function listShared(): Promise<SharedSummary[]> {
+  const response = await request("/api/sheets/shared");
+  const body = await readJson<{ sheets?: SharedSummary[] }>(response);
+  return Array.isArray(body.sheets) ? body.sheets : [];
+}
+
+export async function getSharedSheet(shareId: string): Promise<{
+  shareId: string;
+  title: string;
+  canEdit: boolean;
+  sheet: HeroDraft;
+}> {
+  const response = await request(`/api/share/${encodeURIComponent(shareId)}`);
+  const body = await readJson<{
+    shareId?: string;
+    title: string;
+    canEdit?: boolean;
+    sheet: unknown;
+  }>(response);
+  const sheet = parseDraft(JSON.stringify(body.sheet));
+  return {
+    shareId: body.shareId ?? shareId,
+    title: body.title,
+    canEdit: false,
+    sheet,
+  };
 }

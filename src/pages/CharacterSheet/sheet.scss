@@ -305,7 +305,8 @@
       color: #adb3ae;
     }
   }
-  .sheetPower:has(> .usage) > .power-frame > h4 .power-header {
+  .sheetPower:has(> .usage) > .power-frame > h4 .power-header,
+  .sheetPower:has(> .usage-status) > .power-frame > h4 .power-header {
     padding-right: 102px;
   }
   .sheetPower .power-header {
@@ -335,7 +336,8 @@
   }
   @media (max-width: 899px) {
     .sheetPower .power-header,
-    .sheetPower .usage {
+    .sheetPower .usage,
+    .sheetPower .usage-status {
       min-height: 44px;
     }
   }
@@ -372,7 +374,8 @@
     overflow-wrap: anywhere;
     min-width: 70px;
   }
-  .usage {
+  .usage,
+  .usage-status {
     position: absolute;
     top: 1px;
     right: 1px;
@@ -382,6 +385,11 @@
     color: white;
     font-size: 13px;
   }
+  .usage-status {
+    display: inline-flex;
+    align-items: center;
+    pointer-events: none;
+  }
   .sheetPower .selection-footer {
     padding-block: 0;
     .casting-grant {
@@ -390,31 +398,40 @@
       margin: 0;
       padding: 0;
       min-height: 36px;
-      .usage {
+      .usage,
+      .usage-status {
         position: static;
         padding: 0;
         font-size: inherit;
       }
     }
   }
-  .usage span {
+  .usage span,
+  .usage-status span {
     padding: 4px 7px;
     border-radius: 16px;
     background: #19241988;
     border: 1px solid #ffffff70;
   }
-  .usage span:before {
+  .usage span:before,
+  .usage-status span:before {
     content: "●";
     margin-right: 4px;
     color: #b9e69b;
   }
-  .usage[aria-pressed="true"] span {
+  .usage[aria-pressed="true"] span,
+  .usage-status[data-used="true"] span {
     background: #292929;
     color: #dedede;
   }
-  .usage[aria-pressed="true"] span:before {
+  .usage[aria-pressed="true"] span:before,
+  .usage-status[data-used="true"] span:before {
     content: "○";
     color: #ccc;
+  }
+  .counter-value {
+    display: inline-block;
+    padding: 4px 10px;
   }
   .usage:hover span {
     border-color: white;
@@ -757,7 +774,8 @@
     }
   }
 
-  &:has(> .usage) .quickRoll {
+  &:has(> .usage) .quickRoll,
+  &:has(> .usage-status) .quickRoll {
     right: 122px;
   }
 }

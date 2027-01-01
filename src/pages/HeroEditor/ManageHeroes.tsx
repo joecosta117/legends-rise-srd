@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { createPortal } from "react-dom";
-import { Copy, Download, Trash2, X } from "lucide-react";
+import { Copy, Download, Share2, Trash2, X } from "lucide-react";
 import {
   deleteDraft,
   saveFailureReason,
@@ -20,6 +20,8 @@ import {
   createSheet,
   deleteSheet,
   getSheet,
+  listShared,
+  type SharedSummary,
   type SheetSummary,
 } from "../../character/api";
 import { download, downloadJSON } from "../../character/download";
@@ -31,6 +33,7 @@ import {
 import { useSheetSession } from "../../character/sheetSession";
 import { displayName } from "../../content/classStats";
 import ConfirmationDialog from "../../components/ConfirmationDialog";
+import ShareDialog from "./ShareDialog";
 import "./manage.scss";
 
 export type CloudLibraryApi = {
@@ -367,8 +370,10 @@ function CloudManageHeroes({
   const dialog = useRef<HTMLDialogElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const [deleting, setDeleting] = useState<SheetSummary>();
+  const [sharing, setSharing] = useState<SheetSummary>();
   const session = useSheetSession();
   const accountEmail = session.user?.email ?? "your account";
+  const [shared, setShared] = useState<SharedSummary[]>([]);
   const [offers, setOffers] = useState<LocalCopyOffer[]>(() =>
     listLocalCopyOffers(accountId),
   );
@@ -388,6 +393,21 @@ function CloudManageHeroes({
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  useEffect(() => {
+    let cancelled = false;
+    listShared().then(
+      (items) => {
+        if (!cancelled) setShared(items);
+      },
+      () => {
+        if (!cancelled) setShared([]);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const summaries = [...library.summaries].sort(
     (a, b) =>
@@ -604,6 +624,17 @@ function CloudManageHeroes({
                       Export JSON
                     </button>
                     <button
+                      className="button button--secondary"
+                      disabled={busy}
+                      onClick={() => {
+                        setMessage("");
+                        setSharing(hero);
+                      }}
+                    >
+                      <Share2 size={15} aria-hidden />
+                      Share
+                    </button>
+                    <button
                       className="button button--tertiary delete-hero"
                       disabled={busy}
                       onClick={() => {
@@ -671,7 +702,56 @@ function CloudManageHeroes({
             </ul>
           </section>
         )}
+        {shared.length > 0 && (
+          <section className="shared-with-me" aria-labelledby="shared-heading">
+            <h3 id="shared-heading">Shared with me</h3>
+            <ul>
+              {shared.map((item) => (
+                <li key={item.shareId}>
+                  <div className="hero-name">
+                    <h3>{summaryName(item)}</h3>
+                  </div>
+                  <div className="hero-details">
+                    <span>View only</span>
+                    {item.updatedAt && (
+                      <time dateTime={item.updatedAt}>
+                        Modified {formatTime(item.updatedAt)}
+                      </time>
+                    )}
+                  </div>
+                  <div
+                    className="hero-actions"
+                    role="group"
+                    aria-label={summaryName(item)}
+                  >
+                    <Link
+                      className="button button--secondary"
+                      to={"/share/" + encodeURIComponent(item.shareId)}
+                    >
+                      View Shared Sheet
+                    </Link>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </dialog>
+      {sharing && (
+        <ShareDialog
+          sheetId={sharing.id}
+          accountId={accountId}
+          title={summaryName(sharing)}
+          onClose={() => setSharing(undefined)}
+          onUpdated={(partial) =>
+            library.update((list) =>
+              list.map((item) =>
+                item.id === sharing.id ? { ...item, ...partial } : item,
+              ),
+            )
+          }
+        />
+      )}
       {deleting && (
         <ConfirmationDialog
           title="Delete Hero?"

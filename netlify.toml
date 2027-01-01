@@ -1,3 +1,11 @@
+# Cloud API proxy (uncomment and replace <subdomain> after `wrangler deploy`).
+# Must stay ABOVE the SPA fallback rule below; netlify.toml overrides dashboard redirects.
+# [[redirects]]
+#   from = "/api/*"
+#   to = "https://legends-rise-api.<subdomain>.workers.dev/api/:splat"
+#   status = 200
+#   force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
