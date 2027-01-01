@@ -24,7 +24,7 @@ All app mutations require a session **and** `X-Account-Id` matching the session 
 | DELETE | `/api/sheets/:sheetId/access/invites` | session + `X-Account-Id` | body `{email}`: remove pending invite or claimed grant for that email; returns access state |
 | POST | `/api/sheets/:sheetId/art` | session + `X-Account-Id` | raw image body ≤150 KiB, Content-Type `image/webp|jpeg|png|gif`, magic bytes verified; returns `{portrait:"art:<sha256-8>.<ext>"}` |
 | GET | `/api/sheets/:sheetId/art/:version` | session | owner artwork bytes (404 foreign/missing) |
-| GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404; `canEdit` true only for owner; shared projection redacts planning `notes` to `{}` |
+| GET | `/api/share/:shareId` | optional | `{shareId,title,canEdit,sheet}` or opaque 404; `canEdit` is always `false`, even for the owner; shared projection clears backstory and campaign notes, empties planning notes (`notes`) to `{}`, and removes adjustment notes (`adjustments.notes`) |
 | GET | `/api/share/:shareId/art/:version` | optional | artwork bytes when caller is owner/public/granted and the sheet's current portrait ref is exactly `art:<version>`; otherwise opaque 404 |
 
 Storage:
@@ -124,6 +124,6 @@ wrangler deploy --var BETTER_AUTH_URL:https://<site>.netlify.app --var APP_ORIGI
 ## Security notes
 
 - Opaque sheet/share status policy: on sheet/share routes, 404 `{"error":"not_found"}` is identical for unknown/private/foreign/malformed ids and 401 `{"error":"unauthorized"}` is only for missing sessions or missing/mismatched `X-Account-Id` on mutations; no sheet/share route returns 403. BetterAuth owns `/api/auth/*` responses.
-- Invites are normalized lowercase emails stored as pending rows in `sheet_access`; only a signed-in account with a verified email claims them (`claimed_by` becomes the account ID), and revoking by email removes pending or claimed access. Share reads redact planning `notes`.
+- Invites are normalized lowercase emails stored as pending rows in `sheet_access`; only a signed-in account with a verified email claims them (`claimed_by` becomes the account ID), and revoking by email removes pending or claimed access. Share reads always return `canEdit: false` (even for the owner), clear backstory and campaign notes, empty planning notes (`notes`) to `{}`, and remove adjustment notes (`adjustments.notes`).
 - Secrets are never committed; `.dev.vars`, `.dev/`, `.wrangler/` are gitignored. Never print, log, or pass secret values on the command line.
 - Test seam must stay disabled in production (`ENABLE_TEST_AUTH="0"` in `wrangler.jsonc`).
