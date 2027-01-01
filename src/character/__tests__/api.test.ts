@@ -3,9 +3,15 @@ import {
   ApiError,
   createSheet,
   deleteSheet,
+  getSharedSheet,
   getSheet,
+  getSheetAccess,
+  inviteSheetEmail,
+  listShared,
   listSheets,
   portraitUrl,
+  revokeSheetEmail,
+  setSheetAccess,
   updateSheet,
   uploadSheetPortrait,
 } from "../api";
@@ -153,6 +159,9 @@ describe("api.ts", () => {
       () => createSheet(draft, " "),
       () => updateSheet("id", draft, ""),
       () => deleteSheet("id", ""),
+      () => setSheetAccess("id", { public: true }, ""),
+      () => inviteSheetEmail("id", "a@example.com", ""),
+      () => revokeSheetEmail("id", "a@example.com", ""),
       () => uploadSheetPortrait("id", new Blob(["x"]), " "),
     ])
       await expect(call()).rejects.toMatchObject({
@@ -190,6 +199,61 @@ describe("api.ts", () => {
     expect(calls[0].init?.method).toBe("DELETE");
     expect(calls[0].init?.credentials).toBe("same-origin");
     expect(headersOf(calls[0].init)).toEqual({ "X-Account-Id": "acct-1" });
+  });
+
+  it("reads access, updates public/rotate, and invites or revokes one email", async () => {
+    const access = {
+      shareId: "sr1",
+      public: false,
+      invites: ["a@example.com"],
+      grants: [{ userId: "u1", email: "a@example.com" }],
+    };
+    const { calls } = stubFetch(() => jsonResponse(access));
+    await expect(getSheetAccess("hero-1")).resolves.toEqual(access);
+    expect(calls[0].url).toBe("/api/sheets/hero-1/access");
+    expect(calls[0].init?.method).toBeUndefined();
+    expect(calls[0].init?.headers).toBeUndefined();
+
+    const update = { public: true, rotateShareLink: true };
+    const { calls: putCalls } = stubFetch(() => jsonResponse(access));
+    await expect(
+      setSheetAccess("hero-1", update, "acct-1"),
+    ).resolves.toEqual(access);
+    expect(putCalls[0].url).toBe("/api/sheets/hero-1/access");
+    expect(putCalls[0].init?.method).toBe("PUT");
+    expect(headersOf(putCalls[0].init)).toEqual({
+      "Content-Type": "application/json",
+      "X-Account-Id": "acct-1",
+    });
+    expect(putCalls[0].init?.body).toBe(JSON.stringify(update));
+
+    const { calls: inviteCalls } = stubFetch(() => jsonResponse(access));
+    await expect(
+      inviteSheetEmail("hero-1", " b@example.com ", "acct-1"),
+    ).resolves.toEqual(access);
+    expect(inviteCalls[0].url).toBe("/api/sheets/hero-1/access/invites");
+    expect(inviteCalls[0].init?.method).toBe("POST");
+    expect(headersOf(inviteCalls[0].init)).toEqual({
+      "Content-Type": "application/json",
+      "X-Account-Id": "acct-1",
+    });
+    expect(inviteCalls[0].init?.body).toBe(
+      JSON.stringify({ email: " b@example.com " }),
+    );
+
+    const { calls: revokeCalls } = stubFetch(() => jsonResponse(access));
+    await expect(
+      revokeSheetEmail("hero-1", "a@example.com", "acct-1"),
+    ).resolves.toEqual(access);
+    expect(revokeCalls[0].url).toBe("/api/sheets/hero-1/access/invites");
+    expect(revokeCalls[0].init?.method).toBe("DELETE");
+    expect(headersOf(revokeCalls[0].init)).toEqual({
+      "Content-Type": "application/json",
+      "X-Account-Id": "acct-1",
+    });
+    expect(revokeCalls[0].init?.body).toBe(
+      JSON.stringify({ email: "a@example.com" }),
+    );
   });
 
   it("uploads a raw portrait Blob up to 150 KiB and returns its art reference", async () => {
@@ -349,9 +413,55 @@ describe("api.ts", () => {
     expect(createdBody.sheet.portrait).toBe("art:newcopy.webp");
   });
 
-  it("exposes portrait URLs for sheet art references", () => {
+  it("lists shared sheets with same-origin credentials and fallback", async () => {
+    const sheets = [
+      { shareId: "s1", title: "Shared", updatedAt: "2026-01-02T00:00:00.000Z" },
+    ];
+    const { calls } = stubFetch(() => jsonResponse({ sheets }));
+    await expect(listShared()).resolves.toEqual(sheets);
+    expect(calls[0].url).toBe("/api/sheets/shared");
+    expect(calls[0].init?.credentials).toBe("same-origin");
+
+    stubFetch(() => jsonResponse({}));
+    await expect(listShared()).resolves.toEqual([]);
+  });
+
+  it("gets a read-only shared sheet with the current response shape", async () => {
+    const sheet = makeDraft({ id: "shared-hero" });
+    const { calls } = stubFetch(() =>
+      jsonResponse({ title: "Shared", canEdit: true, sheet }),
+    );
+    await expect(getSharedSheet("a/b")).resolves.toEqual({
+      shareId: "a/b",
+      title: "Shared",
+      canEdit: false,
+      sheet,
+    });
+    expect(calls[0].url).toBe("/api/share/a%2Fb");
+    expect(calls[0].init?.credentials).toBe("same-origin");
+
+    stubFetch(() =>
+      jsonResponse({ shareId: "srv", title: "T", canEdit: false, sheet }),
+    );
+    await expect(getSharedSheet("s")).resolves.toMatchObject({
+      shareId: "srv",
+      canEdit: false,
+    });
+
+    stubFetch(() =>
+      jsonResponse({ shareId: "s", title: "T", canEdit: false, sheet: {} }),
+    );
+    await expect(getSharedSheet("s")).rejects.toThrow(
+      "Invalid or unsupported hero draft",
+    );
+  });
+
+  it("exposes portrait URLs for sheet and shared art references", () => {
     expect(portraitUrl("art:abcd1234.webp", { sheetId: "a/b" })).toBe(
       "/api/sheets/a%2Fb/art/abcd1234.webp",
+    );
+    expect(portraitUrl("art:abcd1234.webp", { shareId: "a/b" })).toBe(
+      "/api/share/a%2Fb/art/abcd1234.webp",
     );
     expect(portraitUrl("art:abcd1234.webp", undefined)).toBeUndefined();
     expect(portraitUrl(undefined, { sheetId: "s" })).toBeUndefined();

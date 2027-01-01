@@ -144,7 +144,7 @@ describe("portrait conversion and art URLs", () => {
     expect(dataUrlBlob("https://example.com/a.png")).toBeUndefined();
   });
 
-  it("parses art portrait versions and builds sheet art URLs", () => {
+  it("parses art portrait versions and builds sheet/share art URLs", () => {
     expect(artPortraitVersion("art:abcd1234.webp")).toBe("abcd1234.webp");
     expect(artPortraitVersion("art:")).toBeUndefined();
     expect(artPortraitVersion("art:a/b")).toBeUndefined();
@@ -152,6 +152,12 @@ describe("portrait conversion and art URLs", () => {
 
     expect(portraitUrl("art:abcd1234.webp", { sheetId: "sheet/1" })).toBe(
       "/api/sheets/sheet%2F1/art/abcd1234.webp",
+    );
+    expect(portraitUrl("art:abcd1234.webp", { shareId: "share 1" })).toBe(
+      "/api/share/share%201/art/abcd1234.webp",
+    );
+    expect(portraitUrl("art:abcd1234.webp", "legacy-share")).toBe(
+      "/api/share/legacy-share/art/abcd1234.webp",
     );
     expect(portraitUrl("art:abcd1234.webp", {})).toBeUndefined();
     expect(portraitUrl("art:bad/version", { sheetId: "s" })).toBeUndefined();

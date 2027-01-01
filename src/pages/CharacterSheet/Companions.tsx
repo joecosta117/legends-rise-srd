@@ -38,7 +38,8 @@ function Health({
   max,
   state,
   setState,
-}: Pick<SheetProps, "state" | "setState"> & {
+  readOnly = false,
+}: Pick<SheetProps, "state" | "setState" | "readOnly"> & {
   slot: CompanionSlot;
   name: string;
   max: number;
@@ -66,22 +67,26 @@ function Health({
         health
         value={hp}
         max={max}
+        readOnly={readOnly}
         onChange={change}
       />
       <Counter
         label="Temp HP"
         context={name}
         value={saved?.temporaryHP ?? 0}
+        readOnly={readOnly}
         onChange={(v) => change(saved?.hp ?? hp, v)}
       />
-      <button
-        className="button button--secondary"
-        aria-label={"Restore " + name + " to Full HP"}
-        disabled={hp === max}
-        onClick={() => change(max)}
-      >
-        Full HP
-      </button>
+      {!readOnly && (
+        <button
+          className="button button--secondary"
+          aria-label={"Restore " + name + " to Full HP"}
+          disabled={hp === max}
+          onClick={() => change(max)}
+        >
+          Full HP
+        </button>
+      )}
     </div>
   );
 }
@@ -111,7 +116,8 @@ function Actions({
   p,
   hero,
   encounter,
-}: Pick<Props, "hero" | "encounter"> & { p: Profile }) {
+  readOnly,
+}: Pick<Props, "hero" | "encounter" | "readOnly"> & { p: Profile }) {
   const definitions = use(loadAbilities(hero.abilities));
   const { profiles } = useRoller();
   // Conjure Summons uses the very same learned instance and upgrades as Combat.
@@ -158,6 +164,7 @@ function Actions({
     return (
       <ExpandablePower
         encounter={encounter}
+        readOnly={readOnly}
         power={{
           ...ability,
           upgrades:
@@ -234,6 +241,7 @@ export default function Companions({
   encounter,
   state,
   setState,
+  readOnly = false,
 }: Props) {
   return (
     <div className="companions">
@@ -261,6 +269,7 @@ export default function Companions({
                   max={p.maxHP}
                   state={state}
                   setState={setState}
+                  readOnly={readOnly}
                 />
                 {double && (
                   <>
@@ -271,29 +280,42 @@ export default function Companions({
                       max={p.maxHP}
                       state={state}
                       setState={setState}
+                      readOnly={readOnly}
                     />
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={!!state.companions?.doubleConjuringUsed}
-                        onChange={(e) => {
-                          const doubleConjuringUsed = e.target.checked;
-                          setState((prev) => ({
-                            ...prev,
-                            companions: {
-                              ...prev.companions,
-                              doubleConjuringUsed,
-                            },
-                          }));
-                        }}
-                      />
-                      Double Conjuring used since safe rest
-                    </label>
+                    {readOnly ? (
+                      <span>
+                        Double Conjuring used since safe rest ·{" "}
+                        {state.companions?.doubleConjuringUsed ? "Yes" : "No"}
+                      </span>
+                    ) : (
+                      <label>
+                        <input
+                          type="checkbox"
+                          checked={!!state.companions?.doubleConjuringUsed}
+                          onChange={(e) => {
+                            const doubleConjuringUsed = e.target.checked;
+                            setState((prev) => ({
+                              ...prev,
+                              companions: {
+                                ...prev.companions,
+                                doubleConjuringUsed,
+                              },
+                            }));
+                          }}
+                        />
+                        Double Conjuring used since safe rest
+                      </label>
+                    )}
                   </>
                 )}
               </div>
             )}
-            <Actions p={p} hero={hero} encounter={encounter} />
+            <Actions
+              p={p}
+              hero={hero}
+              encounter={encounter}
+              readOnly={readOnly}
+            />
           </section>
         );
       })}

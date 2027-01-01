@@ -1,4 +1,4 @@
-export type PortraitUrlContext = { sheetId?: string };
+export type PortraitUrlContext = { sheetId?: string; shareId?: string };
 
 export type PortraitRaster = "png" | "jpeg" | "gif" | "webp";
 
@@ -69,14 +69,17 @@ export function artPortraitVersion(portrait?: string): string | undefined {
 
 export function portraitUrl(
   portrait: string | undefined,
-  context?: PortraitUrlContext,
+  context?: PortraitUrlContext | string,
 ): string | undefined {
   if (!portrait) return undefined;
   if (portrait.startsWith("art:")) {
     const version = artPortraitVersion(portrait);
     if (!version) return undefined;
-    if (context?.sheetId)
-      return `/api/sheets/${encodeURIComponent(context.sheetId)}/art/${encodeURIComponent(version)}`;
+    const ctx = typeof context === "string" ? { shareId: context } : context;
+    if (ctx?.sheetId)
+      return `/api/sheets/${encodeURIComponent(ctx.sheetId)}/art/${encodeURIComponent(version)}`;
+    if (ctx?.shareId)
+      return `/api/share/${encodeURIComponent(ctx.shareId)}/art/${encodeURIComponent(version)}`;
     return undefined;
   }
   if (

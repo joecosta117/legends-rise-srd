@@ -6,16 +6,20 @@ import "./index.scss";
 export default function HeroPortrait({
   value,
   sheetId,
+  shareId,
   preview = false,
 }: {
   value?: string;
   sheetId?: string;
+  shareId?: string;
   preview?: boolean;
 }) {
   const src = useMemo(
     () =>
-      value?.startsWith("art:") ? portraitUrl(value, { sheetId }) : undefined,
-    [value, sheetId],
+      value?.startsWith("art:")
+        ? portraitUrl(value, { sheetId, shareId })
+        : undefined,
+    [value, sheetId, shareId],
   );
   const [failed, setFailed] = useState<string>();
   if (src && src !== failed)

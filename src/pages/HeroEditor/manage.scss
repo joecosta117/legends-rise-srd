@@ -119,7 +119,8 @@ html:has(.manage-heroes[open]) {
       color: #efada2;
     }
   }
-  .local-copy-offers {
+  .local-copy-offers,
+  .shared-with-me {
     margin-top: 16px;
     padding-top: 12px;
     border-top: 1px solid #484848;

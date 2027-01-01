@@ -37,6 +37,7 @@ import {
   Suspense,
   use,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type Dispatch,
@@ -66,6 +67,7 @@ export type SheetProps = {
   hero: CharacterConfig;
   state: GameplayState;
   setState: Dispatch<SetStateAction<GameplayState>>;
+  readOnly?: boolean;
 };
 
 function ArchetypeNames({ sources }: Pick<CharacterConfig, "sources">) {
@@ -80,10 +82,12 @@ function DraftHeader({
   draft,
   partial,
   sheetId,
+  shareId,
 }: {
   draft: HeroDraft;
   partial?: PowerConfig;
   sheetId?: string;
+  shareId?: string;
 }) {
   const identity = (
     <>
@@ -106,7 +110,11 @@ function DraftHeader({
   );
   return draft.portrait ? (
     <header className="draft-identity">
-      <HeroPortrait value={draft.portrait} sheetId={sheetId} />
+      <HeroPortrait
+        value={draft.portrait}
+        sheetId={sheetId}
+        shareId={shareId}
+      />
       <div>{identity}</div>
     </header>
   ) : (
@@ -117,14 +125,16 @@ function DraftHeader({
 function HeroHeader({
   hero,
   sheetId,
+  shareId,
 }: {
   hero: CharacterConfig;
   sheetId?: string;
+  shareId?: string;
 }) {
   const { portrait, progression, sources } = hero;
   return (
     <header>
-      <HeroPortrait value={portrait} sheetId={sheetId} />
+      <HeroPortrait value={portrait} sheetId={sheetId} shareId={shareId} />
       <div>
         <h1>{hero.name}</h1>
         {[
@@ -230,11 +240,13 @@ function Overview({
   adjustments,
   hero,
   encounter,
+  readOnly = false,
 }: {
   details: SheetDetails;
   adjustments: React.ReactNode;
   hero: CharacterConfig;
   encounter: EncounterState;
+  readOnly?: boolean;
 }) {
   return (
     <div className="overview">
@@ -247,7 +259,12 @@ function Overview({
       <div className="sectionTitle">
         <h2>Hero Features</h2>
       </div>
-      <HeroFeatures details={details} hero={hero} encounter={encounter} />
+      <HeroFeatures
+        details={details}
+        hero={hero}
+        encounter={encounter}
+        readOnly={readOnly}
+      />
     </div>
   );
 }
@@ -272,6 +289,7 @@ function CharacterTabs({
   summary,
   state,
   setState,
+  readOnly = false,
   cloud = false,
 }: Omit<SheetProps, "hero"> & {
   details: SheetDetails;
@@ -285,6 +303,7 @@ function CharacterTabs({
   experiences: string[];
   partial?: PowerConfig;
   summary?: string;
+  readOnly?: boolean;
   cloud?: boolean;
 }) {
   const encounter: EncounterState = {
@@ -303,7 +322,7 @@ function CharacterTabs({
     ...(eligible ? ["Companions"] : []),
     "Hero",
     "Gear",
-    "Notes",
+    ...(readOnly ? [] : ["Notes"]),
   ];
   const active = selected && tabs.includes(selected) ? selected : tabs[0];
   const [visited, visit] = useState(false);
@@ -334,6 +353,7 @@ function CharacterTabs({
             setOrder={(abilityOrder) => save({ ...draft, abilityOrder })}
             hero={powers}
             encounter={encounter}
+            readOnly={readOnly}
             manualSave={cloud}
           />
         )}
@@ -347,6 +367,7 @@ function CharacterTabs({
               state={state}
               setState={setState}
               encounter={encounter}
+              readOnly={readOnly}
             />
           </Suspense>
         </div>
@@ -362,6 +383,7 @@ function CharacterTabs({
                 details={details}
                 hero={partial}
                 encounter={encounter}
+                readOnly={readOnly}
               />
             </>
           )}
@@ -371,10 +393,13 @@ function CharacterTabs({
         <Overview
           details={details}
           adjustments={
-            <StatAdjustments project={project} draft={draft} save={save} />
+            readOnly ? null : (
+              <StatAdjustments project={project} draft={draft} save={save} />
+            )
           }
           hero={hero}
           encounter={encounter}
+          readOnly={readOnly}
         />
       )}
       {active === "Hero" && (
@@ -382,30 +407,41 @@ function CharacterTabs({
           <h2>Custom Features</h2>
           <div className="gear-editor">
             <div className="gear-form">
-              <CustomFeatures
-                features={draft.customFeatures ?? []}
-                render={(feature) => (
-                  <FeaturePower feature={feature} encounter={encounter} />
-                )}
-                change={(customFeatures) => {
-                  const lost = draft.customFeatures?.filter(
-                    (old) =>
-                      !customFeatures.some(
-                        (f) => f.id === old.id && powerLimit(f.custom),
-                      ),
-                  );
-                  save({
-                    ...draft,
-                    customFeatures,
-                    state: {
-                      ...state,
-                      expended: state.expended.filter(
-                        (id) => !lost?.some((f) => f.id === id),
-                      ),
-                    },
-                  });
-                }}
-              />
+              {readOnly ? (
+                (draft.customFeatures ?? []).map((feature) => (
+                  <FeaturePower
+                    key={feature.id}
+                    feature={feature}
+                    encounter={encounter}
+                    readOnly
+                  />
+                ))
+              ) : (
+                <CustomFeatures
+                  features={draft.customFeatures ?? []}
+                  render={(feature) => (
+                    <FeaturePower feature={feature} encounter={encounter} />
+                  )}
+                  change={(customFeatures) => {
+                    const lost = draft.customFeatures?.filter(
+                      (old) =>
+                        !customFeatures.some(
+                          (f) => f.id === old.id && powerLimit(f.custom),
+                        ),
+                    );
+                    save({
+                      ...draft,
+                      customFeatures,
+                      state: {
+                        ...state,
+                        expended: state.expended.filter(
+                          (id) => !lost?.some((f) => f.id === id),
+                        ),
+                      },
+                    });
+                  }}
+                />
+              )}
             </div>
           </div>
         </section>
@@ -413,18 +449,20 @@ function CharacterTabs({
       <div hidden={active !== "Gear"}>
         {active === "Gear" && (
           <Suspense fallback={<p>Loading equipment…</p>}>
-            <Inventory draft={draft} save={save} />
+            <Inventory draft={draft} save={save} readOnly={readOnly} />
           </Suspense>
         )}
       </div>
-      <div hidden={active !== "Notes"} className="notes">
-        <HeroNoteFields
-          state={state}
-          change={(field, text) =>
-            setState((prev) => ({ ...prev, [field]: text }))
-          }
-        />
-      </div>
+      {!readOnly && (
+        <div hidden={active !== "Notes"} className="notes">
+          <HeroNoteFields
+            state={state}
+            change={(field, text) =>
+              setState((prev) => ({ ...prev, [field]: text }))
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -461,6 +499,33 @@ export default function CharacterSheet({
       accountId={accountId}
       requested={requested !== null}
     />
+  );
+}
+
+const noop = () => {};
+const readOnlySetState: SheetProps["setState"] = () => {};
+
+export function ReadOnlySheet({
+  draft,
+  shareId,
+}: {
+  draft: HeroDraft;
+  shareId?: string;
+}) {
+  const ready = useMemo(() => prepare(draft), [draft]);
+  return (
+    <main className="sheet" data-readonly="true">
+      <Suspense fallback={<p role="status">Loading sheet…</p>}>
+        <SheetBody
+          ready={ready}
+          draft={draft}
+          save={noop}
+          setState={readOnlySetState}
+          readOnly
+          shareId={shareId}
+        />
+      </Suspense>
+    </main>
   );
 }
 
@@ -888,16 +953,20 @@ function SheetBody({
   draft,
   save,
   setState,
+  readOnly = false,
   cloud = false,
   sheetId,
+  shareId,
 }: {
   actions?: ReactNode;
   ready: ReturnType<typeof prepare>;
   draft: HeroDraft;
   save: (next: HeroDraft) => void;
   setState: SheetProps["setState"];
+  readOnly?: boolean;
   cloud?: boolean;
   sheetId?: string;
+  shareId?: string;
 }) {
   const {
     details,
@@ -917,9 +986,14 @@ function SheetBody({
   return (
     <>
       {hero ? (
-        <HeroHeader hero={hero} sheetId={sheetId} />
+        <HeroHeader hero={hero} sheetId={sheetId} shareId={shareId} />
       ) : (
-        <DraftHeader draft={draft} partial={partial} sheetId={sheetId} />
+        <DraftHeader
+          draft={draft}
+          partial={partial}
+          sheetId={sheetId}
+          shareId={shareId}
+        />
       )}
       {actions}
       {!!withheld.length && (
@@ -958,10 +1032,11 @@ function SheetBody({
               hero={playable}
               state={state}
               setState={setState}
+              readOnly={readOnly}
             />
           )}
           {!playable && (partial || !!draft.customFeatures?.length) && (
-            <RollerPanel />
+            <RollerPanel readOnly={readOnly} />
           )}
           <CharacterTabs
             details={details}
@@ -977,6 +1052,7 @@ function SheetBody({
             hero={playable}
             state={state}
             setState={setState}
+            readOnly={readOnly}
             cloud={cloud}
           />
         </div>

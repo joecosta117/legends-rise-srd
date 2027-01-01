@@ -20,6 +20,7 @@ const Suncrest = lazy(() => import("./pages/Adventures/Suncrest"));
 const PrintSuncrest = lazy(() => import("./pages/Adventures/PrintSuncrest"));
 const PrintableSheets = lazy(() => import("./pages/PrintableSheets"));
 const CharacterSheet = lazy(() => import("./pages/CharacterSheet"));
+const SharedSheet = lazy(() => import("./pages/SharedSheet"));
 const HeroCreationSteps = lazy(() => import("./pages/HeroCreationSteps"));
 const Ancestries = lazy(() => import("./pages/Ancestries"));
 const Classes = lazy(() => import("./pages/Classes"));
@@ -99,6 +100,7 @@ const router = createBrowserRouter(
       />
       <Route path="/printable-character-sheets" element={<PrintableSheets />} />
       <Route path="/character-sheet" element={<CharacterSheet />} />
+      <Route path="/share/:shareId" element={<SharedSheet />} />
       <Route path="/hero-creation-steps" element={<HeroCreationSteps />} />
       <Route path="/ancestries" element={<Ancestries />} />
       <Route path="/classes" element={<Classes />} />

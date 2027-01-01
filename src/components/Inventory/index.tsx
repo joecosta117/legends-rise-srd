@@ -94,10 +94,12 @@ export default function Inventory({
   draft,
   save: persist,
   editor = false,
+  readOnly = false,
 }: {
   draft: HeroDraft;
   save: (draft: HeroDraft) => void;
   editor?: boolean;
+  readOnly?: boolean;
 }) {
   const book = use(catalog);
   const gear = inventory(draft);
@@ -264,20 +266,24 @@ export default function Inventory({
               <small>Custom Strike overrides retained</small>
             )}
           </div>
-          <button
-            className="button button--tertiary"
-            aria-label={"Edit " + name}
-            onClick={() => edit({ kind, item, section })}
-          >
-            <Pencil size={17} aria-hidden />
-          </button>
-          <button
-            className="button button--tertiary"
-            aria-label={"Remove " + name}
-            onClick={() => setRemoving({ item, section, name })}
-          >
-            <Trash2 size={17} aria-hidden />
-          </button>
+          {!readOnly && (
+            <>
+              <button
+                className="button button--tertiary"
+                aria-label={"Edit " + name}
+                onClick={() => edit({ kind, item, section })}
+              >
+                <Pencil size={17} aria-hidden />
+              </button>
+              <button
+                className="button button--tertiary"
+                aria-label={"Remove " + name}
+                onClick={() => setRemoving({ item, section, name })}
+              >
+                <Trash2 size={17} aria-hidden />
+              </button>
+            </>
+          )}
         </div>
         {!editor && properties && (
           <div className="relic-properties">
@@ -303,7 +309,7 @@ export default function Inventory({
               content={<FeaturePreview custom={grant.custom} accordion />}
             />
           ))}
-        {(section === "armor" || kind === "Relic") && (
+        {!readOnly && (section === "armor" || kind === "Relic") && (
           <div className="gear-actions">
             {section === "armor" && (
               <button
@@ -365,7 +371,7 @@ export default function Inventory({
     save({ ...draft, state: { ...state, ...values } });
   }
   const others = entries.filter((e) => e.kind === "Item");
-  const form = editing && (
+  const form = !readOnly && editing && (
     <div ref={focus} tabIndex={-1}>
       <ItemForm
         key={editing.item?.id ?? editing.kind}
@@ -387,21 +393,28 @@ export default function Inventory({
         />
       )}
       <div className="gear-totals">
-        <label>
-          <span className="field-label">Gold</span>
-          <input
-            className="field-control"
-            type="number"
-            min="0"
-            step="any"
-            inputMode="decimal"
-            value={state.gold}
-            onFocus={(e) => e.target.select()}
-            onChange={(e) =>
-              update({ gold: Math.max(0, Number(e.target.value)) })
-            }
-          />
-        </label>
+        {readOnly ? (
+          <div>
+            <span className="field-label">Gold</span>
+            <strong>{state.gold}</strong>
+          </div>
+        ) : (
+          <label>
+            <span className="field-label">Gold</span>
+            <input
+              className="field-control"
+              type="number"
+              min="0"
+              step="any"
+              inputMode="decimal"
+              value={state.gold}
+              onFocus={(e) => e.target.select()}
+              onChange={(e) =>
+                update({ gold: Math.max(0, Number(e.target.value)) })
+              }
+            />
+          </label>
+        )}
         <div>
           <strong>Relic Alignment</strong>
           <small>
@@ -416,14 +429,16 @@ export default function Inventory({
               <Icon size={18} aria-hidden />
               {title}
             </h3>
-            <button
-              className="button button--secondary"
-              onClick={() => edit({ kind })}
-              aria-label={"Add " + kind}
-            >
-              <Plus size={16} aria-hidden />
-              Add
-            </button>
+            {!readOnly && (
+              <button
+                className="button button--secondary"
+                onClick={() => edit({ kind })}
+                aria-label={"Add " + kind}
+              >
+                <Plus size={16} aria-hidden />
+                Add
+              </button>
+            )}
           </div>
           {kind === "Armor" &&
             armorBonus &&
@@ -450,17 +465,20 @@ export default function Inventory({
                   when you record its relic.
                 </small>
               )}
-              {state.aligned.map((slot) => (
-                <button
-                  key={slot}
-                  className="button button--tertiary"
-                  onClick={() =>
-                    update({ aligned: state.aligned.filter((i) => i !== slot) })
-                  }
-                >
-                  Release Legacy Slot {slot + 1}
-                </button>
-              ))}
+              {!readOnly &&
+                state.aligned.map((slot) => (
+                  <button
+                    key={slot}
+                    className="button button--tertiary"
+                    onClick={() =>
+                      update({
+                        aligned: state.aligned.filter((i) => i !== slot),
+                      })
+                    }
+                  >
+                    Release Legacy Slot {slot + 1}
+                  </button>
+                ))}
             </>
           )}
           {editing?.kind === kind && form}
@@ -471,12 +489,14 @@ export default function Inventory({
               {gear.removedRelics.map((item) => (
                 <div className="gear-line" key={item.id}>
                   <span>{item.name}</span>
-                  <button
-                    className="button button--secondary"
-                    onClick={() => save(restoreRelic(draft, item.id))}
-                  >
-                    Restore
-                  </button>
+                  {!readOnly && (
+                    <button
+                      className="button button--secondary"
+                      onClick={() => save(restoreRelic(draft, item.id))}
+                    >
+                      Restore
+                    </button>
+                  )}
                 </div>
               ))}
             </details>
@@ -490,17 +510,26 @@ export default function Inventory({
           {others.map(row)}
         </div>
       )}
-      <label>
-        <span className="field-label">Miscellaneous Gear</span>
-        <textarea
-          className="field-control"
-          aria-label="Miscellaneous Gear"
-          rows={4}
-          placeholder="Potions, supplies, quest items…"
-          value={state.miscellaneousGear ?? ""}
-          onChange={(e) => update({ miscellaneousGear: e.target.value })}
-        />
-      </label>
+      {readOnly ? (
+        !!state.miscellaneousGear && (
+          <div>
+            <span className="field-label">Miscellaneous Gear</span>
+            <p>{state.miscellaneousGear}</p>
+          </div>
+        )
+      ) : (
+        <label>
+          <span className="field-label">Miscellaneous Gear</span>
+          <textarea
+            className="field-control"
+            aria-label="Miscellaneous Gear"
+            rows={4}
+            placeholder="Potions, supplies, quest items…"
+            value={state.miscellaneousGear ?? ""}
+            onChange={(e) => update({ miscellaneousGear: e.target.value })}
+          />
+        </label>
+      )}
       {removing && (
         <ConfirmationDialog
           title="Remove Equipment?"
