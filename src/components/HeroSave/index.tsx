@@ -1,38 +1,48 @@
 import { Check, Save } from "lucide-react";
-import type { useHeroSave } from "./useHeroSave";
+import type { SaveStatus } from "./useHeroSave";
 import "./index.scss";
 
 export default function HeroSave({
-  feedback,
+  status,
   onSave,
   primary = false,
 }: {
-  feedback: ReturnType<typeof useHeroSave>["feedback"];
+  status: SaveStatus;
   onSave: () => void;
   primary?: boolean;
 }) {
-  const manual = feedback === "manual";
+  const label =
+    status === "saved"
+      ? "Saved!"
+      : status === "saving"
+        ? "Saving…"
+        : status === "failed"
+          ? "Retry Save"
+          : "Save Hero";
+  const note =
+    status === "saved"
+      ? "Saved"
+      : status === "saving"
+        ? "Saving…"
+        : "";
   return (
     <div className="hero-save">
-      <span role="status">{feedback === "automatic" ? "Saved" : ""}</span>
+      <span role="status">{note}</span>
       <button
         className={
           "button " + (primary ? "button--primary" : "button--secondary")
         }
         aria-live="polite"
+        aria-busy={status === "saving"}
+        disabled={status === "saving"}
         onClick={onSave}
       >
-        {manual ? (
-          <>
-            <Check size={17} aria-hidden />
-            Saved!
-          </>
+        {status === "saved" ? (
+          <Check size={17} aria-hidden />
         ) : (
-          <>
-            <Save size={17} aria-hidden />
-            {feedback === "failed" ? "Retry Save" : "Save Hero"}
-          </>
+          <Save size={17} aria-hidden />
         )}
+        {label}
       </button>
     </div>
   );

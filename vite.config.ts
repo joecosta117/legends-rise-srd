@@ -9,4 +9,9 @@ export default defineConfig({
     assetsInlineLimit: (path) => path.endsWith('.png') ? false : undefined,
   },
   plugins: [react(), searchIndex()],
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8787',
+    },
+  },
 })

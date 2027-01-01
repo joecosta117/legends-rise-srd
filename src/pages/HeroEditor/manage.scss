@@ -2,6 +2,17 @@
 html:has(.manage-heroes[open]) {
   overflow: hidden;
 }
+.import-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  .button {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 14px;
+  }
+}
 .manage-heroes {
   box-sizing: border-box;
   width: min(560px, 100% - 24px);
@@ -106,6 +117,16 @@ html:has(.manage-heroes[open]) {
     .delete-hero {
       margin-left: auto;
       color: #efada2;
+    }
+  }
+  .local-copy-offers {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #484848;
+    > h3 {
+      margin: 0 0 8px;
+      color: $heading-gold;
+      font-size: 16px;
     }
   }
   @media (max-width: 520px) {

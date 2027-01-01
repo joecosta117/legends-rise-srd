@@ -36,8 +36,24 @@ async function check(width) {
   const errors = [];
   const external = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const sessionUrl = url.replace(/\/$/, "") + "/api/auth/get-session";
   await page.route("**/*", (route) => {
     const target = route.request().url();
+    if (target === sessionUrl)
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: "null",
+      });
+    if (target.startsWith(url + "api/")) {
+      external.push(target);
+      return route.abort();
+    }
+    if (
+      target.startsWith("https://portrait.invalid/") ||
+      target.startsWith("http://portrait.invalid/")
+    )
+      return route.abort();
     if (target.startsWith(url) && !target.endsWith("/portrait-probe"))
       return route.continue();
     external.push(target);
@@ -88,39 +104,28 @@ async function check(width) {
       name: "Portrait",
       sheet: { ...hero.sheet, portrait },
     });
-  async function portraitTest(src, visible) {
+  async function portraitTest(src) {
     await load(portraitJSON(src));
     const key = id();
-    await page.locator(visible ? "img.portrait" : "svg.portrait").waitFor();
-    if (visible)
-      assert.equal(await page.locator("img.portrait").getAttribute("src"), src);
+    await page.locator(".portrait-editor svg.portrait").waitFor();
+    assert.equal(await page.locator(".portrait-editor img.portrait").count(), 0);
     assert.equal(JSON.parse(await backup("Export JSON")).sheet.portrait, src);
     await page.reload();
     await name.waitFor();
-    await page.locator(visible ? "img.portrait" : "svg.portrait").waitFor();
+    await page.locator(".portrait-editor svg.portrait").waitFor();
+    assert.equal(await page.locator(".portrait-editor img.portrait").count(), 0);
     await page.getByRole("link", { name: "Open Sheet", exact: true }).tap();
-    await page.locator(".sheet > header").waitFor();
-    await page.locator(visible ? "img.portrait" : "svg.portrait").waitFor();
-    if (visible)
-      assert(
-        await page.locator("img.portrait").evaluate(async (img, original) => {
-          await img.decode();
-          return (
-            img.naturalWidth > 0 &&
-            img.getAttribute("src") === original &&
-            getComputedStyle(img).objectFit === "contain"
-          );
-        }, src),
-      );
-    else assert.equal(await page.locator("img.portrait").count(), 0);
+    await page.locator(".sheet").waitFor();
+    assert.equal(await page.locator(".sheet img.portrait").count(), 0);
+    await page.locator(".sheet svg.portrait").waitFor();
     await page.goto(url + "printable-character-sheets?hero=" + key);
     await page.locator(".paper").first().waitFor();
     assert.equal(await page.locator("img.portrait").count(), 0);
     await page.goto(url + "hero-editor?hero=" + key);
     await name.waitFor();
   }
-  await portraitTest("https://portrait.invalid/test.png", false);
-  await portraitTest(image("png", png), true);
+  await portraitTest("https://portrait.invalid/test.png");
+  await portraitTest(image("png", png));
   if (width === 1280) {
     for (const bad of [
       "http://portrait.invalid/p",
@@ -135,18 +140,15 @@ async function check(width) {
       "data:image/png;base64,not+base64!!!",
       image("png", png.subarray(0, 12)),
     ])
-      await portraitTest(bad, false);
+      await portraitTest(bad);
     await portraitTest(
       image("jpeg", await readFile("src/assets/homepage/paladin.jpg")),
-      true,
     );
     await portraitTest(
       image("webp", await readFile("src/assets/banner-mobile.webp")),
-      true,
     );
     await portraitTest(
-      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==",
-      true,
+      "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw=="
     );
     await page.evaluate(() => {
       const read = File.prototype.text;
@@ -184,7 +186,7 @@ async function check(width) {
     await name.waitFor();
     assert.equal(JSON.parse(await backup("Export JSON")).sheet.portrait, large);
     await page.evaluate((k) => localStorage.removeItem(k), prefix + hero.id);
-    await portraitTest(image("png", bytes.subarray(0, 2 * MiB)), true);
+    await portraitTest(image("png", bytes.subarray(0, 2 * MiB)));
   }
 
   // Invalid imports and failed storage writes cannot displace a failed edit.

@@ -453,9 +453,11 @@ export function Combat({
   encounter,
   draft,
   setOrder,
+  manualSave = false,
 }: Props & {
   draft: HeroDraft;
   setOrder: (order: HeroDraft["abilityOrder"]) => void;
+  manualSave?: boolean;
 }) {
   const { sections, powers } = useCombatSections(
     hero,
@@ -533,7 +535,10 @@ export function Combat({
       </div>
       {editing && (
         <div className="orderNotice">
-          Move abilities within each category. Changes save automatically.
+          Move abilities within each category.{" "}
+          {manualSave
+            ? "Save the hero to keep these changes."
+            : "Changes save automatically."}
           <span role="status">{notice}</span>
         </div>
       )}
