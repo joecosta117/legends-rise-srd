@@ -1033,7 +1033,7 @@ function EditorBody({
               ". You can still jump to any section."
             : "Follow the steps in order or jump to any section."}{" "}
         {mode === "cloud"
-          ? "Edits save automatically to your account. Open Review to see your remaining choices."
+          ? "Save Hero manually saves edits to your account. Browser autosave applies only while signed out. Open Review to see your remaining choices."
           : "Edits save automatically in this browser. Open Review to see your remaining choices."}
       </p>
       <div className="library">

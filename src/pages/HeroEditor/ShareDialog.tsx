@@ -312,9 +312,10 @@ export default function ShareDialog({
             </label>
             {access.public ? (
               <p className="share-warning" role="alert">
-                Warning: anyone with the link can view this hero, including its
-                backstory, notes and equipment. Only share the link with people
-                you trust.
+                Warning: anyone with the public link can view the saved sheet
+                without signing in. Backstory, campaign notes, planning notes and
+                adjustment notes are hidden. Only share the link with people you
+                trust.
               </p>
             ) : (
               <p className="share-help">

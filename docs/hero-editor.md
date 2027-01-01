@@ -960,19 +960,23 @@ importing a hero also asks before discarding unsaved edits.
 
 ## Keeping a draft
 
-**New Hero** starts a blank level 1 draft. The first edit or **Save Hero**
-creates its browser copy. Further edits save immediately. The editor URL
-tracks the open saved hero so refreshing returns to the same record.
-Choosing Hero Editor from the main menu keeps your current hero. After
-switching away from a saved hero, Back and Forward reopen the saved versions
-of the heroes you visited. Individual edits do not add history entries.
+**New Hero** starts a blank level 1 draft. While signed out, the first edit
+or **Save Hero** creates its browser copy, and further edits autosave in this
+browser. While signed in, edits stay in the tab until you choose **Save Hero**,
+which manually saves them to your account. The editor URL tracks the open
+saved hero so refreshing returns to the same record. Choosing Hero Editor from
+the main menu keeps your current hero. After switching away from a saved hero,
+Back and Forward reopen the
+saved versions of the heroes you visited. Individual edits do not add history
+entries.
 
-The editor and sheet briefly show **Saved** for three seconds after an
-automatic save. A successful manual save changes **Save Hero** to
-**✓ Saved!** for four seconds. Both indicators wait for the browser write
-to succeed. A failed write leaves edits in memory and shows a persistent
-warning. **Export JSON before leaving, reloading or changing browser settings.**
-Keep the exported file until you verify a successful save.
+**Saved** appears in the editor and on the sheet after a successful save
+write, whether to browser storage or your account. A failed save leaves edits
+in memory and shows a persistent warning. **Export JSON before leaving,
+reloading or changing browser settings.** Keep the exported file until you
+verify a successful save.
+
+Browser saves report these failures:
 
 - **Storage limit reached** — back up your heroes before freeing space. Clearing site data removes local heroes.
 - **Storage blocked** — check the site's storage permissions and retry.
@@ -982,22 +986,25 @@ Keep the exported file until you verify a successful save.
 - **Other failures** — the browser did not establish a specific cause. Keep the export and check browser storage before retrying.
 
 In the editor and on the sheet, **Retry Save** uses the last successful save
-to check for changes in another tab. Back and in-app links ask before
-discarding failed edits. Cancel to keep editing, then retry or export.
-The browser may also warn before a reload or tab close. Unsaved edits
-exist only in the open tab until a write succeeds or you export them.
+to check for changes in another tab when saving in the browser. For account
+saves, retry repeats the manual save and reports connection, session or
+deleted-hero errors. Back and in-app links ask before discarding failed edits.
+Cancel to keep editing, then retry or export. The browser may also warn before
+a reload or tab close. Unsaved edits exist only in the open tab until a write
+succeeds or you export them.
 
-**Use one editing tab per hero.** Each tab keeps the version it last loaded
-or saved. Before saving or deleting, the app compares that version with
-browser storage. If another tab has already saved a different version or
-deleted the hero, the stale action fails. Retry uses the same baseline.
-Export the conflicting draft first, then reopen Manage Heroes for a fresh
-list. Load the latest saved copy or import your backup as a separate hero.
-Duplication copies the saved snapshot shown in Manage Heroes.
+**For browser saves, use one editing tab per hero.** Each tab keeps the
+version it last loaded or saved. Before saving or deleting, the app compares
+that version with browser storage. If another tab has already saved a
+different version or deleted the hero, the stale action fails. Retry uses the
+same baseline. Export the conflicting draft first, then reopen Manage Heroes
+for a fresh list. Load the latest saved copy or import your backup as a
+separate hero. Duplication copies the saved snapshot shown in Manage Heroes.
 
-The comparison and write are separate. Two overlapping saves can both
-report success while only one edit survives. Open tabs do not live-sync.
-Keep JSON backups when transferring edits between tabs or devices.
+The browser comparison and write are separate. Two overlapping browser saves
+can both report success while only one edit survives. Account saves use
+last-write-wins. Open tabs do not live-sync. Keep JSON backups when
+transferring edits between tabs or devices.
 
 **Export JSON** downloads the current draft even if saving failed.
 **Import JSON** reads a version 1 draft and saves a copy under a fresh
@@ -1034,22 +1041,37 @@ importing it. Export cannot recover deleted or inaccessible browser data.
 
 ### Managing saved heroes
 
-**Manage Heroes** opens the local library. The current hero is marked
-**Currently Open**. Each entry shows its name, level, class when known
-and the last successful save time when available. Older records without
-the optional version 1 `modifiedAt` timestamp remain readable. The next
-successful save adds the timestamp.
+**Manage Heroes** opens the saved library for the current mode: browser saves
+while signed out, or account saves while signed in. The current hero is marked
+**Currently Open**. Each entry shows its name, level, class when known and the
+last successful save time when available. Older records without the optional
+version 1 `modifiedAt` timestamp remain readable. The next successful save
+adds the timestamp.
+
+In the browser library (signed out):
 
 - **Load** opens a saved hero in Identity. The editor asks before discarding
   unsaved changes.
 - **Duplicate** creates an independent saved copy with a new hero ID and
   a copy suffix. It keeps the original open and preserves the copy’s
   talents, source associations, inventory, notes and gameplay state.
+- **Open Sheet** opens that saved hero on the Character Sheet.
 - **Export JSON** in the manager downloads that hero’s saved copy. To
   include unsaved edits, use the editor’s export instead.
 - **Delete** requires the styled confirmation dialog. Confirm permanently
   deletes only that browser record. Deleting the open hero starts a blank
   draft with a fresh ID. It stays unsaved until edited or manually saved.
+
+In the account library (signed in):
+
+- **Load**, **Open Sheet**, **Duplicate**, **Export JSON**, **Share** and
+  **Delete** act on the saved account copies. The editor asks before discarding
+  unsaved changes; export unsaved edits from the editor first.
+- **Share** opens the sharing dialog for the selected hero.
+- **Local Heroes** offers browser-saved heroes that are new or changed since
+  the last copy to the current account. Choose **Copy** or **Copy again** to
+  save a separate copy to the account. The original stays in this browser.
+- **Shared with me** lists heroes shared to your account as view-only.
 
 ### Review Rules Updates
 
